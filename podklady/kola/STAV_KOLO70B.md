@@ -28,10 +28,10 @@ Zadání: `podklady/kola/ZADANI_PLNE_KOLO_PRED_MAIN_2026-11-27.md` (větev `clau
 | B3 | Odeslání PROJ (CN-437) | OK | Poznámka nese CN-437 i v závěrečné značce (#779); dvě odeslání za sebou → stále jedna poznámka odeslání (aktualizace na místě, druhé „beze změny“). |
 | B4 | Prodej OCK (CN-432) | OK | Zapsáno jen do prázdných: Podepisující firma (organizace podle názvu — sedí), Informováno Tech (dnešek). Ručně vyplněné Informováno BO zůstalo („ponechá se“), vyplněný kontakt nepřepsán, pokuta „5.000 Kč“ nelze (B8). Stav dealu open, fáze 26, hodnota beze změny. Nabídku vypracoval „nelze“ (testovací účet není uživatel Pipedrive — očekávané). |
 | B5 | Prodej PROJ, nový plán (CN-437) | OK | Platba 1, 2, 4–7 zapsány a sedí s náhledem; součet Plateb + „mimo pole Platba“ = cena díla = součet Platebního kalendáře; Platba 3 a 8 bez milníku prázdné. Mazání: Platba 3 ručně vyplněná → náhled „vymaže se“ s důvodem → po zápisu prázdná, ostatní Platby beze změny. Způsob fakturace u PROJ nezapsán. Správní poplatky záporné „nelze“, hodnota v dealu nepřepsána. |
-| B6 | Prodej PROJ se starým plánem (9454 K18-P14, deal 442) | OK (EUR NEOVĚŘENO) | Starý plán: Platby 1–8 „prázdné“, nic nezapsáno; ručně vyplněná Platba 1 po zápisu zůstala (nemaže se). Druhý podepisující a Zmocnitel nalezeni podle jména u organizace dealu — sedí. Podepisující firma nenalezena → „nelze“, nic nezaloženo. Fáze — viz K70-B-I1. PROJ v EUR: na testu žádná TEST zakázka PROJ v EUR (kód: `pdnPlatby` vrací nic pro `pl.eur`, stejná větev jako starý plán). |
+| B6 | Prodej PROJ se starým plánem (9454 K18-P14, deal 442) | OK (EUR viz K70-B2) | Starý plán: Platby 1–8 „prázdné“, nic nezapsáno; ručně vyplněná Platba 1 po zápisu zůstala (nemaže se). Druhý podepisující a Zmocnitel nalezeni podle jména u organizace dealu — sedí. Podepisující firma nenalezena → „nelze“, nic nezaloženo. Fáze — viz K70-B-I1. PROJ v EUR: na testu žádná TEST zakázka PROJ v EUR (kód: `pdnPlatby` vrací nic pro `pl.eur`, stejná větev jako starý plán). |
 | B7 | Souběh náhled × ruční změna | OK | Po náhledu prodeje 432 ručně vyplněno Informováno BO → zápis 409 „Deal v Pipedrive nebo podklad zápisu se od náhledu změnil — nic se nezapsalo“; nový náhled ukázal pole jako „ponechá se“. |
 | B8 | Částky | OK | „5.000 Kč“ → „nelze — tečka jako oddělovač tisíců… napište 5 000 Kč“; záporná → „nelze — částka je záporná“; text → „nelze — není částka“; ostatní pole zapsána. |
-| B9 | Kombinovaná OCK + PROJ | NEOVĚŘENO | Na testu není TEST zakázka s cenou OCK i PROJ (zkoušeno 13 kandidátů; „kombinované“ mají jednu stranu bez ceny). Ověřeno jen: zakázka s cenou jen OCK → hodnota z OCK, jen PROJ → z PROJ. Nová kombinovaná = celá kalkulace + tisk (TESTOVÁNÍ 4 / J. V.). |
+| B9 | Kombinovaná OCK + PROJ | OK (dodatek 30. 11.) — viz Dodatek | Na testu není TEST zakázka s cenou OCK i PROJ (zkoušeno 13 kandidátů; „kombinované“ mají jednu stranu bez ceny). Ověřeno jen: zakázka s cenou jen OCK → hodnota z OCK, jen PROJ → z PROJ. Nová kombinovaná = celá kalkulace + tisk (TESTOVÁNÍ 4 / J. V.). |
 | B10 | Práva | OK | Obchodník u cizí zakázky 403 (náhled i zápis s platným otiskem), protokol beze změny; #793 karta „Co by se zapsalo“ jen administrátor. Vypnutý zápis: převzato z kola 60 (v25.11.3; kontrola `PIPEDRIVE_ZAPIS` v `lib/pipedrive.mjs` se do v26.11.3 nezměnila) — J. V. 27. 11. |
 | B11 | Úklid | OK | viz níže |
 
@@ -63,3 +63,38 @@ Zadání: `podklady/kola/ZADANI_PLNE_KOLO_PRED_MAIN_2026-11-27.md` (větev `clau
   (deal v zakázce odmítnutý, odkaz v dealu smazán). Historie zakázek nese záznamy kola (odemčení s důvodem „TEST K70“).
 - Pipedrive zůstává (smazat jen na pokyn J. V.): dealy 439, 442, 443; organizace 1876; osoby 2934–2938.
 - PIPEDRIVE_ZAPIS na testu beze změny (ano).
+
+## Dodatek 30. 11. 2026 — B9 a B6 EUR (pokyn J. V. přes koordinaci 27. 11.)
+
+Test mezitím v27.11.3 (`9d39cd4`); od kandidáta 694ddeef se měnil jen dotisk (`src/nabidka.js`, `slovnik.js`,
+`podminky.js`, `ui/zamek_ui.js`), `netlify/` beze změny — výsledek platí i pro kandidáta.
+
+**B9 — kombinovaná OCK + PROJ, víc šachet: OK.**
+- Nová TEST zakázka `TEST - 2026 - OPR - CN - 9981` („TEST K70 kombinovaná OCK + PROJ“): OCK se 2 šachtami z TEST 9877
+  (příplatek jen v šachtě 2) + naceněná PROJ část z TEST 9830, číslo PROJ `TEST - 2026 - OVP - CN - 9981`.
+  Zamčena stejně jako tiskem (`nabidka`), navázána webhookem na deal TEST 443 („čeká“ → potvrzeno), Prodáno.
+- Pravidlo aplikace D6 (`src/zakazka.js:676–695`): má-li zakázka číslo OCK, strana PROJ je **vyřazená a vynulovaná**
+  — kombinovaná zakázka s oběma cenami záměrně nevzniká (proto ji na testu nešlo najít). Očekávání zadání
+  „hodnota = součet“ tedy nastat nemůže; platí „OCK má přednost“.
+- Náhled prodeje: hodnota dealu „OCK: cena řídící varianty“, žádný řádek ze strany PROJ, žádná Platba; Příplatky
+  v nabídce = text se šachtou 2 (#767). Zápis: hodnota dealu = náhled (sedí), pole PROJ (Platby, termíny) zůstala
+  prázdná, poznámky beze změny, nic nezaloženo.
+- Fáze: zapsána 26, automatizace „Povinný kontakt v5“ ji za 4 s vrátila na 22 — K70-B-I1 reprodukováno.
+
+**B6 v EUR: v zápisu do Pipedrive nemůže nastat → K70-B2.**
+
+### K70-B2 — Platby PROJ do Pipedrive vždy v Kč, i u cizojazyčné (EUR) nabídky (otázka pro J. V., cena ne)
+
+- Měna nabídky PROJ se řídí jazykem dokumentu (`menaDokumentu`, `src/format.js:80`: cz = Kč, jinak EUR). Podklad pro
+  Pipedrive ale počítá stranu PROJ vždy česky a v Kč (`src/pd_nanecisto.js:141` `nabidkaProjPlatby(zak, v, 'cz')`,
+  `:146` `mena: 'CZK'`), jazyk vytištěné nabídky nezná.
+- Důsledek: u nabídky PROJ vytištěné v EN/DE/FR (EUR) se Platby 1–8 i hodnota dealu zapíšou v Kč (částky plánu v Kč),
+  větev „EUR → Platby nepsat“ (`pdnPlatby`, `pl.eur`) se nikdy neuplatní. Zadání B6 čekalo „Platby se nepíší ani nemažou“.
+- Rozhodne J. V.: (a) deal se vede v Kč — v pořádku, jen upravit očekávání / návod; (b) u cizojazyčné nabídky Platby
+  nepsat (dávka: jazyk odeslané nabídky do zámku a podkladu). Doporučení: (a), hodnota dealu je v Kč i dnes.
+
+### Co zůstalo na testu a v Pipedrive (dodatek)
+
+- Zakázka `TEST-2026-OPR-CN-9981.json` (nová, prodaná, zámek nabídky 30. 11., vazba na deal 443 potvrzená) — TEST,
+  smazat na pokyn J. V. TEST 9877 a 9830 beze změny.
+- Deal 443: CN = TEST 9981, hodnota a údaje KL zapsány, fáze vrácena automatizací na 22.
