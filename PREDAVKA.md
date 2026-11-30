@@ -60,6 +60,19 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 - Test `src/test_pd3_825_828.js`; mutace [PD3] jádra 13, serveru 14; očekávané rozdíly
   `podklady/porovnani/ocekavane_pd3_2026-11-30.txt`.
 
+### NAV-A — `claude/nav-a` nad integrací 86a30c1 + PD3 ac2b676, značka NAVA, verze se nezvyšuje
+
+- #835 krok A (J. V. 30. 11.): ruční navázání zakázky na deal. Slučuje koordinace AŽ po main a po PD3
+  (při novém pushi PD3 znovu `git merge origin/claude/pd3-pipedrive`); revize Fable před sloučením.
+- Server `/api/pd/vazba` akce `navazat-nahled` / `navazat` (`netlify/lib/pd_navazani.mjs`): admin + vedoucí
+  obchodu (vyhraný deal jen admin), otisk, jeden PATCH (odkaz + CN řídící varianty jen se zaškrtnutím) PŘED
+  zápisem vazby, vazba `potvrzeno` + `zdroj: 'rucne'`, bez `PIPEDRIVE_ZAPIS` 503. „V pořádku“ (#723) i vedoucí.
+- UI: „Navázat na deal…“ v hlavičce zakázky (`src/ui/pd_vazba_ui.js`, `common.js`). Mez B284 (návrh, číslo
+  přidělí koordinace) v `BEZPECNOST_MEZE.md`.
+- Testy `netlify/test_nav_a_navazani.mjs`, `src/test_nav_a_ui.js`; vědomě upraveny `test_k40c_webhook.mjs`,
+  `src/test_ra_vazba_ui.js` (vedoucí „V pořádku“). Mutace [NAVA] jádro 7, server 17; RA #723 upraveny 2.
+- Dál: krok B (přepojení), C (odpojení prázdné kalkulace); zkouška na dealu TEST (body ve zprávě koordinaci).
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

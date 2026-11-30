@@ -132,6 +132,9 @@ const JADRA = ['engine.js', 'engine_proj.js', 'zaokrouhleni.js', 'marze.js', 'sa
    * a záznamu odeslání po tisku (Z1-4, K7-K1) a snímek odeslané nabídky
    * (K7-K2). Hlídají src/test_tisk_behem_ulozeni.js a src/test_snimek_po_tisku.js. */
   'ui/online_ui.js', 'ui/zamek_ui.js',
+  /* ui/pd_vazba_ui.js (NAV-A #835, 30. 11. 2026): „V pořádku“ a „Navázat na deal…“
+   * jen správce, výchozí přepis CN — zápis do dealu v Pipedrive. Hlídá src/test_nav_a_ui.js. */
+  'ui/pd_vazba_ui.js',
   /* zamek.js (#507): jen prohlížečové zmrazení polí snímku před uložením
    * zámku (K7-K2); serverová pravidla zámku hlídá netlify/mutace.mjs. */
   'zamek.js',
@@ -306,6 +309,8 @@ const PRIORITA = [
   'test_pp_pripominky.js', 'test_objednavka_proj.js', 'test_pp_k61.js',
   /* PD3 (30. 11. 2026) — #825 číslo v dialozích, #828 překlad věty, #826 záznam ověření fáze (rychlá sada) */
   'test_pd3_825_828.js',
+  /* NAV-A (30. 11. 2026) — #835 tlačítko a dialog ručního navázání na deal (rychlá sada) */
+  'test_nav_a_ui.js',
 ];
 
 /* Které sady vůbec pouštět: všechny, které si berou některé z obou jader.
@@ -334,6 +339,36 @@ function najdiSady() {
  *   proc   … co by se v praxi pokazilo, kdyby tuhle chybu někdo udělal doopravdy
  * ============================================================ */
 const MUTACE = [
+  /* NAV-A (30. 11. 2026): #835 krok A — tlačítko „Navázat na deal…“ a dialog. Hlídá
+   * src/test_nav_a_ui.js; server netlify/mutace.mjs [NAVA]. */
+  { nazev: "[NAVA] tlačítko Navázat na deal… všem", soubor: "ui/pd_vazba_ui.js",
+    hledej: "  if (!zak || !pdNavazatSmiUI() || pdVazbaZivaUI(zak)) return '';",
+    nahrad: "  if (!zak || pdVazbaZivaUI(zak)) return '';",
+    proc: "obchodník by viděl tlačítko, které mu server odmítne (403)", sady: ["test_nav_a_ui.js"] },
+  { nazev: "[NAVA] tlačítko i u zakázky s vazbou", soubor: "ui/pd_vazba_ui.js",
+    hledej: "  if (!zak || !pdNavazatSmiUI() || pdVazbaZivaUI(zak)) return '';",
+    nahrad: "  if (!zak || !pdNavazatSmiUI()) return '';",
+    proc: "navázání by se nabízelo i u navázané zakázky (přepojení je krok B)", sady: ["test_nav_a_ui.js"] },
+  { nazev: "[NAVA] výchozí volba bez přepisu CN", soubor: "ui/pd_vazba_ui.js",
+    hledej: "    ? [{ kod: 'cn', popis: 'Navázat a přepsat CN', primary: true }, { kod: 'bez', popis: 'Navázat bez přepisu CN' }",
+    nahrad: "    ? [{ kod: 'bez', popis: 'Navázat bez přepisu CN', primary: true }, { kod: 'cn', popis: 'Navázat a přepsat CN' }",
+    proc: "přepis CN by nebyl výchozí (J. V. 30. 11.: výchozí zaškrtnuto)", sady: ["test_nav_a_ui.js"] },
+  { nazev: "[NAVA] CN se přepíše vždy", soubor: "ui/pd_vazba_ui.js",
+    hledej: "prepisCn: v === 'cn'",
+    nahrad: "prepisCn: true",
+    proc: "volba „bez přepisu CN“ by CN v dealu stejně přepsala", sady: ["test_nav_a_ui.js"] },
+  { nazev: "[NAVA] odmítnutý deal výchozí Ano", soubor: "ui/pd_vazba_ui.js",
+    hledej: "{ nadpis: 'Odmítnutý deal', ano: 'Přesto navázat', ne: 'Nenavazovat', vychoziNe: true }",
+    nahrad: "{ nadpis: 'Odmítnutý deal', ano: 'Přesto navázat', ne: 'Nenavazovat' }",
+    proc: "Enter by navázal deal odmítnutý kvůli překlepu", sady: ["test_nav_a_ui.js"] },
+  { nazev: "[NAVA] vypnutý zápis nabídne potvrzení", soubor: "ui/pd_vazba_ui.js",
+    hledej: "  if (!n.zapisPovolen) { await hlaska(pdNavazatText(n)); return; }\n",
+    nahrad: "",
+    proc: "dialog by nabídl potvrzení, které server odmítne (503)", sady: ["test_nav_a_ui.js"] },
+  { nazev: "[NAVA] V pořádku i obchodníkovi (UI)", soubor: "ui/pd_vazba_ui.js",
+    hledej: "const PD_VAZBA_ROLE_SPRAVCE_UI = ['Administrátor', 'Vedoucí'];",
+    nahrad: "const PD_VAZBA_ROLE_SPRAVCE_UI = ['Administrátor', 'Vedoucí', 'Obchodník'];",
+    proc: "obchodník by viděl „V pořádku“ i „Navázat na deal…“, které mu server odmítne", sady: ["test_nav_a_ui.js"] },
   /* PP (25. 11. 2026, J. V.): #781 značky na snímku (pripominky.js — ověření, tah, SVG; UI odeslání),
    * #780 zvětšení (měřítko kolem kurzoru), #791 podpis objednávky PROJ na konci, #792 pořadí tlačítek
    * společné karty, #793 náhled Pipedrive jen administrátor. Hlídá src/test_pp_pripominky.js
