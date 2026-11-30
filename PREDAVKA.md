@@ -10,6 +10,11 @@
   zápisu prodeje; #835 ruční navázání dealu; #806 automatizace pojmenování dealu zůstává (návod).
 - Naše T1/T2: T2 (automatické CN z automatizace integrátora) neověřeno — testovací dealy z 27. 11. mají CN
   zapsané kalkulátorem, ne automatizací; ověřit na novém ručně založeném dealu.
+- **30. 11. odpoledne: spuštěno testovací sezení session_018mwHQJ3F2NkTiAFexsHgca** (prostředí
+  „kalkulator-testovani“, z `test`, větev `claude/testovani-kl-pipedrive`) na pokyn J. V.: 4 nové kalkulace
+  s kompletním krycím listem (OCK základní, OCK víc šachet, OCK víc zákazníků, PROJ kompletní), nové TEST dealy,
+  odeslání nabídky + prodej, porovnání pole po poli. Povolení J. V.: zápis do testovacích dealů. Výstup
+  `podklady/kola/STAV_KL_PIPEDRIVE_2026-11-30.md` v jeho větvi + shrnutí koordinaci.
 
 ---
 
