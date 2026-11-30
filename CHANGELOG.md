@@ -8,6 +8,17 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v30.11.2 — Rychlá K70-N3 — kopie zálohy na Disk se nezasekne, výsledek vždy v okně, větev claude/rychla-K70-N3
+
+- **#836 (K70-N3)** `src/ui/online_ui.js`: tlačítko „Zkopírovat zálohu na Disk teď“ v liště ukáže výsledek (úspěch
+  i chybu) v okně i mimo kartu Databáze; důvod selhání je v bublině tlačítka. Každý krok kopie má časový limit
+  (složka 15 s, sonda Disku 30 s, právo 3 min, výběr 5 min, stažení a zápis 15 min) → „Kopie se nedokončila — …“
+  a tlačítka záloh se uvolní (`ONLINE_STAV.pracuje` ve finally). `onlineUloz` nastaví `pracuje` až těsně před
+  odesláním a synchronní výjimku převede na odmítnutý slib — ukládání zakázek beze změny pořadí (revize Fable).
+- Test `src/test_k70n3_kopie_lista.js` 33/0 (pojistky 6/27 a 12/17 FAIL před opravou), `test_z2_disk_retence` 59/0,
+  harness `overit_k70n3_kopie_lista.mjs`, mutace [K70N3] 14/14. Kolo VŠE ZELENÉ, SHODA 395/395. Fable SLOUČIT;
+  N1 (druhý klik během opuštěného zápisu) jako doplněk.
+
 ## v30.11.1 — MT4 — testy krycího listu RP a robustní harness připomínek (jen testy), větev claude/mt4-mutace
 
 - **Mutace T2b a N1 D2** (Actions #219, `src/kryci.js`) přežily, protože K70-I3 v testech G/H odesílá přes

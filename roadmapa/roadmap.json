@@ -10234,14 +10234,17 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
-      "dulezitost": "vysoka",
+      "stav": "hotovo",
+      "verze": "v30.11.2",
+      "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
       "kolo": 70,
-      "cekaNa": "koordinace: rychlá oprava hned po main (Fable SLOUČIT); doplněk N1 souběžný zápis po limitu",
-      "nazev": "Kopie zálohy na Disk: tlačítko v liště tiše selže a tlačítka zálohy zůstanou zamčená (operace visí) — od 24. 11. žádná kopie na Disku",
-      "proc": "J. V. 30. 11. (engscalc): klik bez reakce, po F5 tlačítka Zálohovat / Zkopírovat / Stáhnout / Obnovit šedá i po 5 min. Noční zálohy na serveru fungují."
+      "nazev": "Tlačítko „⚠ Zkopírovat zálohu na Disk teď“ v liště nahoře při selhání nic neukáže (výsledek jen v hlášce, kterou lišta nekreslí)",
+      "proc": "Kolo 70A (TESTOVÁNÍ 4, STAV_KOLO70A 1fe1923). J. V. 30. 11. na ostrém webu klikl a „nic se nestalo“; poslední kopie na Disku 24. 11. Ověřeno na testu i v kódu main 4e69c27.",
+      "vetev": "claude/rychla-K70-N3",
+      "detail": "onlineKopieDiskTed (src/ui/online_ui.js): výsledek ručního pokusu (chyba i úspěch) mimo otevřenou kartu Nastavení → Databáze modálem hlaska() (kopieDiskTedVysledek; v kartě Databáze jen dosavadní hláška); selhání zapíše ONLINE_STAV.kopieDiskCeka = { duvod: 'chyba', text } (kopieDiskTedSelhani) → důvod v bublině tlačítka v liště i v kartě Databáze; návod po zamítnutém právu „vyberte složku „_Zaloha Netlify DB“ na Disku Google a zápis povolte“, zrušený výběr s návodem. Doplněk koordinace (J. V. 30. 11. ~13:00, tlačítka záloh v kartě Databáze šedá i po F5 = ONLINE_STAV.pracuje zůstalo true): časové limity kroků kopie (kopieDiskLimit, KOPIE_DISK.limitMs: načtení složky 15 s, sonda Disku 30 s, právo 3 min, výběr 5 min, kopie 15 min) → hláška „Kopie se nedokončila — …“ a pracuje = false; onlineUloz nastaví pracuje až před odesláním a synchronní výjimku převede na odmítnutý slib. Test src/test_k70n3_kopie_lista.js, harness overit_k70n3_kopie_lista.mjs, mutace [K70N3] 14/14. Fable SLOUČIT; N1 (souběžný zápis po limitu) jako doplněk.",
+      "hotovoV": "v30.11.2"
     },
     {
       "id": "837",
