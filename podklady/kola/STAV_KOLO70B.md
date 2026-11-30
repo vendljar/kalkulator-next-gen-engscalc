@@ -98,3 +98,8 @@ Test mezitím v27.11.3 (`9d39cd4`); od kandidáta 694ddeef se měnil jen dotisk 
 - Zakázka `TEST-2026-OPR-CN-9981.json` (nová, prodaná, zámek nabídky 30. 11., vazba na deal 443 potvrzená) — TEST,
   smazat na pokyn J. V. TEST 9877 a 9830 beze změny.
 - Deal 443: CN = TEST 9981, hodnota a údaje KL zapsány, fáze vrácena automatizací na 22.
+
+**Rozhodnutí K70-B2 (J. V. 30. 11., předala koordinace):** u nabídky PROJ v cizím jazyce se do Pipedrive bude zapisovat
+v EUR (Platby 1–8, hodnota dealu, měna dealu EUR). Roadmapa #830, samostatná dávka po main. Kolo 70 B uzavřeno.
+Testovací záznamy (zakázka TEST 9981, dealy 439 / 442 / 443, organizace 1876, osoby 2934–2938) zůstávají do kola po
+nasazení do main.
