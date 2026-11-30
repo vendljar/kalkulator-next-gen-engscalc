@@ -16,3 +16,11 @@ Souhlas J. V. se zápisem na testengscalc dán v tomto sezení 30. 11.; zápis d
 Webhook „Vygenerovat nabídku“ je omezený na deal 432 a nemění se. Vazba bez změny automatizace: deal id
 v Controllingu (administrátor, `ctrlUiPdDeal`) + pole dealu „Odkaz na kalkulaci“ míří na kalkulaci
 (`pd_overeni.mjs`, zdroj „odkaz“). Stav „čeká / V pořádku“ se týká jen vazby z webhooku — zde nevzniká.
+
+## Průběh (WIP)
+
+- KL1 9991 / deal 444: KL 101/101 vyplněno, odeslání zapsáno (poznámka), prodej zapsán, deal přečten — sedí.
+- KL2 9992 / deal 445: 2 typy šachet (1 + 2 ks), odeslání + prodej zapsány, poznámka šachet v dealu — sedí.
+- KL4 9994 / deal 447: řídící varianta 2 (`…9994.2`), nový plán plateb; Platby 1, 2, 4, 5 + kalendář zapsány — sedí.
+- Automatizace Pipedrive při založení dealu sama vyplní CN = „CN-<id>“, Splatnost 14, splátky 50 / 40 a přejmenuje
+  deal → odeslání se zastaví („Deal patří nabídce CN-444“). Podle K60-I1 var. A přepsáno CN v dealu ručně.
