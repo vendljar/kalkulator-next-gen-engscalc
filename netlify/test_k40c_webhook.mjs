@@ -389,7 +389,9 @@ nastavIco(D5, ICO1);
 const r5 = await zalozRucne(cn5);
 const S5 = r5.soubor;
 await volej(D5.id);
-/* RA #723 (J. V. 23. 11. 2026): „V pořádku“ jen administrátor — cizí obchodník i autor 403. */
+/* RA #723 (J. V. 23. 11. 2026): „V pořádku“ jen správce — cizí obchodník i autor 403.
+ * NAV-A #835 (J. V. 30. 11. 2026): správce = administrátor NEBO vedoucí obchodu
+ * (vědomá změna: dřív vedoucí 403). */
 {
   const raz = zakazka(S5).uloRazitko, pocet = zakazka(S5).protokol.length;
   r = await vazba(S5, 'potvrdit', cCizi);
@@ -397,18 +399,16 @@ await volej(D5.id);
     && zakazka(S5).pdVazbaWebhook.stav === 'ceka' && zakazka(S5).uloRazitko === raz && zakazka(S5).protokol.length === pocet, r);
   r = await vazba(S5, 'potvrdit', cAutor);
   test('RA #723: „V pořádku“ autorem zakázky → 403, vazba „ceka“', r.status === 403 && zakazka(S5).pdVazbaWebhook.stav === 'ceka'
-    && zakazka(S5).uloRazitko === raz, r);
-  await post(uzivatele, 'http://x/api/uzivatele', { akce: 'zaloz', email: 'vedouci.ra@priklad.cz', jmeno: 'Vedoucí RA', role: 'Vedoucí', heslo: 'Heslo12345x' }, cA);
-  const cVed = await login('vedouci.ra@priklad.cz', 'Heslo12345x');
-  r = await vazba(S5, 'potvrdit', cVed);
-  test('RA #723: „V pořádku“ vedoucím → 403', !!cVed && r.status === 403 && zakazka(S5).pdVazbaWebhook.stav === 'ceka', r);
+    && zakazka(S5).uloRazitko === raz && /administrátor nebo vedoucí obchodu/.test(r.chyba || ''), r);
   r = await vazba(S5, 'chybna', cAutor);
   test('RA #723: „Vazba je chybná“ autorem dál projde (200, stav „ceka“)', r.status === 200 && zakazka(S5).pdVazbaWebhook.stav === 'ceka'
     && !!zakazka(S5).pdVazbaWebhook.nahlaseno, r);
+  await post(uzivatele, 'http://x/api/uzivatele', { akce: 'zaloz', email: 'vedouci.ra@priklad.cz', jmeno: 'Vedoucí RA', role: 'Vedoucí', heslo: 'Heslo12345x' }, cA);
+  const cVed = await login('vedouci.ra@priklad.cz', 'Heslo12345x');
+  r = await vazba(S5, 'potvrdit', cVed);
+  test('NAV-A #835: „V pořádku“ vedoucím obchodu → 200, stav „potvrzeno“, protokol', !!cVed && r.status === 200
+    && zakazka(S5).pdVazbaWebhook.stav === 'potvrzeno' && zakazka(S5).protokol.some((p) => /potvrdil/.test(p.co)), [r.status, zakazka(S5).pdVazbaWebhook]);
 }
-r = await vazba(S5, 'potvrdit', cA);
-test('„V pořádku“ administrátorem → 200, stav „potvrzeno“, protokol', r.status === 200 && zakazka(S5).pdVazbaWebhook.stav === 'potvrzeno'
-  && zakazka(S5).protokol.some((p) => /potvrdil/.test(p.co)), [r.status, zakazka(S5).pdVazbaWebhook]);
 r = await vazba(S5, 'potvrdit', cA);
 test('… podruhé 409 (není co potvrzovat)', r.status === 409);
 r = await volej(D5.id);

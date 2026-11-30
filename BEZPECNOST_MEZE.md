@@ -2662,3 +2662,29 @@ Testy `netlify/test_po_116_odeslani.mjs` (simulátor), `src/test_po_116_ui.js`, 
   se uplatní až po parsování (jen přihlášení s právem, strop Netlify 6 MB; test 413).
 - **B281 — okno mezi čtením dealu a zápisem — PŘIJATO (jako B277).** Otisk náhledu nese `update_time`, PATCH jde jen
   se změněnými poli.
+
+## NAV-A — ruční navázání zakázky na deal (#835 krok A, dávka NAV-A, 30. 11. 2026) — NÁVRH, rozhoduje J. V.
+
+Zapsáno jako návrh v souladu s rozhodnutím J. V. 30. 11. 2026 (`podklady/ROZHODNUTI_LOG.md`, „Ruční navázání
+zakázky na deal“; návrh Fable `podklady/navrhy/NAVRH_NAVAZANI_DEALU.md`). Číslo meze přidělí koordinace.
+
+- **B284 — kdo si zvolí číslo dealu, získá do něj zápis — ZÚŽENO na správce (návrh).** Ruční navázání je cesta,
+  kterou audit BZ zavíral (B235/B236): navázaný deal pak pustí odeslání, prodej, poznámky i organizaci. Proto:
+  · smí jen **administrátor a vedoucí obchodu**, role z relace na serveru (`pdVazbaSmiNavazat`); obchodník ani
+    autor zakázky ne. Kdo smí navazovat, smí i potvrdit vazbu z webhooku — „V pořádku“ (#723) teď smí i vedoucí
+    obchodu (`pdVazbaSmiPotvrdit`), jinak by ruční cesta byla silnější než potvrzení (R2);
+  · vyhraný deal jen administrátor, ztracený a smazaný nikdo; zakázka s jiným dealem nebo živou vazbou ne,
+    obsazený deal (rejstřík webhooku deal → jiná zakázka, nebo „Odkaz na kalkulaci“ míří jinam) ne — přepojení
+    je krok B; deal u zakázky odmítnutý (zrušená vazba) jen výslovným „Přesto navázat“;
+  · dvoukrokově: náhled jen čte (deal, název organizace), potvrzení nese otisk (deal, `update_time`, oba možné
+    PATCH, razítko zakázky, odmítnutí) a běží výhradně na deal (týž klíč jako webhook) i na zakázku;
+  · do dealu jen **jeden PATCH**: odkaz na kalkulaci, a číslo nabídky (číslo řídící varianty) jen při nesouladu
+    a se zaškrtnutím; hlavička zakázky se z dealu nedoplňuje; PATCH jde PŘED zápisem vazby — chyba Pipedrive
+    nenechá vazbu bez odkazu v dealu (R4); bez `PIPEDRIVE_ZAPIS = ano` se navázání nepovolí (náhled ano);
+  · vazba `zdroj: 'rucne'`, `stav: 'potvrzeno'` píše jen server (`pdVazbaNorm`, `pdVazbaDrz`); protokol zakázky
+    „ručně navázal“ bez údajů z Pipedrive; strop 20 pokusů za hodinu na uživatele a 10 potvrzení na deal.
+  **Co nehlídá:** správce, který se v čísle dealu splete a náhled odklikne, naváže cizí deal (náhled ukáže název
+  dealu a organizace — IČO organizace proti zakázce se neporovnává); zakázku s ručně zapsaným `pdDealId` týž deal
+  bez rejstříku webhooku jiná zakázka „neobsadí“ (rejstřík zakázek deal nenese); souběh ve dvou instancích funkce
+  zachytí jen otisk (`update_time` dealu po prvním PATCH), ne výhradní úsek; automatizace účtu Pipedrive po přepisu
+  CN (R3) aplikace nevidí — ověřit na dealu TEST. Stopa: protokol zakázky a log funkce (`pd_vazba:` jen číslo dealu).

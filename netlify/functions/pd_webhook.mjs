@@ -288,6 +288,8 @@ async function zpracuj(req, dealId, ULO, G) {
       /* #734: kalkulaci založil webhook — vazba dokládá zápis (pdVazbaDokladaZapis)
        * i když autorem je vlastník dealu, ne technický účet. Píše jen server. */
       ...((!stara || (vazbaPlati && vazbaPlati.zalozil)) ? { zalozil: true } : {}),
+      /* NAV-A #835: ručně navázaná vazba zůstane ručně navázaná (píše jen server). */
+      ...(vazbaPlati && vazbaPlati.zdroj ? { zdroj: vazbaPlati.zdroj } : {}),
       /* Revize K40c N1: po výpadku ARES se otisk IČO NEUKLÁDÁ — další doručení
        * se stejným IČO se zeptá znovu (u 'neplatne' / 'nenalezeno' ne). */
       icoOtisk: aresVolano && ares !== 'vypadek' ? icoOtisk : (vazbaPlati ? vazbaPlati.icoOtisk : ''),
