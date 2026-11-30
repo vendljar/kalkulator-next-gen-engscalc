@@ -128,7 +128,7 @@ console.log('\n--- 4. napojení UI ---');
   test('Prodáno: prodRidiciSrovnej PŘED uložením (téže uložení)', /prodRidiciSrovnej\(ZAK\)[\s\S]*prodUiUloz\(\)/.test(prodej), prodej.slice(0, 200));
   test('Prodáno: při neuložení se řídící i stopa hlavičky vrátí', /if \(!r\.ok\)[\s\S]*p\.x\.ridici = p\.ridici/.test(prodej));
   test('Prodáno: hláška „Prodaná varianta X je teď řídící." přes progZprava',
-    /'Prodaná varianta ' \+ variantaCislo\(ZAK, v\) \+ ' je teď řídící\.'/.test(prodej) && /progZprava\(t\)/.test(prodej));
+    /'Prodaná varianta ' \+ variantaCisloDialog\(ZAK, v\) \+ ' je teď řídící\.'/.test(prodej) && /progZprava\(t\)/.test(prodej));
   test('Prodáno: otevřená varianta = prodaná (výběr „… · řídící")', /if \(novaRidici\) ZAK\.aktivni = v\.id/.test(prodej));
   const varR = (zak.match(/function varRidici\([\s\S]*?\n\}/) || [''])[0];
   test('varRidici: po prodeji odmítne s hláškou (prodRidiciZamceno)', /prodRidiciZamceno\(ZAK, id\)/.test(varR) && /hlaska\(proc\)/.test(varR)

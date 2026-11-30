@@ -284,11 +284,32 @@ export function pdWebhookCisloVarianta(cislo) {
   return m ? { zaklad: m[1], pripona: Number(m[2]) } : { zaklad: c, pripona: 0 };
 }
 
-/* Má uložená zakázka variantu s příponou `pripona` (v.pripona === N)? Jen ČTE. */
+/* Má uložená zakázka variantu s příponou `pripona`? Jen ČTE. #832: přípona
+ * jako na papíře (variantaPriponaVZakazce: pole `pripona`, u starších variant
+ * pořadí) — dřív jen pole `pripona`. */
 export function pdWebhookVariantaPripona(zak, pripona) {
   if (!zak || typeof zak !== 'object' || !Number.isInteger(pripona) || pripona < 1) return false;
+  const f = globalThis.variantaPriponaVZakazce;
   return (Array.isArray(zak.varianty) ? zak.varianty : [])
-    .some((v) => !!v && typeof v === 'object' && v.pripona === pripona);
+    .some((v) => !!v && typeof v === 'object' && (typeof v.pripona === 'number' ? v.pripona === pripona
+      /* bez pole jen platná varianta (id) a pořadí jako na papíře; jiný tvar pole (text) = ne */
+      : v.pripona == null && typeof v.id === 'string' && !!v.id && typeof f === 'function' && f(zak, v) === pripona));
+}
+
+/* #832 (K70-B3): CN dealu „<číslo kalkulace>.N“ (případně s písmenem
+ * zákazníka) ukazuje na variantu N, kterou zakázka NEMÁ → N; jinak 0.
+ * Pro jasnou hlášku místo obecného „deal patří jiné nabídce“. */
+export function pdWebhookCisloVariantaChybi(cisloKalkulace, cnDealu, zak) {
+  const k = pdWebhookCisloKlic(cisloKalkulace);
+  if (!k) return 0;
+  const v = pdWebhookCisloVarianta(pdWebhookCisloZaklad(cnDealu).zaklad);
+  return v.pripona > 0 && pdWebhookCisloKlic(v.zaklad) === k && !pdWebhookVariantaPripona(zak, v.pripona) ? v.pripona : 0;
+}
+
+/* Věta pro CN s neexistující variantou (#832) — webhook, prodej i odeslání. */
+export function pdWebhookVariantaChybiText(cnDealu, pripona, cisloKalkulace) {
+  return 'Číslo nabídky v dealu (' + String(cnDealu || '') + ') ukazuje na variantu .' + pripona + ', kterou kalkulace '
+    + String(cisloKalkulace || '') + ' nemá. Nic se nezměnilo — opravte číslo nabídky v Pipedrive.';
 }
 
 /* Vlastník dealu (#115 B) s písmenem zákazníka: CN dealu patří kalkulaci
@@ -298,6 +319,10 @@ export function pdWebhookVariantaPripona(zak, pripona) {
 export function pdWebhookCisloSedi(cisloKalkulace, cnDealu, zak) {
   const k = pdWebhookCisloKlic(cisloKalkulace);
   if (!k || k === pdWebhookCisloKlic(cnDealu)) return true;
+  /* #832 (K70-B3): „<číslo kalkulace>.N“ bez písmene = varianta N téže zakázky
+   * (odeslání / prodej varianty 2 zapíše „….2“) — jen když ji zakázka má. */
+  const vc = pdWebhookCisloVarianta(cnDealu);
+  if (vc.pripona > 0 && pdWebhookCisloKlic(vc.zaklad) === k && pdWebhookVariantaPripona(zak, vc.pripona)) return true;
   const r = pdWebhookCisloZaklad(cnDealu);
   if (!r.pismeno || !pdWebhookPismeno(zak, r.pismeno)) return false;
   if (pdWebhookCisloKlic(r.zaklad) === k) return true;

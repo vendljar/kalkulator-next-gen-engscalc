@@ -60,6 +60,22 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 - Testy `src/test_pde_830_eur.js`, `netlify/test_pde_830_eur.mjs`; úprava `src/test_dt_datum_tisku.js` (sandbox
   s `L`). Mutace [PDE]; opraveny 2 mutace [PD2] Platby (nový řádek pdnPlatby).
 
+### PD3 — `claude/pd3-pipedrive` nad integrací 59a283d (v30.11.1), značka PD3, verze se nezvyšuje
+
+- Slučuje koordinace AŽ PO nasazení testu do main; revize Fable před sloučením (zařídí koordinace).
+- #826 (K70-B-I1) hotovo: po zápisu prodeje se fáze ověří čtením dealu. Záznam `prodano.pipedrive.faze`
+  { overuje | overena | vracena, cil, dal }; akce `overeni` v `/api/pd/prodej` (jen GET dealu), prohlížeč volá
+  na pozadí po 3 s a podle `dalsiZaMs` (lhůta 8 s od zápisu, čas ze záznamu serveru). Vrácená fáze → text J. V.
+  „Pipedrive vrátil fázi — doplňte kontaktní osobu s telefonem a e-mailem“ (hláška, karta, protokol).
+  Simulátor: `pdSimNastav({ automatizace, hodiny })`. Testy `netlify/test_pd3_826_faze.mjs`, `overit_pv_prodej.mjs`.
+- #825 (K70-B1) hotovo: `variantaCisloDialog` (zamek.js) v dialozích Prodáno / Odemčení prodeje / Odemknutí /
+  „Varianta je uzamčená“ / „Prodaná varianta je řídící“. Nález mimo rozsah: historie prodeje (prodServer `cislo`)
+  u zakázky jen PROJ dál zapisuje předlohu OCK — navrženo jako nový nález.
+- #828 hotovo: český text beze změny („naši“ je správný 4. pád); `trPd3` + značka `pd3Tisk` ve snímku podmínek.
+  Šablona Word PROJ v8 má podle K66-I1 tvar „naší“ (gramaticky chybný) — rozhodne J. V.
+- Test `src/test_pd3_825_828.js`; mutace [PD3] jádra 13, serveru 14; očekávané rozdíly
+  `podklady/porovnani/ocekavane_pd3_2026-11-30.txt`.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

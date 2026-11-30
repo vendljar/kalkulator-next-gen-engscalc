@@ -252,7 +252,9 @@ console.log('\n===== 7. ČÍSLO VARIANTY S PÍSMENEM (…9940.2-B) =====\n');
     W.pdWebhookCisloSedi('CN-1', 'CN-1.2-B', z));
   test('pdWebhookCisloSedi: „CN-1.7-B" (varianta .7 není) → false; „CN-1.2-C" (C není) → false; „CN-2.2-B" → false',
     !W.pdWebhookCisloSedi('CN-1', 'CN-1.7-B', z) && !W.pdWebhookCisloSedi('CN-1', 'CN-1.2-C', z) && !W.pdWebhookCisloSedi('CN-1', 'CN-2.2-B', z));
-  test('pdWebhookCisloSedi: „CN-1.2" BEZ písmene na „CN-1" → false (jako dřív)', !W.pdWebhookCisloSedi('CN-1', 'CN-1.2', z));
+  /* PD3 #832 (K70-B3, J. V. 30. 11. 2026): číselná přípona existující varianty sedí i bez písmene. */
+  test('pdWebhookCisloSedi: „CN-1.2" BEZ písmene na „CN-1" s variantou .2 → true (#832); „CN-1.7" → false',
+    W.pdWebhookCisloSedi('CN-1', 'CN-1.2', z) && !W.pdWebhookCisloSedi('CN-1', 'CN-1.7', z));
   const bezB = G.novaZakazka(); G.klonujVariantu(bezB, bezB.varianty[0].id);
   test('pdWebhookCisloSedi: „CN-1.2-B" u zakázky s variantou .2, ale bez B → false', !W.pdWebhookCisloSedi('CN-1', 'CN-1.2-B', bezB));
 }
@@ -283,8 +285,8 @@ test('navázaný deal přepsaný na „….7-B" (varianta .7 není) → 409 jako
   r.status === 409 && zakazka(S7).uloRazitko === raz7, r);
 nastavCn(D7, cn(D7) + '.2');
 r = await volej(D7.id);
-test('navázaný deal „….2" BEZ písmene → 409 jako dřív (chování bez písmene se nemění)',
-  r.status === 409 && zakazka(S7).uloRazitko === raz7, r);
+/* PD3 #832 (K70-B3): navázaný deal „….2" bez písmene = varianta 2 téže zakázky → 200 (dřív 409). */
+test('navázaný deal „….2" BEZ písmene → 200 (#832, varianta .2 v zakázce je)', r.status === 200 && r.soubor === S7, r);
 test('po všech doručeních dalsiZakaznici a vzRidici beze změny', vz(zakazka(S7)) === vz(pred7));
 /* b) zakázka s variantou .2, ale BEZ zákazníka B → jako dnes (nová kalkulace). */
 const S8 = ulozZakazku(cn(D8), [], sVariantou);
