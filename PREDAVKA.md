@@ -60,7 +60,7 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 - Test `src/test_pd3_825_828.js`; mutace [PD3] jádra 13, serveru 14; očekávané rozdíly
   `podklady/porovnani/ocekavane_pd3_2026-11-30.txt`.
 
-### NAV-A — `claude/nav-a` nad integrací 86a30c1 + PD3 ac2b676, značka NAVA, verze se nezvyšuje
+### NAV-A — `claude/nav-a` nad integrací fbd1f59 + PD3 ac2b676, značka NAVA, verze se nezvyšuje
 
 - #835 krok A (J. V. 30. 11.): ruční navázání zakázky na deal. Slučuje koordinace AŽ po main a po PD3
   (při novém pushi PD3 znovu `git merge origin/claude/pd3-pipedrive`); revize Fable před sloučením.
@@ -70,7 +70,9 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 - UI: „Navázat na deal…“ v hlavičce zakázky (`src/ui/pd_vazba_ui.js`, `common.js`). Mez B284 (návrh, číslo
   přidělí koordinace) v `BEZPECNOST_MEZE.md`.
 - Testy `netlify/test_nav_a_navazani.mjs`, `src/test_nav_a_ui.js`; vědomě upraveny `test_k40c_webhook.mjs`,
-  `src/test_ra_vazba_ui.js` (vedoucí „V pořádku“). Mutace [NAVA] jádro 7, server 17; RA #723 upraveny 2.
+  `src/test_ra_vazba_ui.js` (vedoucí „V pořádku“). Revize plánu Fable P1–P9 zapracována (6a4ce54).
+  Kolo nad d4573fd: VŠE ZELENÉ (577 + 474 hodiny, 12/12 statické), S3 SHODA 395/395 proti origin/test;
+  mutace [NAVA] jádro 8/8, server 22/22, RA #723 3/3.
 - Dál: krok B (přepojení), C (odpojení prázdné kalkulace); zkouška na dealu TEST (body ve zprávě koordinaci).
 
 ## Čeká na J. V.
