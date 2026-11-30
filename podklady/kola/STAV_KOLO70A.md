@@ -117,6 +117,40 @@ Podnět: J. V. 30. 11. (přes koordinaci) — opravená čeština nahraná na ma
      Zrušený výběr složky: „Kopie na Disk se nepořídila — složka nebyla vybrána.“ Zmizelá složka (#574): česká hláška a nový výběr.
      Jiná složka než „_Zaloha Netlify DB“: chyba před zápisem.
 
+## Tlačítko „⚠ Zkopírovat zálohu na Disk teď“ v liště nic neukáže (hlášení J. V. 30. 11., návrh ID K70-N3)
+
+**Příčina (kód main 4e69c27 = test 30.11.1, `onlineKopieDiskTed` a `kopieDiskProved` jsou stejné):**
+- `onlineKopieDiskTed` (src/ui/online_ui.js) hlásí výsledek **jen přes `onlineZprava()`**, tedy zápisem do `ONLINE_STAV.hlaska`.
+- Tu vykreslují jen přihlašovací překryv, karta Nastavení → Databáze, online panel a karta zakázky. **Lišta nahoře (`renderOnlineLista`) ji nevykresluje.**
+- Tlačítko v liště se proto po kliknutí jen na chvíli zablokuje, pak **každé selhání skončí bez viditelné hlášky** a žlutý pruh zůstane. `kopieDiskCeka` se maže jen při úspěchu.
+- Tichý konec nastane i u větví, které hlášku mají:
+  - složka nevybrána nebo výběr zrušen;
+  - prohlížeč bez `showDirectoryPicker`;
+  - zamítnuté povolení (`requestPermission` → „denied“ bez dialogu prohlížeče);
+  - výjimka „User activation is required“;
+  - zmizelá složka (#574) a jakákoli chyba kopie.
+- Dialog s heslem se ukáže, jen když se dojde až do `kopieDiskProved`. J. V. žádný dialog neviděl, takže kopie skončila **dřív**: složka, právo nebo výběr.
+- Podmínka „už zkopírováno“ v ruční cestě není. `uloPravo(h, true)` (tiché) se volá jen v samočinné kopii po přihlášení, tlačítko volá `uloPravo(h, false)`.
+
+**Ověřeno na testu** (Playwright, účet správce, tlačítko `#online-lista-kopie-disk`). Složka se podvrhla v prohlížeči, na server ani do složky se nic nezapsalo:
+
+| případ | hláška v `ONLINE_STAV.hlaska` | vidět | pruh |
+|---|---|---|---|
+| zapamatovaná složka, právo „denied“ | ano | **ne** | zůstal |
+| zapamatovaná složka, `requestPermission` vyhodí „User activation is required…“ | ano | **ne** | zůstal |
+| bez složky, výběr zrušen | „Kopie na Disk se nepořídila — složka nebyla vybrána.“ | **ne** | zůstal |
+| bez složky, prohlížeč bez `showDirectoryPicker` | „… neumí zapisovat do složky …“ | **ne** | zůstal |
+| bez složky, skutečný výběr (headless) | „… složka nebyla vybrána.“ | **ne** | zůstal |
+| kontrast: totéž tlačítko v Nastavení → Databáze | „… složka nebyla vybrána.“ | **ano** | — |
+
+**Návrh opravy (rychlá cesta, nemění cenu ani dokument):**
+1. Výsledek ručního `onlineKopieDiskTed` ukázat i mimo Nastavení: chybu i úspěch modálem `hlaska()` (src/ui/dialog.js), nejlépe vždy, když tlačítko nebylo stisknuto v otevřené kartě Databáze.
+2. Při selhání přepsat `ONLINE_STAV.kopieDiskCeka = { duvod: 'chyba', text: <důvod> }`, aby lišta (title) a karta Databáze ukázaly poslední důvod.
+3. Test: klik na `#online-lista-kopie-disk` se zamítnutým právem, se zrušeným výběrem a bez pickeru musí ukázat `#dlg` s důvodem. Pojistka: na 4e69c27 test selže (žádný `#dlg`), po opravě projde.
+
+**Co může J. V. udělat hned:** otevřít Nastavení → Databáze a kliknout na „Zkopírovat zálohu na Disk teď“ tam. Hláška s důvodem se pak ukáže.
+Při zamítnutém právu se složka po prvním neúspěchu zapomene, takže druhý klik nabídne výběr složky „_Zaloha Netlify DB“.
+
 ## A1 — sestavení a weby
 
 - `build.py` (KNG_NEZVYSOVAT_VERZI=1) nad 694ddee a 4e69c27: obě sestavení projdou. **Web testu = sestavení kandidáta, web main = sestavení main** bajt po bajtu
