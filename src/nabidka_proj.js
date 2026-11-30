@@ -703,6 +703,11 @@ function nabidkaProjData(zak, varianta, lang, moznosti) {
   if (!(moznosti && moznosti.zive) && typeof zamekNabidkaPohled === 'function') varianta = zamekNabidkaPohled(varianta);
   const L = lang || 'cz';
   const P = t => (L !== 'cz' && typeof tr === 'function') ? tr(t, L) : t;
+  /* PD3 #828: řádky rozsahu přes trPd3 — heslo „naši STUDII…“ jen u neodeslané
+   * nabídky a odeslané po PD3 (značka pd3Tisk ve snímku podmínek PROJ). */
+  const pd3 = !(varianta && varianta.zamek && varianta.zamek.zamceno)
+    || !!(varianta.data && varianta.data.kryciProj && varianta.data.kryciProj.zmrazenoPodminky && varianta.data.kryciProj.zmrazenoPodminky.pd3Tisk === 1);
+  const P3 = t => (L !== 'cz' && typeof trPd3 === 'function') ? trPd3(t, L, pd3) : P(t);
   const d = (varianta && varianta.data) || {};
   const pj = d.proj || {};
   /* Otisk / výpočet, měna, obchodní zaokrouhlení, sleva a ceny sekcí před
@@ -951,7 +956,7 @@ function nabidkaProjData(zak, varianta, lang, moznosti) {
        * a každý bod začíná pomlčkou přes celou šířku. Opakovat tentýž štítek
        * na každém řádku bylo hůř čitelné. Skupiny bez hlavičky části (blok
        * ZAMĚŘENÍ) dostanou podnadpis ze svého štítku. */
-      const vstup = b.radky.filter(radekVRozsahu).map(x => [P(zneni(x[0])), x[1] ? P(zneni(x[1])) : '']);
+      const vstup = b.radky.filter(radekVRozsahu).map(x => [P3(zneni(x[0])), x[1] ? P3(zneni(x[1])) : '']);
       const radky = [];
       let i = 0;
       const jeHlavicka = r => !r[1];

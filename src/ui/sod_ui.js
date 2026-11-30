@@ -602,7 +602,7 @@ async function prodejUiProdej(strana) {
   /* VZ-E4 (#603): u víc zákazníků se prodává zákazníkovi (karta Zákazníci
    * zakázky, potvrzení před → po) — zákazník podle otevřeného. */
   if (typeof vzProdejZKryciho === 'function' && vzProdejZKryciho(v)) return;
-  if (!await potvrd('Označit variantu ' + variantaCislo(ZAK, v) + ' jako PRODANOU k ' + prodUiDatumText(datum) + '?\n\n'
+  if (!await potvrd('Označit variantu ' + variantaCisloDialog(ZAK, v) + ' jako PRODANOU k ' + prodUiDatumText(datum) + '?\n\n'
     + '– krycí list i hlavička zakázky se definitivně zamknou (odemknout smí jen vedoucí nebo administrátor),\n'
     + '– controlling vezme zakázku jako prodanou k tomuto datu,\n'
     + '– pak se ukáže, co se zapíše do Pipedrive (údaje krycího listu, hodnota dealu, přesun do fáze Vyhrané '
@@ -643,7 +643,7 @@ async function prodejUiProdej(strana) {
     hlaska(prodNeulozenoText('prodej', r.duvod));
   } else {
     if (novaRidici) {
-      const t = 'Prodaná varianta ' + variantaCislo(ZAK, v) + ' je teď řídící.';
+      const t = 'Prodaná varianta ' + variantaCisloDialog(ZAK, v) + ' je teď řídící.';
       PROD_UI.info = t; PROD_UI.infoZak = ZAK;
       if (typeof progZprava === 'function') progZprava(t);
     }
@@ -685,7 +685,7 @@ async function prodejUiOdemkni() {
   if (!p) return;
   if (!prodUiSmiOdemknout()) { hlaska('Odemknout prodej smí vedoucí nebo administrátor.'); return; }
   if (typeof nahledStop === 'function' && nahledStop('odemčení prodeje')) return;
-  const duvod = await dotaz('Odemčení prodeje varianty ' + variantaCislo(ZAK, p.v)
+  const duvod = await dotaz('Odemčení prodeje varianty ' + variantaCisloDialog(ZAK, p.v)
     + '.\n\nUveďte důvod (uloží se do historie zakázky):', '');
   if (duvod === null) return;
   const zaloha = JSON.parse(JSON.stringify(p.prodano));

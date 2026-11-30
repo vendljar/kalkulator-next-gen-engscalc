@@ -617,6 +617,10 @@ function podminkySnimek(firma, casti) {
    * kalkulace (dávka RP) v nabídce CN: řádky specifikace a rozpis ceny. Nabídka
    * odeslaná bez značky se dotiskne bez nich (nabidkaRpTisk v nabidka.js). */
   out.rpTisk = 1;
+  /* PD3 #828 (30. 11. 2026): značka „odesláno po PD3“ — v EN/DE/FR nabídce PROJ
+   * se přeloží věta „je možné naši STUDII…“ (trPd3). Odeslaná bez značky se
+   * dotiskne, jak odešla (věta česky). */
+  out.pd3Tisk = 1;
   const lm = podmLhutyModul();
   if (out.nabidkaProj && lm) out.lhutyProj = lm.lhutyProjEf(firma && typeof firma === 'object' ? firma.lhutyProj : undefined);
   return out;
