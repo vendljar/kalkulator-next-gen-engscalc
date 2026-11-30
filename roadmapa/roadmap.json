@@ -10214,13 +10214,14 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
-      "cekaNa": "dávka: SJ (claude/sj-sablony-jmeno)",
       "nazev": "Tabulka šablon: „soubor: …“ pod verzí + upozornění na stejné jméno souboru při nahrání",
-      "proc": "J. V. 30. 11.: jméno souboru „…PROJ_v9“ zaměněno za verzi (#805 na main ve skutečnosti v7)."
+      "proc": "J. V. 30. 11.: jméno souboru „…PROJ_v9“ zaměněno za verzi (#805 na main ve skutečnosti v7).",
+      "verze": "v30.11.4",
+      "hotovoV": "v30.11.4"
     },
     {
       "id": "835",

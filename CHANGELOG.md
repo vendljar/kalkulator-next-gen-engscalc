@@ -8,6 +8,20 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v30.11.4 — SJ — jméno souboru šablony se neplete s číslem verze (#834), větev claude/sj-sablony-jmeno
+
+- **Nastavení → Smlouvy / Šablony** (J. V. 30. 11.): pod „✓ v7 / zveřejněno …" stálo šedě jméno souboru
+  („Sablona_NABIDKA_PROJ_v9") a četlo se jako číslo verze. Jméno souboru má teď popisek **„soubor: …"** menším
+  písmem — v tabulce (čeština i jazyky), v detailu platné verze, v historii a v hlavičce průvodce; hlavní údaj
+  zůstává číslo verze a datum zveřejnění.
+- **Průvodce nahrání** (nová česká verze, vlastní jazykový soubor, nahrání přímo k jazyku): soubor se stejným
+  jménem jako platná verze nebo kterákoli verze v historii téhož typu a jazyka dostane upozornění „Soubor má
+  stejné jméno jako platná verze (vN). Doporučujeme soubor přejmenovat s vyšším číslem, např. …_v10." Nahrání
+  neblokuje. Logika `sablonaJmeno*` v `src/sablony_online.js`.
+- Testy: `src/test_sj_sablony_jmeno.js` (27 OK; před opravou pád), `overit_sj_sablony_jmeno.mjs` (18 ✓; před
+  opravou 1 ✓ / 17 ✕); mutace [SJ] 6/6. Kolo --bez-mutaci VŠE ZELENÉ (573/0), S3 SHODA 395/395 proti test.
+  Dokumenty a ceny beze změny.
+
 ## v30.11.3 — PD3 + NAV-A — Pipedrive po kole 70 a ruční navázání zakázky na deal, větve claude/pd3-pipedrive a claude/nav-a
 
 - **PD3 (#825, #826, #828, #832, #833)**: po zápisu prodeje kalkulátor deal znovu načte a upozorní, když Pipedrive
