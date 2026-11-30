@@ -48,6 +48,18 @@ function tsSachtyLista(k) {
   </div>`;
 }
 
+/* ŠACHTA BEZ OPLÁŠTĚNÍ (BO #837, Q2 A — J. V. 30. 11. 2026): oddíl
+ * OPLÁŠTĚNÍ ŠACHTY ukáže jen „TYP OPLÁŠTĚNÍ: bez opláštění", stejně jako
+ * nabídka podle #800. Rozhoduje totéž co v nabídce — stěny a plocha ve
+ * výsledku (nabidkaBezOplasteni), ne příznak volby — a táž značka tisku
+ * (nabidkaPd2Tisk): odeslaná nabídka bez ní se ukazuje, jak odešla. */
+const TS_OPL_BEZ_POZN = 'Šachta bez opláštění — ostatní řádky oddílu se do dokumentů nedávají.';
+function tsOplBezUi(rX, Zx) {
+  if (typeof nabidkaBezOplasteni !== 'function' || !nabidkaBezOplasteni(rX, Zx)) return false;
+  const v = (typeof aktivniVarianta === 'function' && typeof ZAK !== 'undefined' && ZAK) ? aktivniVarianta(ZAK) : null;
+  return typeof nabidkaPd2Tisk !== 'function' || nabidkaPd2Tisk(v);
+}
+
 function tsSet(id, val) {
   if (tsSachtaJenCteni(id)) { if (typeof hlaska === 'function') hlaska('Funkce víc šachet je vypnutá — šachty 2 a další teď nejde měnit.'); render(); return; }
   const h = tsHodnotyCil(id);
@@ -205,13 +217,15 @@ function renderTechspecPreklad() {
   const extraNeni = tsExtraSekce(true).map(x => row(x.e.label, x.e.hodnota)).join('');
   const sekce = TECHSPEC_DEF.filter(sk => !sk.jen || sk.jen(r, Z)).map(sk =>
     `<h3>${tsPrelozText(sk.sekce)}</h3>` +
+    /* BO #837: šachta bez opláštění — jen typ (jako nabídka, #800). */
+    ((sk.sekce === 'OPLÁŠTĚNÍ ŠACHTY' && tsOplBezUi(r, Z)) ? row('TYP OPLÁŠTĚNÍ', 'bez opláštění') :
     sk.pole.map(p => {
       const h = tsHodnota(p, TS, r, Z, C, jazyk());
       /* Odvozený prázdný řádek do dokumentu nepatří (lešení kolem OCK, když
        * je v ceně) — cizojazyčný náhled je tiskový, takže ho vynechá celý. */
       if (h.odvozeno && h.text === '') return '';
       return row(p.label, h.text, h.prelozeno);
-    }).join('') +
+    }).join('')) +
     (sk.sekce === 'SOUČÁSTÍ DODÁVKY NENÍ' ? extraNeni : '') +   // PG #2: vlastní řádky na konci sekce
     (sk.pozn ? `<div class="note">${tsPrelozText(sk.pozn)}</div>` : '')
   ).join('');
@@ -359,6 +373,12 @@ function renderTechspec() {
     return !s.jen || s.jen(sach ? sR : r, sach ? sZ : Z);
   }).map(s => {
     const sach = !!(vsK && tsSekceSachty(s.sekce));
+    /* BO #837: šachta bez opláštění — jen typ, pevně „bez opláštění". */
+    if (s.sekce === 'OPLÁŠTĚNÍ ŠACHTY' && tsOplBezUi(sach ? sR : r, sach ? sZ : Z))
+      return `<h3>${esc(s.sekce)}${sach ? ' – ' + esc(vsNazevAkt) : ''}</h3>`
+        + `<div class="spec-row"><div class="lbl">TYP OPLÁŠTĚNÍ</div><div><div class="spec-odvozene">bez opláštění</div>`
+        + `<div class="note noprint" style="margin:2px 0 0">${esc(TS_OPL_BEZ_POZN)}</div></div>`
+        + `<div><span class="pill src" title="šachta bez opláštění v Kalkulaci OCK">z kalkulace</span></div></div>`;
     return `<h3>${esc(s.sekce)}${sach ? ' – ' + esc(vsNazevAkt) : ''}</h3>` + s.pole.map(p => specRow(p, sach)).join('') +
       (s.sekce === 'SOUČÁSTÍ DODÁVKY NENÍ' ? extraNeni : '') +   // PG #2: vlastní řádky na konci sekce
       (s.pozn ? `<div class="note">${esc(s.pozn)}</div>` : '');

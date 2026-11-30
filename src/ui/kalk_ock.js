@@ -222,7 +222,7 @@ function renderInputs() {
             <input ${CISLO_POLE} step="any" value="${esc(Z.prohluben)}"
               title="Opláštění i v prohlubni: zaškrtněte „Opláštit i prohlubeň“ — všechny stěny pak začínají v −prohlubeň (opláštění po stěnách)."
               onchange="prohlubenSet(this.value)"><span class="u">m</span></div>`
-        + prohlubenSkloRadek()
+        + (oplBez() ? '' : prohlubenSkloRadek())   // BO #837: bez opláštění není co opláštit
         + `<div class="row"><label>Průchozí šachta</label>
             <input type="checkbox" ${Z.pruchoziSachta ? 'checked' : ''}
               onchange="pruchoziPrepni(this.checked)"><span class="u"></span></div>`
@@ -249,9 +249,11 @@ function renderInputs() {
          * přepnutí — ve standardním režimu o nich obchodník nemá vědět. */
         + `<div class="row"><label>Opláštění</label>
             <select style="width:150px" onchange="oplRezimSet(this.value)" title="${esc(oplasteniNapoveda(Z, oplPoStenach()))}">
-              <option value="standard" ${oplPoStenach() ? '' : 'selected'}>jednotné (standard)</option>
-              <option value="poStenach" ${oplPoStenach() ? 'selected' : ''}>po stěnách A–D</option>
+              <option value="standard" ${oplVolbaUi() === 'standard' ? 'selected' : ''}>jednotné (standard)</option>
+              <option value="poStenach" ${oplVolbaUi() === 'poStenach' ? 'selected' : ''}>po stěnách A–D</option>
+              <option value="bez" ${oplVolbaUi() === 'bez' ? 'selected' : ''}>bez opláštění</option>
             </select><span class="u"></span></div>`
+        + oplBezPoznamka()
         + inp('Z.typPortalu', { type: 'sel', l: 'Typ portálů', o: [['zapuštěný', 'zapuštěný'], ['předsazený', 'předsazený']] })
         /* CO JE NAD DVEŘMI A VEDLE NICH (N58, N58b, zadání J. V. 24. 9. 2026).
          * Světlík nad dveřmi se přesunul sem (mezi typ portálů a boční světlíky)
@@ -763,6 +765,28 @@ function oplZadani() {
   return Z.oplasteni;
 }
 function oplPoStenach() { return oplZadani().rezim === 'poStenach'; }
+/* BO #837 (J. V. 30. 11. 2026): šachta bez opláštění = po stěnách, vše „bez",
+ * světlíky „bez" + příznak jen pro rozhraní (oplasteniBezPlati v jádře).
+ * Karta stěn se nekreslí, světlíky jsou vždy „bez". Cenu příznak nemění. */
+function oplBez() { return typeof oplasteniBezPlati === 'function' && oplasteniBezPlati(Z); }
+function oplVolbaUi() {
+  if (typeof oplasteniVolba === 'function') return oplasteniVolba(Z);
+  return oplPoStenach() ? 'poStenach' : 'standard';
+}
+const OPL_BEZ_NAPOVEDA = 'Šachta bez opláštění: stěny A–D i světlíky u dveří jsou bez opláštění. '
+  + 'Původní rozdělení stěn a volby světlíků se při přepnutí zpět vrátí.';
+const OPL_BEZ_SVETLIKY_HLASKA = 'Šachta bez opláštění má světlíky u dveří vždy „bez". '
+  + 'Světlík zvolíte po přepnutí Opláštění na „po stěnách A–D".';
+/* Upozornění pod volbou (Q4, Fable B6/Z6): stará kalkulace (bez kalkVerze 2)
+ * nechává v ceně plastové kotvy, cestovné a čištění — K58-I2 platí jen pro
+ * novou kalkulaci. Cena se tu nemění, jen se to řekne. */
+function oplBezPoznamka() {
+  if (!oplBez()) return '';
+  const stara = typeof kalkNova === 'function' && !kalkNova(Z);
+  return `<div class="note noprint" style="margin:2px 0 6px">${esc(OPL_BEZ_NAPOVEDA)}`
+    + (stara ? `<br><b>Stará kalkulace:</b> plastové kotvy, cestovné a čištění opláštění zůstávají v ceně `
+      + `(bez nich počítá jen nová kalkulace).` : '') + `</div>`;
+}
 
 /* Stěna vždy existuje a vždy má aspoň jeden pás — obrazovka se tak nemusí
  * ptát na prázdno na deseti místech. Výchozí typ bere `oplasteniVychoziTyp`
@@ -835,6 +859,8 @@ const NAD_DVERMI_POPISY = [['bez', 'bez'], ['sklo', 'sklo'], ['plech', 'plech'],
  * Aby výběr u ní neukazoval „bez", které neplatí pro její cenu, dostane
  * zrušenou volbu jako vypnutou položku — vybrat ji znovu nejde. */
 function svetlikVolbyHtml(akt) {
+  /* BO #837: šachta bez opláštění má světlíky vždy „bez" (Q1, J. V. 30. 11. 2026). */
+  if (typeof oplBez === 'function' && oplBez()) return `<option value="bez" selected title="${esc(OPL_BEZ_SVETLIKY_HLASKA)}">${esc('bez (šachta bez opláštění)')}</option>`;
   const volby = NAD_DVERMI_POPISY.map(([v, t]) =>
     `<option value="${v}" ${akt === v ? 'selected' : ''}>${esc(t)}</option>`).join('');
   return akt === 'stavba'
@@ -882,6 +908,7 @@ function bokyKsRadek() {
  * které se smí psát (zámek, náhled). */
 function bokyDveriSet(v) {
   if (NAD_DVERMI_NABIDKA.indexOf(v) < 0) return;   // #560: „stavba" už nevzniká
+  if (typeof oplBez === 'function' && oplBez() && v !== 'bez') { hlaska(OPL_BEZ_SVETLIKY_HLASKA); render(); return; }   // BO #837
   if (typeof svetlikyBokyMigrace === 'function') svetlikyBokyMigrace(Z);
   set('Z.bokyDveri', v);
 }
@@ -1093,6 +1120,7 @@ function mustkyKarta(rAkt) {
 
 function nadDvermiSet(v) {
   if (NAD_DVERMI_NABIDKA.indexOf(v) < 0) return;   // #560: „stavba" už nevzniká
+  if (typeof oplBez === 'function' && oplBez() && v !== 'bez') { hlaska(OPL_BEZ_SVETLIKY_HLASKA); render(); return; }   // BO #837
   set('Z.nadDvermi', v);
   if (Z.nadDvermi === v) Z.svetlikNadDvermi = (v === 'sklo' || v === 'material');
 }
@@ -1140,12 +1168,15 @@ function prohlubenSet(val) {
 }
 
 function oplRezimSet(rezim) {
-  const o = oplZadani();
-  o.rezim = (rezim === 'poStenach') ? 'poStenach' : 'standard';
+  oplZadani();
   /* Stěny se při zapnutí založí hned, ať se dá rovnou psát. Při vypnutí se
    * NEMAŽOU: kdo režim omylem vypne a zase zapne, nesmí přijít o rozdělení
-   * stěn. Výpočet je ve standardním režimu stejně ignoruje. */
-  if (o.rezim === 'poStenach') OPL_STENY.forEach(s => oplStena(s.k));
+   * stěn. Výpočet je ve standardním režimu stejně ignoruje.
+   * BO #837: „bez opláštění" a návrat z něj (úschova stěn a světlíků) řeší
+   * jádro (oplasteniVolbaNastav). */
+  const v = aktivniVarianta(ZAK);
+  oplasteniVolbaNastav(Z, rezim, v && v.data && v.data.cenik);
+  if (Z.oplasteni.rezim === 'poStenach' && !oplBez()) OPL_STENY.forEach(s => oplStena(s.k));
   oplZmeneno();
 }
 
@@ -1610,7 +1641,7 @@ function oplStenaHtml(s, opl) {
 
 /* Karta se kreslí JEN v režimu po stěnách (návrh, oddíl B). */
 function oplasteniKarta() {
-  if (!oplPoStenach()) return '';
+  if (!oplPoStenach() || oplBez()) return '';
   /* Pásy z JÁDRA, jednou pro celou kartu. Zámek respektuje `vypocetAkt()`:
    * u odeslané nabídky vydá zmrazený otisk, takže nákres ukazuje stěnu tak,
    * jak ji viděl zákazník, ne jak by vyšla dnes. Kdyby výpočet z nějakého
@@ -1838,6 +1869,8 @@ const SKLO_JINE_NAPOVEDA = 'Jiné sklo, než dává typ šachty a způsob zaskle
  * volbu. Řádek skla v tabulce a Detail výpočtu dál nesou SKLO_JINE_NAPOVEDA.
  * Hlídá src/test_ut_741_napoveda_opl.js. */
 function oplasteniNapoveda(z, poStenach) {
+  /* BO #837: šachta bez opláštění (stěny i světlíky „bez" + příznak). */
+  if (typeof oplasteniBezPlati === 'function' && oplasteniBezPlati(z)) return OPL_BEZ_NAPOVEDA;
   if (poStenach) return 'Jiný typ zasklení viz níže.';
   if (typeof skloVolba !== 'function') return SKLO_JINE_NAPOVEDA;
   const sv = skloVolba(z, {});

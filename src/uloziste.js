@@ -1064,6 +1064,40 @@ function uloTypyOplasteni(opl, cesta, out) {
     });
   });
 }
+/* ŠACHTA BEZ OPLÁŠTĚNÍ (BO #837, Fable Z2/Z3). Příznak `oplasteni.bez` jen
+ * true / false / chybí; úschova stěn (`stenyPred`) má tvar živých stěn
+ * (uloTypyOplasteni) a jen klíče A–D; úschova světlíků (`svetlikyPred`) jen
+ * klíče světlíků s hodnotami jako v zadání. NESOULAD příznaku se stěnami
+ * nebo světlíky se NEHLÁSÍ — starší karta prohlížeče ho může uložit a nový
+ * kód ho při otevření srovná (oplasteniBezSrovnej). Hlídá se u šachty 1
+ * i u šachet 2+ (ock.dalsi[i].zadani). Úschovu nečte výpočet ani dokument. */
+const ULO_OPL_BEZ_STENY = ['A', 'B', 'C', 'D'];
+const ULO_OPL_BEZ_SVETLIKY = {
+  nadDvermi: 'vypln', bokyDveri: 'vypln', bokyVypln: 'boky', svetlikNadDvermi: 'pravda',
+  svetlikyBoky: 'cislo', svetlikyBokyKs: 'cislo', svetlikyBokySirkaMm: 'cislo' };
+function uloTypyOplBez(opl, cesta, out) {
+  if (!opl || typeof opl !== 'object' || Array.isArray(opl)) return;
+  const x = opl.bez;
+  if (x !== undefined && x !== null && x !== true && x !== false) out.push({ kde: cesta + '.bez', duvod: 'typ' });
+  const sp = opl.stenyPred;
+  if (sp !== undefined && sp !== null) {
+    if (typeof sp !== 'object' || Array.isArray(sp) || Object.keys(sp).some(k => ULO_OPL_BEZ_STENY.indexOf(k) < 0))
+      out.push({ kde: cesta + '.stenyPred', duvod: 'typ' });
+    else uloTypyOplasteni({ steny: sp }, cesta + '.stenyPred', out);
+  }
+  const sv = opl.svetlikyPred;
+  if (sv === undefined || sv === null) return;
+  if (typeof sv !== 'object' || Array.isArray(sv)) { out.push({ kde: cesta + '.svetlikyPred', duvod: 'typ' }); return; }
+  Object.keys(sv).forEach(k => {
+    const druh = ULO_OPL_BEZ_SVETLIKY[k], h = sv[k], c = cesta + '.svetlikyPred.' + (ULO_TOKEN.test(k) ? k : '?');
+    const prazdne = h === undefined || h === null || h === '';
+    const sedi = druh === 'vypln' ? (prazdne || ULO_VYPLN_DVERI.indexOf(h) >= 0)
+      : druh === 'boky' ? (prazdne || ['sklo', 'plech', 'material', 'stavba'].indexOf(h) >= 0)
+      : druh === 'pravda' ? uloPravdaSedi(h)
+      : druh === 'cislo' ? uloCisloJadro(h) : false;
+    if (!sedi) out.push({ kde: c, duvod: 'typ' });
+  });
+}
 function uloTypyProfily(profily, cesta, out) {
   if (!profily || typeof profily !== 'object') return;
   Object.keys(profily).forEach(k => {
@@ -1201,6 +1235,7 @@ function uloTypyProblemy(zak, stara, opts) {
             vlastni.push({ kde: 'ock.zadani.' + k, duvod: 'zrusenaVolba' });   // #560
         });
         uloTypyOplasteni(z.oplasteni, 'ock.zadani.oplasteni.steny', vlastni);
+        uloTypyOplBez(z.oplasteni, 'ock.zadani.oplasteni', vlastni);   // BO #837
         uloTypyProfily(z.profily, 'ock.zadani.profily', vlastni);
       }
       /* Příznak nové kalkulace i u šachet 2+ (ER, revize Fable N3): jádro
@@ -1209,6 +1244,9 @@ function uloTypyProblemy(zak, stara, opts) {
         const x = s && s.zadani && typeof s.zadani === 'object' ? s.zadani.kalkVerze : undefined;
         if (x !== undefined && x !== null && x !== '' && ULO_VYCTY_MIMO_VZOR.kalkVerze.indexOf(x) < 0)
           vlastni.push({ kde: 'ock.dalsi.' + i + '.zadani.kalkVerze', duvod: 'typ' });
+        /* BO #837 (Fable Z3): nová pole „bez opláštění" i u šachet 2+. */
+        if (s && s.zadani && typeof s.zadani === 'object')
+          uloTypyOplBez(s.zadani.oplasteni, 'ock.dalsi.' + i + '.zadani.oplasteni', vlastni);
       });
     }
     /* Ceník varianty je celý vstup jádra — čísla jen ve tvaru, který jádro
@@ -2571,7 +2609,7 @@ function uloVsProblemy(zak, stara, opts) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { uloZalohaBarva, uloZalohaCas, ULO_ZALOHA_OK_HODIN, ULO_ZALOHA_CERVENA_DNU, uloVsProblemy, uloVsMaData, ULO_VS_VYPNUTO, uloZalohaSloz, ULO_MUSTKY_MAX, ULO_MUSTKY_TEXT, ULO_MUSTKY_VOLBY, ULO_MUSTKY_KLICE, ULO_TYPY_HLAVICKA, uloRetenceVarovani, uloPodProhlubniText, ULO_ODM_TOL, ULO_REJSTRIK_ADRESA_MAX, uloRejstrikAdresa, uloTypyProblemy, ULO_VYPLN_DVERI, uloProVarianty, uloGlobal, uloZaporneVZadani, uloZaporneProblemy, ULO_ZADANI_BEZ_ZAPORU, ULO_ZADANI_MIMO_JADRO, ULO_HODINY_N56, uloCisloJadro, uloRozmeryVZadani, uloRozmeryProblemy, uloModelProblemy, uloZaokrVadne, uloZaokrProblemy, uloCenikProblemy, uloCenikProblemyText, ULO_VYCTY, uloPrilohaDataBezpecna, uloZalohaHlidka, ULO_NOCNI_ZALOHA_MAX_HODIN, uloKopieDiskStav, uloKopieDiskJmeno, uloKopieDiskProstredi, uloKopieDiskPosledniJmeno, uloPrahaCas, ULO_KOPIE_DISK_PROSTREDI, ULO_KOPIE_DISK_SLOZKA, ULO_KOPIE_DISK_HLIDKA_DNU, uloKopieDiskNocni, uloZamekRazitkaDrz, ULO_PRIPONA, ULO_REJSTRIK_SOUBOR, ULO_SCHEMA, ULO_PROBLEMY,
+  module.exports = { uloTypyOplBez, uloZalohaBarva, uloZalohaCas, ULO_ZALOHA_OK_HODIN, ULO_ZALOHA_CERVENA_DNU, uloVsProblemy, uloVsMaData, ULO_VS_VYPNUTO, uloZalohaSloz, ULO_MUSTKY_MAX, ULO_MUSTKY_TEXT, ULO_MUSTKY_VOLBY, ULO_MUSTKY_KLICE, ULO_TYPY_HLAVICKA, uloRetenceVarovani, uloPodProhlubniText, ULO_ODM_TOL, ULO_REJSTRIK_ADRESA_MAX, uloRejstrikAdresa, uloTypyProblemy, ULO_VYPLN_DVERI, uloProVarianty, uloGlobal, uloZaporneVZadani, uloZaporneProblemy, ULO_ZADANI_BEZ_ZAPORU, ULO_ZADANI_MIMO_JADRO, ULO_HODINY_N56, uloCisloJadro, uloRozmeryVZadani, uloRozmeryProblemy, uloModelProblemy, uloZaokrVadne, uloZaokrProblemy, uloCenikProblemy, uloCenikProblemyText, ULO_VYCTY, uloPrilohaDataBezpecna, uloZalohaHlidka, ULO_NOCNI_ZALOHA_MAX_HODIN, uloKopieDiskStav, uloKopieDiskJmeno, uloKopieDiskProstredi, uloKopieDiskPosledniJmeno, uloPrahaCas, ULO_KOPIE_DISK_PROSTREDI, ULO_KOPIE_DISK_SLOZKA, ULO_KOPIE_DISK_HLIDKA_DNU, uloKopieDiskNocni, uloZamekRazitkaDrz, ULO_PRIPONA, ULO_REJSTRIK_SOUBOR, ULO_SCHEMA, ULO_PROBLEMY,
                      uloNorm, uloSlova, uloCisloVyplneno, uloKlicSouboru,
                      uloJmenoSouboru, uloJeZakazkovySoubor,
                      ULO_HLAVICKA_POLE, uloHlavickaChybi, uloHlavickaVyplnena, uloMaCislo, uloUlozeniStav,

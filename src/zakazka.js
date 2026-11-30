@@ -1705,6 +1705,26 @@ function svetlikyStavbaPrevod(zak) {
   return n;
 }
 
+/* ŠACHTA BEZ OPLÁŠTĚNÍ — NESOULAD PŘÍZNAKU (BO #837, Fable Z2). Příznak
+ * `oplasteni.bez`, který nesedí na stěny a světlíky (starší karta je změnila),
+ * se v ROZPRACOVANÝCH variantách zahodí i s úschovou — u všech šachet. Cena se
+ * nemění (příznak výpočet nečte). Odeslané varianty se nemění nikdy.
+ * Vrací počet změněných zadání. */
+function oplasteniBezPrevod(zak) {
+  if (!zak || !Array.isArray(zak.varianty) || typeof oplasteniBezSrovnej !== 'function') return 0;
+  const zamcena = (v) => (typeof variantaUzamcena === 'function') ? variantaUzamcena(v)
+    : !!(v && v.zamek && v.zamek.zamceno);
+  let n = 0;
+  zak.varianty.forEach(v => {
+    const ock = v && v.data && v.data.ock;
+    if (!ock || zamcena(v)) return;
+    [ock.zadani].concat(Array.isArray(ock.dalsi) ? ock.dalsi.map(s => s && s.zadani) : []).forEach(z => {
+      if (z && typeof z === 'object' && oplasteniBezSrovnej(z)) n++;
+    });
+  });
+  return n;
+}
+
 /* SVĚTLÍK Z MATERIÁLU „BEZ — DODÁ STAVBA" (#560, rozhodnutí J. V. 4. 11. 2026)
  * počítá jádro jako „bez" — data se nemění, jen výsledek. Kolik ROZPRACOVANÝCH
  * variant se to týká (věta v liště po otevření); odeslané mají zmrazený
@@ -2048,7 +2068,7 @@ function zakazkaDuplikuj(zak, noveCislo) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { pdCerstvaPriprav, zakStatikaOplRucniDopln, zadaniCislaZTextu, svetlikyStavbaPrevod, svetlikyMaterialBezPocet, zakImportVzorCeniku, zakazkaBezCeniku, zakazkaCenikDopln, zakazkaCenikRozdil, zakazkaCenikPouzij, slevaRozhodnutiZahod, zakazkaDuplikuj, zakazkaCisloDalsi, sodCisloNavrh, ZADANI_Z_CENIKU, ZADANI_RUCNI_KLICE, ATYP_POLE, ATYP_NULA, atypHodnoty, variantaDatum, dnesIso, ZADANI_NOVA, vychoziZakladVolitelne, zadaniRucniMapa, zadaniRucniJe, zadaniRucniVlastni,
+  module.exports = { pdCerstvaPriprav, zakStatikaOplRucniDopln, zadaniCislaZTextu, svetlikyStavbaPrevod, oplasteniBezPrevod, svetlikyMaterialBezPocet, zakImportVzorCeniku, zakazkaBezCeniku, zakazkaCenikDopln, zakazkaCenikRozdil, zakazkaCenikPouzij, slevaRozhodnutiZahod, zakazkaDuplikuj, zakazkaCisloDalsi, sodCisloNavrh, ZADANI_Z_CENIKU, ZADANI_RUCNI_KLICE, ATYP_POLE, ATYP_NULA, atypHodnoty, variantaDatum, dnesIso, ZADANI_NOVA, vychoziZakladVolitelne, zadaniRucniMapa, zadaniRucniJe, zadaniRucniVlastni,
                      zadaniRucniZnac, zadaniRucniZrus, zadaniZCeniku, uvodniFotoObrazky, uvodniFotoSymboly, uvodniFotoPole, obrazekDataUrlPlatny, uvodniFotoPlatna, uvodniFotoOcisti, uvodniFotoVarovani, OBRAZEK_TYPY_FOTO, ZAKAZKA_SCHEMA, novaZakazka, novaVarianta, novaVariantaData,
                      nastavRidici, ridiciVarianta, aktivniVarianta, importZakazka, StorageAdapter,
                      zakazkaUnikatniId,
