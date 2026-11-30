@@ -125,7 +125,7 @@ async function odeslPdPriloz(v, ticho) {
 
 async function odeslPdZapis() {
   const d = ODESL_PD.data, t = ODESL_PD.telo, v = aktivniVarianta(ZAK);
-  if (!d || !t || ODESL_PD.nacita || !v) return;
+  if (!d || !t || ODESL_PD.nacita || !v || pdMenaBlokuje(d)) return;
   if (typeof nahledStop === 'function' && nahledStop('zápis odeslání do Pipedrive')) return;
   const posle = (d.radky || []).filter(r => r.posle).map(r => '· ' + r.nazev + ': ' + (r.vCrm || '(prázdné)') + ' → ' + r.hodnotaText);
   const otazka = 'Zapsat odeslání nabídky ' + (d.cislo || '') + ' do dealu ' + d.deal.id + ' v Pipedrive?\n\n'
@@ -136,7 +136,7 @@ async function odeslPdZapis() {
   ODESL_PD.nacita = true; render();
   const zpravy = []; let chyba = '', znovu = false;
   try {
-    const o = await onlineApi('/api/pd/odeslani', Object.assign({}, t, { akce: 'zapis', otisk: d.otisk }));
+    const o = await onlineApi('/api/pd/odeslani', Object.assign({}, t, { akce: 'zapis', otisk: d.otisk }, pdMenaTelo(d)));
     zpravy.push('Odeslání zapsáno do Pipedrive' + (o.zapsano && o.zapsano.length ? ': ' + o.zapsano.join(', ') : '') + '.');
     (o.varovani || []).filter(x => !/SIMULÁTOR/.test(x)).forEach(x => zpravy.push(x));
     const p = await odeslPdPriloz(v, true);
@@ -173,6 +173,21 @@ function odeslPdKrokText(k, nazev) {
   if (k.stav === 'zahajeno') return nazev + ': výsledek nepotvrzen (zkuste znovu)';
   return '';
 }
+
+/* PDE #830: deal v jiné měně s vyplněnou hodnotou (nabídka v eurech, deal v Kč) —
+ * náhled změnu měny ukáže a zápis jde jen po vědomém zaškrtnutí; bez něj server
+ * nezapíše nic. Sdílí karta odeslání i karta prodeje (sod_ui.js). Potvrzení žije
+ * v datech náhledu (`d.menaPotvrzena`) — nový náhled ho vždy shodí. */
+function pdMenaPotvrzeniHtml(d, id, ovladac) {
+  const z = d && d.zmenaMeny;
+  if (!z) return '';
+  return `<div class="note" id="${esc(id)}" style="color:var(--red, #c0392b)"><label><input type="checkbox" id="${esc(id)}Volba" ${d.menaPotvrzena ? 'checked' : ''}
+    ${ovladac === 'prodPdMena' ? 'onchange="prodPdMena(this.checked)"' : 'onchange="odeslPdMena(this.checked)"'}> <b>Potvrzuji změnu měny dealu ${esc(z.z)} → ${esc(z.na)}</b></label>
+    — deal má dnes hodnotu v ${esc(z.z)}, nabídka je v ${esc(z.na)}; bez potvrzení se do Pipedrive nezapíše nic.</div>`;
+}
+function pdMenaBlokuje(d) { return !!(d && d.zmenaMeny && !d.menaPotvrzena); }
+function pdMenaTelo(d) { return d && d.zmenaMeny && d.menaPotvrzena ? { potvrzeniMeny: d.zmenaMeny.na } : {}; }
+function odeslPdMena(ano) { if (ODESL_PD.data) { ODESL_PD.data.menaPotvrzena = !!ano; render(); } }
 
 function odeslPdTabulka(d) {
   const tr = (d.radky || []).filter(r => r.stav !== 'prazdne').map(r => {
@@ -218,11 +233,11 @@ function odeslPdKarta() {
       Zapíšou se jen pole označená „zapíše se“; nic se nemaže.</div>
     ${d.rezim === 'simulator' ? '<div class="note" style="color:var(--red, #c0392b)"><b>SIMULÁTOR PIPEDRIVE</b> — smyšlená data.</div>' : ''}
     ${nelze ? `<div class="note" id="odeslPdNelze" style="color:var(--red, #c0392b)"><b>${esc(nelze)}</b></div>` : ''}${info}${chybaBlok}
-    ${odeslPdTabulka(d)}
-    <div class="btns" style="margin:6px 0"><button class="primary" id="odeslPdZapsat" onclick="odeslPdZapis()" ${nelze || ODESL_PD.nacita ? 'disabled' : ''}>Potvrdit a zapsat do Pipedrive</button>
+    ${odeslPdTabulka(d)}${pdMenaPotvrzeniHtml(d, 'odeslPdMena', 'odeslPdMena')}
+    <div class="btns" style="margin:6px 0"><button class="primary" id="odeslPdZapsat" onclick="odeslPdZapis()" ${nelze || ODESL_PD.nacita || pdMenaBlokuje(d) ? 'disabled' : ''}>Potvrdit a zapsat do Pipedrive</button>
       ${btnNahled}${souborBtn}</div></div>`;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ODESL_PD, ODESL_PD_TYPY, odeslPdSoubor, odeslPdBlob, odeslPdPoZamku, odeslPdKarta, odeslPdOdeslana, odeslPdNahled, odeslPdZapis, odeslPdPrilozUI, odeslPdBase64, odeslPdJinyZakaznik };
+  module.exports = { ODESL_PD, ODESL_PD_TYPY, odeslPdSoubor, odeslPdBlob, odeslPdPoZamku, odeslPdKarta, odeslPdOdeslana, odeslPdNahled, odeslPdZapis, odeslPdPrilozUI, odeslPdBase64, odeslPdJinyZakaznik, pdMenaPotvrzeniHtml, pdMenaBlokuje, pdMenaTelo, odeslPdMena };
 }

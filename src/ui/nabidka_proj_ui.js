@@ -242,7 +242,7 @@ async function nabidkaProjWordGeneruj(srv) {
       let zamcenoText = '';
       if (typeof odeslPdSoubor === 'function') odeslPdSoubor(varianta.id, res.blob);   // PO #116: Word k dealu po potvrzení
       if (typeof zamekPoTisku === 'function') {
-        const z = zamekPoTisku('nabidkaProj', varianta.id, sablonaInfo, vzTiskZamekNavic(vt));   // VZ-E3
+        const z = zamekPoTisku('nabidkaProj', varianta.id, sablonaInfo, Object.assign({ jazyk: L }, vzTiskZamekNavic(vt)));   // VZ-E3; PDE #830 jazyk
         if (z) zamcenoText = ' Varianta ' + (z.cislo || '') + ' je nyní uzamčená jako odeslaná nabídka; '
           + 'pokračujte jejím klonem.';
       }
@@ -401,7 +401,7 @@ async function nabidkaProjNahled() {
       vyp: P('Úpravy vypnuté. Ruční změny zůstávají, jen se do dokumentu už nedá psát.'),
       vraceno: P('Vráceno původní znění z kalkulace.'),
       zamceno: P('Varianta byla uzamčena jako odeslaná nabídka. Další úpravy provádějte v jejím klonu.'),
-    }, Object.assign({ typ: 'nabidkaProjTisk', varId: akt && akt.id,
+    }, Object.assign({ typ: 'nabidkaProjTisk', varId: akt && akt.id, jazyk: L,
       datumNabidky: typeof zamekDatumZeSymbolu === 'function' ? zamekDatumZeSymbolu(p.DATUM) : '' }, vzTiskZamekNavic(vt)))}`);
   w.document.write((sleduj ? neprelozenoSkript(L, neprelozenoKonec(), neprelozenoRucne([
     p.OBJEDNATEL, p.OBJEDNATEL_KONTAKT, p.NAZEV_AKCE, p.ADRESA, p.POPIS_ZAMERU])) : '')

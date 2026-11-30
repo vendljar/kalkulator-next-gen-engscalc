@@ -46,6 +46,7 @@ import {
   pdProdejStrany, pdProdejZmeny, pdProdejCnSedi, pdProdejOtisk, pdProdejOznacRadky, pdProdejStavZaznam, pdProdejPrevzetiText,
   pdProdejPrevzetiCeka, pdProdejChybaVeta, PD_PRODEJ_STROP, PD_PRODEJ_VOLANI_MS, PD_PRODEJ_CELKEM_MS,
 } from '../lib/pd_prodej.mjs';
+import { pdMenaZmena, pdMenaRadky, pdMenaPotvrzeno, pdMenaChyba, PD_MENA_KOD } from '../lib/pd_mena.mjs';
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
 const TELO_MAX = 512 * 1024;
@@ -216,14 +217,16 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
   const cisloZak = String((typeof G.zakazkaCisloVedouci === 'function' ? G.zakazkaCisloVedouci(ulozena) : ulozena.cislo) || '');
   const cizi = cnDealu && !pdProdejCnSedi(cisloZak, cnDealu, ulozena) ? cnDealu : '';
   const otisk = pdProdejOtisk(deal, dealData.update_time, zmeny.patch, cizi);
-  const radky = pdProdejOznacRadky(v.radky, mapa, zmeny);
+  /* PDE #830: změna měny dealu s vyplněnou hodnotou jen po potvrzení. */
+  const zmenaMeny = pdMenaZmena(dealData, zmeny.patch);
+  const radky = pdMenaRadky(pdProdejOznacRadky(v.radky, mapa, zmeny), zmenaMeny);
   const zapsanoNazvy = radky.filter((r) => r.posle).map((r) => r.nazev);
 
   if (akce === 'nahled') {
     pdProdejLog(deal, akce, 'nahled', zapsanoNazvy.length);
     return json({ ok: true, rezim: pdRezim(), deal: { id: dealData.id, nazev: dealData.title || '', stav: dealData.status || '',
       faze: dealData.stage_id || null }, radky, souhrn: v.souhrn, duvody: v.duvody, zastaveno: v.zastaveno || '',
-    cizi: cizi ? { cislo: cizi } : null, otisk, zapisPovolen: pdZapisPovolen(), nicKZapisu: !zmeny.patch,
+    cizi: cizi ? { cislo: cizi } : null, otisk, zapisPovolen: pdZapisPovolen(), nicKZapisu: !zmeny.patch, zmenaMeny,
     hodnotaZdroj: podklad.zdrojCeny.ock === 'sod' ? 'sod' : 'nabidka', varovani });
   }
 
@@ -235,6 +238,8 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
   if (cizi && !prevzit)
     return json({ ok: false, kod: 'ciziCislo', cislo: cizi, chyba: 'Deal patří nabídce ' + cizi + ' (Číslo nabídky v dealu) — nic se nezapsalo. '
       + 'Převzít deal pro tuto nabídku jde jen vědomým tlačítkem „Převzít deal“.' }, 409);
+  /* PDE #830: bez potvrzení změny měny se nezapíše nic. */
+  if (!pdMenaPotvrzeno(telo, zmenaMeny)) return json({ ok: false, kod: PD_MENA_KOD, zmenaMeny, chyba: pdMenaChyba(zmenaMeny) }, 409);
   /* PŘEVZETÍ (revize PV S1): úmysl do protokolu a záznamu prodeje PŘED PATCH.
    * Proběhne-li PATCH v Pipedrive, ale odpověď nedorazí, další pokus už cizí CN
    * neuvidí — poznámku k dealu a větu „PŘEVZAT“ pak dopíše podle záznamu. */

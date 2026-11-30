@@ -810,6 +810,8 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
       /* DT #745: datum nabídky z otisku i ze souboru jen platné vůči `kdy` (doklad papíru). */
       if (v.zamek.datumNabidky !== undefined && typeof globalThis.zamekDatumNabidkyProblem === 'function'
         && globalThis.zamekDatumNabidkyProblem(v.zamek.datumNabidky, v.zamek.kdy)) delete v.zamek.datumNabidky;
+      /* PDE #830: jazyk a měna odeslané nabídky — jen platný tvar, měna z jazyka. */
+      if (typeof globalThis.zamekJazykServer === 'function') globalThis.zamekJazykServer(v);
       if (zeSouboru || !v.zamek.overeni) {
         const ov = globalThis.zamekOvereni(v, JEKLY, verzeServeru);
         if (ov) v.zamek.overeni = ov; else if (zeSouboru) delete v.zamek.overeni;
@@ -826,6 +828,9 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
     if (v.zamek.datumNabidky !== undefined && typeof globalThis.zamekDatumNabidkyProblem === 'function'
       && globalThis.zamekDatumNabidkyProblem(v.zamek.datumNabidky, v.zamek.kdy))
       v.zamek.datumNabidky = globalThis.zamekDenPraha(Date.parse(v.zamek.kdy));
+    /* PDE #830: jazyk prvního tisku cenové nabídky — klient říká jen jazyk; měnu
+     * odvodí server, neplatný tvar, jiný dokument nebo eura bez kurzu = bez údaje (CZK). */
+    if (typeof globalThis.zamekJazykServer === 'function') globalThis.zamekJazykServer(v);
     /* K58-N1: číslo z papíru podle dokumentu (PROJ = projCisloNabidky); starý klient
      * s číslem OCK u zámku PROJ se toleruje (J. V. 25. 11. 2026). */
     const cisloMaBy = String(globalThis.zamekCisloPapir(zak, v, v.zamek.typ) || '');

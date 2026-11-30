@@ -44,6 +44,22 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 
 ## Běžící dávky
 
+### PDE — `claude/pd-eur` nad integrací 21e7b83 (v30.11.1), značka PDE, verze se nezvyšuje
+
+- #830 (K70-B2): nabídka odeslaná v EN/DE/FR se do Pipedrive zapisuje v eurech. Slučuje koordinace AŽ PO main
+  a PO PD3 (`git merge origin/claude/pd3-pipedrive`); revize Fable (riziko: data v Pipedrive) zařídí koordinace.
+- Zámek nese `jazyk` prvního tisku cenové nabídky a `mena` (cz = CZK, en/de/fr = EUR). Klient říká jen jazyk;
+  server (`zamekJazykServer` v zakazka_kontrola) měnu odvodí sám, jazyk jen u zámku nabídkou, eura jen s kurzem
+  zámku; uložený údaj drží `uloZamekRazitkaDrz`. Starý zámek bez údaje = CZK.
+- Podklad (`pd_nanecisto.js`): EUR = cena OCK celá eura nahoru z ceny po slevě, PROJ = celkem bez DPH nabídky
+  (souhrn.bezDph), Platba 1–8 z eurového plánu; kurz ze zámku, žádný dnešní. Prodej OCK: cena díla ze SoD jen
+  z tisku SoD v EUR (`pdProdejSodEur`), jinak cena nabídky v EUR. Poznámka odeslání s „EUR“.
+- `netlify/lib/pd_mena.mjs`: deal s jinou měnou a nenulovou hodnotou → náhled `zmenaMeny` + kolize v řádku
+  Hodnota dealu; zápis jen s `potvrzeniMeny` = cílová měna, jinak 409 `menaNepotvrzena` a NIC (ani poznámka).
+  Obecně i EUR → CZK. UI: zaškrtávátko „Potvrzuji změnu měny dealu“ v kartě odeslání i prodeje.
+- Testy `src/test_pde_830_eur.js`, `netlify/test_pde_830_eur.mjs`; úprava `src/test_dt_datum_tisku.js` (sandbox
+  s `L`). Mutace [PDE]; opraveny 2 mutace [PD2] Platby (nový řádek pdnPlatby).
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

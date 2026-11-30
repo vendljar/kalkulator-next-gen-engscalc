@@ -34,6 +34,15 @@ export const PD_PRODEJ_DUVOD_MAX = 300;
  * jdou jeho uložené hodnoty. Z požadavku se nebere nic kromě popisků zdroje.
  * Vrací { strany, varianta, zdrojCeny: { ock?: 'sod' | 'nabidka', proj?: 'nabidka' } }
  * nebo { chyba }. */
+/* PDE #830: nabídka v eurech — cena díla ze SoD jen z tisku SoD v eurech (částka na
+ * papíře smlouvy, objSodZaznam); SoD v korunách nebo bez záznamu = null (platí cena
+ * nabídky v eurech). */
+export function pdProdejSodEur(v, G = globalThis) {
+  const z = typeof G.objSodZaznam === 'function' ? G.objSodZaznam(v) : null;
+  const c = z && z.mena === 'EUR' && z.bezDph !== null && z.bezDph !== '' ? +z.bezDph : NaN;
+  return isFinite(c) && c > 0 ? c : null;
+}
+
 export function pdProdejStrany(zak, G = globalThis, jekly = null) {
   const p = typeof G.prodStav === 'function' ? G.prodStav(zak) : null;
   if (!p || !p.v) return { chyba: 'Zakázka není prodaná — zápis prodeje do Pipedrive jde až po stisku Prodáno.' };
@@ -47,7 +56,7 @@ export function pdProdejStrany(zak, G = globalThis, jekly = null) {
   for (const strana of ['ock', 'proj']) {
     const sv = pod.strany && pod.strany[strana];
     if (!sv) continue;
-    const s = { hodnoty: sv.hodnoty || {}, rucne: sv.rucne || {}, mena: 'CZK' };
+    const s = { hodnoty: sv.hodnoty || {}, rucne: sv.rucne || {}, mena: sv.mena === 'EUR' ? 'EUR' : 'CZK' };   // PDE #830
     if (strana === 'ock') s.atyp = sv.atyp === true;
     if (strana === 'proj' && typeof sv.kalendar === 'string') s.kalendar = sv.kalendar;
     /* PD2 Platba 1–8 (U7): částky ze snímku plánu prodané varianty (pdnPlatby). */
@@ -58,7 +67,7 @@ export function pdProdejStrany(zak, G = globalThis, jekly = null) {
     let cena = typeof sv.cena === 'number' && isFinite(sv.cena) ? sv.cena : null;
     zdrojCeny[strana] = 'nabidka';
     if (strana === 'ock' && typeof G.ctrlCenaDilaSod === 'function') {
-      const sod = G.ctrlCenaDilaSod(p.v);
+      const sod = s.mena === 'EUR' ? pdProdejSodEur(p.v, G) : G.ctrlCenaDilaSod(p.v);
       if (typeof sod === 'number' && isFinite(sod) && sod > 0) { cena = sod; zdrojCeny.ock = 'sod'; }
     }
     if (cena !== null) s.cena = Math.round(cena * 100) / 100;
