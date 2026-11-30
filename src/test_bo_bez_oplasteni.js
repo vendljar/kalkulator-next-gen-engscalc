@@ -15,7 +15,8 @@
  *   C  server (Z3): tvar příznaku a úschovy u šachty 1 i šachet 2+; nesoulad
  *      příznaku se nehlásí (Z2);
  *   D  obrazovka: volba „bez" v seznamu, světlíky jen „bez", karta stěn
- *      skrytá, upozornění u staré kalkulace (Q4), specifikace jen s typem (Q2).
+ *      skrytá, upozornění u staré kalkulace (Q4), specifikace jen s typem (Q2);
+ *   N1 lišta kontroly vyplnění specifikace nehlásí skryté řádky opláštění.
  *
  * POJISTKA: nad integrací 40e0b5b (před BO) sada selže — funkce
  * oplasteniVolbaNastav / oplasteniBezPlati / uloTypyOplBez a volba „bez"
@@ -237,6 +238,41 @@ const ZV = require(path.join(__dirname, '..', 'nastroje', 'zlata_vs.js'));
   test('D: specifikace — šachta s opláštěním → beze změny', tctx.fn(null, vych()) === false);
   const nesed = kop(platne); nesed.nadDvermi = 'sklo';
   test('D: specifikace — nesedící příznak (Z2) → oddíl jako dřív', tctx.fn(null, nesed) === false);
+  /* N1 (Fable, koordinace 30. 11. 2026): lišta „Nevyplněná povinná pole“ u nové
+   * volby nehlásí skryté řádky oddílu Opláštění šachty; tsKontrola (dokument)
+   * zůstává beze změny, filtr je jen v rozhraní (tsKontrolaBezOpl). */
+  {
+    const TSJ = require('./techspec.js');
+    const kctx = { tsOplBezUi: tctx.fn, TS_OPL_BEZ_RADKY: ['typOplasteni', 'rozsahOplasteni', 'oplasteniPortalu', 'oplasteniNadsvetliku', 'svetlikyDveri'] };
+    vm.createContext(kctx);
+    let fk = null;
+    try { vm.runInContext(vyrizni(TSU, 'tsKontrolaBezOpl') + '\nthis.fn = tsKontrolaBezOpl;', kctx); fk = kctx.fn; } catch (e) { fk = null; }
+    test('N1: tsKontrolaBezOpl je v ui/techspec_ui.js', typeof fk === 'function');
+    const tsPrazdne = { hodnoty: {}, extra: [] };
+    const rB = vypocet(platne, cen(), J, true);
+    const kB = TSJ.tsKontrola(tsPrazdne, rB, platne, cen());
+    const skryte = x => x.sekce === 'OPLÁŠTĚNÍ ŠACHTY' && kctx.TS_OPL_BEZ_RADKY.indexOf(x.id) < 0;
+    test('N1: tsKontrola (dokument) dál hlásí i skryté řádky opláštění — bez filtru by lišta hlásila',
+      kB.chybi.some(skryte), kB.chybi.map(x => x.id));
+    const kF = fk ? fk(kB, rB, platne) : null;
+    test('N1: nová volba „bez“ → lišta nehlásí skryté řádky opláštění (POVRCH OPLÁŠTĚNÍ ap.)',
+      !!kF && !kF.chybi.some(skryte) && kF.pocet === kF.chybi.length && kF.ok === (kF.chybi.length === 0)
+      && kF.pole.length + kF.hlavicka.length === kF.pocet, kF && kF.chybi.map(x => x.id));
+    const jine = [{ id: 'typOplasteni', label: 'Typ opláštění', sekce: 'OPLÁŠTĚNÍ ŠACHTY', druh: 'pole' },
+      { id: 'umisteni', label: 'Umístění', sekce: 'ZÁKLADNÍ PARAMETRY ŠACHTY', druh: 'pole' },
+      { id: 'nazevAkce', label: 'Název akce', sekce: 'HLAVIČKA DOKUMENTU', druh: 'hlavicka' }];
+    const kJ = Object.assign({}, kB, { chybi: kB.chybi.concat(jine) });
+    const kJF = fk ? fk(kJ, rB, platne) : null;
+    test('N1: ostatní nevyplněná pole (i hlavička, i viditelné řádky opláštění) lišta hlásí dál', !!kJF
+      && kJF.chybi.length === kJ.chybi.filter(x => !skryte(x)).length
+      && jine.every(j => kJF.chybi.indexOf(j) >= 0) && kJF.hlavicka.length === 1 && kJF.ok === false, kJF && kJF.chybi.map(x => x.id));
+    const rS = vypocet(vseBez, cen(), J, true);
+    const kS = TSJ.tsKontrola(tsPrazdne, rS, vseBez, cen());
+    test('N1: staré „po stěnách, vše bez“ → kontrola beze změny', !!fk && fk(kS, rS, vseBez) === kS);
+    const kV = TSJ.tsKontrola(tsPrazdne, null, vych(), cen());
+    test('N1: šachta s opláštěním → kontrola beze změny', !!fk && fk(kV, null, vych()) === kV);
+    test('N1: tsKontrolaStav pouští filtr', /return tsKontrolaBezOpl\(tsKontrola\(TS, r, Z, C, ZAK\), r, Z\);/.test(vyrizni(TSU, 'tsKontrolaStav')));
+  }
   test('D: nabídka (nabidka.js) se v BO nemění — žádná zmínka o nové volbě', !/oplasteniBez|TS_OPL_BEZ_RADKY/.test(fs.readFileSync(path.join(__dirname, 'nabidka.js'), 'utf8')));
 
   /* Z1: výpočet ani dokumenty příznak nečtou */

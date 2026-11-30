@@ -23,6 +23,8 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   Stará kalkulace upozorní, že kotvy, cestovné a čištění zůstávají v ceně (Q4); staré kalkulace se nepřevádějí (Q3).
 - Server hlídá tvar příznaku a úschovy i u šachet 2+; nesedící příznak (starší karta prohlížeče) se neodmítá,
   při otevření se zahodí (cena beze změny). Svěřené BO-1 (scénáře `bo:*` v porovnání sestavení).
+- **N1 (revize Fable):** lišta „Nevyplněná povinná pole“ na specifikaci u nové volby nehlásí skryté řádky oddílu
+  Opláštění šachty (např. POVRCH OPLÁŠTĚNÍ); dokument (tsKontrola, tsHodnota) beze změny. Mutace [BO] 19/19.
 
 ## v30.11.6 — S2 — ŠACHTY 2+ — server ověřuje zadání každé šachty (#838), větev claude/sachty-validace
 

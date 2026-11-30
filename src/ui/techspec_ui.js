@@ -170,7 +170,21 @@ function tsChybejiciExport() {
 function tsKontrolaStav() {
   let r = null;
   try { r = vypocetAkt(); } catch (e) {}
-  return tsKontrola(TS, r, Z, C, ZAK);
+  return tsKontrolaBezOpl(tsKontrola(TS, r, Z, C, ZAK), r, Z);
+}
+
+/* BO #837 N1 (Fable, koordinace 30. 11. 2026): u platné volby „bez opláštění“
+ * se řádky oddílu Opláštění šachty mimo TS_OPL_BEZ_RADKY nekreslí ani netisknou,
+ * takže je kontrola vyplnění nehlásí (obchodník je nemá jak vyplnit). Jen lišta
+ * kontroly — tsKontrola i tsHodnota (jádro dokumentu) zůstávají beze změny. */
+function tsKontrolaBezOpl(k, rX, Zx) {
+  if (!k || !tsOplBezUi(rX, Zx)) return k;
+  const chybi = k.chybi.filter(x => !(x.druh === 'pole' && x.sekce === 'OPLÁŠTĚNÍ ŠACHTY'
+    && TS_OPL_BEZ_RADKY.indexOf(x.id) < 0));
+  return Object.assign({}, k, {
+    ok: chybi.length === 0, pocet: chybi.length, chybi: chybi,
+    hlavicka: chybi.filter(x => x.druh === 'hlavicka'), pole: chybi.filter(x => x.druh === 'pole'),
+  });
 }
 
 function tsKontrolaBar() {
