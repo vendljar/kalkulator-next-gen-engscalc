@@ -138,6 +138,7 @@ Cloudové sezení může spadnout a s ním zmizí vše, co není na GitHubu. Pro
   nikdy nepřerušuje.
 - Každý nový test musí mít pojistku proti prázdnému testu: doložit, že před
   opravou selže a po opravě projde (napsat do commitu).
+- **Šablony Wordu (J. V. 30. 11. 2026):** každou změnu šablony nahrávat pod NOVÝM jménem souboru s vyšším číslem (např. `…_v10`); jméno souboru není verze v aplikaci — rozhoduje „vN“ a datum zveřejnění.
 - Statická kontrola osobních údajů a tajemství: `nastroje/kontrola_udaju.py`,
   povolený seznam `nastroje/povolene_kontakty.txt` (nový smyšlený kontakt v
   testu se tam zapíše s důvodem; skutečný do repa nepatří).
