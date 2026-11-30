@@ -7,6 +7,8 @@
  * s otiskem náhledu, cizí číslo nabídky → jen „Převzít deal a zapsat“
  * (prevzit), zastavený / vypnutý zápis tlačítko zakáže, stav „chyba“ ukáže
  * důvod a „Zkusit zápis znovu“, texty ze serveru se escapují.
+ * #826 (PD3): po zápisu s přesunem fáze se na pozadí volá akce „overeni“;
+ * „vracena“ = upozornění přesným textem J. V., karta ukáže výsledek a tlačítko.
  * Server se nahrazuje funkcí `onlineApi` v paměti stránky. */
 import { chromium } from 'playwright';
 import path from 'path';
@@ -40,6 +42,7 @@ await stranka.evaluate(() => {
     window.__srv.dotazy.push({ cesta, telo: JSON.parse(JSON.stringify(telo)) });
     if (cesta !== '/api/pd/prodej') return Promise.reject(new Error('harness: neznámá cesta ' + cesta));
     if (telo.akce === 'nahled') return Promise.resolve(JSON.parse(JSON.stringify(window.__srv.nahled)));
+    if (telo.akce === 'overeni') return Promise.resolve((window.__srv.overeni || []).shift() || { ok: true, faze: 'overuje', dalsiZaMs: 99999 });
     const z = window.__srv.zapis;
     if (z instanceof Error) return Promise.reject(z);
     return Promise.resolve(z);
@@ -143,6 +146,45 @@ zkus('stav „zápis selhal“ s důvodem (escapovaným) a tlačítko „Zkusit 
   && /Zkusit zápis znovu/.test(h), h.slice(0, 400));
 await stranka.evaluate(() => { aktivniVarianta(ZAK).prodano.pipedrive = { stav: 'zapsano', kdy: '2026-11-23T10:00:00Z' }; render(); });
 zkus('stav „zapsáno“ s datem', /zapsáno<\/b> \(23\. 11\. 2026\)/.test(await karta()), (await karta()).slice(0, 300));
+
+console.log('\n#826 — ověření fáze po zápisu (na pozadí)');
+const TEXT826 = 'Pipedrive vrátil fázi — doplňte kontaktní osobu s telefonem a e-mailem';
+await stranka.evaluate((T) => {
+  window.__zpravy = [];
+  window.onlineZprava = (t, druh) => { window.__zpravy.push([String(t), druh || '']); };
+  window.__srv.zapis = { ok: true, stav: 'zapsano', zapsano: ['Hodnota dealu'], faze: 'overuje', overeniZaMs: 600, razitko: 'r', varovani: [] };
+  window.__srv.overeni = [{ ok: true, faze: 'overuje', dalsiZaMs: 500 }, { ok: true, faze: 'vracena', upozorneni: T, razitko: 'r2' }];
+  window.__srv.nahled = window.__N(); window.__hlasky = [];
+  aktivniVarianta(ZAK).prodano.pipedrive = { stav: 'ceka', kdy: new Date().toISOString() }; render();
+}, TEXT826);
+await stranka.click('#prodPdNahled'); await stranka.waitForTimeout(150);
+await stranka.click('#prodPdZapsat'); await stranka.waitForTimeout(150);
+let z826 = await stranka.evaluate(() => ({ zpravy: window.__zpravy.slice(), over: window.__srv.dotazy.filter(d => d.telo.akce === 'overeni').length }));
+zkus('po zápisu: zpráva bez „Fáze dealu“, s „Fázi dealu ověřuji“, ověření ještě neběží (UI neblokuje)',
+  z826.zpravy.length === 1 && !/Fáze dealu/.test(z826.zpravy[0][0]) && /Fázi dealu ověřuji/.test(z826.zpravy[0][0]) && z826.over === 0, JSON.stringify(z826));
+await stranka.waitForTimeout(1600);
+z826 = await stranka.evaluate(() => ({ zpravy: window.__zpravy.slice(), hlasky: window.__hlasky.slice(),
+  over: window.__srv.dotazy.filter(d => d.telo.akce === 'overeni').map(d => d.telo) }));
+zkus('na pozadí dvě ověření (overuje → vracena) se souborem zakázky', z826.over.length === 2
+  && z826.over.every(t => t.soubor === '2026-OPR-CN-0133.json' && t.otisk === undefined), JSON.stringify(z826.over));
+zkus('vracena: hláška PŘESNĚ textem J. V. a varovná zpráva', z826.hlasky.slice(-1)[0] === TEXT826
+  && z826.zpravy.some(x => x[0] === TEXT826 && x[1] === 'varovani'), JSON.stringify(z826));
+await stranka.evaluate(() => { aktivniVarianta(ZAK).prodano.pipedrive = { stav: 'zapsano', kdy: '2026-11-30T10:00:00Z',
+  faze: { stav: 'vracena', cil: 26, dal: [] } }; render(); });
+h = await karta();
+zkus('karta: „⚠ Pipedrive vrátil fázi …“ červeně a tlačítko „Ověřit fázi v Pipedrive“', h.includes(TEXT826)
+  && /data-prodpd-faze="vracena"/.test(h) && !!(await stranka.$('#prodPdOverit')), h.slice(0, 600));
+await stranka.evaluate(() => { window.__srv.overeni = [{ ok: true, faze: 'overena', razitko: 'r3' }]; window.__zpravy = []; });
+await stranka.click('#prodPdOverit'); await stranka.waitForTimeout(200);
+z826 = await stranka.evaluate(() => window.__zpravy.slice());
+zkus('ruční ověření → overena: zpráva „Fáze dealu v Pipedrive ověřena“', z826.some(x => /Fáze dealu v Pipedrive ověřena/.test(x[0])), JSON.stringify(z826));
+await stranka.evaluate(() => { aktivniVarianta(ZAK).prodano.pipedrive = { stav: 'zapsano', kdy: '2026-11-30T10:00:00Z',
+  faze: { stav: 'overena', cil: 26, dal: [] } }; render(); });
+h = await karta();
+zkus('karta: „fáze dealu ověřena“ bez tlačítka ověření', /fáze dealu ověřena/.test(h) && !(await stranka.$('#prodPdOverit')), h.slice(0, 400));
+await stranka.evaluate(() => { aktivniVarianta(ZAK).prodano.pipedrive = { stav: 'zapsano', kdy: '2026-11-30T10:00:00Z',
+  faze: { stav: 'jiny', cil: 26 } }; render(); });
+zkus('neplatný záznam ověření se nekreslí', !/prodPdFaze/.test(await karta()));
 
 console.log('\nBez práva Pipedrive');
 await stranka.evaluate(() => { window.smiZobrazit = (k) => k !== 'crm.pipedrive'; render(); });

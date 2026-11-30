@@ -423,10 +423,14 @@ async function prodPdUiZapis(prevzit) {
       + '\n\nStav dealu (Vyhrané) se nemění — přepne se v Pipedrive až po doručení podepsané SoD.';
   if (!await potvrd(otazka, { nadpis: prevzit ? 'Převzít deal' : 'Zapsat prodej do Pipedrive', ano: prevzit ? 'Převzít a zapsat' : 'Zapsat', ne: 'Nezapisovat' })) return;
   PROD_PD.nacita = true; render();
-  let zprava = '', chyba = '', znovu = false;
+  let zprava = '', chyba = '', znovu = false, overitZa = 0;
+  const soubor = ONLINE_STAV.soubor;
   try {
     const o = await onlineApi('/api/pd/prodej', Object.assign({}, t, { akce: 'zapis', otisk: d.otisk }, prevzit ? { prevzit: true } : {}));
-    zprava = 'Prodej zapsán do Pipedrive' + (o.zapsano && o.zapsano.length ? ': ' + o.zapsano.join(', ') : ' (deal už měl všechny hodnoty)') + '.'
+    /* #826: přesunutou fázi server nehlásí jako zapsanou — ověří se čtením dealu na pozadí. */
+    if (o.faze === 'overuje') overitZa = +o.overeniZaMs || 3000;
+    zprava = 'Prodej zapsán do Pipedrive' + (o.zapsano && o.zapsano.length ? ': ' + o.zapsano.join(', ') : (overitZa ? '' : ' (deal už měl všechny hodnoty)')) + '.'
+      + (overitZa ? ' Fázi dealu ověřuji v Pipedrive…' : '')
       + ((o.varovani || []).filter(v => !/SIMULÁTOR/.test(v)).length ? ' ' + o.varovani.filter(v => !/SIMULÁTOR/.test(v)).join(' ') : '');
   } catch (e) {
     chyba = (e && e.message) || String(e);
@@ -435,8 +439,61 @@ async function prodPdUiZapis(prevzit) {
   PROD_PD.nacita = false; PROD_PD.data = null;
   try { if (typeof onlineOtevri === 'function') await onlineOtevri(ONLINE_STAV.soubor); } catch (e) { /* zakázka zůstane, jak je */ }
   if (zprava && typeof onlineZprava === 'function') onlineZprava(zprava);
+  if (overitZa) prodPdUiOverPlanuj(soubor, overitZa, 0);
   if (chyba) { await hlaska('Zápis do Pipedrive se nepovedl: ' + chyba + (znovu ? '' : '\n\nProdej platí dál — zápis můžete zkusit znovu.')); }
   if (znovu) await prodPdUiNahled(); else render();
+}
+/* OVĚŘENÍ FÁZE PO ZÁPISU (#826, K70-B-I1). Automatizace v účtu Pipedrive vrací
+ * deal bez kontaktní osoby s telefonem a e-mailem z fáze „Vyhrané k podpisu
+ * SoD“ zpět — asynchronně, za pár sekund. Prohlížeč se proto po zápisu na
+ * POZADÍ (setTimeout, UI se neblokuje) zeptá serveru (akce „overeni“, server
+ * deal přečte a rozhodne podle času zápisu ze svého záznamu): „overuje“ = zeptat
+ * se znovu za `dalsiZaMs`, „vracena“ = upozornění přesným textem J. V.,
+ * „overena“ = krátká zpráva. Výsledek zapisuje server do záznamu prodeje
+ * a protokolu; zavřená stránka nechá „ověřuje se“ a karta nabídne tlačítko. */
+const PROD_PD_OVER = { bezi: false };
+const PROD_PD_OVER_POKUSU = 4;
+function prodPdUiOverPlanuj(soubor, zaMs, pokus) {
+  if (pokus >= PROD_PD_OVER_POKUSU) {
+    if (typeof onlineZprava === 'function') onlineZprava('Fázi dealu v Pipedrive se zatím nepodařilo ověřit — ověřte ji tlačítkem „Ověřit fázi v Pipedrive“ u prodeje.', 'varovani');
+    return;
+  }
+  setTimeout(() => { prodPdUiOver(soubor, pokus, false); }, Math.max(500, +zaMs || 3000));
+}
+async function prodPdUiOver(soubor, pokus, rucne) {
+  if (PROD_PD_OVER.bezi || !soubor) return;
+  PROD_PD_OVER.bezi = true;
+  if (rucne) render();
+  let o = null, chyba = '';
+  try { o = await onlineApi('/api/pd/prodej', { soubor, akce: 'overeni' }); }
+  catch (e) { chyba = (e && e.message) || String(e); }
+  PROD_PD_OVER.bezi = false;
+  const tady = typeof ONLINE_STAV !== 'undefined' && ONLINE_STAV.soubor === soubor;
+  if (chyba) {
+    const t = 'Fázi dealu v Pipedrive se nepodařilo ověřit: ' + chyba;
+    if (rucne) await hlaska(t); else if (typeof onlineZprava === 'function') onlineZprava(t, 'varovani');
+    render();
+    return;
+  }
+  if (o.faze === 'overuje') {
+    prodPdUiOverPlanuj(soubor, o.dalsiZaMs, (+pokus || 0) + 1);
+    if (rucne) render();
+    return;
+  }
+  /* Server změnil záznam prodeje (nové razítko) — načíst, ať další uložení nenarazí;
+   * rozpracované změny se nezahazují (načte se až s dalším otevřením). */
+  if (tady && o.razitko && !(typeof historieNeulozeno === 'function' && historieNeulozeno())) {
+    try { if (typeof onlineOtevri === 'function') await onlineOtevri(soubor); } catch (e) { /* zůstane, jak je */ }
+  }
+  if (o.faze === 'vracena') {
+    const t = (tady ? '' : 'Zakázka ' + soubor + ': ') + (o.upozorneni || PROD_PD_FAZE_VRACENA);
+    if (typeof onlineZprava === 'function') onlineZprava(t, 'varovani');
+    render();
+    await hlaska(t);
+    return;
+  }
+  if (typeof onlineZprava === 'function' && (tady || rucne)) onlineZprava('Fáze dealu v Pipedrive ověřena — deal zůstal ve fázi Vyhrané k podpisu SoD.');
+  render();
 }
 function prodPdUiTabulka(d) {
   const radky = (d.radky || []).filter(r => r.stav !== 'prazdne');
@@ -456,9 +513,16 @@ function prodPdUiHtml(p) {
   const pd = (p.prodano && p.prodano.pipedrive) || {};
   const stav = prodPdStavText(p.prodano) || 'čeká na zápis';
   const kdy = pd.kdy && pd.stav === 'zapsano' ? ' (' + esc(String(pd.kdy).slice(0, 10).split('-').reverse().map(x => String(+x)).join('. ')) + ')' : '';
+  /* #826: výsledek ověření fáze; „vracena“ červeně přesným textem, tlačítko ověřit (znovu). */
+  const fz = pd.stav === 'zapsano' && pd.faze && typeof prodPdFazeOciste === 'function' ? prodPdFazeOciste(pd.faze) : null;
+  const fazeText = fz && typeof prodPdFazeText === 'function' ? prodPdFazeText(p.prodano) : '';
+  const fazeBlok = fz ? `<div class="note" id="prodPdFaze" data-prodpd-faze="${esc(fz.stav)}"${fz.stav === 'vracena' ? ' style="color:var(--red, #c0392b)"' : ''}>
+      ${fz.stav === 'vracena' ? '<b>⚠ ' + esc(fazeText) + '</b>' : esc(fazeText)}
+      ${fz.stav !== 'overena' && prodPdUiMuze() ? `<button class="mini" id="prodPdOverit" onclick="prodPdUiOver(ONLINE_STAV.soubor, 0, true)" ${PROD_PD_OVER.bezi ? 'disabled' : ''}>
+        ${PROD_PD_OVER.bezi ? '⏳ Ověřuji…' : 'Ověřit fázi v Pipedrive'}</button>` : ''}</div>` : '';
   const hlava = `<div class="note" id="prodPdStav" data-prodpd-stav="${esc(pd.stav || 'ceka')}">Zápis do Pipedrive (údaje krycího listu,
     hodnota dealu a přesun do fáze Vyhrané k podpisu SoD; stav dealu „Vyhrané“ se mění až po doručení podepsané SoD
-    v Pipedrive): <b>${esc(stav)}</b>${kdy}${pd.stav === 'chyba' && pd.duvod ? ` — ${esc(pd.duvod)}` : ''}</div>`;
+    v Pipedrive): <b>${esc(stav)}</b>${kdy}${pd.stav === 'chyba' && pd.duvod ? ` — ${esc(pd.duvod)}` : ''}</div>${fazeBlok}`;
   if (!prodPdUiMuze()) return hlava + `<div class="note">Zápis do Pipedrive jde online s právem „Pipedrive: čtení a zápis do vlastních obchodních případů“.</div>`;
   if (PROD_PD.zak !== ZAK || PROD_PD.varianta !== p.v.id) { PROD_PD.data = null; PROD_PD.chyba = ''; PROD_PD.telo = null; }
   const d = PROD_PD.data;

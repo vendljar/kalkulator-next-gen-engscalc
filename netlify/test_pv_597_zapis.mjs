@@ -182,7 +182,7 @@ test('zápis bez otisku → 400', r.status === 400, r);
 const dealPred = kopie(D().dealy.find((d) => d.id === A.deal.id));
 r = await prodej({ soubor: A.soubor, akce: 'zapis', ...podvrh, otisk: n.otisk }, cP);
 test('zápis → 200 zapsano, seznam zapsaných polí', r.status === 200 && r.stav === 'zapsano' && r.zapsano.includes('Hodnota dealu')
-  && r.zapsano.includes('Fáze dealu'), r);
+  && !r.zapsano.includes('Fáze dealu') && r.faze === 'overuje' && r.overeniZaMs > 0, r);   // #826: fáze až po ověření
 test('jediný PATCH na deal zakázky', patche().length === 1 && patche()[0] === 'PATCH /api/v2/deals/' + A.deal.id, patche());
 const telo = JSON.parse((tela()[0] || {}).telo || '{}');
 test('tělo PATCH: stage_id 26, value = cena, CZK, NIKDY status', telo.stage_id === 26 && Math.abs(telo.value - cena) < 0.01
