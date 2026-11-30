@@ -51,11 +51,13 @@ import {
   pdNavazaniKontrolaZakazky, pdNavazaniKontrolaDealu, pdNavazaniObsazeno, pdNavazaniCn, pdNavazaniPatch, pdNavazaniOtisk,
   pdNavazaniOdmitnuty, pdNavazaniProtokol, pdNavazaniKontrolaPoZapisu, PD_NAVAZANI_STROP_DEAL, PD_NAVAZANI_DEAL_TVAR, PD_NAVAZANI_CELKEM_MS,
   pdPrepojeniPosud, pdPrepojeniOdkazStary, pdPrepojeniVycisti, pdPrepojeniProtokol, PD_PREPOJENI_STARY_TEXT,
+  pdOdpojeniKandidat, pdOdpojeniPrazdna, pdOdpojeniNedotcena, pdOdpojeniProtokol,
 } from '../lib/pd_navazani.mjs';
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
 const AKCE = ['potvrdit', 'zrusit', 'chybna'];
 const AKCE_NAVAZANI = ['navazat-nahled', 'navazat'];
+const AKCE_ODSTRANENI = 'odstraneni-zrusit';
 const OTISK_TVAR = /^[0-9a-f]{32}$/;
 /* Zrušení sahá do Pipedrive (čtení dealu + PATCH): strop na uživatele (B80 vzor). */
 export const PD_VAZBA_MAX = 20;
@@ -71,9 +73,10 @@ export default async (req) => {
   if (!telo || typeof telo !== 'object' || Array.isArray(telo)) return json({ ok: false, chyba: 'Neplatný požadavek.' }, 400);
   const soubor = typeof telo.soubor === 'string' ? telo.soubor : '';
   const akce = typeof telo.akce === 'string' ? telo.akce : '';
-  if (!SOUBOR_TVAR.test(soubor) || !(AKCE.includes(akce) || AKCE_NAVAZANI.includes(akce)))
+  if (!SOUBOR_TVAR.test(soubor) || !(AKCE.includes(akce) || AKCE_NAVAZANI.includes(akce) || akce === AKCE_ODSTRANENI))
     return json({ ok: false, chyba: 'Chybí zakázka nebo akce.' }, 400);
   if (AKCE_NAVAZANI.includes(akce)) return navazani(req, relace, telo, soubor, akce);
+  if (akce === AKCE_ODSTRANENI) return odstraneniZrus(relace, soubor);
   let ULO;
   try { ({ ULO } = await jadro()); } catch (e) { return jadroChyba(e); }
   const G = globalThis;
@@ -263,7 +266,20 @@ async function navazani(req, relace, telo, soubor, akce) {
       const jina = SOUBOR_TVAR.test(idx.soubor) ? await s.cti('z/' + idx.soubor) : null;
       indexSoubor = idx.soubor; indexPdDeal = jina ? norm(jina.pdDealId) : '';
     }
-    const ko = pdNavazaniObsazeno({ deal, soubor, indexSoubor, indexPdDeal, odkazDealu, nasOdkaz });
+    let ko = pdNavazaniObsazeno({ deal, soubor, indexSoubor, indexPdDeal, odkazDealu, nasOdkaz });
+    /* NAV-C: deal drží jiná kalkulace — je-li PRÁZDNÁ z webhooku, nabídne se odpojit
+     * v témže potvrzení; jinak odmítnutí s důvodem. */
+    let odpojit = null;
+    if (ko && ko.kod === 'obsazeno') {
+      const kand = pdOdpojeniKandidat({ deal, soubor, indexSoubor, indexPdDeal, odkazDealu, nasOdkaz });
+      if (kand) {
+        const e = await s.cti('z/' + kand);
+        const pr = pdOdpojeniPrazdna(e, deal, norm, G);
+        if (pr.ok) { odpojit = { soubor: kand, zak: e, razitko: ULO.uloRazitko(e) }; ko = null; }
+        else ko = { ...ko, chyba: 'Deal ' + deal + ' drží kalkulace ' + String((e && (e.cislo || (e.projHlavicka && e.projHlavicka.cislo))) || kand)
+          + ', kterou nejde odpojit: ' + pr.duvod + '. Odpojte ji ručně („Zrušit vazbu“), pak navázání opakujte. Nic se nezměnilo.' };
+      }
+    }
     if (ko) return { odmitnuti: ko };
     const cnDealu = mapa.cisloNabidky ? pdHodnota(cf[mapa.cisloNabidky]).trim() : '';
     const cn = pdNavazaniCn(zak, cnDealu, G);
@@ -272,8 +288,8 @@ async function navazani(req, relace, telo, soubor, akce) {
     const patchSCn = pdNavazaniPatch({ ...zaklad, prepisCn: true });
     const odmitnuty = pdNavazaniOdmitnuty(zak, deal);
     const stary = pos.rezim === 'prepojeni' ? pos.stary : '';
-    const otisk = pdNavazaniOtisk({ deal, updateTime: d.update_time, patchBezCn, patchSCn, razitko: ULO.uloRazitko(zak), odmitnuty, stary });
-    return { pos, stary, d, mapa, odkazDealu, cn, patchBezCn, patchSCn, odmitnuty, otisk };
+    const otisk = pdNavazaniOtisk({ deal, updateTime: d.update_time, patchBezCn, patchSCn, razitko: ULO.uloRazitko(zak), odmitnuty, stary, odpojit });
+    return { pos, stary, d, mapa, odkazDealu, cn, patchBezCn, patchSCn, odmitnuty, otisk, odpojit };
   };
   const odmitniJson = (k) => json({ ok: false, chyba: k.chyba, ...(k.kod ? { kod: k.kod } : {}) }, k.status);
   const chybaPd = (e) => json({ ok: false, chyba: 'Pipedrive: ' + e.message + ' Nic se nezměnilo.' }, e.stav === 504 ? 504 : (e.stav === 404 ? 404 : (e.stav === 429 ? 429 : 502)));
@@ -310,12 +326,25 @@ async function navazani(req, relace, telo, soubor, akce) {
         + 'starý i nový deal pak mohou nést totéž číslo nabídky.');
       if (odkaz === 'nezjisteno') varovani.push('Starý deal ' + p.stary + ' se nepodařilo přečíst — odkaz v něm se ověří znovu při přepojení.');
     }
+    /* NAV-C: prázdná kalkulace k odpojení — číslo, počet variant, kdo ji naposledy uložil
+     * (účet aplikace, jméno), výchozí „k odstranění“ jen u nedotčené (P4). */
+    let odpojit = null;
+    if (p.odpojit) {
+      const e = p.odpojit.zak;
+      const nedotcena = pdOdpojeniNedotcena(e);
+      odpojit = { soubor: p.odpojit.soubor, cislo: String(e.cislo || (e.projHlavicka && e.projHlavicka.cislo) || ''),
+        variant: Array.isArray(e.varianty) ? e.varianty.length : 0, nedotcena, kOdstraneniVychozi: nedotcena,
+        upravil: nedotcena ? '' : String(e.upravilJmeno || e.upravil || ''), upravilKdy: nedotcena ? '' : String(ULO.uloRazitko(e) || '') };
+      varovani.push('Deal drží prázdná kalkulace ' + (odpojit.cislo || odpojit.soubor) + ' založená webhookem — v témže kroku se od dealu odpojí'
+        + (nedotcena ? ' (od založení ji nikdo neuložil).' : ' — POZOR: naposledy ji uložil ' + (odpojit.upravil || '?') + ' (' + odpojit.upravilKdy.slice(0, 10) + ').'));
+    }
     if (!pdZapisPovolen()) varovani.push(PD_ZAPIS_VYPNUTY + ' Navázání proto nejde potvrdit.');
     return json({ ok: true, rezim: pdRezim(), typ: p.pos.rezim,
       deal: { id: Number(deal), nazev: String(p.d.title || ''), stav: String(p.d.status || ''), organizace },
       cn: { dnes: p.cn.cnDnes, nove: p.cn.cnNove, sedi: p.cn.sedi, chybi: p.cn.chybi, cisloZakazky: p.cn.cisloZak },
-      odkaz: { dnes: p.odkazDealu ? 'nas' : 'prazdne', nove: nasOdkaz }, odmitnuty: p.odmitnuty, otisk: p.otisk,
+      odkaz: { dnes: !p.odkazDealu ? 'prazdne' : (p.odkazDealu === nasOdkaz ? 'nas' : 'odpojovana'), nove: nasOdkaz }, odmitnuty: p.odmitnuty, otisk: p.otisk,
       ...(stary ? { stary, zakazka: p.pos.stav } : {}),
+      ...(odpojit ? { odpojit } : {}),
       zapisPovolen: pdZapisPovolen(), varovani });
   }
 
@@ -323,11 +352,16 @@ async function navazani(req, relace, telo, soubor, akce) {
   const prepisCn = telo.prepisCn === true;
   const odmitnutyPresto = telo.odmitnutyPresto === true;
   const prepojitZ = typeof telo.prepojitZ === 'string' || typeof telo.prepojitZ === 'number' ? String(telo.prepojitZ).trim() : '';
+  /* NAV-C: echo odpojované kalkulace z náhledu (zámek se bere i na ni) a volba „k odstranění“. */
+  const odpojitE = typeof telo.odpojit === 'string' ? telo.odpojit : '';
+  if (odpojitE && (!SOUBOR_TVAR.test(odpojitE) || odpojitE === soubor)) return json({ ok: false, chyba: 'Neplatná kalkulace k odpojení.' }, 400);
+  const kOdstraneni = telo.kOdstraneni === true;
   /* Zámky: dealy vzestupně podle čísla, pak zakázka (P7 — webhook, prodej,
    * odeslání i organizace berou deal → zakázka, nikdy obráceně). */
   const dealy = [deal].concat(stary0 ? [stary0] : []).sort((a, b) => Number(a) - Number(b));
-  const zamkni = (fn) => dealy.reduceRight((dal, d) => () => vyhradne(PD_WEBHOOK_ULOZISTE + '/deal:' + d, dal),
-    () => vyhradne('zakazky/z/' + soubor, fn))();
+  const souboryZ = [soubor].concat(odpojitE ? [odpojitE] : []).sort();
+  const zamkni = (fn) => dealy.map((d) => PD_WEBHOOK_ULOZISTE + '/deal:' + d).concat(souboryZ.map((x) => 'zakazky/z/' + x))
+    .reduceRight((dal, klic) => () => vyhradne(klic, dal), fn)();
   const zmeneno = () => ({ odpoved: json({ ok: false, kod: 'zmeneno', chyba: 'Deal v Pipedrive nebo zakázka se od náhledu změnily — nic se nezapsalo. '
     + 'Zobrazte náhled znovu.' }, 409) });
   let v;
@@ -343,6 +377,11 @@ async function navazani(req, relace, telo, soubor, akce) {
         return { odpoved: json({ ok: false, kod: p.stary ? 'prepojeni' : 'zmeneno', chyba: p.stary
           ? 'Zakázka je navázaná na deal ' + p.stary + ' — přepojení na deal ' + deal + ' potvrďte v náhledu. Nic se nezměnilo.'
           : 'Zakázka už není navázaná na jiný deal — zobrazte náhled znovu. Nic se nezměnilo.' }, 409) };
+      /* NAV-C: odpojení prázdné kalkulace jen výslovně — echo musí sedět s náhledem. */
+      if ((p.odpojit ? p.odpojit.soubor : '') !== odpojitE)
+        return { odpoved: json({ ok: false, kod: p.odpojit ? 'odpojit' : 'zmeneno', chyba: p.odpojit
+          ? 'Deal ' + deal + ' drží prázdná kalkulace — její odpojení potvrďte v náhledu. Nic se nezměnilo.'
+          : 'Kalkulace k odpojení už deal nedrží — zobrazte náhled znovu. Nic se nezměnilo.' }, 409) };
       if (p.odmitnuty && !odmitnutyPresto)
         return { odpoved: json({ ok: false, kod: 'odmitnuty', chyba: 'Deal ' + deal + ' byl u této kalkulace odmítnutý (vazbu někdo zrušil). '
           + 'Navázat ho jde jen výslovným potvrzením „přesto navázat“ — nic se nezměnilo.' }, 409) };
@@ -350,6 +389,10 @@ async function navazani(req, relace, telo, soubor, akce) {
        * uložení během čtení dealu = nic se nezapíše. */
       const tesne = await s.cti('z/' + soubor);
       if (!tesne || ULO.uloRazitko(tesne) !== ULO.uloRazitko(zak)) return zmeneno();
+      if (p.odpojit) {
+        const tesneE = await s.cti('z/' + p.odpojit.soubor);
+        if (!tesneE || ULO.uloRazitko(tesneE) !== p.odpojit.razitko) return zmeneno();
+      }
       const patch = prepisCn ? p.patchSCn : p.patchBezCn;
       /* JEDINÝ zápis do nového dealu — před zápisem vazby (chyba = nic se nezměnilo). */
       if (patch) {
@@ -381,8 +424,38 @@ async function navazani(req, relace, telo, soubor, akce) {
           return { odpoved: json({ ok: false, kod: 'vazbaNeulozena', chyba: poPatch + 'zakázka se mezitím změnila'
             + (pos2.odmitnuti ? ' (' + pos2.odmitnuti.chyba + ')' : '') + ' — vazba se nezapsala. Otevřete zakázku a navázání opakujte.' }, 409) };
       }
+      /* NAV-C: ODPOJENÍ E — PŘED zápisem Z (pád mezi nimi = opakování najde deal volný,
+       * E už deal nedrží). E se čte znovu a ZNOVU posoudí (P2): změnila-li se (tisk,
+       * zámek…), nic dalšího se nezapisuje. */
+      let odpojenaZak = null;
+      if (p.odpojit) {
+        const E = p.odpojit.soubor;
+        let e;
+        try { e = await s.cti('z/' + E); } catch (x) { e = null; }
+        const pr = pdOdpojeniPrazdna(e, deal, norm, G);
+        if (!pr.ok)
+          return { odpoved: json({ ok: false, kod: 'vazbaNeulozena', chyba: poPatch + 'kalkulace ' + E + ' se mezitím změnila (' + pr.duvod
+            + ') — vazbu na ní zrušte ručně („Zrušit vazbu“) a navázání opakujte.' }, 409) };
+        const ve = pdVazbaNorm(e.pdVazbaWebhook);
+        ve.stav = 'zruseno'; delete ve.nahlaseno;
+        e.pdVazbaWebhook = ve;
+        delete e.pdDealId; delete e.pdStav; delete e.pdZadani;
+        e.pdDealyOdmitnute = pdOdmitnuteNorm((e.pdDealyOdmitnute || []).concat([deal])).slice(-PD_ODMITNUTE_MAX);
+        if (kOdstraneni) e.kOdstraneni = { kdo: String(relace.email || ''), kdy: ted, deal, duvod: 'odpojená prázdná kalkulace z webhooku' };
+        pdProtokol(e, kdo, pdOdpojeniProtokol(deal, String((cil.cislo || (cil.projHlavicka && cil.projHlavicka.cislo)) || soubor), kOdstraneni));
+        e.upravil = String(relace.email || '');
+        if (relace.jmeno) e.upravilJmeno = String(relace.jmeno); else delete e.upravilJmeno;
+        e.uloRazitko = ULO.uloRazitkoNove();
+        try { await s.zapis('z/' + E, e); }
+        catch (x) {
+          return { odpoved: json({ ok: false, kod: 'vazbaNeulozena', chyba: poPatch + 'kalkulaci ' + E + ' se nepodařilo odpojit (úložiště). '
+            + 'Zobrazte náhled znovu a navázání opakujte — do dealu se podruhé nic nezapíše.' }, 500) };
+        }
+        odpojenaZak = { soubor: E, zak: e };
+      }
       const strana = typeof G.zakazkaVedouciStrana === 'function' && G.zakazkaVedouciStrana(cil) === 'proj' ? 'proj' : 'ock';
       cil.pdDealId = deal;
+      delete cil.kOdstraneni;   // NAV-C: nové navázání označení „k odstranění“ ruší
       cil.pdVazbaWebhook = pdVazbaNorm({ deal, kdy: ted, cislo: cnPrepsano ? p.cn.cnNove : (p.cn.cnDnes || p.cn.cisloZak), strana,
         stav: 'potvrzeno', zdroj: 'rucne', aresRozdily: [], doplneno: [] });
       const odm = pdOdmitnuteNorm(cil.pdDealyOdmitnute).filter((x) => x !== deal).concat(p.stary ? [p.stary] : []);
@@ -448,7 +521,7 @@ async function navazani(req, relace, telo, soubor, akce) {
           cil = z2;
         } catch (e) { varovani.push('Výsledek kontroly dealu se nepodařilo dopsat do protokolu zakázky.'); razitko = ULO.uloRazitko(cil); }
       }
-      return { zak: cil, razitko, varovani, stary: p.stary, staryOdkaz, zapsano: { odkaz: !!cf[p.mapa.odkazKalkulace], cn: cnPrepsano } };
+      return { zak: cil, razitko, varovani, stary: p.stary, staryOdkaz, odpojenaZak, zapsano: { odkaz: !!cf[p.mapa.odkazKalkulace], cn: cnPrepsano } };
     });
   } catch (e) {
     if (e instanceof PdChyba) return chybaPd(e);
@@ -456,10 +529,37 @@ async function navazani(req, relace, telo, soubor, akce) {
   }
   if (v.odpoved) return v.odpoved;
   await pdRejstrikZapis(s, ULO, vyhradne, v.zak, soubor, v.razitko, String(relace.email || ''));
+  if (v.odpojenaZak) await pdRejstrikZapis(s, ULO, vyhradne, v.odpojenaZak.zak, v.odpojenaZak.soubor, v.odpojenaZak.zak.uloRazitko, String(relace.email || ''));
   try { console.log('pd_vazba: ' + JSON.stringify({ dealId: deal, akce: v.stary ? 'prepojit' : 'navazat', ...(v.stary ? { stary: v.stary, staryOdkaz: v.staryOdkaz } : {}),
-    odkaz: v.zapsano.odkaz, cn: v.zapsano.cn })); } catch (e) { /* log nesmí shodit */ }
+    ...(v.odpojenaZak ? { odpojena: true, kOdstraneni } : {}), odkaz: v.zapsano.odkaz, cn: v.zapsano.cn })); } catch (e) { /* log nesmí shodit */ }
   return json({ ok: true, akce, soubor, razitko: v.razitko, deal: Number(deal), zapsano: v.zapsano, varovani: v.varovani,
-    ...(v.stary ? { stary: { id: Number(v.stary), odkaz: v.staryOdkaz } } : {}) });
+    ...(v.stary ? { stary: { id: Number(v.stary), odkaz: v.staryOdkaz } } : {}),
+    ...(v.odpojenaZak ? { odpojeno: { soubor: v.odpojenaZak.soubor, kOdstraneni } } : {}) });
+}
+
+/* NAV-C (revize Fable P4): zrušení označení „k odstranění“ — jen administrátor. */
+async function odstraneniZrus(relace, soubor) {
+  if (!relace || relace.role !== 'Administrátor')
+    return json({ ok: false, chyba: 'Označení „k odstranění“ ruší jen administrátor.' }, 403);
+  let ULO;
+  try { ({ ULO } = await jadro()); } catch (e) { return jadroChyba(e); }
+  const s = await uloziste('zakazky');
+  const v = await vyhradne('zakazky/z/' + soubor, async () => {
+    const zak = await s.cti('z/' + soubor);
+    if (!zak || typeof zak !== 'object') return { odpoved: json({ ok: false, chyba: 'Zakázka nenalezena.' }, 404) };
+    if (!zak.kOdstraneni) return { odpoved: json({ ok: false, chyba: 'Kalkulace není označená k odstranění.' }, 409) };
+    delete zak.kOdstraneni;
+    pdProtokol(zak, String(relace.jmeno || relace.email || ''), 'Zrušil označení „k odstranění“');
+    zak.upravil = String(relace.email || '');
+    if (relace.jmeno) zak.upravilJmeno = String(relace.jmeno); else delete zak.upravilJmeno;
+    const razitko = ULO.uloRazitkoNove();
+    zak.uloRazitko = razitko;
+    await s.zapis('z/' + soubor, zak);
+    return { zak, razitko };
+  });
+  if (v.odpoved) return v.odpoved;
+  await pdRejstrikZapis(s, ULO, vyhradne, v.zak, soubor, v.razitko, String(relace.email || ''));
+  return json({ ok: true, akce: AKCE_ODSTRANENI, soubor, razitko: v.razitko });
 }
 
 export const config = { path: '/api/pd/vazba' };

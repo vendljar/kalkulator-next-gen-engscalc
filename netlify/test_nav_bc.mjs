@@ -494,6 +494,237 @@ puvodniLog('\n===== WEBHOOK PO PŘEPOJENÍ =====\n');
     && zakazka(soubor).pdVazbaWebhook.stav === 'potvrzeno' && zakazka(soubor).pdVazbaWebhook.deal === String(N.id), w2);
 }
 
-puvodniLog('\nNAV-B přepojení: ' + ok + ' OK, ' + fail + ' FAIL');
+
+/* ============================================================
+ * NAV-C (#835 krok C) — ODPOJENÍ PRÁZDNÉ KALKULACE ZALOŽENÉ WEBHOOKEM
+ * ============================================================ */
+puvodniLog('\n===== NAV-C: ODPOJENÍ PRÁZDNÉ KALKULACE =====\n');
+let cnWeb = 9600;
+/* Deal, na který webhook „Vygenerovat nabídku“ založil novou (prázdnou) kalkulaci E. */
+async function dealSPrazdnou() {
+  const N = volnyDeal('open');
+  nastavCn(N, '2026 - OPR - CN - ' + (cnWeb++)); realizace(N);
+  const w = await webhookNa(N.id);
+  if (!w.ok || w.akce !== 'zalozeno') throw new Error('webhook ' + JSON.stringify(w));
+  return { N, E: w.soubor };
+}
+async function navazSOdpojenim(soubor, deal, cookie, navic = {}) {
+  stropReset();
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(deal) }, cookie);
+  if (n1.status !== 200) return { nahled: n1, r: n1 };
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(deal), otisk: n1.otisk, prepisCn: false,
+    prepojitZ: n1.stary ? String(n1.stary.id) : undefined, odpojit: n1.odpojit ? n1.odpojit.soubor : undefined, kOdstraneni: true, ...navic }, cookie);
+  return { nahled: n1, r };
+}
+const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') || '{}').zakazky) || []).find((x) => x.soubor === soubor) || null;
+{
+  const N_ = NAV;
+  test('čisté: soubor z našeho odkazu, cizí adresa ne', N_.pdOdpojeniSouborZOdkazu('https://t.example/?zakazka=E-1.json', 'https://t.example/?zakazka=Z.json') === 'E-1.json'
+    && N_.pdOdpojeniSouborZOdkazu('https://jinde.example/?zakazka=E-1.json', 'https://t.example/?zakazka=Z.json') === ''
+    && N_.pdOdpojeniSouborZOdkazu('https://t.example/?zakazka=..%2Fx', 'https://t.example/?zakazka=Z.json') === '');
+  test('čisté: kandidát — rejstřík a odkaz musí ukazovat na tutéž kalkulaci', N_.pdOdpojeniKandidat({ deal: '7', soubor: 'Z', indexSoubor: 'E', indexPdDeal: '7',
+    odkazDealu: 'https://t/?zakazka=E', nasOdkaz: 'https://t/?zakazka=Z' }) === 'E'
+    && N_.pdOdpojeniKandidat({ deal: '7', soubor: 'Z', indexSoubor: 'E', indexPdDeal: '7', odkazDealu: 'https://t/?zakazka=F', nasOdkaz: 'https://t/?zakazka=Z' }) === ''
+    && N_.pdOdpojeniKandidat({ deal: '7', soubor: 'Z', indexSoubor: 'E', indexPdDeal: '7', odkazDealu: 'https://jinde/?zakazka=E', nasOdkaz: 'https://t/?zakazka=Z' }) === '');
+  const e0 = { autor: 'pipedrive-webhook', upravil: 'pipedrive-webhook', pdDealId: '7', pdVazbaWebhook: { deal: '7', stav: 'webhook', zalozil: true, strana: 'ock' }, varianty: [{ id: 'v1' }] };
+  const pr = (x) => N_.pdOdpojeniPrazdna(x, '7', null, G);
+  test('čisté: prázdná z webhooku OK, nedotčená', pr(e0).ok && N_.pdOdpojeniNedotcena(e0));
+  test('P4: výluky — zamčená, 2 varianty, odeslání do PD, vítěz zapsán, objednané, další zákazníci, ruční vazba, jiný deal', !pr({ ...e0, varianty: [{ id: 'v1', zamek: { zamceno: true, kdy: '2026-11-20T08:00:00.000Z' } }] }).ok
+    && !pr({ ...e0, varianty: [{ id: 'v1' }, { id: 'v2' }] }).ok && !pr({ ...e0, pdOdeslani: { deal: '7' } }).ok
+    && !pr({ ...e0, pdOrgVitez: { deal: '7', stav: 'zapsano' } }).ok && !pr({ ...e0, objednane: { varianta: 'v1', klice: [] } }).ok
+    && !pr({ ...e0, dalsiZakaznici: [{ id: 'z2' }] }).ok && !pr({ ...e0, pdVazbaWebhook: { deal: '7', stav: 'potvrzeno', zdroj: 'rucne' } }).ok
+    && !N_.pdOdpojeniPrazdna(e0, '8', null, G).ok && !pr({ ...e0, autor: 'x@priklad.cz', pdVazbaWebhook: { deal: '7', stav: 'webhook', strana: 'ock' } }).ok);
+}
+{
+  const { N, E } = await dealSPrazdnou();
+  const soubor = await novaZakazka('C navázání');
+  stropReset();
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cV);
+  test('C náhled: deal drží prázdná E → nabídne odpojit, nedotčená = výchozí k odstranění', n1.status === 200 && n1.odpojit && n1.odpojit.soubor === E
+    && n1.odpojit.nedotcena === true && n1.odpojit.kOdstraneniVychozi === true && n1.odpojit.variant === 1 && (n1.varovani || []).some((x) => /prázdná kalkulace/.test(x)), n1);
+  const t0 = tela().length;
+  let r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false }, cV);
+  test('C bez echa odpojit → 409 odpojit, nic', r.status === 409 && r.kod === 'odpojit' && tela().length === t0 && zakazka(E).pdDealId === String(N.id), r);
+  const p0 = pozadavky().length;
+  r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, odpojit: E, kOdstraneni: true }, cV);
+  test('C: vedoucí navázal a odpojil (Q5 a), odpověď odpojeno', r.status === 200 && r.odpojeno && r.odpojeno.soubor === E && r.odpojeno.kOdstraneni === true, r);
+  test('C: do Pipedrive jen GET a jeden PATCH nového dealu', JSON.stringify(zapisyOd(p0)) === JSON.stringify(['PATCH /api/v2/deals/' + N.id]), zapisyOd(p0));
+  const e = zakazka(E), z = zakazka(soubor);
+  test('C: E odpojená — vazba zrušená, bez dealu, deal v odmítnutých, k odstranění, nic nesmazáno', !!e && e.pdVazbaWebhook.stav === 'zruseno' && !e.pdDealId
+    && e.pdDealyOdmitnute.includes(String(N.id)) && e.kOdstraneni && e.kOdstraneni.deal === String(N.id) && Array.isArray(e.varianty), e);
+  test('C: protokol E „odpojil … nic se nesmazalo“, Z navázaná', /odpojil od dealu/.test((e.protokol || []).map((x) => x.co).join(' ')) && z.pdDealId === String(N.id)
+    && z.pdVazbaWebhook.stav === 'potvrzeno');
+  test('C: rejstřík webhooku deal → Z, odkaz v dealu → Z, rejstřík zakázek E se štítkem', JSON.parse(pamet.get('pd_webhook/deal:' + N.id)).soubor === soubor
+    && N.custom_fields[HASH_ODKAZ] === ODKAZ(soubor) && rejstrikZaznam(E) && rejstrikZaznam(E).kOdstraneni === true && !rejstrikZaznam(soubor).kOdstraneni);
+  const ovE = await pdDealPatriZakazce(e, String(N.id), {}, G);
+  test('C: E už do dealu zapisovat nemůže', !ovE.ok, ovE);
+  test('C: náhled ukázal odkaz „míří na odpojovanou kalkulaci“', n1.odkaz.dnes === 'odpojovana', n1.odkaz);
+  const nKalk = [...pamet.keys()].filter((k) => k.startsWith('zakazky/z/')).length;
+  const w0 = await webhookNa(N.id);
+  test('P8: webhook z dealu po C BEZ přepisu CN: nesoulad → odmítnut, E znovu nenaváže, nic nezaloží', !w0.ok && !zakazka(E).pdDealId
+    && [...pamet.keys()].filter((k) => k.startsWith('zakazky/z/')).length === nKalk && zakazka(soubor).pdDealId === String(N.id), w0);
+  nastavCn(N, zakazka(soubor).cislo);   // jako po přepisu CN v náhledu
+  const w = await webhookNa(N.id);
+  test('P8: webhook z dealu po C S přepisem CN najde Z (rejstřík), ne E', w.ok && w.soubor === soubor && !zakazka(E).pdDealId, w);
+  /* Příznak drží server: uložení z prohlížeče bez příznaku ho nesmaže (kalkulaci prohlížeč
+   * nejdřív „připraví“ — pdCerstva zahodí, ceník nasadí, jako po otevření). */
+  uprav(E, (z) => { delete z.pdCerstva; z.varianty[0].data.cenik = ZC.zkusebniCenik(); z.varianty[0].data.proj.cenik = ZC.zkusebniCenikProj(); });
+  const e1 = zakazka(E);
+  const kop = kopie(e1); delete kop.kOdstraneni;
+  const u = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: kop, ocekavaneRazitko: e1.uloRazitko }, cA)).json();
+  test('P4: uložení z prohlížeče příznak nesmaže', u.ok && !!zakazka(E).kOdstraneni, u);
+  /* Zrušení označení: vedoucí 403, administrátor 200. */
+  let x = await vazba({ soubor: E, akce: 'odstraneni-zrusit' }, cV);
+  test('zrušit označení: vedoucí 403', x.status === 403, x);
+  x = await vazba({ soubor: E, akce: 'odstraneni-zrusit' }, cA);
+  test('zrušit označení: administrátor 200, příznak i štítek pryč, protokol', x.status === 200 && !zakazka(E).kOdstraneni && !rejstrikZaznam(E).kOdstraneni
+    && /Zrušil označení/.test(zakazka(E).protokol.map((y) => y.co).join(' ')), x);
+  x = await vazba({ soubor: E, akce: 'odstraneni-zrusit' }, cA);
+  test('zrušit označení podruhé 409', x.status === 409, x);
+}
+{
+  /* Klient příznak nepodstrčí (nová zakázka i uložení). */
+  const s1 = await novaZakazka('C podvrh', (z) => { z.kOdstraneni = { kdo: 'x', kdy: '2026-11-30T10:00:00.000Z', deal: '5', duvod: 'x' }; });
+  test('P4: nová zakázka s podstrčeným kOdstraneni ho nemá', !zakazka(s1).kOdstraneni);
+}
+{
+  /* E, kterou po otevření uložil člověk: výchozí NE, náhled ukáže kdo; odpojení jde (Q1 a). */
+  const { N, E } = await dealSPrazdnou();
+  uprav(E, (z) => { delete z.pdCerstva; z.varianty[0].data.cenik = ZC.zkusebniCenik(); z.varianty[0].data.proj.cenik = ZC.zkusebniCenikProj(); });
+  const g = zakazka(E); const a = kopie(g); a.nazevAkce = 'TEST otevřeno obchodníkem';
+  const u = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a, ocekavaneRazitko: g.uloRazitko }, cA)).json();
+  const soubor = await novaZakazka('C dotčená');
+  const { nahled, r } = await navazSOdpojenim(soubor, N.id, cA, { kOdstraneni: false });
+  test('Q1 a / P4: E uložená člověkem — výchozí bez označení, náhled „naposledy uložil“', u.ok && nahled.odpojit && nahled.odpojit.nedotcena === false
+    && nahled.odpojit.kOdstraneniVychozi === false && !!nahled.odpojit.upravil && (nahled.varovani || []).some((x) => /naposledy ji uložil/.test(x)), nahled);
+  test('… odpojení bez označení: E bez příznaku', r.status === 200 && !zakazka(E).kOdstraneni && zakazka(E).pdVazbaWebhook.stav === 'zruseno', r);
+}
+{
+  /* E neprázdná (zamčená / 2 varianty) → obsazeno s důvodem. */
+  const { N, E } = await dealSPrazdnou();
+  uprav(E, (z) => { z.varianty[0].zamek = ZAMEK(z); });
+  const soubor = await novaZakazka('C zamčená E');
+  stropReset();
+  const r = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cA);
+  test('E se zamčenou nabídkou → 409 obsazeno „nejde odpojit: má odeslanou“', r.status === 409 && r.kod === 'obsazeno' && /nejde odpojit: má odeslanou/.test(r.chyba || ''), r);
+  const d2 = await dealSPrazdnou();
+  uprav(d2.E, (z) => { z.varianty.push(kopie(z.varianty[0])); z.varianty[1].id = z.varianty[1].id + 'b'; });
+  stropReset();
+  const r2 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d2.N.id) }, cA);
+  test('E se dvěma variantami → 409 obsazeno', r2.status === 409 && /2 variant/.test(r2.chyba || ''), r2);
+}
+{
+  /* E uložená mezi náhledem a potvrzením → 409 zmeneno (otisk nese razítko E). */
+  const { N, E } = await dealSPrazdnou();
+  const soubor = await novaZakazka('C E mezi kroky');
+  stropReset();
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cA);
+  uprav(E, (z) => { z.nazevAkce = 'TEST E mezi kroky'; });
+  const t0 = tela().length;
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, odpojit: E, kOdstraneni: true }, cA);
+  test('E změněná mezi kroky → 409 zmeneno, nic', r.status === 409 && r.kod === 'zmeneno' && tela().length === t0 && zakazka(E).pdDealId === String(N.id), r);
+}
+{
+  /* P2: E se během PATCH zamkne (tisk) → nic dalšího, věta „odkaz už míří … E se mezitím změnila“. */
+  const { N, E } = await dealSPrazdnou();
+  const soubor = await novaZakazka('C P2 E tisk');
+  stropReset();
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cA);
+  let jednou = true;
+  SIM.pdSimNastav({ poPozadavku: (q) => {
+    if (jednou && q === 'PATCH /api/v2/deals/' + N.id) {
+      jednou = false;
+      const g = zakazka(E); g.varianty[0].zamek = Object.assign(ZAMEK(g), { tisky: [{ typ: 'cn', kdy: '2026-11-30T10:00:00.000Z' }] });
+      g.uloRazitko = 'cizi-razitko-e'; pamet.set('zakazky/z/' + E, JSON.stringify(g));
+    }
+  } });
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, odpojit: E, kOdstraneni: true }, cA);
+  SIM.pdSimNastav({ poPozadavku: null });
+  test('P2: E vytištěná během potvrzení → 409, E nedotčená (vazba, deal, bez příznaku), Z bez dealu', r.status === 409 && r.kod === 'vazbaNeulozena'
+    && /už míří na tuto zakázku/.test(r.chyba || '') && /se mezitím změnila/.test(r.chyba || '') && zakazka(E).pdDealId === String(N.id)
+    && zakazka(E).pdVazbaWebhook.stav === 'webhook' && !zakazka(E).kOdstraneni && !zakazka(soubor).pdDealId, r);
+}
+{
+  /* P2: E se zamkne během čtení dealu (před PATCH) → 409 zmeneno, do Pipedrive nic. */
+  const { N, E } = await dealSPrazdnou();
+  const soubor = await novaZakazka('C P2 E před PATCH');
+  stropReset();
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cA);
+  let jednou = true;
+  SIM.pdSimNastav({ poPozadavku: (q) => {
+    if (jednou && q === 'GET /api/v2/deals/' + N.id) {
+      jednou = false;
+      const g = zakazka(E); g.varianty[0].zamek = ZAMEK(g); g.uloRazitko = 'cizi-razitko-e2'; pamet.set('zakazky/z/' + E, JSON.stringify(g));
+    }
+  } });
+  const t0 = tela().length;
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, odpojit: E, kOdstraneni: true }, cA);
+  SIM.pdSimNastav({ poPozadavku: null });
+  /* E se čte až po čtení dealu — změnu zachytí posouzení / otisk (obsazeno nebo zmeneno). */
+  test('P2: E zamčená během čtení dealu → 409, žádný PATCH, E dál na dealu', r.status === 409 && ['obsazeno', 'zmeneno'].includes(r.kod)
+    && tela().length === t0 && zakazka(E).pdDealId === String(N.id), r);
+}
+{
+  /* Pád zápisu Z po odpojení E → 500; opakování: deal volný, bez druhého PATCH, Z navázaná. */
+  const { N, E } = await dealSPrazdnou();
+  const soubor = await novaZakazka('C pád Z');
+  stropReset();
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cA);
+  selzeZapis = 'zakazky/z/' + soubor;
+  let r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, odpojit: E, kOdstraneni: true }, cA);
+  selzeZapis = '';
+  test('pád zápisu Z po odpojení E → 500, E odpojená, Z bez dealu', r.status === 500 && r.kod === 'vazbaNeulozena' && !zakazka(E).pdDealId && !zakazka(soubor).pdDealId, r);
+  const p0 = pozadavky().length;
+  const x = await navazSOdpojenim(soubor, N.id, cA);
+  test('… opakování: nic k odpojení, do Pipedrive nic, Z navázaná', !x.nahled.odpojit && x.r.status === 200 && zapisyOd(p0).length === 0
+    && zakazka(soubor).pdDealId === String(N.id), [x.nahled.odpojit, x.r, zapisyOd(p0)]);
+}
+{
+  /* Pád zápisu E po PATCH → 500; opakování: E dál prázdná a drží deal (rejstřík), odkaz už náš → bez PATCH. */
+  const { N, E } = await dealSPrazdnou();
+  const soubor = await novaZakazka('C pád E');
+  stropReset();
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cA);
+  selzeZapis = 'zakazky/z/' + E;
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, odpojit: E, kOdstraneni: true }, cA);
+  selzeZapis = '';
+  test('pád zápisu E po PATCH → 500, Z bez dealu, E dál na dealu', r.status === 500 && !zakazka(soubor).pdDealId && zakazka(E).pdDealId === String(N.id), r);
+  const p0 = pozadavky().length;
+  const x = await navazSOdpojenim(soubor, N.id, cA);
+  test('… opakování: odpojí E bez druhého PATCH', x.nahled.odpojit && x.nahled.odpojit.soubor === E && x.r.status === 200 && zapisyOd(p0).length === 0
+    && !zakazka(E).pdDealId, [x.nahled, x.r]);
+}
+{
+  /* B + C: zakázka na S se přepojí na N, který drží prázdná E. */
+  const { soubor, s } = await navazana('B+C');
+  const { N, E } = await dealSPrazdnou();
+  const p0 = pozadavky().length;
+  const x = await navazSOdpojenim(soubor, N.id, cV);
+  test('B+C: přepojení s odpojením prázdné kalkulace — PATCH N a S, E odpojená, Z na N', x.nahled.typ === 'prepojeni' && x.nahled.odpojit && x.r.status === 200
+    && JSON.stringify(zapisyOd(p0).sort()) === JSON.stringify(['PATCH /api/v2/deals/' + N.id, 'PATCH /api/v2/deals/' + s.id].sort())
+    && !zakazka(E).pdDealId && zakazka(soubor).pdDealId === String(N.id) && zakazka(soubor).pdDealyOdmitnute.includes(String(s.id)), [x.nahled, x.r, zapisyOd(p0)]);
+}
+{
+  /* Echo odpojení bez kalkulace k odpojení → 409; neplatné echo 400. */
+  const soubor = await novaZakazka('C echo navíc');
+  const d = volnyDeal('open');
+  stropReset();
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
+  let r = await vazba({ soubor, akce: 'navazat', deal: String(d.id), otisk: n1.otisk, prepisCn: false, odpojit: 'neco.json' }, cA);
+  test('echo odpojit bez kalkulace k odpojení → 409 zmeneno', r.status === 409 && r.kod === 'zmeneno', r);
+  r = await vazba({ soubor, akce: 'navazat', deal: String(d.id), otisk: n1.otisk, prepisCn: false, odpojit: '../x' }, cA);
+  test('neplatné echo odpojit → 400', r.status === 400, r);
+}
+{
+  /* Odpojenou E jde znovu navázat (výslovně „přesto“) — označení k odstranění se zruší. */
+  const { N, E } = await dealSPrazdnou();
+  const soubor = await novaZakazka('C znovu');
+  await navazSOdpojenim(soubor, N.id, cA);
+  const D = volnyDeal('open');
+  const x = await navazSOdpojenim(E, D.id, cA);
+  test('odpojená E jde navázat na jiný deal; příznak k odstranění zmizí', x.r.status === 200 && !zakazka(E).kOdstraneni && zakazka(E).pdDealId === String(D.id), x.r);
+}
+
+puvodniLog('\nNAV-B/C přepojení a odpojení: ' + ok + ' OK, ' + fail + ' FAIL');
 if (fail) { for (const x of selhalo) puvodniLog('  ' + x); process.exit(1); }
 if (venku.length) { puvodniLog('síť: ' + venku.join(', ')); process.exit(1); }

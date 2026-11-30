@@ -8,7 +8,13 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
-## NAV-B/C (verzi přidělí koordinace) — přepojení zakázky na jiný deal (#835 krok B), větev claude/nav-bc
+## NAV-B/C (verzi přidělí koordinace) — přepojení na jiný deal a odpojení prázdné kalkulace (#835 kroky B a C), větev claude/nav-bc
+
+- **Nové (krok C): odpojení prázdné kalkulace.** Drží-li deal kalkulace, kterou omylem založil webhook
+  „Vygenerovat nabídku“ (nic z ní neodešlo), navázání nebo přepojení správné zakázky ji v témže potvrzení od
+  dealu odpojí. Nic se nesmaže: na dotaz ji jde označit „k odstranění“ (štítek v Přehledu, smaže administrátor;
+  označení zruší administrátor tlačítkem „Zrušit označení“). Kalkulaci, ve které někdo pracoval, náhled ukáže
+  a označení k odstranění pak není výchozí.
 
 - **Nové: „Přepojit na jiný deal…“** v hlavičce zakázky, která už deal má (administrátor a vedoucí obchodu).
   Náhled ukáže dnes / nově: deal zakázky, odkaz a číslo nabídky v novém dealu, odkaz ve starém dealu
@@ -20,7 +26,8 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - Krok A (navázání): kontrolní čtení dealu po zápisu jde až po zápisu vazby (revize Fable P1), zakázka se těsně
   před zápisem do Pipedrive ověří znovu (P2).
 - Mez B284-B (číslo přidělí koordinace) v `BEZPECNOST_MEZE.md`. Testy `netlify/test_nav_bc.mjs`,
-  `src/test_nav_bc_ui.js`, mutace [NAVBC]. Kroky C (odpojení prázdné kalkulace) přijdou samostatným commitem.
+  `src/test_nav_bc_ui.js`, mutace [NAVBC]. Mez B284-C (odpojení) tamtéž; otázky Q1, Q2, Q5 čekají na J. V.
+  (postaveny doporučené varianty). Kroky B a C jsou samostatné commity (B sloučitelné bez C).
 
 ## v30.11.5 — PDE — zápis do Pipedrive v eurech u nabídek EN/DE/FR (#830, K70-B2), větev claude/pd-eur
 

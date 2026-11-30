@@ -282,7 +282,8 @@ puvodniLog('\n===== OBSAZENÝ DEAL A ZAKÁZKA =====\n');
   /* Deal z části výše už má kalkulaci (rejstřík) — jiná zakázka ho nenaváže. */
   const soubor = await novaZakazka('obsazený deal');
   let r = await vazba({ soubor, akce: 'navazat-nahled', deal: String(hotovo.deal.id) }, cA);
-  test('deal s jinou kalkulací (rejstřík + odkaz) 409 obsazeno, „krok B“', r.status === 409 && r.kod === 'obsazeno' && /krok B/.test(r.chyba || ''), r);
+  test('deal s jinou (ne prázdnou) kalkulací (rejstřík + odkaz) 409 obsazeno s důvodem, proč ji nejde odpojit (NAV-C)', r.status === 409
+    && r.kod === 'obsazeno' && /nejde odpojit: nezaložil ji webhook/.test(r.chyba || ''), r);
   const d = volnyDeal('open');
   d.custom_fields[HASH_ODKAZ] = 'https://jinde.example/?zakazka=cizi';
   r = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);

@@ -6,8 +6,10 @@
  *     se starým dealem a jeho odkazem → potvrzení nese echo prepojitZ;
  *   – volby se jmenují „Přepojit …“, hláška po úspěchu „přepojená z dealu …“.
  * Server hlídá netlify/test_nav_bc.mjs.
+ *   – NAV-C: odpojení prázdné kalkulace v témže dialogu, dotaz „k odstranění“
+ *     (výchozí Ano jen u nedotčené), pruh a štítek „k odstranění“.
  * Pojistka: před NAV-B se u zakázky s vazbou tlačítko nevykreslí a dialog se
- * neotevře (sada padá).
+ * neotevře (sada padá); před NAV-C chybí odpojení, dotaz i pruh.
  *
  * Spuštění: cd src && node test_nav_bc_ui.js */
 const fs = require('fs');
@@ -84,6 +86,32 @@ const reset = () => { S.api = []; S.hlasky = []; S.otevreno = 0; S.volbaMoznosti
   reset(); ctx.ONLINE_STAV.ja = OBCH; S.dotaz = '5000'; S.nahled = PREP();
   await f('pdNavazatUI')();
   test('obchodník: dialog přepojení se neotevře', S.api.length === 0);
+
+  /* ---------- NAV-C: odpojení prázdné kalkulace ---------- */
+  const ODP = (o = {}) => NAHLED(Object.assign({ typ: 'navazani', odkaz: { dnes: 'odpojovana', nove: 'https://x/?zakazka=Z1.json' },
+    odpojit: { soubor: 'E9.json', cislo: 'CN-E9', variant: 1, nedotcena: true, kOdstraneniVychozi: true, upravil: '', upravilKdy: '' } }, o));
+  ctx.ONLINE_STAV.ja = VED; ctx.ZAK = bez;
+  reset(); S.dotaz = '4711'; S.nahled = ODP(); S.volba = 'bez'; S.potvrd = true;
+  await f('pdNavazatUI')();
+  test('C: text — prázdná kalkulace se odpojí, nic se nesmaže; odkaz „míří na odpojovanou“', /prázdná kalkulace CN-E9/.test(S.volbaText)
+    && /nic se nesmaže/.test(S.volbaText) && /míří na odpojovanou kalkulaci/.test(S.volbaText), S.volbaText);
+  test('C: nedotčená → dotaz „k odstranění“ s výchozím Ano', S.potvrdOpts && S.potvrdOpts.vychoziNe === false && S.potvrdOpts.ano === 'Označit k odstranění', S.potvrdOpts);
+  test('C: potvrzení nese echo odpojit a kOdstraneni', S.api.length === 2 && S.api[1].odpojit === 'E9.json' && S.api[1].kOdstraneni === true, S.api);
+  reset(); S.nahled = ODP({ odpojit: { soubor: 'E9.json', cislo: 'CN-E9', variant: 1, nedotcena: false, kOdstraneniVychozi: false, upravil: 'Obch Test', upravilKdy: '2026-11-29T10:00:00.000Z' } });
+  S.volba = 'bez'; S.potvrd = false;
+  await f('pdNavazatUI')();
+  test('P4: uložená člověkem → výchozí „Jen odpojit“, text „naposledy uložil Obch Test“', S.potvrdOpts.vychoziNe === true && /naposledy ji uložil Obch Test \(2026-11-29\)/.test(S.volbaText)
+    && S.api[1].kOdstraneni === false && S.api[1].odpojit === 'E9.json', [S.potvrdOpts, S.api]);
+  /* Pruh a štítek „k odstranění“. */
+  const ozn = { kOdstraneni: { kdo: 'v@priklad.cz', kdy: '2026-11-30T10:00:00.000Z', deal: '4711', duvod: 'odpojená prázdná kalkulace z webhooku' } };
+  ctx.ONLINE_STAV.ja = ADMIN;
+  const pruhA = f('pdVazbaUpozorneni')(ozn);
+  ctx.ONLINE_STAV.ja = VED;
+  const pruhV = f('pdVazbaUpozorneni')(ozn);
+  test('pruh „označená k odstranění“: administrátor má „Zrušit označení“, vedoucí ne', /označená k odstranění/.test(pruhA) && /odstraneni-zrusit/.test(pruhA)
+    && /označená k odstranění/.test(pruhV) && !/odstraneni-zrusit/.test(pruhV));
+  test('bez příznaku žádný pruh', f('pdVazbaUpozorneni')({}) === '');
+  test('štítek v Přehledu „k odstranění“ (každý přihlášený)', /k odstranění/.test(f('pdVazbaRejstrikStitek')({ kOdstraneni: true })) && f('pdVazbaRejstrikStitek')({}) === '');
 
   console.log(`\n${ok} prošlo, ${fail} selhalo`);
   process.exit(fail ? 1 : 0);

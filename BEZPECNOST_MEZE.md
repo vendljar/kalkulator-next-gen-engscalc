@@ -2734,3 +2734,32 @@ odeslanou nabídku smí administrátor i vedoucí obchodu, prodanou a po tisku s
   (varování „smažte ručně“, protokol; Q4 a); prodej, hodnota, fáze a CN zapsané do starého dealu tam zůstávají
   (starý i nový deal mohou nést totéž číslo nabídky — náhled upozorní); souběh dvou instancí funkce jako u B284.
   Stopa: protokol zakázky („přepojil z dealu S na deal N“, výsledek starého dealu) a log `pd_vazba:` (čísla dealů).
+
+## NAV-C — odpojení prázdné kalkulace založené webhookem (#835 krok C, dávka NAV-B/C, 30. 11. 2026)
+
+J. V. 30. 11. 2026: odpojení prázdné kalkulace až druhá dávka (tato). Otázky Q1 (co je prázdná), Q2 (označení
+k odstranění) a Q5 (smí i vedoucí obchodu — rozšíření B284, dnes „Zrušit vazbu“ u kalkulace z webhooku smí jen
+administrátor) čekají na J. V.; postaveny doporučené varianty a). Revize plánu Fable P2, P4, P6a.
+
+- **B284-C — navázání smí odpojit cizí kalkulaci od dealu.** Jen v TÉMŽE potvrzení jako navázání / přepojení
+  správné zakázky na týž deal; samostatná akce není. Kandidát E = kalkulace z rejstříku webhooku (s týmž
+  dealem) nebo z NAŠEHO odkazu v dealu; ukazují-li rejstřík a odkaz na různé kalkulace, nebo je v dealu cizí
+  adresa, nic se neodpojuje (409 `obsazeno`).
+  · **prázdná** (`pdOdpojeniPrazdna`, z ULOŽENÉ verze): živá vazba `webhook` na tento deal založená webhookem
+    (`zalozil` / autor webhooku); žádná zamčená, prodaná ani vytištěná varianta, žádná historie prodeje; právě
+    jedna varianta; bez `pdOdeslani`, zapsané organizace-vítěze, objednaných, dalších zákazníků a bez čísla
+    nabídky strany, kterou webhook nezakládal (P4). Uložení člověkem odpojení nebrání (Q1 a) — náhled ukáže,
+    kdo a kdy ji naposledy uložil;
+  · potvrzení musí nést echo `odpojit` = soubor E (jinak 409 `odpojit`); otisk nese soubor a razítko E;
+    zámek i na E (zakázky podle jména, po dealech);
+  · E se zapisuje PO PATCH dealu a PŘED zakázkou Z, na čerstvé kopii ZNOVU posouzené (P2): změnila-li se,
+    nic dalšího se nezapíše (409 „odkaz v dealu už míří na zakázku …; kalkulace se mezitím změnila“);
+  · E: vazba `zruseno`, bez `pdDealId` / `pdStav` / `pdZadani`, deal do `pdDealyOdmitnute`, protokol;
+    **nic se nemaže**. Volitelně `kOdstraneni = { kdo, kdy, deal, duvod }` — výchozí zaškrtnuto jen u kalkulace,
+    kterou od založení neuložil člověk (`upravil` = webhook). Příznak píše jen server (`pdVazbaDrz`: uložení
+    i obnova ze souboru z uložené verze, z otisku ze zálohy, nová zakázka / klon bez něj), smaže ho nové
+    navázání E a akce `odstraneni-zrusit` (jen administrátor). Štítek „k odstranění“ v Přehledu; smazání
+    je dál jen administrátorovo DELETE s potvrzením odeslané nabídky.
+  **Co nehlídá:** kalkulaci, kterou někdo po otevření rozpracoval (jedna varianta, nic neodesláno), odpojení
+  vezme jako prázdnou — náhled ukáže, kdo ji uložil, a označení k odstranění pak není výchozí; odpojenou E jde
+  znovu navázat jen výslovným „Přesto navázat“ (deal je u ní odmítnutý).
