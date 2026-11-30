@@ -8,6 +8,20 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## BO (verzi přidělí koordinace) — volba „bez opláštění“ (#837), větev claude/bo-bez-oplasteni
+
+- **Zadání šachty → Opláštění** má třetí položku **„bez opláštění“** (J. V. 30. 11. 2026, Q1–Q4 podle doporučení,
+  podoba dat B a podmínky Z1–Z6 poradce Fable). V datech je to dnešní „po stěnách, A–D bez, světlíky bez“ a k tomu
+  příznak `oplasteni.bez` jen pro rozhraní; původní stěny a světlíky se uschovají a při návratu na jinou volbu vrátí.
+  „Po stěnách A–D“ zůstává beze změny (i dnešní zadání všech stěn „bez“).
+- **Cena ani dokumenty se nemění:** výpočet a texty dál plynou ze stěn a světlíků (K58-I2 / #775, #800, #815) —
+  shoda celého otisku s příznakem × bez něj doložena testem; starší verze aplikace nacení totéž.
+- Světlíky u šachty bez opláštění vždy „bez“ (Q1); technická specifikace (krycí list) ukáže v oddílu Opláštění šachty
+  jen „TYP OPLÁŠTĚNÍ: bez opláštění“ jako nabídka (Q2); stará kalkulace upozorní, že kotvy, cestovné a čištění zůstávají
+  v ceně (Q4); staré kalkulace se nepřevádějí (Q3).
+- Server hlídá tvar příznaku a úschovy i u šachet 2+; nesedící příznak (starší karta prohlížeče) se neodmítá,
+  při otevření se zahodí (cena beze změny). Svěřené BO-1 (scénáře `bo:*` v porovnání sestavení).
+
 ## v30.11.1 — MT4 — testy krycího listu RP a robustní harness připomínek (jen testy), větev claude/mt4-mutace
 
 - **Mutace T2b a N1 D2** (Actions #219, `src/kryci.js`) přežily, protože K70-I3 v testech G/H odesílá přes
