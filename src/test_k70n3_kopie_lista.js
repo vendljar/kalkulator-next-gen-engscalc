@@ -11,11 +11,17 @@
  *   - selhání zapíše ONLINE_STAV.kopieDiskCeka = { duvod: 'chyba', text };
  *   - zamítnuté právo → složka zapomenuta, hláška s návodem; druhý klik
  *     nabídne výběr složky;
- *   - lišta nese důvod v bublině tlačítka (title z kopieDiskCeka.text).
+ *   - lišta nese důvod v bublině tlačítka (title z kopieDiskCeka.text);
+ *   - doplněk koordinace (J. V. 30. 11. ~13:00, tlačítka záloh šedá): krok,
+ *     který nikdy neodpoví (načtení složky, sonda Disku, žádost o právo,
+ *     výběr složky, kopie), do limitu skončí hláškou „Kopie se nedokončila —
+ *     …" a ONLINE_STAV.pracuje se vrátí na false;
+ *   - onlineUloz: synchronní výjimka při odeslání nenechá pracuje = true.
  * Prohlížečový průchod: overit_k70n3_kopie_lista.mjs.
  *
  * Pojistka: na 86a30c1 (integrace před opravou; funkce shodná s main
- * 4e69c27) 6 OK / 11 FAIL; po opravě 17 / 0.
+ * 4e69c27) 6 OK / 27 FAIL; na e7bd9bd (první část opravy bez limitů)
+ * 18 OK / 15 FAIL; po opravě 33 / 0.
  * Spuštění: node src/test_k70n3_kopie_lista.js
  * ============================================================ */
 const fs = require('fs');
@@ -25,23 +31,27 @@ const usek = (od, po) => { const a = zdroj.indexOf(od), b = zdroj.indexOf(po, a 
 const pomocne = usek('const KOPIE_DISK_NENALEZENA_CHYBY', 'async function kopieDiskSha256(');
 const ted = usek('async function onlineKopieDiskTed(', '/* SAMOČINNÁ KOPIE PO PŘIHLÁŠENÍ');
 const lista = usek('  const kc = jeAdminOnline() && !nahled && ONLINE_STAV.kopieDiskCeka;', '  const pripTl =');
+const uloz = usek('function onlineUloz(opts) {', '/* K54-N1 (N5): text pro okno, jehož kalkulaci');
+const LIMIT = 40;   // ms — místo minut v aplikaci
+const NIKDY = () => new Promise(() => {});
 
 let ok = 0, fail = 0;
 const test = (n, cond, info) => { if (cond) { ok++; console.log('OK  ' + n); } else { fail++; console.log('FAIL ' + n, info === undefined ? '' : JSON.stringify(info)); } };
 const SL = '_Zaloha Netlify DB';
 
 function slozka(o = {}) {
-  const st = { pravo: o.pravo || 'granted', odpoved: o.odpoved || 'granted' };
+  const st = { pravo: o.pravo || 'granted', odpoved: o.odpoved || 'granted', visi: o.visi || '' };
   return { kind: 'directory', name: SL, __st: st,
     queryPermission: async () => st.pravo,
-    requestPermission: async () => { if (st.pravo === 'prompt') st.pravo = st.odpoved; return st.pravo; },
+    requestPermission: () => st.visi === 'pravo' ? NIKDY() : Promise.resolve(st.pravo === 'prompt' ? (st.pravo = st.odpoved) : st.pravo),
     values() { return { [Symbol.asyncIterator]() { return this; },
-      async next() { if (st.pravo !== 'granted') throw new DOMException('Permission was denied.', 'NotAllowedError'); return { done: true }; },
+      next() { if (st.visi === 'sonda') return NIKDY(); return this.dal(); },
+      async dal() { if (st.pravo !== 'granted') throw new DOMException('Permission was denied.', 'NotAllowedError'); return { done: true }; },
       async return() { return { done: true }; } }; } };
 }
 
 function kontext(o = {}) {
-  const c = { Promise, String, Error, Object, DOMException, zpravy: [], modaly: [], vyber: 0,
+  const c = { Promise, String, Error, Object, DOMException, setTimeout, clearTimeout, zpravy: [], modaly: [], vyber: 0,
     ULO_KOPIE_DISK_SLOZKA: SL,
     ONLINE_STAV: { pracuje: false, kopieDiskCeka: { duvod: 'slozka', text: 'čeká' } },
     jeAdminOnline: () => true, render: () => {},
@@ -51,14 +61,16 @@ function kontext(o = {}) {
     kopieDiskIdb: () => Promise.resolve(true),
     uloPravo: async (h, tiche) => { const s = await h.queryPermission(); if (s === 'granted') return true; if (tiche) return false; return (await h.requestPermission()) === 'granted'; },
     kopieDiskVelikost: (b) => b + ' B', kopieDiskUklidText: () => '',
-    kopieDiskProved: async () => { if (o.provedChyba) throw new Error(o.provedChyba); return { soubor: 'otisk_main_2026-11-30_0300.json.gz', velikostB: 2048, puvod: 'nocni-otisk', otisk: '2026-11-30' }; },
+    kopieDiskProved: async () => { if (o.visi === 'kopie') return NIKDY(); if (o.provedChyba) throw new Error(o.provedChyba); return { soubor: 'otisk_main_2026-11-30_0300.json.gz', velikostB: 2048, puvod: 'nocni-otisk', otisk: '2026-11-30' }; },
     window: {} };
   c.KOPIE_DISK = { slozka: o.slozka || null, nacteno: true, pravoPredem: null };
-  c.kopieDiskSlozka = async () => c.KOPIE_DISK.slozka;
+  if (o.limit) c.KOPIE_DISK.limitMs = { slozka: LIMIT, sonda: LIMIT, pravo: LIMIT, vyber: LIMIT, kopie: LIMIT };
+  c.kopieDiskSlozka = () => o.visi === 'slozka' ? NIKDY() : Promise.resolve(c.KOPIE_DISK.slozka);
   if (o.picker !== false) c.window.showDirectoryPicker = async () => {
     c.vyber++;
+    if (o.visi === 'vyber') return NIKDY();
     if (o.picker) throw new DOMException(o.picker[1], o.picker[0]);
-    return slozka(); };
+    return slozka(o.pickerSlozka || {}); };
   vm.createContext(c);
   vm.runInContext(pomocne + ted + '\nthis.ted = onlineKopieDiskTed;', c);
   return c;
@@ -125,6 +137,39 @@ const modal = (c) => (c.modaly[c.modaly.length - 1] || ['', ''])[0];
     const u = kontext({ databaze: true, slozka: slozka() });
     await u.ted();
     test('K70-N3: úspěch v kartě Databáze bez modálu', u.modaly.length === 0 && /Záloha zkopírována/.test(u.zpravy[u.zpravy.length - 1][0]));
+  }
+  /* ---- visící kroky → do limitu hláška a pracuje = false ---- */
+  const visi = async (nazev, o, vzor) => {
+    const c = kontext(Object.assign({ limit: true }, o));
+    const t0 = Date.now();
+    const v = await Promise.race([c.ted(), new Promise(r => setTimeout(() => r('VISÍ'), 2000))]);
+    test('K70-N3 limit: ' + nazev + ' → do limitu „Kopie se nedokončila — …", pracuje = false',
+      v === false && c.ONLINE_STAV.pracuje === false && /^Kopie se nedokončila — /.test(modal(c)) && vzor.test(modal(c))
+      && Date.now() - t0 < 1500, [v, c.ONLINE_STAV.pracuje, modal(c)]);
+    test('K70-N3 limit: ' + nazev + ' → kopieDiskCeka chyba s důvodem a radou',
+      !!c.ONLINE_STAV.kopieDiskCeka && c.ONLINE_STAV.kopieDiskCeka.duvod === 'chyba'
+      && /nedokončila/.test(c.ONLINE_STAV.kopieDiskCeka.text) && /znovu volná/.test(c.ONLINE_STAV.kopieDiskCeka.text), c.ONLINE_STAV.kopieDiskCeka);
+  };
+  await visi('žádost o právo zápisu nikdy neodpoví', { slozka: slozka({ pravo: 'prompt', visi: 'pravo' }) }, /právo zápisu/);
+  await visi('sonda složky na Disku nikdy neodpoví', { slozka: slozka({ visi: 'sonda' }) }, /neodpověděla do 30 s/);
+  await visi('žádost o právo po výběru složky nikdy neodpoví', { pickerSlozka: { pravo: 'prompt', visi: 'pravo' } }, /právo zápisu/);
+  await visi('výběr složky nikdy neskončí', { visi: 'vyber' }, /výběr složky se nedokončil/);
+  await visi('načtení zapamatované složky nikdy neskončí', { visi: 'slozka' }, /nepodařilo načíst z prohlížeče/);
+  await visi('stažení a zápis zálohy nikdy neskončí', { slozka: slozka(), visi: 'kopie' }, /stažení a zápis zálohy/);
+  {
+    const c = kontext({ limit: true, slozka: slozka() });
+    test('K70-N3 limit: rychlý průchod limit nepřeruší', (await c.ted()) === true && /^Záloha zkopírována/.test(modal(c)));
+  }
+  test('K70-N3 limit: aplikace má výchozí limity všech kroků',
+    /limitMs: \{ slozka: \d+, sonda: \d+, pravo: \d+, vyber: \d+, kopie: \d+ \}/.test(zdroj), '');
+  /* ---- onlineUloz: synchronní výjimka při odeslání ---- */
+  {
+    const i = uloz.indexOf('  ONLINE_STAV.pracuje = true;\n  let odeslani;');
+    test('K70-N3 uložení: pracuje = true až za synchronní přípravou (slevy, snímky, tělo)',
+      i > 0 && uloz.indexOf('onlineSlevyOtisk(ZAK)') < i && uloz.indexOf('zamekSnimkyVrat()') < i, i);
+    test('K70-N3 uložení: synchronní výjimka onlineApi → odmítnutý slib (vrátí pracuje přes .then)',
+      /try \{ odeslani = onlineApi\('\/api\/zakazky', telo\); \} catch \(e\) \{ odeslani = Promise\.reject\(e\); \}/.test(uloz)
+      && /const beh = odeslani\.then\(/.test(uloz), '');
   }
   /* ---- lišta: bublina tlačítka nese důvod ---- */
   test('K70-N3: tlačítko v liště nese důvod v bublině (title z kopieDiskCeka.text)',

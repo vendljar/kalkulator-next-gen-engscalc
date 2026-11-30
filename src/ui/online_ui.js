@@ -1550,7 +1550,6 @@ function onlineUloz(opts) {
   // #41: rozepsané změny do protokolu hned – uložený záznam nese protokol
   // k okamžiku uložení (stejně jako ukládání do složky).
   if (typeof protokolZapisTed === 'function') protokolZapisTed();
-  ONLINE_STAV.pracuje = true;
   /* Razítko verze jde se zakázkou (B10, 22. 8. 2026): server odmítne přepsat
    * verzi, ze které jsme nevyšli. Kolizi řeší hláška s dvěma tlačítky (V27);
    * `prepsat: true` zůstává jako výslovná cesta pro volajícího. */
@@ -1564,7 +1563,15 @@ function onlineUloz(opts) {
   const odeslanoText = JSON.stringify(ZAK);
   if (opts.prepsat) telo.prepsat = true;
   const slevyOdeslane = onlineSlevyOtisk(ZAK);
-  const beh = onlineApi('/api/zakazky', telo).then(o => {
+  /* K70-N3 (30. 11. 2026, tlačítka záloh šedá i po F5): `pracuje` až těsně
+   * před odesláním a synchronní výjimka (příprava výše, JSON.stringify těla
+   * v onlineApi) jako odmítnutý slib — jinak by pracuje = true zůstalo bez
+   * .then, které ho vrací, a všechna tlačítka s `pracuje ? disabled` by
+   * zůstala šedá až do zavření karty. */
+  ONLINE_STAV.pracuje = true;
+  let odeslani;
+  try { odeslani = onlineApi('/api/zakazky', telo); } catch (e) { odeslani = Promise.reject(e); }
+  const beh = odeslani.then(o => {
     const zmenaBehem = JSON.stringify(ZAK) !== odeslanoText;   // K7-K1
     ONLINE_STAV.soubor = o.soubor; ONLINE_STAV.razitko = o.razitko || '';
     if (typeof zamekSnimkyUlozeno === 'function') zamekSnimkyUlozeno(snimkyNove);
@@ -2377,7 +2384,13 @@ async function onlineZalohaStrankami(adresa, prubeh) {
   return { ok: true, zaloha, puvod, otisk, prostredi, porizena };
 }
 
-const KOPIE_DISK = { slozka: null, nacteno: false, pravoPredem: null };
+/* K70-N3 (30. 11. 2026): časové limity kroků tlačítka „Zkopírovat zálohu na
+ * Disk teď" (ms). Krok, který neodpoví (prohlížeč dotaz neukáže, Disk Google
+ * se zasekne, síť visí), nesmí nechat ONLINE_STAV.pracuje = true — tlačítka
+ * záloh by zůstala šedá. Interaktivní kroky (právo, výběr složky) mají limit
+ * velkorysý, aby nepřerušily člověka, který zrovna vybírá. */
+const KOPIE_DISK = { slozka: null, nacteno: false, pravoPredem: null,
+  limitMs: { slozka: 15000, sonda: 30000, pravo: 180000, vyber: 300000, kopie: 900000 } };
 const KOPIE_DISK_IDB_KLIC = 'zalohaDisk';
 
 function kopieDiskIdb(hodnota) {
@@ -2642,23 +2655,27 @@ function kopieDiskVelikost(b) {
  * Ke kliknutí smí prohlížeč ukázat výběr složky i dotaz na právo zápisu. */
 async function onlineKopieDiskTed() {
   if (!jeAdminOnline()) { onlineZprava('Kopii zálohy na Disk smí pořídit jen administrátor.', 'varovani'); render(); return false; }
-  ONLINE_STAV.pracuje = true; render();
+  ONLINE_STAV.pracuje = true;
   try {
-    let h = await kopieDiskSlozka();
+    render();
+    let h = await kopieDiskLimit(kopieDiskSlozka(), 'slozka', 'zapamatovanou složku se nepodařilo načíst z prohlížeče do 15 s');
     /* #574 DZ2: zapamatovaná složka, která v počítači už není, se pozná
      * DŘÍV, než se ptá na heslo a stahuje záloha — zapomene se a v témže
      * kliknutí se nabídne výběr složky (aktivace kliknutím ještě platí). */
     let zmizela = '', pravoOk = null;
     if (h) {
-      let sonda = await kopieDiskSonda(h);
-      if (sonda === 'pravo') { pravoOk = await uloPravo(h, false); if (pravoOk) sonda = await kopieDiskSonda(h); }
+      let sonda = await kopieDiskLimit(kopieDiskSonda(h), 'sonda', KOPIE_DISK_SONDA_KROK);
+      if (sonda === 'pravo') { pravoOk = await kopieDiskLimit(uloPravo(h, false), 'pravo', KOPIE_DISK_PRAVO_KROK);
+        if (pravoOk) sonda = await kopieDiskLimit(kopieDiskSonda(h), 'sonda', KOPIE_DISK_SONDA_KROK); }
       if (sonda === 'nenalezena') { zmizela = String(h.name || ULO_KOPIE_DISK_SLOZKA); kopieDiskZapomen(); h = null; pravoOk = null; }
     }
     if (!h) {
       if (typeof window === 'undefined' || typeof window.showDirectoryPicker !== 'function')
         throw new Error('tenhle prohlížeč neumí zapisovat do složky — použijte Chrome nebo Edge na počítači s Diskem Google');
-      try { h = await window.showDirectoryPicker({ id: 'kng-zaloha-disk', mode: 'readwrite' }); }
+      try { h = await kopieDiskLimit(window.showDirectoryPicker({ id: 'kng-zaloha-disk', mode: 'readwrite' }), 'vyber',
+        'výběr složky se nedokončil do 5 min'); }
       catch (e) {
+        if (e && e.limit) throw e;
         if (zmizela) {   // #574: nikdy jen anglická systémová hláška
           return kopieDiskTedSelhani(kopieDiskNenalezenaText(zmizela) + (e && e.name === 'AbortError' ? ' (Výběr složky byl zrušen.)' : ''));
         }
@@ -2669,20 +2686,21 @@ async function onlineKopieDiskTed() {
       KOPIE_DISK.slozka = h;
       kopieDiskIdb(h).catch(() => false);      // zapamatování je pohodlí, ne podmínka
     }
-    if (!(pravoOk !== null ? pravoOk : await uloPravo(h, false))) {
+    if (!(pravoOk !== null ? pravoOk : await kopieDiskLimit(uloPravo(h, false), 'pravo', KOPIE_DISK_PRAVO_KROK))) {
       /* #571 DZ: zapamatovanou složku zapomenout — příští klik nabídne výběr
        * složky znovu (jinak by se tlačítko točilo na zamítnutém právu). */
       KOPIE_DISK.slozka = null; kopieDiskIdb(null).catch(() => false);
       throw new Error('prohlížeč nepovolil zápis do složky „' + h.name + '" — klikněte znovu na „Zkopírovat zálohu na Disk teď",'
         + ' vyberte složku „' + ULO_KOPIE_DISK_SLOZKA + '" na Disku Google a zápis povolte (nejlépe „Povolit při každé návštěvě")');
     }
-    const k = await kopieDiskProved(h);
+    const k = await kopieDiskLimit(kopieDiskProved(h), 'kopie', 'stažení a zápis zálohy na Disk se nedokončily do 15 min');
     ONLINE_STAV.kopieDiskCeka = null;
     kopieDiskTedVysledek('Záloha zkopírována na Disk: ' + h.name + '/' + k.soubor + ' (' + kopieDiskVelikost(k.velikostB) + ', '
       + (k.puvod === 'nocni-otisk' ? 'noční otisk ' + k.otisk : 'aktuální stav — noční otisk za posledních 7 dní chybí') + ').'
       + kopieDiskUklidText(k.uklid), '');
     return true;
   } catch (e) {
+    if (e && e.limit) return kopieDiskTedSelhani(e.message);   // K70-N3: krok visel
     const x = kopieDiskChybaSlozky(e, KOPIE_DISK.slozka);   // #574: i NotFoundError odjinud → zapomenout, česky
     return kopieDiskTedSelhani(x && x.nenalezena ? x.message : 'Kopii zálohy na Disk se nepodařilo pořídit: ' + (x && x.message || x));
   } finally { ONLINE_STAV.pracuje = false; render(); }
@@ -2706,6 +2724,25 @@ function kopieDiskTedVysledek(text, typ) {
   onlineZprava(text, typ);
   if (!kopieDiskVDatabazi() && typeof hlaska === 'function')
     hlaska(text, { nadpis: typ === 'varovani' ? 'Kopie zálohy na Disk se nepořídila' : 'Kopie zálohy na Disk' });
+}
+/* K70-N3: krok, který do limitu neodpoví, skončí chybou „Kopie se
+ * nedokončila — …" (e.limit). Bez limitu (KOPIE_DISK.limitMs chybí) beze
+ * změny. Opuštěný krok může doběhnout později; výsledek se už nehlásí. */
+const KOPIE_DISK_SONDA_KROK = 'složka „_Zaloha Netlify DB" neodpověděla do 30 s (Disk Google se možná synchronizuje nebo neběží)';
+const KOPIE_DISK_PRAVO_KROK = 'prohlížeč do 3 min neodpověděl na dotaz o právo zápisu do složky';
+function kopieDiskLimit(p, klic, krok) {
+  const ms = KOPIE_DISK.limitMs && KOPIE_DISK.limitMs[klic];
+  if (!(ms > 0)) return p;
+  let t = null;
+  const casovac = new Promise((_, odmitni) => {
+    t = setTimeout(() => {
+      const e = new Error('Kopie se nedokončila — ' + krok + '. Tlačítka záloh jsou znovu volná; klikněte znovu,'
+        + ' případně obnovte stránku (F5).');
+      e.limit = true;
+      odmitni(e);
+    }, ms);
+  });
+  return Promise.race([Promise.resolve(p), casovac]).finally(() => clearTimeout(t));
 }
 function kopieDiskTedSelhani(text) {
   ONLINE_STAV.kopieDiskCeka = { duvod: 'chyba', text: text + (/[.)]$/.test(text) ? '' : '.') };

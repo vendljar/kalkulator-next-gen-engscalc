@@ -21,10 +21,16 @@
  *   B zrušený výběr složky → #dlg „složka nebyla vybrána";
  *   C prohlížeč bez showDirectoryPicker → #dlg „neumí zapisovat do složky";
  *   D výběr složky bez aktivace („User activation is required") → #dlg;
- *   E v otevřené kartě Nastavení → Databáze → žádný modál (hláška v kartě).
+ *   E v otevřené kartě Nastavení → Databáze → žádný modál (hláška v kartě);
+ *   F žádost o právo zápisu, která nikdy neodpoví (J. V. 30. 11. ~13:00:
+ *     tlačítka záloh v kartě Databáze zůstala šedá) → do limitu #dlg
+ *     „Kopie se nedokončila — …" a tlačítka záloh znovu aktivní;
+ *   G onlineUloz se synchronní výjimkou při odeslání → tlačítka záloh
+ *     zůstanou aktivní (pracuje = false).
  *
  * Pojistka: na 4e69c27 (main v24.11.7) i na integraci 86a30c1 před opravou
- * 6 OK / 11 FAIL (žádný #dlg, kopieDiskCeka beze změny); po opravě 17 / 0.
+ * 12 OK / 17 FAIL (žádný #dlg, kopieDiskCeka beze změny, F visí, G zamkne
+ * tlačítka záloh); na e7bd9bd (bez limitů) 23 OK / 6 FAIL (F, G); po opravě 29 / 0.
  *
  * Spuštění: NODE_PATH=$(npm root -g) node overit_k70n3_kopie_lista.mjs
  * ============================================================ */
@@ -89,10 +95,11 @@ pamet.set('zalohy/kopie-disk', JSON.stringify({ kdy: '2026-11-24T08:00:00.000Z',
 /* Složka „_Zaloha Netlify DB" v paměti stránky (headless Chromium výběr neukáže). */
 const SLOZKA_SKRIPT = () => {
   const soubory = new Map();
-  const d = window.__disk = { soubory, pravo: 'granted', odpoved: 'granted', vyber: 0, vyberChyba: null };
+  const d = window.__disk = { soubory, pravo: 'granted', odpoved: 'granted', vyber: 0, vyberChyba: null, pravoVisi: false };
   d.nova = () => ({ kind: 'directory', name: '_Zaloha Netlify DB',
     queryPermission: async () => d.pravo,
-    requestPermission: async () => { if (d.pravo === 'prompt') d.pravo = d.odpoved; return d.pravo; },
+    requestPermission: () => d.pravoVisi ? new Promise(() => {})
+      : Promise.resolve(d.pravo === 'prompt' ? (d.pravo = d.odpoved) : d.pravo),
     getFileHandle: async (jmeno, o) => {
       if (!soubory.has(jmeno) && !(o && o.create)) throw new DOMException('není', 'NotFoundError');
       return { createWritable: async () => { const casti = [];
@@ -148,7 +155,7 @@ async function priprav(nastav) {
     const d = window.__disk;
     const stary = document.getElementById('dlg'); if (stary) stary.remove();
     if (typeof zavriNastaveni === 'function') zavriNastaveni();
-    d.vyber = 0; d.vyberChyba = nastav.vyberChyba || null; d.pravo = nastav.pravo || 'granted'; d.odpoved = nastav.odpoved || 'granted';
+    d.vyber = 0; d.vyberChyba = nastav.vyberChyba || null; d.pravoVisi = !!nastav.pravoVisi; d.pravo = nastav.pravo || 'granted'; d.odpoved = nastav.odpoved || 'granted';
     window.showDirectoryPicker = nastav.bezPickeru ? undefined : d.picker;
     KOPIE_DISK.slozka = nastav.slozka ? d.nova() : null;
     ONLINE_STAV.kopieDiskCeka = { duvod: 'slozka', text: 'Denní kopie zálohy na Disk čeká: (výchozí stav harnessu).' };
@@ -158,7 +165,9 @@ async function priprav(nastav) {
 }
 async function klikLista() {
   await page.click('#online-lista-kopie-disk');
-  await page.waitForFunction(() => !ONLINE_STAV.pracuje, null, { timeout: 15000 });
+  /* před opravou F: operace visí a pracuje zůstane true — FAIL, ne pád harnessu */
+  const dobehla = await page.waitForFunction(() => !ONLINE_STAV.pracuje, null, { timeout: 15000 }).then(() => true, () => false);
+  test('K70-N3: operace kopie do 15 s skončila (pracuje = false)', dobehla);
   await page.waitForTimeout(150);
 }
 const dlg = async () => {
@@ -239,6 +248,52 @@ const zavriDlg = async () => { if (await page.$('#dlg [data-dlg="ano"]')) await 
   test('K70-N3 E: v kartě Databáze žádný modál navíc', !m.viditelny, m);
   test('K70-N3 E: v kartě Databáze je hláška vidět', /složka nebyla vybrána/.test(karta), karta.slice(0, 300));
   await page.evaluate(() => zavriNastaveni());
+}
+/* Tlačítka záloh v kartě Databáze (podmínka `pracuje ? disabled`). */
+const tlacitkaZaloh = () => page.evaluate(() => {
+  otevriNastaveni(); nastPanel('databaze');
+  const b = [...document.querySelectorAll('#nastaveni-overlay button')]
+    .filter(x => /Zálohovat teď|Zkopírovat zálohu na Disk teď|Stáhnout zálohu|Obnovit ze zálohy/.test(x.textContent));
+  const r = { pocet: b.length, sede: b.filter(x => x.disabled).map(x => x.textContent.trim()), pracuje: ONLINE_STAV.pracuje };
+  zavriNastaveni();
+  return r;
+});
+/* ---- F) žádost o právo nikdy neodpoví → limit ---- */
+{
+  await priprav({ slozka: true, pravo: 'prompt', pravoVisi: true });
+  await page.evaluate(() => { KOPIE_DISK.limitMs = Object.assign({}, KOPIE_DISK.limitMs, { pravo: 400 }); });
+  const t0 = Date.now();
+  await klikLista();
+  const m = await dlg(), z = await tlacitkaZaloh(), s = await stav();
+  test('K70-N3 F: visící žádost o právo → do limitu viditelný #dlg „Kopie se nedokončila — …"',
+    m.viditelny && /Kopie se nedokončila — prohlížeč do 3 min neodpověděl na dotaz o právo zápisu/.test(m.text)
+    && Date.now() - t0 < 10000, m);
+  test('K70-N3 F: tlačítka záloh v kartě Databáze znovu aktivní (pracuje = false)',
+    z.pocet >= 4 && z.sede.length === 0 && z.pracuje === false, z);
+  test('K70-N3 F: důvod v bublině tlačítka v liště', /nedokončila/.test(s.titulek || ''), s.titulek);
+  await zavriDlg();
+  await page.evaluate(() => { KOPIE_DISK.limitMs = Object.assign({}, KOPIE_DISK.limitMs, { pravo: 180000 }); window.__disk.pravoVisi = false; });
+}
+/* ---- G) onlineUloz se synchronní výjimkou při odeslání ---- */
+{
+  const r = await page.evaluate(async () => {
+    const puvodni = window.onlineApi;
+    let volano = 0;
+    window.onlineApi = (cesta, telo, metoda) => {
+      if (cesta === '/api/zakazky' && telo && telo.zakazka) { volano++; throw new TypeError('Converting circular structure to JSON'); }
+      return puvodni(cesta, telo, metoda);
+    };
+    ZAK.cislo = '2026 - OPR - CN - 9999'; ZAK.nazevAkce = 'Zkouška K70-N3';
+    let v;
+    try { v = await onlineUloz({}); } catch (e) { v = 'výjimka: ' + e.message; }
+    window.onlineApi = puvodni;
+    return { v, volano, pracuje: ONLINE_STAV.pracuje, hlaska: ONLINE_STAV.hlaska };
+  });
+  const z = await tlacitkaZaloh();
+  test('K70-N3 G: uložení došlo k odeslání (zkouška míří na správné místo)', r.volano === 1, r);
+  test('K70-N3 G: synchronní výjimka při odeslání → pracuje = false, tlačítka záloh aktivní',
+    r.pracuje === false && z.sede.length === 0, [r, z]);
+  test('K70-N3 G: selhání uložení je vidět („Neuloženo online: …")', /Neuloženo online/.test(r.hlaska || ''), r.hlaska);
 }
 test('K70-N3: bez chyb stránky', chyby.length === 0, chyby);
 
