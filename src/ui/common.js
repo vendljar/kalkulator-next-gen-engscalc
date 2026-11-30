@@ -1680,7 +1680,7 @@ function zakazkaHlavicka(ock) {
         ${zakTrojice()}
         <span class="zak-cena-del"></span>
         <button class="mini" onclick="varNova()">+ Nová varianta (kopie otevřené)</button>
-        <button class="mini cteni-ok" onclick="prepniTab('zakazka')">Přehled cenových nabídek →</button>
+        <button class="mini cteni-ok" onclick="prepniTab('zakazka')">Přehled cenových nabídek →</button>${typeof pdNavazatTlacitko === 'function' ? pdNavazatTlacitko(ZAK) : ''}
       </div>${zakUlozeniRadek()}`;
     return `<div class="card zak-bar${radaTed === 'zahr' ? ' rada-zahr' : ''}${
       (typeof zamekCteniJe === 'function' && zamekCteniJe()) ? ' cteni-zamceno' : ''}">
@@ -1705,7 +1705,7 @@ function zakazkaHlavicka(ock) {
       ${zakTrojice()}
       <span class="zak-cena-del"></span>
       <button class="mini" onclick="varNova()">+ Nová varianta (kopie otevřené)</button>
-      <button class="mini cteni-ok" onclick="prepniTab('zakazka')">Přehled cenových nabídek →</button>
+      <button class="mini cteni-ok" onclick="prepniTab('zakazka')">Přehled cenových nabídek →</button>${typeof pdNavazatTlacitko === 'function' ? pdNavazatTlacitko(ZAK) : ''}
     </div>${zakUlozeniRadek()}`;
   return `<div class="card zak-bar${radaTed === 'zahr' ? ' rada-zahr' : ''}${
       (typeof zamekCteniJe === 'function' && zamekCteniJe()) ? ' cteni-zamceno' : ''}">

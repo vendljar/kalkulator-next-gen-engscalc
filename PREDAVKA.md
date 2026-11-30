@@ -44,6 +44,8 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 
 ## Běžící dávky
 
+(žádné — PD3 a NAV-A sloučeny v v30.11.3; oddíly v `podklady/predavky/2026-11.md`)
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

@@ -235,6 +235,40 @@ export function pdSimNastav(volby = {}) {
   const s = stav();
   if (volby.scenar !== undefined) { s.scenar = String(volby.scenar || ''); s.limitZbyva = scenarLimit(s.scenar); }
   if (volby.poPozadavku !== undefined) s.poPozadavku = typeof volby.poPozadavku === 'function' ? volby.poPozadavku : null;
+  /* #826: automatizace účtu (vzor „Povinný kontakt v5“) — po PATCH, který deal
+   * přesune do fáze `zFaze`, ho za `poMs` vrátí do `naFazi`, když `kdyz(deal, data)`
+   * (výchozí: kontaktní osoba dealu nemá telefon i e-mail). Běží ASYNCHRONNĚ jako
+   * v Pipedrive: projeví se až v požadavku po uplynutí lhůty. null = vypnuto. */
+  if (volby.automatizace !== undefined) {
+    const a = volby.automatizace;
+    s.automatizace = a && typeof a === 'object' ? { zFaze: +a.zFaze || 26, naFazi: +a.naFazi || 22, poMs: Math.max(0, +a.poMs || 0),
+      kdyz: typeof a.kdyz === 'function' ? a.kdyz : pdSimBezKontaktu } : null;
+    s.automatCeka = [];
+  }
+  /* Hodiny simulátoru (test posouvá čas, nečeká). */
+  if (volby.hodiny !== undefined) s.hodiny = typeof volby.hodiny === 'function' ? volby.hodiny : null;
+}
+const simTed = (s) => (typeof s.hodiny === 'function' ? s.hodiny() : Date.now());
+/* Výchozí podmínka automatizace: deal bez kontaktní osoby s telefonem a e-mailem. */
+export function pdSimBezKontaktu(deal, D) {
+  const o = deal && deal.person_id ? (D.osoby || []).find((x) => x.id === deal.person_id) : null;
+  const ma = (pole) => Array.isArray(pole) ? pole.some((x) => x && String(x.value || '').trim()) : !!String(pole || '').trim();
+  return !(o && ma(o.phone || o.phones) && ma(o.email || o.emails));
+}
+/* Doběhnou automatizace, jejichž lhůta uplynula (volá se na začátku požadavku). */
+function automatDobehni(s) {
+  if (!Array.isArray(s.automatCeka) || !s.automatCeka.length) return;
+  const ted = simTed(s);
+  s.automatCeka = s.automatCeka.filter((c) => {
+    if (c.kdy > ted) return true;
+    const deal = s.data.dealy.find((d) => d.id === c.deal);
+    const f = s.data.faze.find((x) => x.id === c.na);
+    if (deal && f && deal.stage_id === c.z) {
+      deal.stage_id = f.id; deal.pipeline_id = f.pipeline_id;
+      deal.update_time = new Date(ted).toISOString().slice(0, 19) + 'Z';
+    }
+    return false;
+  });
 }
 /* Pohled do simulátoru: data, spotřebované tokeny a seznam požadavků. */
 /* Smazání poznámky „v Pipedrive" (test: poznámka mezitím zmizela). */
@@ -314,6 +348,7 @@ async function pdSimFetchVnitrni(url, init = {}) {
   const metoda = String(init.method || 'GET').toUpperCase();
   const cesta = u.pathname.replace(/\/+$/, '');
   s.pozadavky.push(metoda + ' ' + cesta + (u.search || ''));
+  automatDobehni(s);
   /* Těla zápisů (VZ-E5b): test ověří, co přesně odešlo (např. PATCH dealu jen { org_id }). */
   if (metoda !== 'GET' && typeof init.body === 'string') s.tela.push({ pozadavek: metoda + ' ' + cesta, telo: init.body.slice(0, 20000) });
   /* Háček testu (VSD N1): po zapsání požadavku, např. souběžné uložení zakázky. */
@@ -379,6 +414,10 @@ async function pdSimFetchVnitrni(url, init = {}) {
       for (const k of ['value', 'currency', 'title', 'status']) if (telo[k] !== undefined) deal[k] = telo[k];
       if (orgNova) deal.org_id = orgNova.id;
       deal.update_time = new Date().toISOString().slice(0, 19) + 'Z';
+      /* #826: automatizace účtu naplánuje vrácení fáze (doběhne v pozdějším požadavku). */
+      const a = s.automatizace;
+      if (a && fazeNova && fazeNova.id === a.zFaze && a.kdyz(deal, D))
+        s.automatCeka.push({ deal: deal.id, z: a.zFaze, na: a.naFazi, kdy: simTed(s) + a.poMs });
       return data(kopie(deal));
     }
     return chyba(405, 'Method not allowed');

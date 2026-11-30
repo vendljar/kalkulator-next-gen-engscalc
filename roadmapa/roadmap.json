@@ -10051,7 +10051,7 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -10059,7 +10059,10 @@
       "nazev": "Dialogy Odemčení prodeje / Odemknutí / Prodáno u zakázky jen PROJ ukazují předlohu čísla OCK místo čísla PROJ",
       "proc": "Kolo 70B (TESTOVÁNÍ 5); rodina K59-N1 / #772, jen text dialogu.",
       "kde": "dialogy prodeje (src/ui)",
-      "cekaNa": "dávka: příští týden"
+      "vetev": "claude/pd3-pipedrive",
+      "verze": "v30.11.3",
+      "pozn": "PD3 30. 11. 2026: variantaCisloDialog v dialozích prodeje a odemknutí; test_pd3_825_828.js; mutace [PD3]. Historie prodeje (prodServer) u jen PROJ dál nese předlohu — nový nález pro koordinaci. Verzi přidělí koordinace.",
+      "hotovoV": "v30.11.3"
     },
     {
       "id": "826",
@@ -10068,7 +10071,7 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -10076,7 +10079,10 @@
       "nazev": "Po zápisu prodeje do Pipedrive deal znovu načíst a upozornit, když fázi vrátila automatizace (Povinný kontakt v5)",
       "proc": "Kolo 70B: automatizace vrátí deal bez kontaktní osoby z fáze 26 na 22, kalkulátor hlásí fázi zapsanou. Rozhodnutí J. V. 27. 11.: kontrola po zápisu (příští týden). Upřesněno J. V. 30. 11. (TESTOVÁNÍ 5): text hlášky „Pipedrive vrátil fázi — doplňte kontaktní osobu s telefonem a e-mailem“.",
       "hotovoKdyz": "po zápisu se fáze ověří čtením dealu; nesoulad = hláška „Fázi vrátila automatizace Pipedrive – doplňte kontaktní osobu“; test se simulátorem",
-      "cekaNa": "dávka: příští týden"
+      "vetev": "claude/pd3-pipedrive",
+      "verze": "v30.11.3",
+      "pozn": "PD3 30. 11. 2026: ověření fáze čtením dealu po zápisu (akce overeni na pozadí, lhůta 8 s od zápisu); text J. V. v hlášce, kartě a protokolu; test_pd3_826_faze.mjs, overit_pv_prodej.mjs; mutace [PD3]. Sloučení po nasazení testu do main; zkouška na dealu TEST (TESTOVÁNÍ 5). Verzi přidělí koordinace.",
+      "hotovoV": "v30.11.3"
     },
     {
       "id": "827",
@@ -10098,7 +10104,7 @@
       "id": "828",
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -10106,7 +10112,10 @@
       "nazev": "Online náhled PROJ: „naši STUDII…“ (krátké i) neodpovídá klíči slovníku „naší“ — věta zůstane v EN česky",
       "proc": "Nahlásila RYCHLÁ K70-N1; stejné na main.",
       "kde": "src/nabidka_proj.js:292",
-      "cekaNa": "dávka: příští týden"
+      "vetev": "claude/pd3-pipedrive",
+      "verze": "v30.11.3",
+      "pozn": "PD3 30. 11. 2026: český text beze změny (naši = správný 4. pád), trPd3 + značka pd3Tisk (jen nové nabídky, staré odeslané beze změny); šablona Word PROJ v8 má „naší“ — rozhodne J. V.; test_pd3_825_828.js; mutace [PD3]. Verzi přidělí koordinace.",
+      "hotovoV": "v30.11.3"
     },
     {
       "id": "829",
@@ -10169,15 +10178,16 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
       "kolo": 70,
-      "cekaNa": "dávka: PD3",
       "nazev": "Webhook neuzná číselnou příponu varianty v CN dealu (…2) → 409; prodej uzná i neexistující příponu",
       "proc": "Kolo 70B (TESTOVÁNÍ 5), ověřeno nad 9d39cd4. J. V. 30. 11.: do PD3.",
-      "hotovoKdyz": "webhook i prodej uznají existující číselnou příponu, neexistující odmítnou; testy + mutace serveru"
+      "hotovoKdyz": "webhook i prodej uznají existující číselnou příponu, neexistující odmítnou; testy + mutace serveru",
+      "verze": "v30.11.3",
+      "hotovoV": "v30.11.3"
     },
     {
       "id": "833",
@@ -10186,15 +10196,16 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
       "kolo": 70,
-      "cekaNa": "dávka: PD3",
       "nazev": "Odeslání ne-řídící varianty přepíše deal (hodnota, CN, KL) — deal má ukazovat řídící variantu",
       "proc": "Kolo 70B. Rozhodnutí J. V. 30. 11.: zeptat se „Nastavit variantu N jako řídící a zapsat do dealu?“ (ano = přepnout a zapsat, ne = jen poznámka).",
-      "hotovoKdyz": "dotaz při odeslání; ano/ne podle rozhodnutí; náhled odpovídá; kontrola na serveru; testy se simulátorem + mutace"
+      "hotovoKdyz": "dotaz při odeslání; ano/ne podle rozhodnutí; náhled odpovídá; kontrola na serveru; testy se simulátorem + mutace",
+      "verze": "v30.11.3",
+      "hotovoV": "v30.11.3"
     },
     {
       "id": "834",
@@ -10222,7 +10233,7 @@
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
-      "cekaNa": "dávka: NAV-A (pak B přepojení, C odpojení)",
+      "cekaNa": "dávka: NAV krok B (přepojení) a C (odpojení prázdné kalkulace); krok A hotov v v30.11.3",
       "nazev": "Ruční (zpětné) navázání zakázky na deal v Pipedrive — administrátor a vedoucí obchodu",
       "proc": "Návrh Fable podklady/navrhy/NAVRH_NAVAZANI_DEALU.md (claude/navrh-navazani-dealu ece9474); rozhodnutí J. V. 30. 11. v ROZHODNUTI_LOG.",
       "hotovoKdyz": "A: navázání volné zakázky na volný deal (role ze serveru, otisk, náhled dnes/nově, přepis CN volitelně, vyhraný jen admin, PIPEDRIVE_ZAPIS vypnutý = nepovolit) + testy práv/souběhu/simulátor + mutace + mez v BEZPECNOST_MEZE; B přepojení; C odpojení prázdné kalkulace"
@@ -10276,6 +10287,19 @@
       "nazev": "Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí)",
       "proc": "Nález Fable 30. 11.; J. V. 30. 11.: hned malá dávka s revizí, do testu po main.",
       "kolo": 70
+    },
+    {
+      "id": "839",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "kolo": 70,
+      "nazev": "Historie prodeje (prodServer cislo) u zakázky jen PROJ zapisuje předlohu čísla OCK místo čísla PROJ",
+      "proc": "Nález dávky PD3 30. 11. mimo její rozsah.",
+      "cekaNa": "koordinace: zařadit do malé dávky"
     }
   ],
   "meta": {

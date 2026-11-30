@@ -132,6 +132,18 @@ function zamekCisloPapir(zak, v, typ) {
     return variantaCisloZ(zak, v, projCisloNabidky(zak));
   return variantaCislo(zak, v);
 }
+/* ČÍSLO VARIANTY V DIALOZÍCH (#825, K70-B1; rodina K58-N1 / #772). Dialogy
+ * Prodáno, Odemčení prodeje a Odemknutí odeslané nabídky braly variantaCislo
+ * (číslo OCK) — u zakázky jen PROJ tak ukazovaly předlohu „2026 - OPR - CN - “.
+ * Číslo se bere stejně jako v liště odeslané nabídky: číslo dokladu dalšího
+ * zákazníka (VZ), jinak číslo z papíru podle dokumentu zámku (PROJ = číslo
+ * PROJ), jinak variantaCislo. Jen text dialogu — data ani dokumenty se nemění. */
+function variantaCisloDialog(zak, v) {
+  const vz = typeof vzCisloDokladu === 'function' ? vzCisloDokladu(zak, v) : '';
+  if (vz) return vz;
+  const typ = v && v.zamek && v.zamek.zamceno ? v.zamek.typ : '';
+  return (typ && zamekCisloPapir(zak, v, typ)) || variantaCislo(zak, v);
+}
 /* Sedí číslo uloženého zámku (cisloPapir) s údaji zakázky? Zámek PROJ
  * pořízený před K58-N1 (nebo starým klientem) nese číslo OCK (variantaCislo)
  * — toleruje se, nemigruje (J. V. 25. 11. 2026). Bez cisloPapir jen základ. */
@@ -1632,7 +1644,7 @@ function zamekJenDotisk(ted, ulozeno) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { zamekJenDotisk, variantaCisloZ, ZAMEK_TYPY_PROJ, zamekCisloPapir, zamekCisloSedi, zamekCisloZobraz, nabidkaDatum, zamekDatumZeSymbolu, zamekDenPraha, zamekDatumPlatne, zamekDatumNabidkyProblem, ZAMEK_DATUM_NABIDKY_ZPET_DNI, zamekNesouhlasiText, zamekZpracovatelSnimek, zamekZakVzOdeslano, variantaProdana, ZAMEK_PRODANO_SOD_POLE, zamekProdanoSodVolne, ZAMEK_PRODANO_TERMINY, zamekProdanoTerminVolny, listaZakazkyRozhodni, listaZalohaStejna, listaZalohaNovejsi, zakazkaMaOdeslanou, zamekVysledek, vypocetZ, vypocetProjZ, zamekPrepoctenoDnes, kurzEurZ, ZAMEK_DOKUMENTY, dokumentZamyka, dokumentPopis,
+  module.exports = { zamekJenDotisk, variantaCisloZ, variantaCisloDialog, ZAMEK_TYPY_PROJ, zamekCisloPapir, zamekCisloSedi, zamekCisloZobraz, nabidkaDatum, zamekDatumZeSymbolu, zamekDenPraha, zamekDatumPlatne, zamekDatumNabidkyProblem, ZAMEK_DATUM_NABIDKY_ZPET_DNI, zamekNesouhlasiText, zamekZpracovatelSnimek, zamekZakVzOdeslano, variantaProdana, ZAMEK_PRODANO_SOD_POLE, zamekProdanoSodVolne, ZAMEK_PRODANO_TERMINY, zamekProdanoTerminVolny, listaZakazkyRozhodni, listaZalohaStejna, listaZalohaNovejsi, zakazkaMaOdeslanou, zamekVysledek, vypocetZ, vypocetProjZ, zamekPrepoctenoDnes, kurzEurZ, ZAMEK_DOKUMENTY, dokumentZamyka, dokumentPopis,
                      zamekVysledekSpocti, ZAMEK_OVERENI_CASTI, ZAMEK_OVERENI_JADRO, ZAMEK_OVERENI_JADRO_PRISNE, zamekVysledekRozdily, zamekOvereni, zamekOvereniText,
                      zamekCteniSmiOdemknout, zamekCteniDuvod, priponaPrvniNalez, priponaPrvniOprav,
                      variantaPripona, dalsiPriponaVarianty, variantaCislo,

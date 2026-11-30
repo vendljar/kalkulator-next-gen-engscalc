@@ -8,6 +8,23 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v30.11.3 — PD3 + NAV-A — Pipedrive po kole 70 a ruční navázání zakázky na deal, větve claude/pd3-pipedrive a claude/nav-a
+
+- **PD3 (#825, #826, #828, #832, #833)**: po zápisu prodeje kalkulátor deal znovu načte a upozorní, když Pipedrive
+  vrátí fázi (#826; záznam nese deal, po změně vazby 409 `jinyDeal`). Dialogy prodeje a odemknutí ukazují číslo
+  varianty a u PROJ číslo PROJ (#825). Náhled PROJ „naši STUDII“ (#828). CN dealu „….N“ = varianta N jen když ji
+  zakázka má — webhook, prodej i odeslání; neexistující varianta = jasná věta (#832, K70-B3). Deal ukazuje vždy
+  řídící variantu; odeslání ne-řídící se zeptá „Nastavit variantu N jako řídící a zapsat do dealu?“, jinak jen
+  poznámka (#833, K70-B4); řídící změněná mezi náhledem a zápisem → 409.
+- **NAV-A (#835 krok A)**: tlačítko „Navázat na deal…“ v hlavičce zakázky (OCK i PROJ) jen pro administrátora
+  a vedoucího obchodu (vyhraný deal jen administrátor; mez B284, J. V. 30. 11.). Server `/api/pd/vazba`
+  (`navazat-nahled`, `navazat`): obsazený deal odmítne (jen výslovné „Přesto navázat“ u odmítnutého), CN řídící
+  varianty k přepisu se zaškrtnutím, jeden PATCH před zápisem vazby, vazba rovnou potvrzená, zakázka se před
+  zápisem čte znovu (cizí uložení se neztratí), stropy, bez `PIPEDRIVE_ZAPIS` 503. Vedoucí obchodu smí i
+  „V pořádku“ u vazby (#723).
+- Testy: PD3 kolo VŠE ZELENÉ, mutace [PD3] server 32/32, jádro 13/13; NAV-A `test_nav_a_navazani` 83/0,
+  `test_nav_a_ui` 24/0, mutace [NAVA] 8/8 + 25/25; S3 SHODA 395/395. Revize Fable: PD3 SLOUČIT, NAV-A SLOUČIT.
+
 ## v30.11.2 — Rychlá K70-N3 — kopie zálohy na Disk se nezasekne, výsledek vždy v okně, větev claude/rychla-K70-N3
 
 - **#836 (K70-N3)** `src/ui/online_ui.js`: tlačítko „Zkopírovat zálohu na Disk teď“ v liště ukáže výsledek (úspěch
