@@ -7,12 +7,21 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "aa847d77",
-  "verze": "v30.11.5",
+  "sha": "26cca091",
+  "verze": "v30.11.6",
   "datum": "30. 11. 2026"
  },
- "test_navic_commitu": 43,
+ "test_navic_commitu": 49,
  "v_testu_ne_v_main": [
+  {
+   "id": "838",
+   "typ": "nalez",
+   "nazev": "Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí)",
+   "alias": [
+    "S2"
+   ],
+   "verze": "v30.11.6"
+  },
   {
    "id": "836",
    "typ": "nalez",
@@ -105,7 +114,7 @@
    ],
    "verze": "v30.11.6",
    "kolo": "70",
-   "stav": "oprava ve verzi v30.11.6, v testu ještě ne",
+   "stav": "opraveno v testu (v30.11.6), v main ne",
    "cekaNa": "—"
   }
  ],
@@ -237,7 +246,7 @@
   "J. V.": 31,
   "kolega": 4,
   "koordinace": 2,
-  "dávka": 4
+  "dávka": 3
  },
- "nehotovych": 41
+ "nehotovych": 40
 }

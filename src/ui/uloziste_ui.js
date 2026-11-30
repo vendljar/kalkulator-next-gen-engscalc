@@ -350,7 +350,10 @@ function uloSrovnejSPlatnymCenikem() {
    * Odeslané varianty zůstávají (svetlikyStavbaPrevod v zakazka.js). */
   const stavba = (typeof svetlikyStavbaPrevod === 'function' && typeof ZAK !== 'undefined' && ZAK)
     ? svetlikyStavbaPrevod(ZAK) : 0;
-  if (stavba && typeof syncVarianta === 'function') syncVarianta();
+  /* BO #837 (Fable Z2): nesedící příznak „bez opláštění" se zahodí (cena beze změny). */
+  const oplBezSrovnano = (typeof oplasteniBezPrevod === 'function' && typeof ZAK !== 'undefined' && ZAK)
+    ? oplasteniBezPrevod(ZAK) : 0;
+  if ((stavba || oplBezSrovnano) && typeof syncVarianta === 'function') syncVarianta();
   if (typeof cenikPrepoctiRozpracovane !== 'function'
     || typeof cenikDnesniData !== 'function'
     || typeof ZAK === 'undefined' || !ZAK) return stavba ? { prepocteno: 0, svetlikyStavba: stavba } : null;

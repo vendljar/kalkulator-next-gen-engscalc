@@ -8,14 +8,15 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v30.11.1** (`44638b53`, 30. 11. 2026) |
-| testovací web (`test`) | **v30.11.5** (`aa847d77`, 30. 11. 2026) |
+| testovací web (`test`) | **v30.11.6** (`26cca091`, 30. 11. 2026) |
 
-Test je proti main napřed o 43 commitů.
+Test je proti main napřed o 49 commitů.
 
 ## V testu, ještě ne v main
 
 | # | typ | co | verze |
 |---|---|---|---|
+| #838 (dřív S2) | nález | Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí) | v30.11.6 |
 | #836 (dřív K70-N3) | nález | Tlačítko „⚠ Zkopírovat zálohu na Disk teď“ v liště nahoře při selhání nic neukáže (výsledek jen v hlášce, kterou lišta nekreslí) | v30.11.2 |
 | #834 (dřív SJ) | úkol | Tabulka šablon: „soubor: …“ pod verzí + upozornění na stejné jméno souboru při nahrání | v30.11.4 |
 | #833 (dřív K70-B4) | nález | Odeslání ne-řídící varianty přepíše deal (hodnota, CN, KL) — deal má ukazovat řídící variantu | v30.11.3 |
@@ -30,7 +31,7 @@ Test je proti main napřed o 43 commitů.
 | # | co | kolo | stav | čeká na |
 |---|---|---|---|---|
 | #614 (dřív K40-N1) | Vada ceny v main: po přepnutí typu šachty se čelní sklo přejmenuje a zůstane vyřazené (opraveno v testu v12.11.1) | 40 | oprava ve verzi v12.11.1, v testu ještě ne | — |
-| #838 (dřív S2) | Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí) | 70 | oprava ve verzi v30.11.6, v testu ještě ne | — |
+| #838 (dřív S2) | Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí) | 70 | opraveno v testu (v30.11.6), v main ne | — |
 
 ## Čeká na J. V.
 
@@ -58,4 +59,4 @@ K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --ziv
 
 ## Nehotové položky evidence
 
-Celkem 41: J. V. 31, kolega 4, koordinace 2, dávka 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 40: J. V. 31, kolega 4, koordinace 2, dávka 3. Výpis: `python3 roadmapa/roadmapa.py --zive`.

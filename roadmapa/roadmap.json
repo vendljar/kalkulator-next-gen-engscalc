@@ -10266,13 +10266,14 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ano",
-      "cekaNa": "dávka: BO — implementace (Q1–Q4 rozhodnuto 30. 11.), ukázky pro J. V.",
       "nazev": "Opláštění: třetí volba „bez opláštění“ v zadání šachty (vedle jednotné / po stěnách) + krycí list a světlíky",
-      "proc": "J. V. 30. 11.: aby šachta bez opláštění nešla zadávat po stěnách; varianta po stěnách zůstává; myslet na krycí list i světlíky."
+      "proc": "J. V. 30. 11.: aby šachta bez opláštění nešla zadávat po stěnách; varianta po stěnách zůstává; myslet na krycí list i světlíky.",
+      "verze": "v30.11.7",
+      "hotovoV": "v30.11.7"
     },
     {
       "id": "838",

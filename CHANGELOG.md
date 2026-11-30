@@ -8,6 +8,24 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v30.11.7 — BO — volba „bez opláštění“ (#837), větev claude/bo-bez-oplasteni
+
+- **Zadání šachty → Opláštění** má třetí položku **„bez opláštění“** (J. V. 30. 11. 2026, Q1–Q4 podle doporučení,
+  podoba dat B a podmínky Z1–Z6 poradce Fable). V datech je to dnešní „po stěnách, A–D bez, světlíky bez“ a k tomu
+  příznak `oplasteni.bez` jen pro rozhraní; původní stěny a světlíky se uschovají a při návratu na jinou volbu vrátí.
+  „Po stěnách A–D“ zůstává beze změny (i dnešní zadání všech stěn „bez“).
+- **Cena ani dokumenty se nemění:** výpočet a texty dál plynou ze stěn a světlíků (K58-I2 / #775, #800, #815) —
+  shoda celého otisku s příznakem × bez něj doložena testem; starší verze aplikace nacení totéž.
+- Světlíky u šachty bez opláštění vždy „bez“ (Q1). Technická specifikace (krycí list) při NOVÉ volbě ukáže v oddílu
+  Opláštění šachty jen typ, rozsah, portály, nadsvětlíky a světlíky u dveří textem „bez opláštění“; ostatní řádky
+  (materiál, povrch, čelo pod nástupištěm, vnější, kotvení, vzhled kotvení, napojení dveří — řeší stavba) se nekreslí
+  ani netisknou (Q2, J. V. po ukázkách). Staré zakázky „po stěnách, vše bez“ beze změny; nabídka beze změny (#800).
+  Stará kalkulace upozorní, že kotvy, cestovné a čištění zůstávají v ceně (Q4); staré kalkulace se nepřevádějí (Q3).
+- Server hlídá tvar příznaku a úschovy i u šachet 2+; nesedící příznak (starší karta prohlížeče) se neodmítá,
+  při otevření se zahodí (cena beze změny). Svěřené BO-1 (scénáře `bo:*` v porovnání sestavení).
+- **N1 (revize Fable):** lišta „Nevyplněná povinná pole“ na specifikaci u nové volby nehlásí skryté řádky oddílu
+  Opláštění šachty (např. POVRCH OPLÁŠTĚNÍ); dokument (tsKontrola, tsHodnota) beze změny. Mutace [BO] 19/19.
+
 ## v30.11.6 — S2 — ŠACHTY 2+ — server ověřuje zadání každé šachty (#838), větev claude/sachty-validace
 
 - **Nález Fable (střední):** u zakázky s víc šachtami (#617) server pouštěl část kontrol zadání jen nad šachtou 1.
