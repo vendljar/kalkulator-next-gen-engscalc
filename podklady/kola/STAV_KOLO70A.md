@@ -76,6 +76,20 @@ Web testu `/api/zdravi` 27.11.2. Renderer: kód main 4e69c27 × a40abbb (sestave
 
 **Verdikt A4 opakování: ZELENÁ.** K70-I3 a K70-N1 opraveny, žádný nový nález. Na testu přibyla zakázka 9971 (odeslaná, TEST).
 
+## #805 — šablona nabídky PROJ na main (ověření 30. 11. 2026, ostrý web jen ČTENÍ)
+
+Podnět: J. V. 30. 11. (přes koordinaci) — opravená čeština nahraná na main „jako v9“. Čteno přihlášením a GET `/api/sablony` (engscalc v24.11.7), nic se nezapisovalo ani neukládalo do repa.
+
+| bod | očekáváno | stav na main |
+|---|---|---|
+| 1. platná čeština | otisk `25adbd5f985a734f` (= test v8) | **verze 7, otisk `2abd9a08d81b216e`** (zveřejněno 22. 11. 07:02), soubor „Sablona_NABIDKA_PROJ_**v9**.docx“, SHA-256 `8eb0157e…` = **původní soubor s překlepem**. Historie: nejnovější je v7, novější záznam není. |
+| 2. EN / DE / FR | přiřazené k platné češtině, „aktuální“ | „aktuální“, v7 (otisky `ea80bb40…` / `5afad752…` / `9447ea0e…`), přiřazené k češtině v7 — tedy k verzi s překlepem. |
+| 3. překlep | žádný „PROVDITELNOSTI“ | **překlep je tam dál** (`word/document.xml`: 1× „PROVDITELNOSTI“, 5× „STUDII PROVEDITELNOSTI“). |
+
+- Kontrola testu (týž den): platná čeština v8 `25adbd5f985a734f` (#805), jazykové verze „aktuální“ k v8; ani na testu nepřibylo nic po 26. 11. Nahrání se tedy neuložilo nikde.
+- Pravděpodobná záměna: „v9“ je **jméno souboru** šablony (Sablona_NABIDKA_PROJ_v9.docx), ne číslo verze v aplikaci; platná verze na main má právě tohle jméno, ale je to stará v7.
+- **#805 na main NENÍ hotové.** Postup (STAV_KOLO66): test → Nastavení → Smlouvy / Šablony → Šablona cenové nabídky PROJ → Stáhnout .docx (v8, SHA-256 `3d0ade2f…`, 1 049 917 B) → main „Nahrát novou českou verzi…“ → zveřejnit → průvodce „Zveřejnit jazykové verze k platné češtině“ pro EN/DE/FR. Po zveřejnění má main ukázat verzi 8 s otiskem `25adbd5f985a734f`.
+
 ## A1 — sestavení a weby
 
 - `build.py` (KNG_NEZVYSOVAT_VERZI=1) nad 694ddee a 4e69c27: obě sestavení projdou. **Web testu = sestavení kandidáta, web main = sestavení main** bajt po bajtu
