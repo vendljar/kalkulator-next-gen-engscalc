@@ -150,6 +150,50 @@ function sablonaVerze(rej, typ) {
   return [t.platna].concat(t.historie || []).filter(Boolean);
 }
 
+/* STEJNÉ JMÉNO SOUBORU (SJ, J. V. 30. 11. 2026). Číslo „v7" v tabulce šablon
+ * je pořadí zveřejnění na serveru; jméno souboru („…_v9") je věc toho, kdo
+ * soubor uložil. Když se nová verze nahraje pod stejným jménem jako platná
+ * (nebo jako kterákoli verze v historii téhož typu a jazyka), nejde
+ * v tabulce poznat, která oprava je nasazená. Průvodce proto jen UPOZORNÍ
+ * (nahrání neblokuje). Jména se porovnávají bez přípony .docx, bez mezer
+ * na okrajích a bez ohledu na velikost písmen. */
+function sablonaJmenoKlic(nazev) {
+  return String(nazev || '').trim().replace(/\.docx$/i, '').trim().toLowerCase();
+}
+/* Vrací { verze, platna } verze se stejným jménem (přednost má platná),
+ * jinak null. `typ` je i jazykový (`nabidka_en`). */
+function sablonaJmenoShoda(rej, typ, nazev) {
+  const klic = sablonaJmenoKlic(nazev);
+  if (!klic) return null;
+  const vse = sablonaVerze(rej, typ);
+  const v = vse.find(x => sablonaJmenoKlic(x.nazev) === klic);
+  if (!v) return null;
+  const pl = sablonaPlatna(rej, typ);
+  return { verze: v.verze, platna: !!pl && pl.verze === v.verze };
+}
+/* Návrh nového jména: číslo na konci jména („_v9", „v9", „_9") o jedna vyšší
+ * než nejvyšší číslo téhož jména v historii; jméno bez čísla dostane „_v2". */
+function sablonaJmenoNavrh(rej, typ, nazev) {
+  const jm = String(nazev || '').trim().replace(/\.docx$/i, '').trim();
+  const RE = /^(.*?)([_\- ]?[vV]?)(\d+)$/;
+  const m = RE.exec(jm);
+  const zaklad = m ? m[1] : jm;
+  const predpona = m ? (m[2] || '_v') : '_v';
+  let max = m ? +m[3] : 1;
+  sablonaVerze(rej, typ).forEach(v => {
+    const mv = RE.exec(String(v.nazev || '').trim().replace(/\.docx$/i, '').trim());
+    if (mv && mv[1].toLowerCase() === zaklad.toLowerCase() && +mv[3] > max) max = +mv[3];
+  });
+  return zaklad + predpona + (max + 1) + '.docx';
+}
+/* Text upozornění pro průvodce, nebo '' když jméno nekoliduje. */
+function sablonaJmenoUpozorneni(rej, typ, nazev) {
+  const s = sablonaJmenoShoda(rej, typ, nazev);
+  if (!s) return '';
+  return 'Soubor má stejné jméno jako ' + (s.platna ? 'platná verze' : 'starší verze v historii') + ' (v' + s.verze + '). '
+    + 'Doporučujeme soubor přejmenovat s vyšším číslem, např. ' + sablonaJmenoNavrh(rej, typ, nazev) + '.';
+}
+
 /* STAV JAZYKOVÉ VERZE (#348, 24. 9. 2026).
  *
  * Do 24. 9. se zastaralost poznávala jen podle času: mutace zveřejněná dřív
@@ -315,4 +359,5 @@ if (typeof module !== 'undefined')
                      sablonaTypPlatny, sablonaJeDocxB64, sablonaOtisk,
                      sablonyNovyRejstrik, sablonaKlicSouboru, sablonyZverejni,
                      sablonaPlatna, sablonyRezimNastav, sablonaAbNaB64, sablonaCestinaShodna,
+                     sablonaJmenoKlic, sablonaJmenoShoda, sablonaJmenoNavrh, sablonaJmenoUpozorneni,
                      sablonaJazykPodil, sablonaCestinaKontrola, SABLONA_CESTINA_MEZ, SABLONA_CESTINA_SMLOUVY };
