@@ -151,6 +151,46 @@ Podnět: J. V. 30. 11. (přes koordinaci) — opravená čeština nahraná na ma
 **Co může J. V. udělat hned:** otevřít Nastavení → Databáze a kliknout na „Zkopírovat zálohu na Disk teď“ tam. Hláška s důvodem se pak ukáže.
 Při zamítnutém právu se složka po prvním neúspěchu zapomene, takže druhý klik nabídne výběr složky „_Zaloha Netlify DB“.
 
+## Šablony test × main (30. 11. 2026, GET /api/sablony na obou webech, jen čtení)
+
+Číslo verze je pořadí v historii každého webu, mezi weby se liší. O shodě rozhoduje otisk. Objednávka PROJ šablonu nemá, generuje ji kód.
+
+| šablona | test | main | shoda |
+|---|---|---|---|
+| CN OCK CZ | v9, 27. 11. 08:40 UTC, `5c506bfcbc98c18e`, Sablona_NABIDKA_CN_v19.docx | v16, 30. 11. 11:34 UTC, `5c506bfcbc98c18e`, Sablona_NABIDKA_CN_v19.docx | ano |
+| CN OCK EN | v8, 27. 11. 08:40 UTC, `7aa6300ac706a20c`, Sablona_NABIDKA_CN_v19_EN.docx | v9, 30. 11. 11:34 UTC, `7aa6300ac706a20c`, Sablona_NABIDKA_CN_v19_EN.docx | ano |
+| CN OCK DE | v8, 27. 11. 08:40 UTC, `273a0cd029abffde`, Sablona_NABIDKA_CN_v19_DE.docx | v9, 30. 11. 11:34 UTC, `273a0cd029abffde`, Sablona_NABIDKA_CN_v19_DE.docx | ano |
+| CN OCK FR | v8, 27. 11. 08:40 UTC, `16af05f01026e776`, Sablona_NABIDKA_CN_v19_FR.docx | v7, 30. 11. 11:34 UTC, `16af05f01026e776`, Sablona_NABIDKA_CN_v19_FR.docx | ano |
+| nabídka PROJ CZ | v8, 26. 11. 11:33 UTC, `25adbd5f985a734f`, Sablona_NABIDKA_PROJ_v9.docx | v7, 22. 11. 07:02 UTC, `2abd9a08d81b216e`, Sablona_NABIDKA_PROJ_v9.docx | **NE** |
+| nabídka PROJ EN | v7, 26. 11. 11:34 UTC, `ea80bb4058f493ba`, Sablona_NABIDKA_PROJ_v9_EN.docx | v7, 22. 11. 07:03 UTC, `ea80bb4058f493ba`, Sablona_NABIDKA_PROJ_v9_EN.docx | ano |
+| nabídka PROJ DE | v7, 26. 11. 11:34 UTC, `5afad752bcf71618`, Sablona_NABIDKA_PROJ_v9_DE.docx | v7, 22. 11. 07:03 UTC, `5afad752bcf71618`, Sablona_NABIDKA_PROJ_v9_DE.docx | ano |
+| nabídka PROJ FR | v7, 26. 11. 11:34 UTC, `9447ea0e0141013c`, Sablona_NABIDKA_PROJ_v9_FR.docx | v7, 22. 11. 07:03 UTC, `9447ea0e0141013c`, Sablona_NABIDKA_PROJ_v9_FR.docx | ano |
+| SoD realizace CZ | v5, 18. 11. 13:36 UTC, `4e61337e0502f22c`, Sablona_SOD_REALIZACE_v6.docx | v4, 22. 11. 07:00 UTC, `4e61337e0502f22c`, Sablona_SOD_REALIZACE_v6.docx | ano |
+| SoD realizace EN | v3, 18. 11. 13:36 UTC, `f7623039f36bf859`, Sablona_SOD_REALIZACE_v6_EN.docx | v2, 22. 11. 07:01 UTC, `f7623039f36bf859`, Sablona_SOD_REALIZACE_v6_EN.docx | ano |
+| SoD realizace DE | v3, 18. 11. 13:36 UTC, `83edf559234f1f29`, Sablona_SOD_REALIZACE_v6_DE.docx | v2, 22. 11. 07:01 UTC, `83edf559234f1f29`, Sablona_SOD_REALIZACE_v6_DE.docx | ano |
+| SoD realizace FR | v3, 18. 11. 13:36 UTC, `fced5556ad4d20d4`, Sablona_SOD_REALIZACE_v6_FR.docx | v2, 22. 11. 07:01 UTC, `fced5556ad4d20d4`, Sablona_SOD_REALIZACE_v6_FR.docx | ano |
+| SoD projekce CZ | v3, 21. 10. 13:12 UTC, `6fed289dd9609a0d`, Sablona_SOD_PROJEKCE_v4.docx | v4, 18. 11. 12:03 UTC, `6fed289dd9609a0d`, Sablona_SOD_PROJEKCE_v4.docx | ano |
+| SoD projekce EN | v1, 25. 11. 09:04 UTC, `587b2ad22049712c`, Sablona_SOD_PROJEKCE_v4_EN.docx | v2, 18. 11. 12:03 UTC, `587b2ad22049712c`, Sablona_SOD_PROJEKCE_v4_EN.docx | ano |
+| SoD projekce DE | v1, 25. 11. 09:04 UTC, `8640937bec60dcab`, Sablona_SOD_PROJEKCE_v4_DE.docx | v2, 18. 11. 12:03 UTC, `8640937bec60dcab`, Sablona_SOD_PROJEKCE_v4_DE.docx | ano |
+| SoD projekce FR | v1, 25. 11. 09:05 UTC, `cc1e8c571de2b1ef`, Sablona_SOD_PROJEKCE_v4_FR.docx | v2, 18. 11. 12:03 UTC, `cc1e8c571de2b1ef`, Sablona_SOD_PROJEKCE_v4_FR.docx | ano |
+| plná moc | v2, 18. 11. 13:30 UTC, `154dc0c128e104c5`, Sablona_PLNA_MOC.docx | v1, 14. 08. 23:14 UTC, `154dc0c128e104c5`, Sablona_PLNA_MOC.docx | ano |
+
+- **CN OCK v19 na main JE:** zveřejněno 30. 11. 11:34 UTC.
+  - Čeština main v16, otisk `5c506bfcbc98c18e`.
+  - EN v9 `7aa6300ac706a20c`, DE v9 `273a0cd029abffde`, FR v7 `16af05f01026e776`.
+  - Jazykové verze jsou „aktuální k cz v16“. Otisky i velikosti jsou stejné jako na testu; liší se jen čísla verzí.
+- **Jediný rozdíl: nabídka PROJ CZ (#805).**
+  - Main má v7 `2abd9a08d81b216e`, soubor s překlepem.
+  - EN/DE/FR jsou na obou webech stejné; na main jsou přiřazené k cz v7.
+
+**Co nahrát z testu na main:**
+
+| šablona | soubor z testu | velikost | otisk po zveřejnění na main | potom |
+|---|---|---|---|---|
+| nabídka PROJ CZ | test → Nastavení → Smlouvy / Šablony → Šablona cenové nabídky PROJ → Stáhnout .docx (test v8); **před nahráním přejmenovat na `Sablona_NABIDKA_PROJ_v10.docx`** (pravidlo J. V. 30. 11.) | 1 049 917 B | `25adbd5f985a734f` | Průvodce „Zveřejnit jazykové verze k platné češtině“: EN/DE/FR beze změny souboru (otisky `ea80bb40…` / `5afad752…` / `9447ea0e…`), stav „aktuální k cz“ nové verze. |
+
+Otisk aplikace počítá obsah, ne jméno souboru, takže přejmenování otisk nezmění.
+
 ## A1 — sestavení a weby
 
 - `build.py` (KNG_NEZVYSOVAT_VERZI=1) nad 694ddee a 4e69c27: obě sestavení projdou. **Web testu = sestavení kandidáta, web main = sestavení main** bajt po bajtu
