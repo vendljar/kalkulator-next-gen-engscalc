@@ -2670,7 +2670,7 @@ Testy `netlify/test_po_116_odeslani.mjs` (simulátor), `src/test_po_116_ui.js`, 
 Meze rozhodl J. V. 30. 11. 2026 (`podklady/ROZHODNUTI_LOG.md`, řádek „Ruční navázání zakázky na deal“): navazuje
 administrátor i vedoucí obchodu (vedoucí tím i „V pořádku“, B258), vyhraný deal jen administrátor, přepis CN
 volitelný (výchozí ano), hlavičku z dealu nedoplňovat. Návrh Fable `podklady/navrhy/NAVRH_NAVAZANI_DEALU.md`,
-revize plánu Fable P1–P9. Číslo meze přidělí koordinace.
+revize plánu Fable P1–P9 a revize rozdílu S1, N1, N2. Číslo meze B284 potvrdil J. V. 30. 11. 2026.
 
 - **B284 — kdo si zvolí číslo dealu, získá do něj zápis — ZÚŽENO na správce (rozhodnuto J. V. 30. 11.).** Ruční navázání je cesta,
   kterou audit BZ zavíral (B235/B236): navázaný deal pak pustí odeslání, prodej, poznámky i organizaci. Proto:

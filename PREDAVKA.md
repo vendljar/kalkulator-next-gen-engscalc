@@ -76,8 +76,9 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
   přidělí koordinace) v `BEZPECNOST_MEZE.md`.
 - Testy `netlify/test_nav_a_navazani.mjs`, `src/test_nav_a_ui.js`; vědomě upraveny `test_k40c_webhook.mjs`,
   `src/test_ra_vazba_ui.js` (vedoucí „V pořádku“). Revize plánu Fable P1–P9 zapracována (6a4ce54).
-  Kolo nad d4573fd: VŠE ZELENÉ (577 + 474 hodiny, 12/12 statické), S3 SHODA 395/395 proti origin/test;
-  mutace [NAVA] jádro 8/8, server 22/22, RA #723 3/3.
+  Revize rozdílu Fable S1 (vazba na čerstvou kopii), N1 (rejstřík), N2 (mez) opraveny (0d7e58d); PD3 52f7160 sloučen.
+  Kolo nad 0d7e58d: VŠE ZELENÉ, S3 SHODA 395/395 proti origin/test; mutace [NAVA] jádro 8/8, server 25/25.
+  Mez B284 potvrdil J. V. 30. 11.
 - Dál: krok B (přepojení), C (odpojení prázdné kalkulace); zkouška na dealu TEST (body ve zprávě koordinaci).
 
 ## Čeká na J. V.
