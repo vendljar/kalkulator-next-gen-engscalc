@@ -23,7 +23,7 @@ Actions: #222 nad test v30.11.4 běží, další běh nad v30.11.5 ve frontě.
 ## Běžící dávky
 
 BO (#837), NAV-B/C (#835), MD2 ve vlastních větvích; S2 sloučena v v30.11.6 (archiv `podklady/predavky/2026-11.md`).
-- BO (`claude/bo-bez-oplasteni` nad integrací, verze nezvýšena): třetí volba Opláštění „bez opláštění“ (#837) HOTOVO, čeká na sloučení koordinací (po main). Podoba B podle Fable (příznak `oplasteni.bez` jen UI, cena beze změny), Q1–Q4 J. V. 30. 11.; krycí list „bez opláštění“ jen u nové volby. Kolo `--bez-mutaci --proti origin/test` VŠE ZELENÉ, porovnání 401/401 SHODA; mutace [BO] 16/16. Samostatný nález pro koordinaci: server nekontroluje tvar zadání šachet 2+.
+- BO (`claude/bo-bez-oplasteni`, verze nezvýšena): třetí volba Opláštění „bez opláštění“ (#837) HOTOVO, Fable SLOUČIT (d19a133); N1 Fable doplněno (c2d2940: lišta kontroly specifikace nehlásí skryté řádky opláštění), sloučena integrace v30.11.6. Kolo `--bez-mutaci --proti origin/test` nad c2d2940 VŠE ZELENÉ, porovnání 401/401 SHODA; mutace [BO] 19/19. Čeká na ověření N1 Fable 2 a sloučení koordinací. Do NOVINEK (Fable): v Zadání šachty je u Opláštění nová volba „bez opláštění“; technická specifikace u ní ukazuje jen 5 řádků „bez opláštění“; stará kalkulace nechává kotvy, cestovné a čištění v ceně; světlíky nejdou u této volby zapnout.
 
 ## Čeká na J. V.
 
