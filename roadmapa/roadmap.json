@@ -6521,7 +6521,7 @@
     {
       "id": "628",
       "vlna": "F",
-      "stav": "blokovano",
+      "stav": "ceka",
       "typ": "davka",
       "dulezitost": "stredni",
       "slozitost": "L",
@@ -6533,7 +6533,7 @@
         }
       ],
       "nazev": "Zefektivnění programu",
-      "cekaNa": "J. V.: odloženo 25. 11. 2026 — podmínka (test → main) splněna, návrh etapy 1 (Z0 měření a plán, Z1 sestavení, Z2 UI, Z3 server, Z4 úklid) připraven v koordinaci; spustit až na pokyn",
+      "cekaNa": "dávka: Z0 měření a plán (claude/z0-mereni, J. V. 30. 11.), pak výběr etap Z1–Z4 J. V.",
       "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA."
     },
     {
@@ -10235,7 +10235,7 @@
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
-      "cekaNa": "dávka: NAV krok B (přepojení) a C (odpojení prázdné kalkulace); krok A hotov v v30.11.3",
+      "cekaNa": "dávka: NAV-B/C (claude/nav-bc) — návrh → FABLE 2",
       "nazev": "Ruční (zpětné) navázání zakázky na deal v Pipedrive — administrátor a vedoucí obchodu",
       "proc": "Návrh Fable podklady/navrhy/NAVRH_NAVAZANI_DEALU.md (claude/navrh-navazani-dealu ece9474); rozhodnutí J. V. 30. 11. v ROZHODNUTI_LOG.",
       "hotovoKdyz": "A: navázání volné zakázky na volný deal (role ze serveru, otisk, náhled dnes/nově, přepis CN volitelně, vyhraný jen admin, PIPEDRIVE_ZAPIS vypnutý = nepovolit) + testy práv/souběhu/simulátor + mutace + mez v BEZPECNOST_MEZE; B přepojení; C odpojení prázdné kalkulace"
@@ -10285,7 +10285,7 @@
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ano",
-      "cekaNa": "dávka: S2 — kontrola zadání šachet 2+ na serveru, revize Fable",
+      "cekaNa": "dávka: S2 — FABLE 2 SLOUČIT (4606709); kolo + mutace dávky; před main jen čtením spočítat vadné šachty 2+ (N1)",
       "nazev": "Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí)",
       "proc": "Nález Fable 30. 11.; J. V. 30. 11.: hned malá dávka s revizí, do testu po main.",
       "kolo": 70
@@ -10301,7 +10301,7 @@
       "kolo": 70,
       "nazev": "Historie prodeje (prodServer cislo) u zakázky jen PROJ zapisuje předlohu čísla OCK místo čísla PROJ",
       "proc": "Nález dávky PD3 30. 11. mimo její rozsah.",
-      "cekaNa": "koordinace: zařadit do malé dávky"
+      "cekaNa": "dávka: MD2 (claude/md2-drobnosti)"
     }
   ],
   "meta": {

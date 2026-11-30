@@ -7,11 +7,11 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "ccf526b2",
-  "verze": "v30.11.4",
+  "sha": "aa847d77",
+  "verze": "v30.11.5",
   "datum": "30. 11. 2026"
  },
- "test_navic_commitu": 35,
+ "test_navic_commitu": 43,
  "v_testu_ne_v_main": [
   {
    "id": "836",
@@ -48,6 +48,15 @@
     "K70-B3"
    ],
    "verze": "v30.11.3"
+  },
+  {
+   "id": "830",
+   "typ": "ukol",
+   "nazev": "Pipedrive: nabídka v EN/DE/FR (EUR) — PROJ Platby 1–8 i hodnota dealu, OCK hodnota dealu — v eurech; změna měny dealu s potvrzením",
+   "alias": [
+    "K70-B2"
+   ],
+   "verze": "v30.11.5"
   },
   {
    "id": "828",
@@ -96,7 +105,7 @@
    ],
    "kolo": "70",
    "stav": "otevřená",
-   "cekaNa": "dávka: S2 — kontrola zadání šachet 2+ na serveru, revize Fable"
+   "cekaNa": "dávka: S2 — FABLE 2 SLOUČIT (4606709); kolo + mutace dávky; před main jen čtením spočítat vadné šachty 2+ (N1)"
   }
  ],
  "ceka_na_jv": [
@@ -222,12 +231,12 @@
    "cekaNa": "návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK"
   }
  ],
- "ceka_na_jv_odlozene": 15,
+ "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 32,
+  "J. V.": 31,
   "kolega": 4,
-  "koordinace": 2,
-  "dávka": 3
+  "koordinace": 1,
+  "dávka": 5
  },
  "nehotovych": 41
 }
