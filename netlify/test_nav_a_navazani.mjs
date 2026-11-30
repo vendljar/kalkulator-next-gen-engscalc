@@ -21,7 +21,7 @@ const pamet = new Map();
 let selzeZapis = '';   // P2: zápis tohoto klíče zakázek selže (pád úložiště po PATCH)
 globalThis.__TEST_ULOZISTE = (nazev) => ({
   async cti(k) { return pamet.has(nazev + '/' + k) ? JSON.parse(pamet.get(nazev + '/' + k)) : null; },
-  async zapis(k, v) { if (nazev === 'zakazky' && k === selzeZapis) throw new Error('úložiště nedostupné (test)'); pamet.set(nazev + '/' + k, JSON.stringify(v)); },
+  async zapis(k, v) { if (nazev + '/' + k === selzeZapis) throw new Error('úložiště nedostupné (test)'); pamet.set(nazev + '/' + k, JSON.stringify(v)); },
   async seznam(prefix) { return [...pamet.keys()].filter(x => x.startsWith(nazev + '/' + (prefix || ''))).map(x => x.slice(nazev.length + 1)); },
   async smaz(k) { pamet.delete(nazev + '/' + k); },
 });
@@ -443,7 +443,7 @@ puvodniLog('\n===== P2 / P5 / P6 / P7 / P9 (revize Fable) =====\n');
   const d = volnyDeal('open');
   nastavCn(d, 'CN-P2-CIZI');
   const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
-  selzeZapis = 'z/' + soubor;
+  selzeZapis = 'zakazky/z/' + soubor;
   const t0 = tela().length;
   let r = await vazba({ soubor, akce: 'navazat', deal: String(d.id), otisk: n1.otisk, prepisCn: true }, cA);
   selzeZapis = '';
@@ -512,6 +512,43 @@ puvodniLog('\n===== P2 / P5 / P6 / P7 / P9 (revize Fable) =====\n');
   for (let i = 0; i < 20; i++) r = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
   for (let i = 0; i < 11; i++) r = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cV);
   test('P9: strop náhledů jednoho dealu (30/h, víc uživatelů) → 429', r.status === 429 && /tohoto dealu/.test(r.chyba || ''), r);
+}
+
+stropReset();
+{
+  /* S1 (revize Fable): uložení zakázky z jiné instance funkce mezi PATCH a zápisem
+   * vazby (autosave obchodníka) — zůstane uložení i vazba. */
+  const soubor = await novaZakazka('S1 autosave');
+  const d = volnyDeal('open');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
+  let poPatch = false;
+  SIM.pdSimNastav({ poPozadavku: (q) => {
+    if (q === 'PATCH /api/v2/deals/' + d.id) poPatch = true;
+    else if (poPatch && q === 'GET /api/v2/deals/' + d.id) {
+      poPatch = false;
+      const g = zakazka(soubor); g.nazevAkce = 'TEST S1 — uloženo jinde'; g.uloRazitko = 'cizi-razitko-s1';
+      pamet.set('zakazky/z/' + soubor, JSON.stringify(g));   // jiná instance: zápis mimo náš výhradní úsek
+    }
+  } });
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(d.id), otisk: n1.otisk, prepisCn: false }, cA);
+  SIM.pdSimNastav({ poPozadavku: null });
+  const z = zakazka(soubor);
+  test('S1: uložení vložené mezi PATCH a zápis vazby zůstane a vazba je zapsaná', r.status === 200 && z.nazevAkce === 'TEST S1 — uloženo jinde'
+    && z.pdDealId === String(d.id) && z.pdVazbaWebhook.stav === 'potvrzeno' && z.uloRazitko !== 'cizi-razitko-s1', [r, z.nazevAkce]);
+}
+{
+  /* N1: pád zápisu rejstříku deal → soubor = úspěch s varováním; další pokus ho doplní. */
+  const soubor = await novaZakazka('N1 rejstřík');
+  const d = volnyDeal('open');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
+  selzeZapis = 'pd_webhook/deal:' + d.id;
+  let r = await vazba({ soubor, akce: 'navazat', deal: String(d.id), otisk: n1.otisk, prepisCn: false }, cA);
+  selzeZapis = '';
+  test('N1: pád rejstříku → 200 s varováním, vazba zapsaná, rejstřík chybí', r.status === 200 && (r.varovani || []).some((x) => /Rejstřík/.test(x))
+    && zakazka(soubor).pdVazbaWebhook.stav === 'potvrzeno' && !pamet.has('pd_webhook/deal:' + d.id), r);
+  r = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
+  test('N1: opakování „už navázáno“ rejstřík doplní', r.status === 409 && r.kod === 'uzNavazano' && /doplněn/.test(r.chyba || '')
+    && JSON.parse(pamet.get('pd_webhook/deal:' + d.id) || '{}').soubor === soubor, r);
 }
 
 test('test nesáhl na síť', venku.length === 0, venku);

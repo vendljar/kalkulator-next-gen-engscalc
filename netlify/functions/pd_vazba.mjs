@@ -205,6 +205,19 @@ async function navazani(req, relace, telo, soubor, akce) {
   const prvni = await s.cti('z/' + soubor);
   if (!prvni || typeof prvni !== 'object') return json({ ok: false, chyba: 'Zakázka nenalezena.' }, 404);
   const k0 = pdNavazaniKontrolaZakazky(prvni, deal, relace, norm);
+  if (k0 && k0.kod === 'uzNavazano') {
+    /* N1: už navázaná zakázka bez rejstříku deal → soubor (pád zápisu rejstříku) —
+     * doplnit, ať ji webhook najde podle dealu. Jen když je rejstřík prázdný. */
+    try {
+      const sw0 = await uloziste(PD_WEBHOOK_ULOZISTE);
+      await vyhradne(PD_WEBHOOK_ULOZISTE + '/deal:' + deal, async () => {
+        if (!(await sw0.cti('deal:' + deal))) {
+          await sw0.zapis('deal:' + deal, { soubor, kdy: new Date().toISOString() });
+          k0.chyba += ' Chybějící rejstřík deal → kalkulace byl doplněn.';
+        }
+      });
+    } catch (e) { /* rejstřík zůstane chybět — hláška beze změny */ }
+  }
   if (k0) return json({ ok: false, chyba: k0.chyba, ...(k0.kod ? { kod: k0.kod } : {}) }, k0.status);
   if (!(await pdStropCerstvych(relace.email, 'navazani', PD_VAZBA_MAX)))
     return json({ ok: false, chyba: 'Navázání na deal jste za poslední hodinu zkoušeli příliš často. Zkuste to později.' }, 429);
@@ -306,31 +319,45 @@ async function navazani(req, relace, telo, soubor, akce) {
         const k = pdNavazaniKontrolaPoZapisu(po, p.mapa.odkazKalkulace, p.mapa.cisloNabidky, nasOdkaz, cnPrepsano ? p.cn.cnNove : '');
         if (k) varovani.push(k);
       }
-      const strana = typeof G.zakazkaVedouciStrana === 'function' && G.zakazkaVedouciStrana(zak) === 'proj' ? 'proj' : 'ock';
-      zak.pdDealId = deal;
-      zak.pdVazbaWebhook = pdVazbaNorm({ deal, kdy: ted, cislo: cnPrepsano ? p.cn.cnNove : (p.cn.cnDnes || p.cn.cisloZak), strana,
-        stav: 'potvrzeno', zdroj: 'rucne', aresRozdily: [], doplneno: [] });
-      if (p.odmitnuty) {
-        const o = pdOdmitnuteNorm(zak.pdDealyOdmitnute).filter((x) => x !== deal);
-        if (o.length) zak.pdDealyOdmitnute = o; else delete zak.pdDealyOdmitnute;
+      /* S1 (revize Fable): výhradní úsek řadí jen v instanci funkce — běžné uložení
+       * zakázky (zakazky.mjs, autosave) mohlo mezi čtením a zápisem proběhnout jinde.
+       * Těsně před zápisem se zakázka přečte znovu; změnilo-li se razítko, vazba se
+       * nasadí na ČERSTVOU kopii (pole píše jen server), cizí uložení se neztratí. */
+      let cil = zak;
+      try {
+        const cerstva = await s.cti('z/' + soubor);
+        if (!cerstva || typeof cerstva !== 'object') throw new Error('zakázka mezitím smazána');
+        if (ULO.uloRazitko(cerstva) !== ULO.uloRazitko(zak)) cil = cerstva;
+      } catch (e) {
+        return { odpoved: json({ ok: false, kod: 'vazbaNeulozena', chyba: (patch ? 'Odkaz v dealu ' + deal + ' je zapsaný, ale zakázku se nepodařilo znovu načíst ('
+          + e.message + '). ' : 'Zakázku se nepodařilo znovu načíst. ') + 'Zkontrolujte ji a navázání případně opakujte.' }, 500) };
       }
-      pdProtokol(zak, kdo, pdNavazaniProtokol(deal, patch, p.mapa.odkazKalkulace, p.mapa.cisloNabidky, p.cn.cnDnes, p.cn.cnNove, p.odmitnuty)
+      const strana = typeof G.zakazkaVedouciStrana === 'function' && G.zakazkaVedouciStrana(cil) === 'proj' ? 'proj' : 'ock';
+      cil.pdDealId = deal;
+      cil.pdVazbaWebhook = pdVazbaNorm({ deal, kdy: ted, cislo: cnPrepsano ? p.cn.cnNove : (p.cn.cnDnes || p.cn.cisloZak), strana,
+        stav: 'potvrzeno', zdroj: 'rucne', aresRozdily: [], doplneno: [] });
+      const odm = pdOdmitnuteNorm(cil.pdDealyOdmitnute).filter((x) => x !== deal);
+      if (odm.length) cil.pdDealyOdmitnute = odm; else delete cil.pdDealyOdmitnute;
+      pdProtokol(cil, kdo, pdNavazaniProtokol(deal, patch, p.mapa.odkazKalkulace, p.mapa.cisloNabidky, p.cn.cnDnes, p.cn.cnNove, p.odmitnuty)
         + (varovani.length ? '; ' + varovani.join(' ') : ''));
-      zak.upravil = String(relace.email || '');
-      if (relace.jmeno) zak.upravilJmeno = String(relace.jmeno); else delete zak.upravilJmeno;
+      cil.upravil = String(relace.email || '');
+      if (relace.jmeno) cil.upravilJmeno = String(relace.jmeno); else delete cil.upravilJmeno;
       const razitko = ULO.uloRazitkoNove();
-      zak.uloRazitko = razitko;
+      cil.uloRazitko = razitko;
       /* P2: PATCH už proběhl — pád zápisu zakázky se hlásí výslovně. Opakování je
        * idempotentní: odkaz v dealu míří sem (deal není „obsazený“), PATCH se
        * podruhé nepošle (nebo jen CN, které se mezitím nezměnilo), dopíše se vazba. */
       try {
-        await s.zapis('z/' + soubor, zak);
+        await s.zapis('z/' + soubor, cil);
       } catch (e) {
         return { odpoved: json({ ok: false, kod: 'vazbaNeulozena', chyba: (patch ? 'Odkaz v dealu ' + deal + ' je zapsaný, ale vazbu v zakázce se nepodařilo uložit. '
           : 'Vazbu v zakázce se nepodařilo uložit. ') + 'Zobrazte náhled znovu a navázání opakujte — do dealu se podruhé nic nezapíše.' }, 500) };
       }
-      await sw.zapis('deal:' + deal, { soubor, kdy: ted });
-      return { zak, razitko, varovani, zapsano: { odkaz: !!cf[p.mapa.odkazKalkulace], cn: cnPrepsano } };
+      /* N1: pád rejstříku deal → soubor vazbu nezruší — úspěch s varováním; další
+       * pokus („už navázáno“) rejstřík doplní. */
+      try { await sw.zapis('deal:' + deal, { soubor, kdy: ted }); }
+      catch (e) { varovani.push('Rejstřík deal → kalkulace se nepodařilo zapsat — zopakujte „Navázat na deal…“ se stejným číslem, rejstřík se doplní.'); }
+      return { zak: cil, razitko, varovani, zapsano: { odkaz: !!cf[p.mapa.odkazKalkulace], cn: cnPrepsano } };
     }));
   } catch (e) {
     if (e instanceof PdChyba) return chybaPd(e);

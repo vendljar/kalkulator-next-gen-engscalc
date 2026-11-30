@@ -2695,7 +2695,10 @@ revize plánu Fable P1–P9. Číslo meze přidělí koordinace.
     „ručně navázal“ bez údajů z Pipedrive kromě CN; strop 20 pokusů za hodinu na uživatele, 30 náhledů a 10
     potvrzení na deal; každé volání nejvýš 2,5 s, celý požadavek 8 s.
   **Co nehlídá:** správce, který se v čísle dealu splete a náhled odklikne, naváže cizí deal (náhled ukáže název
-  dealu a organizace — IČO organizace proti zakázce se neporovnává); zakázku s ručně zapsaným `pdDealId` týž deal
-  bez rejstříku webhooku jiná zakázka „neobsadí“ (rejstřík zakázek deal nenese); souběh ve dvou instancích funkce
+  dealu a organizace — IČO organizace proti zakázce se neporovnává); jiná zakázka, která má týž deal jen jako ručně
+  zadané číslo obchodního případu (`pdDealId` z Controllingu, bez vazby, bez rejstříku webhooku a bez odkazu v dealu),
+  se za obsazení dealu nepočítá — navázání ji nevidí (rejstřík zakázek deal nenese; revize Fable N2);
+  autosave mezi PATCH a zápisem vazby se nepřepíše (vazba se nasadí na čerstvou kopii, S1); pád rejstříku
+  deal → kalkulace = úspěch s varováním, další pokus ho doplní (N1); souběh ve dvou instancích funkce
   zachytí jen otisk (`update_time` dealu po prvním PATCH), ne výhradní úsek; automatizace účtu Pipedrive po přepisu
   CN (R3) aplikace nevidí — ověřit na dealu TEST. Stopa: protokol zakázky a log funkce (`pd_vazba:` jen číslo dealu).
