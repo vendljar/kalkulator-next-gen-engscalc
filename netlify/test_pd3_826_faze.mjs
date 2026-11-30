@@ -278,6 +278,18 @@ test('cizí obchodník → 403', r.status === 403, r);
   test('… a ověření → 409', r.status === 409, r);
 }
 
+/* ---------- 6c. STROP OVĚŘENÍ ---------- */
+puvodniLog('\n===== 6c. STROP OVĚŘENÍ =====\n');
+{
+  POSUN = 0;
+  const S = await prodanaZakazka();
+  r = await zapis(S, cA);   // administrátor: vlastní počítadlo stropu (Petra už ověřovala výš)
+  let posledni = null, n = 0;
+  for (; n < 40; n++) { posledni = await overeni(S, cA); if (posledni.status === 429) break; }
+  test('ověření má strop pokusů za hodinu (429 nejpozději po 30 voláních)', posledni.status === 429 && n <= 30 && /příliš často/.test(posledni.chyba),
+    [n, posledni.status, posledni.chyba]);
+}
+
 /* ---------- 6b. SOUBĚH: NOVÝ ZÁPIS BĚHEM OVĚŘENÍ ---------- */
 puvodniLog('\n===== 6b. SOUBĚH OVĚŘENÍ A NOVÉHO ZÁPISU =====\n');
 {

@@ -1,0 +1,8 @@
+# Očekávané rozdíly PD3 (#826, #825, #828, #832, #833) × origin/test 9d39cd4 (v27.11.3) — 30. 11. 2026
+# Formát: <případ> <pole,pole>  # důvod   (popis v nastroje/porovnani_sada.js)
+# Výsledek kola 30. 11. (dvakrát, po #828 a po #833): 395 kalkulací, 395 shodných — ŽÁDNÝ očekávaný rozdíl, soubor je prázdný úmyslně.
+# Proč by rozdíl mohl vzniknout a sada ho nezachytila:
+#   #828 mění jen EN/DE/FR online náhled nabídky PROJ NEODESLANÉ (nebo odeslané po PD3, značka pd3Tisk)
+#        se sekcí „projednani“ (věta „je možné naši STUDII…“ se přeloží); fixtury sady takový případ nemají.
+#        Český text, ceny a Word beze změny; odeslané před PD3 se dotisknou beze změny.
+#   #825, #826, #832, #833 mění jen texty dialogů a zápis do Pipedrive — výstupy sady (ceny, dokumenty) se nemění.
