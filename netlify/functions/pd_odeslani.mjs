@@ -247,8 +247,17 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
    * deal — hodnotu ani pole krycího listu NEPOSÍLAT (deal nese prodej / SoD),
    * jen poznámka a Word. */
   const prodana = typeof G.prodStav === 'function' && !!G.prodStav(ulozena);
+  /* #833 (K70-B4, J. V. 30. 11. 2026): deal ukazuje VŽDY řídící variantu. Odeslaná
+   * ne-řídící varianta zapíše jen poznámku (hodnota, číslo nabídky a krycí list
+   * zůstávají z řídící). Řídící se bere z ULOŽENÉ zakázky — prohlížeč ji přepne
+   * běžným uložením (volba „Nastavit jako řídící a zapsat“), serveru nic neříká. */
+  const ridici = pdOdeslaniRidici(ulozena, G);
+  const neRidici = !!ridici && ridici.id !== v.id;
+  const ridiciCislo = neRidici ? pdOdeslaniCisloVarianty(ulozena, ridici, G) : '';
   const jenPoznamka = prodana || String(dealData.status || '') === 'won'
-    ? (prodana ? 'zakázka je prodaná' : 'deal je vyhraný') + ' — údaje dealu se nemění, zapíše se jen poznámka (a Word)' : '';
+    ? (prodana ? 'zakázka je prodaná' : 'deal je vyhraný') + ' — údaje dealu se nemění, zapíše se jen poznámka (a Word)'
+    : neRidici ? 'odeslaná varianta není řídící — hodnota, číslo nabídky a krycí list v dealu zůstávají z řídící varianty '
+      + ridiciCislo + ', zapíše se jen poznámka (a Word)' : '';
   let patch = z.patch && !jenPoznamka ? JSON.parse(JSON.stringify(z.patch)) : null;
   if (patch && faze.stageId) patch.stage_id = faze.stageId;
   const zmeny = patch ? pdProdejZmeny(patch, dealData) : { patch: null, klice: [], hodnota: false, faze: false };
@@ -273,7 +282,8 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   if (akce === 'nahled') {
     return json({ ok: true, rezim: pdRezim(), deal: { id: dealData.id, nazev: dealData.title || '', stav: dealData.status || '', faze: dealData.stage_id || null },
       radky, poznamka: poznamkaText, datum, cislo: cisloPapir, otisk, zapisPovolen: pdZapisPovolen(), nicKZapisu: !zmeny.patch,
-      zastaveno, jenPoznamka, cizi: cizi ? { cislo: cizi } : null, stav: recTento, poznamkaStav: rec && rec.poznamka ? rec.poznamka : null, varovani });
+      zastaveno, jenPoznamka, cizi: cizi ? { cislo: cizi } : null,
+      neRidici: neRidici ? { ridici: { id: ridici.id, nazev: String(ridici.nazev || ''), cislo: ridiciCislo }, prodana } : null, stav: recTento, poznamkaStav: rec && rec.poznamka ? rec.poznamka : null, varovani });
   }
 
   /* ---------- ZÁPIS (pole + hodnota + fáze, pak poznámka) ---------- */
@@ -313,6 +323,18 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   }, veta);
   if (nota.chyba) varovani.push('Poznámka se k dealu nezapsala (' + nota.chyba + ') — údaje dealu zapsané jsou, poznámku jde zkusit znovu.');
   return json({ ok: true, stav: 'zapsano', zapsano: zapsanoNazvy, poznamka: nota.chyba ? 'chyba' : nota.akce, razitko, varovani });
+}
+
+/* #833: řídící varianta uložené zakázky (ridiciVarianta z jádra) a číslo varianty
+ * jako v dialozích (variantaCisloDialog, #825). */
+export function pdOdeslaniRidici(zak, G = globalThis) {
+  const vs = zak && Array.isArray(zak.varianty) ? zak.varianty.filter((x) => x && typeof x === 'object') : [];
+  if (!vs.length) return null;
+  return typeof G.ridiciVarianta === 'function' ? G.ridiciVarianta({ varianty: vs }) : (vs.find((x) => x.ridici) || vs[0]);
+}
+export function pdOdeslaniCisloVarianty(zak, x, G = globalThis) {
+  return String((typeof G.variantaCisloDialog === 'function' ? G.variantaCisloDialog(zak, x)
+    : typeof G.variantaCislo === 'function' ? G.variantaCislo(zak, x) : '') || '');
 }
 
 /* ---------- SOUBOR NABÍDKY K DEALU ---------- */

@@ -6,6 +6,10 @@
  *   skončilo 409; prodej uznal i neexistující „.7“. Teď webhook, prodej
  *   i odeslání uznají číselnou příponu JEN existující varianty; neexistující
  *   = jasná věta „… ukazuje na variantu .7, kterou kalkulace … nemá“.
+ * #833: odeslání ne-řídící varianty zapisovalo do dealu hodnotu, CN a KL té
+ *   varianty. Teď deal ukazuje VŽDY řídící: ne-řídící = jen poznámka
+ *   (jenPoznamka, neRidici v náhledu); po přepnutí řídící (běžné uložení
+ *   zakázky) se zapíše vše. Řídící bere server z uložené zakázky.
  * Spuštění: node netlify/test_pd3_832_833.mjs
  * ============================================================ */
 process.env.TAJEMSTVI_RELACE = 'testovaci-tajemstvi-jen-pro-lokalni-beh';
@@ -162,6 +166,7 @@ async function pridejVariantu2(soubor) {
   const r = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: z, ocekavaneRazitko: g.uloRazitko }, cP)).json();
   if (!r.ok) throw new Error('varianta 2 ' + JSON.stringify(r));
 }
+const protokol = (soubor) => (zakazka(soubor).protokol || []).map((p) => p.co);
 const TEXT_CHYBI = /ukazuje na variantu \.7, kterou kalkulace .+ nemá\. Nic se nezměnilo — opravte číslo nabídky v Pipedrive\./;
 
 /* ---------- #832: čistá logika ---------- */
@@ -220,6 +225,73 @@ test('webhook: cizí CN → 409 „Deal patří jiné nabídce“ (beze změny)'
   n = await prodej({ soubor: A.soubor, akce: 'nahled' }, cP);
   test('prodej: náhled s CN „….2“ → náš deal', n.status === 200 && !n.zastaveno && !n.cizi, [n.status, n.zastaveno, n.cizi]);
 }
+
+/* ---------- #833: deal ukazuje řídící variantu ---------- */
+puvodniLog('\n===== #833 ŘÍDÍCÍ VARIANTA PŘI ODESLÁNÍ =====\n');
+const B = await prodanaZakazka(false);
+{
+  /* varianta 2 odeslaná (zamčená tiskem), řídící zůstává varianta 1 */
+  const g = zakazka(B.soubor);
+  const z = zk.importZakazka(kopie(g));
+  const v2 = kopie(z.varianty[0]);
+  Object.assign(v2, { id: 'v2pd3b', nazev: 'Varianta B', pripona: 2, ridici: false });
+  delete v2.zamek; delete v2.prodano;
+  v2.data.ock.zadani.zdvih = 12;   // jiná cena než varianta 1
+  z.varianty.push(v2);
+  zamkni(z, z.varianty[1]);
+  const u = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: z, ocekavaneRazitko: g.uloRazitko }, cP)).json();
+  if (!u.ok) throw new Error('varianta 2 B ' + JSON.stringify(u));
+}
+const CISB = zakazka(B.soubor).cislo;
+nastavCn(B.deal.id, '');
+const varB = (id) => zakazka(B.soubor).varianty.find((x) => x.id === id);
+const telo = (x, akce, navic = {}) => Object.assign({ soubor: B.soubor, varianta: x.id, zamekKdy: x.zamek.kdy, akce }, navic);
+const v1B = zakazka(B.soubor).varianty[0], v2B = varB('v2pd3b');
+test('(příprava) řídící je varianta 1, varianta 2 odeslaná', !!v1B.ridici && !v2B.ridici && v2B.zamek && v2B.zamek.zamceno);
+let n = await odeslani(telo(v2B, 'nahled', { ridici: true, neRidici: false }));   // podvrh z prohlížeče se ignoruje
+test('ne-řídící: náhled → jenPoznamka „odeslaná varianta není řídící“ s číslem řídící, neRidici.ridici = varianta 1',
+  n.status === 200 && /^odeslaná varianta není řídící — .*zůstávají z řídící varianty .+, zapíše se jen poznámka/.test(n.jenPoznamka)
+  && n.neRidici && n.neRidici.ridici.id === v1B.id && n.neRidici.ridici.cislo === CISB, [n.status, n.jenPoznamka, n.neRidici, n.chyba]);
+test('ne-řídící: žádný řádek „zapíše se“ (hodnota, CN, KL, fáze ponechány)', (n.radky || []).every((r) => !r.posle)
+  && (n.radky || []).some((r) => r.stav === 'ponechano' && /není řídící/.test(r.duvod || '')), (n.radky || []).filter((r) => r.posle).map((r) => r.klic));
+const dealPredB = kopie(D().dealy.find((d) => d.id === B.deal.id));
+let pred = patche().length, predPoz = pozadavky().length;
+let r2 = await odeslani(telo(v2B, 'zapis', { otisk: n.otisk }));
+const dealPoB = D().dealy.find((d) => d.id === B.deal.id);
+test('ne-řídící: zápis → 200, žádný PATCH dealu, hodnota/CN/fáze beze změny', r2.status === 200 && r2.stav === 'zapsano' && patche().length === pred
+  && dealPoB.value === dealPredB.value && dealPoB.stage_id === dealPredB.stage_id && (dealPoB.custom_fields[HASH_CN] || '') === '', [r2.status, r2.chyba, patche().length - pred]);
+test('ne-řídící: poznámka o odeslané nabídce k dealu založena', pozadavky().slice(predPoz).some((x) => /^POST \/api\/v1\/notes/.test(x)) && r2.poznamka !== 'chyba', pozadavky().slice(predPoz));
+test('ne-řídící: protokol „údaje dealu beze změny (odeslaná varianta není řídící)“', protokol(B.soubor).some((t) => /údaje dealu beze změny \(odeslaná varianta není řídící\)/.test(t)), protokol(B.soubor).slice(-1));
+n = await odeslani(telo(v1B, 'nahled'));
+test('řídící varianta 1: náhled bez neRidici, hodnota dealu se zapíše', n.status === 200 && !n.neRidici && !n.jenPoznamka
+  && (n.radky || []).some((r) => r.klic === 'hodnotaDealu' && r.posle), [n.status, n.jenPoznamka, n.chyba]);
+{
+  /* „Ano“: prohlížeč přepne řídící (nastavRidici) a uloží zakázku běžnou cestou. */
+  const g = zakazka(B.soubor);
+  const z = zk.importZakazka(kopie(g));
+  zk.nastavRidici(z, 'v2pd3b');
+  const u = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: z, ocekavaneRazitko: g.uloRazitko }, cP)).json();
+  test('„Ano“: uložení s řídící variantou 2 projde', u.ok, u);
+  /* Protokol změn píše při uložení prohlížeč (onlineUloz → protokolZapisTed → protokolRozdil) — jako u ruční volby řídící. */
+  const rozdil = typeof G.protokolRozdil === 'function' ? G.protokolRozdil(zk.importZakazka(kopie(g)), z) : [];
+  test('„Ano“: protokolRozdil zachytí přepnutí řídící varianty (záznam při uložení z prohlížeče)',
+    rozdil.some((x) => /řídící/i.test(String(x.co) + ' ' + JSON.stringify(x))), rozdil.slice(0, 3));
+}
+const v2Bn = varB('v2pd3b');
+n = await odeslani(telo(v2Bn, 'nahled'));
+test('po přepnutí: varianta 2 je řídící → náhled bez neRidici, hodnota a CN „….2“ se zapíšou', n.status === 200 && !n.neRidici && !n.jenPoznamka
+  && (n.radky || []).some((r) => r.klic === 'hodnotaDealu' && r.posle) && (n.radky || []).some((r) => r.klic === 'cisloNabidky' && r.posle && /\.2$/.test(r.hodnotaText || '')),
+  [n.status, n.jenPoznamka, (n.radky || []).filter((r) => r.posle).map((r) => r.klic + '=' + r.hodnotaText)]);
+pred = patche().length;
+r2 = await odeslani(telo(v2Bn, 'zapis', { otisk: n.otisk }));
+test('po přepnutí: zápis → PATCH dealu s hodnotou a CN varianty 2', r2.status === 200 && patche().length === pred + 1
+  && D().dealy.find((d) => d.id === B.deal.id).custom_fields[HASH_CN] === CISB + '.2', [r2.status, r2.chyba, D().dealy.find((d) => d.id === B.deal.id).custom_fields[HASH_CN]]);
+n = await odeslani(telo(varB(v1B.id), 'nahled'));
+test('teď je ne-řídící varianta 1 → jen poznámka (deal ukazuje řídící 2)', n.status === 200 && n.neRidici && n.neRidici.ridici.id === 'v2pd3b'
+  && (n.radky || []).every((r) => !r.posle), [n.status, n.neRidici]);
+test('webhook po zápisu „….2“ (varianta 2 řídící) projde (#832)', (await zavolejWebhook(B.deal.id)).status === 200);
+test('pdOdeslaniRidici: bez flagu = první varianta; prázdná zakázka = null', (await import('./functions/pd_odeslani.mjs')).pdOdeslaniRidici({ varianty: [{ id: 'a' }, { id: 'b' }] }).id === 'a'
+  && (await import('./functions/pd_odeslani.mjs')).pdOdeslaniRidici({ varianty: [] }) === null);
 
 test('do sítě za celý běh nic', venku.length === 0, venku);
 puvodniLog('\n' + ok + ' OK, ' + fail + ' FAIL');
