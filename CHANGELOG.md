@@ -23,6 +23,23 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   přesměrované K70N3 14/14, #554 12/12, #571 11/11. Kolo `--bez-mutaci --proti origin/test` VŠE ZELENÉ
   (584 + 479 sad, statické 12/12), porovnání SHODA 395/395.
 
+## v30.11.6 — S2 — ŠACHTY 2+ — server ověřuje zadání každé šachty (#838), větev claude/sachty-validace
+
+- **Nález Fable (střední):** u zakázky s víc šachtami (#617) server pouštěl část kontrol zadání jen nad šachtou 1.
+  Šachta 2+ s profilem mimo katalog jeklů nebo bez rozměru profilu (#372, B126) se uložila a jádro ji počítalo
+  s nulovou hmotností (jiná cena); nový zámek se šachtou 2+ s nulovou šířkou, hloubkou nebo zdvihem (B137) prošel.
+- **Oprava** (`netlify/lib/zakazka_kontrola.mjs`): `zakazkaSachtyZadani(v)` dává zadání všech šachet varianty;
+  kontrola profilů (#372) a rozměrů nového zámku i dotisku (B137) jde po šachtách. Ostatní kontroly (typy, výčty,
+  záporné hodnoty, rozměry, přepisy podle role, vyřazené řádky) šachty 2+ už prověřovaly stínové varianty (VS E1).
+- **Hláška uvádí pořadí šachty:** „… (2026 - … , šachta 2 „Výtah B“ — sloupek: rozměr chybí)“, u stínových variant
+  „varianta Varianta 1 — šachta 2 „Výtah B“: ock.zadani.typSachty“ (`vsStinNazev` v `src/vice_sachet.js`, jen server).
+- Platné kalkulace se neodmítají: platné 2 a 3 šachty, vzory zadání (výchozí, nová zakázka, interiér, exteriér
+  s předsazeným portálem) jako šachta 2, zámek se součtem, stará zamčená varianta (doklad se neposuzuje) i obnova.
+  Ceny, ceník ani text dokumentů beze změny.
+- Test `netlify/test_s2_sachty_validace.mjs` (69 kontrol; pojistka: na fbd1f59 26 FAIL). Mutace [S2] 8/8 chycené,
+  #372 3/3 (zadání posunuto na nové znění). Kolo `--bez-mutaci --proti origin/test` VŠE ZELENÉ, SHODA 395/395.
+- Revize FABLE 2 SLOUČIT (fuzz 1903 dvojic vada š1 × š2, 0 rozdílů). N1: zakázka s nezamčenou variantou, jejíž
+  šachta 2+ má profil mimo katalog, se neuloží, dokud se profil neopraví — před main ověřit jen čtením na ostrých datech.
 ## v30.11.5 — PDE — zápis do Pipedrive v eurech u nabídek EN/DE/FR (#830, K70-B2), větev claude/pd-eur
 
 - **Zámek nabídky** nese jazyk prvního tisku cenové nabídky (Word i náhled) a měnu (cz = CZK, en/de/fr = EUR).

@@ -8,9 +8,9 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v30.11.1** (`44638b53`, 30. 11. 2026) |
-| testovací web (`test`) | **v30.11.4** (`ccf526b2`, 30. 11. 2026) |
+| testovací web (`test`) | **v30.11.5** (`aa847d77`, 30. 11. 2026) |
 
-Test je proti main napřed o 35 commitů.
+Test je proti main napřed o 43 commitů.
 
 ## V testu, ještě ne v main
 
@@ -20,6 +20,7 @@ Test je proti main napřed o 35 commitů.
 | #834 (dřív SJ) | úkol | Tabulka šablon: „soubor: …“ pod verzí + upozornění na stejné jméno souboru při nahrání | v30.11.4 |
 | #833 (dřív K70-B4) | nález | Odeslání ne-řídící varianty přepíše deal (hodnota, CN, KL) — deal má ukazovat řídící variantu | v30.11.3 |
 | #832 (dřív K70-B3) | nález | Webhook neuzná číselnou příponu varianty v CN dealu (…2) → 409; prodej uzná i neexistující příponu | v30.11.3 |
+| #830 (dřív K70-B2) | úkol | Pipedrive: nabídka v EN/DE/FR (EUR) — PROJ Platby 1–8 i hodnota dealu, OCK hodnota dealu — v eurech; změna měny dealu s potvrzením | v30.11.5 |
 | #828 | nález | Online náhled PROJ: „naši STUDII…“ (krátké i) neodpovídá klíči slovníku „naší“ — věta zůstane v EN česky | v30.11.3 |
 | #826 (dřív K70-B-I1) | úkol | Po zápisu prodeje do Pipedrive deal znovu načíst a upozornit, když fázi vrátila automatizace (Povinný kontakt v5) | v30.11.3 |
 | #825 (dřív K70-B1) | nález | Dialogy Odemčení prodeje / Odemknutí / Prodáno u zakázky jen PROJ ukazují předlohu čísla OCK místo čísla PROJ | v30.11.3 |
@@ -29,7 +30,7 @@ Test je proti main napřed o 35 commitů.
 | # | co | kolo | stav | čeká na |
 |---|---|---|---|---|
 | #614 (dřív K40-N1) | Vada ceny v main: po přepnutí typu šachty se čelní sklo přejmenuje a zůstane vyřazené (opraveno v testu v12.11.1) | 40 | oprava ve verzi v12.11.1, v testu ještě ne | — |
-| #838 (dřív S2) | Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí) | 70 | otevřená | dávka: S2 — kontrola zadání šachet 2+ na serveru, revize Fable |
+| #838 (dřív S2) | Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí) | 70 | oprava ve verzi v30.11.6, v testu ještě ne | — |
 
 ## Čeká na J. V.
 
@@ -53,8 +54,8 @@ Test je proti main napřed o 35 commitů.
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | seznam polí pro #597 a uživatel tokenu (B1, B2) |
 | #806 (dřív K60-I1) | otázka | Automatizace Pipedrive „Pojmenování nového dealu v4“ přepíše při založení dealu „Číslo nabídky (CN)“ na CN-<id> → existující kalkulaci nejd… | návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK |
 
-K tomu 15 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
+K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 41: J. V. 32, kolega 4, koordinace 2, dávka 3. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 41: J. V. 31, kolega 4, koordinace 2, dávka 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.

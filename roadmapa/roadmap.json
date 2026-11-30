@@ -6521,7 +6521,7 @@
     {
       "id": "628",
       "vlna": "F",
-      "stav": "blokovano",
+      "stav": "ceka",
       "typ": "davka",
       "dulezitost": "stredni",
       "slozitost": "L",
@@ -6533,7 +6533,7 @@
         }
       ],
       "nazev": "Zefektivnění programu",
-      "cekaNa": "J. V.: odloženo 25. 11. 2026 — podmínka (test → main) splněna, návrh etapy 1 (Z0 měření a plán, Z1 sestavení, Z2 UI, Z3 server, Z4 úklid) připraven v koordinaci; spustit až na pokyn",
+      "cekaNa": "dávka: Z0 měření a plán (claude/z0-mereni, J. V. 30. 11.), pak výběr etap Z1–Z4 J. V.",
       "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA."
     },
     {
@@ -10235,7 +10235,7 @@
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
-      "cekaNa": "dávka: NAV krok B (přepojení) a C (odpojení prázdné kalkulace); krok A hotov v v30.11.3",
+      "cekaNa": "dávka: NAV-B/C (claude/nav-bc) — návrh → FABLE 2",
       "nazev": "Ruční (zpětné) navázání zakázky na deal v Pipedrive — administrátor a vedoucí obchodu",
       "proc": "Návrh Fable podklady/navrhy/NAVRH_NAVAZANI_DEALU.md (claude/navrh-navazani-dealu ece9474); rozhodnutí J. V. 30. 11. v ROZHODNUTI_LOG.",
       "hotovoKdyz": "A: navázání volné zakázky na volný deal (role ze serveru, otisk, náhled dnes/nově, přepis CN volitelně, vyhraný jen admin, PIPEDRIVE_ZAPIS vypnutý = nepovolit) + testy práv/souběhu/simulátor + mutace + mez v BEZPECNOST_MEZE; B přepojení; C odpojení prázdné kalkulace"
@@ -10282,14 +10282,15 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ano",
-      "cekaNa": "dávka: S2 — kontrola zadání šachet 2+ na serveru, revize Fable",
       "nazev": "Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí)",
       "proc": "Nález Fable 30. 11.; J. V. 30. 11.: hned malá dávka s revizí, do testu po main.",
-      "kolo": 70
+      "kolo": 70,
+      "verze": "v30.11.6",
+      "hotovoV": "v30.11.6"
     },
     {
       "id": "839",
@@ -10305,6 +10306,18 @@
       "vetev": "claude/md2-drobnosti",
       "pozn": "MD2 30. 11. 2026: prodServer bere číslo z papíru podle typu zámku (zamekCisloPapir); test src/test_md2_prod_cislo_proj.js 10/0; mutace [MD2]. Verzi přidělí koordinace.",
       "cekaNa": "koordinace: revize PORADCE FABLE 2 a sloučení MD2 (oprava hotová ve větvi, verzi přidělí koordinace)"
+    },
+    {
+      "id": "840",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "nazev": "Před sloučením test → main (S2): jen čtením spočítat na ostrých datech nezamčené varianty se šachtou 2+ a profilem mimo katalog",
+      "proc": "Revize FABLE 2 S2 N1 30. 11.: taková zakázka by po nasazení nešla uložit (při vypnutém víc šachet ani opravit). Očekáváno 0.",
+      "cekaNa": "koordinace: zadat testovacímu sezení před main"
     }
   ],
   "meta": {

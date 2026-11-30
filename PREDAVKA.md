@@ -1,4 +1,4 @@
-# PREDAVKA — živý stav (18. 11. 2026)
+# PREDAVKA — živý stav (30. 11. 2026 večer)
 
 Jen živý stav: větve a verze, běžící dávky, co čeká na J. V., další krok. Nejvýš 15 kB (krok `staticke`).
 Předávky dávek: `podklady/predavky/RRRR-MM.md` (nejnovější nahoře). Rozhodnutí J. V.: `podklady/ROZHODNUTI_LOG.md`.
@@ -8,43 +8,21 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 
 | větev | commit | verze | poznámka |
 |---|---|---|---|
-| `main` | 4e69c27 | v24.11.7 | ostrý web; víc šachet i víc zákazníků ZAPNUTO správcem (J. V. 25. 11. 15:17, K70-I1) |
-| `test` | 694ddee | v26.11.3 | = kandidát plného kola 70 (27. 11.) |
-| `claude/integrace-16-10` (integrace) | d77ca6a+ | v26.11.3 | nad test jen dokumenty (seznam kola 70, rozhodnutí); další sloučení = v27.11.N; `main` je předkem |
-| `claude/vz-t1` | (tato dávka) | v19.11.2 | VZ T1 #669: řídící varianta a zákazník v hlavičce; s d8e4fc1 a 82cbd72; revize poradce; viz CHANGELOG |
-| `claude/vz-f2` | (tato dávka) | v19.11.4 | VZ-F2 #660–#663 + VZF1-I1 nad a3fad44; číslo verze přečísluje koordinace |
-| `claude/d3-objednavka-proj` | (tato dávka) | v19.11.11 | D3 #688 Objednávka / Smlouva PROJ nad integrací 042fcbc; číslo verze přečísluje koordinace |
-| `claude/np-nahled` | (tato dávka) | v19.11.9 | NP: Kompletní náhled podkladů OCK ve vzhledu Wordu CN v17 (#681 prac.); nad 6092af3 |
-| `claude/on-online` | (tato dávka) | v19.11.8 | #ON kdo je online (Nastavení → Uživatelé) nad 042fcbc; verzi přečísluje koordinace |
-| `claude/d8-lhuty` | (tato dávka) | v19.11.7 | D8 #677 (pracovní) lhůty PROJ → termíny krycího listu; nad integrací 042fcbc; verzi přečísluje koordinace |
-| `claude/rj-rozhodnuti` | (tato dávka) | v22.11.9 | RJ (#714, #715); v22.11.9 revize N1/N2/I3 (#717), sloučeno s 60086f7 |
-| `claude/jt-jazyk-tisku` | (tato dávka) | v22.11.6 | JT #713 prac.: jazyk specifikace OCK = Jazyk tisku; nad 05a496d |
-| `claude/pr-pripominky` | (tato dávka) | v22.11.5 | PR #707–#712 Připomínky z aplikace, sloučeno s integrací 6fa67af |
-| `claude/hn-harnessy` | (tato dávka) | v22.11.2 | HN zpevnění testů kola (#638, #644, #646, #647, #695) nad cda289e; aplikace beze změny; verzi přečísluje koordinace |
-| `claude/pg-tisk` | (tato dávka) | v19.11.10 | PG #684–#687 nad integrací 042fcbc; čísla a verzi přečísluje koordinace |
-| `claude/ds-sablony` | (tato dávka) | v21.11.3 | DS #648–#650 nad cda289e; verzi přečísluje koordinace |
-| `claude/op1-drobnosti` | (tato dávka) | v21.11.2 | OP1: PG-N1, #682, D3-N1, D3-N2 nad cda289e; kolo --bez-mutaci VŠE ZELENÉ, S3 SHODA 359/359, mutace [OP1] 9/9, [D3] 18/18, [NP] 16/16, [PG] 16/16; #692–#694 a verzi přečísluje koordinace |
-| `claude/bz-bezpecnost` | (tato dávka) | v22.11.3 | BZ audit B231–B236, B195 nad cda289e; revize Fable |
-| `claude/cn-cislo-nabidky` | (tato dávka) | v23.11.3 | CN #727 číslo nabídky nad 8411eb9 |
-| `claude/ra-rozhodnuti` | (tato dávka) | v23.11.2 | RA #723 #724 #726 + log webhooku nad integrací 133a8f5; verzi přečísluje koordinace |
-| `claude/pd-webhook-uprava` | (tato dávka) | v23.11.5 | PD #733 #732 #728 #729 nad 173ab6a; verzi přidělí koordinace |
-| `claude/mt-mutace-2311` | (tato dávka) | v23.11.3 | MT #735: 4 nechycené mutace kola 45162888071 — jen testy, nad c8d3d9d |
-| `claude/sa-sablony` | (tato dávka) | v23.11.6 | SA #719–#721 kontrola šablon nad 133a8f5; verzi přečísluje koordinace |
-| `claude/lak-lakovani` | (tato dávka) | v22.11.8 | LAK #666 lakování z nabídky lakovny nad 05a496d, s integrací 36e2681 |
-| `claude/dt-datum-tisku` | (tato dávka) | — | DT #745 #746 datum nabídky = den tisku nad 0fd6410; verzi přidělí koordinace |
-| `claude/pv-pipedrive` | (tato dávka) | v23.11.7 | PV #597 zápis prodeje do dealu + #734 autor = vlastník dealu nad 1280831; revize Fable; verzi přidělí koordinace |
-| `claude/ut-texty` | (tato dávka) | — | UT #741 #742 #743 (#744 čeká na J. V.) nad 0fd6410; verzi přidělí koordinace |
-| `claude/po-odeslani-pipedrive` | (tato dávka) | v24.11.10 | PO #116 nad 0d8a95f; Fable SLOUČIT; předávka v archivu |
-| `claude/r3-pole-wordu` | (tato dávka) | — | R3 #751 zákaz dalších polí Wordu nad 3cab0c5 (v24.11.2); verzi přidělí koordinace |
-| `claude/er-engineering-rezerva` | (tato dávka) | v24.11.9 | ER #757 #758 #761 nová kalkulace; předávka v archivu |
-| `claude/zk-zakaznici-ze-zakazek` | (tato dávka) | v24.11.8 | ZK #755 zákazníci ze zakázek podle ARES (nástroj správce) nad c89e872, sloučeno s integrací d3d449b (v24.11.7); revize Fable SLOUČIT |
+| `main` | 44638b5 | v30.11.1 | ostrý web, nasazeno 30. 11. (J. V.); tag a release vydány; víc šachet i víc zákazníků ZAPNUTO |
+| `test` | aa847d7 | v30.11.5 | + K70-N3 (v30.11.2), PD3 + NAV-A (v30.11.3), SJ (v30.11.4), PDE (v30.11.5); kola zelená, SHODA 395/395 |
+| `claude/integrace-16-10` (integrace) | aa847d7+ | v30.11.5 | = test + dokumenty; `main` je předkem |
+| `claude/bo-bez-oplasteni` | (dávka) | — | BO #837 třetí volba „bez opláštění“; revize Fable (starý poradce) |
+| `claude/nav-bc` | (dávka) | — | NAV-B/C #835 přepojení a odpojení; nejdřív návrh → FABLE 2 |
+| `claude/md2-drobnosti` | (dávka) | — | MD2 #839 + K70-N3 N1 |
+| `claude/z0-mereni` | (dávka) | — | Z0 #628 měření a plán (jen čtení), termín 1. 12. 11:00 |
 
-Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontrola: `python3 nastroje/release_odkaz.py --chybejici`
-(22. 11.: žádná — main v19.11.11, tag vydán).
+Poradce: PORADCE FABLE 2 (session_018mwHQJmUWfLNgwYATATc51) od 30. 11.; PORADCE FABLE (…GoFdREZwhAUkf3sQ3) dokončí jen BO.
+Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne. Kontrola `python3 nastroje/release_odkaz.py --chybejici` (30. 11.: žádná).
+Actions: #222 nad test v30.11.4 běží, další běh nad v30.11.5 ve frontě.
 
 ## Běžící dávky
 
-BO (#837) a S2 (#838) ve vlastních větvích; PDE sloučena v v30.11.5 (oddíl v `podklady/predavky/2026-11.md`).
+BO (#837), NAV-B/C (#835), MD2 ve vlastních větvích; S2 sloučena v v30.11.6 (archiv `podklady/predavky/2026-11.md`).
 
 ### MD2 (`claude/md2-drobnosti` nad aa847d7, v30.11.5; verzi přidělí koordinace)
 
