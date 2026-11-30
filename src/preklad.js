@@ -1596,6 +1596,29 @@ function trStavTx(cz, lang, tx) {
 }
 function trTx(cz, lang, tx) { return trStavTx(cz, lang, tx).text; }
 
+/* PD3 #828 (30. 11. 2026): online nabídka PROJ má gramaticky správné „je možné
+ * naši STUDII…“ (4. pád), slovník i šablona Word PROJ v8 nesou tvar „naší“ —
+ * v EN/DE/FR náhledu věta zůstávala česky. Český text se nemění; heslo „naši“
+ * dostane TÝŽ překlad jako „naší“. Stejně jako PREKLAD_TX mimo PREKLAD (otisk
+ * slovníku v zámku se nemění) a JEN pro nabídku neodeslanou nebo odeslanou po
+ * PD3 (značka pd3Tisk ve snímku podmínek) — stará odeslaná se dotiskne, jak
+ * odešla (věta česky). Volající s `pd3` = true: trPd3. */
+const PREKLAD_PD3_DVOJCE = {
+  'díky obsahu a zpracování je možné naši STUDII PROVEDITELNOSTI projednat v této fázi na odboru památkové péče HMP':
+    'díky obsahu a zpracování je možné naší STUDII PROVEDITELNOSTI projednat v této fázi na odboru památkové péče HMP',
+};
+const PREKLAD_PD3_IDX = Object.create(null);
+Object.keys(PREKLAD_PD3_DVOJCE).forEach(k => { PREKLAD_PD3_IDX[prekladNorm(k)] = PREKLAD_PD3_DVOJCE[k]; });
+function trStavPd3(cz, lang, pd3) {
+  if (pd3 && lang && lang !== 'cz' && JAZYK_IDX[lang] !== undefined) {
+    const vzor = PREKLAD_PD3_IDX[prekladNorm(cz)];
+    const h = vzor && PREKLAD_IDX[prekladNorm(vzor)];
+    if (h && h[JAZYK_IDX[lang]]) return { text: h[JAZYK_IDX[lang]], prelozeno: true, zdroj: 'slovník PD3' };
+  }
+  return trStav(cz, lang);
+}
+function trPd3(cz, lang, pd3) { return trStavPd3(cz, lang, pd3).text; }
+
 /* podrobná varianta: { text, prelozeno, zdroj } */
 function trStav(cz, lang) {
   const orig = String(cz == null ? '' : cz);
@@ -1703,6 +1726,6 @@ function prekladImport(data) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { PREKLAD_TX, trTx, trStavTx, JAZYKY, JAZYK_IDX, PREKLAD, PREKLAD_IDX, PREKLAD_ZABUDOVANY, PREKLAD_VZORY, PREKLAD_CHYBI,
+  module.exports = { PREKLAD_TX, trTx, trStavTx, PREKLAD_PD3_DVOJCE, trPd3, trStavPd3, JAZYKY, JAZYK_IDX, PREKLAD, PREKLAD_IDX, PREKLAD_ZABUDOVANY, PREKLAD_VZORY, PREKLAD_CHYBI,
     tr, trStav, prekladSledujZacni, prekladSledujKonec, prekladNorm, prekladNeutral, prekladKlicPovolen, PREKLAD_ZAKAZANE, prekladNastav, prekladSmaz, prekladPocet,
     prekladPokryti, prekladExport, prekladImport };

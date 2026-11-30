@@ -580,6 +580,33 @@ function prodPdStavText(p) {
   const s = p && p.pipedrive && p.pipedrive.stav;
   return PROD_PD_STAV_TEXT[s] || '';
 }
+/* #826 (K70-B-I1): ověření fáze dealu po zápisu prodeje. Automatizace v účtu
+ * Pipedrive vrací deal bez kontaktní osoby s telefonem a e-mailem z fáze
+ * „Vyhrané k podpisu SoD“ zpět; server po zápisu deal znovu přečte
+ * (netlify/lib/pd_prodej.mjs) a výsledek drží tady. Text upozornění doslova
+ * podle J. V. 30. 11. 2026. */
+const PROD_PD_FAZE_STAVY = ['overuje', 'overena', 'vracena'];
+const PROD_PD_FAZE_VRACENA = 'Pipedrive vrátil fázi — doplňte kontaktní osobu s telefonem a e-mailem';
+function prodPdFazeOciste(f) {
+  if (!f || typeof f !== 'object' || Array.isArray(f) || !PROD_PD_FAZE_STAVY.includes(f.stav)) return null;
+  const cil = Number(f.cil);
+  if (!Number.isInteger(cil) || cil <= 0) return null;
+  const dal = (Array.isArray(f.dal) ? f.dal : []).map(Number).filter(x => Number.isInteger(x) && x > 0).slice(0, 50);
+  const o = { stav: f.stav, cil, dal };
+  if (typeof f.kdy === 'string' && f.kdy) o.kdy = f.kdy.slice(0, 40);
+  /* revize Fable N1: deal, do kterého se zapisovalo (po změně vazby se neověřuje). */
+  if (typeof f.deal === 'string' && /^[1-9][0-9]{0,14}$/.test(f.deal)) o.deal = f.deal;
+  return o;
+}
+/* Věta o fázi pro kartu prodeje: '' (nic se neověřuje / ověřeno) nebo text. */
+function prodPdFazeText(p) {
+  const pd = p && p.pipedrive;
+  const f = pd && pd.stav === 'zapsano' ? prodPdFazeOciste(pd.faze) : null;
+  if (!f) return '';
+  if (f.stav === 'vracena') return PROD_PD_FAZE_VRACENA;
+  if (f.stav === 'overuje') return 'fáze dealu se ověřuje';
+  return 'fáze dealu ověřena';
+}
 /* Tvar záznamu prodeje z požadavku (vzor objTvarPlatny). */
 function prodTvarPlatny(p) {
   if (p === undefined || p === null) return true;
@@ -599,6 +626,9 @@ function prodOciste(p) {
   const pv = p.pipedrive && p.pipedrive.prevzeti;
   if (pd.stav !== 'zapsano' && pv && typeof pv === 'object' && typeof pv.od === 'string' && pv.od)
     pd.prevzeti = { od: pv.od.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 120), kdy: t(pv.kdy) };
+  /* #826: ověření fáze dealu po zápisu { stav, cil, dal, kdy } (píše jen server). */
+  const fz = pd.stav === 'zapsano' ? prodPdFazeOciste(p.pipedrive && p.pipedrive.faze) : null;
+  if (fz) pd.faze = fz;
   const o = { datum: p.datum, kdo: t(p.kdo), kdy: t(p.kdy), pipedrive: pd };
   /* VZ-E4 (#603, doplněk 2): komu se prodalo (id zákazníka) — bez něj by se
    * po obnově z otisku prodej přepojil na řídícího (E5b pojistka P1). */
@@ -753,4 +783,4 @@ if (typeof module !== 'undefined' && module.exports)
     objSodSnimek, objSodZaznamyServer, objZmenenoPoSod, objZmenyServer, objZmenyOciste, objDnes, objDatumPlatne, objStav, objDatumPodpisu, objPodepsano, objNabidnute,
     objObjednaneVarianty, objText, objNastav, objOtisk, objTvarPlatny, objKontrola,
     PROD_ROLE_ODEMKNOUT, PROD_PD_STAVY, PROD_PD_STAV_TEXT, PROD_DUVOD_MIN, PROD_HISTORIE_MAX, prodStav, prodNelzeProdat, prodNastav,
-    prodOdemkni, prodRidiciSrovnej, prodRidiciZamceno, PROD_PRIJATO_TOLERANCE_DNI, prodDatumMez, prodVyjimkaText, prodDatumOd, prodDatumProblem, prodJedinaZmena, prodNeulozenoText, prodPdStavText, prodTvarPlatny, prodOciste, prodHistorieOciste, prodServer, prodPdZapis };
+    prodOdemkni, prodRidiciSrovnej, prodRidiciZamceno, PROD_PRIJATO_TOLERANCE_DNI, prodDatumMez, prodVyjimkaText, prodDatumOd, prodDatumProblem, prodJedinaZmena, prodNeulozenoText, prodPdStavText, PROD_PD_FAZE_STAVY, PROD_PD_FAZE_VRACENA, prodPdFazeOciste, prodPdFazeText, prodTvarPlatny, prodOciste, prodHistorieOciste, prodServer, prodPdZapis };

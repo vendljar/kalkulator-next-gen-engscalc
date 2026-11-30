@@ -1,0 +1,6 @@
+# Očekávané rozdíly PDE (#830, sloučeno s PD3 ac2b676) × origin/test — 30. 11. 2026
+# Formát: <případ> <pole,pole>  # důvod   (popis v nastroje/porovnani_sada.js)
+# ŽÁDNÉ. Kolo --bez-mutaci --proti origin/test: 395 kalkulací, 395 shodných (SHODA).
+# Důvod: sada porovnání zamyká varianty bez jazyka tisku (= starý zámek = CZK) a zápis do Pipedrive
+#   v ní je korunový; PDE mění jen podklad zámku s jazykem EN/DE/FR (eura) a zápis přes /api/pd/*.
+#   Výpočet, ceny, dokumenty, krycí listy a controlling beze změny.

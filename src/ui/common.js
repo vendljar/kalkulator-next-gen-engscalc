@@ -1680,7 +1680,7 @@ function zakazkaHlavicka(ock) {
         ${zakTrojice()}
         <span class="zak-cena-del"></span>
         <button class="mini" onclick="varNova()">+ Nová varianta (kopie otevřené)</button>
-        <button class="mini cteni-ok" onclick="prepniTab('zakazka')">Přehled cenových nabídek →</button>
+        <button class="mini cteni-ok" onclick="prepniTab('zakazka')">Přehled cenových nabídek →</button>${typeof pdNavazatTlacitko === 'function' ? pdNavazatTlacitko(ZAK) : ''}
       </div>${zakUlozeniRadek()}`;
     return `<div class="card zak-bar${radaTed === 'zahr' ? ' rada-zahr' : ''}${
       (typeof zamekCteniJe === 'function' && zamekCteniJe()) ? ' cteni-zamceno' : ''}">
@@ -1705,7 +1705,7 @@ function zakazkaHlavicka(ock) {
       ${zakTrojice()}
       <span class="zak-cena-del"></span>
       <button class="mini" onclick="varNova()">+ Nová varianta (kopie otevřené)</button>
-      <button class="mini cteni-ok" onclick="prepniTab('zakazka')">Přehled cenových nabídek →</button>
+      <button class="mini cteni-ok" onclick="prepniTab('zakazka')">Přehled cenových nabídek →</button>${typeof pdNavazatTlacitko === 'function' ? pdNavazatTlacitko(ZAK) : ''}
     </div>${zakUlozeniRadek()}`;
   return `<div class="card zak-bar${radaTed === 'zahr' ? ' rada-zahr' : ''}${
       (typeof zamekCteniJe === 'function' && zamekCteniJe()) ? ' cteni-zamceno' : ''}">
@@ -2535,8 +2535,11 @@ function tiskListaSkript(hlasky, zamek) {
   /* DT #745: den, který náhled nabídky tiskne — zámek ho převezme (náhled
    * může být otevřený přes půlnoc). Bez něj se skript nemění. */
   if (z && typeof zamek.datumNabidky === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(zamek.datumNabidky)) z.datumNabidky = zamek.datumNabidky;
-  const navicJs = (z && (z.zakaznik || z.datumNabidky))
-    ? ',null,{' + [z.zakaznik ? 'zakaznik:TISK_ZAMEK.zakaznik' : '', z.datumNabidky ? 'datumNabidky:TISK_ZAMEK.datumNabidky' : ''].filter(Boolean).join(',') + '}'
+  /* PDE #830: jazyk náhledu cenové nabídky — jen cizí (EN/DE/FR); český náhled se nemění. */
+  if (z && typeof zamek.jazyk === 'string' && /^(en|de|fr)$/.test(zamek.jazyk)) z.jazyk = zamek.jazyk;
+  const navicJs = (z && (z.zakaznik || z.datumNabidky || z.jazyk))
+    ? ',null,{' + [z.zakaznik ? 'zakaznik:TISK_ZAMEK.zakaznik' : '', z.datumNabidky ? 'datumNabidky:TISK_ZAMEK.datumNabidky' : '',
+      z.jazyk ? 'jazyk:TISK_ZAMEK.jazyk' : ''].filter(Boolean).join(',') + '}'
     : '';
   /* JSON uvnitř skriptu (B84, hloubkový test 24. 9. 2026): uzavírací značka
    * skriptu v hlášce nebo id by skript ukončila a zbytek by se četl jako

@@ -32,12 +32,13 @@ import { POLE_DEALU, pdHodnota } from '../lib/pd_mapa.mjs';
 import { pdZamyslenyZapis, pdFazeNajdi, pdDnesPraha } from '../lib/pd_prevod.mjs';
 import { pdDohledej } from '../lib/pd_dohledani.mjs';
 import { pdDealPatriZakazce } from '../lib/pd_overeni.mjs';
-import { pdWebhookOdkaz } from '../lib/pd_webhook.mjs';
+import { pdWebhookOdkaz, pdWebhookCisloVariantaChybi, pdWebhookVariantaChybiText } from '../lib/pd_webhook.mjs';
 import { pdRejstrikZapis, pdProtokol } from '../lib/pd_vazba.mjs';
 import { pdPoznamkaObsah, pdPoznamkaZnackaOdeslani, pdPoznamkaOtisk, pdPoznamkaZapisDruhu, PD_POZNAMKA_DRUH_ODESLANI } from '../lib/pd_poznamka.mjs';
 import { pdPoleMapa } from './pd_pole.mjs';
 import { pdNanecistoStrana } from './pd_nanecisto.mjs';
 import { pdProdejZmeny, pdProdejCnSedi, pdProdejOznacRadky, pdProdejChybaVeta } from '../lib/pd_prodej.mjs';
+import { pdMenaZmena, pdMenaRadky, pdMenaPotvrzeno, pdMenaChyba, PD_MENA_KOD } from '../lib/pd_mena.mjs';
 import {
   PD_ODESLANI_POLE, PD_ODESLANI_TYPY, PD_ODESLANI_STROP, PD_ODESLANI_VOLANI_MS, PD_ODESLANI_CELKEM_MS, PD_ODESLANI_SOUBOR_MS,
   pdOdeslaniDefinice, pdOdeslaniVarianta, pdOdeslaniStrany, pdOdeslaniFazeKonfigurace, pdOdeslaniFaze, pdOdeslaniPoznamkaText,
@@ -115,13 +116,15 @@ export default async (req) => {
   const prvni = await s.cti('z/' + soubor);
   if (!prvni || typeof prvni !== 'object') return json({ ok: false, chyba: 'Zakázka nenalezena.' }, 404);
   const dealPredem = G.ctrlPdDealIdNorm(prvni.pdDealId) || '';
-  const ctx = { req, relace, s, soubor, varId, zamekKdy, akce, otiskKlienta, obsah, zdroje, ULO, JEKLY, G };
+  /* PDE #830: vědomé potvrzení změny měny dealu (jen tvar, význam ověří zpracuj). */
+  const potvrzeniMeny = typeof telo.potvrzeniMeny === 'string' ? telo.potvrzeniMeny.slice(0, 3) : '';
+  const ctx = { req, relace, s, soubor, varId, zamekKdy, akce, otiskKlienta, obsah, zdroje, ULO, JEKLY, G, potvrzeniMeny };
   /* Zápis do téhož dealu jeden po druhém (vzor PV S2). */
   if (akce !== 'nahled' && dealPredem) return vyhradne('pd_odeslani/deal:' + dealPredem, () => zpracuj(ctx));
   return zpracuj(ctx);
 };
 
-async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKlienta, obsah, zdroje, ULO, JEKLY, G }) {
+async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKlienta, obsah, zdroje, ULO, JEKLY, G, potvrzeniMeny }) {
   const ulozena = await s.cti('z/' + soubor);
   if (!ulozena || typeof ulozena !== 'object') return json({ ok: false, chyba: 'Zakázka nenalezena.' }, 404);
   const vv = pdOdeslaniVarianta(ulozena, varId, zamekKdy);
@@ -204,9 +207,11 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   const mapa = (pole && pole.mapa) || {};
   const cnDealu = mapa.cisloNabidky ? pdHodnota(((dealData.custom_fields || {})[mapa.cisloNabidky])).trim() : '';
   const cisloZak = String((typeof G.zakazkaCisloVedouci === 'function' ? G.zakazkaCisloVedouci(ulozena) : ulozena.cislo) || '');
-  const cizi = cnDealu && !pdProdejCnSedi(cisloZak, cnDealu, ulozena) ? cnDealu : '';
+  /* #832 (K70-B3): CN „<naše číslo>.N“ bez varianty N — zastavit s jasnou větou. */
+  const chybi = cnDealu ? pdWebhookCisloVariantaChybi(cisloZak, cnDealu, ulozena) : 0;
+  const cizi = cnDealu && !chybi && !pdProdejCnSedi(cisloZak, cnDealu, ulozena) ? cnDealu : '';
   const jinyZakaznik = pdOdeslaniJinyZakaznik(ulozena, v, G);
-  const zastaveno = pdOdeslaniZastaveni(dealData, cizi, jinyZakaznik);
+  const zastaveno = pdOdeslaniZastaveni(dealData, cizi, jinyZakaznik) || (chybi ? pdWebhookVariantaChybiText(cnDealu, chybi, cisloZak) : '');
   const rec = ulozena[PD_ODESLANI_POLE] && ulozena[PD_ODESLANI_POLE].deal === deal ? ulozena[PD_ODESLANI_POLE] : null;
   const recTento = rec ? pdOdeslaniVariantaStav(rec, varId, zamekKdy) : null;
 
@@ -245,22 +250,34 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
    * deal — hodnotu ani pole krycího listu NEPOSÍLAT (deal nese prodej / SoD),
    * jen poznámka a Word. */
   const prodana = typeof G.prodStav === 'function' && !!G.prodStav(ulozena);
+  /* #833 (K70-B4, J. V. 30. 11. 2026): deal ukazuje VŽDY řídící variantu. Odeslaná
+   * ne-řídící varianta zapíše jen poznámku (hodnota, číslo nabídky a krycí list
+   * zůstávají z řídící). Řídící se bere z ULOŽENÉ zakázky — prohlížeč ji přepne
+   * běžným uložením (volba „Nastavit jako řídící a zapsat“), serveru nic neříká. */
+  const ridici = pdOdeslaniRidici(ulozena, G);
+  const neRidici = !!ridici && ridici.id !== v.id;
+  const ridiciCislo = neRidici ? pdOdeslaniCisloVarianty(ulozena, ridici, G) : '';
   const jenPoznamka = prodana || String(dealData.status || '') === 'won'
-    ? (prodana ? 'zakázka je prodaná' : 'deal je vyhraný') + ' — údaje dealu se nemění, zapíše se jen poznámka (a Word)' : '';
+    ? (prodana ? 'zakázka je prodaná' : 'deal je vyhraný') + ' — údaje dealu se nemění, zapíše se jen poznámka (a Word)'
+    : neRidici ? 'odeslaná varianta není řídící — hodnota, číslo nabídky a krycí list v dealu zůstávají z řídící varianty '
+      + ridiciCislo + ', zapíše se jen poznámka (a Word)' : '';
   let patch = z.patch && !jenPoznamka ? JSON.parse(JSON.stringify(z.patch)) : null;
   if (patch && faze.stageId) patch.stage_id = faze.stageId;
   const zmeny = patch ? pdProdejZmeny(patch, dealData) : { patch: null, klice: [], hodnota: false, faze: false };
   if (zmeny.patch && zmeny.patch.status !== undefined) delete zmeny.patch.status;   // stav dealu nikdy (pojistka)
   const radkyVse = z.radky.concat([faze.radek]).map((r) => (jenPoznamka && r.stav === 'zapise'
     ? Object.assign({}, r, { stav: 'ponechano', duvod: jenPoznamka }) : r));
-  const radky = pdProdejOznacRadky(radkyVse, mapa, zmeny);
+  /* PDE #830: změna měny dealu s vyplněnou hodnotou jen po potvrzení. */
+  const zmenaMeny = pdMenaZmena(dealData, zmeny.patch);
+  const radky = pdMenaRadky(pdProdejOznacRadky(radkyVse, mapa, zmeny), zmenaMeny);
 
   /* Poznámka: všechny odeslané varianty s cenou, šachty, zpracovatel, odkaz. */
   const odeslane = (ulozena.varianty || []).filter((x) => x && x.zamek && x.zamek.zamceno === true && PD_ODESLANI_TYPY.includes(x.zamek.typ));
   const varianty = odeslane.map((x) => {
     const p = x.id === v.id ? podklad : pdOdeslaniStrany(ulozena, x, G, JEKLY);
     return { nazev: x.nazev || '', cislo: (typeof G.zamekCisloZobraz === 'function' ? G.zamekCisloZobraz(ulozena, x) : x.zamek.cislo) || '', ridici: x.id === v.id,
-      ock: p.strany && p.strany.ock ? p.strany.ock.cena : undefined, proj: p.strany && p.strany.proj ? p.strany.proj.cena : undefined };
+      ock: p.strany && p.strany.ock ? p.strany.ock.cena : undefined, proj: p.strany && p.strany.proj ? p.strany.proj.cena : undefined,
+      mena: p.strany && (p.strany.ock || p.strany.proj) ? (p.strany.ock || p.strany.proj).mena : 'CZK' };   // PDE #830
   });
   const zpr = v.zamek.zpracovatel && typeof v.zamek.zpracovatel === 'object' ? v.zamek.zpracovatel : null;
   const poznamkaText = pdOdeslaniPoznamkaText({ cislo: cisloPapir, datum, varianty, sachty: podklad.sachty,
@@ -270,8 +287,9 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
 
   if (akce === 'nahled') {
     return json({ ok: true, rezim: pdRezim(), deal: { id: dealData.id, nazev: dealData.title || '', stav: dealData.status || '', faze: dealData.stage_id || null },
-      radky, poznamka: poznamkaText, datum, cislo: cisloPapir, otisk, zapisPovolen: pdZapisPovolen(), nicKZapisu: !zmeny.patch,
-      zastaveno, jenPoznamka, cizi: cizi ? { cislo: cizi } : null, stav: recTento, poznamkaStav: rec && rec.poznamka ? rec.poznamka : null, varovani });
+      radky, poznamka: poznamkaText, datum, cislo: cisloPapir, otisk, zapisPovolen: pdZapisPovolen(), nicKZapisu: !zmeny.patch, zmenaMeny,
+      zastaveno, jenPoznamka, cizi: cizi ? { cislo: cizi } : null,
+      neRidici: neRidici ? { ridici: { id: ridici.id, nazev: String(ridici.nazev || ''), cislo: ridiciCislo }, prodana } : null, stav: recTento, poznamkaStav: rec && rec.poznamka ? rec.poznamka : null, varovani });
   }
 
   /* ---------- ZÁPIS (pole + hodnota + fáze, pak poznámka) ---------- */
@@ -279,6 +297,8 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   if (otiskKlienta !== otisk)
     return json({ ok: false, kod: 'zmeneno', chyba: 'Deal v Pipedrive nebo podklad zápisu se od náhledu změnil — nic se nezapsalo. '
       + 'Zobrazte náhled znovu a potvrďte nové hodnoty.' }, 409);
+  /* PDE #830: bez potvrzení změny měny se nezapíše nic (ani poznámka). */
+  if (!pdMenaPotvrzeno({ potvrzeniMeny }, zmenaMeny)) return json({ ok: false, kod: PD_MENA_KOD, zmenaMeny, chyba: pdMenaChyba(zmenaMeny) }, 409);
   try {
     if (zmeny.patch) await zavolej('/api/v2/deals/' + Number(deal), { metoda: 'PATCH', telo: zmeny.patch });
   } catch (e) {
@@ -311,6 +331,18 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   }, veta);
   if (nota.chyba) varovani.push('Poznámka se k dealu nezapsala (' + nota.chyba + ') — údaje dealu zapsané jsou, poznámku jde zkusit znovu.');
   return json({ ok: true, stav: 'zapsano', zapsano: zapsanoNazvy, poznamka: nota.chyba ? 'chyba' : nota.akce, razitko, varovani });
+}
+
+/* #833: řídící varianta uložené zakázky (ridiciVarianta z jádra) a číslo varianty
+ * jako v dialozích (variantaCisloDialog, #825). */
+export function pdOdeslaniRidici(zak, G = globalThis) {
+  const vs = zak && Array.isArray(zak.varianty) ? zak.varianty.filter((x) => x && typeof x === 'object') : [];
+  if (!vs.length) return null;
+  return typeof G.ridiciVarianta === 'function' ? G.ridiciVarianta({ varianty: vs }) : (vs.find((x) => x.ridici) || vs[0]);
+}
+export function pdOdeslaniCisloVarianty(zak, x, G = globalThis) {
+  return String((typeof G.variantaCisloDialog === 'function' ? G.variantaCisloDialog(zak, x)
+    : typeof G.variantaCislo === 'function' ? G.variantaCislo(zak, x) : '') || '');
 }
 
 /* ---------- SOUBOR NABÍDKY K DEALU ---------- */

@@ -24,6 +24,65 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - Test `netlify/test_s2_sachty_validace.mjs` (69 kontrol; pojistka: na fbd1f59 26 FAIL). Mutace [S2] 8/8 chycené,
   #372 3/3 (zadání posunuto na nové znění). Kolo `--bez-mutaci --proti origin/test` VŠE ZELENÉ, SHODA 395/395.
 
+## v30.11.5 — PDE — zápis do Pipedrive v eurech u nabídek EN/DE/FR (#830, K70-B2), větev claude/pd-eur
+
+- **Zámek nabídky** nese jazyk prvního tisku cenové nabídky (Word i náhled) a měnu (cz = CZK, en/de/fr = EUR).
+  Klient posílá jen jazyk; měnu odvodí server (`zamekJazykServer` v `zakazka_kontrola.mjs`, eura jen s kurzem
+  zámku) a po přijetí ji drží (`uloZamekRazitkaDrz`). Starý zámek = CZK natrvalo.
+- **Podklad zápisu** (`src/pd_nanecisto.js`): OCK hodnota dealu = celá eura nahoru z ceny po slevě (= CENA_BEZ_DPH
+  na papíře), PROJ = souhrn nabídky v EUR a Platby 1–8 z eurového plánu; kurz ze zámku. Prodej OCK eurové nabídky
+  bere cenu díla ze SoD jen z tisku SoD v EUR, jinak cenu nabídky v EUR; náhled pak ukáže řádek „SoD v Kč“
+  (J. V. 30. 11.).
+- **Změna měny dealu** (`netlify/lib/pd_mena.mjs`): deal s jinou měnou a nenulovou hodnotou → v náhledu kolize
+  a zaškrtávátko „Potvrzuji změnu měny dealu“, platí oběma směry (J. V. 30. 11.); bez potvrzení 409
+  `menaNepotvrzena` a do Pipedrive nic (ani poznámka). Deal bez hodnoty změní měnu bez ptaní.
+- Česká cesta beze změny (podklad na znak). Po nasazení obnovit stránku (Ctrl+F5), jinak tisk jazyk do zámku
+  nezapíše a zápis půjde v Kč; jazyk prvního tisku platí pro celou variantu.
+- Testy `src/test_pde_830_eur.js` 47/0, `netlify/test_pde_830_eur.mjs` 44/0 (pojistky v commitech); mutace [PDE]
+  jádro 12/12, server 13/13; kolo VŠE ZELENÉ, SHODA 395/395. Revize Fable SLOUČIT (N1 test, N2 řádek opraveny).
+
+## v30.11.4 — SJ — jméno souboru šablony se neplete s číslem verze (#834), větev claude/sj-sablony-jmeno
+
+- **Nastavení → Smlouvy / Šablony** (J. V. 30. 11.): pod „✓ v7 / zveřejněno …" stálo šedě jméno souboru
+  („Sablona_NABIDKA_PROJ_v9") a četlo se jako číslo verze. Jméno souboru má teď popisek **„soubor: …"** menším
+  písmem — v tabulce (čeština i jazyky), v detailu platné verze, v historii a v hlavičce průvodce; hlavní údaj
+  zůstává číslo verze a datum zveřejnění.
+- **Průvodce nahrání** (nová česká verze, vlastní jazykový soubor, nahrání přímo k jazyku): soubor se stejným
+  jménem jako platná verze nebo kterákoli verze v historii téhož typu a jazyka dostane upozornění „Soubor má
+  stejné jméno jako platná verze (vN). Doporučujeme soubor přejmenovat s vyšším číslem, např. …_v10." Nahrání
+  neblokuje. Logika `sablonaJmeno*` v `src/sablony_online.js`.
+- Testy: `src/test_sj_sablony_jmeno.js` (27 OK; před opravou pád), `overit_sj_sablony_jmeno.mjs` (18 ✓; před
+  opravou 1 ✓ / 17 ✕); mutace [SJ] 6/6. Kolo --bez-mutaci VŠE ZELENÉ (573/0), S3 SHODA 395/395 proti test.
+  Dokumenty a ceny beze změny.
+
+## v30.11.3 — PD3 + NAV-A — Pipedrive po kole 70 a ruční navázání zakázky na deal, větve claude/pd3-pipedrive a claude/nav-a
+
+- **PD3 (#825, #826, #828, #832, #833)**: po zápisu prodeje kalkulátor deal znovu načte a upozorní, když Pipedrive
+  vrátí fázi (#826; záznam nese deal, po změně vazby 409 `jinyDeal`). Dialogy prodeje a odemknutí ukazují číslo
+  varianty a u PROJ číslo PROJ (#825). Náhled PROJ „naši STUDII“ (#828). CN dealu „….N“ = varianta N jen když ji
+  zakázka má — webhook, prodej i odeslání; neexistující varianta = jasná věta (#832, K70-B3). Deal ukazuje vždy
+  řídící variantu; odeslání ne-řídící se zeptá „Nastavit variantu N jako řídící a zapsat do dealu?“, jinak jen
+  poznámka (#833, K70-B4); řídící změněná mezi náhledem a zápisem → 409.
+- **NAV-A (#835 krok A)**: tlačítko „Navázat na deal…“ v hlavičce zakázky (OCK i PROJ) jen pro administrátora
+  a vedoucího obchodu (vyhraný deal jen administrátor; mez B284, J. V. 30. 11.). Server `/api/pd/vazba`
+  (`navazat-nahled`, `navazat`): obsazený deal odmítne (jen výslovné „Přesto navázat“ u odmítnutého), CN řídící
+  varianty k přepisu se zaškrtnutím, jeden PATCH před zápisem vazby, vazba rovnou potvrzená, zakázka se před
+  zápisem čte znovu (cizí uložení se neztratí), stropy, bez `PIPEDRIVE_ZAPIS` 503. Vedoucí obchodu smí i
+  „V pořádku“ u vazby (#723).
+- Testy: PD3 kolo VŠE ZELENÉ, mutace [PD3] server 32/32, jádro 13/13; NAV-A `test_nav_a_navazani` 83/0,
+  `test_nav_a_ui` 24/0, mutace [NAVA] 8/8 + 25/25; S3 SHODA 395/395. Revize Fable: PD3 SLOUČIT, NAV-A SLOUČIT.
+
+## v30.11.2 — Rychlá K70-N3 — kopie zálohy na Disk se nezasekne, výsledek vždy v okně, větev claude/rychla-K70-N3
+
+- **#836 (K70-N3)** `src/ui/online_ui.js`: tlačítko „Zkopírovat zálohu na Disk teď“ v liště ukáže výsledek (úspěch
+  i chybu) v okně i mimo kartu Databáze; důvod selhání je v bublině tlačítka. Každý krok kopie má časový limit
+  (složka 15 s, sonda Disku 30 s, právo 3 min, výběr 5 min, stažení a zápis 15 min) → „Kopie se nedokončila — …“
+  a tlačítka záloh se uvolní (`ONLINE_STAV.pracuje` ve finally). `onlineUloz` nastaví `pracuje` až těsně před
+  odesláním a synchronní výjimku převede na odmítnutý slib — ukládání zakázek beze změny pořadí (revize Fable).
+- Test `src/test_k70n3_kopie_lista.js` 33/0 (pojistky 6/27 a 12/17 FAIL před opravou), `test_z2_disk_retence` 59/0,
+  harness `overit_k70n3_kopie_lista.mjs`, mutace [K70N3] 14/14. Kolo VŠE ZELENÉ, SHODA 395/395. Fable SLOUČIT;
+  N1 (druhý klik během opuštěného zápisu) jako doplněk.
+
 ## v30.11.1 — MT4 — testy krycího listu RP a robustní harness připomínek (jen testy), větev claude/mt4-mutace
 
 - **Mutace T2b a N1 D2** (Actions #219, `src/kryci.js`) přežily, protože K70-I3 v testech G/H odesílá přes

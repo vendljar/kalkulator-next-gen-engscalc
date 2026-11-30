@@ -71,7 +71,45 @@ function odeslPdPoZamku(v, typ, ulozeni) {
     ODESL_PD.info = 'Zápis odeslání do Pipedrive jde jen online s právem „Pipedrive: čtení a zápis do vlastních obchodních případů“ — do Pipedrive se nic nezapsalo.';
     render(); return;
   }
-  Promise.resolve(ulozeni).catch(() => false).then(() => odeslPdNahled(1));
+  Promise.resolve(ulozeni).catch(() => false).then(() => odeslPdRidiciVolba(v, false)).then(() => odeslPdNahled(1));
+}
+
+/* ŘÍDÍCÍ VARIANTA (#833, K70-B4; J. V. 30. 11. 2026): deal ukazuje VŽDY řídící
+ * variantu. Odeslaná ne-řídící varianta → otázka „Nastavit variantu N jako
+ * řídící a zapsat do dealu?“. Ano = přepnutí touž cestou jako volba řídící
+ * varianty (varRidici: prodej, víc zákazníků) a uložení (protokol změn dělá
+ * server z uložení) — server pak vidí řídící a zapíše údaje dealu. Ne = do dealu
+ * jen poznámka (server rozhoduje sám podle ULOŽENÉ zakázky, ne podle odpovědi).
+ * Ptá se jednou za zámek varianty; tlačítkem v kartě znovu (`znovu`). */
+const ODESL_PD_RIDICI = {};
+function odeslPdNeRidici(v) {
+  const r = v && typeof ridiciVarianta === 'function' && ZAK && Array.isArray(ZAK.varianty) ? ridiciVarianta(ZAK) : null;
+  return !!r && r.id !== v.id;
+}
+async function odeslPdRidiciVolba(v, znovu) {
+  if (!v || !odeslPdNeRidici(v) || (typeof prodStav === 'function' && prodStav(ZAK))) return false;
+  const klic = odeslPdKlic(v.id) + '|' + ((v.zamek && v.zamek.kdy) || '');
+  if (ODESL_PD_RIDICI[klic] && !znovu) return false;
+  ODESL_PD_RIDICI[klic] = 1;
+  const cislo = x => (typeof variantaCisloDialog === 'function' ? variantaCisloDialog(ZAK, x) : variantaCislo(ZAK, x));
+  const ano = await potvrd('Nastavit variantu ' + cislo(v) + ' jako řídící a zapsat do dealu?\n\n'
+    + 'Ano: varianta ' + cislo(v) + ' se stane řídící (hlavička, Pipedrive a controlling se řídí jí) a do dealu se zapíše '
+    + 'její hodnota, číslo nabídky a údaje krycího listu.\n'
+    + 'Ne: řídící zůstane varianta ' + cislo(ridiciVarianta(ZAK)) + ' — do dealu se zapíše jen poznámka o odeslané nabídce.',
+  { nadpis: 'Odeslaná varianta není řídící', ano: 'Nastavit jako řídící a zapsat', ne: 'Jen poznámka' });
+  if (!ano) return false;
+  if (typeof nahledStop === 'function' && nahledStop('změna řídící varianty')) return false;
+  if (typeof varRidici === 'function') varRidici(v.id); else nastavRidici(ZAK, v.id);
+  if (odeslPdNeRidici(v)) return false;   // přepnutí neprošlo (prodej, víc zákazníků) — hlášku dala varRidici
+  const ok = typeof onlineUloz === 'function' ? await onlineUloz({}) : false;
+  if (!ok) { await hlaska('Řídící variantu se nepodařilo uložit — do dealu by se zapsala jen poznámka. Uložte zakázku a načtěte náhled znovu.'); return false; }
+  return true;
+}
+async function odeslPdNahledUI(znovu) {
+  const v = aktivniVarianta(ZAK);
+  if (ODESL_PD.nacita) return false;
+  await odeslPdRidiciVolba(v, !!znovu);
+  return odeslPdNahled(0);
 }
 
 function odeslPdTelo(v, akce) {
@@ -125,7 +163,7 @@ async function odeslPdPriloz(v, ticho) {
 
 async function odeslPdZapis() {
   const d = ODESL_PD.data, t = ODESL_PD.telo, v = aktivniVarianta(ZAK);
-  if (!d || !t || ODESL_PD.nacita || !v) return;
+  if (!d || !t || ODESL_PD.nacita || !v || pdMenaBlokuje(d)) return;
   if (typeof nahledStop === 'function' && nahledStop('zápis odeslání do Pipedrive')) return;
   const posle = (d.radky || []).filter(r => r.posle).map(r => '· ' + r.nazev + ': ' + (r.vCrm || '(prázdné)') + ' → ' + r.hodnotaText);
   const otazka = 'Zapsat odeslání nabídky ' + (d.cislo || '') + ' do dealu ' + d.deal.id + ' v Pipedrive?\n\n'
@@ -136,7 +174,7 @@ async function odeslPdZapis() {
   ODESL_PD.nacita = true; render();
   const zpravy = []; let chyba = '', znovu = false;
   try {
-    const o = await onlineApi('/api/pd/odeslani', Object.assign({}, t, { akce: 'zapis', otisk: d.otisk }));
+    const o = await onlineApi('/api/pd/odeslani', Object.assign({}, t, { akce: 'zapis', otisk: d.otisk }, pdMenaTelo(d)));
     zpravy.push('Odeslání zapsáno do Pipedrive' + (o.zapsano && o.zapsano.length ? ': ' + o.zapsano.join(', ') : '') + '.');
     (o.varovani || []).filter(x => !/SIMULÁTOR/.test(x)).forEach(x => zpravy.push(x));
     const p = await odeslPdPriloz(v, true);
@@ -174,6 +212,21 @@ function odeslPdKrokText(k, nazev) {
   return '';
 }
 
+/* PDE #830: deal v jiné měně s vyplněnou hodnotou (nabídka v eurech, deal v Kč) —
+ * náhled změnu měny ukáže a zápis jde jen po vědomém zaškrtnutí; bez něj server
+ * nezapíše nic. Sdílí karta odeslání i karta prodeje (sod_ui.js). Potvrzení žije
+ * v datech náhledu (`d.menaPotvrzena`) — nový náhled ho vždy shodí. */
+function pdMenaPotvrzeniHtml(d, id, ovladac) {
+  const z = d && d.zmenaMeny;
+  if (!z) return '';
+  return `<div class="note" id="${esc(id)}" style="color:var(--red, #c0392b)"><label><input type="checkbox" id="${esc(id)}Volba" ${d.menaPotvrzena ? 'checked' : ''}
+    ${ovladac === 'prodPdMena' ? 'onchange="prodPdMena(this.checked)"' : 'onchange="odeslPdMena(this.checked)"'}> <b>Potvrzuji změnu měny dealu ${esc(z.z)} → ${esc(z.na)}</b></label>
+    — deal má dnes hodnotu v ${esc(z.z)}, nabídka je v ${esc(z.na)}; bez potvrzení se do Pipedrive nezapíše nic.</div>`;
+}
+function pdMenaBlokuje(d) { return !!(d && d.zmenaMeny && !d.menaPotvrzena); }
+function pdMenaTelo(d) { return d && d.zmenaMeny && d.menaPotvrzena ? { potvrzeniMeny: d.zmenaMeny.na } : {}; }
+function odeslPdMena(ano) { if (ODESL_PD.data) { ODESL_PD.data.menaPotvrzena = !!ano; render(); } }
+
 function odeslPdTabulka(d) {
   const tr = (d.radky || []).filter(r => r.stav !== 'prazdne').map(r => {
     const nova = r.stav === 'zapise' ? `<b>${esc(r.hodnotaText || '')}</b>` : '<span class="note">—</span>';
@@ -209,7 +262,7 @@ function odeslPdKarta() {
   const d = ODESL_PD.data;
   const souborBtn = odeslPdBlob(v) && rec && rec.pole && rec.pole.stav === 'zapsano' && !(rec.soubor && rec.soubor.stav === 'zapsano')
     ? ` <button class="mini" id="odeslPdPriloz" onclick="odeslPdPrilozUI()" ${ODESL_PD.nacita ? 'disabled' : ''}>Přiložit Word k dealu</button>` : '';
-  const btnNahled = `<button class="mini" id="odeslPdNahled" onclick="odeslPdNahled(0)" ${ODESL_PD.nacita ? 'disabled' : ''}>${ODESL_PD.nacita ? '⏳ Pracuji…'
+  const btnNahled = `<button class="mini" id="odeslPdNahled" onclick="odeslPdNahledUI(0)" ${ODESL_PD.nacita ? 'disabled' : ''}>${ODESL_PD.nacita ? '⏳ Pracuji…'
     : d ? 'Načíst znovu' : rec && rec.pole && rec.pole.stav === 'zapsano' ? 'Porovnat s Pipedrive znovu' : rec ? 'Zkusit zápis znovu' : 'Ukázat, co se zapíše do Pipedrive'}</button>`;
   if (!d) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta"><span>${hlava}${info}${chybaBlok}</span><span class="sp"></span>${btnNahled}${souborBtn}</div>`;
   const nelze = d.zastaveno ? 'Zápis se neprovede: ' + d.zastaveno : !d.zapisPovolen ? 'Zápis do Pipedrive je na serveru vypnutý (PIPEDRIVE_ZAPIS) — nic se neodešle.' : '';
@@ -218,11 +271,14 @@ function odeslPdKarta() {
       Zapíšou se jen pole označená „zapíše se“; nic se nemaže.</div>
     ${d.rezim === 'simulator' ? '<div class="note" style="color:var(--red, #c0392b)"><b>SIMULÁTOR PIPEDRIVE</b> — smyšlená data.</div>' : ''}
     ${nelze ? `<div class="note" id="odeslPdNelze" style="color:var(--red, #c0392b)"><b>${esc(nelze)}</b></div>` : ''}${info}${chybaBlok}
-    ${odeslPdTabulka(d)}
-    <div class="btns" style="margin:6px 0"><button class="primary" id="odeslPdZapsat" onclick="odeslPdZapis()" ${nelze || ODESL_PD.nacita ? 'disabled' : ''}>Potvrdit a zapsat do Pipedrive</button>
+    ${d.neRidici ? `<div class="note" id="odeslPdNeRidici">Odeslaná varianta není řídící — deal ukazuje řídící variantu
+      ${esc(d.neRidici.ridici.cislo || d.neRidici.ridici.nazev || '')}; zapíše se jen poznámka.${d.neRidici.prodana ? '' : `
+      <button class="mini" id="odeslPdNastavitRidici" onclick="odeslPdNahledUI(1)" ${ODESL_PD.nacita ? 'disabled' : ''}>Nastavit jako řídící a zapsat</button>`}</div>` : ''}
+    ${odeslPdTabulka(d)}${pdMenaPotvrzeniHtml(d, 'odeslPdMena', 'odeslPdMena')}
+    <div class="btns" style="margin:6px 0"><button class="primary" id="odeslPdZapsat" onclick="odeslPdZapis()" ${nelze || ODESL_PD.nacita || pdMenaBlokuje(d) ? 'disabled' : ''}>Potvrdit a zapsat do Pipedrive</button>
       ${btnNahled}${souborBtn}</div></div>`;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ODESL_PD, ODESL_PD_TYPY, odeslPdSoubor, odeslPdBlob, odeslPdPoZamku, odeslPdKarta, odeslPdOdeslana, odeslPdNahled, odeslPdZapis, odeslPdPrilozUI, odeslPdBase64, odeslPdJinyZakaznik };
+  module.exports = { ODESL_PD, ODESL_PD_TYPY, odeslPdSoubor, odeslPdBlob, odeslPdPoZamku, odeslPdKarta, odeslPdOdeslana, odeslPdNahled, odeslPdNahledUI, odeslPdRidiciVolba, odeslPdNeRidici, odeslPdZapis, odeslPdPrilozUI, odeslPdBase64, odeslPdJinyZakaznik, pdMenaPotvrzeniHtml, pdMenaBlokuje, pdMenaTelo, odeslPdMena };
 }
