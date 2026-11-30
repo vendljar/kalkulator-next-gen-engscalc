@@ -2660,10 +2660,10 @@ async function onlineKopieDiskTed() {
       try { h = await window.showDirectoryPicker({ id: 'kng-zaloha-disk', mode: 'readwrite' }); }
       catch (e) {
         if (zmizela) {   // #574: nikdy jen anglická systémová hláška
-          onlineZprava(kopieDiskNenalezenaText(zmizela) + (e && e.name === 'AbortError' ? ' (Výběr složky byl zrušen.)' : ''), 'varovani');
-          return false;
+          return kopieDiskTedSelhani(kopieDiskNenalezenaText(zmizela) + (e && e.name === 'AbortError' ? ' (Výběr složky byl zrušen.)' : ''));
         }
-        if (e && e.name === 'AbortError') { onlineZprava('Kopie na Disk se nepořídila — složka nebyla vybrána.', 'varovani'); return false; }
+        if (e && e.name === 'AbortError') return kopieDiskTedSelhani('Kopie na Disk se nepořídila — složka nebyla vybrána. Klikněte znovu'
+          + ' na „Zkopírovat zálohu na Disk teď" a vyberte složku „' + ULO_KOPIE_DISK_SLOZKA + '" na Disku Google.');
         throw e;
       }
       KOPIE_DISK.slozka = h;
@@ -2673,20 +2673,44 @@ async function onlineKopieDiskTed() {
       /* #571 DZ: zapamatovanou složku zapomenout — příští klik nabídne výběr
        * složky znovu (jinak by se tlačítko točilo na zamítnutém právu). */
       KOPIE_DISK.slozka = null; kopieDiskIdb(null).catch(() => false);
-      throw new Error('prohlížeč nepovolil zápis do složky „' + h.name + '" — klikněte znovu, vyberte složku „'
-        + ULO_KOPIE_DISK_SLOZKA + '" a zápis povolte (nejlépe „Povolit při každé návštěvě")');
+      throw new Error('prohlížeč nepovolil zápis do složky „' + h.name + '" — klikněte znovu na „Zkopírovat zálohu na Disk teď",'
+        + ' vyberte složku „' + ULO_KOPIE_DISK_SLOZKA + '" na Disku Google a zápis povolte (nejlépe „Povolit při každé návštěvě")');
     }
     const k = await kopieDiskProved(h);
     ONLINE_STAV.kopieDiskCeka = null;
-    onlineZprava('Záloha zkopírována na Disk: ' + h.name + '/' + k.soubor + ' (' + kopieDiskVelikost(k.velikostB) + ', '
+    kopieDiskTedVysledek('Záloha zkopírována na Disk: ' + h.name + '/' + k.soubor + ' (' + kopieDiskVelikost(k.velikostB) + ', '
       + (k.puvod === 'nocni-otisk' ? 'noční otisk ' + k.otisk : 'aktuální stav — noční otisk za posledních 7 dní chybí') + ').'
-      + kopieDiskUklidText(k.uklid));
+      + kopieDiskUklidText(k.uklid), '');
     return true;
   } catch (e) {
     const x = kopieDiskChybaSlozky(e, KOPIE_DISK.slozka);   // #574: i NotFoundError odjinud → zapomenout, česky
-    onlineZprava(x && x.nenalezena ? x.message : 'Kopii zálohy na Disk se nepodařilo pořídit: ' + (x && x.message || x), 'varovani');
-    return false;
+    return kopieDiskTedSelhani(x && x.nenalezena ? x.message : 'Kopii zálohy na Disk se nepodařilo pořídit: ' + (x && x.message || x));
   } finally { ONLINE_STAV.pracuje = false; render(); }
+}
+
+/* K70-N3 (TESTOVÁNÍ 4, J. V. 30. 11. 2026: klik na „⚠ Zkopírovat zálohu na
+ * Disk teď" v liště nahoře a „nic se nestalo"). Výsledek ručního pokusu šel
+ * jen do ONLINE_STAV.hlaska, kterou lišta nekreslí — každé selhání bylo
+ * neviditelné a žlutý pruh zůstal. Proto:
+ *   - mimo otevřenou kartu Nastavení → Databáze se výsledek (chyba i úspěch)
+ *     ukáže modálem hlaska() (v kartě Databáze stačí dnešní hláška, bez zdvojení);
+ *   - selhání zapíše poslední důvod do ONLINE_STAV.kopieDiskCeka (duvod 'chyba'),
+ *     takže ho ukáže bublina tlačítka v liště i karta Databáze. */
+function kopieDiskVDatabazi() {
+  try {
+    return typeof nastOtevreno === 'function' && nastOtevreno()
+      && typeof nastPanelAktivni === 'function' && nastPanelAktivni().id === 'databaze';
+  } catch (e) { return false; }
+}
+function kopieDiskTedVysledek(text, typ) {
+  onlineZprava(text, typ);
+  if (!kopieDiskVDatabazi() && typeof hlaska === 'function')
+    hlaska(text, { nadpis: typ === 'varovani' ? 'Kopie zálohy na Disk se nepořídila' : 'Kopie zálohy na Disk' });
+}
+function kopieDiskTedSelhani(text) {
+  ONLINE_STAV.kopieDiskCeka = { duvod: 'chyba', text: text + (/[.)]$/.test(text) ? '' : '.') };
+  kopieDiskTedVysledek(text, 'varovani');
+  return false;
 }
 
 /* SAMOČINNÁ KOPIE PO PŘIHLÁŠENÍ (#554, J. V. 3. 11. 2026: kopie každý den).

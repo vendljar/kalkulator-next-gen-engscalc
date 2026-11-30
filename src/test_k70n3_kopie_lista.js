@@ -1,0 +1,135 @@
+/* ============================================================
+ * K70-N3 (TESTOVÁNÍ 4, STAV_KOLO70A; J. V. 30. 11. 2026): klik na
+ * „⚠ Zkopírovat zálohu na Disk teď" v liště nahoře a „nic se nestalo".
+ * onlineKopieDiskTed hlásila výsledek jen do ONLINE_STAV.hlaska, kterou
+ * lišta nekreslí; při selhání zůstal žlutý pruh beze změny.
+ *
+ * Tady (vm nad úsekem src/ui/online_ui.js, rychlá sada pro mutace):
+ *   - mimo otevřenou kartu Nastavení → Databáze jde výsledek (chyba
+ *     i úspěch) do modálu hlaska();
+ *   - v kartě Databáze modál nevyskočí (hláška v kartě, bez zdvojení);
+ *   - selhání zapíše ONLINE_STAV.kopieDiskCeka = { duvod: 'chyba', text };
+ *   - zamítnuté právo → složka zapomenuta, hláška s návodem; druhý klik
+ *     nabídne výběr složky;
+ *   - lišta nese důvod v bublině tlačítka (title z kopieDiskCeka.text).
+ * Prohlížečový průchod: overit_k70n3_kopie_lista.mjs.
+ *
+ * Pojistka: na 86a30c1 (integrace před opravou; funkce shodná s main
+ * 4e69c27) 6 OK / 11 FAIL; po opravě 17 / 0.
+ * Spuštění: node src/test_k70n3_kopie_lista.js
+ * ============================================================ */
+const fs = require('fs');
+const vm = require('vm');
+const zdroj = fs.readFileSync(__dirname + '/ui/online_ui.js', 'utf8');
+const usek = (od, po) => { const a = zdroj.indexOf(od), b = zdroj.indexOf(po, a + 1); return a > 0 && b > a ? zdroj.slice(a, b) : ''; };
+const pomocne = usek('const KOPIE_DISK_NENALEZENA_CHYBY', 'async function kopieDiskSha256(');
+const ted = usek('async function onlineKopieDiskTed(', '/* SAMOČINNÁ KOPIE PO PŘIHLÁŠENÍ');
+const lista = usek('  const kc = jeAdminOnline() && !nahled && ONLINE_STAV.kopieDiskCeka;', '  const pripTl =');
+
+let ok = 0, fail = 0;
+const test = (n, cond, info) => { if (cond) { ok++; console.log('OK  ' + n); } else { fail++; console.log('FAIL ' + n, info === undefined ? '' : JSON.stringify(info)); } };
+const SL = '_Zaloha Netlify DB';
+
+function slozka(o = {}) {
+  const st = { pravo: o.pravo || 'granted', odpoved: o.odpoved || 'granted' };
+  return { kind: 'directory', name: SL, __st: st,
+    queryPermission: async () => st.pravo,
+    requestPermission: async () => { if (st.pravo === 'prompt') st.pravo = st.odpoved; return st.pravo; },
+    values() { return { [Symbol.asyncIterator]() { return this; },
+      async next() { if (st.pravo !== 'granted') throw new DOMException('Permission was denied.', 'NotAllowedError'); return { done: true }; },
+      async return() { return { done: true }; } }; } };
+}
+
+function kontext(o = {}) {
+  const c = { Promise, String, Error, Object, DOMException, zpravy: [], modaly: [], vyber: 0,
+    ULO_KOPIE_DISK_SLOZKA: SL,
+    ONLINE_STAV: { pracuje: false, kopieDiskCeka: { duvod: 'slozka', text: 'čeká' } },
+    jeAdminOnline: () => true, render: () => {},
+    onlineZprava: (t, typ) => { c.zpravy.push([String(t), typ || '']); },
+    hlaska: (t, opts) => { c.modaly.push([String(t), (opts && opts.nadpis) || '']); return Promise.resolve(); },
+    nastOtevreno: () => !!o.databaze, nastPanelAktivni: () => ({ id: o.databaze ? 'databaze' : 'obecne' }),
+    kopieDiskIdb: () => Promise.resolve(true),
+    uloPravo: async (h, tiche) => { const s = await h.queryPermission(); if (s === 'granted') return true; if (tiche) return false; return (await h.requestPermission()) === 'granted'; },
+    kopieDiskVelikost: (b) => b + ' B', kopieDiskUklidText: () => '',
+    kopieDiskProved: async () => { if (o.provedChyba) throw new Error(o.provedChyba); return { soubor: 'otisk_main_2026-11-30_0300.json.gz', velikostB: 2048, puvod: 'nocni-otisk', otisk: '2026-11-30' }; },
+    window: {} };
+  c.KOPIE_DISK = { slozka: o.slozka || null, nacteno: true, pravoPredem: null };
+  c.kopieDiskSlozka = async () => c.KOPIE_DISK.slozka;
+  if (o.picker !== false) c.window.showDirectoryPicker = async () => {
+    c.vyber++;
+    if (o.picker) throw new DOMException(o.picker[1], o.picker[0]);
+    return slozka(); };
+  vm.createContext(c);
+  vm.runInContext(pomocne + ted + '\nthis.ted = onlineKopieDiskTed;', c);
+  return c;
+}
+const modal = (c) => (c.modaly[c.modaly.length - 1] || ['', ''])[0];
+
+(async () => {
+  test('K70-N3: úseky zdroje nalezeny', !!pomocne && !!ted && !!lista);
+  /* ---- zamítnuté právo → modál s návodem, ceka = chyba, složka zapomenuta; druhý klik → výběr ---- */
+  {
+    const c = kontext({ slozka: slozka({ pravo: 'prompt', odpoved: 'denied' }) });
+    const v = await c.ted();
+    test('K70-N3: zamítnuté právo → modál hlaska() s důvodem',
+      v === false && c.modaly.length === 1 && /nepovolil zápis do složky „_Zaloha Netlify DB"/.test(modal(c)), c.modaly);
+    test('K70-N3: modál má nadpis o nepořízené kopii', /nepořídila/.test((c.modaly[0] || [])[1]), c.modaly);
+    test('K70-N3: návod — vyberte „_Zaloha Netlify DB" na Disku Google a zápis povolte',
+      /vyberte složku „_Zaloha Netlify DB" na Disku Google a zápis povolte/.test(modal(c)), modal(c));
+    test('K70-N3: kopieDiskCeka = { duvod: chyba, text: důvod }',
+      !!c.ONLINE_STAV.kopieDiskCeka && c.ONLINE_STAV.kopieDiskCeka.duvod === 'chyba'
+      && /nepovolil zápis/.test(c.ONLINE_STAV.kopieDiskCeka.text), c.ONLINE_STAV.kopieDiskCeka);
+    test('K70-N3: složka zapomenuta (#571)', c.KOPIE_DISK.slozka === null);
+    const v2 = await c.ted();
+    test('K70-N3: druhý klik → výběr složky → kopie, modál s potvrzením',
+      v2 === true && c.vyber === 1 && /^Záloha zkopírována na Disk/.test(modal(c)), [c.vyber, modal(c)]);
+    test('K70-N3: po úspěchu výzva zhasne', c.ONLINE_STAV.kopieDiskCeka === null);
+  }
+  /* ---- zrušený výběr ---- */
+  {
+    const c = kontext({ picker: ['AbortError', 'The user aborted a request.'] });
+    const v = await c.ted();
+    test('K70-N3: zrušený výběr složky → modál „složka nebyla vybrána" s návodem',
+      v === false && /složka nebyla vybrána/.test(modal(c)) && /na Disku Google/.test(modal(c)), c.modaly);
+    test('K70-N3: zrušený výběr → kopieDiskCeka chyba', c.ONLINE_STAV.kopieDiskCeka && c.ONLINE_STAV.kopieDiskCeka.duvod === 'chyba'
+      && /nebyla vybrána/.test(c.ONLINE_STAV.kopieDiskCeka.text), c.ONLINE_STAV.kopieDiskCeka);
+  }
+  /* ---- bez pickeru ---- */
+  {
+    const c = kontext({ picker: false });
+    await c.ted();
+    test('K70-N3: prohlížeč bez showDirectoryPicker → modál „neumí zapisovat do složky"',
+      /neumí zapisovat do složky/.test(modal(c)) && c.ONLINE_STAV.kopieDiskCeka.duvod === 'chyba', c.modaly);
+  }
+  /* ---- User activation is required ---- */
+  {
+    const c = kontext({ picker: ['SecurityError', 'User activation is required to request permissions.'] });
+    await c.ted();
+    test('K70-N3: „User activation is required" → modál „Kopii zálohy na Disk se nepodařilo pořídit"',
+      /^Kopii zálohy na Disk se nepodařilo pořídit/.test(modal(c)) && c.ONLINE_STAV.kopieDiskCeka.duvod === 'chyba', c.modaly);
+  }
+  /* ---- chyba kopie ---- */
+  {
+    const c = kontext({ slozka: slozka(), provedChyba: 'server zálohu nevydal' });
+    await c.ted();
+    test('K70-N3: chyba kopie → modál s důvodem a ceka', /server zálohu nevydal/.test(modal(c))
+      && /server zálohu nevydal/.test(c.ONLINE_STAV.kopieDiskCeka.text), c.modaly);
+  }
+  /* ---- v kartě Databáze bez modálu ---- */
+  {
+    const c = kontext({ databaze: true, picker: ['AbortError', 'x'] });
+    await c.ted();
+    test('K70-N3: v kartě Databáze modál nevyskočí, hláška jde do karty',
+      c.modaly.length === 0 && /složka nebyla vybrána/.test((c.zpravy[c.zpravy.length - 1] || [''])[0]), [c.modaly, c.zpravy]);
+    test('K70-N3: v kartě Databáze se důvod i tak poznamená', c.ONLINE_STAV.kopieDiskCeka.duvod === 'chyba');
+    const u = kontext({ databaze: true, slozka: slozka() });
+    await u.ted();
+    test('K70-N3: úspěch v kartě Databáze bez modálu', u.modaly.length === 0 && /Záloha zkopírována/.test(u.zpravy[u.zpravy.length - 1][0]));
+  }
+  /* ---- lišta: bublina tlačítka nese důvod ---- */
+  test('K70-N3: tlačítko v liště nese důvod v bublině (title z kopieDiskCeka.text)',
+    /id="online-lista-kopie-disk"/.test(lista) && /title="\$\{esc\(kc\.text\)\}"/.test(lista), lista);
+
+  console.log('\n' + ok + ' prošlo, ' + fail + ' selhalo');
+  process.exit(fail ? 1 : 0);
+})();

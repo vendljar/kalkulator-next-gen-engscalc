@@ -281,6 +281,8 @@ const SADY = process.env.KNG_MUTACE_SADY
      '../src/test_571_kopie_disk_stav.js', 'test_571_kopie_disk.mjs',
      /* #574 DZ2 (6. 11. 2026): zapamatovaná složka pro kopii na Disk v počítači už není. */
      '../src/test_574_slozka_nenalezena.js',
+     /* K70-N3 (30. 11. 2026): výsledek tlačítka v liště v modálu, poslední důvod v kopieDiskCeka. */
+     '../src/test_k70n3_kopie_lista.js',
      /* #555 ZO (3. 11. 2026): hláška odmítnutí zamčených dat s variantou a cestou. */
      'test_555_klon_tisk.mjs', '../src/test_555_klon_tisk.js',
      /* #555b ZO2 (3. 11. 2026): ceník odeslané varianty uložené starší verzí. */
@@ -2570,6 +2572,38 @@ const MUTACE = [
     hledej: "  const dal = (duvod === 'slozka' || duvod === 'nenalezena') ? ' a vyberte",
     nahrad: "  const dal = duvod === 'slozka' ? ' a vyberte",
     proc: "správce by nevěděl, že má vybrat „_Zaloha Netlify DB\"" },
+  /* K70-N3 (30. 11. 2026, TESTOVÁNÍ 4): klik na tlačítko v liště a „nic se
+   * nestalo" — výsledek šel jen do hlášky, kterou lišta nekreslí. Hlídá
+   * src/test_k70n3_kopie_lista.js (prohlížečový overit_k70n3_kopie_lista.mjs
+   * v mutacích neběží). [K70N3] */
+  { nazev: 'K70-N3: výsledek bez modálu [K70N3]', soubor: '../src/ui/online_ui.js',
+    hledej: "  if (!kopieDiskVDatabazi() && typeof hlaska === 'function')",
+    nahrad: "  if (false && !kopieDiskVDatabazi() && typeof hlaska === 'function')",
+    proc: 'přesně hlášení J. V. 30. 11.: klik v liště, žádná viditelná odezva', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'K70-N3: modál i v kartě Databáze [K70N3]', soubor: '../src/ui/online_ui.js',
+    hledej: "      && typeof nastPanelAktivni === 'function' && nastPanelAktivni().id === 'databaze';",
+    nahrad: "      && typeof nastPanelAktivni === 'function' && nastPanelAktivni().id === 'xdatabaze';",
+    proc: 'v kartě Databáze by se hláška zdvojila modálem', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'K70-N3: selhání důvod nepoznamená [K70N3]', soubor: '../src/ui/online_ui.js',
+    hledej: "  ONLINE_STAV.kopieDiskCeka = { duvod: 'chyba', text: text + (/[.)]$/.test(text) ? '' : '.') };",
+    nahrad: '',
+    proc: 'bublina tlačítka v liště by ukazovala starý důvod a karta Databáze taky', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'K70-N3: zrušený výběr tiše [K70N3]', soubor: '../src/ui/online_ui.js',
+    hledej: "        if (e && e.name === 'AbortError') return kopieDiskTedSelhani('Kopie na Disk se nepořídila",
+    nahrad: "        if (e && e.name === 'AbortError') return onlineZprava('Kopie na Disk se nepořídila",
+    proc: 'zrušený výběr složky by z lišty nic neukázal', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'K70-N3: chyba kopie tiše [K70N3]', soubor: '../src/ui/online_ui.js',
+    hledej: "    return kopieDiskTedSelhani(x && x.nenalezena ? x.message : 'Kopii zálohy na Disk se nepodařilo pořídit: '",
+    nahrad: "    return onlineZprava(x && x.nenalezena ? x.message : 'Kopii zálohy na Disk se nepodařilo pořídit: '",
+    proc: 'zamítnuté právo, chybějící picker i „User activation is required" by byly neviditelné', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'K70-N3: úspěch jen do hlášky [K70N3]', soubor: '../src/ui/online_ui.js',
+    hledej: "    kopieDiskTedVysledek('Záloha zkopírována na Disk: '",
+    nahrad: "    onlineZprava('Záloha zkopírována na Disk: '",
+    proc: 'po kliku v liště by úspěch nebyl vidět', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'K70-N3: návod bez Disku Google [K70N3]', soubor: '../src/ui/online_ui.js',
+    hledej: "        + ' vyberte složku „' + ULO_KOPIE_DISK_SLOZKA + '\" na Disku Google a zápis povolte",
+    nahrad: "        + ' vyberte složku „' + ULO_KOPIE_DISK_SLOZKA + '\" a zápis povolte",
+    proc: 'po zamítnutém právu by návod neřekl, kde složku hledat', sady: ['../src/test_k70n3_kopie_lista.js'] },
   /* #571 DZ (5. 11. 2026, hlášení J. V.): denní kopie na Disk se na ostrém
    * po přihlášení neudělala a nic se neohlásilo (právo zápisu „prompt").
    * Hlídají src/test_554_kopie_denne.js, src/test_571_kopie_disk_stav.js
@@ -7869,8 +7903,8 @@ const MUTACE = [
     nahrad: '  if (false) {',
     proc: 'komprimovaná kopie z Disku by nešla obnovit' },
   { nazev: '#523: hláška nezmíní úklid Disku', soubor: '../src/ui/online_ui.js',
-    hledej: '      + kopieDiskUklidText(k.uklid));',
-    nahrad: "      + '');",
+    hledej: "      + kopieDiskUklidText(k.uklid), '');",   /* K70-N3: hláška jde přes kopieDiskTedVysledek */
+    nahrad: "      + '', '');",
     proc: 'J. V. chtěl v obrazovce vidět, kolik se smazalo' },
   { nazev: '#523: server odmítne záznam kopie .json.gz [#552]', soubor: '../src/retence_zaloh.js',
     hledej: 'const RETENCE_ZALOH_DISK_JMENO = /^otisk_(main|test|jiny)_(\\d{4}-\\d{2}-\\d{2})_([01]\\d|2[0-3])([0-5]\\d)\\.json(\\.gz)?$/;',
