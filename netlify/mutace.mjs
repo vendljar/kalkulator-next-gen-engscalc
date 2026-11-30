@@ -47,7 +47,9 @@ if (!process.env.ADMIN_EMAIL) process.env.ADMIN_EMAIL = 'spravce@priklad.cz';
  * je soubor zmutovaný. Běžný běh ji nenastavuje. */
 const SADY = process.env.KNG_MUTACE_SADY
   ? process.env.KNG_MUTACE_SADY.split(',').map(s => s.trim()).filter(Boolean)
-  : [/* PD2 (25. 11. 2026): pole KL do dealu jen do prázdného, dohledání, Platby, tisk CN (rychlé sady). */
+  : [/* S2 (30. 11. 2026): #838 zadání šachet 2+ stejnými kontrolami jako šachta 1 (rychlá sada). */
+     'test_s2_sachty_validace.mjs',
+     /* PD2 (25. 11. 2026): pole KL do dealu jen do prázdného, dohledání, Platby, tisk CN (rychlé sady). */
      'test_pd2_pole.mjs', '../src/test_pd2_platby.js', '../src/test_pd2_tisk_cn.js',
      /* PP (25. 11. 2026): #781 značky na snímku připomínky — ověření a uložení serverem (rychlá sada). */
      'test_pp_znacky.mjs',
@@ -3195,12 +3197,12 @@ const MUTACE = [
     proc: 'v seznamu by u zakázky stálo podvržené jméno obchodníka' },
   /* #372 (nález A2-1, 29. 9. 2026): neznámý rozměr profilu do databáze nesmí. */
   { nazev: '#372: server neznámý rozměr profilu nekontroluje', soubor: 'lib/zakazka_kontrola.mjs',
-    hledej: "    if (nez.length) nezname.push((cisloVarianty(zak, v) || v.nazev || v.id) + ' — ' + nez.join(', '));",
-    nahrad: "    if (false) nezname.push((cisloVarianty(zak, v) || v.nazev || v.id) + ' — ' + nez.join(', '));",
+    hledej: "      if (nez.length) nezname.push((cisloVarianty(zak, v) || v.nazev || v.id) + (s.poradi > 1",   /* S2: smyčka po šachtách */
+    nahrad: "      if (false) nezname.push((cisloVarianty(zak, v) || v.nazev || v.id) + (s.poradi > 1",
     proc: 'zakázka s rozměrem mimo katalog jeklů by se uložila i obnovila — a pak se nikomu neotevřela' },
   { nazev: '#372: server kontroluje profily i v odeslané (uzamčené) variantě', soubor: 'lib/zakazka_kontrola.mjs',
-    hledej: '    if (!v || zamcenaDriv(v)) continue;\n    const nez = globalThis.profilyNezname(',
-    nahrad: '    if (!v) continue;\n    const nez = globalThis.profilyNezname(',
+    hledej: '    if (!v || zamcenaDriv(v)) continue;\n    /* S2 (#838): profily KAŽDÉ šachty',   /* S2: smyčka po šachtách */
+    nahrad: '    if (!v) continue;\n    /* S2 (#838): profily KAŽDÉ šachty',
     proc: 'po změně katalogu jeklů by zakázka s odeslanou nabídkou nešla uložit vůbec' },
   /* P1 (K19-N102, 1. 10. 2026): zámek jen v příchozích datech pojistku #372 neobchází. */
   { nazev: 'K19-N102 (P1): #372 přeskočí variantu zamčenou jen v příchozích datech', soubor: 'lib/zakazka_kontrola.mjs',
@@ -9244,6 +9246,39 @@ const MUTACE = [
   { nazev: "[PD2] Odchylky jen OCK", soubor: "lib/pd_mapa.mjs",
     hledej: "{ ock: 'odchylky', proj: 'odchylky' }", nahrad: "{ ock: 'odchylky' }",
     proc: "odchylky PROJ by se do dealu nezapsaly (A3)", sady: ["test_pd2_pole.mjs"] },
+  /* S2 (#838, 30. 11. 2026): server ověřuje zadání KAŽDÉ šachty, ne jen první (nález Fable). [S2] */
+  { nazev: "[S2] profily jen šachty 1 (#372 u šachty 2+ vypnuto)", soubor: "lib/zakazka_kontrola.mjs",
+    hledej: "    for (const s of zakazkaSachtyZadani(v)) {\n      const nez = globalThis.profilyNezname(s.zadani, JEKLY);",
+    nahrad: "    for (const s of zakazkaSachtyZadani(v).slice(0, 1)) {\n      const nez = globalThis.profilyNezname(s.zadani, JEKLY);",
+    proc: "šachta 2+ s profilem mimo katalog jeklů by se uložila a jádro by ji počítalo s nulovou hmotností (jiná cena)", sady: ["test_s2_sachty_validace.mjs"] },
+  { nazev: "[S2] rozměry nového zámku jen šachty 1 (B137 u šachty 2+ vypnuto)", soubor: "lib/zakazka_kontrola.mjs",
+    hledej: "  for (const s of zakazkaSachtyZadani(v)) {\n    ULO.uloRozmeryVZadani(s.zadani, true)",
+    nahrad: "  for (const s of zakazkaSachtyZadani(v).slice(0, 1)) {\n    ULO.uloRozmeryVZadani(s.zadani, true)",
+    proc: "odeslaná nabídka by vznikla se šachtou 2+ s nulovým rozměrem", sady: ["test_s2_sachty_validace.mjs"] },
+  { nazev: "[S2] seznam šachet bez šachet 2+", soubor: "lib/zakazka_kontrola.mjs",
+    hledej: "  if (!ock || typeof ock !== 'object' || !Array.isArray(ock.dalsi)) return out;",
+    nahrad: "  return out;",
+    proc: "kontroly profilů a rozměrů zámku by zase viděly jen šachtu 1", sady: ["test_s2_sachty_validace.mjs"] },
+  { nazev: "[S2] hláška rozměru zámku bez pořadí šachty", soubor: "lib/zakazka_kontrola.mjs",
+    hledej: "s.poradi > 1 ? Object.assign({}, p, { kde: s.popis + ': ' + p.kde }) : p",
+    nahrad: "p",
+    proc: "obchodník by nevěděl, kterou šachtu opravit", sady: ["test_s2_sachty_validace.mjs"] },
+  { nazev: "[S2] hláška profilu bez pořadí šachty", soubor: "lib/zakazka_kontrola.mjs",
+    hledej: "(s.poradi > 1 ? ', ' + s.popis : '')",
+    nahrad: "''",
+    proc: "obchodník by nevěděl, kterou šachtu opravit", sady: ["test_s2_sachty_validace.mjs"] },
+  { nazev: "[S2] stínová varianta bez pořadí šachty v názvu", soubor: "../src/vice_sachet.js",
+    hledej: "        nazev: vsStinNazev(v, s, i + 2),\n",
+    nahrad: "",
+    proc: "hlášky typů, záporných hodnot, rozměrů a přepisů šachty 2+ by neuváděly pořadí šachty", sady: ["test_s2_sachty_validace.mjs"] },
+  { nazev: "[S2] pořadí šachty o jednu vedle", soubor: "lib/zakazka_kontrola.mjs",
+    hledej: "    out.push({ poradi: i + 2, popis: 'šachta ' + (i + 2) + jm, zadani: s.zadani });",
+    nahrad: "    out.push({ poradi: i + 2, popis: 'šachta ' + (i + 1) + jm, zadani: s.zadani });",
+    proc: "hláška by ukázala na jinou šachtu, než která je vadná", sady: ["test_s2_sachty_validace.mjs"] },
+  { nazev: "[S2] typy šachet 2+ se nekontrolují", soubor: "lib/zakazka_kontrola.mjs",
+    hledej: "  p = ULO.uloTypyProblemy(zr, sr, { obnova });\n  if (p.length) return { status: 400, chyba: text(p) };",
+    nahrad: "",
+    proc: "šachta 2+ s neznámou volbou (typ šachty, portál, výplň) by se uložila a jádro by ji vzalo jako výchozí", sady: ["test_s2_sachty_validace.mjs"] },
   /* TX (26. 11. 2026): #804 krycí list tiskne „25.11.2026“ — převod do Pipedrive ho čte. [TX] */
   { nazev: "[TX] #804 převod data jen s mezerami (25. 11. 2026)", soubor: "lib/pd_prevod.mjs",
     hledej: "  m = /^(\\d{1,2})\\.\\s*(\\d{1,2})\\.\\s*(\\d{4})$/.exec(t);",

@@ -44,6 +44,15 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 
 ## Běžící dávky
 
+### S2 — ŠACHTY 2+ (#838), větev `claude/sachty-validace` nad fbd1f59 (30. 11. 2026)
+
+- Nález Fable: server ověřoval část zadání jen u šachty 1. Oprava: profily (#372/B126) a rozměry nového zámku
+  i dotisku (B137) po šachtách (`zakazkaSachtyZadani` v `netlify/lib/zakazka_kontrola.mjs`); hlášky s pořadím
+  šachty (`vsStinNazev` v `src/vice_sachet.js`). Ceny, ceník, dokumenty beze změny.
+- Test `netlify/test_s2_sachty_validace.mjs` 69 OK (na fbd1f59 26 FAIL). Mutace `[S2]` (8) v `netlify/mutace.mjs`.
+- Roadmapa #838 hotovo (verzi přidělí koordinace). Stav kola a mutací: viz zpráva koordinaci a CHANGELOG `## S2`.
+- Další krok: revize poradce Fable; do integrace a testu až po main.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

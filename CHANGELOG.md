@@ -8,6 +8,21 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## S2 (verzi přidělí koordinace) — ŠACHTY 2+ — server ověřuje zadání každé šachty (#838), větev claude/sachty-validace
+
+- **Nález Fable (střední):** u zakázky s víc šachtami (#617) server pouštěl část kontrol zadání jen nad šachtou 1.
+  Šachta 2+ s profilem mimo katalog jeklů nebo bez rozměru profilu (#372, B126) se uložila a jádro ji počítalo
+  s nulovou hmotností (jiná cena); nový zámek se šachtou 2+ s nulovou šířkou, hloubkou nebo zdvihem (B137) prošel.
+- **Oprava** (`netlify/lib/zakazka_kontrola.mjs`): `zakazkaSachtyZadani(v)` dává zadání všech šachet varianty;
+  kontrola profilů (#372) a rozměrů nového zámku i dotisku (B137) jde po šachtách. Ostatní kontroly (typy, výčty,
+  záporné hodnoty, rozměry, přepisy podle role, vyřazené řádky) šachty 2+ už prověřovaly stínové varianty (VS E1).
+- **Hláška uvádí pořadí šachty:** „… (2026 - … , šachta 2 „Výtah B“ — sloupek: rozměr chybí)“, u stínových variant
+  „varianta Varianta 1 — šachta 2 „Výtah B“: ock.zadani.typSachty“ (`vsStinNazev` v `src/vice_sachet.js`, jen server).
+- Platné kalkulace se neodmítají: platné 2 a 3 šachty, vzory zadání (výchozí, nová zakázka, interiér, exteriér
+  s předsazeným portálem) jako šachta 2, zámek se součtem, stará zamčená varianta (doklad se neposuzuje) i obnova.
+  Ceny, ceník ani text dokumentů beze změny.
+- Test `netlify/test_s2_sachty_validace.mjs` (69 kontrol; pojistka: na fbd1f59 26 FAIL). Mutace [S2] v `netlify/mutace.mjs`.
+
 ## v30.11.1 — MT4 — testy krycího listu RP a robustní harness připomínek (jen testy), větev claude/mt4-mutace
 
 - **Mutace T2b a N1 D2** (Actions #219, `src/kryci.js`) přežily, protože K70-I3 v testech G/H odesílá přes
