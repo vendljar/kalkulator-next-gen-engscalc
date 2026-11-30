@@ -10145,15 +10145,16 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
       "kolo": 70,
-      "cekaNa": "koordinace: PDE N1/N2 + PD3 52f7160, sloučení po main",
       "nazev": "Pipedrive: nabídka v EN/DE/FR (EUR) — PROJ Platby 1–8 i hodnota dealu, OCK hodnota dealu — v eurech; změna měny dealu s potvrzením",
       "proc": "Kolo 70B: dnes se píše vždy v Kč a zakázka nezná jazyk odeslané nabídky. Rozhodnutí J. V. 30. 11.: zapisovat v eurech (měna dealu EUR). Upřesněno J. V. 30. 11.: PROJ i OCK; změna měny s potvrzením.",
-      "hotovoKdyz": "zakázka nese jazyk/měnu odeslané nabídky; PROJ i OCK v cizím jazyce → hodnota (a u PROJ Platby) v EUR, měna dealu EUR; deal v CZK s hodnotou → náhled „CZK → EUR“ a zápis až po potvrzení; CZ beze změny; test se simulátorem + kolo na dealu TEST"
+      "hotovoKdyz": "zakázka nese jazyk/měnu odeslané nabídky; PROJ i OCK v cizím jazyce → hodnota (a u PROJ Platby) v EUR, měna dealu EUR; deal v CZK s hodnotou → náhled „CZK → EUR“ a zápis až po potvrzení; CZ beze změny; test se simulátorem + kolo na dealu TEST",
+      "verze": "v30.11.5",
+      "hotovoV": "v30.11.5"
     },
     {
       "id": "831",

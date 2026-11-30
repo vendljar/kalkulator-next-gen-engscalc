@@ -47,7 +47,9 @@ if (!process.env.ADMIN_EMAIL) process.env.ADMIN_EMAIL = 'spravce@priklad.cz';
  * je soubor zmutovaný. Běžný běh ji nenastavuje. */
 const SADY = process.env.KNG_MUTACE_SADY
   ? process.env.KNG_MUTACE_SADY.split(',').map(s => s.trim()).filter(Boolean)
-  : [/* PD2 (25. 11. 2026): pole KL do dealu jen do prázdného, dohledání, Platby, tisk CN (rychlé sady). */
+  : [/* PDE (30. 11. 2026): nabídka v EUR do Pipedrive v eurech, změna měny dealu jen po potvrzení. */
+     'test_pde_830_eur.mjs', '../src/test_pde_830_eur.js',
+     /* PD2 (25. 11. 2026): pole KL do dealu jen do prázdného, dohledání, Platby, tisk CN (rychlé sady). */
      'test_pd2_pole.mjs', '../src/test_pd2_platby.js', '../src/test_pd2_tisk_cn.js',
      /* PP (25. 11. 2026): #781 značky na snímku připomínky — ověření a uložení serverem (rychlá sada). */
      'test_pp_znacky.mjs',
@@ -9555,6 +9557,49 @@ const MUTACE = [
     hledej: "'navazani-nahled', PD_DEAL_MAX)",
     nahrad: "'navazani-nahled', 100000)",
     proc: "náhledy jednoho dealu (čtení CRM) bez meze přes víc účtů", sady: ["test_nav_a_navazani.mjs"] },
+  /* PDE (#830, 30. 11. 2026): změna měny dealu jen po potvrzení, eura z podkladu. [PDE] */
+  { nazev: "[PDE] odeslání: bez potvrzení měny se zapíše", soubor: "functions/pd_odeslani.mjs",
+    hledej: "  if (!pdMenaPotvrzeno({ potvrzeniMeny }, zmenaMeny)) return", nahrad: "  if (false) return",
+    proc: "deal v CZK s hodnotou by se bez potvrzení přepsal na EUR", sady: ["test_pde_830_eur.mjs"] },
+  { nazev: "[PDE] prodej: bez potvrzení měny se zapíše", soubor: "functions/pd_prodej.mjs",
+    hledej: "  if (!pdMenaPotvrzeno(telo, zmenaMeny)) return", nahrad: "  if (false) return",
+    proc: "prodej by bez potvrzení změnil měnu dealu", sady: ["test_pde_830_eur.mjs"] },
+  { nazev: "[PDE] změna měny: hodnota dealu se nehlídá", soubor: "lib/pd_mena.mjs",
+    hledej: "  if (!z || !na || z === na || !maHodnotu) return null;", nahrad: "  if (!z || !na || z === na) return null;",
+    proc: "deal bez hodnoty by vyžadoval zbytečné potvrzení", sady: ["test_pde_830_eur.mjs"] },
+  { nazev: "[PDE] změna měny: jakékoli potvrzení stačí", soubor: "lib/pd_mena.mjs",
+    hledej: "telo.potvrzeniMeny.trim().toUpperCase() === zmena.na);", nahrad: "true);",
+    proc: "potvrzení jiné měny (CZK) by pustilo zápis v EUR", sady: ["test_pde_830_eur.mjs"] },
+  { nazev: "[PDE] změna měny: náhled ji neukáže", soubor: "functions/pd_odeslani.mjs",
+    hledej: "  const radky = pdMenaRadky(pdProdejOznacRadky(radkyVse, mapa, zmeny), zmenaMeny);",
+    nahrad: "  const radky = pdProdejOznacRadky(radkyVse, mapa, zmeny);",
+    proc: "náhled „dnes / nově“ by změnu měny dealu neohlásil", sady: ["test_pde_830_eur.mjs"] },
+  { nazev: "[PDE] odeslání: měna strany napevno CZK", soubor: "lib/pd_odeslani.mjs",
+    hledej: "rucne: sv.rucne || {}, mena: pdMenaStrany(sv.mena) };", nahrad: "rucne: sv.rucne || {}, mena: 'CZK' };",
+    proc: "eurová nabídka by se při odeslání zapsala jako koruny", sady: ["test_pde_830_eur.mjs"] },
+  { nazev: "[PDE] odeslání: poznámka vždy v Kč", soubor: "lib/pd_odeslani.mjs",
+    hledej: "  + (mena === 'EUR' ? ' EUR' : ' Kč');", nahrad: "  + ' Kč';",
+    proc: "poznámka k dealu by ukazovala eurovou cenu jako koruny", sady: ["test_pde_830_eur.mjs"] },
+  { nazev: "[PDE] prodej: měna strany napevno CZK", soubor: "lib/pd_prodej.mjs",
+    hledej: "mena: sv.mena === 'EUR' ? 'EUR' : 'CZK' };   // PDE #830", nahrad: "mena: 'CZK' };",
+    proc: "prodej eurové nabídky by zapsal koruny", sady: ["test_pde_830_eur.mjs"] },
+  { nazev: "[PDE] prodej: cena SoD v Kč u eurové nabídky", soubor: "lib/pd_prodej.mjs",
+    hledej: "  const c = z && z.mena === 'EUR' && z.bezDph !== null && z.bezDph !== '' ? +z.bezDph : NaN;",
+    nahrad: "  const c = z && z.bezDph !== null && z.bezDph !== '' ? +z.bezDph : NaN;",
+    proc: "korunová cena díla ze SoD by šla do dealu jako eura", sady: ["test_pde_830_eur.mjs"] },
+  { nazev: "[PDE] N2: náhled prodeje bez řádku SoD v Kč", soubor: "functions/pd_prodej.mjs",
+    hledej: "  if (podklad.sodVKc) radky.push(", nahrad: "  if (false) radky.push(",
+    proc: "obchodník by nevěděl, že hodnota dealu je bez objednaných příplatků (revize Fable N2)", sady: ["test_pde_830_eur.mjs"] },
+  { nazev: "[PDE] N2: řádek SoD v Kč i u SoD v EUR", soubor: "lib/pd_prodej.mjs",
+    hledej: "  return !!(z && z.mena !== 'EUR');", nahrad: "  return !!z;",
+    proc: "náhled by varoval i tam, kde hodnota dealu je cena díla SoD v EUR", sady: ["test_pde_830_eur.mjs"] },
+  { nazev: "[PDE] server: jazyk nového zámku se neověří", soubor: "lib/zakazka_kontrola.mjs",
+    hledej: "    if (typeof globalThis.zamekJazykServer === 'function') globalThis.zamekJazykServer(v);\n    /* K58-N1",
+    nahrad: "    /* K58-N1",
+    proc: "server by uložil měnu od klienta (de + CZK)", sady: ["test_pde_830_eur.mjs"] },
+  { nazev: "[PDE] uložený zámek: jazyk přepíše klient", soubor: "../src/uloziste.js",
+    hledej: "    ['jazyk', 'mena'].forEach(k => {", nahrad: "    [].forEach(k => {",
+    proc: "klient by po odeslání přepnul měnu odeslané nabídky", sady: ["test_pde_830_eur.mjs"] },
 ];
 /* ---------- přerušený běh vrátí zmutovaný soubor ----------
  * (nález T5 revize v22.9.9, 22. 9. 2026)

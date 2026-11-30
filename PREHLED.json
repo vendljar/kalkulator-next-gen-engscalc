@@ -7,12 +7,73 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "44638b53",
-  "verze": "v30.11.1",
+  "sha": "ccf526b2",
+  "verze": "v30.11.4",
   "datum": "30. 11. 2026"
  },
- "test_navic_commitu": 0,
- "v_testu_ne_v_main": [],
+ "test_navic_commitu": 35,
+ "v_testu_ne_v_main": [
+  {
+   "id": "836",
+   "typ": "nalez",
+   "nazev": "Tlačítko „⚠ Zkopírovat zálohu na Disk teď“ v liště nahoře při selhání nic neukáže (výsledek jen v hlášce, kterou lišta nekreslí)",
+   "alias": [
+    "K70-N3"
+   ],
+   "verze": "v30.11.2"
+  },
+  {
+   "id": "834",
+   "typ": "ukol",
+   "nazev": "Tabulka šablon: „soubor: …“ pod verzí + upozornění na stejné jméno souboru při nahrání",
+   "alias": [
+    "SJ"
+   ],
+   "verze": "v30.11.4"
+  },
+  {
+   "id": "833",
+   "typ": "nalez",
+   "nazev": "Odeslání ne-řídící varianty přepíše deal (hodnota, CN, KL) — deal má ukazovat řídící variantu",
+   "alias": [
+    "K70-B4"
+   ],
+   "verze": "v30.11.3"
+  },
+  {
+   "id": "832",
+   "typ": "nalez",
+   "nazev": "Webhook neuzná číselnou příponu varianty v CN dealu (…2) → 409; prodej uzná i neexistující příponu",
+   "alias": [
+    "K70-B3"
+   ],
+   "verze": "v30.11.3"
+  },
+  {
+   "id": "828",
+   "typ": "nalez",
+   "nazev": "Online náhled PROJ: „naši STUDII…“ (krátké i) neodpovídá klíči slovníku „naší“ — věta zůstane v EN česky",
+   "verze": "v30.11.3"
+  },
+  {
+   "id": "826",
+   "typ": "ukol",
+   "nazev": "Po zápisu prodeje do Pipedrive deal znovu načíst a upozornit, když fázi vrátila automatizace (Povinný kontakt v5)",
+   "alias": [
+    "K70-B-I1"
+   ],
+   "verze": "v30.11.3"
+  },
+  {
+   "id": "825",
+   "typ": "nalez",
+   "nazev": "Dialogy Odemčení prodeje / Odemknutí / Prodáno u zakázky jen PROJ ukazují předlohu čísla OCK místo čísla PROJ",
+   "alias": [
+    "K70-B1"
+   ],
+   "verze": "v30.11.3"
+  }
+ ],
  "vady_ceny": [
   {
    "id": "614",
@@ -165,8 +226,8 @@
  "nehotove_podle_kdo": {
   "J. V.": 32,
   "kolega": 4,
-  "koordinace": 3,
+  "koordinace": 2,
   "dávka": 3
  },
- "nehotovych": 42
+ "nehotovych": 41
 }

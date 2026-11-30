@@ -411,7 +411,7 @@ function prodPdUiNahled() {
 }
 async function prodPdUiZapis(prevzit) {
   const d = PROD_PD.data, t = PROD_PD.telo;
-  if (!d || !t || PROD_PD.nacita) return;
+  if (!d || !t || PROD_PD.nacita || (typeof pdMenaBlokuje === 'function' && pdMenaBlokuje(d))) return;   // PDE #830
   if (typeof nahledStop === 'function' && nahledStop('zápis prodeje do Pipedrive')) return;
   const posle = (d.radky || []).filter(r => r.posle).map(r => '· ' + r.nazev + ': ' + (r.vCrm || '(prázdné)') + ' → ' + r.hodnotaText);
   const otazka = prevzit
@@ -426,7 +426,7 @@ async function prodPdUiZapis(prevzit) {
   let zprava = '', chyba = '', znovu = false, overitZa = 0;
   const soubor = ONLINE_STAV.soubor;
   try {
-    const o = await onlineApi('/api/pd/prodej', Object.assign({}, t, { akce: 'zapis', otisk: d.otisk }, prevzit ? { prevzit: true } : {}));
+    const o = await onlineApi('/api/pd/prodej', Object.assign({}, t, { akce: 'zapis', otisk: d.otisk }, prevzit ? { prevzit: true } : {}, typeof pdMenaTelo === 'function' ? pdMenaTelo(d) : {}));   // PDE #830
     /* #826: přesunutou fázi server nehlásí jako zapsanou — ověří se čtením dealu na pozadí. */
     if (o.faze === 'overuje') overitZa = +o.overeniZaMs || 3000;
     zprava = 'Prodej zapsán do Pipedrive' + (o.zapsano && o.zapsano.length ? ': ' + o.zapsano.join(', ') : (overitZa ? '' : ' (deal už měl všechny hodnoty)')) + '.'
@@ -534,17 +534,20 @@ function prodPdUiHtml(p) {
   const nelze = d.zastaveno ? 'Zápis se neprovede: ' + d.zastaveno : !d.zapisPovolen ? 'Zápis do Pipedrive je na serveru vypnutý (PIPEDRIVE_ZAPIS) — nic se neodešle.' : '';
   const cizi = d.cizi ? `<div class="note" id="prodPdCizi" style="color:var(--red, #c0392b)"><b>Deal patří nabídce ${esc(d.cizi.cislo)}</b>
     (Číslo nabídky v dealu). Zápis se zastaví — deal jde převzít jen vědomě tlačítkem „Převzít deal a zapsat“.</div>` : '';
+  const mena = typeof pdMenaPotvrzeniHtml === 'function' ? pdMenaPotvrzeniHtml(d, 'prodPdMena', 'prodPdMena') : '';   // PDE #830
+  const menaBlok = typeof pdMenaBlokuje === 'function' && pdMenaBlokuje(d) ? 'disabled' : '';
   const potvrdit = d.cizi
-    ? `<button class="primary" id="prodPdPrevzit" onclick="prodPdUiZapis(true)" ${nelze || PROD_PD.nacita ? 'disabled' : ''}>Převzít deal a zapsat</button>`
-    : `<button class="primary" id="prodPdZapsat" onclick="prodPdUiZapis(false)" ${nelze || PROD_PD.nacita ? 'disabled' : ''}>Potvrdit a zapsat do Pipedrive</button>`;
+    ? `<button class="primary" id="prodPdPrevzit" onclick="prodPdUiZapis(true)" ${nelze || PROD_PD.nacita ? 'disabled' : menaBlok}>Převzít deal a zapsat</button>`
+    : `<button class="primary" id="prodPdZapsat" onclick="prodPdUiZapis(false)" ${nelze || PROD_PD.nacita ? 'disabled' : menaBlok}>Potvrdit a zapsat do Pipedrive</button>`;
   return hlava + `<div class="note">Deal ${esc(d.deal.id)} „${esc(d.deal.nazev)}“ · ${esc((typeof PDN_REZIM !== 'undefined' && PDN_REZIM[d.rezim]) || d.rezim || '')}
       ${d.hodnotaZdroj === 'sod' ? ' · hodnota dealu = cena díla podle SoD (s objednanými příplatky)' : ''}.
       Zapíšou se jen pole označená „zapíše se“; nic se nemaže.</div>
     ${d.rezim === 'simulator' ? '<div class="note" style="color:var(--red, #c0392b)"><b>SIMULÁTOR PIPEDRIVE</b> — smyšlená data.</div>' : ''}
     ${cizi}${nelze ? `<div class="note" id="prodPdNelze" style="color:var(--red, #c0392b)"><b>${esc(nelze)}</b></div>` : ''}${chybaBlok}
-    ${prodPdUiTabulka(d)}
+    ${prodPdUiTabulka(d)}${mena}
     <div class="btns" style="margin:6px 0">${potvrdit} ${btnNahled}</div>`;
 }
+function prodPdMena(ano) { if (PROD_PD.data) { PROD_PD.data.menaPotvrzena = !!ano; render(); } }   // PDE #830
 function prodejKarta(strana) {
   if (typeof ZAK === 'undefined' || !ZAK) return '';
   const v = aktivniVarianta(ZAK);

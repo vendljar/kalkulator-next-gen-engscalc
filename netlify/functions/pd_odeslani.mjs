@@ -38,6 +38,7 @@ import { pdPoznamkaObsah, pdPoznamkaZnackaOdeslani, pdPoznamkaOtisk, pdPoznamkaZ
 import { pdPoleMapa } from './pd_pole.mjs';
 import { pdNanecistoStrana } from './pd_nanecisto.mjs';
 import { pdProdejZmeny, pdProdejCnSedi, pdProdejOznacRadky, pdProdejChybaVeta } from '../lib/pd_prodej.mjs';
+import { pdMenaZmena, pdMenaRadky, pdMenaPotvrzeno, pdMenaChyba, PD_MENA_KOD } from '../lib/pd_mena.mjs';
 import {
   PD_ODESLANI_POLE, PD_ODESLANI_TYPY, PD_ODESLANI_STROP, PD_ODESLANI_VOLANI_MS, PD_ODESLANI_CELKEM_MS, PD_ODESLANI_SOUBOR_MS,
   pdOdeslaniDefinice, pdOdeslaniVarianta, pdOdeslaniStrany, pdOdeslaniFazeKonfigurace, pdOdeslaniFaze, pdOdeslaniPoznamkaText,
@@ -115,13 +116,15 @@ export default async (req) => {
   const prvni = await s.cti('z/' + soubor);
   if (!prvni || typeof prvni !== 'object') return json({ ok: false, chyba: 'Zakázka nenalezena.' }, 404);
   const dealPredem = G.ctrlPdDealIdNorm(prvni.pdDealId) || '';
-  const ctx = { req, relace, s, soubor, varId, zamekKdy, akce, otiskKlienta, obsah, zdroje, ULO, JEKLY, G };
+  /* PDE #830: vědomé potvrzení změny měny dealu (jen tvar, význam ověří zpracuj). */
+  const potvrzeniMeny = typeof telo.potvrzeniMeny === 'string' ? telo.potvrzeniMeny.slice(0, 3) : '';
+  const ctx = { req, relace, s, soubor, varId, zamekKdy, akce, otiskKlienta, obsah, zdroje, ULO, JEKLY, G, potvrzeniMeny };
   /* Zápis do téhož dealu jeden po druhém (vzor PV S2). */
   if (akce !== 'nahled' && dealPredem) return vyhradne('pd_odeslani/deal:' + dealPredem, () => zpracuj(ctx));
   return zpracuj(ctx);
 };
 
-async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKlienta, obsah, zdroje, ULO, JEKLY, G }) {
+async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKlienta, obsah, zdroje, ULO, JEKLY, G, potvrzeniMeny }) {
   const ulozena = await s.cti('z/' + soubor);
   if (!ulozena || typeof ulozena !== 'object') return json({ ok: false, chyba: 'Zakázka nenalezena.' }, 404);
   const vv = pdOdeslaniVarianta(ulozena, varId, zamekKdy);
@@ -264,14 +267,17 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   if (zmeny.patch && zmeny.patch.status !== undefined) delete zmeny.patch.status;   // stav dealu nikdy (pojistka)
   const radkyVse = z.radky.concat([faze.radek]).map((r) => (jenPoznamka && r.stav === 'zapise'
     ? Object.assign({}, r, { stav: 'ponechano', duvod: jenPoznamka }) : r));
-  const radky = pdProdejOznacRadky(radkyVse, mapa, zmeny);
+  /* PDE #830: změna měny dealu s vyplněnou hodnotou jen po potvrzení. */
+  const zmenaMeny = pdMenaZmena(dealData, zmeny.patch);
+  const radky = pdMenaRadky(pdProdejOznacRadky(radkyVse, mapa, zmeny), zmenaMeny);
 
   /* Poznámka: všechny odeslané varianty s cenou, šachty, zpracovatel, odkaz. */
   const odeslane = (ulozena.varianty || []).filter((x) => x && x.zamek && x.zamek.zamceno === true && PD_ODESLANI_TYPY.includes(x.zamek.typ));
   const varianty = odeslane.map((x) => {
     const p = x.id === v.id ? podklad : pdOdeslaniStrany(ulozena, x, G, JEKLY);
     return { nazev: x.nazev || '', cislo: (typeof G.zamekCisloZobraz === 'function' ? G.zamekCisloZobraz(ulozena, x) : x.zamek.cislo) || '', ridici: x.id === v.id,
-      ock: p.strany && p.strany.ock ? p.strany.ock.cena : undefined, proj: p.strany && p.strany.proj ? p.strany.proj.cena : undefined };
+      ock: p.strany && p.strany.ock ? p.strany.ock.cena : undefined, proj: p.strany && p.strany.proj ? p.strany.proj.cena : undefined,
+      mena: p.strany && (p.strany.ock || p.strany.proj) ? (p.strany.ock || p.strany.proj).mena : 'CZK' };   // PDE #830
   });
   const zpr = v.zamek.zpracovatel && typeof v.zamek.zpracovatel === 'object' ? v.zamek.zpracovatel : null;
   const poznamkaText = pdOdeslaniPoznamkaText({ cislo: cisloPapir, datum, varianty, sachty: podklad.sachty,
@@ -281,7 +287,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
 
   if (akce === 'nahled') {
     return json({ ok: true, rezim: pdRezim(), deal: { id: dealData.id, nazev: dealData.title || '', stav: dealData.status || '', faze: dealData.stage_id || null },
-      radky, poznamka: poznamkaText, datum, cislo: cisloPapir, otisk, zapisPovolen: pdZapisPovolen(), nicKZapisu: !zmeny.patch,
+      radky, poznamka: poznamkaText, datum, cislo: cisloPapir, otisk, zapisPovolen: pdZapisPovolen(), nicKZapisu: !zmeny.patch, zmenaMeny,
       zastaveno, jenPoznamka, cizi: cizi ? { cislo: cizi } : null,
       neRidici: neRidici ? { ridici: { id: ridici.id, nazev: String(ridici.nazev || ''), cislo: ridiciCislo }, prodana } : null, stav: recTento, poznamkaStav: rec && rec.poznamka ? rec.poznamka : null, varovani });
   }
@@ -291,6 +297,8 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   if (otiskKlienta !== otisk)
     return json({ ok: false, kod: 'zmeneno', chyba: 'Deal v Pipedrive nebo podklad zápisu se od náhledu změnil — nic se nezapsalo. '
       + 'Zobrazte náhled znovu a potvrďte nové hodnoty.' }, 409);
+  /* PDE #830: bez potvrzení změny měny se nezapíše nic (ani poznámka). */
+  if (!pdMenaPotvrzeno({ potvrzeniMeny }, zmenaMeny)) return json({ ok: false, kod: PD_MENA_KOD, zmenaMeny, chyba: pdMenaChyba(zmenaMeny) }, 409);
   try {
     if (zmeny.patch) await zavolej('/api/v2/deals/' + Number(deal), { metoda: 'PATCH', telo: zmeny.patch });
   } catch (e) {

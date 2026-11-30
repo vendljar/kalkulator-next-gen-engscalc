@@ -528,7 +528,10 @@ function zamekPoTisku(typ, varId, sablona, navic) {
   const datumNabidky = !prvni ? null
     : (navic && typeof zamekDatumNabidkyProblem === 'function' && !zamekDatumNabidkyProblem(navic.datumNabidky, new Date().toISOString()))
       ? navic.datumNabidky : (typeof zamekDenPraha === 'function' ? zamekDenPraha() : null);
-  zamkniVariantu(v, Object.assign({ typ, kdo: zamekKdo(), cislo: zamekCisloPapir(ZAK, v, typ), otisk, vysledek, snimek, zpracovatel, datumNabidky,
+  /* PDE #830: jazyk prvního tisku cenové nabídky (měnu z něj odvodí zámek i server);
+   * náhled bez údaje = česky (skript náhledu ho nese jen u cizího jazyka). */
+  const jazyk = !prvni ? '' : (navic && typeof navic.jazyk === 'string' && navic.jazyk) ? navic.jazyk : 'cz';
+  zamkniVariantu(v, Object.assign({ typ, kdo: zamekKdo(), cislo: zamekCisloPapir(ZAK, v, typ), otisk, vysledek, snimek, zpracovatel, datumNabidky, jazyk,
                       sablona: sablona || null, slovnik: zamekSlovnikTed(), sod: (navic && navic.sod) || null }, komu ? { zakaznik: komu } : {}));
   render();
   const ulozeni = zamekPoTiskuUloz() ? globalThis.ZAMEK_ULOZ_SLIB : null;

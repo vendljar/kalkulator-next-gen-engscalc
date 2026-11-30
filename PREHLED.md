@@ -8,13 +8,21 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v30.11.1** (`44638b53`, 30. 11. 2026) |
-| testovací web (`test`) | **v30.11.1** (`44638b53`, 30. 11. 2026) |
+| testovací web (`test`) | **v30.11.4** (`ccf526b2`, 30. 11. 2026) |
 
-Test je proti main napřed o 0 commitů.
+Test je proti main napřed o 35 commitů.
 
 ## V testu, ještě ne v main
 
-Nic — test a main nesou stejné položky evidence.
+| # | typ | co | verze |
+|---|---|---|---|
+| #836 (dřív K70-N3) | nález | Tlačítko „⚠ Zkopírovat zálohu na Disk teď“ v liště nahoře při selhání nic neukáže (výsledek jen v hlášce, kterou lišta nekreslí) | v30.11.2 |
+| #834 (dřív SJ) | úkol | Tabulka šablon: „soubor: …“ pod verzí + upozornění na stejné jméno souboru při nahrání | v30.11.4 |
+| #833 (dřív K70-B4) | nález | Odeslání ne-řídící varianty přepíše deal (hodnota, CN, KL) — deal má ukazovat řídící variantu | v30.11.3 |
+| #832 (dřív K70-B3) | nález | Webhook neuzná číselnou příponu varianty v CN dealu (…2) → 409; prodej uzná i neexistující příponu | v30.11.3 |
+| #828 | nález | Online náhled PROJ: „naši STUDII…“ (krátké i) neodpovídá klíči slovníku „naší“ — věta zůstane v EN česky | v30.11.3 |
+| #826 (dřív K70-B-I1) | úkol | Po zápisu prodeje do Pipedrive deal znovu načíst a upozornit, když fázi vrátila automatizace (Povinný kontakt v5) | v30.11.3 |
+| #825 (dřív K70-B1) | nález | Dialogy Odemčení prodeje / Odemknutí / Prodáno u zakázky jen PROJ ukazují předlohu čísla OCK místo čísla PROJ | v30.11.3 |
 
 ## Otevřené vady s dopadem na cenu
 
@@ -49,4 +57,4 @@ K tomu 15 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --ziv
 
 ## Nehotové položky evidence
 
-Celkem 42: J. V. 32, kolega 4, koordinace 3, dávka 3. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 41: J. V. 32, kolega 4, koordinace 2, dávka 3. Výpis: `python3 roadmapa/roadmapa.py --zive`.

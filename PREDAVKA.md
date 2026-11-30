@@ -44,7 +44,7 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 
 ## Běžící dávky
 
-(žádné — PD3 a NAV-A sloučeny v v30.11.3; oddíly v `podklady/predavky/2026-11.md`)
+BO (#837) a S2 (#838) ve vlastních větvích; PDE sloučena v v30.11.5 (oddíl v `podklady/predavky/2026-11.md`).
 
 ## Čeká na J. V.
 

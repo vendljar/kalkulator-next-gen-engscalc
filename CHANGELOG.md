@@ -8,6 +8,23 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v30.11.5 — PDE — zápis do Pipedrive v eurech u nabídek EN/DE/FR (#830, K70-B2), větev claude/pd-eur
+
+- **Zámek nabídky** nese jazyk prvního tisku cenové nabídky (Word i náhled) a měnu (cz = CZK, en/de/fr = EUR).
+  Klient posílá jen jazyk; měnu odvodí server (`zamekJazykServer` v `zakazka_kontrola.mjs`, eura jen s kurzem
+  zámku) a po přijetí ji drží (`uloZamekRazitkaDrz`). Starý zámek = CZK natrvalo.
+- **Podklad zápisu** (`src/pd_nanecisto.js`): OCK hodnota dealu = celá eura nahoru z ceny po slevě (= CENA_BEZ_DPH
+  na papíře), PROJ = souhrn nabídky v EUR a Platby 1–8 z eurového plánu; kurz ze zámku. Prodej OCK eurové nabídky
+  bere cenu díla ze SoD jen z tisku SoD v EUR, jinak cenu nabídky v EUR; náhled pak ukáže řádek „SoD v Kč“
+  (J. V. 30. 11.).
+- **Změna měny dealu** (`netlify/lib/pd_mena.mjs`): deal s jinou měnou a nenulovou hodnotou → v náhledu kolize
+  a zaškrtávátko „Potvrzuji změnu měny dealu“, platí oběma směry (J. V. 30. 11.); bez potvrzení 409
+  `menaNepotvrzena` a do Pipedrive nic (ani poznámka). Deal bez hodnoty změní měnu bez ptaní.
+- Česká cesta beze změny (podklad na znak). Po nasazení obnovit stránku (Ctrl+F5), jinak tisk jazyk do zámku
+  nezapíše a zápis půjde v Kč; jazyk prvního tisku platí pro celou variantu.
+- Testy `src/test_pde_830_eur.js` 47/0, `netlify/test_pde_830_eur.mjs` 44/0 (pojistky v commitech); mutace [PDE]
+  jádro 12/12, server 13/13; kolo VŠE ZELENÉ, SHODA 395/395. Revize Fable SLOUČIT (N1 test, N2 řádek opraveny).
+
 ## v30.11.4 — SJ — jméno souboru šablony se neplete s číslem verze (#834), větev claude/sj-sablony-jmeno
 
 - **Nastavení → Smlouvy / Šablony** (J. V. 30. 11.): pod „✓ v7 / zveřejněno …" stálo šedě jméno souboru
