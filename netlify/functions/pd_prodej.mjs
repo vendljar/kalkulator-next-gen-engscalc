@@ -47,7 +47,7 @@ import { pdPoleMapa } from './pd_pole.mjs';
 import { pdNanecistoStrana } from './pd_nanecisto.mjs';
 import {
   pdProdejStrany, pdProdejZmeny, pdProdejCnSedi, pdProdejOtisk, pdProdejOznacRadky, pdProdejStavZaznam, pdProdejPrevzetiText,
-  pdProdejPrevzetiCeka, pdProdejChybaVeta, PD_PRODEJ_STROP, PD_PRODEJ_VOLANI_MS, PD_PRODEJ_CELKEM_MS,
+  pdProdejPrevzetiCeka, pdProdejChybaVeta, PD_PRODEJ_SOD_KC_TEXT, PD_PRODEJ_STROP, PD_PRODEJ_VOLANI_MS, PD_PRODEJ_CELKEM_MS,
   pdProdejFazeCil, pdProdejFazeVerdikt, pdProdejFazeDalsi, PD_PRODEJ_FAZE_VRACENA, PD_PRODEJ_OVERENI_MS, PD_PRODEJ_OVERENI_PRVNI_MS,
   PD_PRODEJ_HODINY,
 } from '../lib/pd_prodej.mjs';
@@ -233,6 +233,10 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
   /* PDE #830: změna měny dealu s vyplněnou hodnotou jen po potvrzení. */
   const zmenaMeny = pdMenaZmena(dealData, zmeny.patch);
   const radky = pdMenaRadky(pdProdejOznacRadky(v.radky, mapa, zmeny), zmenaMeny);
+  /* PDE revize N2: jen informační řádek náhledu (do Pipedrive nic, otisk se nemění). */
+  if (podklad.sodVKc) radky.push({ klic: 'hodnotaSodKc', nazev: 'Hodnota dealu — SoD v Kč', typ: 'info', strana: 'ock',
+    zdroj: 'OCK: tisk smlouvy o dílo v Kč', hodnotaKalkulace: '', hodnota: null, hodnotaText: '', stav: 'ponechano',
+    duvod: PD_PRODEJ_SOD_KC_TEXT, kolize: [], vCrm: '', posle: false });
   const zapsanoNazvy = radky.filter((r) => r.posle).map((r) => r.nazev);
 
   if (akce === 'nahled') {

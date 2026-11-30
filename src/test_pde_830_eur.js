@@ -38,8 +38,9 @@ nacti('./kryci_proj.js');
 nacti('./kontroly.js');
 nacti('./dokumenty.js');
 nacti('./sod.js');
+nacti('./vice_sachet.js');
 const PDN = nacti('./pd_nanecisto.js');
-try { nacti('./nabidka.js'); } catch (e) { /* nabídka OCK jen pro kontrolu papíru */ }
+const NO = nacti('./nabidka.js');   // N1 (revize Fable): kontrola papíru nepodmíněně
 const G = global;
 const JEKLY = require('./jekly.json');
 
@@ -144,15 +145,44 @@ console.log('\n== 4. podklad OCK ==');
   const eur = Math.ceil(cenaKc / KURZ);
   test('DE OCK: měna EUR', d.mena === 'EUR', d);
   test('DE OCK: cena bez DPH v eurech = celá eura nahoru z ceny po slevě (kurz zámku)', d.cena === eur, [d.cena, eur]);
-  let papir = null;
-  try { papir = global.nabidkaData ? global.nabidkaData(zDe, zDe.varianty[0], 'de', JEKLY) : null; } catch (e) { papir = null; }
-  if (papir && papir.placeholders) test('DE OCK: cena = {{CENA_BEZ_DPH}} na papíře', String(papir.placeholders.CENA_BEZ_DPH).replace(/\D/g, '') === String(eur), papir.placeholders.CENA_BEZ_DPH);
+  const papir = NO.nabidkaData(zDe, zDe.varianty[0], JEKLY, 'de').placeholders;
+  test('DE OCK: cena = {{CENA_BEZ_DPH}} na papíře (nepodmíněně, revize N1)', /€/.test(papir.CENA_BEZ_DPH)
+    && String(papir.CENA_BEZ_DPH).replace(/\D/g, '') === String(eur), [papir.CENA_BEZ_DPH, eur]);
   /* Kurz ze zámku: dnešní ceník s jiným kurzem eura nezmění. */
   zDe.varianty[0].data.cenik.kurzEurKc = 50;
   test('DE OCK: změna kurzu v ceníku po odeslání eura nemění (kurz zámku)', strana(zDe, 'ock').cena === eur);
   /* Ostatní údaje podkladu (krycí list, ATYP) beze změny proti CZ. */
   const bezCeny = (x) => { const k = kopie(x); delete k.cena; delete k.mena; return JSON.stringify(k); };
   test('DE OCK: pole krycího listu a ATYP jako u CZ (mění se jen cena a měna)', bezCeny(d) === bezCeny(a));
+}
+
+/* ---------- 4b. VÍC ŠACHET + SLEVA (revize Fable N1) ---------- */
+console.log('\n== 4b. víc šachet + sleva ==');
+{
+  const E = require('./engine.js');
+  const zVs = (jazyk) => {
+    const z = novaOck();
+    const v = z.varianty[0];
+    v.data.ock.nazev = 'Výtah A';
+    const zB = Object.assign(kopie(E.DEFAULT_ZADANI), { prejezd: 3.3, zdvih: 17.325, prohluben: 1.2, sirka: 2.4, hloubka: 2.1, nastupiste: 6,
+      typSachty: 'interiérová', profily: kopie(E.PROFILY_VYCHOZI['interiérová']) });
+    v.data.ock.dalsi = [{ id: 's_b', nazev: 'Výtah B', ks: 2, zadani: zB }];
+    v.data.sleva = { procenta: 5, stav: 'schváleno automaticky', role: 'Obchodník' };
+    zamkni(z, 'nabidka', jazyk);
+    return z;
+  };
+  const zCz = zVs('cz'), zDe = zVs('de');
+  const c = strana(zCz, 'ock'), d = strana(zDe, 'ock');
+  const pCz = NO.nabidkaData(zCz, zCz.varianty[0], JEKLY, 'cz').placeholders;
+  const pDe = NO.nabidkaData(zDe, zDe.varianty[0], JEKLY, 'de').placeholders;
+  const naPapire = (p) => String(p.CENA_BEZ_DPH_CELKEM || p.CENA_BEZ_DPH);
+  const cislo = (t) => +String(t).replace(/[^\d,]/g, '').replace(',', '.');
+  const dDe = NO.nabidkaData(zDe, zDe.varianty[0], JEKLY, 'de');
+  test('VS + sleva: opravdu víc šachet (2 typy) a platná sleva 5 %', Array.isArray(dDe.sachty) && dDe.sachty.length === 2
+    && G.slevaPodil(zDe.varianty[0].data.sleva) === 0.05, [dDe.sachty && dDe.sachty.length]);
+  test('VS + sleva CZ: cena v Kč = CENA CELKEM na papíře', c.mena === 'CZK' && Math.abs(c.cena - cislo(naPapire(pCz))) < 0.01, [c.cena, naPapire(pCz)]);
+  test('VS + sleva DE: cena v EUR = CENA CELKEM na papíře (€)', d.mena === 'EUR' && /€/.test(naPapire(pDe)) && d.cena === cislo(naPapire(pDe)), [d.cena, naPapire(pDe)]);
+  test('VS + sleva DE: eura = celá eura nahoru z ceny po slevě v Kč', d.cena === Math.ceil(c.cena / KURZ), [d.cena, c.cena]);
 }
 
 /* ---------- 5. PODKLAD PROJ ---------- */

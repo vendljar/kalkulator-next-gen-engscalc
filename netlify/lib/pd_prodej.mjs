@@ -43,6 +43,13 @@ export function pdProdejSodEur(v, G = globalThis) {
   return isFinite(c) && c > 0 ? c : null;
 }
 
+/* PDE revize N2: tisk SoD existuje, ale v korunách (ne v EUR). */
+export function pdProdejSodVKc(v, G = globalThis) {
+  const z = typeof G.objSodZaznam === 'function' ? G.objSodZaznam(v) : null;
+  return !!(z && z.mena !== 'EUR');
+}
+export const PD_PRODEJ_SOD_KC_TEXT = 'hodnota dealu = cena nabídky v EUR bez objednaných příplatků — smlouva o dílo je vytištěná v Kč';
+
 export function pdProdejStrany(zak, G = globalThis, jekly = null) {
   const p = typeof G.prodStav === 'function' ? G.prodStav(zak) : null;
   if (!p || !p.v) return { chyba: 'Zakázka není prodaná — zápis prodeje do Pipedrive jde až po stisku Prodáno.' };
@@ -74,7 +81,10 @@ export function pdProdejStrany(zak, G = globalThis, jekly = null) {
     strany[strana] = s;
   }
   if (!Object.keys(strany).length) return { chyba: 'Zakázka nemá stranu OCK ani PROJ, ze které by se dalo zapisovat.' };
-  return { strany, varianta: p.v, zdrojCeny };
+  /* PDE revize N2: nabídka v eurech, SoD vytištěná v Kč — hodnota dealu je cena nabídky
+   * v EUR BEZ objednaných příplatků (cena díla SoD je jen v korunách). Náhled to řekne. */
+  const sodVKc = !!(strany.ock && strany.ock.mena === 'EUR' && zdrojCeny.ock !== 'sod' && pdProdejSodVKc(p.v, G));
+  return { strany, varianta: p.v, zdrojCeny, sodVKc };
 }
 
 /* Hodnota pole jako srovnatelný klíč: volba podle id, vícevýběr bez pořadí,

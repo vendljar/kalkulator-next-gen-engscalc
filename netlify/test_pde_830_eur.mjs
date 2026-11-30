@@ -254,6 +254,41 @@ const cf = Object.values(t.custom_fields || {}).filter((x) => x && typeof x === 
 test('PROJ prodej s potvrzením: PATCH hodnota + Platby v EUR', r.status === 200 && t.currency === 'EUR' && t.value === papir.souhrn.bezDph
   && cf.length === platby.length && cf.every((x) => x.currency === 'EUR'), [r.status, r.chyba, t]);
 
+/* ---------- 5b. DE OCK PRODEJ: SoD v Kč / v EUR (revize Fable N2) ---------- */
+puvodniLog('\n===== 5b. DE OCK PRODEJ A TISK SoD =====\n');
+async function prodejOck(menaSod) {
+  const A2 = await odeslanaZakazka({ jazyk: 'de', hodnota: 0, upravit: (z, v) => {
+    zam.zamkniVariantu(v, { typ: 'sod', kdy: new Date().toISOString(), kdo: 'Test PDE', sod: { mena: menaSod, klice: [] } });
+  } });
+  const g = zakazka(A2.soubor);
+  const a = zk.importZakazka(kopie(g));
+  if (OBJ.prodNastav(a, a.varianty[0], OBJ.objDnes(), { kdo: PETRA })) throw new Error('prodNastav');
+  const rr = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a, ocekavaneRazitko: g.uloRazitko }, cP)).json();
+  if (!rr.ok) throw new Error('prodej ' + JSON.stringify(rr));
+  return { A2, n: await prodej({ soubor: A2.soubor, akce: 'nahled' }, cP) };
+}
+{
+  const { A2, n: nKc } = await prodejOck('CZK');
+  const sod = OBJ.objSodZaznam(zakazka(A2.soubor).varianty[0]);
+  test('(příprava: tisk SoD v Kč uložen, server ho přepočítal)', sod && sod.mena === 'CZK', sod);
+  const info = radek(nKc, 'hodnotaSodKc');
+  test('N2: SoD v Kč → informační řádek „cena nabídky v EUR bez objednaných příplatků“', nKc.status === 200 && info.stav === 'ponechano'
+    && /cena nabídky v EUR bez objednaných příplatků/.test(info.duvod) && !info.posle, info);
+  test('N2: SoD v Kč → hodnota dealu = cena nabídky v EUR', (radek(nKc, 'hodnotaDealu').hodnota || {}).currency === 'EUR'
+    && radek(nKc, 'hodnotaDealu').hodnota.value === Math.ceil(cenaKc(A2.soubor) / KURZ) && nKc.hodnotaZdroj === 'nabidka', radek(nKc, 'hodnotaDealu'));
+  const { A2: B2, n: nEur } = await prodejOck('EUR');
+  const sodE = OBJ.objSodZaznam(zakazka(B2.soubor).varianty[0]);
+  test('SoD v EUR → bez informačního řádku, hodnota = cena díla SoD v EUR', !radek(nEur, 'hodnotaSodKc').klic && sodE && sodE.mena === 'EUR'
+    && (radek(nEur, 'hodnotaDealu').hodnota || {}).value === sodE.bezDph && nEur.hodnotaZdroj === 'sod', [radek(nEur, 'hodnotaDealu'), sodE]);
+  const C2 = await odeslanaZakazka({ jazyk: 'cz', hodnota: 0, upravit: (z, v) => {
+    zam.zamkniVariantu(v, { typ: 'sod', kdy: new Date().toISOString(), kdo: 'Test PDE', sod: { mena: 'CZK', klice: [] } }); } });
+  const g = zakazka(C2.soubor); const a = zk.importZakazka(kopie(g));
+  OBJ.prodNastav(a, a.varianty[0], OBJ.objDnes(), { kdo: PETRA });
+  await post(zakazky, 'http://x/api/zakazky', { zakazka: a, ocekavaneRazitko: g.uloRazitko }, cP);
+  const nCz = await prodej({ soubor: C2.soubor, akce: 'nahled' }, cP);
+  test('CZ nabídka + SoD v Kč → bez řádku (beze změny)', nCz.status === 200 && !radek(nCz, 'hodnotaSodKc').klic, nCz.radky && nCz.radky.map((r) => r.klic));
+}
+
 /* ---------- 6. ČISTÁ LOGIKA ---------- */
 puvodniLog('\n===== 6. pd_mena.mjs =====\n');
 test('pdMenaZmena: CZK s hodnotou → EUR = změna', JSON.stringify(MENA.pdMenaZmena({ value: 5, currency: 'CZK' }, { value: 1, currency: 'EUR' })) === '{"z":"CZK","na":"EUR"}');
