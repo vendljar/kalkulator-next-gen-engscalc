@@ -16,9 +16,11 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   „Po stěnách A–D“ zůstává beze změny (i dnešní zadání všech stěn „bez“).
 - **Cena ani dokumenty se nemění:** výpočet a texty dál plynou ze stěn a světlíků (K58-I2 / #775, #800, #815) —
   shoda celého otisku s příznakem × bez něj doložena testem; starší verze aplikace nacení totéž.
-- Světlíky u šachty bez opláštění vždy „bez“ (Q1); technická specifikace (krycí list) ukáže v oddílu Opláštění šachty
-  jen „TYP OPLÁŠTĚNÍ: bez opláštění“ jako nabídka (Q2); stará kalkulace upozorní, že kotvy, cestovné a čištění zůstávají
-  v ceně (Q4); staré kalkulace se nepřevádějí (Q3).
+- Světlíky u šachty bez opláštění vždy „bez“ (Q1). Technická specifikace (krycí list) při NOVÉ volbě ukáže v oddílu
+  Opláštění šachty jen typ, rozsah, portály, nadsvětlíky a světlíky u dveří textem „bez opláštění“; ostatní řádky
+  (materiál, povrch, čelo pod nástupištěm, vnější, kotvení, vzhled kotvení, napojení dveří — řeší stavba) se nekreslí
+  ani netisknou (Q2, J. V. po ukázkách). Staré zakázky „po stěnách, vše bez“ beze změny; nabídka beze změny (#800).
+  Stará kalkulace upozorní, že kotvy, cestovné a čištění zůstávají v ceně (Q4); staré kalkulace se nepřevádějí (Q3).
 - Server hlídá tvar příznaku a úschovy i u šachet 2+; nesedící příznak (starší karta prohlížeče) se neodmítá,
   při otevření se zahodí (cena beze změny). Svěřené BO-1 (scénáře `bo:*` v porovnání sestavení).
 

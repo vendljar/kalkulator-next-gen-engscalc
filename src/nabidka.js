@@ -41,14 +41,6 @@ function nabidkaBezOplasteni(r, Z) {
   if (!steny.length || !steny.every(st => st && Array.isArray(st.pasy) && st.pasy.length && st.pasy.every(p => p && p.typ === 'bez'))) return false;
   return !(r && r.oplasteni && (+r.oplasteni.plochaCelkem || 0) > 0);
 }
-/* Tiskne se blok Opláštění podle #800 (PD2)? Neodeslaná varianta ano, odeslaná
- * jen se značkou pd2Tisk ve snímku podmínek. Sdílí ho nabídka i obrazovka
- * technické specifikace (BO #837, Q2). */
-function nabidkaPd2Tisk(varianta) {
-  const zamS = varianta && varianta.zamek && varianta.zamek.zamceno;
-  const snPod = varianta && varianta.data && varianta.data.kryci && varianta.data.kryci.zmrazenoPodminky;
-  return !zamS || !!(snPod && snPod.pd2Tisk === 1);
-}
 /* #815 (K65-I1, J. V. 26. 11. 2026; znění schválil J. V. 26. 11. 2026, #818): šachta bez opláštění — zmínky
  * o opláštění mimo blok Opláštění šachty. Mění se jen předvyplněné znění (= tyto věty). */
 const NABIDKA_POZARNI_S_OPL = 'materiály DP1, opláštění bez deklarované požární odolnosti';
@@ -260,7 +252,7 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
    * snímku podmínek); dřív odeslaná se dotiskne, jak odešla. */
   const zamS = varianta && varianta.zamek && varianta.zamek.zamceno;
   const snPod = varianta && varianta.data && varianta.data.kryci && varianta.data.kryci.zmrazenoPodminky;
-  const pd2Tisk = nabidkaPd2Tisk(varianta);
+  const pd2Tisk = !zamS || !!(snPod && snPod.pd2Tisk === 1);
   /* TX (J. V. 26. 11. 2026): #771 V5 (záruka jako vlastní bod), V6 (poznámky k ceně jako
    * seznam v online tisku), #815 (zmínky o opláštění u šachty bez opláštění) — jen neodeslaná
    * a odeslaná po TX (značka txTisk ve snímku podmínek); dřív odeslaná se dotiskne, jak odešla. */
@@ -1166,4 +1158,4 @@ if (typeof dokumentRegistruj === 'function')
     builder: (zak, varianta, jekly, lang, sablona) => nabidkaData(zak, varianta, jekly, lang, sablona),
   });
 
-if (typeof module !== 'undefined') module.exports = { nabidkaData, nabidkaPriplatkyVyberNovy, nabidkaRpTisk, nabidkaKapitolyFirma, usazeniBocniSloucene, nabidkaNahledSekce, nabidkaPopisZameru, nabidkaVsData, nabidkaPd2Tisk, nabidkaBezOplasteni };
+if (typeof module !== 'undefined') module.exports = { nabidkaData, nabidkaPriplatkyVyberNovy, nabidkaRpTisk, nabidkaKapitolyFirma, usazeniBocniSloucene, nabidkaNahledSekce, nabidkaPopisZameru, nabidkaVsData };

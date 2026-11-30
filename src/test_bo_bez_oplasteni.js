@@ -221,19 +221,23 @@ const ZV = require(path.join(__dirname, '..', 'nastroje', 'zlata_vs.js'));
   test('D: zkratka „Opláštit i prohlubeň" se u „bez" nekreslí', /\(oplBez\(\) \? '' : prohlubenSkloRadek\(\)\)/.test(SRC));
   test('D: přepnutí volby jde přes jádro (oplasteniVolbaNastav)', /oplasteniVolbaNastav\(Z, rezim,/.test(vyrizni(SRC, 'oplRezimSet')));
   test('D: zámek hlídá oplRezimSet (ovladač volby)', /'oplRezimSet'/.test(fs.readFileSync(path.join(__dirname, 'ui', 'zamek_ui.js'), 'utf8')));
-  test('D: specifikace u šachty bez opláštění jen typ (CZ i cizí jazyk)',
-    (TSU.match(/tsOplBezUi\(/g) || []).length >= 3 && /row\('TYP OPLÁŠTĚNÍ', 'bez opláštění'\)/.test(TSU));
-  /* tsOplBezUi: rozhoduje výsledek (nabidkaBezOplasteni) a značka tisku */
-  const tctx = { nabidkaBezOplasteni, nabidkaPd2Tisk, ZAK: { varianty: [] }, aktivniVarianta: () => tctx.V, V: { data: {} } };
+  /* Q2 (J. V. 30. 11. 2026 po ukázkách): řídí se NOVOU volbou, řádky typ, rozsah,
+   * portály, nadsvětlíky a světlíky u dveří textem „bez opláštění“. */
+  test('D: specifikace — řádky „bez opláštění“ (CZ i cizí jazyk)',
+    (TSU.match(/tsOplBezUi\(/g) || []).length >= 3
+    && /const TS_OPL_BEZ_RADKY = \['typOplasteni', 'rozsahOplasteni', 'oplasteniPortalu', 'oplasteniNadsvetliku', 'svetlikyDveri'\];/.test(TSU)
+    && /const TS_OPL_BEZ_TEXT = 'bez opláštění';/.test(TSU)
+    && (TSU.match(/TS_OPL_BEZ_RADKY\.indexOf\(p\.id\) >= 0/g) || []).length === 2);
+  const tctx = { oplasteniBezPlati };
   vm.createContext(tctx);
   vm.runInContext(vyrizni(TSU, 'tsOplBezUi') + '\nthis.fn = tsOplBezUi;', tctx);
-  const rBez = vypocet(platne, cen(), J, true), rS = vypocet(vych(), cen(), J, true);
-  test('D: specifikace — šachta bez opláštění (neodeslaná) → jen typ', tctx.fn(rBez, platne) === true);
-  test('D: specifikace — šachta s opláštěním → beze změny', tctx.fn(rS, vych()) === false);
-  tctx.V = { zamek: { zamceno: true }, data: { kryci: { zmrazenoPodminky: {} } } };
-  test('D: specifikace — odeslaná před PD2 → jak odešla', tctx.fn(rBez, platne) === false);
-  tctx.V = { zamek: { zamceno: true }, data: { kryci: { zmrazenoPodminky: { pd2Tisk: 1 } } } };
-  test('D: specifikace — odeslaná po PD2 → jen typ', tctx.fn(rBez, platne) === true);
+  const vseBez = P.boZadani(vych(), false);
+  test('D: specifikace — nová volba „bez opláštění“ → zkrácený oddíl', tctx.fn(null, platne) === true);
+  test('D: specifikace — staré „po stěnách, vše bez“ (bez příznaku) → oddíl jako dřív', tctx.fn(vypocet(vseBez, cen(), J, true), vseBez) === false);
+  test('D: specifikace — šachta s opláštěním → beze změny', tctx.fn(null, vych()) === false);
+  const nesed = kop(platne); nesed.nadDvermi = 'sklo';
+  test('D: specifikace — nesedící příznak (Z2) → oddíl jako dřív', tctx.fn(null, nesed) === false);
+  test('D: nabídka (nabidka.js) se v BO nemění — žádná zmínka o nové volbě', !/oplasteniBez|TS_OPL_BEZ_RADKY/.test(fs.readFileSync(path.join(__dirname, 'nabidka.js'), 'utf8')));
 
   /* Z1: výpočet ani dokumenty příznak nečtou */
   const jadro = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8');

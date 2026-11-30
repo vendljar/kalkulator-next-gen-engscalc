@@ -48,16 +48,20 @@ function tsSachtyLista(k) {
   </div>`;
 }
 
-/* ŠACHTA BEZ OPLÁŠTĚNÍ (BO #837, Q2 A — J. V. 30. 11. 2026): oddíl
- * OPLÁŠTĚNÍ ŠACHTY ukáže jen „TYP OPLÁŠTĚNÍ: bez opláštění", stejně jako
- * nabídka podle #800. Rozhoduje totéž co v nabídce — stěny a plocha ve
- * výsledku (nabidkaBezOplasteni), ne příznak volby — a táž značka tisku
- * (nabidkaPd2Tisk): odeslaná nabídka bez ní se ukazuje, jak odešla. */
-const TS_OPL_BEZ_POZN = 'Šachta bez opláštění — ostatní řádky oddílu se do dokumentů nedávají.';
+/* ŠACHTA BEZ OPLÁŠTĚNÍ (BO #837, Q2 — J. V. 30. 11. 2026 po ukázkách:
+ * „Rozsah opláštění OCK, portálů i nadsvětlíků stačí jen textem ‚bez
+ * opláštění', pokud je NOVĚ vybráno opláštění ‚bez opláštění'."). Oddíl
+ * OPLÁŠTĚNÍ ŠACHTY technické specifikace (krycí list) má pak jen řádky
+ * TS_OPL_BEZ_RADKY s textem „bez opláštění"; ostatní řádky oddílu se
+ * nekreslí ani netisknou. Řídí se NOVOU volbou (oplasteniBezPlati), ne
+ * stěnami: staré zakázky „po stěnách, vše bez" ukazují oddíl jako dřív.
+ * Jen obrazovka a tisk stránky specifikace — nabídka (#800, symboly TS_*)
+ * a pole specifikace (tsHodnota) se nemění. */
+const TS_OPL_BEZ_RADKY = ['typOplasteni', 'rozsahOplasteni', 'oplasteniPortalu', 'oplasteniNadsvetliku', 'svetlikyDveri'];
+const TS_OPL_BEZ_TEXT = 'bez opláštění';
+const TS_OPL_BEZ_POZN = 'Šachta bez opláštění (volba v Zadání šachty) — ostatní řádky oddílu se nedávají.';
 function tsOplBezUi(rX, Zx) {
-  if (typeof nabidkaBezOplasteni !== 'function' || !nabidkaBezOplasteni(rX, Zx)) return false;
-  const v = (typeof aktivniVarianta === 'function' && typeof ZAK !== 'undefined' && ZAK) ? aktivniVarianta(ZAK) : null;
-  return typeof nabidkaPd2Tisk !== 'function' || nabidkaPd2Tisk(v);
+  return typeof oplasteniBezPlati === 'function' && oplasteniBezPlati(Zx);
 }
 
 function tsSet(id, val) {
@@ -218,7 +222,8 @@ function renderTechspecPreklad() {
   const sekce = TECHSPEC_DEF.filter(sk => !sk.jen || sk.jen(r, Z)).map(sk =>
     `<h3>${tsPrelozText(sk.sekce)}</h3>` +
     /* BO #837: šachta bez opláštění — jen typ (jako nabídka, #800). */
-    ((sk.sekce === 'OPLÁŠTĚNÍ ŠACHTY' && tsOplBezUi(r, Z)) ? row('TYP OPLÁŠTĚNÍ', 'bez opláštění') :
+    ((sk.sekce === 'OPLÁŠTĚNÍ ŠACHTY' && tsOplBezUi(r, Z))
+      ? sk.pole.filter(p => TS_OPL_BEZ_RADKY.indexOf(p.id) >= 0).map(p => row(p.label, TS_OPL_BEZ_TEXT)).join('') :
     sk.pole.map(p => {
       const h = tsHodnota(p, TS, r, Z, C, jazyk());
       /* Odvozený prázdný řádek do dokumentu nepatří (lešení kolem OCK, když
@@ -373,12 +378,13 @@ function renderTechspec() {
     return !s.jen || s.jen(sach ? sR : r, sach ? sZ : Z);
   }).map(s => {
     const sach = !!(vsK && tsSekceSachty(s.sekce));
-    /* BO #837: šachta bez opláštění — jen typ, pevně „bez opláštění". */
+    /* BO #837: šachta bez opláštění — vybrané řádky pevně „bez opláštění". */
     if (s.sekce === 'OPLÁŠTĚNÍ ŠACHTY' && tsOplBezUi(sach ? sR : r, sach ? sZ : Z))
       return `<h3>${esc(s.sekce)}${sach ? ' – ' + esc(vsNazevAkt) : ''}</h3>`
-        + `<div class="spec-row"><div class="lbl">TYP OPLÁŠTĚNÍ</div><div><div class="spec-odvozene">bez opláštění</div>`
-        + `<div class="note noprint" style="margin:2px 0 0">${esc(TS_OPL_BEZ_POZN)}</div></div>`
-        + `<div><span class="pill src" title="šachta bez opláštění v Kalkulaci OCK">z kalkulace</span></div></div>`;
+        + s.pole.filter(p => TS_OPL_BEZ_RADKY.indexOf(p.id) >= 0).map((p, i) =>
+          `<div class="spec-row"><div class="lbl">${esc(p.label)}</div><div><div class="spec-odvozene">${esc(TS_OPL_BEZ_TEXT)}</div>`
+          + (i === 0 ? `<div class="note noprint" style="margin:2px 0 0">${esc(TS_OPL_BEZ_POZN)}</div>` : '') + `</div>`
+          + `<div><span class="pill src" title="šachta bez opláštění v Zadání šachty">z kalkulace</span></div></div>`).join('');
     return `<h3>${esc(s.sekce)}${sach ? ' – ' + esc(vsNazevAkt) : ''}</h3>` + s.pole.map(p => specRow(p, sach)).join('') +
       (s.sekce === 'SOUČÁSTÍ DODÁVKY NENÍ' ? extraNeni : '') +   // PG #2: vlastní řádky na konci sekce
       (s.pozn ? `<div class="note">${esc(s.pozn)}</div>` : '');

@@ -860,7 +860,7 @@ const NAD_DVERMI_POPISY = [['bez', 'bez'], ['sklo', 'sklo'], ['plech', 'plech'],
  * zrušenou volbu jako vypnutou položku — vybrat ji znovu nejde. */
 function svetlikVolbyHtml(akt) {
   /* BO #837: šachta bez opláštění má světlíky vždy „bez" (Q1, J. V. 30. 11. 2026). */
-  if (typeof oplBez === 'function' && oplBez()) return `<option value="bez" selected title="${esc(OPL_BEZ_SVETLIKY_HLASKA)}">${esc('bez (šachta bez opláštění)')}</option>`;
+  if (typeof oplBez === 'function' && oplBez()) return `<option value="bez" selected title="${esc(OPL_BEZ_SVETLIKY_HLASKA)}">${esc('bez')}</option>`;
   const volby = NAD_DVERMI_POPISY.map(([v, t]) =>
     `<option value="${v}" ${akt === v ? 'selected' : ''}>${esc(t)}</option>`).join('');
   return akt === 'stavba'
