@@ -8,19 +8,21 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v24.11.7** (`4e69c276`, 24. 11. 2026) |
-| testovací web (`test`) | **v27.11.2** (`a40abbbe`, 27. 11. 2026) |
+| testovací web (`test`) | **v27.11.3** (`9d39cd4b`, 27. 11. 2026) |
 
-Test je proti main napřed o 240 commitů.
+Test je proti main napřed o 243 commitů.
 
 ## V testu, ještě ne v main
 
 | # | typ | co | verze |
 |---|---|---|---|
+| #829 (dřív MT3-1) | nález | Tři mutace přežité v Actions Testy #218 (B142 velikost adresáře ZIP, VZ E5b P2 stejný stav, #114 procento v poli s částkou) | v27.11.3 |
 | #824 (dřív K70-I3) | nález | Dotisk staré odeslané nabídky s ruční položkou se liší od originálu (řádek ve specifikaci, rozpis cenového bloku) | v27.11.2 |
 | #823 (dřív K70-N1) | nález | Dotisk cizojazyčné nabídky odeslané před 26. 11. ukazuje planý dialog „Dotisk se změněným slovníkem“ (text „verze 1 → verze 1“) | v27.11.1 |
 | #822 | úkol | Pojistka dočasné značky verze i mimo novinky.py: krok staticke upozorní na hotovou položku s dočasnou značkou v origin/main a origin/test (… | v26.11.3 |
 | #821 | úkol | Varování rucniPolozkaPomer u víc šachet uvádí šachtu (F5) | v26.11.3 |
 | #820 | úkol | Vlastnosti Wordu: náhrada bezpečná i u CDATA / atributu s „>“ / vnořeného prvku (F3); Manager prázdný, autor a iniciály komentářů a sledova… | v26.11.3 |
+| #819 | úkol | Ruční zkouška TX na testu: datum KL 25.11.2026 (#804), V4–V6, #814 PROJ bez fotky, #815 šachta bez opláštění, #808 dotisk jen ke čtení se u… | v27.11.3 |
 | #818 | otázka | Schválit znění TX: V4 překlady EN/DE/FR, #815 texty šachty bez opláštění (požární klasifikace, odvětrání, vnější lešení) a překlady popisků | v26.11.2 |
 | #816 (dřív K66-I1) | nález | Slovník: heslo „… naší STUDII PROVDITELNOSTI projednat …“ s překlepem — po opravě šablony PROJ (#805) by se věta nepřeložila | v26.11.2 |
 | #815 (dřív K65-I1, K65-I2) | otázka | Texty: šachta bez opláštění — zmínky o opláštění mimo blok (požární klasifikace, odvětrání zadní stěnou, lešení vně); V4 česká věta „10 % (… | v26.11.2 |
@@ -115,9 +117,10 @@ Test je proti main napřed o 240 commitů.
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | seznam polí pro #597 a uživatel tokenu (B1, B2) |
 | #805 (dřív K61-I4) | nález | Překlep „PROVDITELNOSTI“ v šabloně nabídky PROJ | zveřejnit opravenou šablonu nabídky PROJ (čeština v8, na testu 26. 11.) i na main — postup v STAV_KOLO66 (claude/testovani-4) |
 | #806 (dřív K60-I1) | otázka | Automatizace Pipedrive „Pojmenování nového dealu v4“ přepíše při založení dealu „Číslo nabídky (CN)“ na CN-<id> → existující kalkulaci nejd… | 27. 11. projde pojmenování CN a sladí s nastavením Pipedrive (návod vs. úprava automatizace) |
+| #817 | úkol | Datový úkol: šablona CN v19 (4 jazyky) — {{NAB_ZARUKA}} v bloku značek (V5), poznámky k ceně jako seznam (V6), DE/EN/FR popisky (#815) | CN v19 je na testu (kolo 70A, 27. 11.); nahrát na main se sloučením — postup a SHA ve STAV_KOLO70A |
 
 K tomu 15 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 44: J. V. 34, kolega 5, koordinace 2, dávka 3. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 44: J. V. 35, kolega 4, koordinace 1, dávka 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.

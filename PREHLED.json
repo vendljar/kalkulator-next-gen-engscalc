@@ -7,12 +7,21 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "a40abbbe",
-  "verze": "v27.11.2",
+  "sha": "9d39cd4b",
+  "verze": "v27.11.3",
   "datum": "27. 11. 2026"
  },
- "test_navic_commitu": 240,
+ "test_navic_commitu": 243,
  "v_testu_ne_v_main": [
+  {
+   "id": "829",
+   "typ": "nalez",
+   "nazev": "Tři mutace přežité v Actions Testy #218 (B142 velikost adresáře ZIP, VZ E5b P2 stejný stav, #114 procento v poli s částkou)",
+   "alias": [
+    "MT3-1"
+   ],
+   "verze": "v27.11.3"
+  },
   {
    "id": "824",
    "typ": "nalez",
@@ -48,6 +57,12 @@
    "typ": "ukol",
    "nazev": "Vlastnosti Wordu: náhrada bezpečná i u CDATA / atributu s „>“ / vnořeného prvku (F3); Manager prázdný, autor a iniciály komentářů a sledova…",
    "verze": "v26.11.3"
+  },
+  {
+   "id": "819",
+   "typ": "ukol",
+   "nazev": "Ruční zkouška TX na testu: datum KL 25.11.2026 (#804), V4–V6, #814 PROJ bez fotky, #815 šachta bez opláštění, #808 dotisk jen ke čtení se u…",
+   "verze": "v27.11.3"
   },
   {
    "id": "818",
@@ -712,14 +727,20 @@
     "K60-I1"
    ],
    "cekaNa": "27. 11. projde pojmenování CN a sladí s nastavením Pipedrive (návod vs. úprava automatizace)"
+  },
+  {
+   "id": "817",
+   "typ": "ukol",
+   "nazev": "Datový úkol: šablona CN v19 (4 jazyky) — {{NAB_ZARUKA}} v bloku značek (V5), poznámky k ceně jako seznam (V6), DE/EN/FR popisky (#815)",
+   "cekaNa": "CN v19 je na testu (kolo 70A, 27. 11.); nahrát na main se sloučením — postup a SHA ve STAV_KOLO70A"
   }
  ],
  "ceka_na_jv_odlozene": 15,
  "nehotove_podle_kdo": {
-  "J. V.": 34,
-  "kolega": 5,
-  "koordinace": 2,
-  "dávka": 3
+  "J. V.": 35,
+  "kolega": 4,
+  "koordinace": 1,
+  "dávka": 4
  },
  "nehotovych": 44
 }
