@@ -677,7 +677,14 @@ function prodServer(stara, zak, relace, ctx) {
   const ted = c.kdy || (c.ted != null && !isNaN(new Date(c.ted)) ? new Date(c.ted).toISOString() : new Date().toISOString());
   const autor = !!stara && String(stara.autor || '').toLowerCase() === email.toLowerCase();
   const sVar = (id) => (stara && Array.isArray(stara.varianty)) ? stara.varianty.find(x => x && x.id === id) : null;
-  const cislo = (z, v) => (typeof variantaCislo === 'function') ? String(variantaCislo(z, v) || '') : '';
+  /* MD2 (#839): číslo z papíru podle dokumentu zámku (K58-N1 / #772, poznámka
+   * dealu #779) — u zakázky jen PROJ (zámek PROJ) číslo PROJ, ne předloha OCK.
+   * Kombinovaná zakázka s číslem OCK vyjde beze změny. Stará historie se nepřepisuje. */
+  const cislo = (z, v) => {
+    const typ = v && v.zamek && v.zamek.zamceno ? v.zamek.typ : '';
+    const p = (typ && typeof zamekCisloPapir === 'function') ? zamekCisloPapir(z, v, typ) : '';
+    return p ? String(p) : ((typeof variantaCislo === 'function') ? String(variantaCislo(z, v) || '') : '');
+  };
   const historie = prodHistorieOciste(stara && stara.prodejHistorie);
   const pridej = (z) => historie.push(Object.assign({ kdo: email, kdy: ted }, z));
   /* odemčení: uložený prodej, který v příchozí verzi není */

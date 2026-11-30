@@ -19,9 +19,12 @@
  *   - onlineUloz: synchronní výjimka při odeslání nenechá pracuje = true.
  * Prohlížečový průchod: overit_k70n3_kopie_lista.mjs.
  *
+ *   - MD2 (#836 N1): opuštěná kopie běží dál; druhý klik se odmítne, dokud
+ *     původní slib neskončí (KOPIE_DISK.bezi, nezávislé na limitu).
  * Pojistka: na 86a30c1 (integrace před opravou; funkce shodná s main
  * 4e69c27) 6 OK / 27 FAIL; na e7bd9bd (první část opravy bez limitů)
  * 18 OK / 15 FAIL; po opravě 33 / 0.
+ * MD2: na aa847d7 (před MD2) 38 OK / 7 FAIL; po opravě 45 / 0.
  * Spuštění: node src/test_k70n3_kopie_lista.js
  * ============================================================ */
 const fs = require('fs');
@@ -51,7 +54,7 @@ function slozka(o = {}) {
 }
 
 function kontext(o = {}) {
-  const c = { Promise, String, Error, Object, DOMException, setTimeout, clearTimeout, zpravy: [], modaly: [], vyber: 0,
+  const c = { Promise, String, Error, Object, DOMException, setTimeout, clearTimeout, zpravy: [], modaly: [], vyber: 0, provedeno: 0,
     ULO_KOPIE_DISK_SLOZKA: SL,
     ONLINE_STAV: { pracuje: false, kopieDiskCeka: { duvod: 'slozka', text: 'čeká' } },
     jeAdminOnline: () => true, render: () => {},
@@ -61,7 +64,8 @@ function kontext(o = {}) {
     kopieDiskIdb: () => Promise.resolve(true),
     uloPravo: async (h, tiche) => { const s = await h.queryPermission(); if (s === 'granted') return true; if (tiche) return false; return (await h.requestPermission()) === 'granted'; },
     kopieDiskVelikost: (b) => b + ' B', kopieDiskUklidText: () => '',
-    kopieDiskProved: async () => { if (o.visi === 'kopie') return NIKDY(); if (o.provedChyba) throw new Error(o.provedChyba); return { soubor: 'otisk_main_2026-11-30_0300.json.gz', velikostB: 2048, puvod: 'nocni-otisk', otisk: '2026-11-30' }; },
+    kopieDiskProved: async () => { c.provedeno++; if (o.visi === 'kopie') return NIKDY();
+      if (o.rucne) return new Promise((res, rej) => { c.dobehni = () => res({ soubor: 'otisk_main_2026-11-30_0300.json.gz', velikostB: 2048, puvod: 'nocni-otisk', otisk: '2026-11-30' }); c.selzi = () => rej(new Error('zápis selhal')); }); if (o.provedChyba) throw new Error(o.provedChyba); return { soubor: 'otisk_main_2026-11-30_0300.json.gz', velikostB: 2048, puvod: 'nocni-otisk', otisk: '2026-11-30' }; },
     window: {} };
   c.KOPIE_DISK = { slozka: o.slozka || null, nacteno: true, pravoPredem: null };
   if (o.limit) c.KOPIE_DISK.limitMs = { slozka: LIMIT, sonda: LIMIT, pravo: LIMIT, vyber: LIMIT, kopie: LIMIT };
@@ -162,6 +166,37 @@ const modal = (c) => (c.modaly[c.modaly.length - 1] || ['', ''])[0];
   }
   test('K70-N3 limit: aplikace má výchozí limity všech kroků',
     /limitMs: \{ slozka: \d+, sonda: \d+, pravo: \d+, vyber: \d+, kopie: \d+ \}/.test(zdroj), '');
+  /* ---- MD2 (#836 N1, revize Fable): opuštěná kopie běží dál → druhý klik odmítnut ---- */
+  const mdBezi = async (konec, nazev) => {
+    const c = kontext({ limit: true, slozka: slozka(), rucne: true });
+    const v1 = await c.ted();
+    test('MD2 ' + nazev + ': první klik — kopie po limitu opuštěna, pracuje = false',
+      v1 === false && /^Kopie se nedokončila — /.test(modal(c)) && c.ONLINE_STAV.pracuje === false && c.provedeno === 1, [v1, modal(c)]);
+    const ceka = c.ONLINE_STAV.kopieDiskCeka;
+    const v2 = await c.ted();
+    test('MD2 ' + nazev + ': druhý klik, dokud původní slib běží → odmítnut hláškou „Předchozí kopie ještě dobíhá…“, druhá kopie se nespustí',
+      v2 === false && c.provedeno === 1 && /^Předchozí kopie ještě dobíhá/.test(modal(c)) && c.ONLINE_STAV.pracuje === false,
+      [v2, c.provedeno, modal(c)]);
+    test('MD2 ' + nazev + ': odmítnutí nepřepíše důvod v liště (kopieDiskCeka) ani nesáhne na výběr složky',
+      c.ONLINE_STAV.kopieDiskCeka === ceka && c.vyber === 0);
+    konec(c);
+    await new Promise(r => setTimeout(r, 5));
+    test('MD2 ' + nazev + ': po skončení původního slibu příznak zhasne', !c.KOPIE_DISK.bezi);
+    const v3 = await Promise.race([c.ted(), new Promise(r => setTimeout(() => r('VISÍ'), 50))]);
+    test('MD2 ' + nazev + ': třetí klik po doběhnutí → nová kopie se spustí', c.provedeno === 2, [v3, c.provedeno]);
+  };
+  await mdBezi(c => c.dobehni(), 'doběhnutí');
+  await mdBezi(c => c.selzi(), 'selhání');
+  {
+    const c = kontext({ slozka: slozka() });
+    const v = await c.ted();
+    test('MD2: běžná kopie bez limitu příznak po sobě uvolní', v === true && !c.KOPIE_DISK.bezi);
+  }
+  {
+    const auto = usek('async function onlineKopieDiskAuto(', '/* #571 DZ: žádost o právo zápisu');
+    test('MD2: kopie po přihlášení drží týž příznak a při běžící kopii nezačne',
+      /if \(KOPIE_DISK\.bezi\) return kopieDiskCeka\(/.test(auto) && /await kopieDiskBezi\(kopieDiskProved\(h, hesloPrihlaseni\)\)/.test(auto), '');
+  }
   /* ---- onlineUloz: synchronní výjimka při odeslání ---- */
   {
     const i = uloz.indexOf('  ONLINE_STAV.pracuje = true;\n  let odeslani;');
