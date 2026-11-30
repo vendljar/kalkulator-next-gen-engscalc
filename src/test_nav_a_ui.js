@@ -69,6 +69,14 @@ const reset = () => { S.api = []; S.hlasky = []; S.otevreno = 0; S.volbaMoznosti
     && /Odkaz na kalkulaci: dnes prázdný/.test(S.volbaText) && /nedoplňuje/.test(S.volbaText), S.volbaText);
   test('po navázání se zakázka načte znovu', S.otevreno === 1);
 
+  reset(); S.volba = 'cn';
+  const api0 = ctx.onlineApi;
+  ctx.onlineApi = async (c, telo) => (telo.akce === 'navazat' ? { ok: true, deal: 4711, zapsano: { odkaz: true, cn: true },
+    varovani: ['Po zápisu má deal jiné hodnoty — nejspíš automatizace v Pipedrive.'] } : api0(c, telo));
+  await f('pdNavazatUI')();
+  ctx.onlineApi = api0;
+  test('P6: varování po zápisu (automatizace) se ukáže hláškou', S.hlasky.some((x) => /automatizace/.test(x)), S.hlasky);
+
   reset(); S.volba = 'bez';
   await f('pdNavazatUI')();
   test('„Navázat bez přepisu CN“ → prepisCn false', S.api.length === 2 && S.api[1].prepisCn === false, S.api);

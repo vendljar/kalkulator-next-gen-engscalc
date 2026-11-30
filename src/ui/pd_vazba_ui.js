@@ -226,7 +226,10 @@ async function pdNavazatUI() {
     const o = await onlineApi('/api/pd/vazba', { soubor, akce: 'navazat', deal, otisk: n.otisk, prepisCn: v === 'cn', odmitnutyPresto: !!n.odmitnuty });
     if (typeof historieOznacUlozeno === 'function') historieOznacUlozeno();
     await onlineOtevri(soubor);
-    onlineZprava('Zakázka navázaná na deal ' + o.deal + (o.zapsano && o.zapsano.cn ? ' (číslo nabídky v dealu přepsáno).' : '.'));
+    const var_ = o.varovani || [];
+    onlineZprava('Zakázka navázaná na deal ' + o.deal + (o.zapsano && o.zapsano.cn ? ' (číslo nabídky v dealu přepsáno).' : '.')
+      + (var_.length ? ' ' + var_.join(' ') : ''), var_.length ? 'varovani' : undefined);
+    if (var_.length) await hlaska(var_.join('\n'));
     render();
   } catch (e) {
     await hlaska('Navázání se nepovedlo: ' + e.message);

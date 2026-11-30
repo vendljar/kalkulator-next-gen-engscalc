@@ -18,9 +18,10 @@ const KLIC = 'kng-test-webhook-klic-0123456789abcdefghijklmnop';
 process.env.PIPEDRIVE_WEBHOOK_KLIC = KLIC;
 
 const pamet = new Map();
+let selzeZapis = '';   // P2: zápis tohoto klíče zakázek selže (pád úložiště po PATCH)
 globalThis.__TEST_ULOZISTE = (nazev) => ({
   async cti(k) { return pamet.has(nazev + '/' + k) ? JSON.parse(pamet.get(nazev + '/' + k)) : null; },
-  async zapis(k, v) { pamet.set(nazev + '/' + k, JSON.stringify(v)); },
+  async zapis(k, v) { if (nazev === 'zakazky' && k === selzeZapis) throw new Error('úložiště nedostupné (test)'); pamet.set(nazev + '/' + k, JSON.stringify(v)); },
   async seznam(prefix) { return [...pamet.keys()].filter(x => x.startsWith(nazev + '/' + (prefix || ''))).map(x => x.slice(nazev.length + 1)); },
   async smaz(k) { pamet.delete(nazev + '/' + k); },
 });
@@ -357,7 +358,8 @@ puvodniLog('\n===== SOUBĚH (OTISK) =====\n');
   const w = await (await webhook(new Request('https://testweb.example/api/pd/webhook', { method: 'POST',
     headers: { 'content-type': 'application/json', 'x-kalkulator-klic': KLIC }, body: JSON.stringify({ dealId: hotovo.deal.id }) }))).json();
   const v = zakazka(hotovo.soubor).pdVazbaWebhook;
-  test('webhook na ručně navázaný deal: vazba zůstane potvrzená se zdrojem „rucne“', w.ok && w.soubor === hotovo.soubor
+  test('P7: webhook na ručně navázaný deal najde zakázku (rejstřík), jen aktualizuje; vazba potvrzená se zdrojem „rucne“', w.ok && w.soubor === hotovo.soubor
+    && w.akce === 'aktualizovano'
     && v.stav === 'potvrzeno' && v.zdroj === 'rucne', [w.chyba, v]);
 }
 
@@ -368,13 +370,18 @@ puvodniLog('\n===== ODMÍTNUTÝ DEAL, PODVRH ZDROJE, STROP, VYPNUTÝ ZÁPIS ====
   const d = volnyDeal('open');
   const soubor = await novaZakazka('odmítnutý', (z) => { z.pdDealyOdmitnute = [String(d.id)]; });
   /* pdDealyOdmitnute píše jen server — podstrčit do uložené verze přímo. */
-  const g = zakazka(soubor); g.pdDealyOdmitnute = [String(d.id)]; pamet.set('zakazky/z/' + soubor, JSON.stringify(g));
+  const g = zakazka(soubor); g.pdDealyOdmitnute = [String(d.id)];
+  g.pdVazbaWebhook = { deal: String(d.id), kdy: '2026-11-29T08:00:00.000Z', cislo: 'CN-X', strana: 'ock', stav: 'zruseno', ares: '', doplneno: [] };
+  pamet.set('zakazky/z/' + soubor, JSON.stringify(g));
   const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
   test('odmítnutý deal: náhled 200 s příznakem odmitnuty', n1.status === 200 && n1.odmitnuty === true, n1);
   let r = await vazba({ soubor, akce: 'navazat', deal: String(d.id), otisk: n1.otisk, prepisCn: false }, cA);
   test('… bez „přesto navázat“ 409 odmitnuty, nic se nezapsalo', r.status === 409 && r.kod === 'odmitnuty' && !zakazka(soubor).pdDealId, r);
   r = await vazba({ soubor, akce: 'navazat', deal: String(d.id), otisk: n1.otisk, prepisCn: false, odmitnutyPresto: true }, cA);
   test('… s „přesto navázat“ 200 a deal z odmítnutých vypadne', r.status === 200 && !(zakazka(soubor).pdDealyOdmitnute || []).includes(String(d.id)), r);
+  const ov = await pdDealPatriZakazce(zakazka(soubor), String(d.id), {}, G);
+  test('P3: zrušená vazba nahrazena potvrzenou — ověření zápisu (odeslání / prodej) projde', ov.ok && ov.zdroj === 'vazba'
+    && zakazka(soubor).pdVazbaWebhook.stav === 'potvrzeno', ov);
 }
 {
   /* Klient si vazbu „rucne“ / potvrzenou běžným uložením nepodstrčí. */
@@ -426,6 +433,85 @@ stropReset();
   stropReset();
   for (let i = 0; i < 21; i++) posledni = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cV);
   test('strop náhledů na uživatele (20/h) → 429', posledni.status === 429 && /příliš často/.test(posledni.chyba || ''), posledni);
+}
+
+stropReset();
+puvodniLog('\n===== P2 / P5 / P6 / P7 / P9 (revize Fable) =====\n');
+{
+  /* P2: PATCH proběhl, zápis zakázky spadl → jasná hláška; opakování bez druhého PATCH. */
+  const soubor = await novaZakazka('P2 pád po PATCH');
+  const d = volnyDeal('open');
+  nastavCn(d, 'CN-P2-CIZI');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
+  selzeZapis = 'z/' + soubor;
+  const t0 = tela().length;
+  let r = await vazba({ soubor, akce: 'navazat', deal: String(d.id), otisk: n1.otisk, prepisCn: true }, cA);
+  selzeZapis = '';
+  test('P2: pád zápisu zakázky po PATCH → 500 vazbaNeulozena „odkaz zapsán … opakujte“', r.status === 500 && r.kod === 'vazbaNeulozena'
+    && /je zapsaný/.test(r.chyba || '') && /opakujte/.test(r.chyba || '') && tela().length === t0 + 1 && !zakazka(soubor).pdDealId, r);
+  const n2 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
+  test('P2: nový náhled — deal není „obsazený“ (odkaz míří sem), CN už sedí', n2.status === 200 && n2.odkaz.dnes === 'nas' && n2.cn.sedi, n2);
+  const p0 = pozadavky().length;
+  r = await vazba({ soubor, akce: 'navazat', deal: String(d.id), otisk: n2.otisk, prepisCn: true }, cA);
+  const zapisy = pozadavky().slice(p0).filter((x) => !x.startsWith('GET '));
+  test('P2: opakování 200, do Pipedrive podruhé nic, vazba a protokol dopsané', r.status === 200 && zapisy.length === 0
+    && zakazka(soubor).pdVazbaWebhook.stav === 'potvrzeno' && /odkaz už v dealu byl/.test(zakazka(soubor).protokol.map((x) => x.co).join(' ')), [r, zapisy]);
+}
+{
+  /* P6: automatizace vrátí CN po PATCH → varování v odpovědi a v protokolu, vazba platí. */
+  const soubor = await novaZakazka('P6 automatizace');
+  const d = volnyDeal('open');
+  nastavCn(d, 'CN-P6-CIZI');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
+  let poPatch = false;
+  SIM.pdSimNastav({ poPozadavku: (q) => {
+    if (q === 'PATCH /api/v2/deals/' + d.id) poPatch = true;
+    else if (poPatch && q === 'GET /api/v2/deals/' + d.id) nastavCn(d, 'CN-VRACENO-AUTOMATIZACI');
+  } });
+  const p0 = pozadavky().length;
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(d.id), otisk: n1.otisk, prepisCn: true }, cA);
+  SIM.pdSimNastav({ poPozadavku: null });
+  const po = pozadavky().slice(p0);
+  test('P6: kontrolní čtení po PATCH (GET po PATCH), pořád jediný zápis', po.filter((x) => !x.startsWith('GET ')).length === 1
+    && po.lastIndexOf('GET /api/v2/deals/' + d.id) > po.indexOf('PATCH /api/v2/deals/' + d.id), po);
+  test('P6: vrácené CN → varování v odpovědi i protokolu, vazba potvrzená', r.status === 200 && (r.varovani || []).some((x) => /automatizace/.test(x))
+    && /automatizace/.test(zakazka(soubor).protokol.map((x) => x.co).join(' ')) && zakazka(soubor).pdVazbaWebhook.stav === 'potvrzeno', r);
+}
+{
+  /* P7: „Zrušit vazbu“ u ručně navázané zakázky jako u webhookové. */
+  const soubor = await novaZakazka('P7 zrušení');
+  const d = volnyDeal('open');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
+  await vazba({ soubor, akce: 'navazat', deal: String(d.id), otisk: n1.otisk, prepisCn: false }, cA);
+  const r = await vazba({ soubor, akce: 'zrusit' }, cA);
+  const z = zakazka(soubor);
+  test('P7: zrušení ruční vazby — odkaz z dealu pryč, deal do odmítnutých, rejstřík webhooku smazán', r.status === 200 && r.odkazVDealu === 'smazano'
+    && !d.custom_fields[HASH_ODKAZ] && (z.pdDealyOdmitnute || []).includes(String(d.id)) && !z.pdDealId && !pamet.has('pd_webhook/deal:' + d.id), r);
+}
+{
+  /* P5: navrhované číslo — jen PROJ = číslo PROJ; víc zákazníků = bez písmene; odeslaná = číslo z papíru. */
+  const zp = { jenProj: true, cislo: '2026 - OPR - CN - 1', projHlavicka: { cislo: '2026 - OVP - CN - 77' }, varianty: [{ id: 'v1', ridici: true, data: {} }] };
+  test('P5: zakázka jen PROJ → číslo PROJ', NAV.pdNavazaniCisloRidici(zp) === '2026 - OVP - CN - 77', NAV.pdNavazaniCisloRidici(zp));
+  const stub = { ridiciVarianta: (z) => z.varianty[0], vzRezim: () => true, zakazkaCisloVedouci: () => 'CN-500', variantaPriponaVZakazce: () => 2,
+    variantaCisloDialog: () => 'CN-500.2-B' };
+  const zv = { varianty: [{ id: 'v2', ridici: true, zamek: { zamceno: true } }] };
+  test('P5: víc zákazníků → číslo řídícího bez písmene (CN-500.2)', NAV.pdNavazaniCisloRidici(zv, stub) === 'CN-500.2', NAV.pdNavazaniCisloRidici(zv, stub));
+  test('P5: jeden zákazník, odeslaná řídící → číslo z papíru', NAV.pdNavazaniCisloRidici(zv, { ...stub, vzRezim: () => false, variantaCisloDialog: () => 'CN-500.2' }) === 'CN-500.2');
+  test('P5: neodeslaná → základ vedoucí strany + přípona', NAV.pdNavazaniCisloRidici({ varianty: [{ id: 'v1' }] }, { ...stub, vzRezim: () => false }) === 'CN-500.2');
+  test('P6 funkce: sedí → prázdné, jiné CN → varování, nečitelný deal → varování',
+    NAV.pdNavazaniKontrolaPoZapisu({ custom_fields: { o: 'L', c: 'N' } }, 'o', 'c', 'L', 'N') === ''
+    && /číslo nabídky/.test(NAV.pdNavazaniKontrolaPoZapisu({ custom_fields: { o: 'L', c: 'X' } }, 'o', 'c', 'L', 'N'))
+    && /nepodařilo/.test(NAV.pdNavazaniKontrolaPoZapisu(null, 'o', 'c', 'L', 'N')));
+}
+{
+  /* P9: strop náhledů na deal (30/h) přes víc uživatelů. */
+  stropReset();
+  const soubor = await novaZakazka('P9 strop dealu');
+  const d = volnyDeal('open');
+  let r;
+  for (let i = 0; i < 20; i++) r = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
+  for (let i = 0; i < 11; i++) r = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cV);
+  test('P9: strop náhledů jednoho dealu (30/h, víc uživatelů) → 429', r.status === 429 && /tohoto dealu/.test(r.chyba || ''), r);
 }
 
 test('test nesáhl na síť', venku.length === 0, venku);

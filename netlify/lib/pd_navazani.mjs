@@ -25,6 +25,8 @@ import { pdProdejCnSedi } from './pd_prodej.mjs';
 
 /* Strop potvrzení navázání na jeden deal za hodinu (čerpají i neúspěšné; vzor B217). */
 export const PD_NAVAZANI_STROP_DEAL = 10;
+/* Časový rozpočet celého požadavku navázání (pod limitem funkce Netlify 10 s). */
+export const PD_NAVAZANI_CELKEM_MS = 8000;
 export const PD_NAVAZANI_DEAL_TVAR = /^[1-9][0-9]{0,9}$/;
 export const PD_NAVAZANI_KROK_B = ' Přepojení na jiný deal zatím aplikace neumí (krok B) — nic se nezměnilo.';
 
@@ -68,13 +70,26 @@ export function pdNavazaniObsazeno({ deal, soubor, indexSoubor, indexPdDeal, odk
   return null;
 }
 
-/* Číslo řídící varianty (jako v dialozích odeslání, #833 / #825). */
+/* Číslo řídící varianty, které navázání navrhne do CN dealu (P5, revize Fable):
+ *   · zakázka s jedním zákazníkem a ODESLANOU (zamčenou) řídící variantou →
+ *     číslo jako na papíře (variantaCisloDialog: zámek, u PROJ číslo PROJ, #825);
+ *   · jinak — i u víc zákazníků (deal vede řídící zákazník, VZ-E4) — základ =
+ *     číslo VEDOUCÍ strany (zakazkaCisloVedouci: u zakázky jen PROJ číslo PROJ)
+ *     + přípona řídící varianty, BEZ písmene zákazníka. */
 export function pdNavazaniCisloRidici(zak, G = globalThis) {
   const vs = zak && Array.isArray(zak.varianty) ? zak.varianty.filter((x) => x && typeof x === 'object') : [];
   if (!vs.length) return '';
   const r = typeof G.ridiciVarianta === 'function' ? G.ridiciVarianta({ varianty: vs }) : (vs.find((x) => x.ridici) || vs[0]);
-  return String((typeof G.variantaCisloDialog === 'function' ? G.variantaCisloDialog(zak, r)
-    : typeof G.variantaCislo === 'function' ? G.variantaCislo(zak, r) : '') || '');
+  const vz = typeof G.vzRezim === 'function' && G.vzRezim(zak);
+  const zamcena = !!(r && r.zamek && r.zamek.zamceno);
+  if (!vz && zamcena && typeof G.variantaCisloDialog === 'function') {
+    const c = String(G.variantaCisloDialog(zak, r) || '');
+    if (c) return c;
+  }
+  const zaklad = String((typeof G.zakazkaCisloVedouci === 'function' ? G.zakazkaCisloVedouci(zak) : zak.cislo) || '').replace(/\s+$/, '');
+  if (!zaklad) return '';
+  const pr = typeof G.variantaPriponaVZakazce === 'function' ? G.variantaPriponaVZakazce(zak, r) : 0;
+  return pr ? zaklad + '.' + pr : zaklad;
 }
 
 /* CN dealu × zakázka: { cisloZak, cnDnes, cnNove, sedi, chybi }.
@@ -102,6 +117,18 @@ export function pdNavazaniOtisk({ deal, updateTime, patchBezCn, patchSCn, razitk
   const t = JSON.stringify({ d: String(deal), u: String(updateTime || ''), p0: patchBezCn || null, p1: patchSCn || null,
     r: String(razitko || ''), o: !!odmitnuty });
   return createHash('sha256').update(t).digest('hex').slice(0, 32);
+}
+
+/* P6: kontrolní čtení po PATCH — '' = sedí, jinak varování (automatizace účtu). */
+export function pdNavazaniKontrolaPoZapisu(d, hashOdkaz, hashCn, nasOdkaz, cnZapsane) {
+  if (!d || typeof d !== 'object') return 'Deal se po zápisu nepodařilo znovu přečíst — zkontrolujte v Pipedrive odkaz na kalkulaci a číslo nabídky.';
+  const cf = (d.custom_fields && typeof d.custom_fields === 'object') ? d.custom_fields : {};
+  const txt = (x) => (x == null ? '' : String(typeof x === 'object' && 'value' in x ? x.value : x)).trim();
+  const r = [];
+  if (hashOdkaz && txt(cf[hashOdkaz]) !== nasOdkaz) r.push('odkaz na kalkulaci');
+  if (cnZapsane && hashCn && txt(cf[hashCn]) !== cnZapsane) r.push('číslo nabídky (' + (txt(cf[hashCn]) || 'prázdné') + ')');
+  return r.length ? 'Po zápisu má deal jiné hodnoty, než se zapsaly: ' + r.join(', ')
+    + ' — nejspíš automatizace v Pipedrive. Vazba platí; hodnoty v dealu zkontrolujte.' : '';
 }
 
 /* Odmítnutý deal u této zakázky (zrušená vazba) — navázat jen výslovně. */

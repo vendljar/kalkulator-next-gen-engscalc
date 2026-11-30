@@ -339,6 +339,10 @@ function najdiSady() {
  *   proc   … co by se v praxi pokazilo, kdyby tuhle chybu někdo udělal doopravdy
  * ============================================================ */
 const MUTACE = [
+  { nazev: "[NAVA] P6 varování po zápisu se neukáže", soubor: "ui/pd_vazba_ui.js",
+    hledej: "    if (var_.length) await hlaska(var_.join('\\n'));",
+    nahrad: "",
+    proc: "obchodník by nevěděl, že automatizace v Pipedrive vrátila CN", sady: ["test_nav_a_ui.js"] },
   /* NAV-A (30. 11. 2026): #835 krok A — tlačítko „Navázat na deal…“ a dialog. Hlídá
    * src/test_nav_a_ui.js; server netlify/mutace.mjs [NAVA]. */
   { nazev: "[NAVA] tlačítko Navázat na deal… všem", soubor: "ui/pd_vazba_ui.js",
