@@ -8,14 +8,15 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v24.11.7** (`4e69c276`, 24. 11. 2026) |
-| testovací web (`test`) | **v27.11.3** (`9d39cd4b`, 27. 11. 2026) |
+| testovací web (`test`) | **v30.11.1** (`44638b53`, 30. 11. 2026) |
 
-Test je proti main napřed o 243 commitů.
+Test je proti main napřed o 250 commitů.
 
 ## V testu, ještě ne v main
 
 | # | typ | co | verze |
 |---|---|---|---|
+| #831 (dřív MT4) | úkol | MT4: nechycené mutace krycího listu RP (T2b, N1 D2) po K70-I3 + robustní harness overit_pp_pripominky | v30.11.1 |
 | #829 (dřív MT3-1) | nález | Tři mutace přežité v Actions Testy #218 (B142 velikost adresáře ZIP, VZ E5b P2 stejný stav, #114 procento v poli s částkou) | v27.11.3 |
 | #824 (dřív K70-I3) | nález | Dotisk staré odeslané nabídky s ruční položkou se liší od originálu (řádek ve specifikaci, rozpis cenového bloku) | v27.11.2 |
 | #823 (dřív K70-N1) | nález | Dotisk cizojazyčné nabídky odeslané před 26. 11. ukazuje planý dialog „Dotisk se změněným slovníkem“ (text „verze 1 → verze 1“) | v27.11.1 |
@@ -93,6 +94,7 @@ Test je proti main napřed o 243 commitů.
 |---|---|---|---|---|
 | #614 (dřív K40-N1) | Vada ceny v main: po přepnutí typu šachty se čelní sklo přejmenuje a zůstane vyřazené (opraveno v testu v12.11.1) | 40 | oprava ve verzi v12.11.1, v testu ještě ne | — |
 | #775 (dřív K58-I2) | Nová kalkulace: šachta bez opláštění bez plastových kotev, cestovného a čištění | 58 | opraveno v testu (v25.11.3), v main ne | — |
+| #838 (dřív S2) | Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí) | 70 | otevřená | dávka: S2 — kontrola zadání šachet 2+ na serveru, revize Fable |
 
 ## Čeká na J. V.
 
@@ -105,7 +107,6 @@ Test je proti main napřed o 243 commitů.
 | #117 | úkol | CRM-18 — Souběžný zápis a synchronizace změn z CRM | rozhodnutí o nedopsaných polích v CRM (odsunuto 10. 8. 2026) |
 | #172 | úkol | Dokončení auditu mimo cloud: zámek závislostí, etag, brzda v Netlify | lokální `npm install --package-lock-only` a pár kliknutí v administraci Netlify |
 | #222 | otázka | Nálezy čekající na rozhodnutí J. V.: V8, N1, N5, V9, V10, V11, V13, V17, V24 | rozhodnutí J. V. — sloupec „Rozhodnutí J. V.“ na listu Nálezy (sešit VYHODNOCENI_TESTU_KALKULACE); testem se do té doby jen potvrzuje, že se chování nezměnilo |
-| #617 (dřív B3, B0.1) | rozhodnutí | Víc šachet na ostrém webu (main) — po ruční zkoušce na testu se zapnutým vypínačem | zapnutí víc šachet na main zatím ne (25. 11. 2026); znovu na pokyn |
 | #625 (dřív K44-I1, B7, B0.8) | úkol | Sazby skladebných můstků v ceníku testu, pak samostatné kolo na můstky | sazby doplní v testu (odložit s datem; sekce Můstky je prázdná, cena se nekazí) |
 | #627 (dřív DP-D1–D8, DP-T1) | otázka | DP #573 termín DPZ a dotazy obchodu D1–D8, T1 | rozhodnout (obsah v artefaktu dotazů) |
 | #629 | rozhodnutí | Jmenovat kolegu s rolí administrátora (jen test) | jmenuje |
@@ -115,12 +116,10 @@ Test je proti main napřed o 243 commitů.
 | #643 | úkol | Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6) | nahrát upravený skill (mimo repo) |
 | #726 (dřív VZD-N1) | úkol | Zastaralé řádky termínu DPZ ve Firmě: oprava dat testu + varování v aplikaci | bod 3 — zkontrolovat Firmu na main (test bod 1 není potřeba: výchozí znění, 26. 11.) |
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | seznam polí pro #597 a uživatel tokenu (B1, B2) |
-| #805 (dřív K61-I4) | nález | Překlep „PROVDITELNOSTI“ v šabloně nabídky PROJ | zveřejnit opravenou šablonu nabídky PROJ (čeština v8, na testu 26. 11.) i na main — postup v STAV_KOLO66 (claude/testovani-4) |
-| #806 (dřív K60-I1) | otázka | Automatizace Pipedrive „Pojmenování nového dealu v4“ přepíše při založení dealu „Číslo nabídky (CN)“ na CN-<id> → existující kalkulaci nejd… | 27. 11. projde pojmenování CN a sladí s nastavením Pipedrive (návod vs. úprava automatizace) |
-| #817 | úkol | Datový úkol: šablona CN v19 (4 jazyky) — {{NAB_ZARUKA}} v bloku značek (V5), poznámky k ceně jako seznam (V6), DE/EN/FR popisky (#815) | CN v19 je na testu (kolo 70A, 27. 11.); nahrát na main se sloučením — postup a SHA ve STAV_KOLO70A |
+| #806 (dřív K60-I1) | otázka | Automatizace Pipedrive „Pojmenování nového dealu v4“ přepíše při založení dealu „Číslo nabídky (CN)“ na CN-<id> → existující kalkulaci nejd… | návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK |
 
 K tomu 15 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 44: J. V. 35, kolega 4, koordinace 1, dávka 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 48: J. V. 32, kolega 4, koordinace 3, dávka 9. Výpis: `python3 roadmapa/roadmapa.py --zive`.

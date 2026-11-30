@@ -7,12 +7,21 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "9d39cd4b",
-  "verze": "v27.11.3",
-  "datum": "27. 11. 2026"
+  "sha": "44638b53",
+  "verze": "v30.11.1",
+  "datum": "30. 11. 2026"
  },
- "test_navic_commitu": 243,
+ "test_navic_commitu": 250,
  "v_testu_ne_v_main": [
+  {
+   "id": "831",
+   "typ": "ukol",
+   "nazev": "MT4: nechycené mutace krycího listu RP (T2b, N1 D2) po K70-I3 + robustní harness overit_pp_pripominky",
+   "alias": [
+    "MT4"
+   ],
+   "verze": "v30.11.1"
+  },
   {
    "id": "829",
    "typ": "nalez",
@@ -585,6 +594,17 @@
    "kolo": "58",
    "stav": "opraveno v testu (v25.11.3), v main ne",
    "cekaNa": "—"
+  },
+  {
+   "id": "838",
+   "typ": "nalez",
+   "nazev": "Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí)",
+   "alias": [
+    "S2"
+   ],
+   "kolo": "70",
+   "stav": "otevřená",
+   "cekaNa": "dávka: S2 — kontrola zadání šachet 2+ na serveru, revize Fable"
   }
  ],
  "ceka_na_jv": [
@@ -629,16 +649,6 @@
    "typ": "otazka",
    "nazev": "Nálezy čekající na rozhodnutí J. V.: V8, N1, N5, V9, V10, V11, V13, V17, V24",
    "cekaNa": "rozhodnutí J. V. — sloupec „Rozhodnutí J. V.“ na listu Nálezy (sešit VYHODNOCENI_TESTU_KALKULACE); testem se do té doby jen potvrzuje, že se chování nezměnilo"
-  },
-  {
-   "id": "617",
-   "typ": "rozhodnuti",
-   "nazev": "Víc šachet na ostrém webu (main) — po ruční zkoušce na testu se zapnutým vypínačem",
-   "alias": [
-    "B3",
-    "B0.1"
-   ],
-   "cekaNa": "zapnutí víc šachet na main zatím ne (25. 11. 2026); znovu na pokyn"
   },
   {
    "id": "625",
@@ -711,36 +721,21 @@
    "cekaNa": "seznam polí pro #597 a uživatel tokenu (B1, B2)"
   },
   {
-   "id": "805",
-   "typ": "nalez",
-   "nazev": "Překlep „PROVDITELNOSTI“ v šabloně nabídky PROJ",
-   "alias": [
-    "K61-I4"
-   ],
-   "cekaNa": "zveřejnit opravenou šablonu nabídky PROJ (čeština v8, na testu 26. 11.) i na main — postup v STAV_KOLO66 (claude/testovani-4)"
-  },
-  {
    "id": "806",
    "typ": "otazka",
    "nazev": "Automatizace Pipedrive „Pojmenování nového dealu v4“ přepíše při založení dealu „Číslo nabídky (CN)“ na CN-<id> → existující kalkulaci nejd…",
    "alias": [
     "K60-I1"
    ],
-   "cekaNa": "27. 11. projde pojmenování CN a sladí s nastavením Pipedrive (návod vs. úprava automatizace)"
-  },
-  {
-   "id": "817",
-   "typ": "ukol",
-   "nazev": "Datový úkol: šablona CN v19 (4 jazyky) — {{NAB_ZARUKA}} v bloku značek (V5), poznámky k ceně jako seznam (V6), DE/EN/FR popisky (#815)",
-   "cekaNa": "CN v19 je na testu (kolo 70A, 27. 11.); nahrát na main se sloučením — postup a SHA ve STAV_KOLO70A"
+   "cekaNa": "návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK"
   }
  ],
  "ceka_na_jv_odlozene": 15,
  "nehotove_podle_kdo": {
-  "J. V.": 35,
+  "J. V.": 32,
   "kolega": 4,
-  "koordinace": 1,
-  "dávka": 4
+  "koordinace": 3,
+  "dávka": 9
  },
- "nehotovych": 44
+ "nehotovych": 48
 }

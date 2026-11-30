@@ -10271,7 +10271,8 @@
       "dopadCena": "ano",
       "cekaNa": "dávka: S2 — kontrola zadání šachet 2+ na serveru, revize Fable",
       "nazev": "Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí)",
-      "proc": "Nález Fable 30. 11.; J. V. 30. 11.: hned malá dávka s revizí, do testu po main."
+      "proc": "Nález Fable 30. 11.; J. V. 30. 11.: hned malá dávka s revizí, do testu po main.",
+      "kolo": 70
     }
   ],
   "meta": {
