@@ -1,13 +1,12 @@
-# Novinky v24.11.7
+# Novinky v30.11.1
 
-Oproti v19.11.11. Podrobně: CHANGELOG.md.
+Oproti v24.11.7. Podrobně: CHANGELOG.md.
 
-- Nové: Specifikace OCK: hodnota ZÁBRADLÍ NA PODESTÁCH se v EN/DE/FR tiskla česky + hlídač pevných textů.
-- Nové: Pipedrive: autorem kalkulace založené webhookem je vlastník dealu (ne technický účet).
-- Nové: Kontaktní osoba z dealu jen jméno (bez e-mailu a telefonu).
-- Nové: Kalkulace založená z Pipedrive se otevře rovnou k úpravám (bez zámku čtení).
-- Nové: Číslo nabídky (CN): potvrzení změny, rozpoznání omylu, duplicita, stopa; hledání zakázek zvýraznit.
-- Opraveno: Smlouva o dílo a objednávka PROJ nesly zpracovatele ze snímku zámku místo toho, kdo je tiskne.
-- Opraveno: Smazaná otevřená kalkulace zůstala otevřená a první uložení ji na serveru založilo znovu ze staré kopie.
-- Opraveno: Kalkulace založená webhookem Pipedrive má marži 0 % a ceny dle nabídky 0.
-- Jinak: Hlásí-li aplikace po tisku „čísla nesouhlasí“, obnovte stránku Ctrl+F5, otevřete zakázku znovu a nabídku vytiskněte znovu; dokument z prvního tisku n…
+- Nové: nová kalkulace OCK počítá Engineering jako příplatkovou položku a rezervu i v cenách příplatků (staré kalkulace beze změny).
+- Nové: u šachty bez opláštění nová kalkulace nepočítá plastové kotvy, cestovné a čištění opláštění a nabídka nepíše opláštění.
+- Nové: odeslání nabídky a prodej doplní do dealu Pipedrive údaje krycího listu (na ostrém webu až po spuštění Pipedrive).
+- Nové: připomínky — snímek obrazovky jde zvětšit a označit místo problému; objednávka PROJ je u smlouvy o dílo a plné moci.
+- Opraveno: tisk cenové nabídky CN (záruka podle šablony v19, kapitoly, datum krycího listu ve tvaru 25. 11. 2026).
+- Opraveno: dotisk starší odeslané nabídky je stejný jako originál (ruční položky, pořadí příplatků u víc šachet, jazykové verze).
+- Opraveno: hlášky při uložení zakázky bez čísla či názvu a kontrola před odesláním (SoD OCK a PROJ se už nemíchají).
+- Udělejte: po nasazení obnovte stránku (Ctrl+F5); šablony CN v19 jsou nahrané, ručně opravovat záruku v nových nabídkách už není potřeba.
