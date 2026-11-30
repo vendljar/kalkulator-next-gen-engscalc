@@ -198,6 +198,25 @@ Při zamítnutém právu se složka po prvním neúspěchu zapomene, takže druh
 
 Otisk aplikace počítá obsah, ne jméno souboru, takže přejmenování otisk nezmění.
 
+## CN OCK v19 na main v30.11.1 — kontrola šablon a vygenerované nabídky (30. 11. 2026, ostrý web jen ČTENÍ)
+
+- `/api/zdravi` engscalc = **30.11.1**; `origin/main` = 44638b5. Na engscalc se nic netisklo, neukládalo ani nezamykalo (jen přihlášení a GET).
+- **Platné šablony na main.** Staženo do scratchpadu, do repa ne:
+
+| jazyk | main | stav jazykové verze | SHA-256 souboru proti CN v19 z testu (oddíl výše) |
+|---|---|---|---|
+| CZ | v16, 30. 11. 11:34 UTC, `5c506bfcbc98c18e`, Sablona_NABIDKA_CN_v19.docx | — | `d53324b1…` **shoda bajt po bajtu** |
+| EN | v9, `7aa6300ac706a20c`, …_v19_EN.docx | aktuální z v16 | `61687789…` **shoda** |
+| DE | v9, `273a0cd029abffde`, …_v19_DE.docx | aktuální z v16 | `6e38590c…` **shoda** |
+| FR | v7, `16af05f01026e776`, …_v19_FR.docx | aktuální z v16 | `9fbcd724…` **shoda** |
+
+- **Vygenerované nabídky** (kód main 44638b5, `dokumentVygeneruj`, stažené šablony; TEST zakázky z dat testu, Word document + záhlaví + zápatí):
+  - **TEST - 2026 - OPR - CN - 9965** (nová, neodeslaná): CZ/EN/DE/FR **0 značek `{{…}}`** (ani `NAB_ZARUKA*`). Záruka **jednou**, jako samostatný řádek
+    mezi kapitolou V. a VI.: „Záruka: 60 měsíců“ / „Warranty: 60 months“ / „Gewährleistung: 60 Monate“ / „Garantie: 60 mois“. V textu kapitoly V. záruka není.
+  - **TEST - 2026 - OPR - CN - 9961** (odeslaná 25. 11., dotisk): CZ/EN/DE/FR **0 značek**. Záruka **jednou**, v textu kapitoly V. jako u originálu;
+    samostatný řádek prázdný a nevytiskne se.
+- **Výsledek: OK**, bez nálezu.
+
 ## A1 — sestavení a weby
 
 - `build.py` (KNG_NEZVYSOVAT_VERZI=1) nad 694ddee a 4e69c27: obě sestavení projdou. **Web testu = sestavení kandidáta, web main = sestavení main** bajt po bajtu
