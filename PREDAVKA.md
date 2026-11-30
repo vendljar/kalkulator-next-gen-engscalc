@@ -44,6 +44,8 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 
 ## Běžící dávky
 
+- BO (`claude/bo-bez-oplasteni` nad integrací): třetí volba Opláštění „bez opláštění“ (zadání J. V. 30. 11.). 30. 11. poslán návrh + otázky Q1–Q4 koordinaci (Fable, J. V.); čeká na schválení, kód zatím beze změny.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
