@@ -58,7 +58,10 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
   Hodnota dealu; zápis jen s `potvrzeniMeny` = cílová měna, jinak 409 `menaNepotvrzena` a NIC (ani poznámka).
   Obecně i EUR → CZK. UI: zaškrtávátko „Potvrzuji změnu měny dealu“ v kartě odeslání i prodeje.
 - Testy `src/test_pde_830_eur.js`, `netlify/test_pde_830_eur.mjs`; úprava `src/test_dt_datum_tisku.js` (sandbox
-  s `L`). Mutace [PDE]; opraveny 2 mutace [PD2] Platby (nový řádek pdnPlatby).
+  s `L`). Mutace [PDE] jádra 12/12, serveru 11/11; [PD2] Platby 3/3 a PV #597 1/1 po úpravě zadání.
+- Sloučeno s PD3 (ac2b676). Kolo `--bez-mutaci --proti origin/test` VŠE ZELENÉ (577 + 474 sad, statické 12/12),
+  SHODA 395/395, `podklady/porovnani/ocekavane_pde_2026-11-30.txt` (žádné). Soubor očekávaných rozdílů PD3
+  v její větvi chybí. Čeká: revize Fable, sloučení po main, zkouška na dealu TEST (testovací sezení).
 
 ### PD3 — `claude/pd3-pipedrive` nad integrací 59a283d (v30.11.1), značka PD3, verze se nezvyšuje
 
