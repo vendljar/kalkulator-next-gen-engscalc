@@ -731,6 +731,13 @@ function uloZamekRazitkaDrz(naDisku, kUlozeni) {
         oprav++;
       }
     });
+    /* `jazyk`, `mena` (PDE #830): jazyk a měna odeslané nabídky — doklad pro zápis do Pipedrive, po přijetí je klient nezmění. */
+    ['jazyk', 'mena'].forEach(k => {
+      if (!stejne(sz[k], nz[k])) {
+        if (sz[k] === undefined) delete nz[k]; else nz[k] = sz[k];
+        oprav++;
+      }
+    });
     if (Array.isArray(sz.tisky) && sz.tisky.length) {
       const r = zacatek(sz.tisky, nz.tisky);
       if (r.zmena) { nz.tisky = r.out; oprav++; }

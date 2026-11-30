@@ -92,10 +92,17 @@ function sablBunkaJazyk(rej, typ, lang) {
 }
 /* Číslo „v10" je pořadí zveřejnění na serveru, ne číslo z názvu souboru —
  * proto se pod ním ukazuje i nahraný soubor (J. V. 25. 9. 2026: nahrál CN v12
- * a tabulka hlásila v10). */
+ * a tabulka hlásila v10). SJ (J. V. 30. 11. 2026): jméno souboru nese popisek
+ * „soubor:" a menší písmo, aby se „…_v9" nečetlo jako číslo verze; hlavní
+ * údaj zůstává číslo verze a datum zveřejnění. */
+function sablSouborPopis(nazev, tag) {
+  if (!nazev) return '';
+  const t = tag || 'span';
+  return `<${t} class="sabl-soubor" title="${esc(nazev)}"><span class="sabl-soubor-popis">soubor:</span> ${esc(String(nazev).replace(/\.docx$/i, ''))}</${t}>`;
+}
 function sablChip(b) {
   return `<span class="sabl-chip ${b.cls}">${esc(b.label)}</span><span class="sabl-sub">${esc(b.sub || '')}</span>`
-    + (b.soubor ? `<span class="sabl-sub sabl-soubor" title="${esc(b.soubor)}">${esc(String(b.soubor).replace(/\.docx$/i, ''))}</span>` : '');
+    + (b.soubor ? sablSouborPopis(b.soubor) : '');
 }
 
 /* ---------- hlavní obrazovka ---------- */
@@ -148,14 +155,14 @@ function sablDetailHtml(rej, admin) {
       <span class="btns" style="margin:0">${akce}</span></div>`;
   }).join('') : '<div class="note">Plná moc je úřední dokument pro české úřady — tiskne se vždy česky.</div>';
   const historie = verze.length ? verze.map(v => `<div style="display:flex;gap:10px;font-size:12.5px;padding:3px 0;align-items:baseline">
-      <b style="width:34px">v${esc(v.verze)}</b><span style="flex:1">${esc(v.nazev)} · ${esc(sablDatum(v.kdy))} · ${esc(v.zverejnil || '')}${v.poznamka ? ' · ' + esc(v.poznamka) : ''}</span>
+      <b style="width:34px">v${esc(v.verze)}</b><span style="flex:1">zveřejněno ${esc(sablDatum(v.kdy))} · ${esc(v.zverejnil || '')}${v.poznamka ? ' · ' + esc(v.poznamka) : ''} ${sablSouborPopis(v.nazev)}</span>
       ${cz && v.verze === cz.verze ? '<span class="pill">platná</span>'
         : (admin ? `<button class="mini" onclick="sablVrat('${escJs(d.typ)}','${escJs(+v.verze)}')">Vrátit</button>` : '')}</div>`).join('')
     : '<div class="note">Žádná verze zatím nebyla zveřejněna.</div>';
   return `<div class="sabl-panel">
     <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between">
       <div><div class="note" style="margin:0">Vybraný dokument</div><h3 style="margin:2px 0 6px">${esc(d.nazev)}</h3>
-        ${cz ? `<div>Platná česká verze <b>${esc(cz.verze)}</b> · <code>${esc(cz.nazev)}</code> · ${esc(sablDatum(cz.kdy))} · ${esc(cz.zverejnil || '')}</div>`
+        ${cz ? `<div>Platná česká verze <b>v${esc(cz.verze)}</b> · zveřejněno ${esc(sablDatum(cz.kdy))} · ${esc(cz.zverejnil || '')} ${sablSouborPopis(cz.nazev)}</div>`
           : '<div><b>Česká šablona zatím není zveřejněná.</b> V přísném režimu se tento dokument nevytvoří.</div>'}</div>
       <div class="btns" style="margin:0">
         ${admin ? `<button class="primary" onclick="sablPruvodceStart('${escJs(d.typ)}')">Nahrát novou českou verzi…</button>` : ''}
@@ -265,6 +272,8 @@ async function sablNahrajJazyk(typ, lang, predvybrany) {
     if (k.jinyJazyk)
       return hlaska('Soubor „' + soubor.nazev + '" je ' + SABL_JAZYK_NAZEV[k.jinyJazyk] + ' ('
         + Math.round(k.jaz.podil * 100) + ' % odstavců), ne ' + SABL_JAZYK_NAZEV[lang] + '. Zvolte správný soubor.');
+    const jmeno = sablonaJmenoUpozorneni(sablRej(), typ + '_' + lang, soubor.nazev);   // SJ
+    if (jmeno) k.varovani.push(jmeno);
     if (!await potvrd('Zveřejnit „' + soubor.nazev + '" jako ' + lang.toUpperCase() + ' verzi k české verzi ' + cz.verze + '?'
       + (k.varovani.length ? '\n\nUpozornění:\n– ' + k.varovani.join('\n– ') : ''))) return;
     sablPrace('Zveřejňuji…');
@@ -294,6 +303,9 @@ async function sablPruvodceStart(typ, predvybrany) {
     SABL_UI.pruvodce.shodaCz = shoda ? { verze: shoda.verze, otisk: shoda.otisk } : null;
     if (shoda && !d.jazyky)
       k.chyby.push('Soubor je shodný s platnou českou verzí ' + shoda.verze + ' – není co zveřejňovat.');
+    /* SJ: stejné jméno jako platná / starší verze — jen upozornění. */
+    const jmeno = shoda ? '' : sablonaJmenoUpozorneni(sablRej(), d.typ, soubor.nazev);
+    if (jmeno) k.varovani.push(jmeno);
     SABL_UI.pruvodce.kontrola = k;
   } catch (e) {
     SABL_UI.pruvodce.kontrola = { chyby: ['Soubor se nepodařilo přečíst: ' + e.message], varovani: [], symboly: [], jaz: {} };
@@ -309,7 +321,7 @@ function sablPruvodceHtml() {
   const shoda = p.shodaCz;                 // #474: čeština shodná s platnou verzí
   const hlavicka = `<div class="sabl-kroky">${kroky.map((n, i) =>
     `<span class="${i < aktIdx ? 'hot' : (i === aktIdx ? 'akt' : '')}">${i + 1} · ${esc(n)}</span>`).join('')}</div>
-    <div><b>${esc(d.nazev)} — ${shoda ? 'čeština shodná s platnou verzí ' + esc(shoda.verze) : 'nová česká verze'}</b> · <code>${esc(p.soubor.nazev)}</code>
+    <div><b>${esc(d.nazev)} — ${shoda ? 'čeština shodná s platnou verzí ' + esc(shoda.verze) : 'nová česká verze'}</b> · ${sablSouborPopis(p.soubor.nazev)}
       <span class="note">(${esc(Math.round(p.soubor.data.byteLength / 1024))} kB · ${shoda
         ? 'čeština se znovu nezveřejní, přidají se jen jazykové verze' : 'zatím nic nezveřejněno'})</span></div>`;
   if (!k) return `<div class="sabl-panel" id="sablPruvodce">${hlavicka}<div class="note">Kontroluji…</div></div>`;
@@ -416,8 +428,10 @@ async function sablPruvodceVlastni(l, predvybrany) {
       p.vlastniChyba[l] = 'Soubor „' + soubor.nazev + '" je ' + SABL_JAZYK_NAZEV[k.jinyJazyk] + ' ('
         + Math.round(k.jaz.podil * 100) + ' % odstavců), ne ' + SABL_JAZYK_NAZEV[l] + '.';
     else {
-      p.mutace[l] = { data: soubor.data, nazev: soubor.nazev, vlastni: true,
-                      varovani: p.shodaCz ? k.varovani : k.varovani.map(t => t.replace('platné české verzi', 'nové české verzi')) };
+      const varovani = p.shodaCz ? k.varovani : k.varovani.map(t => t.replace('platné české verzi', 'nové české verzi'));
+      const jmeno = sablonaJmenoUpozorneni(sablRej(), p.typ + '_' + l, soubor.nazev);   // SJ
+      if (jmeno) varovani.push(jmeno);
+      p.mutace[l] = { data: soubor.data, nazev: soubor.nazev, vlastni: true, varovani };
       p.vybrane[l] = true;
     }
   } catch (e) { p.vlastniChyba[l] = 'Soubor se nepodařilo přečíst: ' + e.message; }
@@ -498,4 +512,4 @@ async function sablPruvodceZverejniJazyky(p, cz, jazyky) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { SABL_DOKUMENTY, SABL_JAZYKY, sablBunkaCz, sablBunkaJazyk };
+  module.exports = { SABL_DOKUMENTY, SABL_JAZYKY, sablBunkaCz, sablBunkaJazyk, sablSouborPopis, sablChip };

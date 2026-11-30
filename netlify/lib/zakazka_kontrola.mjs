@@ -244,7 +244,32 @@ export function zamekNovyRozmeryProblem(zak, v, ULO) {
   const strany = new Set([z.typ].concat((Array.isArray(z.tisky) ? z.tisky : []).map(t => t && t.typ))
     .map(t => typeof globalThis.kontrolyDokumentStrana === 'function' ? globalThis.kontrolyDokumentStrana(t) : '').filter(Boolean));
   if (strany.size && !strany.has('ock')) return [];
-  return ULO.uloRozmeryVZadani(v.data && v.data.ock && v.data.ock.zadani, true);
+  /* S2 (#838): každá šachta zakázky — zábrana „rozmery" v prohlížeči platí
+   * po šachtě (KONTROLY_PO_SACHTE), šachta 2+ s nulovým rozměrem dřív
+   * nový zámek prošla. Cesta šachty 2+ nese její pořadí. */
+  const out = [];
+  for (const s of zakazkaSachtyZadani(v)) {
+    ULO.uloRozmeryVZadani(s.zadani, true).forEach(p => out.push(s.poradi > 1 ? Object.assign({}, p, { kde: s.popis + ': ' + p.kde }) : p));
+  }
+  return out;
+}
+
+/* ZADÁNÍ VŠECH ŠACHET VARIANTY (S2 #838, nález Fable): serverové kontroly
+ * zadání, které čtou `v.data.ock.zadani`, viděly jen šachtu 1 — šachta 2+
+ * (víc šachet, #617) s neplatnou hodnotou prošla a výpočet ji vzal jako
+ * výchozí. Seznam [{ poradi, popis, zadani }]: šachta 1 vždy (i bez zadání,
+ * jako dřív), další šachty z `ock.dalsi` v pořadí, jen objekty (tvar hlídá
+ * vsTvarProblemy). `popis` = „šachta N" (+ název) do hlášky. */
+export function zakazkaSachtyZadani(v) {
+  const ock = v && v.data && v.data.ock;
+  const out = [{ poradi: 1, popis: 'šachta 1', zadani: ock && ock.zadani }];
+  if (!ock || typeof ock !== 'object' || !Array.isArray(ock.dalsi)) return out;
+  ock.dalsi.forEach((s, i) => {
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return;
+    const jm = typeof s.nazev === 'string' && s.nazev.trim() ? ' „' + s.nazev.trim().slice(0, 80) + '“' : '';
+    out.push({ poradi: i + 2, popis: 'šachta ' + (i + 2) + jm, zadani: s.zadani });
+  });
+  return out;
 }
 
 /* Vyřazená strana zakázky ('ock' | 'proj' | '') — sdílené pravidlo
@@ -530,8 +555,13 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
   const nezname = [];
   for (const v of (zak.varianty || [])) {
     if (!v || zamcenaDriv(v)) continue;
-    const nez = globalThis.profilyNezname(v.data && v.data.ock && v.data.ock.zadani, JEKLY);
-    if (nez.length) nezname.push((cisloVarianty(zak, v) || v.nazev || v.id) + ' — ' + nez.join(', '));
+    /* S2 (#838): profily KAŽDÉ šachty — šachta 2+ s profilem mimo katalog
+     * (nebo bez rozměru, B126) dřív prošla a jádro ji počítalo s nulovou
+     * hmotností. Šachta 2+ v hlášce s pořadím. */
+    for (const s of zakazkaSachtyZadani(v)) {
+      const nez = globalThis.profilyNezname(s.zadani, JEKLY);
+      if (nez.length) nezname.push((cisloVarianty(zak, v) || v.nazev || v.id) + (s.poradi > 1 ? ', ' + s.popis : '') + ' — ' + nez.join(', '));
+    }
   }
   if (nezname.length)
     return odmitni(400, veta('rozměr profilu není v katalogu jeklů (' + nezname.join('; ')
@@ -810,6 +840,8 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
       /* DT #745: datum nabídky z otisku i ze souboru jen platné vůči `kdy` (doklad papíru). */
       if (v.zamek.datumNabidky !== undefined && typeof globalThis.zamekDatumNabidkyProblem === 'function'
         && globalThis.zamekDatumNabidkyProblem(v.zamek.datumNabidky, v.zamek.kdy)) delete v.zamek.datumNabidky;
+      /* PDE #830: jazyk a měna odeslané nabídky — jen platný tvar, měna z jazyka. */
+      if (typeof globalThis.zamekJazykServer === 'function') globalThis.zamekJazykServer(v);
       if (zeSouboru || !v.zamek.overeni) {
         const ov = globalThis.zamekOvereni(v, JEKLY, verzeServeru);
         if (ov) v.zamek.overeni = ov; else if (zeSouboru) delete v.zamek.overeni;
@@ -826,6 +858,9 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
     if (v.zamek.datumNabidky !== undefined && typeof globalThis.zamekDatumNabidkyProblem === 'function'
       && globalThis.zamekDatumNabidkyProblem(v.zamek.datumNabidky, v.zamek.kdy))
       v.zamek.datumNabidky = globalThis.zamekDenPraha(Date.parse(v.zamek.kdy));
+    /* PDE #830: jazyk prvního tisku cenové nabídky — klient říká jen jazyk; měnu
+     * odvodí server, neplatný tvar, jiný dokument nebo eura bez kurzu = bez údaje (CZK). */
+    if (typeof globalThis.zamekJazykServer === 'function') globalThis.zamekJazykServer(v);
     /* K58-N1: číslo z papíru podle dokumentu (PROJ = projCisloNabidky); starý klient
      * s číslem OCK u zámku PROJ se toleruje (J. V. 25. 11. 2026). */
     const cisloMaBy = String(globalThis.zamekCisloPapir(zak, v, v.zamek.typ) || '');

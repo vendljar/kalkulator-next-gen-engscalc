@@ -128,7 +128,7 @@ const ZALOHA = { porizena: '2026-10-27T02:10:00.000Z', zdroj: 'nocni-otisk', kdo
 const novyCtx = (opt) => {
   const o = opt || {};
   const ctx = { Promise, JSON, String, Error, Date, Object, Array, Math, Uint8Array, Number, Buffer: undefined,
-    TextEncoder, TextDecoder, crypto: globalThis.crypto, encodeURIComponent, setTimeout,
+    TextEncoder, TextDecoder, crypto: globalThis.crypto, encodeURIComponent, setTimeout, clearTimeout,   /* K70-N3: limity kroků kopie */
     Blob: o.bezKomprese ? undefined : Blob, Response: o.bezKomprese ? undefined : Response,
     CompressionStream: o.bezKomprese ? undefined : CompressionStream, DecompressionStream: o.bezKomprese ? undefined : DecompressionStream,
     volani: [], zpravy: [], heslo: 'Heslo.Spravce.1',

@@ -132,6 +132,18 @@ function zamekCisloPapir(zak, v, typ) {
     return variantaCisloZ(zak, v, projCisloNabidky(zak));
   return variantaCislo(zak, v);
 }
+/* ČÍSLO VARIANTY V DIALOZÍCH (#825, K70-B1; rodina K58-N1 / #772). Dialogy
+ * Prodáno, Odemčení prodeje a Odemknutí odeslané nabídky braly variantaCislo
+ * (číslo OCK) — u zakázky jen PROJ tak ukazovaly předlohu „2026 - OPR - CN - “.
+ * Číslo se bere stejně jako v liště odeslané nabídky: číslo dokladu dalšího
+ * zákazníka (VZ), jinak číslo z papíru podle dokumentu zámku (PROJ = číslo
+ * PROJ), jinak variantaCislo. Jen text dialogu — data ani dokumenty se nemění. */
+function variantaCisloDialog(zak, v) {
+  const vz = typeof vzCisloDokladu === 'function' ? vzCisloDokladu(zak, v) : '';
+  if (vz) return vz;
+  const typ = v && v.zamek && v.zamek.zamceno ? v.zamek.typ : '';
+  return (typ && zamekCisloPapir(zak, v, typ)) || variantaCislo(zak, v);
+}
 /* Sedí číslo uloženého zámku (cisloPapir) s údaji zakázky? Zámek PROJ
  * pořízený před K58-N1 (nebo starým klientem) nese číslo OCK (variantaCislo)
  * — toleruje se, nemigruje (J. V. 25. 11. 2026). Bez cisloPapir jen základ. */
@@ -992,6 +1004,44 @@ function zamekZpracovatelSnimek(profil) {
   return { email: t(profil.email), jmeno: t(profil.jmeno), titul: t(profil.titul), funkce: t(profil.funkce), telefon: t(profil.telefon) };
 }
 
+/* PDE #830 (J. V. 30. 11. 2026): JAZYK A MĚNA ODESLANÉ NABÍDKY. Nabídka
+ * odeslaná v EN/DE/FR je v eurech a do Pipedrive se zapisuje v eurech
+ * (hodnota dealu, u PROJ i Platba 1–8); česká v Kč. Zámek proto nese jazyk
+ * PRVNÍHO tisku cenové nabídky (`jazyk`) a měnu z něj (`mena`). Klient smí
+ * říct jen jazyk — měnu odvodí server sám (zamekJazykServer) a částky
+ * v eurech počítá podklad zápisu ze zmrazeného výsledku a kurzu zámku, ne
+ * z čísel klienta (vzor záznamu tisku SoD, objSodZaznamyServer). Starý zámek
+ * bez údaje = CZK jako dosud. */
+const ZAMEK_JAZYKY = ['cz', 'en', 'de', 'fr'];
+const ZAMEK_JAZYK_TYPY = ['nabidka', 'nabidkaTisk', 'nabidkaProj', 'nabidkaProjTisk'];
+function zamekJazykNorm(j) {
+  const t = String(j == null ? '' : j).trim().toLowerCase();
+  return ZAMEK_JAZYKY.includes(t) ? t : '';
+}
+function zamekMenaJazyka(j) { return j === 'cz' ? 'CZK' : j ? 'EUR' : ''; }
+/* { jazyk, mena } odeslané nabídky varianty; nezamčená a starý zámek = cz / CZK. */
+function zamekMenaOdeslani(v) {
+  const z = v && v.zamek;
+  const j = z && z.zamceno === true ? zamekJazykNorm(z.jazyk) : '';
+  if (!j || z.mena !== zamekMenaJazyka(j)) return { jazyk: 'cz', mena: 'CZK' };
+  return { jazyk: j, mena: z.mena };
+}
+/* SERVER, nový zámek: jazyk jen u zámku cenovou nabídkou a v platném tvaru,
+ * měna vždy z jazyka; eura jen s kurzem zámku (bez kurzu eurová nabídka
+ * nevznikne — údaj by byl podvržený, zahodí se a zámek se chová jako starý).
+ * Vrací true, když něco změnil. */
+function zamekJazykServer(v) {
+  const z = v && v.zamek;
+  if (!z || typeof z !== 'object') return false;
+  const pred = JSON.stringify([z.jazyk, z.mena]);
+  const j = ZAMEK_JAZYK_TYPY.includes(z.typ) ? zamekJazykNorm(z.jazyk) : '';
+  const d = (v && v.data) || {};
+  const kurz = j && j !== 'cz' ? +kurzEurZ(v, (d.cenik && +d.cenik.kurzEurKc) || (d.proj && d.proj.cenik && +d.proj.cenik.kurzEurKc) || 0) : 1;
+  if (!j || !(kurz > 0)) { delete z.jazyk; delete z.mena; }
+  else { z.jazyk = j; z.mena = zamekMenaJazyka(j); }
+  return pred !== JSON.stringify([z.jazyk, z.mena]);
+}
+
 function zamkniVariantu(v, info) {
   if (!v) return null;
   info = info || {};
@@ -1064,6 +1114,9 @@ function zamkniVariantu(v, info) {
   if (info.zpracovatel && typeof info.zpracovatel === 'object') v.zamek.zpracovatel = info.zpracovatel;
   /* DT #745: den, který stojí na papíře odeslané nabídky (nabidkaDatum). */
   if (zamekDatumPlatne(info.datumNabidky)) v.zamek.datumNabidky = info.datumNabidky;
+  /* PDE #830: jazyk (a z něj měna) prvního tisku cenové nabídky. */
+  const jazyk = ZAMEK_JAZYK_TYPY.includes(zaznam.typ) ? zamekJazykNorm(info.jazyk) : '';
+  if (jazyk) { v.zamek.jazyk = jazyk; v.zamek.mena = zamekMenaJazyka(jazyk); }
   return v.zamek;
 }
 
@@ -1632,7 +1685,7 @@ function zamekJenDotisk(ted, ulozeno) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { zamekJenDotisk, variantaCisloZ, ZAMEK_TYPY_PROJ, zamekCisloPapir, zamekCisloSedi, zamekCisloZobraz, nabidkaDatum, zamekDatumZeSymbolu, zamekDenPraha, zamekDatumPlatne, zamekDatumNabidkyProblem, ZAMEK_DATUM_NABIDKY_ZPET_DNI, zamekNesouhlasiText, zamekZpracovatelSnimek, zamekZakVzOdeslano, variantaProdana, ZAMEK_PRODANO_SOD_POLE, zamekProdanoSodVolne, ZAMEK_PRODANO_TERMINY, zamekProdanoTerminVolny, listaZakazkyRozhodni, listaZalohaStejna, listaZalohaNovejsi, zakazkaMaOdeslanou, zamekVysledek, vypocetZ, vypocetProjZ, zamekPrepoctenoDnes, kurzEurZ, ZAMEK_DOKUMENTY, dokumentZamyka, dokumentPopis,
+  module.exports = { ZAMEK_JAZYKY, ZAMEK_JAZYK_TYPY, zamekJazykNorm, zamekMenaJazyka, zamekMenaOdeslani, zamekJazykServer, zamekJenDotisk, variantaCisloZ, variantaCisloDialog, ZAMEK_TYPY_PROJ, zamekCisloPapir, zamekCisloSedi, zamekCisloZobraz, nabidkaDatum, zamekDatumZeSymbolu, zamekDenPraha, zamekDatumPlatne, zamekDatumNabidkyProblem, ZAMEK_DATUM_NABIDKY_ZPET_DNI, zamekNesouhlasiText, zamekZpracovatelSnimek, zamekZakVzOdeslano, variantaProdana, ZAMEK_PRODANO_SOD_POLE, zamekProdanoSodVolne, ZAMEK_PRODANO_TERMINY, zamekProdanoTerminVolny, listaZakazkyRozhodni, listaZalohaStejna, listaZalohaNovejsi, zakazkaMaOdeslanou, zamekVysledek, vypocetZ, vypocetProjZ, zamekPrepoctenoDnes, kurzEurZ, ZAMEK_DOKUMENTY, dokumentZamyka, dokumentPopis,
                      zamekVysledekSpocti, ZAMEK_OVERENI_CASTI, ZAMEK_OVERENI_JADRO, ZAMEK_OVERENI_JADRO_PRISNE, zamekVysledekRozdily, zamekOvereni, zamekOvereniText,
                      zamekCteniSmiOdemknout, zamekCteniDuvod, priponaPrvniNalez, priponaPrvniOprav,
                      variantaPripona, dalsiPriponaVarianty, variantaCislo,

@@ -1,564 +1,86 @@
 {
  "main": {
   "ref": "origin/main",
-  "sha": "4e69c276",
-  "verze": "v24.11.7",
-  "datum": "24. 11. 2026"
+  "sha": "44638b53",
+  "verze": "v30.11.1",
+  "datum": "30. 11. 2026"
  },
  "test": {
   "ref": "origin/test",
-  "sha": "9d39cd4b",
-  "verze": "v27.11.3",
-  "datum": "27. 11. 2026"
+  "sha": "aa847d77",
+  "verze": "v30.11.5",
+  "datum": "30. 11. 2026"
  },
- "test_navic_commitu": 243,
+ "test_navic_commitu": 43,
  "v_testu_ne_v_main": [
   {
-   "id": "829",
+   "id": "836",
    "typ": "nalez",
-   "nazev": "Tři mutace přežité v Actions Testy #218 (B142 velikost adresáře ZIP, VZ E5b P2 stejný stav, #114 procento v poli s částkou)",
+   "nazev": "Tlačítko „⚠ Zkopírovat zálohu na Disk teď“ v liště nahoře při selhání nic neukáže (výsledek jen v hlášce, kterou lišta nekreslí)",
    "alias": [
-    "MT3-1"
+    "K70-N3"
    ],
-   "verze": "v27.11.3"
+   "verze": "v30.11.2"
   },
   {
-   "id": "824",
+   "id": "834",
+   "typ": "ukol",
+   "nazev": "Tabulka šablon: „soubor: …“ pod verzí + upozornění na stejné jméno souboru při nahrání",
+   "alias": [
+    "SJ"
+   ],
+   "verze": "v30.11.4"
+  },
+  {
+   "id": "833",
    "typ": "nalez",
-   "nazev": "Dotisk staré odeslané nabídky s ruční položkou se liší od originálu (řádek ve specifikaci, rozpis cenového bloku)",
+   "nazev": "Odeslání ne-řídící varianty přepíše deal (hodnota, CN, KL) — deal má ukazovat řídící variantu",
    "alias": [
-    "K70-I3"
+    "K70-B4"
    ],
-   "verze": "v27.11.2"
+   "verze": "v30.11.3"
   },
   {
-   "id": "823",
+   "id": "832",
    "typ": "nalez",
-   "nazev": "Dotisk cizojazyčné nabídky odeslané před 26. 11. ukazuje planý dialog „Dotisk se změněným slovníkem“ (text „verze 1 → verze 1“)",
+   "nazev": "Webhook neuzná číselnou příponu varianty v CN dealu (…2) → 409; prodej uzná i neexistující příponu",
    "alias": [
-    "K70-N1"
+    "K70-B3"
    ],
-   "verze": "v27.11.1"
+   "verze": "v30.11.3"
   },
   {
-   "id": "822",
+   "id": "830",
    "typ": "ukol",
-   "nazev": "Pojistka dočasné značky verze i mimo novinky.py: krok staticke upozorní na hotovou položku s dočasnou značkou v origin/main a origin/test (…",
-   "verze": "v26.11.3"
+   "nazev": "Pipedrive: nabídka v EN/DE/FR (EUR) — PROJ Platby 1–8 i hodnota dealu, OCK hodnota dealu — v eurech; změna měny dealu s potvrzením",
+   "alias": [
+    "K70-B2"
+   ],
+   "verze": "v30.11.5"
   },
   {
-   "id": "821",
-   "typ": "ukol",
-   "nazev": "Varování rucniPolozkaPomer u víc šachet uvádí šachtu (F5)",
-   "verze": "v26.11.3"
-  },
-  {
-   "id": "820",
-   "typ": "ukol",
-   "nazev": "Vlastnosti Wordu: náhrada bezpečná i u CDATA / atributu s „>“ / vnořeného prvku (F3); Manager prázdný, autor a iniciály komentářů a sledova…",
-   "verze": "v26.11.3"
-  },
-  {
-   "id": "819",
-   "typ": "ukol",
-   "nazev": "Ruční zkouška TX na testu: datum KL 25.11.2026 (#804), V4–V6, #814 PROJ bez fotky, #815 šachta bez opláštění, #808 dotisk jen ke čtení se u…",
-   "verze": "v27.11.3"
-  },
-  {
-   "id": "818",
-   "typ": "otazka",
-   "nazev": "Schválit znění TX: V4 překlady EN/DE/FR, #815 texty šachty bez opláštění (požární klasifikace, odvětrání, vnější lešení) a překlady popisků",
-   "verze": "v26.11.2"
-  },
-  {
-   "id": "816",
+   "id": "828",
    "typ": "nalez",
-   "nazev": "Slovník: heslo „… naší STUDII PROVDITELNOSTI projednat …“ s překlepem — po opravě šablony PROJ (#805) by se věta nepřeložila",
-   "alias": [
-    "K66-I1"
-   ],
-   "verze": "v26.11.2"
+   "nazev": "Online náhled PROJ: „naši STUDII…“ (krátké i) neodpovídá klíči slovníku „naší“ — věta zůstane v EN česky",
+   "verze": "v30.11.3"
   },
   {
-   "id": "815",
-   "typ": "otazka",
-   "nazev": "Texty: šachta bez opláštění — zmínky o opláštění mimo blok (požární klasifikace, odvětrání zadní stěnou, lešení vně); V4 česká věta „10 % (…",
+   "id": "826",
+   "typ": "ukol",
+   "nazev": "Po zápisu prodeje do Pipedrive deal znovu načíst a upozornit, když fázi vrátila automatizace (Povinný kontakt v5)",
    "alias": [
-    "K65-I1",
-    "K65-I2"
+    "K70-B-I1"
    ],
-   "verze": "v26.11.2"
+   "verze": "v30.11.3"
   },
   {
-   "id": "814",
+   "id": "825",
    "typ": "nalez",
-   "nazev": "Word nabídky PROJ bez fotky tiskne „POHLED NA OBJEKT“ (textové pole rámečku fotky v šabloně PROJ v9; V1 maže jen odstavec)",
+   "nazev": "Dialogy Odemčení prodeje / Odemknutí / Prodáno u zakázky jen PROJ ukazují předlohu čísla OCK místo čísla PROJ",
    "alias": [
-    "K65-N2"
+    "K70-B1"
    ],
-   "verze": "v26.11.2"
-  },
-  {
-   "id": "813",
-   "typ": "nalez",
-   "nazev": "Dotisk staré odeslané nabídky víc šachet změnil pořadí řádků příplatků (madla před zábranami) — odeslané má zůstat beze změny (pravděpodobn…",
-   "alias": [
-    "K65-N1"
-   ],
-   "verze": "v26.11.1"
-  },
-  {
-   "id": "812",
-   "typ": "nalez",
-   "nazev": "Uložení zakázky bez čísla / názvu: dvě skoro stejné hlášky pod sebou (#801)",
-   "alias": [
-    "K63-I1"
-   ],
-   "verze": "v26.11.2"
-  },
-  {
-   "id": "811",
-   "typ": "nalez",
-   "nazev": "Objednávka PROJ (PDF): nadpis „Poznámka“ zůstane sám na konci strany, text až na další",
-   "alias": [
-    "K63-N1"
-   ],
-   "verze": "v26.11.2"
-  },
-  {
-   "id": "810",
-   "typ": "otazka",
-   "nazev": "Šablona SoD PROJ v4 (z LibreOffice) nemá ve vlastnostech prvek Company → Společnost zůstane prázdná (generátor chybějící prvek nepřidává)",
-   "alias": [
-    "K62-I1"
-   ],
-   "verze": "v25.11.6"
-  },
-  {
-   "id": "809",
-   "typ": "nalez",
-   "nazev": "Text upozornění #756 v množném čísle i u jedné položky („Ruční položky … řádku „A“ a „B“ …, který je přepsaný“)",
-   "alias": [
-    "K62-N2"
-   ],
-   "verze": "v26.11.2"
-  },
-  {
-   "id": "808",
-   "typ": "nalez",
-   "nazev": "Dotisk (CN, SoD) nad odeslanou zakázkou otevřenou jen ke čtení zapíše záznam tisku a protokolu jen v paměti a neuloží ho; při přepnutí zaká…",
-   "alias": [
-    "K62-N1"
-   ],
-   "verze": "v26.11.2"
-  },
-  {
-   "id": "807",
-   "typ": "ukol",
-   "nazev": "Nízké návrhy revize G1: F3 náhrada vlastností Wordu bezpečná i u CDATA / atributu s „>“ (po náhradě ověřit strukturu, při vadě nechat původ…",
-   "verze": "v26.11.3"
-  },
-  {
-   "id": "804",
-   "typ": "nalez",
-   "nazev": "Krycí list tiskne „Dne“ a datum podpisu ve tvaru 2026-11-25 místo 25. 11. 2026",
-   "alias": [
-    "K61-I3"
-   ],
-   "verze": "v26.11.2"
-  },
-  {
-   "id": "803",
-   "typ": "nalez",
-   "nazev": "Skloňování „4 položek“ v kartě Cenová nabídka",
-   "alias": [
-    "K61-N4"
-   ],
-   "verze": "v25.11.5"
-  },
-  {
-   "id": "802",
-   "typ": "nalez",
-   "nazev": "Kontrola před odesláním míchá SoD OCK a PROJ (zakázka jen PROJ hlásí 28 míst SoD realizace a obráceně)",
-   "alias": [
-    "K61-N3"
-   ],
-   "verze": "v25.11.5"
-  },
-  {
-   "id": "801",
-   "typ": "nalez",
-   "nazev": "Uložit zakázku bez čísla / názvu přepne na Přehled, hláška „Vyplňte v hlavičce…“ zůstane na skryté stránce Kalkulace (i main od #727)",
-   "alias": [
-    "K61-N2"
-   ],
-   "verze": "v25.11.5"
-  },
-  {
-   "id": "800",
-   "typ": "nalez",
-   "nazev": "Specifikace šachty bez opláštění v nabídce dál píše opláštění (plnostěnné, kotevní terče, vzhled kotvení zasklení, vnější opláštění kotvené…",
-   "alias": [
-    "K61-N1"
-   ],
-   "verze": "v25.11.6"
-  },
-  {
-   "id": "795",
-   "typ": "ukol",
-   "nazev": "Jazykové verze šablony SoD projekce v4 (EN/DE/FR, 16 kB, o měsíc starší) proti české (124 kB) — ověřit úplnost",
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "794",
-   "typ": "ukol",
-   "nazev": "Vlastnosti Wordu ze šablon: Company → „ENGINEERS CZ s.r.o.“, název dokumentu (dc:title) vymazat (revize G1 N1)",
-   "verze": "v25.11.4"
-  },
-  {
-   "id": "793",
-   "typ": "ukol",
-   "nazev": "Sekce „Co by se zapsalo do Pipedrive (náhled)“ jen pro administrátory (OCK i PROJ)",
-   "verze": "v25.11.5"
-  },
-  {
-   "id": "792",
-   "typ": "ukol",
-   "nazev": "Krycí list PROJ: objednávka (PDF i Word) ve společné sekci se smlouvou o dílo a plnou mocí; Vytvořit smlouvu o dílo PROJ jako poslední tlač…",
-   "verze": "v25.11.5"
-  },
-  {
-   "id": "791",
-   "typ": "ukol",
-   "nazev": "Objednávka PROJ: datum a podpis objednatele až na konec 2. strany (za Termíny a Vystavil)",
-   "verze": "v25.11.5"
-  },
-  {
-   "id": "783",
-   "typ": "ukol",
-   "nazev": "Protokol zápisu prodeje uřízl větu o převzetí dealu",
-   "verze": "v25.11.6"
-  },
-  {
-   "id": "782",
-   "typ": "davka",
-   "nazev": "PD2: doplnění polí krycího listu do dealu Pipedrive + vady tisku CN + nálezy revizí",
-   "verze": "v25.11.6"
-  },
-  {
-   "id": "781",
-   "typ": "ukol",
-   "nazev": "Připomínky: obchodník označí na obrazovce, kde je problém (zvýraznění na snímku)",
-   "verze": "v25.11.5"
-  },
-  {
-   "id": "780",
-   "typ": "ukol",
-   "nazev": "Připomínky: snímek obrazovky jde zvětšit (otevřít v plné velikosti, přiblížit a posouvat)",
-   "verze": "v25.11.5"
-  },
-  {
-   "id": "779",
-   "typ": "nalez",
-   "nazev": "Poznámka dealu PROJ: závěrečná značka „— nabídka …“ nese předlohu čísla OCK (ZAK.cislo) místo čísla PROJ",
-   "alias": [
-    "K59-N1"
-   ],
-   "verze": "v25.11.6"
-  },
-  {
-   "id": "778",
-   "typ": "ukol",
-   "nazev": "Nízké nálezy revize MD: N1 pořadí příplatku jen z další šachty, N2 hláška 409 bez rady Ctrl+F5, N4 dodatekCesky u staré odeslané nabídky ví…",
-   "verze": "v25.11.6"
-  },
-  {
-   "id": "777",
-   "typ": "ukol",
-   "nazev": "Částka „…“ (tečka jako oddělovač tisíců) jde do Pipedrive jako …; „-…“ jako 500 (revize MD S2)",
-   "verze": "v25.11.6"
-  },
-  {
-   "id": "776",
-   "typ": "otazka",
-   "nazev": "K58-I2 (#775) mění cenu i rozpracovaným neodeslaným kalkulacím s kalkVerze 2 (revize MD S1)",
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "775",
-   "typ": "nalez",
-   "nazev": "Nová kalkulace: šachta bez opláštění bez plastových kotev, cestovného a čištění",
-   "alias": [
-    "K58-I2"
-   ],
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "774",
-   "typ": "ukol",
-   "nazev": "Ceník OCK: řádek Engineering v sekci Příplatkové položky (jen zobrazení)",
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "773",
-   "typ": "nalez",
-   "nazev": "Pipedrive: částka převzatá jako jediné číslo z libovolného textu",
-   "alias": [
-    "K58-N2"
-   ],
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "772",
-   "typ": "nalez",
-   "nazev": "Zámek nabídky PROJ nese číslo OCK (předlohu) místo čísla PROJ",
-   "alias": [
-    "K58-N1"
-   ],
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "771",
-   "typ": "ukol",
-   "nazev": "Vady tisku cenové nabídky CN (posudek CN-432): V1–V6",
-   "verze": "v26.11.2"
-  },
-  {
-   "id": "770",
-   "typ": "ukol",
-   "nazev": "Nastavení → Databáze: barvy stavových řádků záloh (zelená / oranžová / červená)",
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "769",
-   "typ": "ukol",
-   "nazev": "Krycí list: pole „Dne“ podle pražského dne (kryciDnesIso)",
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "768",
-   "typ": "ukol",
-   "nazev": "Mapa polí Pipedrive: „Příplatky v nabídce“ jen pole typu text",
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "767",
-   "typ": "ukol",
-   "nazev": "Víc šachet: příplatek zaškrtnutý jen v šachtě 2 je na krycím listu a v Pipedrive, ale ne v nabídce",
-   "alias": [
-    "ER-MIMO"
-   ],
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "766",
-   "typ": "ukol",
-   "nazev": "Ruční značky ATYP jsou na variantu, ne na šachtu (víc šachet)",
-   "alias": [
-    "ER-N4"
-   ],
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "765",
-   "typ": "otazka",
-   "nazev": "PO-O4: odeslání do dealu jiné nabídky, vyhraného a ztraceného",
-   "verze": "v24.11.10"
-  },
-  {
-   "id": "764",
-   "typ": "otazka",
-   "nazev": "PO-O3: Word jako soubor k dealu (koncept) a mez B279",
-   "verze": "v24.11.10"
-  },
-  {
-   "id": "763",
-   "typ": "otazka",
-   "nazev": "PO-O2: pole „Datum nabídky“ v Pipedrive",
-   "verze": "v24.11.10"
-  },
-  {
-   "id": "762",
-   "typ": "otazka",
-   "nazev": "PO-O1: odeslání do Pipedrive — která varianta a dotisk",
-   "verze": "v24.11.10"
-  },
-  {
-   "id": "761",
-   "typ": "ukol",
-   "nazev": "Nová kalkulace bez přepínačů Výstup ze zaměření (vždy 1 ×) a Statické posouzení opláštění (podle opláštění)",
-   "alias": [
-    "ER-REZIE"
-   ],
-   "verze": "v24.11.9"
-  },
-  {
-   "id": "758",
-   "typ": "ukol",
-   "nazev": "REZERVA příplatky v cenách příplatků (nové kalkulace); automat ATYP nepřepíše ruční pole",
-   "alias": [
-    "ER-REZ"
-   ],
-   "verze": "v24.11.9"
-  },
-  {
-   "id": "757",
-   "typ": "ukol",
-   "nazev": "Engineering jako příplatková položka (nové kalkulace); staré dál v Režii",
-   "alias": [
-    "ER-ENG"
-   ],
-   "verze": "v24.11.9"
-  },
-  {
-   "id": "756",
-   "typ": "ukol",
-   "nazev": "Ruční položka Spojovacího materiálu / Lakování při ručně přepsaném řádku Hrubé OCK — cena v rozpisu podle poměru přepsaného řádku",
-   "alias": [
-    "RP-D1"
-   ],
-   "verze": "v25.11.4"
-  },
-  {
-   "id": "755",
-   "typ": "ukol",
-   "nazev": "Zákazníci ze zakázek: hromadné naplnění databáze zákazníků jen tam, kde data sedí podle ARES (nástroj správce)",
-   "alias": [
-    "ZK"
-   ],
-   "verze": "v24.11.8"
-  },
-  {
-   "id": "754",
-   "typ": "ukol",
-   "nazev": "Vlastnosti dokumentu šablony (docProps/core.xml: autor, kdo naposledy uložil) se kopírují do každé vygenerované nabídky",
-   "alias": [
-    "SA-META"
-   ],
-   "verze": "v25.11.4"
-  },
-  {
-   "id": "753",
-   "typ": "ukol",
-   "nazev": "Nízké nálezy revize SA (kontrola šablon Word): R6 skrytá položka ZIPu, R9 UTF-32 BOM, R10 selhání dekodéru UTF-16",
-   "alias": [
-    "SA-R6",
-    "SA-R9",
-    "SA-R10"
-   ],
-   "verze": "v25.11.4"
-  },
-  {
-   "id": "752",
-   "typ": "ukol",
-   "nazev": "Nízké nálezy revize PV (zápis prodeje do Pipedrive): N1–N6",
-   "alias": [
-    "PV-N1",
-    "PV-N2",
-    "PV-N3",
-    "PV-N4",
-    "PV-N5",
-    "PV-N6"
-   ],
-   "verze": "v25.11.6"
-  },
-  {
-   "id": "744",
-   "typ": "nalez",
-   "nazev": "Na testu chybí jazykové šablony SoD projekce",
-   "alias": [
-    "K54-I2"
-   ],
-   "verze": "v25.11.1"
-  },
-  {
-   "id": "743",
-   "typ": "nalez",
-   "nazev": "test_sablona_obsah: zastaralý seznam firemních šablon — CN v18 a PROJ v9 se přeskočily",
-   "alias": [
-    "K54-I1",
-    "UT-3"
-   ],
-   "verze": "v24.11.2"
-  },
-  {
-   "id": "742",
-   "typ": "ukol",
-   "nazev": "Popisek práva crm.pipedrive: „Pipedrive: čtení a zápis do vlastních obchodních případů“",
-   "alias": [
-    "UT-2",
-    "O2"
-   ],
-   "verze": "v24.11.2"
-  },
-  {
-   "id": "741",
-   "typ": "ukol",
-   "nazev": "Nápověda u volby Opláštění podle zvolené hodnoty (standard / po stěnách)",
-   "alias": [
-    "UT-1"
-   ],
-   "verze": "v24.11.2"
-  },
-  {
-   "id": "740",
-   "typ": "ukol",
-   "nazev": "Ruční položka: jednotka, dodatkový text do nabídky a překlad EN/DE/FR s kontrolou před tiskem",
-   "alias": [
-    "RP-2"
-   ],
-   "verze": "v24.11.6"
-  },
-  {
-   "id": "736",
-   "typ": "ukol",
-   "nazev": "Ruční položky kalkulace OCK v nabídce CN (specifikace a cenový blok) a v krycím listu",
-   "alias": [
-    "RP"
-   ],
-   "verze": "v24.11.6"
-  },
-  {
-   "id": "640",
-   "typ": "otazka",
-   "nazev": "Role jen ke čtení: „kdo smí ukládat“ je dnes každý přihlášený",
-   "alias": [
-    "B221"
-   ],
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "639",
-   "typ": "otazka",
-   "nazev": "Ruční cena: příloha PDF nabídky dodavatele a ruční cena v ceníku PROJ",
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "624",
-   "typ": "otazka",
-   "nazev": "Zakázka bez autora dostane autora z relace prvního ukládajícího (B73)",
-   "alias": [
-    "K40c-N5"
-   ],
-   "verze": "v25.11.3"
-  },
-  {
-   "id": "510",
-   "typ": "ukol",
-   "nazev": "Pipedrive: zkušební zápis na testovacím dealu",
-   "verze": "v25.11.1"
-  },
-  {
-   "id": "116",
-   "typ": "ukol",
-   "nazev": "CRM-17 — Odeslání vygenerované nabídky do případu",
-   "verze": "v24.11.10"
-  },
-  {
-   "id": "115",
-   "typ": "ukol",
-   "nazev": "CRM-16 — Potvrzený zápis do obchodního případu",
-   "verze": "v25.11.1"
+   "verze": "v30.11.3"
   }
  ],
  "vady_ceny": [
@@ -575,15 +97,15 @@
    "cekaNa": "—"
   },
   {
-   "id": "775",
+   "id": "838",
    "typ": "nalez",
-   "nazev": "Nová kalkulace: šachta bez opláštění bez plastových kotev, cestovného a čištění",
+   "nazev": "Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí)",
    "alias": [
-    "K58-I2"
+    "S2"
    ],
-   "verze": "v25.11.3",
-   "kolo": "58",
-   "stav": "opraveno v testu (v25.11.3), v main ne",
+   "verze": "v30.11.6",
+   "kolo": "70",
+   "stav": "oprava ve verzi v30.11.6, v testu ještě ne",
    "cekaNa": "—"
   }
  ],
@@ -629,16 +151,6 @@
    "typ": "otazka",
    "nazev": "Nálezy čekající na rozhodnutí J. V.: V8, N1, N5, V9, V10, V11, V13, V17, V24",
    "cekaNa": "rozhodnutí J. V. — sloupec „Rozhodnutí J. V.“ na listu Nálezy (sešit VYHODNOCENI_TESTU_KALKULACE); testem se do té doby jen potvrzuje, že se chování nezměnilo"
-  },
-  {
-   "id": "617",
-   "typ": "rozhodnuti",
-   "nazev": "Víc šachet na ostrém webu (main) — po ruční zkoušce na testu se zapnutým vypínačem",
-   "alias": [
-    "B3",
-    "B0.1"
-   ],
-   "cekaNa": "zapnutí víc šachet na main zatím ne (25. 11. 2026); znovu na pokyn"
   },
   {
    "id": "625",
@@ -711,36 +223,21 @@
    "cekaNa": "seznam polí pro #597 a uživatel tokenu (B1, B2)"
   },
   {
-   "id": "805",
-   "typ": "nalez",
-   "nazev": "Překlep „PROVDITELNOSTI“ v šabloně nabídky PROJ",
-   "alias": [
-    "K61-I4"
-   ],
-   "cekaNa": "zveřejnit opravenou šablonu nabídky PROJ (čeština v8, na testu 26. 11.) i na main — postup v STAV_KOLO66 (claude/testovani-4)"
-  },
-  {
    "id": "806",
    "typ": "otazka",
    "nazev": "Automatizace Pipedrive „Pojmenování nového dealu v4“ přepíše při založení dealu „Číslo nabídky (CN)“ na CN-<id> → existující kalkulaci nejd…",
    "alias": [
     "K60-I1"
    ],
-   "cekaNa": "27. 11. projde pojmenování CN a sladí s nastavením Pipedrive (návod vs. úprava automatizace)"
-  },
-  {
-   "id": "817",
-   "typ": "ukol",
-   "nazev": "Datový úkol: šablona CN v19 (4 jazyky) — {{NAB_ZARUKA}} v bloku značek (V5), poznámky k ceně jako seznam (V6), DE/EN/FR popisky (#815)",
-   "cekaNa": "CN v19 je na testu (kolo 70A, 27. 11.); nahrát na main se sloučením — postup a SHA ve STAV_KOLO70A"
+   "cekaNa": "návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK"
   }
  ],
- "ceka_na_jv_odlozene": 15,
+ "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 35,
+  "J. V.": 31,
   "kolega": 4,
-  "koordinace": 1,
+  "koordinace": 2,
   "dávka": 4
  },
- "nehotovych": 44
+ "nehotovych": 41
 }

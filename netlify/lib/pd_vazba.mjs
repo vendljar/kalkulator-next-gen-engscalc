@@ -51,6 +51,7 @@ export function pdVazbaNorm(x) {
   if (x.zanikla === true) v.zanikla = true;
   if (x.icoShoda === true) v.icoShoda = true;   // IČO organizace dealu = IČO hlavičky (zhasíná tlačítko opravy; rozhoduje server)
   if (x.zalozil === true) v.zalozil = true;   // #734: kalkulaci založil webhook (autor může být vlastník dealu); píše jen server
+  if (x.zdroj === 'rucne') v.zdroj = 'rucne';   // NAV-A #835: vazbu založil člověk „Navázat na deal…“; píše jen server
   const n = x.nahlaseno;
   if (n && typeof n === 'object' && !Array.isArray(n) && typeof n.kdo === 'string' && KDY.test(String(n.kdy || '')))
     v.nahlaseno = { kdo: txt(n.kdo, 200), kdy: n.kdy };
@@ -93,9 +94,17 @@ export function pdVazbaDokladaZapis(zak, normDeal) {
  * nebo autor zakázky — `autor` z ULOŽENÉ verze = e-mail relace. Zakázka
  * založená webhookem (autor pipedrive-webhook) jen administrátor. */
 /* RA #723 (rozhodnutí J. V. 23. 11. 2026): vazbu „ceka“ z webhooku potvrzuje
- * („V pořádku“) JEN administrátor — ani autor vazby, ani jiný obchodník. */
+ * („V pořádku“) jen správce — ani autor vazby, ani jiný obchodník.
+ * NAV-A #835 (J. V. 30. 11. 2026): správce = administrátor NEBO vedoucí obchodu
+ * (role „Vedoucí“) — kdo smí ručně navázat zakázku na deal, smí i potvrdit vazbu
+ * z webhooku (ruční cesta nesmí být silnější než potvrzení, riziko R2). */
+export const PD_VAZBA_ROLE_SPRAVCE = ['Administrátor', 'Vedoucí'];
 export function pdVazbaSmiPotvrdit(relace) {
-  return !!relace && relace.role === 'Administrátor';
+  return !!relace && PD_VAZBA_ROLE_SPRAVCE.includes(relace.role);
+}
+/* NAV-A #835: ruční navázání zakázky na deal — tytéž role jako potvrzení. */
+export function pdVazbaSmiNavazat(relace) {
+  return pdVazbaSmiPotvrdit(relace);
 }
 
 export function pdVazbaSmiMenit(ulozena, relace) {

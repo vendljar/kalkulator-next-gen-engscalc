@@ -220,7 +220,7 @@ function zamekStop() {
 async function zamekUpozorni(v) {
   const z = zamekInfo(v);
   const kdy = ((z && z.kdy) || '').slice(0, 10);
-  const cislo = variantaCislo(ZAK, v);
+  const cislo = variantaCisloDialog(ZAK, v);   // #825: u zakázky jen PROJ číslo PROJ
   /* Tlačítka nesou, co udělají (P7 / K15-N68, 25. 9. 2026). Text radil
    * „OK = založit klon…, Zrušit = nechat vše beze změny" — jenže modál
    * v aplikaci má tlačítka Ano / Ne, takže obchodník nevěděl, co zmáčknout. */
@@ -285,7 +285,7 @@ async function zamekOdemkniUI(id) {
     return;
   }
   if (typeof nahledStop === 'function' && nahledStop('odemčení odeslané nabídky')) return;
-  const duvod = await dotaz('Odemknutí odeslané nabídky ' + variantaCislo(ZAK, v)
+  const duvod = await dotaz('Odemknutí odeslané nabídky ' + variantaCisloDialog(ZAK, v)
     + '.\n\nUveďte důvod (uloží se do zakázky):', '');
   if (duvod === null) return;
   const r = odemkniVariantu(v, { jeAdmin: true, duvod, kdo: zamekKdo() });
@@ -528,7 +528,10 @@ function zamekPoTisku(typ, varId, sablona, navic) {
   const datumNabidky = !prvni ? null
     : (navic && typeof zamekDatumNabidkyProblem === 'function' && !zamekDatumNabidkyProblem(navic.datumNabidky, new Date().toISOString()))
       ? navic.datumNabidky : (typeof zamekDenPraha === 'function' ? zamekDenPraha() : null);
-  zamkniVariantu(v, Object.assign({ typ, kdo: zamekKdo(), cislo: zamekCisloPapir(ZAK, v, typ), otisk, vysledek, snimek, zpracovatel, datumNabidky,
+  /* PDE #830: jazyk prvního tisku cenové nabídky (měnu z něj odvodí zámek i server);
+   * náhled bez údaje = česky (skript náhledu ho nese jen u cizího jazyka). */
+  const jazyk = !prvni ? '' : (navic && typeof navic.jazyk === 'string' && navic.jazyk) ? navic.jazyk : 'cz';
+  zamkniVariantu(v, Object.assign({ typ, kdo: zamekKdo(), cislo: zamekCisloPapir(ZAK, v, typ), otisk, vysledek, snimek, zpracovatel, datumNabidky, jazyk,
                       sablona: sablona || null, slovnik: zamekSlovnikTed(), sod: (navic && navic.sod) || null }, komu ? { zakaznik: komu } : {}));
   render();
   const ulozeni = zamekPoTiskuUloz() ? globalThis.ZAMEK_ULOZ_SLIB : null;

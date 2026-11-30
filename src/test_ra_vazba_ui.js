@@ -4,7 +4,8 @@
  * Hlídá žlutý pruh pdVazbaUpozorneni (src/ui/pd_vazba_ui.js) v pískovišti:
  *   – administrátor vidí „V pořádku“ (a „Zrušit vazbu“),
  *   – autor zakázky vidí „Zrušit vazbu“ a štítek „čeká na potvrzení správcem“,
- *   – cizí obchodník i vedoucí vidí „Vazba je chybná“ a týž štítek,
+ *   – cizí obchodník vidí „Vazba je chybná“ a týž štítek,
+ *   – vedoucí obchodu „V pořádku“ VIDÍ (NAV-A #835, J. V. 30. 11. 2026 — vědomá změna),
  *   – potvrzená vazba štítek nemá.
  * Server hlídá netlify/test_k40c_webhook.mjs (403 pro všechny kromě správce).
  * Pojistka: před opravou autor i cizí obchodník „V pořádku“ viděli (sada padá).
@@ -44,11 +45,12 @@ test('autor zakázky: bez „V pořádku“, „Zrušit vazbu“ + „čeká na 
 r = kresli(CIZI);
 test('cizí obchodník: bez „V pořádku“, „Vazba je chybná“ + štítek', r.tl.join() === 'ceka-spravce,chybna', r.tl);
 r = kresli(VED);
-test('vedoucí: bez „V pořádku“ (potvrzuje jen administrátor)', r.tl.indexOf('potvrdit') < 0 && /čeká na potvrzení správcem/.test(r.html), r.tl);
-test('pdVazbaSmiPotvrditUI: jen role Administrátor', (() => {
+test('NAV-A #835: vedoucí obchodu „V pořádku“ vidí (bez štítku čekání)', r.tl[0] === 'potvrdit' && !/čeká na potvrzení správcem/.test(r.html), r.tl);
+test('pdVazbaSmiPotvrditUI: administrátor a vedoucí ano, obchodník a odhlášený ne', (() => {
   const f = vm.runInContext('pdVazbaSmiPotvrditUI', ctx);
-  ctx.ONLINE_STAV.ja = ADMIN; const a = f(); ctx.ONLINE_STAV.ja = VED; const b = f(); ctx.ONLINE_STAV.ja = null; const c = f();
-  return a === true && b === false && c === false;
+  ctx.ONLINE_STAV.ja = ADMIN; const a = f(); ctx.ONLINE_STAV.ja = VED; const b = f(); ctx.ONLINE_STAV.ja = CIZI; const d = f();
+  ctx.ONLINE_STAV.ja = null; const c = f();
+  return a === true && b === true && d === false && c === false;
 })());
 r = kresli(AUTOR, 'potvrzeno');
 test('potvrzená vazba: žádný štítek čekání ani „V pořádku“', !/čeká na potvrzení správcem/.test(r.html) && r.tl.indexOf('potvrdit') < 0, r.tl);

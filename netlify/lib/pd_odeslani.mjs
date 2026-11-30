@@ -42,7 +42,10 @@ export const PD_FAZE_ODESLANO_PROMENNA = 'PIPEDRIVE_FAZE_ODESLANO';
 
 const cisty = (x, max = 200) => String(x == null ? '' : x).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const denText = (iso) => (/^\d{4}-\d{2}-\d{2}/.test(String(iso || '')) ? String(iso).slice(0, 10).split('-').reverse().map((x) => String(+x)).join('. ') : '');
-const castka = (n) => (Math.round(n * 100) / 100).toLocaleString('cs-CZ', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).replace(/ /g, ' ') + ' Kč';
+const castka = (n, mena) => (Math.round(n * 100) / 100).toLocaleString('cs-CZ', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).replace(/ /g, ' ') 
+  + (mena === 'EUR' ? ' EUR' : ' Kč');   // PDE #830: nabídka v eurech
+/* PDE #830: měna strany z podkladu (zámek odeslané nabídky) — jen CZK / EUR. */
+export const pdMenaStrany = (m) => (m === 'EUR' ? 'EUR' : 'CZK');
 
 /* Definice polí mapy pro odeslání: všechna kromě sekcí SoD (směr „cteni“
  * převod sám přeskočí). */
@@ -80,7 +83,7 @@ export function pdOdeslaniStrany(zak, v, G = globalThis, jekly = null, datumNabi
   for (const strana of ['ock', 'proj']) {
     const sv = pod.strany && pod.strany[strana];
     if (!sv) continue;
-    const s = { hodnoty: sv.hodnoty || {}, rucne: sv.rucne || {}, mena: 'CZK' };
+    const s = { hodnoty: sv.hodnoty || {}, rucne: sv.rucne || {}, mena: pdMenaStrany(sv.mena) };
     if (strana === 'ock') s.atyp = sv.atyp === true;
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(datumNabidky || ''))) s.datumNabidky = String(datumNabidky);
     if (typeof sv.cena === 'number' && isFinite(sv.cena)) s.cena = Math.round(sv.cena * 100) / 100;
@@ -149,8 +152,8 @@ export function pdOdeslaniPoznamkaText({ cislo, datum, varianty, sachty, vypraco
   r.push('Nabídka odeslána: ' + cisty(cislo, 120) + (denText(datum) ? ' ze dne ' + denText(datum) : ''));
   for (const x of (varianty || []).slice(0, 20)) {
     const ceny = [];
-    if (typeof x.ock === 'number') ceny.push('OCK ' + castka(x.ock));
-    if (typeof x.proj === 'number') ceny.push('PROJ ' + castka(x.proj));
+    if (typeof x.ock === 'number') ceny.push('OCK ' + castka(x.ock, x.mena));
+    if (typeof x.proj === 'number') ceny.push('PROJ ' + castka(x.proj, x.mena));
     r.push('· ' + cisty(x.nazev, 80) + ' (' + cisty(x.cislo, 60) + ')' + (x.ridici ? ' — tato nabídka' : '')
       + (ceny.length ? ': ' + ceny.join(' + ') + ' bez DPH' : ''));
   }

@@ -269,6 +269,12 @@ function hodnotaBezpecna(v) {
  * kdyby se okolní kód změnil, důvod musí platit dál, jinak řádek ze seznamu
  * patří pryč. Nový záznam sem přidávejte jen po skutečné kontrole zdroje. */
 const PROVERENO = {
+  /* SJ (30. 11. 2026): jméno souboru šablony s popiskem „soubor:" — sablSouborPopis() escapuje jméno sama (esc v title i textu). */
+  'sablony_sprava_ui.js': {
+    'sablSouborPopis(v.nazev)': 'SJ: hotové HTML ze sablSouborPopis() — jméno souboru uvnitř přes esc()',
+    'sablSouborPopis(cz.nazev)': 'SJ: hotové HTML ze sablSouborPopis() — jméno souboru uvnitř přes esc()',
+    'sablSouborPopis(p.soubor.nazev)': 'SJ: hotové HTML ze sablSouborPopis() — jméno souboru uvnitř přes esc()',
+  },
   /* VZ-E1 #600 (16. 11. 2026): formulář „Nový zákazník na zakázce" skládá
    * řádky lambdou pole(klic, popis, navic) s literály kódu (klíč, popisek
    * i atributy escapuje uvnitř přes esc/escJs) a řádek Zákazník je hotové

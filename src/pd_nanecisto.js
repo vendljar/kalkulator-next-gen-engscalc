@@ -69,8 +69,9 @@ function pdnVypracoval(hodnoty, kl, v) {
  * PLAN_SODP_STARE (planSodStareSymboly). Co poli neodpovídá → `mimo` (jen
  * v textu kalendáře). Plán z doby před plánem plateb, nesedící součet nebo
  * EUR (pole jsou v Kč) = nic. */
-function pdnPlatby(pl) {
-  if (!pl || pl.stary || pl.eur || !pl.dopocet || !pl.dopocet.sedi || typeof planSodStareSymboly !== 'function') return null;
+function pdnPlatby(pl, eur) {
+  /* PDE #830: plán v eurech jen u nabídky odeslané v eurech (`eur`) — jinak by šla eura do polí v Kč. */
+  if (!pl || pl.stary || !!pl.eur !== !!eur || !pl.dopocet || !pl.dopocet.sedi || typeof planSodStareSymboly !== 'function') return null;
   const r = planSodStareSymboly(pl.dopocet, n => String(n));
   const platby = {};
   Object.keys(r.symboly).forEach(k => {
@@ -81,6 +82,16 @@ function pdnPlatby(pl) {
   });
   const mimo = (r.navic || []).map(x => ({ text: pdnText(x.text).replace(/[.\s]+$/, ''), castka: Number(x.castka) }));
   return { platby, mimo };
+}
+
+/* PDE #830 (J. V. 30. 11. 2026): MĚNA ZÁPISU = MĚNA ODESLANÉ NABÍDKY. Zámek
+ * varianty nese jazyk prvního tisku cenové nabídky (zamekMenaOdeslani);
+ * EN/DE/FR = eura: hodnota dealu (OCK i PROJ) a Platba 1–8 (PROJ) v eurech
+ * TÝMIŽ čísly, jaká stojí na papíře — převod po položkách se zmrazeným
+ * kurzem zámku (menaDokumentu, kurzEurZ), žádný dnešní kurz. Nezamčená
+ * varianta a starý zámek bez údaje = koruny jako dosud. */
+function pdnMena(v) {
+  return (typeof zamekMenaOdeslani === 'function') ? zamekMenaOdeslani(v) : { jazyk: 'cz', mena: 'CZK' };
 }
 
 function pdnStranaOck(zak, v, jekly) {
@@ -94,12 +105,15 @@ function pdnStranaOck(zak, v, jekly) {
     hodnoty[p.id] = pdnText(x);
   }));
   let cena = null, vo = null;
+  const pm = pdnMena(v);
   try {
     const r = (typeof vysledekStrany === 'function') ? vysledekStrany(zak, v, 'ock', jekly) : vypocetZ(v, jekly);
     const d = v.data || {};
     const cn = (r && typeof cenaNabidkyOck === 'function') ? cenaNabidkyOck(r, d.sleva || {}, d.zaokr) : null;
     if (cn && isFinite(+cn.cena)) cena = +cn.cena;
     vo = (typeof vsVystup === 'function') ? vsVystup(r) : null;
+    /* PDE #830: v eurech cena bez DPH jako v nabídce (nabidkaData: celá eura nahoru z ceny po slevě). */
+    if (pm.mena === 'EUR' && cena !== null) cena = menaDokumentu(pm.jazyk, kurzEurZ(v, (d.cenik || {}).kurzEurKc)).na(cena);
   } catch (e) { cena = null; }
   const zad = (v.data && v.data.ock && v.data.ock.zadani) || {};
   /* VS-E5 (#595, R6): víc šachet — hodnota dealu = cena celé nabídky (beze
@@ -109,7 +123,7 @@ function pdnStranaOck(zak, v, jekly) {
    * text se nikam nezapisuje). Jedna šachta = podklad beze změny. */
   pdnVypracoval(hodnoty, kl, v);
   const out = { hodnoty, rucne: pdnRucne(kl, zak),
-    atyp: vo ? vsAtyp(v.data && v.data.ock) : !!zad.atyp, mena: 'CZK' };
+    atyp: vo ? vsAtyp(v.data && v.data.ock) : !!zad.atyp, mena: pm.mena };
   if (cena !== null) out.cena = cena;
   if (vo) out.sachty = 'Šachty v nabídce: ' + vsPredmetText(vo);
   return out;
@@ -129,21 +143,31 @@ function pdnStranaProj(zak, v) {
   }));
   pdnVypracoval(hodnoty, kl, v);
   let cena = null, kalendar = '', platby = null;
+  const pm = pdnMena(v);
+  const eur = pm.mena === 'EUR';
   try {
     const d = v.data || {};
-    const r = (typeof vysledekStrany === 'function') ? vysledekStrany(zak, v, 'proj') : vypocetProjZ(v);
-    const zaokrP = (typeof zaokrProjZ === 'function') ? zaokrProjZ(d) : d.zaokr;
-    const cn = (r && typeof cenaNabidkyProj === 'function') ? cenaNabidkyProj(r, d.slevaProj, zaokrP) : null;
-    if (cn && isFinite(+cn.cena)) cena = +cn.cena;
+    if (eur) {
+      /* PDE #830: celkem bez DPH v eurech jako nabídka PROJ (nabidkaProjData: součet
+       * nabízených činností po slevě, každá převedená zvlášť — rozpad sedí na euro). */
+      const c = nabidkaProjCeny(v, pm.jazyk);
+      const nab = nabidkaProjNabizi(v, c);
+      cena = NABIDKA_PROJ_SEKCE.reduce((a, k) => a + (nab(k) ? (+c.cenyPo[k] || 0) : 0), 0);
+    } else {
+      const r = (typeof vysledekStrany === 'function') ? vysledekStrany(zak, v, 'proj') : vypocetProjZ(v);
+      const zaokrP = (typeof zaokrProjZ === 'function') ? zaokrProjZ(d) : d.zaokr;
+      const cn = (r && typeof cenaNabidkyProj === 'function') ? cenaNabidkyProj(r, d.slevaProj, zaokrP) : null;
+      if (cn && isFinite(+cn.cena)) cena = +cn.cena;
+    }
   } catch (e) { cena = null; }
   try {
     if (typeof nabidkaProjPlatby === 'function' && typeof planPdKalendar === 'function') {
-      const pl = nabidkaProjPlatby(zak, v, 'cz');
+      const pl = nabidkaProjPlatby(zak, v, pm.jazyk);
       kalendar = pdnText(planPdKalendar(pl));
-      if (kalendar) platby = pdnPlatby(pl);
+      if (kalendar) platby = pdnPlatby(pl, eur);
     }
   } catch (e) { kalendar = ''; platby = null; }
-  const out = { hodnoty, rucne: pdnRucne(kl, zak), kalendar, mena: 'CZK' };
+  const out = { hodnoty, rucne: pdnRucne(kl, zak), kalendar, mena: pm.mena };
   if (platby) { out.platby = platby.platby; out.platbyMimo = platby.mimo; }
   if (cena !== null) out.cena = cena;
   return out;
@@ -270,4 +294,4 @@ function pdnCsv(vysledek, meta) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { PDN_STAVY, pdnPopisky, pdnPodklad, pdnPlatby, pdnZpracovatelZeZamku, pdnVypracoval, pdnPohledRidiciho, pdnRucne, pdnZakaznici, pdnTelo, pdnStranaOck, pdnStranaProj, pdnNazevSouboru, pdnCsv };
+  module.exports = { PDN_STAVY, pdnMena, pdnPopisky, pdnPodklad, pdnPlatby, pdnZpracovatelZeZamku, pdnVypracoval, pdnPohledRidiciho, pdnRucne, pdnZakaznici, pdnTelo, pdnStranaOck, pdnStranaProj, pdnNazevSouboru, pdnCsv };
