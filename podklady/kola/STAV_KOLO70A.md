@@ -183,6 +183,13 @@ Při zamítnutém právu se složka po prvním neúspěchu zapomene, takže druh
   - Main má v7 `2abd9a08d81b216e`, soubor s překlepem.
   - EN/DE/FR jsou na obou webech stejné; na main jsou přiřazené k cz v7.
 
+**Doplněk 30. 11. 11:49 UTC — #805 na main ZVEŘEJNĚNO a ověřeno (GET):**
+- Čeština nabídky PROJ main **v8**, otisk `25adbd5f985a734f`, 1 049 917 B, SHA-256 `3d0ade2f…` (= soubor z testu).
+- „PROVDITELNOSTI“ 0×, „STUDII PROVEDITELNOSTI“ 6×.
+- EN/DE/FR „aktuální k cz v8“.
+- Jméno souboru zůstalo `Sablona_NABIDKA_PROJ_v9.docx` (pravidlo nového jména tentokrát nedodrženo; jen jméno, obsah správný).
+- **Test a main mají teď u všech šablon stejné otisky.**
+
 **Co nahrát z testu na main:**
 
 | šablona | soubor z testu | velikost | otisk po zveřejnění na main | potom |
