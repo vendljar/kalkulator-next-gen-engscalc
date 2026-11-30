@@ -44,7 +44,7 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 
 ## Běžící dávky
 
-- BO (`claude/bo-bez-oplasteni` nad integrací): třetí volba Opláštění „bez opláštění“ (zadání J. V. 30. 11.). 30. 11. poslán návrh + otázky Q1–Q4 koordinaci (Fable, J. V.); čeká na schválení, kód zatím beze změny. Fable: LZE POKRAČOVAT s B1–B8. B4 ověřeno: šachta 2+ s rezim 'bez' projde serverem a starý engine ji nacení jako standard → navržena podoba B (rezim 'poStenach' + oplasteni.bez=true, stěny a světlíky 'bez', původní uschované); nový nález: server nekontroluje tvar zadání šachet 2+. Fable: podoba B schválena se Z1–Z6 (příznak jen UI, jádro/cena/dokumenty beze změny; nesoulad srovnat, ne odmítat; úschova se kontroluje i u šachet 2+; zámek_ui ovladač). Z3 ověřeno: starý kód nová pole ponechá. Čeká na J. V. Q2–Q4 (Q1 jen informace).
+- BO (`claude/bo-bez-oplasteni` nad integrací, verze nezvýšena): třetí volba Opláštění „bez opláštění“ (#837) HOTOVO, čeká na sloučení koordinací (po main). Podoba B podle Fable (příznak `oplasteni.bez` jen UI, cena beze změny), Q1–Q4 J. V. 30. 11.; krycí list „bez opláštění“ jen u nové volby. Kolo `--bez-mutaci --proti origin/test` VŠE ZELENÉ, porovnání 401/401 SHODA; mutace [BO] 16/16. Samostatný nález pro koordinaci: server nekontroluje tvar zadání šachet 2+.
 
 ## Čeká na J. V.
 
