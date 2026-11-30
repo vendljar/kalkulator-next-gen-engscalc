@@ -72,7 +72,18 @@ const prohlizec = await chromium.launch({ args: ['--no-sandbox'] });
 const ctx = await prohlizec.newContext({ viewport: { width: 1366, height: 820 }, deviceScaleFactor: 1 });
 const page = await ctx.newPage();
 const { hlidejHarness } = require('./nastroje/harness_hlidac.js');
-hlidejHarness({ page, uklid: async () => { await prohlizec.close(); server.close(); } });
+/* MT4 (Actions #219, „Execution context was destroyed … navigation“ v odhlas):
+ * stránka se po načtení nemá nikam přesměrovat ani spadnout. Každá navigace
+ * hlavního rámu a pád se zapíše s krokem, ve kterém přišly; souhrnný test je
+ * na konci a výpis jde i do předčasného konce (hlídač), takže se navigace
+ * nezamaskuje ani neztratí. */
+let nacteno = false, krok = 'start';
+const navigace = [];
+page.on('framenavigated', f => { if (f === page.mainFrame() && nacteno) navigace.push(f.url() + ' (krok: ' + krok + ')'); });
+page.on('crash', () => navigace.push('pád stránky (krok: ' + krok + ')'));
+hlidejHarness({ page, uklid: async () => {
+  if (navigace.length) console.log('NAVIGACE / PÁD STRÁNKY: ' + navigace.join('; '));
+  await prohlizec.close(); server.close(); } });
 
 const chyby = [], cizi = [];
 page.on('console', m => { const t = m.text();
@@ -96,17 +107,25 @@ await page.route('**/api/**', async route => {
   route.fulfill({ status: odp.status, contentType: 'application/json; charset=utf-8', body: await odp.text() });
 });
 const prihlas = async (email, heslo) => {
+  krok = 'přihlášení ' + email;
   await page.fill('#onlineEmail', email);
   await page.fill('#onlineHeslo', heslo);
   await page.click('#prihlaseni-box >> text=Přihlásit');
   await page.waitForFunction((e) => { try { return ONLINE_STAV.ja && ONLINE_STAV.ja.email === e; } catch (x) { return false; } }, email);
   await page.waitForTimeout(500);
 };
+/* MT4: odhlášení se spustí a harness čeká na STAV (slib onlineOdhlas splněný,
+ * nikdo přihlášený) — evaluate už nedrží otevřený slib přes celé odhlášení
+ * (API + render) a pevná pauza 500 ms odpadla. Chyba odhlášení se nespolkne. */
 const odhlas = async () => {
+  krok = 'odhlášení';
   await page.evaluate(() => { const o = document.getElementById('nastaveni-overlay'); if (o) o.style.display = 'none';
-    if (typeof pripPanelZavri === 'function') pripPanelZavri(); });
-  await page.evaluate(() => onlineOdhlas());
-  await page.waitForTimeout(500);
+    if (typeof pripPanelZavri === 'function') pripPanelZavri();
+    window.__ppOdhlas = 'bezi';
+    onlineOdhlas().then(() => { window.__ppOdhlas = 'hotovo'; }, (e) => { window.__ppOdhlas = 'chyba: ' + (e && e.message); }); });
+  await page.waitForFunction(() => window.__ppOdhlas !== 'bezi' && !ONLINE_STAV.ja, null, { timeout: 15000 });
+  const stav = await page.evaluate(() => window.__ppOdhlas);
+  if (stav !== 'hotovo') test('odhlášení proběhlo bez chyby', false, stav);
 };
 const viditelny = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; }, sel);
 const fotka = async (jmeno) => { if (SNIMKY) { mkdirSync(CIL, { recursive: true }); await page.screenshot({ path: CIL + jmeno }); } };
@@ -125,6 +144,7 @@ const pocetZnacek = () => page.evaluate(() => PRIP.zn ? PRIP.zn.znacky.length : 
 await page.goto(ADRESA);
 await page.waitForFunction(() => typeof window.render === 'function');
 await page.waitForTimeout(400);
+nacteno = true;
 
 /* --- správce zapne funkci a založí obchodníka --- */
 await prihlas(process.env.ADMIN_EMAIL, 'Zkusebni.Heslo.123');
@@ -287,12 +307,13 @@ test('#780 ✕ Zavřít zavře', !(await viditelny('#prip-zoom')));
 
 /* odhlášení zavře zvětšení i editor */
 await page.click('.prip-snimek');
-await page.waitForTimeout(150);
+await page.waitForFunction(() => document.getElementById('prip-zoom') && getComputedStyle(document.getElementById('prip-zoom')).display !== 'none', null, { timeout: 4000 });
 await odhlas();
 test('reset po odhlášení: zvětšení zavřené, snímky a značky správce pryč', !(await viditelny('#prip-zoom'))
   && await page.evaluate(() => Object.keys(PRIP.sp.snimky).length === 0 && Object.keys(PRIP.sp.znacky).length === 0));
 
 test('žádné chyby v konzoli', chyby.length === 0, chyby);
+test('stránka se po načtení nepřesměrovala ani nespadla (MT4)', navigace.length === 0, navigace);
 test('žádný požadavek mimo stránku (bez externích knihoven)', cizi.length === 0, cizi);
 await prohlizec.close();
 server.close();
