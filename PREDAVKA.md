@@ -50,7 +50,9 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
   i dotisku (B137) po šachtách (`zakazkaSachtyZadani` v `netlify/lib/zakazka_kontrola.mjs`); hlášky s pořadím
   šachty (`vsStinNazev` v `src/vice_sachet.js`). Ceny, ceník, dokumenty beze změny.
 - Test `netlify/test_s2_sachty_validace.mjs` 69 OK (na fbd1f59 26 FAIL). Mutace `[S2]` (8) v `netlify/mutace.mjs`.
-- Roadmapa #838 hotovo (verzi přidělí koordinace). Stav kola a mutací: viz zpráva koordinaci a CHANGELOG `## S2`.
+- Roadmapa #838 hotovo, dočasná značka verze „S2“ (číslo přidělí koordinace).
+- Kolo `--bez-mutaci --proti origin/test` nad 4606709: VŠE ZELENÉ (572 + 469 sad, statické 12/12), SHODA 395/395.
+  Mutace [S2] 8/8 a #372 3/3 chycené (zadání dvou #372 posunuto na nové znění).
 - Další krok: revize poradce Fable; do integrace a testu až po main.
 
 ## Čeká na J. V.

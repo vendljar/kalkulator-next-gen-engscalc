@@ -21,7 +21,8 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - Platné kalkulace se neodmítají: platné 2 a 3 šachty, vzory zadání (výchozí, nová zakázka, interiér, exteriér
   s předsazeným portálem) jako šachta 2, zámek se součtem, stará zamčená varianta (doklad se neposuzuje) i obnova.
   Ceny, ceník ani text dokumentů beze změny.
-- Test `netlify/test_s2_sachty_validace.mjs` (69 kontrol; pojistka: na fbd1f59 26 FAIL). Mutace [S2] v `netlify/mutace.mjs`.
+- Test `netlify/test_s2_sachty_validace.mjs` (69 kontrol; pojistka: na fbd1f59 26 FAIL). Mutace [S2] 8/8 chycené,
+  #372 3/3 (zadání posunuto na nové znění). Kolo `--bez-mutaci --proti origin/test` VŠE ZELENÉ, SHODA 395/395.
 
 ## v30.11.1 — MT4 — testy krycího listu RP a robustní harness připomínek (jen testy), větev claude/mt4-mutace
 
