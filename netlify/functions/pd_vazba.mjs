@@ -171,6 +171,16 @@ export default async (req) => {
   return json({ ok: true, akce, soubor, razitko: v.razitko, ...(akce === 'zrusit' ? { odkazVDealu } : {}), varovani });
 };
 
+/* Volání Pipedrive v časovém rozpočtu požadavku (vzor prodeje; zápis jde přes
+ * pdZavolej — vypínač PIPEDRIVE_ZAPIS, statická pojistka test_bz_pipedrive). */
+function volani(konec) {
+  return (cesta, volby = {}) => {
+    const zbyva = konec - Date.now();
+    if (zbyva < 200) throw new PdChyba('Pipedrive neodpověděl včas (časový limit).', 504);
+    return pdZavolej(cesta, { ...volby, casLimitMs: Math.min(PD_VAZBA_CAS_MS, zbyva), pokusu: 1 });
+  };
+}
+
 /* ---------- RUČNÍ NAVÁZÁNÍ NA DEAL (NAV-A #835 krok A) ----------
  * Náhled jen ČTE (deal, organizace — jen název). Potvrzení: výhradně na deal
  * (týž klíč jako webhook) i na zakázku, znovu přečte obojí, porovná otisk,
@@ -204,12 +214,7 @@ async function navazani(req, relace, telo, soubor, akce) {
     return json({ ok: false, chyba: 'Náhled navázání tohoto dealu byl za poslední hodinu zobrazen příliš často.' }, 429);
   /* Časový rozpočet celého požadavku (vzor prodeje): každé volání nejvýš
    * PD_VAZBA_CAS_MS, dohromady PD_NAVAZANI_CELKEM_MS (pod limitem funkce 10 s). */
-  const konec = Date.now() + PD_NAVAZANI_CELKEM_MS;
-  const zavolej = (cesta, volby = {}) => {
-    const zbyva = konec - Date.now();
-    if (zbyva < 200) throw new PdChyba('Pipedrive neodpověděl včas (časový limit).', 504);
-    return pdZavolej(cesta, { ...volby, casLimitMs: Math.min(PD_VAZBA_CAS_MS, zbyva), pokusu: 1 });
-  };
+  const zavolej = volani(Date.now() + PD_NAVAZANI_CELKEM_MS);
   const nasOdkaz = pdWebhookOdkaz(soubor, req);
   const sw = await uloziste(PD_WEBHOOK_ULOZISTE);
   const kdo = String(relace.jmeno || relace.email || '');
