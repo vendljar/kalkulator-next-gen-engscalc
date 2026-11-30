@@ -25,7 +25,7 @@
  * 4e69c27) 6 OK / 27 FAIL; na e7bd9bd (první část opravy bez limitů)
  * 18 OK / 15 FAIL; po opravě 33 / 0.
  * MD2: na aa847d7 (před MD2) 38 OK / 7 FAIL; po opravě 45 / 0.
- * Revize FABLE 2 (N1 strop 2× limit + rada F5, N2 kontrola před kopií): na 94265b4 45 OK / 6 FAIL; po 51 / 0.
+ * Revize FABLE 2 (N1 strop 2× limit + rada F5, N2 kontrola před kopií): na 94265b4 45 OK / 6 FAIL; po 53 / 0 (s kontrolou „odmítnutí hned na začátku“).
  * Spuštění: node src/test_k70n3_kopie_lista.js
  * ============================================================ */
 const fs = require('fs');
@@ -70,7 +70,8 @@ function kontext(o = {}) {
     window: {} };
   c.KOPIE_DISK = { slozka: o.slozka || null, nacteno: true, pravoPredem: null };
   if (o.limit) c.KOPIE_DISK.limitMs = { slozka: LIMIT, sonda: LIMIT, pravo: LIMIT, vyber: LIMIT, kopie: o.limitKopie || LIMIT };
-  c.kopieDiskSlozka = () => o.visi === 'slozka' ? NIKDY() : Promise.resolve(c.KOPIE_DISK.slozka);
+  c.nacteni = 0;
+  c.kopieDiskSlozka = () => { c.nacteni++; return o.visi === 'slozka' ? NIKDY() : Promise.resolve(c.KOPIE_DISK.slozka); };
   if (o.picker !== false) c.window.showDirectoryPicker = async () => {
     c.vyber++;
     if (o.visi === 'vyber') return NIKDY();
@@ -181,6 +182,7 @@ const modal = (c) => (c.modaly[c.modaly.length - 1] || ['', ''])[0];
       [v2, c.provedeno, modal(c)]);
     test('MD2 ' + nazev + ': odmítnutí nepřepíše důvod v liště (kopieDiskCeka) ani nesáhne na výběr složky',
       c.ONLINE_STAV.kopieDiskCeka === ceka && c.vyber === 0);
+    test('MD2 ' + nazev + ': odmítnutí hned na začátku — složka se ani nenačítá (jen první klik)', c.nacteni === 1, c.nacteni);
     konec(c);
     await new Promise(r => setTimeout(r, 5));
     test('MD2 ' + nazev + ': po skončení původního slibu příznak zhasne', !c.KOPIE_DISK.bezi);

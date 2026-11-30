@@ -21,7 +21,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   natrvalo; hláška radí i „obnovte stránku (F5) a zkuste to znovu“; tlačítko ověří příznak znovu těsně před
   zápisem (kopie po přihlášení mohla začít během výběru složky).
 - Testy: `src/test_md2_prod_cislo_proj.js` 10/0 (pojistka na aa847d7 5/5 FAIL), `src/test_k70n3_kopie_lista.js`
-  51/0 (pojistka 38 OK / 7 FAIL; doplňky FABLE 2 na 94265b4 45 OK / 6 FAIL); harness `test_554`/`test_571` bere `kopieDiskBezi` ze zdroje. Mutace [MD2] 7/7,
+  53/0 (pojistka 38 OK / 7 FAIL; doplňky FABLE 2 na 94265b4 45 OK / 6 FAIL); harness `test_554`/`test_571` bere `kopieDiskBezi` ze zdroje. Mutace [MD2] 7/7,
   přesměrované K70N3 14/14, #554 12/12, #571 11/11. Kolo `--bez-mutaci --proti origin/test` VŠE ZELENÉ
   (584 + 479 sad, statické 12/12), porovnání SHODA 395/395.
 
