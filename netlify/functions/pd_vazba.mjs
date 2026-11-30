@@ -276,6 +276,9 @@ async function navazani(req, relace, telo, soubor, akce) {
         const e = await s.cti('z/' + kand);
         const pr = pdOdpojeniPrazdna(e, deal, norm, G);
         if (pr.ok) { odpojit = { soubor: kand, zak: e, razitko: ULO.uloRazitko(e) }; ko = null; }
+        else if (pr.zastaraly) ko = { ...ko, chyba: 'Odkaz na kalkulaci v dealu ' + deal + ' je zastaralý (míří na kalkulaci '
+          + String((e && (e.cislo || (e.projHlavicka && e.projHlavicka.cislo))) || kand) + ', která ' + pr.duvod + ') — smažte pole „Odkaz na kalkulaci“ '
+          + 'v dealu v Pipedrive a navázání opakujte. Nic se nezměnilo.' };
         else ko = { ...ko, chyba: 'Deal ' + deal + ' drží kalkulace ' + String((e && (e.cislo || (e.projHlavicka && e.projHlavicka.cislo))) || kand)
           + ', kterou nejde odpojit: ' + pr.duvod + '. Odpojte ji ručně („Zrušit vazbu“), pak navázání opakujte. Nic se nezměnilo.' };
       }

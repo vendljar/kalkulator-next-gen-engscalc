@@ -48,10 +48,16 @@ BO (#837) a S2 (#838) ve vlastních větvích; PDE sloučena v v30.11.5 (oddíl 
 
 ## NAV-B/C (claude/nav-bc, #835 kroky B a C)
 
-Nad aa847d7 (v30.11.5), značka NAVBC, verzi přidělí koordinace. 30. 11.: návrh `podklady/navrhy/NAV_BC_navrh.md`
-(33ddcbe) poslán Fable 2 k verdiktu a koordinaci s otázkami Q1–Q4 pro J. V. Kód zatím žádný — další krok:
-po verdiktu implementace (pd_navazani.mjs, pd_vazba.mjs, pd_vazba_ui.js, příznak kOdstraneni), testy
-`netlify/test_nav_bc.mjs`, mutace [NAVBC], kolo `--bez-mutaci --proti origin/test`, revize rozdílu u Fable.
+Nad aa847d7 (v30.11.5), značka NAVBC, verzi přidělí koordinace. Commity: B e588604 (přepojení), C f3a0afb
+(odpojení prázdné kalkulace), revize N1/N2 (tento commit). Návrh `podklady/navrhy/NAV_BC_navrh.md` (§ 8 = P1–P9).
+- Fable 2 (revize @ f3a0afb): **B SLOUČIT; C SLOUČIT po rozhodnutí J. V. ke Q1/Q2/Q5** (kód = varianty a);
+  N1, N2 doplněny, N3 (rejstřík zakázek před kontrolní čtení) nezapracován — volitelný.
+- Kolo `--bez-mutaci --proti origin/test` @ f3a0afb: VŠE ZELENÉ, 585 sad + 480 s hodinami, statické 12/12,
+  SHODA 395/395. Mutace [NAV*] server 54/54, jádro 16/16. Testy test_nav_bc.mjs 95/0, test_nav_bc_ui.js 20/0.
+- Čeká na J. V. (přes koordinaci): Q1 prázdná kalkulace, Q2 označení k odstranění, Q3/Q4 (Fable souhlas a),
+  Q5 odpojení i vedoucím (rozšíření B284). Číslo meze B284-B / B284-C přidělí koordinace.
+- P7: zámky deal → zakázka ověřeny (webhook, prodej, odeslání, org-vítěz); NAV deal vzestupně, pak zakázky.
+- Kolo potřebuje `node_modules/playwright` → /opt/node-tools (necommitovat).
 
 ## Čeká na J. V.
 

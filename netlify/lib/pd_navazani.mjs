@@ -290,10 +290,12 @@ export function pdOdpojeniKandidat({ deal, soubor, indexSoubor, indexPdDeal, odk
  * ji někdo po otevření uložil. Tvrdé výluky P4 (revize Fable). */
 export function pdOdpojeniPrazdna(e, deal, normDeal, G = globalThis) {
   const ne = (duvod) => ({ ok: false, duvod });
-  if (!e || typeof e !== 'object') return ne('kalkulace v databázi není');
+  /* N2 (revize Fable): kalkulace deal NEdrží — odkaz v dealu je zastaralý (např. starý
+   * deal po přepojení, kde se odkaz nepodařilo smazat); „Zrušit vazbu“ tu nepomůže. */
+  if (!e || typeof e !== 'object') return { ok: false, duvod: 'kalkulace v databázi není', zastaraly: true };
   const n = typeof normDeal === 'function' ? normDeal : (x) => String(x == null ? '' : x).trim();
   const v = pdVazbaZiva(e, n);
-  if (!v || v.deal !== String(deal)) return ne('není navázaná na tento deal');
+  if (!v || v.deal !== String(deal)) return { ok: false, duvod: 'není navázaná na tento deal', zastaraly: true };
   if (v.stav !== 'webhook' || !(v.zalozil === true || e.autor === PD_WEBHOOK_AUTOR)) return ne('nezaložil ji webhook „Vygenerovat nabídku“');
   const st = pdPrepojeniStavZakazky(e, G);
   if (st.prodana) return ne('je prodaná');
@@ -301,6 +303,8 @@ export function pdOdpojeniPrazdna(e, deal, normDeal, G = globalThis) {
   const vs = Array.isArray(e.varianty) ? e.varianty : [];
   if (vs.length !== 1) return ne('má ' + vs.length + ' variant (webhook zakládá jednu)');
   if (vs.some((x) => x && x.zamek && Array.isArray(x.zamek.tisky) && x.zamek.tisky.length)) return ne('má vytištěný dokument');
+  /* N1 (revize Fable): varianta odeslaná a pak odemčená administrátorem není prázdná. */
+  if (vs.some((x) => x && Array.isArray(x.odemceni) && x.odemceni.length)) return ne('varianta byla dřív odeslaná (odemčená)');
   if (e.pdOdeslani && typeof e.pdOdeslani === 'object') return ne('nabídka z ní už odešla do Pipedrive');
   if (e.pdOrgVitez && e.pdOrgVitez.stav === 'zapsano') return ne('zapsala organizaci do Pipedrive');
   if (e.objednane && typeof e.objednane === 'object' && Object.keys(e.objednane).length) return ne('má objednané položky');

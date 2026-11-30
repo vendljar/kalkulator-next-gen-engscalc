@@ -534,6 +534,10 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
     && !pr({ ...e0, pdOrgVitez: { deal: '7', stav: 'zapsano' } }).ok && !pr({ ...e0, objednane: { varianta: 'v1', klice: [] } }).ok
     && !pr({ ...e0, dalsiZakaznici: [{ id: 'z2' }] }).ok && !pr({ ...e0, pdVazbaWebhook: { deal: '7', stav: 'potvrzeno', zdroj: 'rucne' } }).ok
     && !N_.pdOdpojeniPrazdna(e0, '8', null, G).ok && !pr({ ...e0, autor: 'x@priklad.cz', pdVazbaWebhook: { deal: '7', stav: 'webhook', strana: 'ock' } }).ok);
+  test('N1: varianta odeslaná a odemčená administrátorem není prázdná', !pr({ ...e0, varianty: [{ id: 'v1', odemceni: [{ kdo: 'a', kdy: '2026-11-29T10:00:00.000Z' }] }] }).ok
+    && /odemčená/.test(pr({ ...e0, varianty: [{ id: 'v1', odemceni: [{ kdo: 'a' }] }] }).duvod));
+  test('N2: deal nedrží / neexistuje → zastaraly', N_.pdOdpojeniPrazdna(e0, '8', null, G).zastaraly === true && N_.pdOdpojeniPrazdna(null, '7', null, G).zastaraly === true
+    && !pr({ ...e0, varianty: [{ id: 'v1' }, { id: 'v2' }] }).zastaraly);
 }
 {
   const { N, E } = await dealSPrazdnou();
@@ -703,6 +707,19 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   test('B+C: přepojení s odpojením prázdné kalkulace — PATCH N a S, E odpojená, Z na N', x.nahled.typ === 'prepojeni' && x.nahled.odpojit && x.r.status === 200
     && JSON.stringify(zapisyOd(p0).sort()) === JSON.stringify(['PATCH /api/v2/deals/' + N.id, 'PATCH /api/v2/deals/' + s.id].sort())
     && !zakazka(E).pdDealId && zakazka(soubor).pdDealId === String(N.id) && zakazka(soubor).pdDealyOdmitnute.includes(String(s.id)), [x.nahled, x.r, zapisyOd(p0)]);
+}
+{
+  /* N2: odkaz v dealu míří na naši kalkulaci, která deal nedrží (zastaralý odkaz), nebo neexistuje. */
+  const bez = await novaZakazka('N2 bez dealu');
+  const D1 = volnyDeal('open'); D1.custom_fields[HASH_ODKAZ] = ODKAZ(bez);
+  const soubor = await novaZakazka('N2 navazuje');
+  stropReset();
+  let r = await vazba({ soubor, akce: 'navazat-nahled', deal: String(D1.id) }, cA);
+  test('N2: zastaralý odkaz (kalkulace deal nedrží) → 409 „smažte pole Odkaz na kalkulaci“, ne „Zrušit vazbu“', r.status === 409 && r.kod === 'obsazeno'
+    && /zastaralý/.test(r.chyba || '') && /smažte pole „Odkaz na kalkulaci“/.test(r.chyba || '') && !/Zrušit vazbu/.test(r.chyba || ''), r);
+  const D2 = volnyDeal('open'); D2.custom_fields[HASH_ODKAZ] = ODKAZ('NEEXISTUJE-1.json');
+  r = await vazba({ soubor, akce: 'navazat-nahled', deal: String(D2.id) }, cA);
+  test('N2: odkaz na neexistující kalkulaci → zastaralý', r.status === 409 && /zastaralý/.test(r.chyba || '') && /v databázi není/.test(r.chyba || ''), r);
 }
 {
   /* Echo odpojení bez kalkulace k odpojení → 409; neplatné echo 400. */
