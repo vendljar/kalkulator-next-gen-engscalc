@@ -1,3 +1,18 @@
+# Předávka — 30. 11. 2026: stav testů přenosů Pipedrive ↔ kalkulátor, větev `claude/eager-carson-1xznt2` (jen dokumentace)
+
+- Zdroj: `podklady/PIPEDRIVE_SPUSTENI.md` a `podklady/ROZHODNUTI_LOG.md` v `claude/integrace-16-10` (30. 11.).
+- Test (testengscalc) ověřen v kolech 55, 57, 58, 60, 65, 70: A1–A9 + A9b hotovo (webhook → kalkulace → odkaz,
+  odeslání nabídky do dealu #116, vazba čeká / V pořádku, vypnutý zápis 503, plný průchod až po zápis prodeje
+  31/35 polí); A10 dávka PD2 sloučena v25.11.6, tisk OK v kole 65. `test` v30.11.1, `main` pořád v24.11.7
+  (nese #597, ne #116) → C2–C8 čekají na sloučení test → main a nastavení engscalc.
+- Rozhodnutí J. V. 30. 11.: C9 zápis na testu zůstává zapnutý i po main (jen dealy TEST); nová dávka PD3
+  (K70-B3 přípona varianty u webhooku, K70-B4 dotaz na řídící variantu); #830 EUR po main; #826 kontrola fáze po
+  zápisu prodeje; #835 ruční navázání dealu; #806 automatizace pojmenování dealu zůstává (návod).
+- Naše T1/T2: T2 (automatické CN z automatizace integrátora) neověřeno — testovací dealy z 27. 11. mají CN
+  zapsané kalkulátorem, ne automatizací; ověřit na novém ručně založeném dealu.
+
+---
+
 # Předávka — 23. 11. 2026: webhook na testu funguje, dělba práce s koordinací, větev `claude/eager-carson-1xznt2` (jen dokumentace)
 
 - **Webhook na testu funguje:** odkaz se do zkušebního dealu zapsal 23. 11. 13:31 UTC (ověřeno čtením dealu,
