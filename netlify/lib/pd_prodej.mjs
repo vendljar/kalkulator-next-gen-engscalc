@@ -16,7 +16,7 @@
  * vazbu, souběh a záznam stavu drží functions/pd_prodej.mjs.
  * ============================================================ */
 import { createHash } from 'node:crypto';
-import { pdWebhookCisloSedi, pdWebhookCisloVarianta } from './pd_webhook.mjs';
+import { pdWebhookCisloSedi, pdWebhookCisloVarianta, pdWebhookVariantaPripona } from './pd_webhook.mjs';
 
 /* Strop pokusů o zápis prodeje na deal za hodinu (vzor B217, čerpají i neúspěšné). */
 export const PD_PRODEJ_STROP = 20;
@@ -119,7 +119,8 @@ export function pdProdejCnSedi(cisloZakazky, cnDealu, zak) {
   if (!String(cisloZakazky == null ? '' : cisloZakazky).trim()) return false;
   if (pdWebhookCisloSedi(cisloZakazky, cn, zak)) return true;
   const v = pdWebhookCisloVarianta(cn);
-  return v.pripona > 0 && pdWebhookCisloSedi(cisloZakazky, v.zaklad, zak);
+  /* #832: jen existující varianta (dřív prošla i neexistující „.7“). */
+  return v.pripona > 0 && pdWebhookVariantaPripona(zak, v.pripona) && pdWebhookCisloSedi(cisloZakazky, v.zaklad, zak);
 }
 
 /* Otisk toho, co obchodník v náhledu potvrdil: deal, jeho update_time
@@ -150,8 +151,10 @@ export function pdProdejOznacRadky(radky, mapa, zmeny) {
 /* Stav zápisu do záznamu prodeje (v.prodano.pipedrive). `prevzeti` = zahájené
  * převzetí dealu { od: cizí CN, kdy } (revize PV S1) — zapisuje se PŘED PATCH
  * a drží se, dokud zápis neskončí „zapsano“ (pak se doplní poznámka k dealu). */
-export function pdProdejStavZaznam(stav, duvod, kdy = new Date().toISOString(), prevzeti = null) {
+export function pdProdejStavZaznam(stav, duvod, kdy = new Date().toISOString(), prevzeti = null, faze = null) {
   const o = { stav, kdy };
+  /* #826: ověření fáze po zápisu (jen u „zapsano“; tvar hlídá prodPdFazeOciste). */
+  if (stav === 'zapsano' && faze && typeof faze === 'object') o.faze = faze;
   if (stav === 'chyba') o.duvod = String(duvod || 'zápis se nepovedl').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, PD_PRODEJ_DUVOD_MAX);
   if (prevzeti && stav !== 'zapsano') o.prevzeti = { od: String(prevzeti.od || '').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 120),
     kdy: String(prevzeti.kdy || kdy).slice(0, 40) };
@@ -188,4 +191,59 @@ export function pdProdejPrevzetiText(cisloNove, cisloDrive, kdo, kdy) {
   const den = String(kdy || '').slice(0, 10).split('-').reverse().map((x) => String(+x)).join('. ');
   return 'Deal převzat nabídkou ' + t(cisloNove) + ' (dříve ' + t(cisloDrive) + ') — ' + (t(kdo) || 'uživatel kalkulátoru')
     + ', ' + den + ' (kalkulátor, zápis prodeje)';
+}
+
+/* ---------- OVĚŘENÍ FÁZE PO ZÁPISU (#826, K70-B-I1; J. V. 27. a 30. 11. 2026) ----------
+ * Automatizace v účtu Pipedrive („Povinný kontakt v5“) vrací deal bez kontaktní
+ * osoby s telefonem a e-mailem z fáze „Vyhrané k podpisu SoD“ zpět — ASYNCHRONNĚ
+ * (v kole 70B za ~4 s po PATCH). PATCH tedy projde, ale fáze nezůstane.
+ * Postup: zápis uloží do záznamu prodeje `faze = { stav: 'overuje', cil, dal }`
+ * (cil = id cílové fáze, dal = fáze téže pipeline ZA ní — posun dál není
+ * vrácení). Prohlížeč pak na pozadí volá akci „overeni“ (první po
+ * PD_PRODEJ_OVERENI_PRVNI_MS, další podle `dalsiZaMs`); server deal přečte:
+ *   · fáze jinde než cíl / za ním → hned „vracena“ (automatizace už proběhla),
+ *   · fáze cíl nebo za ním → „overena“ až po PD_PRODEJ_OVERENI_MS od zápisu
+ *     (čas zápisu ze ZÁZNAMU serveru, ne z prohlížeče); dřív „overuje“ beze
+ *     změny záznamu a odpověď řekne, kdy se zeptat znovu.
+ * Výsledek jde do záznamu prodeje a do protokolu zakázky. Zavřený prohlížeč
+ * nechá „overuje“ — karta pak nabídne „Ověřit fázi v Pipedrive“. */
+export const PD_PRODEJ_OVERENI_MS = 8000;
+export const PD_PRODEJ_OVERENI_PRVNI_MS = 3000;
+export const PD_PRODEJ_OVERENI_POKUSU = 4;
+export const PD_PRODEJ_FAZE_STAVY = ['overuje', 'overena', 'vracena'];
+/* Text upozornění (rozhodnutí J. V. 30. 11. 2026, TESTOVÁNÍ 5) — doslova. */
+export const PD_PRODEJ_FAZE_VRACENA = 'Pipedrive vrátil fázi — doplňte kontaktní osobu s telefonem a e-mailem';
+/* Hodiny (test je posune, nečeká skutečné sekundy). */
+export const PD_PRODEJ_HODINY = { ted: () => Date.now() };
+
+/* Cíl ověření z cílové fáze PATCH a seznamu fází ({ id, pipeline_id, order_nr }),
+ * nebo null (bez fáze v PATCH se nic neověřuje). */
+export function pdProdejFazeCil(stageId, fazeSeznam) {
+  const cil = Number(stageId);
+  if (!Number.isInteger(cil) || cil <= 0) return null;
+  const seznam = Array.isArray(fazeSeznam) ? fazeSeznam : [];
+  const f = seznam.find((x) => x && Number(x.id) === cil);
+  const dal = f && f.pipeline_id != null && Number.isFinite(Number(f.order_nr))
+    ? seznam.filter((x) => x && Number(x.id) !== cil && Number(x.pipeline_id) === Number(f.pipeline_id)
+      && Number(x.order_nr) > Number(f.order_nr)).map((x) => Number(x.id)).filter((x) => Number.isInteger(x) && x > 0).slice(0, 50)
+    : [];
+  return { stav: 'overuje', cil, dal };
+}
+
+/* Verdikt z dealu: 'vracena' | 'overena' | 'overuje'. `uplynuloMs` = od zápisu.
+ * Bez čitelné fáze v dealu se nerozhoduje (čeká se, po lhůtě „vracena“ ne —
+ * neznámé není vrácené: zůstane „overuje“ a karta nabídne ověření znovu). */
+export function pdProdejFazeVerdikt(faze, deal, uplynuloMs) {
+  if (!faze || !Number.isInteger(faze.cil)) return 'overuje';
+  const st = deal && deal.stage_id != null && deal.stage_id !== '' ? Number(deal.stage_id) : NaN;
+  if (!Number.isFinite(st)) return 'overuje';
+  const naMiste = st === faze.cil || (Array.isArray(faze.dal) && faze.dal.includes(st));
+  if (!naMiste) return 'vracena';
+  return Number(uplynuloMs) >= PD_PRODEJ_OVERENI_MS ? 'overena' : 'overuje';
+}
+
+/* Za kolik ms se zeptat znovu (nejméně 500 ms, nejvýš do konce lhůty). */
+export function pdProdejFazeDalsi(uplynuloMs) {
+  const u = Number(uplynuloMs);
+  return Math.max(500, PD_PRODEJ_OVERENI_MS - (Number.isFinite(u) ? Math.max(0, u) : 0));
 }
