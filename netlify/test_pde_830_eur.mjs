@@ -305,6 +305,8 @@ test('pdMenaPotvrzeno', MENA.pdMenaPotvrzeno({}, null) && MENA.pdMenaPotvrzeno({
   test('pdProdejSodEur: SoD v Kč / bez záznamu / nula → null (platí cena nabídky v EUR)',
     PP.pdProdejSodEur({}, g({ mena: 'CZK', bezDph: 108025, bezDphKc: 108025 })) === null && PP.pdProdejSodEur({}, g(null)) === null
     && PP.pdProdejSodEur({}, g({ mena: 'EUR', bezDph: 0 })) === null && PP.pdProdejSodEur({}, g({ mena: 'EUR', bezDph: null })) === null);
+  test('pdProdejSodVKc (N2): jen tisk SoD v Kč, ne v EUR ani bez tisku', PP.pdProdejSodVKc({}, g({ mena: 'CZK', bezDph: 1 })) === true
+    && PP.pdProdejSodVKc({}, g({ mena: 'EUR', bezDph: 0 })) === false && PP.pdProdejSodVKc({}, g(null)) === false);
 }
 test('do sítě za celý běh nic', venku.length === 0, venku);
 

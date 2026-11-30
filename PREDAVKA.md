@@ -62,7 +62,8 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 - Revize Fable: SLOUČIT. N1 (test papíru nepodmíněně + víc šachet se slevou) a N2 (náhled prodeje: SoD v Kč
   u eurové nabídky → řádek „cena nabídky v EUR bez objednaných příplatků“) hotovo. Sloučeno s PD3 52f7160.
   Očekávané rozdíly `podklady/porovnani/ocekavane_pde_2026-11-30.txt` (žádné). Volby (potvrzení obou směrů,
-  cena SoD jen z tisku v EUR) zatím platí, J. V. potvrzuje. Čeká: sloučení po main, zkouška na dealu TEST.
+  cena SoD jen z tisku v EUR) potvrdil J. V. 30. 11. Kolo nad 52f7160 VŠE ZELENÉ, SHODA 395/395; mutace
+  [PDE] jádra 12/12, serveru 13/13. Čeká: sloučení po main, zkouška na dealu TEST.
 - NOVINKY (N3, N4 — do `NOVINKY.md` po sloučení do main): po nasazení obnovit stránku (Ctrl+F5), jinak tisk
   nabídky jazyk do zámku nezapíše a nabídka se do Pipedrive zapíše v Kč; jazyk PRVNÍHO tisku cenové nabídky
   platí pro celou variantu (dotisk v jiném jazyce měnu zápisu nezmění — pro jinou měnu klon varianty).
