@@ -594,6 +594,8 @@ function prodPdFazeOciste(f) {
   const dal = (Array.isArray(f.dal) ? f.dal : []).map(Number).filter(x => Number.isInteger(x) && x > 0).slice(0, 50);
   const o = { stav: f.stav, cil, dal };
   if (typeof f.kdy === 'string' && f.kdy) o.kdy = f.kdy.slice(0, 40);
+  /* revize Fable N1: deal, do kterého se zapisovalo (po změně vazby se neověřuje). */
+  if (typeof f.deal === 'string' && /^[1-9][0-9]{0,14}$/.test(f.deal)) o.deal = f.deal;
   return o;
 }
 /* Věta o fázi pro kartu prodeje: '' (nic se neověřuje / ověřeno) nebo text. */

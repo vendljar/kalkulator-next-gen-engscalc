@@ -47,18 +47,23 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 ### PD3 — `claude/pd3-pipedrive` nad integrací 59a283d (v30.11.1), značka PD3, verze se nezvyšuje
 
 - Slučuje koordinace AŽ PO nasazení testu do main; revize Fable před sloučením (zařídí koordinace).
-- #826 (K70-B-I1) hotovo: po zápisu prodeje se fáze ověří čtením dealu. Záznam `prodano.pipedrive.faze`
-  { overuje | overena | vracena, cil, dal }; akce `overeni` v `/api/pd/prodej` (jen GET dealu), prohlížeč volá
-  na pozadí po 3 s a podle `dalsiZaMs` (lhůta 8 s od zápisu, čas ze záznamu serveru). Vrácená fáze → text J. V.
-  „Pipedrive vrátil fázi — doplňte kontaktní osobu s telefonem a e-mailem“ (hláška, karta, protokol).
-  Simulátor: `pdSimNastav({ automatizace, hodiny })`. Testy `netlify/test_pd3_826_faze.mjs`, `overit_pv_prodej.mjs`.
-- #825 (K70-B1) hotovo: `variantaCisloDialog` (zamek.js) v dialozích Prodáno / Odemčení prodeje / Odemknutí /
-  „Varianta je uzamčená“ / „Prodaná varianta je řídící“. Nález mimo rozsah: historie prodeje (prodServer `cislo`)
-  u zakázky jen PROJ dál zapisuje předlohu OCK — navrženo jako nový nález.
-- #828 hotovo: český text beze změny („naši“ je správný 4. pád); `trPd3` + značka `pd3Tisk` ve snímku podmínek.
-  Šablona Word PROJ v8 má podle K66-I1 tvar „naší“ (gramaticky chybný) — rozhodne J. V.
-- Test `src/test_pd3_825_828.js`; mutace [PD3] jádra 13, serveru 14; očekávané rozdíly
-  `podklady/porovnani/ocekavane_pd3_2026-11-30.txt`.
+- #826 (K70-B-I1): po zápisu prodeje ověření fáze čtením dealu (akce `overeni` na pozadí, lhůta 8 s od zápisu,
+  čas ze záznamu serveru); vrácená fáze = text J. V. v hlášce, kartě a protokolu. Simulátor umí automatizaci.
+- #825 (K70-B1): `variantaCisloDialog` v dialozích prodeje / odemknutí. Nový nález mimo rozsah: historie prodeje
+  (prodServer `cislo`) u zakázky jen PROJ dál zapisuje předlohu OCK.
+- #828: český text beze změny, `trPd3` + značka `pd3Tisk`; šablona Word PROJ v8 má „naší“ — rozhodne J. V.
+- #832 (K70-B3, zadání koordinace 30. 11.): CN „….N“ = varianta N jen když existuje (webhook, prodej, odeslání);
+  neexistující = jasná věta. `test_vz_webhook` vědomě upraven.
+- #833 (K70-B4): deal ukazuje vždy řídící; odeslání ne-řídící = jen poznámka, nebo dotaz „Nastavit variantu N
+  jako řídící a zapsat do dealu?“ (varRidici + onlineUloz). Řídící bere server z uložené zakázky.
+- Kolo 30. 11. VŠE ZELENÉ (575/0, hodiny 472/0, statické 12/12, S3 395/395 SHODA); mutace [PD3] jádro 13/13,
+  server 28/29 → doplněn test stropu ověření. Očekávané rozdíly: `podklady/porovnani/ocekavane_pd3_2026-11-30.txt` (žádné).
+- Revize Fable 30. 11.: SLOUČIT. N1 (záznam fáze nese deal; po změně vazby 409 `jinyDeal`, nic se nečte ani nezapisuje)
+  a N4 (řídící změněna mezi náhledem a zápisem odeslání → 409) doplněny s testy a mutacemi.
+- Do NOVINEK / návodu (N2, N3 — kód beze změny): „Upozornění ‚Pipedrive vrátil fázi‘ se ukáže i tehdy, když fázi
+  dealu v Pipedrive mezitím vrátí člověk nebo deal přesune do jiné pipeline — kalkulátor jen porovnává fázi.“
+  „Deal ukazuje vždy řídící variantu. Když řídící varianta ještě nebyla odeslána a odešlete jinou, do dealu se zapíše
+  jen poznámka — hodnota dealu zůstane prázdná nebo stará. Řídící proto nastavte na variantu, kterou odesíláte.“
 
 ### NAV-A — `claude/nav-a` nad integrací fbd1f59 + PD3 ac2b676, značka NAVA, verze se nezvyšuje
 

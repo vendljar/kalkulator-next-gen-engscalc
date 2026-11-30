@@ -286,6 +286,19 @@ pred = patche().length;
 r2 = await odeslani(telo(v2Bn, 'zapis', { otisk: n.otisk }));
 test('po přepnutí: zápis → PATCH dealu s hodnotou a CN varianty 2', r2.status === 200 && patche().length === pred + 1
   && D().dealy.find((d) => d.id === B.deal.id).custom_fields[HASH_CN] === CISB + '.2', [r2.status, r2.chyba, D().dealy.find((d) => d.id === B.deal.id).custom_fields[HASH_CN]]);
+/* Revize Fable N4: řídící změněna mezi náhledem a zápisem → 409, nic se nezapsalo. */
+{
+  const nN4 = await odeslani(telo(varB(v1B.id), 'nahled'));
+  const g = zakazka(B.soubor); const z = zk.importZakazka(kopie(g)); zk.nastavRidici(z, v1B.id);
+  const u = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: z, ocekavaneRazitko: g.uloRazitko }, cP)).json();
+  const predN4 = patche().length, predPoz = pozadavky().filter((x) => /^POST \/api\/v1\/notes/.test(x)).length;
+  const rN4 = await odeslani(telo(varB(v1B.id), 'zapis', { otisk: nN4.otisk }));
+  test('řídící změněna mezi náhledem a zápisem → 409 zmeneno, žádný PATCH ani poznámka', u.ok && nN4.neRidici && rN4.status === 409 && rN4.kod === 'zmeneno'
+    && patche().length === predN4 && pozadavky().filter((x) => /^POST \/api\/v1\/notes/.test(x)).length === predPoz, [u.ok, rN4.status, rN4.kod]);
+  /* zpět: řídící varianta 2 (navazující testy) */
+  const g2 = zakazka(B.soubor); const z2 = zk.importZakazka(kopie(g2)); zk.nastavRidici(z2, 'v2pd3b');
+  await post(zakazky, 'http://x/api/zakazky', { zakazka: z2, ocekavaneRazitko: g2.uloRazitko }, cP);
+}
 n = await odeslani(telo(varB(v1B.id), 'nahled'));
 test('teď je ne-řídící varianta 1 → jen poznámka (deal ukazuje řídící 2)', n.status === 200 && n.neRidici && n.neRidici.ridici.id === 'v2pd3b'
   && (n.radky || []).every((r) => !r.posle), [n.status, n.neRidici]);

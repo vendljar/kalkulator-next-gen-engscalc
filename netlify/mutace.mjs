@@ -9375,7 +9375,20 @@ const MUTACE = [
   { nazev: "[PD3] #833 UI: u prodané se ptá", soubor: "../src/ui/odeslani_pd_ui.js",
     hledej: "  if (!v || !odeslPdNeRidici(v) || (typeof prodStav === 'function' && prodStav(ZAK))) return false;",
     nahrad: "  if (!v || !odeslPdNeRidici(v)) return false;",
-    proc: "u prodané zakázky by nabízela přepnutí, které prodej nepustí", sady: ["../src/test_pd3_833_ui.js"] },  /* NAV-A (30. 11. 2026): #835 krok A ruční navázání zakázky na deal (B284). Hlídá
+    proc: "u prodané zakázky by nabízela přepnutí, které prodej nepustí", sady: ["../src/test_pd3_833_ui.js"] },
+  { nazev: "[PD3] #826 N1 ověření i po změně vazby na deal", soubor: "functions/pd_prodej.mjs",
+    hledej: "  if (fz.deal && fz.deal !== String(deal))\n",
+    nahrad: "  if (false)\n",
+    proc: "verdikt o fázi by se vynesl nad jiným dealem, než do kterého se zapisovalo (revize Fable N1)", sady: ["test_pd3_826_faze.mjs"] },
+  { nazev: "[PD3] #826 N1 záznam bez dealu", soubor: "functions/pd_prodej.mjs",
+    hledej: "  if (fazeCil) fazeCil.deal = String(deal);",
+    nahrad: "",
+    proc: "záznam ověření by nevěděl, do kterého dealu se zapisovalo", sady: ["test_pd3_826_faze.mjs"] },
+  { nazev: "[PD3] #826 N1 očista zahodí deal", soubor: "../src/objednane.js",
+    hledej: "  if (typeof f.deal === 'string' && /^[1-9][0-9]{0,14}$/.test(f.deal)) o.deal = f.deal;",
+    nahrad: "",
+    proc: "po uložení zakázky by se kontrola dealu ztratila", sady: ["../src/test_pd3_825_828.js", "test_pd3_826_faze.mjs"] },
+  /* NAV-A (30. 11. 2026): #835 krok A ruční navázání zakázky na deal (B284). Hlídá
    * test_nav_a_navazani.mjs; UI mutace_jadro.mjs [NAVA]. */
   { nazev: "[NAVA] navázat smí i obchodník", soubor: "lib/pd_vazba.mjs",
     hledej: "export function pdVazbaSmiNavazat(relace) {\n  return pdVazbaSmiPotvrdit(relace);",
