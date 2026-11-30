@@ -16,7 +16,7 @@
  * vazbu, souběh a záznam stavu drží functions/pd_prodej.mjs.
  * ============================================================ */
 import { createHash } from 'node:crypto';
-import { pdWebhookCisloSedi, pdWebhookCisloVarianta } from './pd_webhook.mjs';
+import { pdWebhookCisloSedi, pdWebhookCisloVarianta, pdWebhookVariantaPripona } from './pd_webhook.mjs';
 
 /* Strop pokusů o zápis prodeje na deal za hodinu (vzor B217, čerpají i neúspěšné). */
 export const PD_PRODEJ_STROP = 20;
@@ -119,7 +119,8 @@ export function pdProdejCnSedi(cisloZakazky, cnDealu, zak) {
   if (!String(cisloZakazky == null ? '' : cisloZakazky).trim()) return false;
   if (pdWebhookCisloSedi(cisloZakazky, cn, zak)) return true;
   const v = pdWebhookCisloVarianta(cn);
-  return v.pripona > 0 && pdWebhookCisloSedi(cisloZakazky, v.zaklad, zak);
+  /* #832: jen existující varianta (dřív prošla i neexistující „.7“). */
+  return v.pripona > 0 && pdWebhookVariantaPripona(zak, v.pripona) && pdWebhookCisloSedi(cisloZakazky, v.zaklad, zak);
 }
 
 /* Otisk toho, co obchodník v náhledu potvrdil: deal, jeho update_time

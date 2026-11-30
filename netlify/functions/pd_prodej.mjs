@@ -40,7 +40,7 @@ import { POLE_DEALU, pdHodnota } from '../lib/pd_mapa.mjs';
 import { pdZamyslenyZapis, pdFazeKonfigurace, pdDnesPraha } from '../lib/pd_prevod.mjs';
 import { pdDohledej } from '../lib/pd_dohledani.mjs';
 import { pdDealPatriZakazce } from '../lib/pd_overeni.mjs';
-import { pdWebhookOdkaz } from '../lib/pd_webhook.mjs';
+import { pdWebhookOdkaz, pdWebhookCisloVariantaChybi, pdWebhookVariantaChybiText } from '../lib/pd_webhook.mjs';
 import { pdRejstrikZapis, pdProtokol } from '../lib/pd_vazba.mjs';
 import { pdPoznamkaObsah } from '../lib/pd_poznamka.mjs';
 import { pdPoleMapa } from './pd_pole.mjs';
@@ -222,7 +222,12 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
   const mapa = (pole && pole.mapa) || {};
   const cnDealu = mapa.cisloNabidky ? pdHodnota(((dealData.custom_fields || {})[mapa.cisloNabidky])).trim() : '';
   const cisloZak = String((typeof G.zakazkaCisloVedouci === 'function' ? G.zakazkaCisloVedouci(ulozena) : ulozena.cislo) || '');
-  const cizi = cnDealu && !pdProdejCnSedi(cisloZak, cnDealu, ulozena) ? cnDealu : '';
+  /* #832 (K70-B3): CN „<naše číslo>.N“ bez varianty N — zápis se zastaví s jasnou
+   * větou (ani převzetí: číslo v dealu opraví obchodník v Pipedrive). */
+  const chybi = cnDealu ? pdWebhookCisloVariantaChybi(cisloZak, cnDealu, ulozena) : 0;
+  const chybiText = chybi ? pdWebhookVariantaChybiText(cnDealu, chybi, cisloZak) : '';
+  const cizi = cnDealu && !chybi && !pdProdejCnSedi(cisloZak, cnDealu, ulozena) ? cnDealu : '';
+  const zastaveno = v.zastaveno || chybiText;
   const otisk = pdProdejOtisk(deal, dealData.update_time, zmeny.patch, cizi);
   const radky = pdProdejOznacRadky(v.radky, mapa, zmeny);
   const zapsanoNazvy = radky.filter((r) => r.posle).map((r) => r.nazev);
@@ -230,13 +235,13 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
   if (akce === 'nahled') {
     pdProdejLog(deal, akce, 'nahled', zapsanoNazvy.length);
     return json({ ok: true, rezim: pdRezim(), deal: { id: dealData.id, nazev: dealData.title || '', stav: dealData.status || '',
-      faze: dealData.stage_id || null }, radky, souhrn: v.souhrn, duvody: v.duvody, zastaveno: v.zastaveno || '',
+      faze: dealData.stage_id || null }, radky, souhrn: v.souhrn, duvody: v.duvody, zastaveno: zastaveno || '',
     cizi: cizi ? { cislo: cizi } : null, otisk, zapisPovolen: pdZapisPovolen(), nicKZapisu: !zmeny.patch,
     hodnotaZdroj: podklad.zdrojCeny.ock === 'sod' ? 'sod' : 'nabidka', varovani });
   }
 
   /* ---------- ZÁPIS ---------- */
-  if (v.zastaveno) return selhani(409, v.zastaveno, { kod: 'zastaveno' });
+  if (zastaveno) return selhani(409, zastaveno, { kod: 'zastaveno' });
   if (otiskKlienta !== otisk)
     return json({ ok: false, kod: 'zmeneno', chyba: 'Deal v Pipedrive nebo podklad zápisu se od náhledu změnil — nic se nezapsalo. '
       + 'Zobrazte náhled znovu a potvrďte nové hodnoty.' }, 409);

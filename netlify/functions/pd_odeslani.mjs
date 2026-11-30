@@ -32,7 +32,7 @@ import { POLE_DEALU, pdHodnota } from '../lib/pd_mapa.mjs';
 import { pdZamyslenyZapis, pdFazeNajdi, pdDnesPraha } from '../lib/pd_prevod.mjs';
 import { pdDohledej } from '../lib/pd_dohledani.mjs';
 import { pdDealPatriZakazce } from '../lib/pd_overeni.mjs';
-import { pdWebhookOdkaz } from '../lib/pd_webhook.mjs';
+import { pdWebhookOdkaz, pdWebhookCisloVariantaChybi, pdWebhookVariantaChybiText } from '../lib/pd_webhook.mjs';
 import { pdRejstrikZapis, pdProtokol } from '../lib/pd_vazba.mjs';
 import { pdPoznamkaObsah, pdPoznamkaZnackaOdeslani, pdPoznamkaOtisk, pdPoznamkaZapisDruhu, PD_POZNAMKA_DRUH_ODESLANI } from '../lib/pd_poznamka.mjs';
 import { pdPoleMapa } from './pd_pole.mjs';
@@ -204,9 +204,11 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   const mapa = (pole && pole.mapa) || {};
   const cnDealu = mapa.cisloNabidky ? pdHodnota(((dealData.custom_fields || {})[mapa.cisloNabidky])).trim() : '';
   const cisloZak = String((typeof G.zakazkaCisloVedouci === 'function' ? G.zakazkaCisloVedouci(ulozena) : ulozena.cislo) || '');
-  const cizi = cnDealu && !pdProdejCnSedi(cisloZak, cnDealu, ulozena) ? cnDealu : '';
+  /* #832 (K70-B3): CN „<naše číslo>.N“ bez varianty N — zastavit s jasnou větou. */
+  const chybi = cnDealu ? pdWebhookCisloVariantaChybi(cisloZak, cnDealu, ulozena) : 0;
+  const cizi = cnDealu && !chybi && !pdProdejCnSedi(cisloZak, cnDealu, ulozena) ? cnDealu : '';
   const jinyZakaznik = pdOdeslaniJinyZakaznik(ulozena, v, G);
-  const zastaveno = pdOdeslaniZastaveni(dealData, cizi, jinyZakaznik);
+  const zastaveno = pdOdeslaniZastaveni(dealData, cizi, jinyZakaznik) || (chybi ? pdWebhookVariantaChybiText(cnDealu, chybi, cisloZak) : '');
   const rec = ulozena[PD_ODESLANI_POLE] && ulozena[PD_ODESLANI_POLE].deal === deal ? ulozena[PD_ODESLANI_POLE] : null;
   const recTento = rec ? pdOdeslaniVariantaStav(rec, varId, zamekKdy) : null;
 
