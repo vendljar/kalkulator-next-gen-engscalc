@@ -46,6 +46,13 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 
 BO (#837) a S2 (#838) ve vlastních větvích; PDE sloučena v v30.11.5 (oddíl v `podklady/predavky/2026-11.md`).
 
+## NAV-B/C (claude/nav-bc, #835 kroky B a C)
+
+Nad aa847d7 (v30.11.5), značka NAVBC, verzi přidělí koordinace. 30. 11.: návrh `podklady/navrhy/NAV_BC_navrh.md`
+(33ddcbe) poslán Fable 2 k verdiktu a koordinaci s otázkami Q1–Q4 pro J. V. Kód zatím žádný — další krok:
+po verdiktu implementace (pd_navazani.mjs, pd_vazba.mjs, pd_vazba_ui.js, příznak kOdstraneni), testy
+`netlify/test_nav_bc.mjs`, mutace [NAVBC], kolo `--bez-mutaci --proti origin/test`, revize rozdílu u Fable.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
