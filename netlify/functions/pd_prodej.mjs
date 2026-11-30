@@ -275,6 +275,7 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
   /* #826: přesunutá fáze se ověří čtením dealu (automatizace ji může vrátit) —
    * do hlášení „zapsáno“ nejde, dokud ověření neskončí. */
   const fazeCil = zmeny.faze ? pdProdejFazeCil(zmeny.patch.stage_id, fazeSeznam) : null;
+  if (fazeCil) fazeCil.deal = String(deal);   // revize Fable N1: ověřuje se jen týž deal
   const fazeNazev = (radky.find((r) => r.klic === 'fazeDealu') || {}).nazev || '';
   const hlaseno = fazeCil ? zapsanoNazvy.filter((n) => n !== fazeNazev) : zapsanoNazvy;
   const veta = 'Zápis prodeje do dealu ' + deal + ' (varianta ' + String((typeof G.variantaCislo === 'function' ? G.variantaCislo(ulozena, prod.v) : variantaId) || '')
@@ -299,6 +300,9 @@ async function overFazi(relace, s, soubor, prod, deal, kdo, variantaId, G, ULO) 
   const pdz = (prod.prodano && prod.prodano.pipedrive) || {};
   const fz = pdz.stav === 'zapsano' && typeof G.prodPdFazeOciste === 'function' ? G.prodPdFazeOciste(pdz.faze) : null;
   if (!fz) return json({ ok: false, chyba: 'Fáze dealu se neověřuje — zápis prodeje do Pipedrive fázi nepřesouval.' }, 409);
+  /* Revize Fable N1: vazba na deal se od zápisu změnila — verdikt o jiném dealu se nevynáší. */
+  if (fz.deal && fz.deal !== String(deal))
+    return json({ ok: false, kod: 'jinyDeal', chyba: 'Zakázka je od zápisu prodeje navázaná na jiný deal — fázi původního dealu už kalkulátor neověřuje. Zapište prodej znovu.' }, 409);
   if (!await pdStropCerstvych(relace.email, 'prodej-overeni', PD_DEAL_MAX))
     return json({ ok: false, chyba: 'Ověření fáze jste za poslední hodinu spustili příliš často. Zkuste to později.' }, 429);
   let dealNyni;

@@ -278,6 +278,20 @@ test('cizí obchodník → 403', r.status === 403, r);
   test('… a ověření → 409', r.status === 409, r);
 }
 
+/* ---------- 6d. ZMĚNA VAZBY NA DEAL (revize Fable N1) ---------- */
+puvodniLog('\n===== 6d. ZMĚNA VAZBY NA DEAL =====\n');
+{
+  POSUN = 0;
+  const V = await prodanaZakazka();
+  r = await zapis(V);
+  test('záznam ověření nese deal zápisu', pdStav(V.soubor).faze && pdStav(V.soubor).faze.deal === String(V.deal.id), pdStav(V.soubor));
+  const z = zakazka(V.soubor); z.pdDealId = String(V.deal.id + 1); zapisZakazku(V.soubor, z);
+  const pred = pozadavky().length;
+  r = await overeni(V);
+  test('vazba změněna na jiný deal → 409 jinyDeal, do Pipedrive nic, záznam beze změny', r.status === 409 && r.kod === 'jinyDeal'
+    && pozadavky().length === pred && pdStav(V.soubor).faze.stav === 'overuje', [r, pozadavky().slice(pred)]);
+}
+
 /* ---------- 6c. STROP OVĚŘENÍ ---------- */
 puvodniLog('\n===== 6c. STROP OVĚŘENÍ =====\n');
 {

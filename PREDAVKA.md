@@ -58,6 +58,12 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
   jako řídící a zapsat do dealu?“ (varRidici + onlineUloz). Řídící bere server z uložené zakázky.
 - Kolo 30. 11. VŠE ZELENÉ (575/0, hodiny 472/0, statické 12/12, S3 395/395 SHODA); mutace [PD3] jádro 13/13,
   server 28/29 → doplněn test stropu ověření. Očekávané rozdíly: `podklady/porovnani/ocekavane_pd3_2026-11-30.txt` (žádné).
+- Revize Fable 30. 11.: SLOUČIT. N1 (záznam fáze nese deal; po změně vazby 409 `jinyDeal`, nic se nečte ani nezapisuje)
+  a N4 (řídící změněna mezi náhledem a zápisem odeslání → 409) doplněny s testy a mutacemi.
+- Do NOVINEK / návodu (N2, N3 — kód beze změny): „Upozornění ‚Pipedrive vrátil fázi‘ se ukáže i tehdy, když fázi
+  dealu v Pipedrive mezitím vrátí člověk nebo deal přesune do jiné pipeline — kalkulátor jen porovnává fázi.“
+  „Deal ukazuje vždy řídící variantu. Když řídící varianta ještě nebyla odeslána a odešlete jinou, do dealu se zapíše
+  jen poznámka — hodnota dealu zůstane prázdná nebo stará. Řídící proto nastavte na variantu, kterou odesíláte.“
 
 ## Čeká na J. V.
 
