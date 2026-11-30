@@ -90,6 +90,33 @@ Podnět: J. V. 30. 11. (přes koordinaci) — opravená čeština nahraná na ma
 - Pravděpodobná záměna: „v9“ je **jméno souboru** šablony (Sablona_NABIDKA_PROJ_v9.docx), ne číslo verze v aplikaci; platná verze na main má právě tohle jméno, ale je to stará v7.
 - **#805 na main NENÍ hotové.** Postup (STAV_KOLO66): test → Nastavení → Smlouvy / Šablony → Šablona cenové nabídky PROJ → Stáhnout .docx (v8, SHA-256 `3d0ade2f…`, 1 049 917 B) → main „Nahrát novou českou verzi…“ → zveřejnit → průvodce „Zveřejnit jazykové verze k platné češtině“ pro EN/DE/FR. Po zveřejnění má main ukázat verzi 8 s otiskem `25adbd5f985a734f`.
 
+## Kopie zálohy na Disk z main 30. 11. (dotaz koordinace, ostrý web jen ČTENÍ) a #805 — pokusy
+
+- **Stav záloh na serveru main nejde přečíst:** účet tohoto sezení pro engscalc nemá roli Administrátor. `GET /api/zaloha_vynuceno`
+  (otisky, `kopieDisk`, `otiskStav`) i `/api/zaloha` vrací „K této akci je potřeba role: Administrátor“. Body 1–3 (záznam kopie, pokus 30. 11.,
+  noční otisk 30. 11. 3:00) zjistí jen správce: Nastavení → Databáze.
+- **Server neeviduje neúspěšné pokusy o kopii.** Záznam `kopieDisk` vzniká až po zápisu souboru a po kontrole hesla správce. Selhání před tím
+  (výběr složky, právo, heslo) zůstane jen v hlášce v prohlížeči.
+- **Šablony main (#805):** server nemá koncepty — šablona vzniká jen akcí „zveřejnit“, průvodce drží soubor v prohlížeči. Historie nabídky PROJ
+  na main končí v7 (22. 11.); u žádného typu šablon není záznam po 22. 11. Nedokončený průvodce (bez posledního „Zveřejnit“) po sobě nic nenechá.
+- **Rozbor kódu main 4e69c27, „Zkopírovat zálohu na Disk teď“** (`src/ui/online_ui.js` `onlineKopieDiskTed` → `kopieDiskProved`;
+  server `netlify/functions/zaloha_vynuceno.mjs`):
+  1. Zapisuje přes File System Access do **zapamatované složky v počítači** (IndexedDB). Na Disk se soubor dostane, jen když je to složka
+     **Disku Google pro počítače**. Aplikace kontroluje **jen jméno** složky „_Zaloha Netlify DB“, ne umístění.
+  2. Pořadí: sonda složky → právo zápisu → heslo správce → stažení **posledního nočního otisku** (`/api/zaloha?zdroj=nocni`). Když žádný
+     za 7 dní není, stáhne aktuální stav. Pak zápis `otisk_main_<den otisku>_<HHMM pořízení otisku>.json.gz`, kontrola délky, záznam na server
+     (`akce: kopie-disk` s heslem), `posledni_kopie_main.json`, úklid.
+  3. Úspěch („Záloha zkopírována na Disk: …“) hlásí až po zápisu a po odpovědi serveru. Chyba se ukáže jako „Kopii zálohy na Disk se
+     nepodařilo pořídit: …“. Špatné heslo: soubor otisku už je zapsaný, `posledni_kopie_main.json` ne.
+  4. **Jméno souboru se odvozuje z nočního otisku, ne z dneška.** Když na main noční otisk po 24. 11. nevznikl, kopie 30. 11. zapíše znovu
+     `otisk_main_2026-11-24_0300…` (přepíše stejný soubor) a `posledni_kopie_main.json` dostane jen nový čas `kdy`. Bez nočního otisku
+     za 7 dní by soubor nesl dnešní den a čas.
+  5. **Složka v počítači není na Disku** (stejné jméno, mimo Disk Google): kopie proběhne, server ji přijme a aplikace hlásí úspěch.
+     **Na Disk nic nedojde.**
+  6. **Povolení selže:** hláška „prohlížeč nepovolil zápis do složky … klikněte znovu, vyberte složku … a zápis povolte“, složka se zapomene.
+     Zrušený výběr složky: „Kopie na Disk se nepořídila — složka nebyla vybrána.“ Zmizelá složka (#574): česká hláška a nový výběr.
+     Jiná složka než „_Zaloha Netlify DB“: chyba před zápisem.
+
 ## A1 — sestavení a weby
 
 - `build.py` (KNG_NEZVYSOVAT_VERZI=1) nad 694ddee a 4e69c27: obě sestavení projdou. **Web testu = sestavení kandidáta, web main = sestavení main** bajt po bajtu
