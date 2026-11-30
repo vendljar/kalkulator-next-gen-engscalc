@@ -336,6 +336,16 @@ function vsTechspecOk(t) {
  * server prověřil TÝMIŽ kontrolami jako šachtu 1 (typy, záporné hodnoty,
  * rozměry, skupiny můstků, přepisy cen podle role, vyřazené řádky…).
  * Stínové varianty mají jen data, ne zámek, a jinde se nepoužívají. */
+/* Název stínové varianty do hlášky serveru (S2 #838): varianta a POŘADÍ
+ * šachty („Varianta 1 — šachta 2 „Výtah B“"), aby obchodník věděl, kterou
+ * šachtu opravit. Jen jednoduché hodnoty (K8-S1), délka omezená. */
+function vsStinNazev(v, s, poradi) {
+  const jedn = x => (typeof x === 'string' || typeof x === 'number') ? String(x) : '';
+  const varianta = (jedn(v && v.nazev) || jedn(v && v.id) || '?').slice(0, 80);
+  const jm = typeof s.nazev === 'string' && s.nazev.trim() ? ' „' + s.nazev.trim().slice(0, VS_NAZEV_MAX) + '“' : '';
+  return varianta + ' — šachta ' + poradi + jm;
+}
+
 function vsRozvinZakazku(zak) {
   if (!zak || typeof zak !== 'object' || !Array.isArray(zak.varianty)) return zak;
   const varianty = [];
@@ -346,6 +356,7 @@ function vsRozvinZakazku(zak) {
       if (!s || typeof s !== 'object' || !s.zadani || typeof s.zadani !== 'object') return;
       const sid = (typeof s.id === 'string' && VS_ID_TVAR.test(s.id)) ? s.id.slice(0, 39) : 's' + (i + 2);
       varianty.push(Object.assign({}, v, { id: String(v.id).slice(0, 40) + '.' + sid,
+        nazev: vsStinNazev(v, s, i + 2),
         data: Object.assign({}, d, { ock: { zadani: s.zadani, fixes: d.ock.fixes } }) }));
     });
   });

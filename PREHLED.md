@@ -30,7 +30,7 @@ Test je proti main napřed o 43 commitů.
 | # | co | kolo | stav | čeká na |
 |---|---|---|---|---|
 | #614 (dřív K40-N1) | Vada ceny v main: po přepnutí typu šachty se čelní sklo přejmenuje a zůstane vyřazené (opraveno v testu v12.11.1) | 40 | oprava ve verzi v12.11.1, v testu ještě ne | — |
-| #838 (dřív S2) | Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí) | 70 | otevřená | dávka: S2 — FABLE 2 SLOUČIT (4606709); kolo + mutace dávky; před main jen čtením spočítat vadné šachty 2+ (N1) |
+| #838 (dřív S2) | Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí) | 70 | oprava ve verzi v30.11.6, v testu ještě ne | — |
 
 ## Čeká na J. V.
 
@@ -58,4 +58,4 @@ K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --ziv
 
 ## Nehotové položky evidence
 
-Celkem 41: J. V. 31, kolega 4, koordinace 1, dávka 5. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 41: J. V. 31, kolega 4, koordinace 2, dávka 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.

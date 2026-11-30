@@ -10281,14 +10281,15 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ano",
-      "cekaNa": "dávka: S2 — FABLE 2 SLOUČIT (4606709); kolo + mutace dávky; před main jen čtením spočítat vadné šachty 2+ (N1)",
       "nazev": "Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí)",
       "proc": "Nález Fable 30. 11.; J. V. 30. 11.: hned malá dávka s revizí, do testu po main.",
-      "kolo": 70
+      "kolo": 70,
+      "verze": "v30.11.6",
+      "hotovoV": "v30.11.6"
     },
     {
       "id": "839",
@@ -10302,6 +10303,18 @@
       "nazev": "Historie prodeje (prodServer cislo) u zakázky jen PROJ zapisuje předlohu čísla OCK místo čísla PROJ",
       "proc": "Nález dávky PD3 30. 11. mimo její rozsah.",
       "cekaNa": "dávka: MD2 (claude/md2-drobnosti)"
+    },
+    {
+      "id": "840",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "nazev": "Před sloučením test → main (S2): jen čtením spočítat na ostrých datech nezamčené varianty se šachtou 2+ a profilem mimo katalog",
+      "proc": "Revize FABLE 2 S2 N1 30. 11.: taková zakázka by po nasazení nešla uložit (při vypnutém víc šachet ani opravit). Očekáváno 0.",
+      "cekaNa": "koordinace: zadat testovacímu sezení před main"
     }
   ],
   "meta": {
