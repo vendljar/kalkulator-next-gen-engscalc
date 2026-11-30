@@ -110,3 +110,31 @@ nasazení do main.
 - K59-I1 (stará částka Správních poplatků v dealu TEST 437): nechat.
 - PIPEDRIVE_SPUSTENI C9: zápis na testengscalc zůstává zapnutý i po main, jen dealy TEST.
 - K60-I1 (přepis CN novým dealem): J. V. chce podrobné vysvětlení, rozhodnutí zatím nepadlo.
+
+## Dodatek 30. 11. odpoledne — varianty a vazba na deal (otázky J. V.)
+
+**Rozhodnutí J. V. 30. 11.:** K60-I1 = varianta A (jen návod: existující kalkulaci navázat novým dealem až po založení
+dealu — přepsat CN, pak „Vygenerovat nabídku“). **Deal má vždy ukazovat ŘÍDÍCÍ variantu**, ne naposledy odeslanou.
+
+### K70-B3 — Webhook neuzná CN varianty („….2“) a odmítne deal 409 (střední, cena ne) — OVĚŘENO
+
+- Odeslání i prodej varianty 2 zapíšou do dealu CN s příponou (`…9830.2`, náhled kola 70 B). Zápis prodeje takové CN
+  uzná (`pdProdejCnSedi`), webhook ne: `pdWebhookCisloSedi(„…9981“, „…9981.2“, zakázka s variantou 2)` = false
+  (příponu bere jen u čísla s písmenem dalšího zákazníka), handler pak vrátí 409 „Deal patří jiné nabídce“ a nic
+  nezmění (`netlify/functions/pd_webhook.mjs` ~ř. 200–206).
+- Ověření: funkce spuštěné nad kódem `origin/test` 9d39cd4 (v27.11.3): CN = číslo zakázky → webhook true / prodej true;
+  CN = `.2` (zakázka variantu 2 má) → webhook **false** / prodej true; CN = `.7` (varianta neexistuje) → webhook false /
+  prodej true. Na živém webu výsledek webhooku vidět nejde (log jen v Netlify, u prodané zakázky se do protokolu
+  nic nepíše) — dvě zkoušky na dealu 443 (30. 11. 10:11 a 11:30) proběhly bez záznamu, nerozliší úspěch od 409.
+- Dopad: po odeslání / prodeji jiné než první varianty nefunguje v dealu znovu „Vygenerovat nabídku“ (aktualizace
+  hlavičky z dealu). Nic se nepřepíše ani neztratí.
+- Návrh opravy (dávka): webhook bere příponu varianty stejně jako prodej (`pdWebhookCisloVarianta` + existence přípony).
+- Vedlejší: `pdProdejCnSedi` uzná i příponu varianty, kterou zakázka nemá (`.7`) — informace pro tutéž dávku.
+
+### K70-B4 — Odeslání zapíše do dealu odesílanou variantu, ne řídící (střední, cena nabídky ne) — podle kódu
+
+- `netlify/lib/pd_odeslani.mjs:67–75`: podklad zápisu odeslání bere ODESÍLANOU variantu „jako řídící v kopii“.
+  Odešle-li obchodník variantu 2, která není řídící, dostane deal její hodnotu, CN a údaje KL. Prodej je v souladu
+  (prodaná varianta je vždy řídící, PR #563).
+- Rozpor s rozhodnutím J. V. 30. 11. „deal vždy ukazuje řídící variantu“. Návrh (dávka): odeslání ne-řídící varianty
+  údaje dealu nemění (jen poznámka s odeslanými variantami), nebo nabídne „nastavit jako řídící a zapsat“.
