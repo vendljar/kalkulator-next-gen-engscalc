@@ -10256,8 +10256,9 @@
       "nazev": "Tlačítko „⚠ Zkopírovat zálohu na Disk teď“ v liště nahoře při selhání nic neukáže (výsledek jen v hlášce, kterou lišta nekreslí)",
       "proc": "Kolo 70A (TESTOVÁNÍ 4, STAV_KOLO70A 1fe1923). J. V. 30. 11. na ostrém webu klikl a „nic se nestalo“; poslední kopie na Disku 24. 11. Ověřeno na testu i v kódu main 4e69c27.",
       "vetev": "claude/rychla-K70-N3",
-      "detail": "onlineKopieDiskTed (src/ui/online_ui.js): výsledek ručního pokusu (chyba i úspěch) mimo otevřenou kartu Nastavení → Databáze modálem hlaska() (kopieDiskTedVysledek; v kartě Databáze jen dosavadní hláška); selhání zapíše ONLINE_STAV.kopieDiskCeka = { duvod: 'chyba', text } (kopieDiskTedSelhani) → důvod v bublině tlačítka v liště i v kartě Databáze; návod po zamítnutém právu „vyberte složku „_Zaloha Netlify DB“ na Disku Google a zápis povolte“, zrušený výběr s návodem. Doplněk koordinace (J. V. 30. 11. ~13:00, tlačítka záloh v kartě Databáze šedá i po F5 = ONLINE_STAV.pracuje zůstalo true): časové limity kroků kopie (kopieDiskLimit, KOPIE_DISK.limitMs: načtení složky 15 s, sonda Disku 30 s, právo 3 min, výběr 5 min, kopie 15 min) → hláška „Kopie se nedokončila — …“ a pracuje = false; onlineUloz nastaví pracuje až před odesláním a synchronní výjimku převede na odmítnutý slib. Test src/test_k70n3_kopie_lista.js, harness overit_k70n3_kopie_lista.mjs, mutace [K70N3] 14/14. Fable SLOUČIT; N1 (souběžný zápis po limitu) jako doplněk.",
-      "hotovoV": "v30.11.2"
+      "detail": "onlineKopieDiskTed (src/ui/online_ui.js): výsledek ručního pokusu (chyba i úspěch) mimo otevřenou kartu Nastavení → Databáze modálem hlaska() (kopieDiskTedVysledek; v kartě Databáze jen dosavadní hláška); selhání zapíše ONLINE_STAV.kopieDiskCeka = { duvod: 'chyba', text } (kopieDiskTedSelhani) → důvod v bublině tlačítka v liště i v kartě Databáze; návod po zamítnutém právu „vyberte složku „_Zaloha Netlify DB“ na Disku Google a zápis povolte“, zrušený výběr s návodem. Doplněk koordinace (J. V. 30. 11. ~13:00, tlačítka záloh v kartě Databáze šedá i po F5 = ONLINE_STAV.pracuje zůstalo true): časové limity kroků kopie (kopieDiskLimit, KOPIE_DISK.limitMs: načtení složky 15 s, sonda Disku 30 s, právo 3 min, výběr 5 min, kopie 15 min) → hláška „Kopie se nedokončila — …“ a pracuje = false; onlineUloz nastaví pracuje až před odesláním a synchronní výjimku převede na odmítnutý slib. Test src/test_k70n3_kopie_lista.js, harness overit_k70n3_kopie_lista.mjs, mutace [K70N3] 14/14. Fable SLOUČIT; N1 (souběžný zápis po limitu) jako doplněk. Doplněk N1 (souběžný zápis po limitu, strop 30 min, F5) v v30.11.8 (MD2).",
+      "hotovoV": "v30.11.2",
+      "pozn": "MD2 30. 11. 2026: doplněk N1 (revize Fable) — příznak KOPIE_DISK.bezi, druhý klik při opuštěné kopii odmítnut; test src/test_k70n3_kopie_lista.js 45/0; mutace [MD2]."
     },
     {
       "id": "837",
@@ -10296,14 +10297,17 @@
       "id": "839",
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "S",
       "dopadCena": "ne",
       "kolo": 70,
       "nazev": "Historie prodeje (prodServer cislo) u zakázky jen PROJ zapisuje předlohu čísla OCK místo čísla PROJ",
       "proc": "Nález dávky PD3 30. 11. mimo její rozsah.",
-      "cekaNa": "dávka: MD2 (claude/md2-drobnosti)"
+      "vetev": "claude/md2-drobnosti",
+      "pozn": "MD2 30. 11. 2026: prodServer bere číslo z papíru podle typu zámku (zamekCisloPapir); test src/test_md2_prod_cislo_proj.js 10/0; mutace [MD2]. Verzi přidělí koordinace.",
+      "verze": "v30.11.8",
+      "hotovoV": "v30.11.8"
     },
     {
       "id": "840",

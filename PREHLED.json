@@ -7,11 +7,11 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "26cca091",
-  "verze": "v30.11.6",
+  "sha": "2e3328ab",
+  "verze": "v30.11.7",
   "datum": "30. 11. 2026"
  },
- "test_navic_commitu": 49,
+ "test_navic_commitu": 63,
  "v_testu_ne_v_main": [
   {
    "id": "838",
@@ -21,6 +21,15 @@
     "S2"
    ],
    "verze": "v30.11.6"
+  },
+  {
+   "id": "837",
+   "typ": "ukol",
+   "nazev": "Opláštění: třetí volba „bez opláštění“ v zadání šachty (vedle jednotné / po stěnách) + krycí list a světlíky",
+   "alias": [
+    "BO"
+   ],
+   "verze": "v30.11.7"
   },
   {
    "id": "836",
@@ -246,7 +255,7 @@
   "J. V.": 31,
   "kolega": 4,
   "koordinace": 2,
-  "dávka": 3
+  "dávka": 2
  },
- "nehotovych": 40
+ "nehotovych": 39
 }

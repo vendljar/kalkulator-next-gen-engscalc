@@ -49,6 +49,8 @@ const SADY = process.env.KNG_MUTACE_SADY
   ? process.env.KNG_MUTACE_SADY.split(',').map(s => s.trim()).filter(Boolean)
   : [/* BO (30. 11. 2026): #837 volba „bez opláštění“ — jádro, převod, server, obrazovka, specifikace (rychlá sada). */
      '../src/test_bo_bez_oplasteni.js',
+     /* MD2 (30. 11. 2026): #839 číslo PROJ v historii prodeje (rychlá sada). */
+     '../src/test_md2_prod_cislo_proj.js',
      /* S2 (30. 11. 2026): #838 zadání šachet 2+ stejnými kontrolami jako šachta 1 (rychlá sada). */
      'test_s2_sachty_validace.mjs',
      /* PDE (30. 11. 2026): nabídka v EUR do Pipedrive v eurech, změna měny dealu jen po potvrzení. */
@@ -314,6 +316,54 @@ const filtr = filtrZArgv(process.argv.slice(2));
  * čím se nahradí, a proč nás zajímá — co by se v praxi stalo, kdyby tuhle
  * chybu někdo udělal doopravdy. */
 const MUTACE = [
+  /* MD2 (30. 11. 2026): #839 historie prodeje u zakázky jen PROJ nese číslo PROJ
+   * (src/test_md2_prod_cislo_proj.js); #836 N1 opuštěná kopie na Disk běží dál
+   * → druhý klik odmítnut (src/test_k70n3_kopie_lista.js). [MD2] */
+  { nazev: 'MD2 #839: historie prodeje bere variantaCislo i u PROJ [MD2]', soubor: '../src/objednane.js',
+    hledej: "    const p = (typ && typeof zamekCisloPapir === 'function') ? zamekCisloPapir(z, v, typ) : '';",
+    nahrad: "    const p = '';",
+    proc: 'historie prodeje zakázky jen PROJ by nesla předlohu čísla OCK „2026 - OPR - CN - “', sady: ['../src/test_md2_prod_cislo_proj.js'] },
+  { nazev: 'MD2 #839: číslo podle zámku i u odemčené varianty [MD2]', soubor: '../src/objednane.js',
+    hledej: "    const typ = v && v.zamek && v.zamek.zamceno ? v.zamek.typ : '';",
+    nahrad: "    const typ = 'nabidkaProj';",
+    proc: 'zakázka OCK by v historii prodeje dostala číslo PROJ', sady: ['../src/test_md2_prod_cislo_proj.js'] },
+  { nazev: 'MD2 #836 N1: druhý klik při běžící kopii neodmítne [MD2]', soubor: '../src/ui/online_ui.js',
+    hledej: "  if (KOPIE_DISK.bezi) { kopieDiskTedVysledek(KOPIE_DISK_BEZI_TEXT, 'varovani'); render(); return false; }",
+    nahrad: "",
+    proc: 'dva souběžné zápisy téhož souboru zálohy na Disk', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'MD2 #836 N1: kopie příznak nenastaví [MD2]', soubor: '../src/ui/online_ui.js',
+    hledej: "    const k = await kopieDiskLimit(kopieDiskBezi(kopieDiskProved(h)), 'kopie',",
+    nahrad: "    const k = await kopieDiskLimit(kopieDiskProved(h), 'kopie',",
+    proc: 'opuštěná kopie by druhý klik nezastavila', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'MD2 #836 N1: příznak se po skončení neuvolní [MD2]', soubor: '../src/ui/online_ui.js',
+    hledej: "  p.then(konec, konec);\n  return p;",
+    nahrad: "  return p;",
+    proc: 'po doběhnutí opuštěné kopie by tlačítko kopii odmítalo až do F5', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'MD2 #836 N1: příznak se uvolní jen po úspěchu [MD2]', soubor: '../src/ui/online_ui.js',
+    hledej: "  p.then(konec, konec);",
+    nahrad: "  p.then(konec, () => {});",
+    proc: 'po selhání opuštěné kopie by tlačítko kopii odmítalo až do F5', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'MD2 #836 N1: kopie po přihlášení příznak ignoruje [MD2]', soubor: '../src/ui/online_ui.js',
+    hledej: "  if (KOPIE_DISK.bezi) return kopieDiskCeka('chyba', 'předchozí kopie ještě dobíhá — počkejte, až doběhne,'\n    + ' nebo obnovte stránku (F5) a zkuste to znovu');   // MD2 (#836 N1)\n",
+    nahrad: "",
+    proc: 'kopie po přihlášení by psala souběžně s opuštěnou kopií', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  /* Revize FABLE 2 (30. 11.): N1 strop příznaku 2× limit, N2 kontrola těsně před kopií. [MD2] */
+  { nazev: 'MD2 N1: uvízlá kopie drží příznak natrvalo [MD2]', soubor: '../src/ui/online_ui.js',
+    hledej: "  if (ms > 0) t = setTimeout(konec, 2 * ms);",
+    nahrad: "",
+    proc: 'kopie, která uvízne natrvalo, by tlačítko zamkla až do F5', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'MD2 N1: strop jen 1× limit [MD2]', soubor: '../src/ui/online_ui.js',
+    hledej: "  if (ms > 0) t = setTimeout(konec, 2 * ms);",
+    nahrad: "  if (ms > 0) t = setTimeout(konec, ms);",
+    proc: 'příznak by se uvolnil hned po limitu a druhý klik by psal souběžně s dobíhající kopií', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'MD2 N1: hláška bez rady F5 [MD2]', soubor: '../src/ui/online_ui.js',
+    hledej: "  + ' a druhá kopie by psala do téhož souboru. Počkejte, až doběhne, a klikněte znovu, nebo obnovte stránku (F5)'\n  + ' a zkuste to znovu.';",
+    nahrad: "  + ' a druhá kopie by psala do téhož souboru. Počkejte, až doběhne, a klikněte znovu.';",
+    proc: 'u uvízlé kopie by správce nevěděl, že pomůže obnovit stránku', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'MD2 N2: bez kontroly těsně před kopií [MD2]', soubor: '../src/ui/online_ui.js',
+    hledej: "    if (KOPIE_DISK.bezi) { kopieDiskTedVysledek(KOPIE_DISK_BEZI_TEXT, 'varovani'); return false; }\n",
+    nahrad: "",
+    proc: 'kopie po přihlášení spuštěná během výběru složky by běžela souběžně s ruční', sady: ['../src/test_k70n3_kopie_lista.js'] },
   /* PP (#781, 25. 11. 2026): značky na snímku připomínky — functions/pripominky.mjs ověří tvar
    * a velikost (src/pripominky.js), uloží je SE SNÍMKEM, správci je vrátí jen platné.
    * Hlídá netlify/test_pp_znacky.mjs. [PP] */
@@ -2516,8 +2566,8 @@ const MUTACE = [
     nahrad: "  if (true) return kopieDiskCeka('heslo',",
     proc: 'kopie by se po přihlášení sama nepořídila (dřívější stav)' },
   { nazev: '#554: automatika se ptá dialogem na heslo', soubor: '../src/ui/online_ui.js',
-    hledej: '    const k = await kopieDiskProved(h, hesloPrihlaseni);',
-    nahrad: '    const k = await kopieDiskProved(h);',
+    hledej: '    const k = await kopieDiskBezi(kopieDiskProved(h, hesloPrihlaseni));',
+    nahrad: '    const k = await kopieDiskBezi(kopieDiskProved(h));',
     proc: 'po přihlášení by vyskočil dialog s heslem (K4-N15)' },
   { nazev: '#554: automatika žádá o právo zápisu', soubor: '../src/ui/online_ui.js',
     hledej: "  const pravo = await kopieDiskPravoStav(h, predem);",
@@ -2626,8 +2676,8 @@ const MUTACE = [
     nahrad: "  limitMs: null };",
     proc: 'v ostrém provozu by limity neplatily (jen v testu)', sady: ['../src/test_k70n3_kopie_lista.js'] },
   { nazev: 'K70-N3: kopie bez limitu [K70N3]', soubor: '../src/ui/online_ui.js',
-    hledej: "    const k = await kopieDiskLimit(kopieDiskProved(h), 'kopie', 'stažení a zápis zálohy na Disk se nedokončily do 15 min');",
-    nahrad: "    const k = await kopieDiskProved(h);",
+    hledej: "    const k = await kopieDiskLimit(kopieDiskBezi(kopieDiskProved(h)), 'kopie', 'stažení a zápis zálohy na Disk se nedokončily do 15 min');",
+    nahrad: "    const k = await kopieDiskBezi(kopieDiskProved(h));",
     proc: 'zaseknuté stažení 60MB otisku nebo zápis na Disk by tlačítka zamkly', sady: ['../src/test_k70n3_kopie_lista.js'] },
   { nazev: 'K70-N3: sonda bez limitu [K70N3]', soubor: '../src/ui/online_ui.js',
     hledej: "      let sonda = await kopieDiskLimit(kopieDiskSonda(h), 'sonda', KOPIE_DISK_SONDA_KROK);",
@@ -2679,8 +2729,8 @@ const MUTACE = [
     nahrad: '',
     proc: 'tlačítko v liště a řádek v Nastavení → Databáze by se neukázaly' },
   { nazev: '#571: úspěšná kopie výzvu nezhasne [#571]', soubor: '../src/ui/online_ui.js',
-    hledej: "    const k = await kopieDiskProved(h, hesloPrihlaseni);\n    ONLINE_STAV.kopieDiskCeka = null;",
-    nahrad: "    const k = await kopieDiskProved(h, hesloPrihlaseni);",
+    hledej: "    const k = await kopieDiskBezi(kopieDiskProved(h, hesloPrihlaseni));\n    ONLINE_STAV.kopieDiskCeka = null;",
+    nahrad: "    const k = await kopieDiskBezi(kopieDiskProved(h, hesloPrihlaseni));",
     proc: 'po kopii by v liště dál svítilo „Zkopírovat zálohu na Disk teď"' },
   { nazev: '#571: souhrnná hláška přepíše důvod [#571]', soubor: '../src/ui/online_ui.js',
     hledej: "      const ceka = ONLINE_STAV.kopieDiskCeka ? ONLINE_STAV.kopieDiskCeka.text : '';",
