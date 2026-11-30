@@ -311,6 +311,8 @@ const PRIORITA = [
   'test_pd3_825_828.js',
   /* NAV-A (30. 11. 2026) — #835 tlačítko a dialog ručního navázání na deal (rychlá sada) */
   'test_nav_a_ui.js',
+  /* NAV-B/C (30. 11. 2026) — #835 přepojení na jiný deal a odpojení prázdné kalkulace (rychlá sada) */
+  'test_nav_bc_ui.js',
 ];
 
 /* Které sady vůbec pouštět: všechny, které si berou některé z obou jader.
@@ -339,6 +341,24 @@ function najdiSady() {
  *   proc   … co by se v praxi pokazilo, kdyby tuhle chybu někdo udělal doopravdy
  * ============================================================ */
 const MUTACE = [
+  /* NAV-B (30. 11. 2026): #835 krok B — „Přepojit na jiný deal…“. Hlídá src/test_nav_bc_ui.js;
+   * server netlify/mutace.mjs [NAVBC]. */
+  { nazev: "[NAVBC] echo starého dealu se neposílá", soubor: "ui/pd_vazba_ui.js",
+    hledej: "      ...(n.typ === 'prepojeni' && n.stary ? { prepojitZ: String(n.stary.id) } : {}) });",
+    nahrad: " });",
+    proc: "přepojení by server vždy odmítl (409) — chybí výslovné potvrzení starého dealu", sady: ["test_nav_bc_ui.js"] },
+  { nazev: "[NAVBC] dotaz předvyplní starý deal", soubor: "ui/pd_vazba_ui.js",
+    hledej: "  const vychozi = prepojit ? '' : (",
+    nahrad: "  const vychozi = false ? '' : (",
+    proc: "Enter by „přepojil“ na tentýž deal; správce musí zadat nový", sady: ["test_nav_bc_ui.js"] },
+  { nazev: "[NAVBC] text zamlčí smazání starého odkazu", soubor: "ui/pd_vazba_ui.js",
+    hledej: "nas: 'míří sem → smaže se'",
+    nahrad: "nas: 'míří sem'",
+    proc: "správce by nevěděl, že se ze starého dealu odkaz smaže", sady: ["test_nav_bc_ui.js"] },
+  { nazev: "[NAVBC] volby se jmenují Navázat", soubor: "ui/pd_vazba_ui.js",
+    hledej: "  const sloveso = n.typ === 'prepojeni' ? 'Přepojit' : 'Navázat';",
+    nahrad: "  const sloveso = 'Navázat';",
+    proc: "tlačítko by neříkalo, že jde o přepojení z jiného dealu", sady: ["test_nav_bc_ui.js"] },
   { nazev: "[NAVA] P6 varování po zápisu se neukáže", soubor: "ui/pd_vazba_ui.js",
     hledej: "    if (var_.length) await hlaska(var_.join('\\n'));",
     nahrad: "",
@@ -346,16 +366,16 @@ const MUTACE = [
   /* NAV-A (30. 11. 2026): #835 krok A — tlačítko „Navázat na deal…“ a dialog. Hlídá
    * src/test_nav_a_ui.js; server netlify/mutace.mjs [NAVA]. */
   { nazev: "[NAVA] tlačítko Navázat na deal… všem", soubor: "ui/pd_vazba_ui.js",
-    hledej: "  if (!zak || !pdNavazatSmiUI() || pdVazbaZivaUI(zak)) return '';",
-    nahrad: "  if (!zak || pdVazbaZivaUI(zak)) return '';",
+    hledej: "  if (!zak || !pdNavazatSmiUI()) return '';",
+    nahrad: "  if (!zak) return '';",
     proc: "obchodník by viděl tlačítko, které mu server odmítne (403)", sady: ["test_nav_a_ui.js"] },
-  { nazev: "[NAVA] tlačítko i u zakázky s vazbou", soubor: "ui/pd_vazba_ui.js",
-    hledej: "  if (!zak || !pdNavazatSmiUI() || pdVazbaZivaUI(zak)) return '';",
-    nahrad: "  if (!zak || !pdNavazatSmiUI()) return '';",
-    proc: "navázání by se nabízelo i u navázané zakázky (přepojení je krok B)", sady: ["test_nav_a_ui.js"] },
+  { nazev: "[NAVA] u zakázky s vazbou Navázat místo Přepojit", soubor: "ui/pd_vazba_ui.js",
+    hledej: "  if (pdNavazatMaDeal(zak))\n",
+    nahrad: "  if (false)\n",
+    proc: "u navázané zakázky by se nabízelo navázání místo přepojení (NAV-B)", sady: ["test_nav_a_ui.js"] },
   { nazev: "[NAVA] výchozí volba bez přepisu CN", soubor: "ui/pd_vazba_ui.js",
-    hledej: "    ? [{ kod: 'cn', popis: 'Navázat a přepsat CN', primary: true }, { kod: 'bez', popis: 'Navázat bez přepisu CN' }",
-    nahrad: "    ? [{ kod: 'bez', popis: 'Navázat bez přepisu CN', primary: true }, { kod: 'cn', popis: 'Navázat a přepsat CN' }",
+    hledej: "    ? [{ kod: 'cn', popis: sloveso + ' a přepsat CN', primary: true }, { kod: 'bez', popis: sloveso + ' bez přepisu CN' }",
+    nahrad: "    ? [{ kod: 'bez', popis: sloveso + ' bez přepisu CN', primary: true }, { kod: 'cn', popis: sloveso + ' a přepsat CN' }",
     proc: "přepis CN by nebyl výchozí (J. V. 30. 11.: výchozí zaškrtnuto)", sady: ["test_nav_a_ui.js"] },
   { nazev: "[NAVA] CN se přepíše vždy", soubor: "ui/pd_vazba_ui.js",
     hledej: "prepisCn: v === 'cn'",

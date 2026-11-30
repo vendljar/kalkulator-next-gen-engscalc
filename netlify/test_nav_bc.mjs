@@ -1,0 +1,499 @@
+/* ============================================================
+ * NAV-B (#835 krok B) — PŘEPOJENÍ ZAKÁZKY NA JINÝ DEAL V PIPEDRIVE
+ * (rozhodnutí J. V. 30. 11. 2026, návrh podklady/navrhy/NAV_BC_navrh.md,
+ * revize Fable P1–P9)
+ *
+ * Skutečné funkce netlify/functions nad PAMĚŤOVÝM úložištěm a SIMULÁTOREM
+ * Pipedrive, síť zakázaná. Smyšlené kontakty …@priklad.cz.
+ * Spouští se `node netlify/test_nav_bc.mjs`.
+ * Pojistka: na kódu před NAV-B (aa847d7) selže import pdPrepojeni* a celé
+ * přepojení vrací 409 „jinyDeal“ (doloženo v commitu).
+ * ============================================================ */
+process.env.TAJEMSTVI_RELACE = 'testovaci-tajemstvi-jen-pro-lokalni-beh';
+process.env.ADMIN_INIT_HESLO = 'Docasne.Heslo.123';
+process.env.ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'spravce@priklad.cz';
+for (const k of ['PIPEDRIVE_SIMULATOR_SCENAR', 'PIPEDRIVE_TOKEN', 'PIPEDRIVE_DOMENA', 'PROSTREDI', 'PIPEDRIVE_WEBHOOK_KLIC', 'PIPEDRIVE_ZAPIS',
+  'PIPEDRIVE_FAZE_PRODANO', 'NETLIFY', 'SITE_ID', 'SITE_NAME', 'DEPLOY_ID', 'CONTEXT', 'BRANCH', 'HEAD', 'URL', 'DEPLOY_URL', 'DEPLOY_PRIME_URL']) delete process.env[k];
+process.env.PIPEDRIVE_SIMULATOR = '1';
+const KLIC = 'kng-test-webhook-klic-0123456789abcdefghijklmnop';
+process.env.PIPEDRIVE_WEBHOOK_KLIC = KLIC;
+
+const pamet = new Map();
+let selzeZapis = '';   // P2: zápis tohoto klíče zakázek selže (pád úložiště po PATCH)
+globalThis.__TEST_ULOZISTE = (nazev) => ({
+  async cti(k) { return pamet.has(nazev + '/' + k) ? JSON.parse(pamet.get(nazev + '/' + k)) : null; },
+  async zapis(k, v) { if (nazev + '/' + k === selzeZapis) throw new Error('úložiště nedostupné (test)'); pamet.set(nazev + '/' + k, JSON.stringify(v)); },
+  async seznam(prefix) { return [...pamet.keys()].filter(x => x.startsWith(nazev + '/' + (prefix || ''))).map(x => x.slice(nazev.length + 1)); },
+  async smaz(k) { pamet.delete(nazev + '/' + k); },
+});
+const venku = [];
+globalThis.fetch = async (url) => { venku.push(String(url)); throw new Error('síť je v testu zakázaná: ' + url); };
+(await import('./lib/ares_server.mjs')).ARES_SIT.fetch = async () => new Response('{}', { status: 404 });
+const puvodniLog = console.log;
+console.log = (...a) => { const t = a.join(' '); if (!t.startsWith('pd_webhook: ') && !t.startsWith('pd_vazba: ')) puvodniLog(...a); };
+
+const { default: webhook } = await import('./functions/pd_webhook.mjs');
+const { default: prihlaseni } = await import('./functions/prihlaseni.mjs');
+const { default: program } = await import('./functions/program.mjs');
+const { default: zakazky } = await import('./functions/zakazky.mjs');
+const { default: uzivatele } = await import('./functions/uzivatele.mjs');
+const { default: vazbaFn } = await import('./functions/pd_vazba.mjs');
+const { ADMIN_EMAIL } = await import('./lib/sdilene.mjs');
+const SIM = await import('./lib/pipedrive_simulator.mjs');
+const { pdHashZNazvu } = await import('./lib/pd_mapa.mjs');
+const { pdDealPatriZakazce } = await import('./lib/pd_overeni.mjs');
+const { pdVazbaSmiPotvrdit, pdVazbaSmiNavazat, pdVazbaNorm } = await import('./lib/pd_vazba.mjs');
+const NAV = await import('./lib/pd_navazani.mjs');
+const { jadro } = await import('./lib/jadro.mjs');
+await jadro();
+const { createRequire } = await import('node:module');
+const require = createRequire(import.meta.url);
+const zk = require('../src/zakazka.js');
+const ZC = require('../src/zkusebni_cenik.js');
+const G = globalThis;
+
+let ok = 0, fail = 0; const selhalo = [];
+const test = (n, cond, info) => {
+  if (cond) { ok++; puvodniLog('OK  ' + n); }
+  else { fail++; selhalo.push(n); puvodniLog('FAIL ' + n, info === undefined ? '' : JSON.stringify(info).slice(0, 700)); }
+};
+const kopie = (x) => JSON.parse(JSON.stringify(x));
+const post = (fn, url, telo, cookie) => fn(new Request(url, { method: 'POST', headers: cookie ? { cookie } : {}, body: JSON.stringify(telo) }));
+const login = async (e, h) => ((await post(prihlaseni, 'http://x/api/prihlaseni', { email: e, heslo: h })).headers.get('set-cookie') || '').split(';')[0];
+const zakazka = (soubor) => JSON.parse(pamet.get('zakazky/z/' + soubor) || 'null');
+async function vazba(telo, cookie) {
+  const r = await post(vazbaFn, 'https://testweb.example/api/pd/vazba', telo, cookie);
+  const t = await r.text();
+  let j; try { j = JSON.parse(t); } catch (e) { j = { surove: t }; }
+  return { status: r.status, ...j };
+}
+const D = () => SIM.pdSimStav().data;
+const pozadavky = () => SIM.pdSimStav().pozadavky;
+const tela = () => SIM.pdSimStav().tela;
+const HASH_CN = pdHashZNazvu('Číslo nabídky (CN)'), HASH_ODKAZ = pdHashZNazvu('Odkaz na kalkulaci');
+const ODKAZ = (soubor) => 'https://testweb.example/?zakazka=' + encodeURIComponent(soubor);
+
+SIM.pdSimReset();
+const cA = await login(ADMIN_EMAIL, 'Docasne.Heslo.123');
+await post(program, 'http://x/api/program', { cenik: ZC.zkusebniCenik(), cenikProj: ZC.zkusebniCenikProj(),
+  slevy: { minMarze: 0, maxGlobalni: 0.3, stropy: {} }, poznamka: 'nav-bc' }, cA);
+for (const [email, jmeno, role] of [['nav.obch@priklad.cz', 'Obch NAV', 'Obchodník'], ['nav.ved@priklad.cz', 'Ved NAV', 'Vedoucí'],
+  ['nav.obch2@priklad.cz', 'Obch2 NAV', 'Obchodník']]) {
+  const x = await (await post(uzivatele, 'http://x/api/uzivatele', { akce: 'zaloz', email, jmeno, role, heslo: 'Heslo12345x' }, cA)).json();
+  if (!x.ok) throw new Error('účet ' + JSON.stringify(x));
+}
+const cO = await login('nav.obch@priklad.cz', 'Heslo12345x');
+const cV = await login('nav.ved@priklad.cz', 'Heslo12345x');
+
+let n = 8450;
+async function novaZakazka(nazev, upravit) {
+  const z = zk.novaZakazka(); z.cislo = '2026 - OPR - CN - ' + (n++); z.nazevAkce = 'TEST ' + nazev;
+  z.objednatel = 'TEST – TESTOVACÍ ODBĚRATEL s.r.o.';
+  const v = z.varianty[0];
+  Object.assign(v.data.ock.zadani, { sirka: 1.6, hloubka: 1.8, zdvih: 9, prejezd: 3.2, prohluben: 1.2, nastupiste: 4 });
+  v.data.cenik = ZC.zkusebniCenik(); v.data.proj.cenik = ZC.zkusebniCenikProj();
+  if (upravit) upravit(z);
+  const r = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: z }, cO)).json();
+  if (!r.ok) throw new Error('uložení ' + JSON.stringify(r));
+  return r.soubor;
+}
+/* Volné dealy simulátoru podle stavu (bez odkazu na kalkulaci). */
+const pouzite = new Set();
+function volnyDeal(stav = 'open') {
+  const d = D().dealy.find((x) => x.status === stav && !pouzite.has(x.id) && !(x.custom_fields || {})[HASH_ODKAZ]);
+  pouzite.add(d.id);
+  return d;
+}
+/* Strop navázání na uživatele (20/h) — mezi oddíly testu se nuluje. */
+const stropReset = () => { for (const k of [...pamet.keys()]) if (/strop:navazani:/.test(k)) pamet.delete(k); };
+/* Deal jako „Realizace“ (webhook pak porovná CN s hlavičkou OCK). */
+function realizace(d) {
+  const p = D().pole.deal.find((x) => x.field_name === 'Typ zakázky');
+  const o = (p.options || []).find((x) => x.label === 'Realizace');
+  d.custom_fields[p.field_code] = o.id;
+}
+const nastavCn = (d, cn) => { if (cn === null) delete d.custom_fields[HASH_CN]; else d.custom_fields[HASH_CN] = cn; };
+
+const ZAMEK = (z) => ({ zamceno: true, kdy: '2026-11-20T08:00:00.000Z', kdo: 'Obch NAV', cislo: z.cislo });
+/* Serverový zásah do uložené verze (zámek, prodej, tisk SoD píše server / tisk). */
+function uprav(soubor, fn) {
+  const z = zakazka(soubor); fn(z); z.uloRazitko = '2026-11-30T09:' + String(n++ % 60).padStart(2, '0') + ':00.000Z';
+  pamet.set('zakazky/z/' + soubor, JSON.stringify(z));
+}
+const vsechnyPozadavky = (p0) => pozadavky().slice(p0);
+const zapisyOd = (p0) => vsechnyPozadavky(p0).filter((x) => !x.startsWith('GET '));
+const prot = (soubor) => (zakazka(soubor).protokol || []).map((x) => x.co).join(' | ');
+/* Zakázka ručně navázaná (krok A) na volný deal. */
+async function navazana(nazev, upravit) {
+  stropReset();   // strop 20/h na uživatele čerpají i pomocná navázání
+  const soubor = await novaZakazka(nazev, upravit);
+  const d = volnyDeal('open');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(d.id), otisk: n1.otisk, prepisCn: false }, cA);
+  if (r.status !== 200) throw new Error('navázání ' + JSON.stringify([n1, r]));
+  return { soubor, s: d };
+}
+async function prepoj(soubor, deal, cookie, navic = {}) {
+  stropReset();
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(deal) }, cookie);
+  if (n1.status !== 200) return { nahled: n1, r: n1 };
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(deal), otisk: n1.otisk, prepisCn: false,
+    prepojitZ: n1.stary ? String(n1.stary.id) : undefined, ...navic }, cookie);
+  return { nahled: n1, r };
+}
+const webhookNa = async (dealId) => (await webhook(new Request('https://testweb.example/api/pd/webhook', { method: 'POST',
+  headers: { 'content-type': 'application/json', 'x-kalkulator-klic': KLIC }, body: JSON.stringify({ dealId }) }))).json();
+
+/* ============================================================ */
+puvodniLog('\n===== ČISTÉ FUNKCE (NAV-B) =====\n');
+{
+  const st = (zak) => NAV.pdPrepojeniStavZakazky(zak, G);
+  const v0 = { id: 'v1' };
+  test('stav: bez zámku nic', JSON.stringify(st({ varianty: [v0] })) === '{"odeslana":false,"prodana":false,"sod":false}');
+  test('stav: zamčená = odeslaná', st({ varianty: [{ id: 'v1', zamek: { zamceno: true, kdy: '2026-11-20T08:00:00.000Z' } }] }).odeslana === true);
+  test('stav: prodaná zamčená varianta', st({ varianty: [{ id: 'v1', zamek: { zamceno: true, kdy: '2026-11-20T08:00:00.000Z' }, prodano: { datum: '2026-11-21' } }] }).prodana === true);
+  test('P6b: odemčený prodej (prázdné v.prodano, ale historie) = prodaná', st({ varianty: [{ id: 'v1', zamek: { zamceno: true, kdy: '2026-11-20T08:00:00.000Z' } }],
+    prodejHistorie: [{ akce: 'odemceno', varianta: 'v1' }] }).prodana === true);
+  test('stav: tisk SoD (i jazykový) na zamčené variantě = sod', st({ varianty: [{ id: 'v1', zamek: { zamceno: true, kdy: '2026-11-20T08:00:00.000Z',
+    tisky: [{ typ: 'cn' }, { typ: 'sod_de' }] } }] }).sod === true
+    && st({ varianty: [{ id: 'v1', zamek: { zamceno: true, kdy: '2026-11-20T08:00:00.000Z', tisky: [{ typ: 'cn' }] } }] }).sod === false);
+  const A = { role: 'Administrátor' }, V = { role: 'Vedoucí' };
+  const zakS = (navic) => ({ pdDealId: '77', pdVazbaWebhook: { deal: '77', stav: 'potvrzeno' }, varianty: [v0], ...navic });
+  test('posudek: bez dealu = navazani, s jiným dealem = prepojeni ze 77', NAV.pdPrepojeniPosud({ varianty: [v0] }, '5', V, null, G).rezim === 'navazani'
+    && NAV.pdPrepojeniPosud(zakS(), '5', V, null, G).rezim === 'prepojeni' && NAV.pdPrepojeniPosud(zakS(), '5', V, null, G).stary === '77');
+  test('posudek: jen pdDealId (bez vazby) = prepojeni', NAV.pdPrepojeniPosud({ pdDealId: '78', varianty: [v0] }, '5', V, null, G).stary === '78');
+  test('posudek: týž deal = uzNavazano', NAV.pdPrepojeniPosud(zakS(), '77', V, null, G).odmitnuti.kod === 'uzNavazano');
+  const prod = zakS({ varianty: [{ id: 'v1', zamek: { zamceno: true, kdy: '2026-11-20T08:00:00.000Z' }, prodano: { datum: '2026-11-21' } }] });
+  test('posudek: prodaná vedoucí 403, administrátor prepojeni', NAV.pdPrepojeniPosud(prod, '5', V, null, G).odmitnuti.status === 403
+    && NAV.pdPrepojeniPosud(prod, '5', A, null, G).rezim === 'prepojeni');
+  test('posudek: obchodník 403', NAV.pdPrepojeniPosud(zakS(), '5', { role: 'Obchodník' }, null, G).odmitnuti.status === 403);
+  test('odkaz starého dealu: náš / cizí / prázdný / smazaný', NAV.pdPrepojeniOdkazStary({ custom_fields: { h: 'L' } }, 'h', 'L') === 'nas'
+    && NAV.pdPrepojeniOdkazStary({ custom_fields: { h: 'X' } }, 'h', 'L') === 'cizi' && NAV.pdPrepojeniOdkazStary({ custom_fields: {} }, 'h', 'L') === 'prazdne'
+    && NAV.pdPrepojeniOdkazStary({ status: 'deleted' }, 'h', 'L') === 'nenalezen' && NAV.pdPrepojeniOdkazStary(null, 'h', 'L') === 'nenalezen');
+  const zv = { pdStav: { a: 1 }, pdZadani: {}, pdOdeslani: { deal: '77' }, pdOrgVitez: { deal: '77' }, pdOrgDealu: { deal: '5' },
+    varianty: [{ id: 'v1', prodano: { datum: 'x', pipedrive: { stav: 'zapsano', kdy: 'k', faze: { deal: '77' } } } }] };
+  const pryc = NAV.pdPrepojeniVycisti(zv, '5', '2026-11-30T10:00:00.000Z');
+  test('P3: vyčistí pdStav, pdZadani, odeslání a vítěze starého dealu; organizaci nového nechá; prodej → čeká',
+    !('pdStav' in zv) && !('pdZadani' in zv) && !('pdOdeslani' in zv) && !('pdOrgVitez' in zv) && zv.pdOrgDealu.deal === '5'
+    && zv.varianty[0].prodano.pipedrive.stav === 'ceka' && !zv.varianty[0].prodano.pipedrive.faze && pryc.includes('prodano.pipedrive'), [zv, pryc]);
+  const o = (x) => NAV.pdNavazaniOtisk({ deal: '5', updateTime: 't', patchBezCn: null, patchSCn: null, razitko: 'r', odmitnuty: false, ...x });
+  test('P5: otisk přepojení se liší od navázání i podle starého dealu', o({}) !== o({ stary: '77' }) && o({ stary: '77' }) !== o({ stary: '78' }));
+}
+
+/* ============================================================ */
+stropReset();
+puvodniLog('\n===== PŘEPOJENÍ: NÁHLED, ECHO, JEDEN PATCH DO KAŽDÉHO DEALU =====\n');
+let prepojena;
+{
+  const { soubor, s } = await navazana('přepojení');
+  const N = volnyDeal('open');
+  nastavCn(N, 'CN-NOVY-1');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cV);
+  test('náhled: typ prepojeni, starý deal s naším odkazem → smazat', n1.status === 200 && n1.typ === 'prepojeni' && n1.rezim === 'simulator'
+    && n1.stary.id === s.id && n1.stary.odkaz === 'nas' && n1.stary.nove === 'smazat' && n1.zakazka.odeslana === false, n1);
+  test('náhled: ze starého dealu jen číslo, stav a stav odkazu (R8)', JSON.stringify(Object.keys(n1.stary).sort()) === '["id","nove","odkaz","stav"]'
+    && !/@/.test(JSON.stringify(n1)), n1.stary);
+  const t0 = tela().length;
+  let r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false }, cV);
+  test('bez echa prepojitZ → 409 prepojeni, nic se nezapsalo', r.status === 409 && r.kod === 'prepojeni' && tela().length === t0
+    && zakazka(soubor).pdDealId === String(s.id), r);
+  r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, prepojitZ: '999' }, cV);
+  test('echo s jiným dealem → 409, nic', r.status === 409 && tela().length === t0, r);
+  const p0 = pozadavky().length;
+  r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: true, prepojitZ: String(s.id) }, cV);
+  test('vedoucí přepojil neodeslanou zakázku (200, stary.odkaz smazano)', r.status === 200 && r.stary.id === s.id && r.stary.odkaz === 'smazano' && r.zapsano.cn, r);
+  const vse = vsechnyPozadavky(p0);
+  const naN = vse.filter((x) => x.endsWith('/deals/' + N.id)), naS = vse.filter((x) => x.endsWith('/deals/' + s.id));
+  test('P8: N = GET, PATCH, GET; S = GET, PATCH; žádný jiný zápis', JSON.stringify(naN) === JSON.stringify(['GET /api/v2/deals/' + N.id, 'PATCH /api/v2/deals/' + N.id, 'GET /api/v2/deals/' + N.id])
+    && JSON.stringify(naS) === JSON.stringify(['GET /api/v2/deals/' + s.id, 'PATCH /api/v2/deals/' + s.id]) && zapisyOd(p0).length === 2, vse);
+  const tS = JSON.parse((tela().slice(t0).find((x) => x.pozadavek === 'PATCH /api/v2/deals/' + s.id) || { telo: 'null' }).telo);
+  test('PATCH starého dealu nese jen odkaz = null', JSON.stringify(tS) === JSON.stringify({ custom_fields: { [HASH_ODKAZ]: null } }), tS);
+  test('starý deal bez odkazu, nový s odkazem a CN', !s.custom_fields[HASH_ODKAZ] && N.custom_fields[HASH_ODKAZ] === ODKAZ(soubor)
+    && N.custom_fields[HASH_CN] !== 'CN-NOVY-1');
+  const z = zakazka(soubor);
+  test('zakázka: pdDealId = N, vazba potvrzená ručně, starý deal v odmítnutých', z.pdDealId === String(N.id) && z.pdVazbaWebhook.deal === String(N.id)
+    && z.pdVazbaWebhook.stav === 'potvrzeno' && z.pdVazbaWebhook.zdroj === 'rucne' && (z.pdDealyOdmitnute || []).includes(String(s.id))
+    && !(z.pdDealyOdmitnute || []).includes(String(N.id)), z);
+  test('rejstřík webhooku: deal:N → zakázka, deal:S pryč', JSON.parse(pamet.get('pd_webhook/deal:' + N.id) || '{}').soubor === soubor
+    && !pamet.has('pd_webhook/deal:' + s.id));
+  const pt = prot(soubor);
+  test('protokol: „přepojil z dealu S na deal N“ + výsledek starého dealu, bez e-mailů', new RegExp('přepojil z dealu ' + s.id + ' na deal ' + N.id).test(pt)
+    && new RegExp('Starý deal ' + s.id + ': odkaz na kalkulaci smazán').test(pt) && !/@/.test(pt), pt);
+  const ovN = await pdDealPatriZakazce(z, String(N.id), {}, G), ovS = await pdDealPatriZakazce(z, String(s.id), {}, G);
+  test('po přepojení zápis pustí jen do N, do S ne', ovN.ok && !ovS.ok, [ovN, ovS]);
+  prepojena = { soubor, s, N };
+}
+
+/* ============================================================ */
+stropReset();
+puvodniLog('\n===== PŘEPOJENÍ: STARÝ DEAL CIZÍ / SMAZANÝ / JEN pdDealId / VAZBA ČEKÁ =====\n');
+{
+  const { soubor, s } = await navazana('cizí odkaz ve starém');
+  s.custom_fields[HASH_ODKAZ] = 'https://jinde.example/?zakazka=cizi';
+  const N = volnyDeal('open');
+  const p0 = pozadavky().length;
+  const { nahled, r } = await prepoj(soubor, N.id, cV);
+  test('cizí odkaz ve starém dealu: náhled „ponechat“, přepojení bez PATCH starého', nahled.stary.odkaz === 'cizi' && nahled.stary.nove === 'ponechat'
+    && r.status === 200 && r.stary.odkaz === 'cizi' && !zapisyOd(p0).some((x) => x.endsWith('/' + s.id))
+    && s.custom_fields[HASH_ODKAZ] === 'https://jinde.example/?zakazka=cizi' && (r.varovani || []).some((x) => /ponechán/.test(x)), [nahled.stary, r]);
+}
+{
+  const { soubor, s } = await navazana('smazaný starý');
+  s.status = 'deleted';
+  const N = volnyDeal('open');
+  const p0 = pozadavky().length;
+  const { nahled, r } = await prepoj(soubor, N.id, cV);
+  test('smazaný starý deal: náhled „nenalezen“, přepojení bez PATCH starého', nahled.stary.odkaz === 'nenalezen' && r.status === 200
+    && r.stary.odkaz === 'nenalezen' && !zapisyOd(p0).some((x) => x.endsWith('/' + s.id)) && /není \(smazaný\)/.test(prot(soubor)), [nahled.stary, r]);
+}
+{
+  const S = volnyDeal('open');
+  const soubor = await novaZakazka('jen pdDealId', (z) => { z.pdDealId = String(S.id); });
+  const N = volnyDeal('open');
+  const p0 = pozadavky().length;
+  const { nahled, r } = await prepoj(soubor, N.id, cV);
+  test('zakázka jen s pdDealId (bez vazby): přepojení, starý bez odkazu → bez PATCH', nahled.typ === 'prepojeni' && nahled.stary.odkaz === 'prazdne'
+    && r.status === 200 && zapisyOd(p0).length === 1 && zakazka(soubor).pdDealId === String(N.id)
+    && zakazka(soubor).pdDealyOdmitnute.includes(String(S.id)), [nahled, r, zapisyOd(p0)]);
+}
+{
+  /* Vazba „ceka“ z webhooku na S → přepojení (vedoucí). */
+  const S = volnyDeal('open');
+  const soubor = await novaZakazka('vazba čeká');
+  nastavCn(S, zakazka(soubor).cislo); realizace(S);
+  const w = await webhookNa(S.id);
+  const N = volnyDeal('open');
+  const { nahled, r } = await prepoj(soubor, N.id, cV);
+  test('vazba „ceka“ na S → přepojení na N (potvrzeno, ručně)', w.ok && nahled.typ === 'prepojeni' && r.status === 200
+    && zakazka(soubor).pdVazbaWebhook.stav === 'potvrzeno' && zakazka(soubor).pdVazbaWebhook.deal === String(N.id), [w.akce, nahled.status, r]);
+}
+
+/* ============================================================ */
+stropReset();
+puvodniLog('\n===== MEZE: ODESLANÁ / PRODANÁ / SoD / P6b / VYHRANÝ N =====\n');
+{
+  const { soubor, s } = await navazana('odeslaná');
+  uprav(soubor, (z) => { z.varianty[0].zamek = ZAMEK(z); });
+  const N = volnyDeal('open');
+  const { nahled, r } = await prepoj(soubor, N.id, cV);
+  test('odeslaná: vedoucí přepojí, náhled upozorní na totéž číslo nabídky', nahled.zakazka.odeslana && (nahled.varovani || []).some((x) => /totéž číslo nabídky/.test(x))
+    && r.status === 200 && zakazka(soubor).pdDealId === String(N.id), [nahled, r]);
+  test('… zamčená varianta se nezměnila', JSON.stringify(zakazka(soubor).varianty[0].zamek) === JSON.stringify(ZAMEK(zakazka(soubor))) && !!s);
+}
+{
+  const { soubor, s } = await navazana('prodaná');
+  uprav(soubor, (z) => { z.varianty[0].zamek = ZAMEK(z); z.varianty[0].prodano = { datum: '2026-11-25', kdo: 'Obch NAV', kdy: '2026-11-25T10:00:00.000Z',
+    pipedrive: { stav: 'zapsano', kdy: '2026-11-25T10:00:05.000Z' } }; z.pdOdeslani = { deal: String(s.id), varianty: {} }; });
+  const N = volnyDeal('open');
+  let x = await prepoj(soubor, N.id, cV);
+  test('prodaná: vedoucí 403 už v náhledu', x.r.status === 403 && /jen administrátor/.test(x.r.chyba || ''), x.r);
+  x = await prepoj(soubor, N.id, cA);
+  test('prodaná: administrátor přepojí; náhled: prodej zůstává ve starém dealu', x.r.status === 200 && x.nahled.zakazka.prodana
+    && (x.nahled.varovani || []).some((v) => /zůstává/.test(v) && /zapište ho znovu/.test(v)), x);
+  const z = zakazka(soubor);
+  test('P3: zápis prodeje znovu „čeká“, odeslání starého dealu smazané', z.varianty[0].prodano.pipedrive.stav === 'ceka' && !z.pdOdeslani
+    && /prodej ve starém dealu zůstal/.test(prot(soubor)), [z.varianty[0].prodano, z.pdOdeslani]);
+}
+{
+  const { soubor } = await navazana('P6b historie');
+  uprav(soubor, (z) => { z.varianty[0].zamek = ZAMEK(z); z.prodejHistorie = [{ akce: 'prodano', varianta: z.varianty[0].id, kdy: '2026-11-25T10:00:00.000Z' },
+    { akce: 'odemceno', varianta: z.varianty[0].id, kdy: '2026-11-26T10:00:00.000Z' }]; });
+  const x = await prepoj(soubor, volnyDeal('open').id, cV);
+  test('P6b: vedoucí odemkl prodej (historie) → přepojení 403', x.r.status === 403, x.r);
+}
+{
+  const { soubor } = await navazana('po SoD');
+  uprav(soubor, (z) => { z.varianty[0].zamek = Object.assign(ZAMEK(z), { tisky: [{ typ: 'cn', kdy: '2026-11-20T08:00:00.000Z' }, { typ: 'sod', kdy: '2026-11-22T08:00:00.000Z' }] }); });
+  const x = await prepoj(soubor, volnyDeal('open').id, cV);
+  test('po tisku SoD: vedoucí 403', x.r.status === 403 && /smlouvy o dílo/.test(x.r.chyba || ''), x.r);
+  const y = await prepoj(soubor, volnyDeal('open').id, cA);
+  test('po tisku SoD: administrátor 200', y.r.status === 200, y.r);
+}
+{
+  const { soubor } = await navazana('vyhraný nový');
+  const W = volnyDeal('won');
+  test('vyhraný nový deal: vedoucí 403, administrátor 200', (await prepoj(soubor, W.id, cV)).r.status === 403 && (await prepoj(soubor, W.id, cA)).r.status === 200);
+}
+{
+  const { soubor } = await navazana('obchodník');
+  const x = await prepoj(soubor, volnyDeal('open').id, cO);
+  test('obchodník (autor) přepojit nesmí 403', x.r.status === 403, x.r);
+}
+
+/* ============================================================ */
+stropReset();
+puvodniLog('\n===== CHYBOVÉ CESTY A SOUBĚH =====\n');
+{
+  const { soubor, s } = await navazana('chyba PATCH N');
+  const N = volnyDeal('open');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cV);
+  SIM.pdSimNastav({ poPozadavku: (p) => { if (p.startsWith('PATCH')) SIM.pdSimNastav({ scenar: 'vypadek' }); } });
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, prepojitZ: String(s.id) }, cV);
+  SIM.pdSimNastav({ poPozadavku: null, scenar: '' });
+  test('chyba PATCH N: 502, zakázka dál na S, starý deal s odkazem, rejstřík beze změny', r.status === 502 && zakazka(soubor).pdDealId === String(s.id)
+    && s.custom_fields[HASH_ODKAZ] === ODKAZ(soubor) && JSON.parse(pamet.get('pd_webhook/deal:' + s.id) || '{}').soubor === soubor
+    && !pamet.has('pd_webhook/deal:' + N.id), r);
+}
+{
+  const { soubor, s } = await navazana('chyba PATCH S');
+  const N = volnyDeal('open');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cV);
+  let patchu = 0;
+  /* scénář platí už pro požadavek, při kterém se zapne: první PATCH (N) projde, druhý (S) selže */
+  SIM.pdSimNastav({ poPozadavku: (p) => { if (p.startsWith('PATCH') && ++patchu === 2) SIM.pdSimNastav({ scenar: 'vypadek' }); } });
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, prepojitZ: String(s.id) }, cV);
+  SIM.pdSimNastav({ poPozadavku: null, scenar: '' });
+  test('Q4 a: chyba Pipedrive u starého dealu → přepojení platí, varování „ručně“, protokol', r.status === 200 && zakazka(soubor).pdDealId === String(N.id)
+    && (r.varovani || []).some((x) => /ručně/.test(x)) && /smažte ho v Pipedrive ručně/.test(prot(soubor)) && r.stary.odkaz === 'nezjisteno', r);
+}
+{
+  /* Časový limit volání starého dealu (zápis visí) → přepojení platí. */
+  const { soubor, s } = await navazana('visí PATCH S');
+  const N = volnyDeal('open');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cV);
+  let patchu = 0;
+  SIM.pdSimNastav({ poPozadavku: (p) => { if (p.startsWith('PATCH') && ++patchu === 1) SIM.pdSimNastav({ scenar: 'zapisVisi' }); } });
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, prepojitZ: String(s.id) }, cV);
+  SIM.pdSimNastav({ poPozadavku: null, scenar: '' });
+  test('P1: zápis starého dealu nedoběhne (limit) → zakázka už přepojená, varování', r.status === 200 && zakazka(soubor).pdDealId === String(N.id)
+    && r.stary.odkaz === 'nezjisteno', r);
+}
+{
+  /* Pád zápisu zakázky po PATCH N → 500; opakování bez druhého PATCH N. */
+  const { soubor, s } = await navazana('pád zápisu');
+  const N = volnyDeal('open');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cV);
+  selzeZapis = 'zakazky/z/' + soubor;
+  let r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, prepojitZ: String(s.id) }, cV);
+  selzeZapis = '';
+  test('pád zápisu zakázky po PATCH N → 500 vazbaNeulozena, zakázka dál na S, starý odkaz nedotčen', r.status === 500 && r.kod === 'vazbaNeulozena'
+    && zakazka(soubor).pdDealId === String(s.id) && s.custom_fields[HASH_ODKAZ] === ODKAZ(soubor), r);
+  const p0 = pozadavky().length;
+  const x = await prepoj(soubor, N.id, cV);
+  test('… opakování: náhled (odkaz N už náš), jen PATCH starého dealu', x.nahled.odkaz.dnes === 'nas' && x.r.status === 200
+    && JSON.stringify(zapisyOd(p0)) === JSON.stringify(['PATCH /api/v2/deals/' + s.id]), [x.nahled.odkaz, zapisyOd(p0)]);
+}
+{
+  /* Zakázka uložená mezi náhledem a potvrzením → 409, nic. */
+  const { soubor, s } = await navazana('uložená mezi kroky');
+  const N = volnyDeal('open');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cV);
+  const g = zakazka(soubor); const a = kopie(g); a.nazevAkce = 'TEST mezi kroky';
+  const u = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a, ocekavaneRazitko: g.uloRazitko }, cO)).json();
+  const t0 = tela().length;
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, prepojitZ: String(s.id) }, cV);
+  test('uložená mezi kroky → 409 zmeneno, nic do Pipedrive', u.ok && r.status === 409 && r.kod === 'zmeneno' && tela().length === t0, r);
+}
+{
+  /* P2: během PATCH N jiná instance zakázku zamkne a PRODÁ → vedoucí nesmí — vazba se nezapíše. */
+  const { soubor, s } = await navazana('P2 prodej během');
+  const N = volnyDeal('open');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cV);
+  let jednou = true;
+  SIM.pdSimNastav({ poPozadavku: (q) => {
+    if (jednou && q === 'PATCH /api/v2/deals/' + N.id) {
+      jednou = false;
+      const g = zakazka(soubor); g.varianty[0].zamek = ZAMEK(g); g.varianty[0].prodano = { datum: '2026-11-30', kdo: 'x', kdy: '2026-11-30T10:00:00.000Z' };
+      g.uloRazitko = 'cizi-razitko-p2'; pamet.set('zakazky/z/' + soubor, JSON.stringify(g));
+    }
+  } });
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, prepojitZ: String(s.id) }, cV);
+  SIM.pdSimNastav({ poPozadavku: null });
+  const z = zakazka(soubor);
+  test('P2: prodej během potvrzení → 409 „odkaz už míří …, zakázka se změnila“, zakázka dál na S a prodaná', r.status === 409 && r.kod === 'vazbaNeulozena'
+    && /už míří na tuto zakázku/.test(r.chyba || '') && z.pdDealId === String(s.id) && !!z.varianty[0].prodano && z.uloRazitko === 'cizi-razitko-p2', r);
+  test('… starý deal se nedotkl (odkaz zůstal)', s.custom_fields[HASH_ODKAZ] === ODKAZ(soubor));
+}
+{
+  /* P2: uložení zakázky během ČTENÍ nového dealu (po porovnání otisku, před PATCH) → 409, do Pipedrive nic. */
+  const { soubor, s } = await navazana('P2 před PATCH');
+  const N = volnyDeal('open');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cV);
+  let jednou = true;
+  SIM.pdSimNastav({ poPozadavku: (q) => {
+    if (jednou && q === 'GET /api/v2/deals/' + N.id) {
+      jednou = false;
+      const g = zakazka(soubor); g.nazevAkce = 'TEST před PATCH'; g.uloRazitko = 'cizi-razitko-p2b'; pamet.set('zakazky/z/' + soubor, JSON.stringify(g));
+    }
+  } });
+  const t0 = tela().length;
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, prepojitZ: String(s.id) }, cV);
+  SIM.pdSimNastav({ poPozadavku: null });
+  test('P2: uložení během čtení dealu (před PATCH) → 409 zmeneno, žádný zápis do Pipedrive', r.status === 409 && r.kod === 'zmeneno'
+    && tela().length === t0 && zakazka(soubor).pdDealId === String(s.id), r);
+}
+{
+  /* Cizí neškodné uložení během PATCH N → vazba na čerstvou kopii, cizí změna zůstane. */
+  const { soubor, s } = await navazana('S1 přepojení');
+  const N = volnyDeal('open');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cV);
+  let jednou = true;
+  SIM.pdSimNastav({ poPozadavku: (q) => {
+    if (jednou && q === 'PATCH /api/v2/deals/' + N.id) {
+      jednou = false;
+      const g = zakazka(soubor); g.nazevAkce = 'TEST cizí uložení'; g.uloRazitko = 'cizi-razitko-s1b'; pamet.set('zakazky/z/' + soubor, JSON.stringify(g));
+    }
+  } });
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, prepojitZ: String(s.id) }, cV);
+  SIM.pdSimNastav({ poPozadavku: null });
+  const z = zakazka(soubor);
+  test('cizí uložení během PATCH N zůstane, přepojení zapsané', r.status === 200 && z.nazevAkce === 'TEST cizí uložení' && z.pdDealId === String(N.id), r);
+  /* Stará kopie z prohlížeče (razítko před akcí) → 409, deal se nevrátí. */
+  const stara = kopie(z); stara.pdDealId = String(s.id);
+  const u = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: stara, ocekavaneRazitko: 'cizi-razitko-s1b' }, cO)).json();
+  test('P8: uložení staré kopie z prohlížeče → odmítnuto, pdDealId zůstane N, S v odmítnutých', !u.ok && zakazka(soubor).pdDealId === String(N.id)
+    && zakazka(soubor).pdDealyOdmitnute.includes(String(s.id)), u);
+}
+{
+  /* Souběh: dvě zakázky se přepojují na týž N → jedna 200, druhá 409. */
+  const a = await navazana('souběh A'), b = await navazana('souběh B');
+  const N = volnyDeal('open');
+  const na = await vazba({ soubor: a.soubor, akce: 'navazat-nahled', deal: String(N.id) }, cA);
+  const nb = await vazba({ soubor: b.soubor, akce: 'navazat-nahled', deal: String(N.id) }, cV);
+  const [ra, rb] = await Promise.all([
+    vazba({ soubor: a.soubor, akce: 'navazat', deal: String(N.id), otisk: na.otisk, prepisCn: false, prepojitZ: String(a.s.id) }, cA),
+    vazba({ soubor: b.soubor, akce: 'navazat', deal: String(N.id), otisk: nb.otisk, prepisCn: false, prepojitZ: String(b.s.id) }, cV)]);
+  test('souběh dvou přepojení na týž deal: jedna 200, druhá 409', [ra.status, rb.status].sort().join() === '200,409', [ra, rb]);
+}
+{
+  /* N v odmítnutých zakázky → bez „přesto navázat“ 409, s ním 200. */
+  const N = volnyDeal('open');
+  const { soubor, s } = await navazana('odmítnutý N');
+  uprav(soubor, (z) => { z.pdDealyOdmitnute = [String(N.id)]; });
+  let x = await prepoj(soubor, N.id, cV);
+  test('odmítnutý nový deal: bez souhlasu 409 odmitnuty', x.nahled.odmitnuty && x.r.status === 409 && x.r.kod === 'odmitnuty', x.r);
+  x = await prepoj(soubor, N.id, cV, { odmitnutyPresto: true });
+  const z = zakazka(soubor);
+  test('… s „přesto“ 200: N z odmítnutých ven, S do nich', x.r.status === 200 && !z.pdDealyOdmitnute.includes(String(N.id)) && z.pdDealyOdmitnute.includes(String(s.id)), z.pdDealyOdmitnute);
+}
+{
+  /* Strop potvrzení na starý deal. */
+  const { soubor, s } = await navazana('strop starého');
+  for (const k of [...pamet.keys()]) if (/strop/.test(k) && k.includes('deal:' + s.id)) pamet.delete(k);
+  let posledni;
+  const dvaN = [volnyDeal('open').id, volnyDeal('open').id];   // nový deal střídavě — jeho strop se nevyčerpá
+  for (let i = 0; i < NAV.PD_NAVAZANI_STROP_DEAL + 1; i++) {
+    stropReset();
+    posledni = await vazba({ soubor, akce: 'navazat', deal: String(dvaN[i % 2]), otisk: 'c'.repeat(32), prepisCn: false, prepojitZ: String(s.id) }, cA);
+  }
+  test('strop potvrzení na starý deal → 429', posledni.status === 429 && /starého dealu/.test(posledni.chyba || ''), posledni);
+}
+
+/* ============================================================ */
+stropReset();
+puvodniLog('\n===== WEBHOOK PO PŘEPOJENÍ =====\n');
+{
+  const { soubor, s, N } = prepojena;
+  nastavCn(s, zakazka(soubor).cislo); realizace(s);
+  const w = await webhookNa(s.id);
+  test('webhook ze starého dealu: odmítnut („navázaná na jiný deal“), zakázka dál na N, nic nového nezaloženo', !w.ok && /jiný deal/.test(w.chyba || '')
+    && zakazka(soubor).pdDealId === String(N.id) && !pamet.has('pd_webhook/deal:' + s.id), w);
+  nastavCn(N, zakazka(soubor).cislo); realizace(N);
+  const w2 = await webhookNa(N.id);
+  test('webhook z nového dealu najde přepojenou zakázku (rejstřík), vazba zůstane potvrzená', w2.ok && w2.soubor === soubor
+    && zakazka(soubor).pdVazbaWebhook.stav === 'potvrzeno' && zakazka(soubor).pdVazbaWebhook.deal === String(N.id), w2);
+}
+
+puvodniLog('\nNAV-B přepojení: ' + ok + ' OK, ' + fail + ' FAIL');
+if (fail) { for (const x of selhalo) puvodniLog('  ' + x); process.exit(1); }
+if (venku.length) { puvodniLog('síť: ' + venku.join(', ')); process.exit(1); }

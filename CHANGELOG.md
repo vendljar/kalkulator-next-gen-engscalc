@@ -8,6 +8,20 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## NAV-B/C (verzi přidělí koordinace) — přepojení zakázky na jiný deal (#835 krok B), větev claude/nav-bc
+
+- **Nové: „Přepojit na jiný deal…“** v hlavičce zakázky, která už deal má (administrátor a vedoucí obchodu).
+  Náhled ukáže dnes / nově: deal zakázky, odkaz a číslo nabídky v novém dealu, odkaz ve starém dealu
+  (smaže se jen náš). Potvrzení: jeden zápis do nového a nejvýš jeden do starého dealu; starý deal je pak
+  u kalkulace odmítnutý. Prodanou zakázku a zakázku po tisku smlouvy přepojí jen administrátor (i když vedoucí
+  prodej mezitím odemkl).
+- Po přepojení neplatí pro nový deal nic, co se zapsalo do starého (stav, zadání, odeslání, organizace); prodej
+  se vrátí na „čeká na zápis“ — do nového dealu se zapíše znovu, ve starém zůstává.
+- Krok A (navázání): kontrolní čtení dealu po zápisu jde až po zápisu vazby (revize Fable P1), zakázka se těsně
+  před zápisem do Pipedrive ověří znovu (P2).
+- Mez B284-B (číslo přidělí koordinace) v `BEZPECNOST_MEZE.md`. Testy `netlify/test_nav_bc.mjs`,
+  `src/test_nav_bc_ui.js`, mutace [NAVBC]. Kroky C (odpojení prázdné kalkulace) přijdou samostatným commitem.
+
 ## v30.11.5 — PDE — zápis do Pipedrive v eurech u nabídek EN/DE/FR (#830, K70-B2), větev claude/pd-eur
 
 - **Zámek nabídky** nese jazyk prvního tisku cenové nabídky (Word i náhled) a měnu (cz = CZK, en/de/fr = EUR).

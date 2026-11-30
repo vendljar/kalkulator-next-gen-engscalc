@@ -18,6 +18,10 @@
  *     a vedoucí obchodu, zakázka bez živé vazby): číslo dealu → náhled ze
  *     serveru (jen čtení) → volba „navázat a přepsat CN“ (výchozí) / „bez
  *     přepisu CN“ → potvrzení s otiskem (functions/pd_vazba.mjs).
+ *   · „Přepojit na jiný deal…“ (NAV-B #835 krok B; tytéž role, zakázka s dealem):
+ *     náhled dnes / nově i se starým dealem (náš odkaz se z něj smaže) →
+ *     potvrzení s echem starého dealu. Prodanou a po tisku SoD jen administrátor
+ *     (rozhoduje server).
  * Všechny texty přes esc / escJs, dialog je čistý text (dlgEsc).
  * ============================================================ */
 const PD_VAZBA_WEBHOOK_AUTOR = 'pipedrive-webhook';
@@ -177,19 +181,34 @@ async function pdOrganizaceOpravUI() {
     render();
   } catch (e) { await hlaska('Zápis do Pipedrive se nepovedl: ' + e.message); }
 }
-/* ---------- NAV-A #835: RUČNÍ NAVÁZÁNÍ NA DEAL ----------
- * Tlačítko v hlavičce zakázky: jen online zakázka, jen správce, jen bez živé
- * vazby (přepojení je krok B). Rozhoduje server. */
+/* ---------- NAV-A #835: RUČNÍ NAVÁZÁNÍ NA DEAL (a NAV-B: PŘEPOJENÍ) ----------
+ * Tlačítko v hlavičce zakázky: jen online zakázka, jen správce. Zakázka bez
+ * dealu „Navázat na deal…“, s dealem (živá vazba nebo číslo dealu)
+ * „Přepojit na jiný deal…“. Rozhoduje server. */
+function pdNavazatMaDeal(zak) {
+  return !!pdVazbaZivaUI(zak) || !!((typeof ctrlPdDealIdNorm === 'function') ? ctrlPdDealIdNorm(zak && zak.pdDealId) : String((zak && zak.pdDealId) || '').trim());
+}
 function pdNavazatTlacitko(zak) {
-  if (!zak || !pdNavazatSmiUI() || pdVazbaZivaUI(zak)) return '';
+  if (!zak || !pdNavazatSmiUI()) return '';
   if (typeof ONLINE_STAV === 'undefined' || !ONLINE_STAV.soubor) return '';
+  if (pdNavazatMaDeal(zak))
+    return `<button type="button" class="mini cteni-ok noprint" data-pd-vazba="prepojit" onclick="pdNavazatUI()"
+    title="přepojit zakázku na jiný deal v Pipedrive — nejdřív náhled; ze starého dealu se smaže náš odkaz na kalkulaci, do nového se zapíše">Přepojit na jiný deal…</button>`;
   return `<button type="button" class="mini cteni-ok noprint" data-pd-vazba="navazat" onclick="pdNavazatUI()"
     title="navázat zakázku na deal v Pipedrive — nejdřív náhled, do dealu jen odkaz na kalkulaci (a číslo nabídky, zvolíte-li)">Navázat na deal…</button>`;
 }
+const PD_PREPOJIT_STARY_TEXT = { nas: 'míří sem → smaže se', cizi: 'míří na jinou kalkulaci → ponechá se', prazdne: 'prázdný → nic se nemění',
+  nenalezen: 'deal v Pipedrive není → nic se nemaže', nezjisteno: 'nepodařilo se přečíst → ověří se při přepojení (náš odkaz se smaže)' };
 /* Text náhledu (čistý text do dialogu — dlgEsc). */
 function pdNavazatText(n) {
   const r = [];
-  r.push('Deal ' + n.deal.id + ': ' + (n.deal.nazev || '—') + (n.deal.organizace ? ' (' + n.deal.organizace + ')' : '')
+  if (n.typ === 'prepojeni' && n.stary) {
+    r.push('PŘEPOJENÍ: zakázka je dnes navázaná na deal ' + n.stary.id + (n.stary.stav ? ' (' + n.stary.stav + ')' : '') + ' → nově deal ' + n.deal.id);
+    r.push('Starý deal ' + n.stary.id + ' — odkaz na kalkulaci: ' + (PD_PREPOJIT_STARY_TEXT[n.stary.odkaz] || n.stary.odkaz)
+      + '; nic jiného se v něm nemění a u kalkulace bude odmítnutý.');
+    r.push('');
+  }
+  r.push((n.typ === 'prepojeni' ? 'Nový deal ' : 'Deal ') + n.deal.id + ': ' + (n.deal.nazev || '—') + (n.deal.organizace ? ' (' + n.deal.organizace + ')' : '')
     + (n.deal.stav === 'won' ? ' — VYHRANÝ' : ''));
   r.push('');
   r.push('Odkaz na kalkulaci: dnes ' + (n.odkaz.dnes === 'nas' ? 'už míří sem' : 'prázdný') + ' → nově odkaz na tuto zakázku');
@@ -203,10 +222,12 @@ function pdNavazatText(n) {
   return r.join('\n');
 }
 async function pdNavazatUI() {
-  if (!pdNavazatSmiUI() || pdVazbaZivaUI(ZAK) || !await pdVazbaPripraveno()) return;
+  if (!pdNavazatSmiUI() || !await pdVazbaPripraveno()) return;
   const soubor = ONLINE_STAV.soubor;
-  const vychozi = (typeof ctrlPdDealIdNorm === 'function' ? ctrlPdDealIdNorm(ZAK.pdDealId) : '') || '';
-  const zadano = await dotaz('Číslo dealu v Pipedrive (jen číslice, je v adrese dealu …/deal/ČÍSLO):', vychozi);
+  const prepojit = pdNavazatMaDeal(ZAK);
+  const vychozi = prepojit ? '' : ((typeof ctrlPdDealIdNorm === 'function' ? ctrlPdDealIdNorm(ZAK.pdDealId) : '') || '');
+  const zadano = await dotaz(prepojit ? 'Číslo NOVÉHO dealu v Pipedrive, na který se má zakázka přepojit (jen číslice, je v adrese dealu …/deal/ČÍSLO):'
+    : 'Číslo dealu v Pipedrive (jen číslice, je v adrese dealu …/deal/ČÍSLO):', vychozi);
   if (zadano == null) return;
   const deal = String(zadano).trim();
   if (!/^[1-9][0-9]{0,9}$/.test(deal)) { await hlaska('Číslo dealu musí být kladné celé číslo (jen číslice).'); return; }
@@ -215,24 +236,28 @@ async function pdNavazatUI() {
   catch (e) { await hlaska('Navázání nejde připravit: ' + e.message); return; }
   if (!n.zapisPovolen) { await hlaska(pdNavazatText(n)); return; }
   const nabidnoutCn = !n.cn.sedi && !!n.cn.nove;
+  const sloveso = n.typ === 'prepojeni' ? 'Přepojit' : 'Navázat';
   const moznosti = nabidnoutCn
-    ? [{ kod: 'cn', popis: 'Navázat a přepsat CN', primary: true }, { kod: 'bez', popis: 'Navázat bez přepisu CN' }, { kod: '', popis: 'Zrušit' }]
-    : [{ kod: 'bez', popis: 'Navázat', primary: true }, { kod: '', popis: 'Zrušit' }];
-  const v = await volba(pdNavazatText(n), moznosti, { nadpis: 'Navázat zakázku na deal ' + n.deal.id });
+    ? [{ kod: 'cn', popis: sloveso + ' a přepsat CN', primary: true }, { kod: 'bez', popis: sloveso + ' bez přepisu CN' }, { kod: '', popis: 'Zrušit' }]
+    : [{ kod: 'bez', popis: sloveso, primary: true }, { kod: '', popis: 'Zrušit' }];
+  const v = await volba(pdNavazatText(n), moznosti, { nadpis: n.typ === 'prepojeni' ? 'Přepojit zakázku z dealu ' + n.stary.id + ' na deal ' + n.deal.id
+    : 'Navázat zakázku na deal ' + n.deal.id });
   if (!v) return;
   if (n.odmitnuty && !await potvrd('Deal ' + n.deal.id + ' byl u této kalkulace odmítnutý — někdo vazbu zrušil (třeba kvůli překlepu v čísle nabídky).\n\n'
     + 'Opravdu ho navázat znovu?', { nadpis: 'Odmítnutý deal', ano: 'Přesto navázat', ne: 'Nenavazovat', vychoziNe: true })) return;
   try {
-    const o = await onlineApi('/api/pd/vazba', { soubor, akce: 'navazat', deal, otisk: n.otisk, prepisCn: v === 'cn', odmitnutyPresto: !!n.odmitnuty });
+    const o = await onlineApi('/api/pd/vazba', { soubor, akce: 'navazat', deal, otisk: n.otisk, prepisCn: v === 'cn', odmitnutyPresto: !!n.odmitnuty,
+      ...(n.typ === 'prepojeni' && n.stary ? { prepojitZ: String(n.stary.id) } : {}) });
     if (typeof historieOznacUlozeno === 'function') historieOznacUlozeno();
     await onlineOtevri(soubor);
     const var_ = o.varovani || [];
-    onlineZprava('Zakázka navázaná na deal ' + o.deal + (o.zapsano && o.zapsano.cn ? ' (číslo nabídky v dealu přepsáno).' : '.')
+    onlineZprava((o.stary ? 'Zakázka přepojená z dealu ' + o.stary.id + ' na deal ' : 'Zakázka navázaná na deal ') + o.deal
+      + (o.zapsano && o.zapsano.cn ? ' (číslo nabídky v dealu přepsáno).' : '.')
       + (var_.length ? ' ' + var_.join(' ') : ''), var_.length ? 'varovani' : undefined);
     if (var_.length) await hlaska(var_.join('\n'));
     render();
   } catch (e) {
-    await hlaska('Navázání se nepovedlo: ' + e.message);
+    await hlaska((n.typ === 'prepojeni' ? 'Přepojení' : 'Navázání') + ' se nepovedlo: ' + e.message);
   }
 }
 
@@ -247,4 +272,4 @@ function pdVazbaRejstrikStitek(z) {
 }
 
 if (typeof module !== 'undefined') module.exports = { pdVazbaZivaUI, pdVazbaSmiMenitUI, pdVazbaSmiPotvrditUI, pdVazbaUpozorneni, pdVazbaOpravaDuvod, pdVazbaRejstrikStitek,
-  pdNavazatSmiUI, pdNavazatTlacitko, pdNavazatText };
+  pdNavazatSmiUI, pdNavazatTlacitko, pdNavazatText, pdNavazatMaDeal };

@@ -2702,3 +2702,35 @@ revize plánu Fable P1–P9 a revize rozdílu S1, N1, N2. Číslo meze B284 potv
   deal → kalkulace = úspěch s varováním, další pokus ho doplní (N1); souběh ve dvou instancích funkce
   zachytí jen otisk (`update_time` dealu po prvním PATCH), ne výhradní úsek; automatizace účtu Pipedrive po přepisu
   CN (R3) aplikace nevidí — ověřit na dealu TEST. Stopa: protokol zakázky a log funkce (`pd_vazba:` jen číslo dealu).
+
+## NAV-B — přepojení zakázky na jiný deal (#835 krok B, dávka NAV-B/C, 30. 11. 2026)
+
+Meze rozhodl J. V. 30. 11. 2026 (`podklady/ROZHODNUTI_LOG.md`, řádek „Ruční navázání zakázky na deal“): přepojit
+odeslanou nabídku smí administrátor i vedoucí obchodu, prodanou a po tisku smlouvy jen administrátor. Návrh
+`podklady/navrhy/NAV_BC_navrh.md`, revize plánu Fable P1–P9. Číslo meze přidělí koordinace / J. V. (pracovně
+„B284-B“, rozšíření B284).
+
+- **B284-B — přepojení přenáší zápis do dealu z jednoho dealu na jiný.** Přepojení je navázání (B284) se
+  zakázkou, která už deal má — týž endpoint, týž otisk, tytéž role (`pdVazbaSmiNavazat`), týž strop a časový rozpočet. Navíc:
+  · režim určí server (`pdPrepojeniPosud`); potvrzení musí nést echo starého dealu `prepojitZ` (jinak 409
+    `prepojeni`) — náhled navázání nejde potvrdit jako přepojení; otisk nese i starý deal (P5);
+  · prodaná zakázka nebo zakázka po tisku smlouvy o dílo (`vzTiskSmlouva` v tiscích zamčené varianty) jen
+    administrátor (403). „Prodaná“ bere i historii prodeje a zapsaný prodej (P6b) — odemčení prodeje vedoucím
+    mez neobejde;
+  · do každého dealu nejvýš jeden PATCH: nový deal odkaz (+ CN se zaškrtnutím), starý deal jen
+    `{ odkaz: null }` a jen když v něm je odkaz na TUTO kalkulaci (ověří se těsně před zápisem; cizí hodnota
+    zůstane); nic jiného (organizace, osoby, hodnota, fáze, poznámky) se v Pipedrive nemění;
+  · pořadí (P1): čtení → razítko zakázky těsně před PATCH (P2) → PATCH nového dealu → zápis zakázky na čerstvou
+    kopii, která se ZNOVU posoudí (P2: prodej / tisk SoD během potvrzení = 409, nic dalšího) → rejstřík webhooku
+    (`deal:N` → zakázka, `deal:S` pryč) → teprve pak kontrolní čtení nového dealu a smazání odkazu ve starém,
+    obojí jen varování; výsledek druhým zápisem do protokolu;
+  · starý deal do `pdDealyOdmitnute` (webhook z něj zakázku znovu nenaváže); pole psaná serverem pro starý deal
+    se vyčistí (P3): `pdStav`, `pdZadani`, `pdOdeslani` / `pdOrgVitez` / `pdOrgDealu` s jiným dealem, zápis
+    prodeje se vrátí na „čeká na zápis“ (prodej ve starém dealu zůstane, Q3 a);
+  · zámky (P7): `pd_webhook/deal:*` vzestupně podle čísla, pak `zakazky/z/*` — webhook, prodej, odeslání
+    i organizace berou deal → zakázka, nikdy obráceně;
+  · strop 10 potvrzení za hodinu i na starý deal.
+  **Co nehlídá:** chyba Pipedrive nebo vyčerpaný čas u starého dealu = přepojení platí, náš odkaz tam zůstane
+  (varování „smažte ručně“, protokol; Q4 a); prodej, hodnota, fáze a CN zapsané do starého dealu tam zůstávají
+  (starý i nový deal mohou nést totéž číslo nabídky — náhled upozorní); souběh dvou instancí funkce jako u B284.
+  Stopa: protokol zakázky („přepojil z dealu S na deal N“, výsledek starého dealu) a log `pd_vazba:` (čísla dealů).

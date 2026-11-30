@@ -135,3 +135,24 @@ Potvrzení nese echo `prepojitZ: S` (u přepojení povinné, musí = S ze server
   zakázky se zapsaným prodejem odmítnout.
 - **Q4 Odkaz ve starém dealu nejde smazat (chyba Pipedrive).** a) *Doporučuji:* přepojení platí, varování
   a protokol „smažte ručně“ (jako „Zrušit vazbu“). b) Přepojení odmítnout (nový deal už odkaz má — opakovat).
+
+## 8. Verdikt Fable 2 (30. 11.) — přijato P1–P9 beze změny smyslu
+
+- **P1** pořadí: čtení → PATCH N → zápis E → zápis Z → rejstřík webhooku → TEPRVE PAK kontrolní čtení N a PATCH S
+  (obojí varování, výsledek druhým zápisem do protokolu). Dojde-li čas, PATCH S se nepošle („smažte ručně“).
+- **P2** těsně před PATCH N zakázku přečíst znovu (razítko); po PATCH čerstvou kopii Z (a E) znovu posoudit —
+  změna (prodej, tisk, E už není prázdná) = 409 s větou „odkaz v dealu N už míří na zakázku …“, nic dalšího.
+- **P3** u přepojené Z smazat `pdStav`, `pdZadani`, `pdOdeslani` / `pdOrgVitez` / `pdOrgDealu` starého dealu;
+  zápis prodeje na „čeká“.
+- **P4** (krok C) tvrdé výluky prázdné E navíc: `pdOdeslani`, vítěz „zapsano“, objednané, další zákazníci,
+  víc variant / strana, kterou webhook nezakládal. „K odstranění“ výchozí zaškrtnuto jen když E od založení
+  neuložil člověk; příznak drží server na všech cestách, nepřejde do klonu, smaže se novým navázáním E, akce
+  „zrušit označení“ (administrátor).
+- **P5** otisk bez stavu odkazu v S (ověří se před PATCH S); v otisku režim, S, soubor a razítko E, razítko Z.
+- **P6** a) odpojení E vedoucím = rozšíření meze → otázka Q5 pro J. V.; b) „prodaná“ i z historie prodeje.
+- **P7** zámky deal → zakázka ověřeny grepem: webhook, prodej, odeslání, organizace-vítěz berou deal → zakázka
+  (klíče `pd_webhook/`, `pd_prodej/`, `pd_odeslani/`, `pd-org-vitez/`), nikdo zakázka → deal.
+- **P8** testy doplněny (počty volání po dealech, stará kopie z prohlížeče, webhook po B, hraniční vstupy,
+  časový limit, P2, P3, P6b, osobní údaje).
+- **P9** B a C jako dva samostatné commity; B sloučitelné bez C.
+- Q5 (pro J. V. přes koordinaci): odpojení prázdné kalkulace z webhooku smí i vedoucí obchodu (doporučeno a).
