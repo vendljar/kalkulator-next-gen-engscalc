@@ -46,6 +46,12 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 
 BO (#837) a S2 (#838) ve vlastních větvích; PDE sloučena v v30.11.5 (oddíl v `podklady/predavky/2026-11.md`).
 
+### Z0 (#628) měření a plán — `claude/z0-mereni` nad aa847d7 (30. 11.)
+Hotovo, kód aplikace beze změny, verze nezvýšena. Zpráva `podklady/zefektivneni/Z0_MERENI_2026-11-30.md`,
+měřicí skripty `nastroje/mereni/` (jen čtení). Hlavní nálezy: mutace serveru ~40 h runneru na kolo
+(pořadí sad → odhad 2 h), sady v kole sériově 28 min (4 souběžně ~9 min), `render()` kreslí všechny
+záložky (85–120 ms, 5,3 MB HTML na přepočet). Další krok: koordinace + otázky J. V. (oddíl 8 zprávy), pak Z1a.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
