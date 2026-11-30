@@ -47,7 +47,9 @@ if (!process.env.ADMIN_EMAIL) process.env.ADMIN_EMAIL = 'spravce@priklad.cz';
  * je soubor zmutovaný. Běžný běh ji nenastavuje. */
 const SADY = process.env.KNG_MUTACE_SADY
   ? process.env.KNG_MUTACE_SADY.split(',').map(s => s.trim()).filter(Boolean)
-  : [/* PD2 (25. 11. 2026): pole KL do dealu jen do prázdného, dohledání, Platby, tisk CN (rychlé sady). */
+  : [/* PDE (30. 11. 2026): nabídka v EUR do Pipedrive v eurech, změna měny dealu jen po potvrzení. */
+     'test_pde_830_eur.mjs', '../src/test_pde_830_eur.js',
+     /* PD2 (25. 11. 2026): pole KL do dealu jen do prázdného, dohledání, Platby, tisk CN (rychlé sady). */
      'test_pd2_pole.mjs', '../src/test_pd2_platby.js', '../src/test_pd2_tisk_cn.js',
      /* PP (25. 11. 2026): #781 značky na snímku připomínky — ověření a uložení serverem (rychlá sada). */
      'test_pp_znacky.mjs',
