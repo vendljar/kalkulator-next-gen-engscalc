@@ -25,6 +25,7 @@
  * 4e69c27) 6 OK / 27 FAIL; na e7bd9bd (první část opravy bez limitů)
  * 18 OK / 15 FAIL; po opravě 33 / 0.
  * MD2: na aa847d7 (před MD2) 38 OK / 7 FAIL; po opravě 45 / 0.
+ * Revize FABLE 2 (N1 strop 2× limit + rada F5, N2 kontrola před kopií): na 94265b4 45 OK / 6 FAIL; po 51 / 0.
  * Spuštění: node src/test_k70n3_kopie_lista.js
  * ============================================================ */
 const fs = require('fs');
@@ -68,11 +69,12 @@ function kontext(o = {}) {
       if (o.rucne) return new Promise((res, rej) => { c.dobehni = () => res({ soubor: 'otisk_main_2026-11-30_0300.json.gz', velikostB: 2048, puvod: 'nocni-otisk', otisk: '2026-11-30' }); c.selzi = () => rej(new Error('zápis selhal')); }); if (o.provedChyba) throw new Error(o.provedChyba); return { soubor: 'otisk_main_2026-11-30_0300.json.gz', velikostB: 2048, puvod: 'nocni-otisk', otisk: '2026-11-30' }; },
     window: {} };
   c.KOPIE_DISK = { slozka: o.slozka || null, nacteno: true, pravoPredem: null };
-  if (o.limit) c.KOPIE_DISK.limitMs = { slozka: LIMIT, sonda: LIMIT, pravo: LIMIT, vyber: LIMIT, kopie: LIMIT };
+  if (o.limit) c.KOPIE_DISK.limitMs = { slozka: LIMIT, sonda: LIMIT, pravo: LIMIT, vyber: LIMIT, kopie: o.limitKopie || LIMIT };
   c.kopieDiskSlozka = () => o.visi === 'slozka' ? NIKDY() : Promise.resolve(c.KOPIE_DISK.slozka);
   if (o.picker !== false) c.window.showDirectoryPicker = async () => {
     c.vyber++;
     if (o.visi === 'vyber') return NIKDY();
+    if (o.beziPriVyberu) c.KOPIE_DISK.bezi = NIKDY();   // FABLE 2 N2: mezitím začala kopie po přihlášení
     if (o.picker) throw new DOMException(o.picker[1], o.picker[0]);
     return slozka(o.pickerSlozka || {}); };
   vm.createContext(c);
@@ -192,10 +194,35 @@ const modal = (c) => (c.modaly[c.modaly.length - 1] || ['', ''])[0];
     const v = await c.ted();
     test('MD2: běžná kopie bez limitu příznak po sobě uvolní', v === true && !c.KOPIE_DISK.bezi);
   }
+  /* ---- revize FABLE 2 N1: uvízlá kopie — strop 2× limit kroku, rada F5 ---- */
+  {
+    const L = 100;   // limit kopie v testu; strop = 2 × L
+    const c = kontext({ limit: true, limitKopie: L, slozka: slozka(), visi: 'kopie' });
+    const t0 = Date.now();
+    await c.ted();
+    const v2 = await c.ted();
+    test('MD2 N1: uvízlá kopie — druhý klik odmítnut s radou „obnovte stránku (F5) a zkuste to znovu“',
+      v2 === false && c.provedeno === 1 && /^Předchozí kopie ještě dobíhá/.test(modal(c)) && /obnovte stránku \(F5\) a zkuste to znovu/.test(modal(c)), modal(c));
+    await new Promise(r => setTimeout(r, Math.max(0, t0 + 1.5 * L - Date.now())));
+    test('MD2 N1: po 1,5× limitu příznak pořád drží (strop není 1× limit)', !!c.KOPIE_DISK.bezi, Date.now() - t0);
+    await new Promise(r => setTimeout(r, Math.max(0, t0 + 2 * L + 80 - Date.now())));
+    test('MD2 N1: po stropu 2× limit se příznak uvolní, i když slib nikdy neskončí', !c.KOPIE_DISK.bezi, Date.now() - t0);
+    await c.ted();
+    test('MD2 N1: po stropu další klik kopii spustí', c.provedeno === 2, c.provedeno);
+    test('MD2 N1: aplikace — strop 2× limit kroku kopie', /if \(ms > 0\) t = setTimeout\(konec, 2 \* ms\);/.test(zdroj));
+  }
+  /* ---- revize FABLE 2 N2: kopie po přihlášení začala během výběru složky ---- */
+  {
+    const c = kontext({ beziPriVyberu: true });
+    const v = await c.ted();
+    test('MD2 N2: kopie začala během výběru složky → ruční kopie se nespustí, hláška „Předchozí kopie ještě dobíhá…“',
+      v === false && c.vyber === 1 && c.provedeno === 0 && /^Předchozí kopie ještě dobíhá/.test(modal(c)) && c.ONLINE_STAV.pracuje === false,
+      [v, c.vyber, c.provedeno, modal(c)]);
+  }
   {
     const auto = usek('async function onlineKopieDiskAuto(', '/* #571 DZ: žádost o právo zápisu');
     test('MD2: kopie po přihlášení drží týž příznak a při běžící kopii nezačne',
-      /if \(KOPIE_DISK\.bezi\) return kopieDiskCeka\(/.test(auto) && /await kopieDiskBezi\(kopieDiskProved\(h, hesloPrihlaseni\)\)/.test(auto), '');
+      /if \(KOPIE_DISK\.bezi\) return kopieDiskCeka\(/.test(auto) && /obnovte stránku \(F5\) a zkuste to znovu/.test(auto) && /await kopieDiskBezi\(kopieDiskProved\(h, hesloPrihlaseni\)\)/.test(auto), '');
   }
   /* ---- onlineUloz: synchronní výjimka při odeslání ---- */
   {

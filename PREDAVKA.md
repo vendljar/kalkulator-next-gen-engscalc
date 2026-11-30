@@ -31,7 +31,7 @@ BO (#837), NAV-B/C (#835), MD2 ve vlastních větvích; S2 sloučena v v30.11.6 
   odmítnut („Předchozí kopie ještě dobíhá…“), kopie po přihlášení při běžící kopii nezačne.
 - Testy: `src/test_md2_prod_cislo_proj.js` 10/0, `src/test_k70n3_kopie_lista.js` 45/0 (pojistky v commitech).
 - Mutace [MD2] 7/7, K70N3 14/14, #554 12/12, #571 11/11 (posunuté hledej #554/#571 opraveny).
-- Kolo --bez-mutaci --proti origin/test: VŠE ZELENÉ, SHODA 395/395. Další krok: revize PORADCE FABLE 2.
+- FABLE 2: SLOUČIT; doplněny N1 (strop příznaku 2× limit, rada F5) a N2 (kontrola před kopií); integrace v30.11.6 sloučena.
 
 ## Čeká na J. V.
 

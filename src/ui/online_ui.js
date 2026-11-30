@@ -2695,6 +2695,9 @@ async function onlineKopieDiskTed() {
       throw new Error('prohlížeč nepovolil zápis do složky „' + h.name + '" — klikněte znovu na „Zkopírovat zálohu na Disk teď",'
         + ' vyberte složku „' + ULO_KOPIE_DISK_SLOZKA + '" na Disku Google a zápis povolte (nejlépe „Povolit při každé návštěvě")');
     }
+    /* Revize FABLE 2 N2: během výběru složky / dotazu na právo mohla začít jiná
+     * kopie (po přihlášení) — znovu ověřit těsně před zápisem. */
+    if (KOPIE_DISK.bezi) { kopieDiskTedVysledek(KOPIE_DISK_BEZI_TEXT, 'varovani'); return false; }
     const k = await kopieDiskLimit(kopieDiskBezi(kopieDiskProved(h)), 'kopie', 'stažení a zápis zálohy na Disk se nedokončily do 15 min');
     ONLINE_STAV.kopieDiskCeka = null;
     kopieDiskTedVysledek('Záloha zkopírována na Disk: ' + h.name + '/' + k.soubor + ' (' + kopieDiskVelikost(k.velikostB) + ', '
@@ -2752,10 +2755,17 @@ function kopieDiskLimit(p, klic, krok) {
  * KOPIE_DISK.bezi drží slib kopie bez ohledu na limit; uvolní se, až slib
  * skončí (splněný i odmítnutý). Platí pro tlačítko i kopii po přihlášení. */
 const KOPIE_DISK_BEZI_TEXT = 'Předchozí kopie ještě dobíhá — stažení a zápis zálohy na Disk běží dál i po vypršení limitu'
-  + ' a druhá kopie by psala do téhož souboru. Počkejte, až doběhne, a klikněte znovu.';
+  + ' a druhá kopie by psala do téhož souboru. Počkejte, až doběhne, a klikněte znovu, nebo obnovte stránku (F5)'
+  + ' a zkuste to znovu.';
+/* Revize FABLE 2 N1: kopie, která uvízne natrvalo (slib nikdy neskončí),
+ * by příznak držela až do F5. Strop = 2× limit kroku kopie (30 min), pak se
+ * příznak uvolní i bez konce slibu. Bez limitu (limitMs chybí) bez stropu. */
 function kopieDiskBezi(p) {
   KOPIE_DISK.bezi = p;
-  const konec = () => { if (KOPIE_DISK.bezi === p) KOPIE_DISK.bezi = null; };
+  const ms = KOPIE_DISK.limitMs && KOPIE_DISK.limitMs.kopie;
+  let t = null;
+  const konec = () => { if (t) clearTimeout(t); if (KOPIE_DISK.bezi === p) KOPIE_DISK.bezi = null; };
+  if (ms > 0) t = setTimeout(konec, 2 * ms);
   p.then(konec, konec);
   return p;
 }
@@ -2808,7 +2818,8 @@ async function onlineKopieDiskAuto(hesloPrihlaseni) {
     : 'prohlížeč nepovolil zápis do složky „' + h.name + '" (po restartu prohlížeče se na právo ptá znovu)');
   if (!hesloPrihlaseni) return kopieDiskCeka('heslo', 'chybí heslo — přihlášení proběhlo z uložené relace '
     + '(obnovení stránky), bez hesla správce server kopii nepřijme');
-  if (KOPIE_DISK.bezi) return kopieDiskCeka('chyba', 'předchozí kopie ještě dobíhá — počkejte, až doběhne');   // MD2 (#836 N1)
+  if (KOPIE_DISK.bezi) return kopieDiskCeka('chyba', 'předchozí kopie ještě dobíhá — počkejte, až doběhne,'
+    + ' nebo obnovte stránku (F5) a zkuste to znovu');   // MD2 (#836 N1)
   try {
     const k = await kopieDiskBezi(kopieDiskProved(h, hesloPrihlaseni));
     ONLINE_STAV.kopieDiskCeka = null;

@@ -342,9 +342,26 @@ const MUTACE = [
     nahrad: "  p.then(konec, () => {});",
     proc: 'po selhání opuštěné kopie by tlačítko kopii odmítalo až do F5', sady: ['../src/test_k70n3_kopie_lista.js'] },
   { nazev: 'MD2 #836 N1: kopie po přihlášení příznak ignoruje [MD2]', soubor: '../src/ui/online_ui.js',
-    hledej: "  if (KOPIE_DISK.bezi) return kopieDiskCeka('chyba', 'předchozí kopie ještě dobíhá — počkejte, až doběhne');   // MD2 (#836 N1)\n",
+    hledej: "  if (KOPIE_DISK.bezi) return kopieDiskCeka('chyba', 'předchozí kopie ještě dobíhá — počkejte, až doběhne,'\n    + ' nebo obnovte stránku (F5) a zkuste to znovu');   // MD2 (#836 N1)\n",
     nahrad: "",
     proc: 'kopie po přihlášení by psala souběžně s opuštěnou kopií', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  /* Revize FABLE 2 (30. 11.): N1 strop příznaku 2× limit, N2 kontrola těsně před kopií. [MD2] */
+  { nazev: 'MD2 N1: uvízlá kopie drží příznak natrvalo [MD2]', soubor: '../src/ui/online_ui.js',
+    hledej: "  if (ms > 0) t = setTimeout(konec, 2 * ms);",
+    nahrad: "",
+    proc: 'kopie, která uvízne natrvalo, by tlačítko zamkla až do F5', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'MD2 N1: strop jen 1× limit [MD2]', soubor: '../src/ui/online_ui.js',
+    hledej: "  if (ms > 0) t = setTimeout(konec, 2 * ms);",
+    nahrad: "  if (ms > 0) t = setTimeout(konec, ms);",
+    proc: 'příznak by se uvolnil hned po limitu a druhý klik by psal souběžně s dobíhající kopií', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'MD2 N1: hláška bez rady F5 [MD2]', soubor: '../src/ui/online_ui.js',
+    hledej: "  + ' a druhá kopie by psala do téhož souboru. Počkejte, až doběhne, a klikněte znovu, nebo obnovte stránku (F5)'\n  + ' a zkuste to znovu.';",
+    nahrad: "  + ' a druhá kopie by psala do téhož souboru. Počkejte, až doběhne, a klikněte znovu.';",
+    proc: 'u uvízlé kopie by správce nevěděl, že pomůže obnovit stránku', sady: ['../src/test_k70n3_kopie_lista.js'] },
+  { nazev: 'MD2 N2: bez kontroly těsně před kopií [MD2]', soubor: '../src/ui/online_ui.js',
+    hledej: "    if (KOPIE_DISK.bezi) { kopieDiskTedVysledek(KOPIE_DISK_BEZI_TEXT, 'varovani'); return false; }\n",
+    nahrad: "",
+    proc: 'kopie po přihlášení spuštěná během výběru složky by běžela souběžně s ruční', sady: ['../src/test_k70n3_kopie_lista.js'] },
   /* PP (#781, 25. 11. 2026): značky na snímku připomínky — functions/pripominky.mjs ověří tvar
    * a velikost (src/pripominky.js), uloží je SE SNÍMKEM, správci je vrátí jen platné.
    * Hlídá netlify/test_pp_znacky.mjs. [PP] */
