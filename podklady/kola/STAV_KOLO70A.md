@@ -217,6 +217,17 @@ Otisk aplikace počítá obsah, ne jméno souboru, takže přejmenování otisk 
     samostatný řádek prázdný a nevytiskne se.
 - **Výsledek: OK**, bez nálezu.
 
+## #840 (Fable 2 k S2) — šachta 2+ s profilem mimo katalog v ostrých datech (30. 11. 2026, engscalc jen ČTENÍ)
+
+- **Data:** engscalc v30.11.1, `GET /api/zakazky` (rejstřík + každá zakázka; čtení smí každý přihlášený, účet sezení má roli Obchodník). **74 zakázek**, uloženo jen ve scratchpadu.
+- **Kód:** integrace v30.11.6 **26cca09**: `zakazkaSachtyZadani` (netlify/lib/zakazka_kontrola.mjs) a `profilyNezname` + `importZakazka` z jeho jádra.
+  Postup jako v uložení: přeskočí se varianty zamčené v uložené verzi, kontroluje se každá šachta. Ověřeno nad importovanou i surovou zakázkou.
+- **Výsledek: 0 zakázek, 0 variant** s nezamčenou variantou, kde má některá šachta 2+ profil mimo katalog nebo bez rozměru.
+  - Šachtu 2+ má v ostrých datech jediná zakázka: **2026 - OPR - CN - 0441** (1 varianta, 2 šachty).
+  - Ta je **zamčená** (odeslaná), takže ji kontrola S2 při uložení nehlídá. Profily obou jejích šachet jsou navíc v katalogu.
+- **Pojistka proti prázdné kontrole:** podvržený rozměr 999x999 / 9 mm u profilů šachty 2 té zakázky skript najde (5 profilů).
+- **Závěr:** S2 po nasazení do main **žádnou existující zakázku neznemožní uložit**.
+
 ## A1 — sestavení a weby
 
 - `build.py` (KNG_NEZVYSOVAT_VERZI=1) nad 694ddee a 4e69c27: obě sestavení projdou. **Web testu = sestavení kandidáta, web main = sestavení main** bajt po bajtu
