@@ -25,8 +25,8 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   se vrátí na „čeká na zápis“ — do nového dealu se zapíše znovu, ve starém zůstává.
 - Krok A (navázání): kontrolní čtení dealu po zápisu jde až po zápisu vazby (revize Fable P1), zakázka se těsně
   před zápisem do Pipedrive ověří znovu (P2).
-- Mez B284-B (číslo přidělí koordinace) v `BEZPECNOST_MEZE.md`. Testy `netlify/test_nav_bc.mjs`,
-  `src/test_nav_bc_ui.js`, mutace [NAVBC]. Mez B284-C (odpojení) tamtéž; otázky Q1, Q2, Q5 čekají na J. V.
+- Mez B285 (přepojení) v `BEZPECNOST_MEZE.md`. Testy `netlify/test_nav_bc.mjs`,
+  `src/test_nav_bc_ui.js`, mutace [NAVBC]. Mez B286 (odpojení) tamtéž; otázky Q1, Q2, Q5 čekají na J. V.
   (postaveny doporučené varianty). Kroky B a C jsou samostatné commity (B sloučitelné bez C).
 
 ## v30.11.5 — PDE — zápis do Pipedrive v eurech u nabídek EN/DE/FR (#830, K70-B2), větev claude/pd-eur

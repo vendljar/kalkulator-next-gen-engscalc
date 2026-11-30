@@ -2707,10 +2707,10 @@ revize plánu Fable P1–P9 a revize rozdílu S1, N1, N2. Číslo meze B284 potv
 
 Meze rozhodl J. V. 30. 11. 2026 (`podklady/ROZHODNUTI_LOG.md`, řádek „Ruční navázání zakázky na deal“): přepojit
 odeslanou nabídku smí administrátor i vedoucí obchodu, prodanou a po tisku smlouvy jen administrátor. Návrh
-`podklady/navrhy/NAV_BC_navrh.md`, revize plánu Fable P1–P9. Číslo meze přidělí koordinace / J. V. (pracovně
-„B284-B“, rozšíření B284).
+`podklady/navrhy/NAV_BC_navrh.md`, revize plánu Fable P1–P9. Čísla mezí B285 (přepojení)
+a B286 (odpojení) přidělila koordinace 30. 11. 2026 (rozšíření B284).
 
-- **B284-B — přepojení přenáší zápis do dealu z jednoho dealu na jiný.** Přepojení je navázání (B284) se
+- **B285 — přepojení přenáší zápis do dealu z jednoho dealu na jiný.** Přepojení je navázání (B284) se
   zakázkou, která už deal má — týž endpoint, týž otisk, tytéž role (`pdVazbaSmiNavazat`), týž strop a časový rozpočet. Navíc:
   · režim určí server (`pdPrepojeniPosud`); potvrzení musí nést echo starého dealu `prepojitZ` (jinak 409
     `prepojeni`) — náhled navázání nejde potvrdit jako přepojení; otisk nese i starý deal (P5);
@@ -2741,7 +2741,7 @@ J. V. 30. 11. 2026: odpojení prázdné kalkulace až druhá dávka (tato). Otá
 k odstranění) a Q5 (smí i vedoucí obchodu — rozšíření B284, dnes „Zrušit vazbu“ u kalkulace z webhooku smí jen
 administrátor) čekají na J. V.; postaveny doporučené varianty a). Revize plánu Fable P2, P4, P6a.
 
-- **B284-C — navázání smí odpojit cizí kalkulaci od dealu.** Jen v TÉMŽE potvrzení jako navázání / přepojení
+- **B286 — navázání smí odpojit cizí kalkulaci od dealu.** Jen v TÉMŽE potvrzení jako navázání / přepojení
   správné zakázky na týž deal; samostatná akce není. Kandidát E = kalkulace z rejstříku webhooku (s týmž
   dealem) nebo z NAŠEHO odkazu v dealu; ukazují-li rejstřík a odkaz na různé kalkulace, nebo je v dealu cizí
   adresa, nic se neodpojuje (409 `obsazeno`).

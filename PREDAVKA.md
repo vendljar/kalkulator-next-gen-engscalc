@@ -55,7 +55,7 @@ Nad aa847d7 (v30.11.5), značka NAVBC, verzi přidělí koordinace. Commity: B e
 - Kolo `--bez-mutaci --proti origin/test` @ f3a0afb: VŠE ZELENÉ, 585 sad + 480 s hodinami, statické 12/12,
   SHODA 395/395. Mutace [NAV*] server 54/54, jádro 16/16. Testy test_nav_bc.mjs 95/0, test_nav_bc_ui.js 20/0.
 - Čeká na J. V. (přes koordinaci): Q1 prázdná kalkulace, Q2 označení k odstranění, Q3/Q4 (Fable souhlas a),
-  Q5 odpojení i vedoucím (rozšíření B284). Číslo meze B284-B / B284-C přidělí koordinace.
+  Q5 odpojení i vedoucím (rozšíření B284). Meze B285 (přepojení) a B286 (odpojení) přidělila koordinace.
 - P7: zámky deal → zakázka ověřeny (webhook, prodej, odeslání, org-vítěz); NAV deal vzestupně, pak zakázky.
 - Kolo potřebuje `node_modules/playwright` → /opt/node-tools (necommitovat).
 
