@@ -46,6 +46,15 @@ Tagy: jen verze nasazená do `main` (HEAD), mezilehlé ne (J. V. 22. 11.). Kontr
 
 BO (#837) a S2 (#838) ve vlastních větvích; PDE sloučena v v30.11.5 (oddíl v `podklady/predavky/2026-11.md`).
 
+### MD2 (`claude/md2-drobnosti` nad aa847d7, v30.11.5; verzi přidělí koordinace)
+
+- #839: `prodServer` — číslo v historii prodeje podle dokumentu zámku (`zamekCisloPapir`); jen PROJ = číslo PROJ.
+- #836 N1: `KOPIE_DISK.bezi` + `kopieDiskBezi` (src/ui/online_ui.js) — opuštěná kopie běží dál, druhý klik
+  odmítnut („Předchozí kopie ještě dobíhá…“), kopie po přihlášení při běžící kopii nezačne.
+- Testy: `src/test_md2_prod_cislo_proj.js` 10/0, `src/test_k70n3_kopie_lista.js` 45/0 (pojistky v commitech).
+- Mutace [MD2] 7/7, K70N3 14/14, #554 12/12, #571 11/11 (posunuté hledej #554/#571 opraveny).
+- Kolo --bez-mutaci --proti origin/test: VŠE ZELENÉ, SHODA 395/395. Další krok: revize PORADCE FABLE 2.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

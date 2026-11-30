@@ -8,6 +8,21 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## MD2 (verzi přidělí koordinace) — drobnosti #839 a K70-N3 N1 (#836), větev claude/md2-drobnosti
+
+- **Historie prodeje u zakázky jen PROJ (#839, nález PD3):** záznam `prodejHistorie` (prodej i odemčení) nese
+  číslo z papíru podle dokumentu zámku (`zamekCisloPapir`, jako zámek PROJ #772 a poznámka dealu #779) — u zámku
+  PROJ číslo PROJ, ne předlohu „2026 - OPR - CN - “. Kombinovaná zakázka s číslem OCK a zakázky OCK beze změny;
+  stará historie se nepřepisuje.
+- **Kopie zálohy na Disk (#836 N1, revize Fable K70-N3):** krok „stažení a zápis“ opuštěný po limitu 15 min běží
+  dál. Nový příznak `KOPIE_DISK.bezi` (nezávislý na limitu) drží slib kopie do jeho konce; druhý klik se mezitím
+  odmítne hláškou „Předchozí kopie ještě dobíhá…“ a kopie po přihlášení nezačne. Žádné dva souběžné zápisy
+  téhož souboru.
+- Testy: `src/test_md2_prod_cislo_proj.js` 10/0 (pojistka na aa847d7 5/5 FAIL), `src/test_k70n3_kopie_lista.js`
+  45/0 (pojistka 38 OK / 7 FAIL); harness `test_554`/`test_571` bere `kopieDiskBezi` ze zdroje. Mutace [MD2] 7/7,
+  přesměrované K70N3 14/14, #554 12/12, #571 11/11. Kolo `--bez-mutaci --proti origin/test` VŠE ZELENÉ
+  (584 + 479 sad, statické 12/12), porovnání SHODA 395/395.
+
 ## v30.11.5 — PDE — zápis do Pipedrive v eurech u nabídek EN/DE/FR (#830, K70-B2), větev claude/pd-eur
 
 - **Zámek nabídky** nese jazyk prvního tisku cenové nabídky (Word i náhled) a měnu (cz = CZK, en/de/fr = EUR).
