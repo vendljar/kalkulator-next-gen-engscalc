@@ -230,6 +230,21 @@ for (const [jm, o, L] of [['CZ bez slevy', {}, 'cz'], ['CZ sleva 5 %', { sleva: 
   const kl = kryciData(z, vv, J, 'bo').sekce[0].radky.find(x => x[0] === 'Ruční položky v ceně');
   test('G krycí list odeslané nabídky: cena i název ze zámku, ne z podvrženého zadání (revize T2b)',
     kl && /Nosná konstrukce s pochozím dnem prohlubně, 1 ks, 67 200 Kč/.test(mezery(kl[1])) && !/Podvržený|99/.test(kl[1]), kl);
+  /* MT4 (Actions #219): od K70-I3 test odesílá přes kryciZmrazPodminky, takže
+   * krycí list čte řádek ze snímku d.kryci.zmrazeno (zmrazený před podvrhem)
+   * a výpočet krycího listu ze zámku (kryciCtx → rOck) se neověřil. Ten platí
+   * u nabídky, jejíž snímek řádek nemá (odeslaná před dávkou RP) — a ověří se
+   * i přímo kryciCtx. */
+  test('G snímek krycího listu nese řádek ruční položky ze zámku',
+    vv.data.kryci.zmrazeno && /67 200 Kč/.test(mezery(vv.data.kryci.zmrazeno.rucniPolozky || '')), vv.data.kryci.zmrazeno);
+  const ctxG = kryciCtx(z, vv, J);
+  test('G kryciCtx odeslané nabídky: ruční položka ze zámku, ne z podvrženého zadání (revize T2b)',
+    /Nosná konstrukce s pochozím dnem prohlubně, 1 ks, 67 200 Kč/.test(mezery(ctxG.rucniText)) && !/Podvržený|99/.test(ctxG.rucniText), ctxG.rucniText);
+  const z3 = kop(z); const v3 = z3.varianty[0];
+  delete v3.data.kryci.zmrazeno.rucniPolozky;   // snímek bez řádku (odeslaná před RP)
+  const kl3 = kryciData(z3, v3, J, 'bo').sekce[0].radky.find(x => x[0] === 'Ruční položky v ceně');
+  test('G krycí list odeslané nabídky bez řádku ve snímku: cena i název ze zámku (revize T2b)',
+    kl3 && /Nosná konstrukce s pochozím dnem prohlubně, 1 ks, 67 200 Kč/.test(mezery(kl3[1])) && !/Podvržený|99/.test(kl3[1]), kl3);
 }
 
 /* ---------- H) víc šachet ---------- */
@@ -263,6 +278,11 @@ for (const [jm, o, L] of [['CZ bez slevy', {}, 'cz'], ['CZ sleva 5 %', { sleva: 
   v2.data.ock.dalsi[0].ks = 7;   // dorevize D2: počet kusů po odeslání se nesmí propsat — ks ze zmrazeného výsledku
   const kz = kryciData(z2, v2, J, 'bo').sekce[0].radky.find(x => x[0] === 'Ruční položky v ceně');
   test('H N1 odeslaná nabídka: krycí list ze zámku i s kusy', kz && n1(kz[1]), kz && kz[1]);
+  /* MT4: totéž bez řádku ve snímku krycího listu (a přímo kryciCtx) — kusy i cena ze zámku (dorevize D2) */
+  test('H N1 odeslaná nabídka: kryciCtx ze zámku i s kusy (dorevize D2)', n1(kryciCtx(z2, v2, J).rucniText), kryciCtx(z2, v2, J).rucniText);
+  delete v2.data.kryci.zmrazeno.rucniPolozky;
+  const kz3 = kryciData(z2, v2, J, 'bo').sekce[0].radky.find(x => x[0] === 'Ruční položky v ceně');
+  test('H N1 odeslaná nabídka bez řádku ve snímku: krycí list ze zámku i s kusy (dorevize D2)', kz3 && n1(kz3[1]), kz3 && kz3[1]);
 }
 
 /* ---------- I) nálezy revize Fable 24. 11. (S1, N2, N4, N5, N6, N10) ---------- */

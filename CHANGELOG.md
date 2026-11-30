@@ -8,6 +8,17 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v30.11.1 — MT4 — testy krycího listu RP a robustní harness připomínek (jen testy), větev claude/mt4-mutace
+
+- **Mutace T2b a N1 D2** (Actions #219, `src/kryci.js`) přežily, protože K70-I3 v testech G/H odesílá přes
+  `kryciZmrazPodminky` a krycí list pak četl řádek „Ruční položky v ceně“ ze snímku — výpočet ze zámku (`kryciCtx`,
+  ks = s.ks) se přestal ověřovat. `src/test_rp_rucni_polozky.js` G/H nově ověřují snímek ze zámku, `kryciCtx` přímo
+  a krycí list se snímkem bez řádku (odeslaná před RP). Kód je správně (ruční ověření: podvržená cena / ks po odeslání
+  → krycí list ze zámku). Pojistka: s T2b 2 FAIL, s N1 D2 2 FAIL, bez mutace 71 OK; cíleně obě chycené, [K70I3] 4/4.
+- **`overit_pp_pripominky.mjs`** (flaky v #219): odhlášení čeká na stav místo pevné pauzy; každá navigace nebo pád
+  stránky = FAIL s výpisem kroku. 5× po sobě 43 OK. Svěřené MT4-1, #831.
+- Kód aplikace beze změny; kolo VŠE ZELENÉ, SHODA 395/395.
+
 ## v27.11.3 — MT3 — tři nechycené mutace z Actions #218 (jen testy), větev claude/mt3-mutace
 
 - **VZ E5b P2** (`netlify/test_vz_organizace.mjs`): test porovnával jen razítko (ISO čas s ms) — v rychlém CI padly
