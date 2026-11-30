@@ -278,6 +278,30 @@ test('cizí obchodník → 403', r.status === 403, r);
   test('… a ověření → 409', r.status === 409, r);
 }
 
+/* ---------- 6b. SOUBĚH: NOVÝ ZÁPIS BĚHEM OVĚŘENÍ ---------- */
+puvodniLog('\n===== 6b. SOUBĚH OVĚŘENÍ A NOVÉHO ZÁPISU =====\n');
+{
+  SIM.pdSimNastav({ automatizace: { zFaze: 26, naFazi: 22, poMs: 1000, kdyz: () => true } });
+  POSUN = 0;
+  const H = await prodanaZakazka();
+  r = await zapis(H);
+  POSUN = 2000;
+  /* Během čtení dealu v ověření proběhne „nový zápis“ (jiný čas záznamu). */
+  let jednou = true;
+  SIM.pdSimNastav({ poPozadavku: async (p) => {
+    if (!jednou || p !== 'GET /api/v2/deals/' + H.deal.id) return;
+    jednou = false;
+    const z = zakazka(H.soubor); const pz = OBJ.prodStav(z).prodano.pipedrive;
+    pz.kdy = new Date(ZAKLAD + 1999).toISOString(); pz.faze = { stav: 'overuje', cil: 26, dal: [] };
+    zapisZakazku(H.soubor, z);
+  } });
+  const prot = protokol(H.soubor).length;
+  r = await overeni(H);
+  SIM.pdSimNastav({ poPozadavku: null, automatizace: null });
+  test('ověření starého zápisu po novém zápisu nepřepíše jeho stav ani protokol', r.status === 200 && r.faze === 'vracena' && !r.razitko
+    && pdStav(H.soubor).faze.stav === 'overuje' && protokol(H.soubor).length === prot, [r, pdStav(H.soubor), protokol(H.soubor).length - prot]);
+}
+
 /* ---------- 7. ČISTÁ LOGIKA ---------- */
 puvodniLog('\n===== 7. ČISTÁ LOGIKA =====\n');
 const fazeSeznam = D().faze;
