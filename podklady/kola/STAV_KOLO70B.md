@@ -103,3 +103,10 @@ Test mezitím v27.11.3 (`9d39cd4`); od kandidáta 694ddeef se měnil jen dotisk 
 v EUR (Platby 1–8, hodnota dealu, měna dealu EUR). Roadmapa #830, samostatná dávka po main. Kolo 70 B uzavřeno.
 Testovací záznamy (zakázka TEST 9981, dealy 439 / 442 / 443, organizace 1876, osoby 2934–2938) zůstávají do kola po
 nasazení do main.
+
+**Rozhodnutí J. V. v sezení TESTOVÁNÍ 5 (30. 11.):**
+- K70-B-I1: kalkulátor po zápisu deal přečte, a když fáze neodpovídá, upozorní („Pipedrive vrátil fázi — doplňte kontaktní
+  osobu s telefonem a e-mailem“). Dávka, roadmapa, příští týden.
+- K59-I1 (stará částka Správních poplatků v dealu TEST 437): nechat.
+- PIPEDRIVE_SPUSTENI C9: zápis na testengscalc zůstává zapnutý i po main, jen dealy TEST.
+- K60-I1 (přepis CN novým dealem): J. V. chce podrobné vysvětlení, rozhodnutí zatím nepadlo.
