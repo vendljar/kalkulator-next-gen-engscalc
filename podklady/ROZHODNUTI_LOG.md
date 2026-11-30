@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 30. 11. 2026 | (v sezení TESTOVÁNÍ 5) K70-B-I1: po zápisu prodeje deal přečíst a při nesouladu fáze upozornit „Pipedrive vrátil fázi — doplňte kontaktní osobu s telefonem a e-mailem“ (dávka příští týden, #826). K59-I1 stará částka Správních poplatků v dealu TEST 437 nechat. PIPEDRIVE_SPUSTENI C9: zápis na testengscalc zůstává zapnutý i po main, jen dealy TEST. K60-I1 (automatizace „Pojmenování nového dealu v4“) zatím bez rozhodnutí. | K70-B-I1, K59-I1, C9, K60-I1 |
 | 30. 11. 2026 | K70-B2: u nabídky PROJ v cizím jazyce (EUR) zapisovat do Pipedrive Platby 1–8 i hodnotu dealu v eurech (měna dealu EUR) — samostatná dávka po main, main nebrzdí. Kombinovaná zakázka (B9): OCK má přednost, PROJ se vyřadí — beze změny. | K70-B2, Pipedrive |
 | 27. 11. 2026 | Č. 761 potvrzeno: nová kalkulace má výstup ze zaměření v režii vždy 1× (i když tím roste přirážka ATYP, např. 9963 +3,25 %); ceník test = main, nic se nevrací. Nabídka konkurence ATA: všechny náměty zapracovat do vzoru nabídky + PDF porovnání (dávka NÁVRH ATA); co se použije, rozhodne J. V. potom. | #761, 9963, ATA |
 | 27. 11. 2026 | K70-I5 přijato: šablona CN v19 smí měnit pevný text i u dotisku starých odeslaných nabídek (poznámky k ceně jako seznam a. b. c., „Vypracoval:“ s dvojtečkou v EN/DE/FR); záruka u starých zůstává v kapitole V., částky beze změny. CN v19 na main nahraje J. V. se sloučením. 9963 ATYP projekce: koordinace ověří a vysvětlí. | K70-I5, #817, 9963 |
