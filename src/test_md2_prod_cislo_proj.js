@@ -7,7 +7,7 @@
  *   3. kombinovaná zakázka s číslem OCK (zámek PROJ i OCK) → beze změny;
  *   4. zakázka OCK → číslo OCK beze změny;
  *   5. stará historie s předlohou se nepřepisuje.
- * Pojistka: na aa847d7 (před MD2) 4 OK / 5 FAIL; po opravě 9 / 0.
+ * Pojistka: na aa847d7 (před MD2) 5 OK / 5 FAIL; po opravě 10 / 0.
  * Smyšlené údaje. Spuštění: node src/test_md2_prod_cislo_proj.js */
 const nacti = f => { const m = require(f); Object.keys(m).forEach(k => { global[k] = m[k]; }); return m; };
 const ZC = require('./zkusebni_cenik.js');
@@ -73,6 +73,10 @@ console.log('— 3.–4. beze změny —');
   const k = zakazka('nabidkaTisk', '2026 - OPR - CN - 0497'), b = prodej(k);
   O.prodServer(k, b, VED, TED);
   test('zakázka OCK (zámek nabídky OCK) → číslo OCK (beze změny)', posledni(b).cislo === variantaCislo(b, b.varianty[0]), posledni(b));
+  const m = zakazka('nabidkaTisk'), c = prodej(m);
+  O.prodServer(m, c, VED, TED);
+  test('zámek nabídky OCK bez čísla OCK → číslo podle OCK (typ zámku rozhoduje, ne číslo PROJ)',
+    posledni(c).cislo === variantaCislo(c, c.varianty[0]) && posledni(c).cislo !== 'CN-437', posledni(c));
 }
 
 console.log('— 5. stará data se nepřepisují —');
