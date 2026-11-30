@@ -140,6 +140,8 @@ test('text upozornění doslova (J. V. 30. 11.)', OBJ.PROD_PD_FAZE_VRACENA === T
 const oc = fn('prodPdFazeOciste');
 test('prodPdFazeOciste: platný tvar projde, cizí pole pryč', JSON.stringify(oc({ stav: 'vracena', cil: 26, dal: [27, 'x', -1], kdy: 'k', jine: 1 }))
   === JSON.stringify({ stav: 'vracena', cil: 26, dal: [27], kdy: 'k' }));
+test('prodPdFazeOciste: deal jen jako číslo dealu (revize Fable N1)', oc({ stav: 'overuje', cil: 26, deal: '1034' }).deal === '1034'
+  && !('deal' in oc({ stav: 'overuje', cil: 26, deal: 'x<b>' })) && !('deal' in oc({ stav: 'overuje', cil: 26, deal: 1034 })));
 test('prodPdFazeOciste: neznámý stav / bez cíle / pole → null', oc({ stav: 'hotovo', cil: 26 }) === null && oc({ stav: 'overuje' }) === null
   && oc([]) === null && oc(null) === null);
 const pr = (pd) => ({ datum: '2026-11-30', kdo: 'a', kdy: 'b', pipedrive: pd });
