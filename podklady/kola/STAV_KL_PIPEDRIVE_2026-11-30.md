@@ -345,3 +345,15 @@ Souhrn: sedí 52, pole v Pipedrive chybí 48, záměrně se nezapisuje 21, nelze
   krycího listu vítěze …“. Smazat na pokyn J. V.
 - Pipedrive: dealy 444–447 (fáze 26, open), organizace 1877–1879, osoby 2939–2945. Smazat na pokyn J. V.
 - PIPEDRIVE_ZAPIS na testu beze změny. Kód beze změny.
+
+## Dodatek 1. 12. 2026 — rozhodnutí J. V. a úprava TEST dealů
+
+- Rozhodnutí J. V.: KL-N1 opravit; KL-N2 povolit doplnění SoD polí i po prodeji; KL-I1 údaje dealu se řídí
+  kalkulací a kalkulátor je přepisuje (OCK i PROJ, i výchozí `CN-<id>` automatizace); KL-I2 kontakty dealu po
+  prodeji jinému zákazníkovi změnit na vítěze; KL-I3 a K70-B3 rozepsat do dávky. Prompt dávky:
+  `podklady/kola/PROMPT_DAVKA_KL_PIPEDRIVE_2026-12-01.md`.
+- Na pokyn J. V. v dealech 444–447 hodnota = 1 Kč, v dealu 447 Platby 1, 2, 4, 5 = 1 Kč a Platební kalendář
+  s částkami 1 Kč, v poznámkách 1132, 1134–1137 částky nahrazeny 1 Kč (s poznámkou „TEST — částka nahrazena“).
+  Pozor: další zápis z kalkulátoru (odeslání / prodej) vrátí hodnotu a Platby podle kalkulace.
+- Kalkulace 9991–9994 na testu: cena odeslaných a prodaných variant je zamčená (zámek odeslané nabídky, otisk
+  ověřuje server) — na 1 Kč ji změnit nejde bez porušení zámku; nechány beze změny.
