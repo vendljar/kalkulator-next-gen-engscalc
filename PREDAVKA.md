@@ -22,6 +22,24 @@ Actions: #222 nad test v30.11.4 běží, další běh nad v30.11.5 ve frontě.
 
 NAV-B/C (#835) ve vlastní větvi; S2 sloučena v v30.11.6, BO v v30.11.7, MD2 v v30.11.8 (archiv `podklady/predavky/2026-11.md`).
 
+### Dávka KLP (`claude/kl-pipedrive-opravy`, 1. 12. 2026) — předávka dávky
+
+Nad integrací 292069d, verze nezvýšena, značka KLP. #844–#848 hotovo (roadmapa KLP). Poradce FABLE 2: části 1–3 SLOUČIT
+(podmínka: zelené kolo se SHODOU). Commity: 7977ee0 (KL-N1, KL-N2), 0ada94f + b597fc8 (KL-I1: jen splátky PROJ; přepis
+„CN-<id dealu>“ VRÁCEN — čeká na #850), c4f9f98 + 56271e5 (KL-I2, KL-I3, S1, N1), d4e16d7 (E: zástupci do tisku SoD,
+B287), 3feba50 (test VZ k E; server zamkne údaje zákazníků, kteří nevyhráli), 3cf5f6b (N1 i s VYP).
+- KL-N1: Prodáno u víc zákazníků i jen ke čtení (vzProdejStop). KL-N2: ZAMEK_PRODANO_SOD_POLE (seznam J. V.), plná moc
+  a kontakt zákazníka po prodeji volné vždy, zástupci ZAK.zastupci do tisku SoD (ZAMEK_PRODANO_ZAK_VOLNE), otisk
+  podkladu prodeje (karta „krycí list se od zápisu změnil“), VZ potvrzení hlásí prázdné SoD údaje vítěze.
+- KL-I1: u zakázky jen PROJ se První/Druhá/Třetí splátka v dealu vymažou (`mazatProj`); splatnost se přepisovala už dřív.
+- KL-I2 (B287): zápis prodeje po přepojení organizace na vítěze přepíše Kontakt smluvní/obchodní/technický, Druhého
+  podepisujícího a Zmocnitele na osoby organizace vítěze (nenalezené / prázdné v KL = vymazat), person_id = smluvní
+  kontakt; nenalezený → osoba dealu se NEmaže (C), varování. `netlify/lib/pd_kontakty_vitez.mjs`.
+- KL-I3: příčina — náhled vázaný na objekt ZAK (výměna po uložení ho zahodila); teď soubor+varianta, věta a tlačítko
+  „Načíst náhled zápisu“, u VZ náhled po zápisu organizace vítěze.
+- **Pro NAV-B/C:** `pdProdejCnSedi` beze změny (přepis CN vrácen); `pd_navazani` / `pd_vazba` netknuté.
+- Ruční zkouška (testovací sezení, dealy TEST 444–447): viz zpráva koordinaci.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
