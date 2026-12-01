@@ -24,8 +24,8 @@ Dávky FO, KLP ve vlastních větvích; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO
 ### Z1a-doplněk — větev `claude/z1a-doplnek` nad a91cf83 (1. 12. 2026)
 
 - N1 hotovo: `nastroje/kontrola_mapy.sh` v kroku `staticke` (13 kontrol), upozornění nad 10 mutacemi bez mapy a `sady`.
-- N2 čeká: první běh Actions Testy nad `test` po v1.12.3 → skutečné časy částí do
-  `podklady/zefektivneni/Z1A_OVERENI_2026-12-01.md`; nejpomalejší část nad ~60 min → návrh víc částí.
+- N2 hotovo (Testy #229): server 8 částí 14,7–20,9 min, jádro 4,7/6,2 min, vše zelené; job `testy` zrušil
+  limit 25 min (harnessy ~26 min) → limit 60 min. Počty částí beze změny.
 
 ## Čeká na J. V.
 

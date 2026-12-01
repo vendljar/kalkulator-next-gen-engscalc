@@ -59,12 +59,15 @@ permissions:
 jobs:
   # Z1a (#628, 1. 12. 2026): job „testy" = sestavení + sady (s prohlížečem);
   # „hodiny" a „statické" jsou samostatné joby a běží souběžně s ním (návrh #3
-  # zprávy Z0). Testy #227: sady 6,6 min, hodiny 6,6 min, statické 3,3 min,
-  # příprava (checkout, Node, Playwright) ~0,7 min; dřív vše za sebou 17 min.
-  # Limity = zhruba trojnásobek naměřeného (pomalý stroj, růst sad).
+  # zprávy Z0). Testy #229 (1. 12. 2026, první běh po Z1a): hodiny 7,0 min,
+  # statické 4,2 min; job testy s prohlížečovými harnessy ~26 min (Z0: sady
+  # 27,7 min) — v Testy #227 trvaly sady jen 6,6 min, protože spadlo sestavení
+  # (verze) a harnessy se bez dist/ přeskočily. Limit 25 min proto job testy
+  # v #229 těsně před koncem zrušil (Z1a-doplněk N2: 25 → 60 min). Limity
+  # = zhruba dvoj- až trojnásobek naměřeného (pomalý stroj, růst sad).
   testy:
     runs-on: ubuntu-24.04  # pevně: ubuntu-latest = 26.04 od 19. 10. 2026, Playwright tam Chromium neinstaluje
-    timeout-minutes: 25   # sady 6,6 min (Testy #227); SV-CI1 dával 70 min celému kolu bez mutací
+    timeout-minutes: 60   # sady s harnessy ~26 min (Testy #229, zrušeno limitem 25 min těsně před koncem)
     # Adresa hlavního správce se bere z proměnné prostředí, ne z konstanty
     # v repozitáři (ten je veřejný). Testům stačí SMYŠLENÁ adresa — ověřují
     # pravidla, ne konkrétní účet. Ostrý i testovací web mají svou v Netlify.
@@ -108,7 +111,7 @@ jobs:
   # jako v jobu testy (trvá 1 s).
   hodiny:
     runs-on: ubuntu-24.04  # pevně: ubuntu-latest = 26.04 od 19. 10. 2026, Playwright tam Chromium neinstaluje
-    timeout-minutes: 25   # 6,6 min (Testy #227)
+    timeout-minutes: 25   # 7,0 min (Testy #229)
     env:
       ADMIN_EMAIL: spravce@priklad.cz
     steps:
@@ -129,7 +132,7 @@ jobs:
   # v prohlížeči, nastroje/porovnani_pd_webhook.mjs).
   staticke:
     runs-on: ubuntu-24.04  # pevně: ubuntu-latest = 26.04 od 19. 10. 2026, Playwright tam Chromium neinstaluje
-    timeout-minutes: 20   # 3,3 min (Testy #227)
+    timeout-minutes: 20   # 4,2 min (Testy #229)
     env:
       ADMIN_EMAIL: spravce@priklad.cz
     steps:
@@ -169,7 +172,8 @@ jobs:
   # Z1a (#628, 1. 12. 2026): mapa chycení (nastroje/mutace_mapa.json) pouští
   # u každé mutace nejdřív sadu, která ji minule chytila. Část 26/32 (68 mutací)
   # místně 10 min místo 100+ min v CI (Testy #227 ji zrušil limit), mutace
-  # ~5 s místo ~85 s. 2189 / 8 ≈ 274 mutací ≈ 25–45 min na část; limit 90 min
+  # ~5 s místo ~85 s. 2189 / 8 ≈ 274 mutací ≈ 25–45 min na část; limit 90 min.
+  # Testy #229 (1. 12. 2026, 2219 mutací): části 14,7–20,9 min, všechny zelené
   # = rezerva na pomalý stroj a na nové mutace, které v mapě ještě nejsou
   # (ty jdou celým seznamem sad jako dřív). Mapu obnovit po kole s novými
   # mutacemi: node nastroje/mutace_mapa.mjs --z-logu <logy> --zapsat.
@@ -202,6 +206,7 @@ jobs:
   # Z1a (#628, 1. 12. 2026): s mapou chycení část 1/6 (271 mutací) místně
   # 3,3 min (výchozí běh sad 1,4 min + mutace 1,9 min) místo 44 min v CI.
   # 2 části ≈ 813 mutací ≈ 10–20 min na část; limit 60 min.
+  # Testy #229: části 4,7 a 6,2 min, obě zelené.
   mutace-jadro:
     runs-on: ubuntu-24.04  # pevně: ubuntu-latest = 26.04 od 19. 10. 2026, Playwright tam Chromium neinstaluje
     timeout-minutes: 60

@@ -19,6 +19,11 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - Testy: `netlify/test_mutace_mapa.mjs` 45/0 (+5 pokrytí: práh, neznámá sada v mapě i v zadání, vypnutá mapa),
   `kontrola_mapy.sh --pojistka` 2/2 (prázdná mapa → upozornění u serveru i jádra; vysoký práh → žádné).
   Pojistka: `hlaseniPokryti` bez upozornění → test 1 FAIL a pojistka kontroly 1 z 2. `--jen staticke` 13/13.
+- **N2 — skutečné časy v Actions (Testy #229 nad `test` v1.12.3):** mutace serveru 8 částí po 14,7–20,9 min,
+  jádra 2 části po 4,7 a 6,2 min, vše zelené (dřív ~40 + 3,6 runner-h, nástěnně ~3 h → 21 min); hodiny 7,0 min,
+  statické 4,2 min. Job `testy` zrušil limit 25 min těsně před koncem: Z1a ho odvodila z #227, kde se bez
+  sestavení přeskočily harnessy. Limit `testy` 25 → 60 min. Počty částí beze změny (nejpomalejší 21 min).
+  Zápis v `podklady/zefektivneni/Z1A_OVERENI_2026-12-01.md`.
 
 ## v1.12.3 — Z1a — #628 zefektivnění kola: mapa chycení mutací a souběžné joby CI, větev claude/z1a-mutace
 
