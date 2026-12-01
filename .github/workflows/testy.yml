@@ -25,8 +25,8 @@
 #                          CRLF, osobní údaje a tajemství, nástroje kola)
 #   (Z1a #628, 1. 12. 2026: dřív jeden job --bez-mutaci, teď tři souběžně;
 #   kroky jsou tytéž, jen v samostatných jobech.)
-#   job „mutace-server"  = testovaci_kolo.sh --jen mutace-server, matrix 32 částí
-#   job „mutace-jadro"   = testovaci_kolo.sh --jen mutace-jadro, matrix 3 části
+#   job „mutace-server"  = testovaci_kolo.sh --jen mutace-server, matrix 8 částí
+#   job „mutace-jadro"   = testovaci_kolo.sh --jen mutace-jadro, matrix 2 části
 # Mutace běží v samostatných jobech, aby jely souběžně. OD 23. 10. 2026 (P2,
 # podklady/PROMPT_mutacni_beh_23_10.md) PO ČÁSTECH: celý běh se do jednoho
 # jobu nevešel (Testy #194: server ~280 z 808 za 45 min, jádro taky
@@ -36,7 +36,7 @@
 # server v 6 částech po ~150 mutacích — 5 z 6 zrušil limit 75 min (nejrychlejší
 # část 63 min); od 24. 10. (#514) 10 částí po ~92 mutacích, limit 90 min; od 2. 11.
 # (T2 #543, Testy 41391649224: ~113 mutací na část, části 1, 2 a 5 přes 90 min)
-# 16 částí po ~71 mutacích, limit 100 min; od 23. 11. (CI-24, 1812 mutací) 24 částí; od 24. 11. (CI-32, 1852 mutací, části 17 a 24 přes limit 100 min) 32 částí. Přeskočené sady vypíše souhrn skriptu; přeskočená kontrola,
+# 16 částí po ~71 mutacích, limit 100 min; od 23. 11. (CI-24, 1812 mutací) 24 částí; od 24. 11. (CI-32, 1852 mutací, části 17 a 24 přes limit 100 min) 32 částí; od 1. 12. (Z1a #628, mapa chycení) 8 částí, jádro 2. Přeskočené sady vypíše souhrn skriptu; přeskočená kontrola,
 # o které se mlčí, je totéž co kontrola, která neexistuje.
 name: Testy
 
@@ -166,15 +166,20 @@ jobs:
   # část 1 trvala 98,5 min, ostatních 15 zrušil limit 100 min (vše do té doby
   # chycené). 24 částí ≈ 76 mutací ≈ 65–75 min na část. Při ~2200 mutacích
   # přidat části.
+  # Z1a (#628, 1. 12. 2026): mapa chycení (nastroje/mutace_mapa.json) pouští
+  # u každé mutace nejdřív sadu, která ji minule chytila. Část 26/32 (68 mutací)
+  # místně 10 min místo 100+ min v CI (Testy #227 ji zrušil limit), mutace
+  # ~5 s místo ~85 s. 2189 / 8 ≈ 274 mutací ≈ 25–45 min na část; limit 90 min
+  # = rezerva na pomalý stroj a na nové mutace, které v mapě ještě nejsou
+  # (ty jdou celým seznamem sad jako dřív). Mapu obnovit po kole s novými
+  # mutacemi: node nastroje/mutace_mapa.mjs --z-logu <logy> --zapsat.
   mutace-server:
     runs-on: ubuntu-24.04  # pevně: ubuntu-latest = 26.04 od 19. 10. 2026, Playwright tam Chromium neinstaluje
-    timeout-minutes: 100
+    timeout-minutes: 90
     strategy:
       fail-fast: false   # jedna červená část nesmí zrušit ostatní — chceme vidět všechny nechycené
       matrix:
-        cast: ['1/32', '2/32', '3/32', '4/32', '5/32', '6/32', '7/32', '8/32', '9/32', '10/32', '11/32', '12/32',
-               '13/32', '14/32', '15/32', '16/32', '17/32', '18/32', '19/32', '20/32', '21/32', '22/32', '23/32', '24/32',
-               '25/32', '26/32', '27/32', '28/32', '29/32', '30/32', '31/32', '32/32']
+        cast: ['1/8', '2/8', '3/8', '4/8', '5/8', '6/8', '7/8', '8/8']
     name: mutace-server (část ${{ matrix.cast }})
     env:
       ADMIN_EMAIL: spravce@priklad.cz
@@ -194,13 +199,16 @@ jobs:
   # 527 / 3 ≈ 176 mutací na část; limit 75 min (celé jádro se do 45 min nevešlo).
   # SV-CI1 (1. 12. 2026): 1625 mutací / 3 → části 1 a 2 zrušil limit 75 min (Testy #226);
   # 6 částí ≈ 270 mutací ≈ 40 min na část.
+  # Z1a (#628, 1. 12. 2026): s mapou chycení část 1/6 (271 mutací) místně
+  # 3,3 min (výchozí běh sad 1,4 min + mutace 1,9 min) místo 44 min v CI.
+  # 2 části ≈ 813 mutací ≈ 10–20 min na část; limit 60 min.
   mutace-jadro:
     runs-on: ubuntu-24.04  # pevně: ubuntu-latest = 26.04 od 19. 10. 2026, Playwright tam Chromium neinstaluje
-    timeout-minutes: 75
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        cast: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
+        cast: ['1/2', '2/2']
     name: mutace-jadro (část ${{ matrix.cast }})
     env:
       KNG_MUTACE_CAST: ${{ matrix.cast }}

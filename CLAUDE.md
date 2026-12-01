@@ -159,7 +159,11 @@ Cloudové sezení může spadnout a s ním zmizí vše, co není na GitHubu. Pro
   přímo `node netlify/mutace.mjs --cast K/N`; přerušený běh naváže
   `--od <číslo>` podle posledního řádku `[pořadí/celkem]` v logu. Kolo
   s částí hlásí „ZELENÁ ČÁST", nikdy „VŠE ZELENÉ". Actions běží v matrixu
-  (server 32 částí s limitem 100 min, jádro 6). Neznámá volba (i `--help`)
+  (server 8 částí s limitem 90 min, jádro 2 s limitem 60 min; Z1a #628).
+  **Mapa chycení** `nastroje/mutace_mapa.json`: u každé mutace se nejdřív
+  pustí sada, která ji minule chytila (jen pořadí, výsledek stejný; vypnout
+  `KNG_MUTACE_MAPA=0`). Po kole s novými mutacemi ji obnovit z logů:
+  `node nastroje/mutace_mapa.mjs --z-logu <logy> --zapsat`. Neznámá volba (i `--help`)
   a prázdný výběr skončí chybou s kódem 2; `--od` navazuje jen na pracovní
   kopii bez zbytku mutace. `KNG_MUTACE_OD` patří k jednomu kroku kola
   (číslování jádra a serveru se liší).
