@@ -10460,7 +10460,7 @@
       "dopadCena": "ne",
       "nazev": "Víc zákazníků: organizaci a kontaktní osobu dalšího zákazníka založit (synchronizovat) v Pipedrive už při tisku / odeslání cenové nabídky",
       "proc": "J. V. 1. 12. (k otázce C dávky KLP): ať osoba vítěze při prodeji vždy existuje a kontakty dealu jdou přepnout.",
-      "cekaNa": "koordinace: návrh FABLE 2 → otázky J. V."
+      "cekaNa": "dávka: #849 po sloučení KLP (návrh Fable 2 schválen J. V. 1. 12.; správce Pipedrive ověří automatizace na novou osobu/organizaci)"
     },
     {
       "id": "850",
