@@ -92,8 +92,14 @@ function podstrcHarnessy(dir, kody) {
 {
   const yml = fs.readFileSync(path.join(KOREN, '.github/workflows/testy.yml'), 'utf8');
   const kolo = fs.readFileSync(path.join(KOREN, 'nastroje/testovaci_kolo.sh'), 'utf8');
-  test('T3: CI volá testovací kolo (--bez-mutaci = sady i harnessy)',
-    /run: bash nastroje\/testovaci_kolo\.sh --bez-mutaci/.test(yml));
+  /* Z1a (#628, 1. 12. 2026): kroky --bez-mutaci jsou rozdělené do tří
+   * souběžných jobů (testy = build,sady s harnessy; hodiny; staticke) —
+   * dohromady musí pokrýt totéž co --bez-mutaci. */
+  test('T3: CI volá testovací kolo (--bez-mutaci, nebo build,sady + hodiny + staticke)',
+    /run: bash nastroje\/testovaci_kolo\.sh --bez-mutaci/.test(yml)
+    || (/run: bash nastroje\/testovaci_kolo\.sh --jen build,sady\n/.test(yml)
+      && /run: bash nastroje\/testovaci_kolo\.sh --jen build,hodiny\n/.test(yml)
+      && /run: bash nastroje\/testovaci_kolo\.sh --jen staticke\n/.test(yml)));
   test('T3: CI nemá vlastní smyčku přes harnessy ani vlastní výčet sad',
     !/for f in overit_\*\.mjs/.test(yml) && !/bash \.\/spust_testy\.sh/.test(yml));
   test('T3: kolo pouští harnessy globem přes spust_testy.sh --smoke',
