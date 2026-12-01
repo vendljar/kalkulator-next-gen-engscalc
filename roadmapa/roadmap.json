@@ -10377,14 +10377,16 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
       "kolo": 71,
       "nazev": "Prodáno u víc zákazníků na zakázce otevřené jen ke čtení vede do dialogu klonu (u jednoho zákazníka projde)",
       "proc": "Zkouška KL × Pipedrive 30. 11. (STAV_KL_PIPEDRIVE_2026-11-30.md, claude/testovani-kl-pipedrive); rozhodnutí J. V. 1. 12.",
-      "cekaNa": "dávka: KLP (claude/kl-pipedrive-opravy) — návrh → FABLE 2"
+      "verze": "KLP",
+      "hotovoV": "KLP",
+      "hotovoKdyz": "oprava + test s pojistkou + mutace; ruční zkouška na dealech TEST 444–447 (testovací sezení)"
     },
     {
       "id": "845",
@@ -10393,14 +10395,16 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
       "kolo": 71,
       "nazev": "SoD pole krycího listu po prodeji zamčená — povolit doplnění / úpravu vybraných SoD polí (OCK i PROJ), server hlídá výjimku",
       "proc": "Zkouška KL × Pipedrive 30. 11. (STAV_KL_PIPEDRIVE_2026-11-30.md, claude/testovani-kl-pipedrive); rozhodnutí J. V. 1. 12.",
-      "cekaNa": "dávka: KLP (claude/kl-pipedrive-opravy) — návrh → FABLE 2"
+      "verze": "KLP",
+      "hotovoV": "KLP",
+      "hotovoKdyz": "oprava + test s pojistkou + mutace; ruční zkouška na dealech TEST 444–447 (testovací sezení)"
     },
     {
       "id": "846",
@@ -10409,14 +10413,16 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
       "kolo": 71,
       "nazev": "Údaje dealu se řídí kalkulací: CN-<id téhož dealu> od automatizace přepsat bez zastavení; splatnost a splátky podle KL, u PROJ splátky vymazat",
       "proc": "Zkouška KL × Pipedrive 30. 11. (STAV_KL_PIPEDRIVE_2026-11-30.md, claude/testovani-kl-pipedrive); rozhodnutí J. V. 1. 12.",
-      "cekaNa": "dávka: KLP (claude/kl-pipedrive-opravy) — návrh → FABLE 2"
+      "verze": "KLP",
+      "hotovoV": "KLP",
+      "hotovoKdyz": "oprava + test s pojistkou + mutace; ruční zkouška na dealech TEST 444–447 (testovací sezení)"
     },
     {
       "id": "847",
@@ -10425,14 +10431,16 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
       "kolo": 71,
       "nazev": "Po prodeji jinému zákazníkovi změnit kontakty dealu (osoba + Kontakt smluvní/obchodní/technický) na vítěze; nenalezená osoba = vymazat s upozorněním",
       "proc": "Zkouška KL × Pipedrive 30. 11. (STAV_KL_PIPEDRIVE_2026-11-30.md, claude/testovani-kl-pipedrive); rozhodnutí J. V. 1. 12.",
-      "cekaNa": "dávka: KLP (claude/kl-pipedrive-opravy) — návrh → FABLE 2"
+      "verze": "KLP",
+      "hotovoV": "KLP",
+      "hotovoKdyz": "oprava + test s pojistkou + mutace; ruční zkouška na dealech TEST 444–447 (testovací sezení)"
     },
     {
       "id": "848",
@@ -10441,14 +10449,16 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "M",
       "dopadCena": "ne",
       "kolo": 71,
       "nazev": "Po Prodáno se jednou neukázal náhled zápisu do Pipedrive (PROD_PD prázdné) — zjistit příčinu, ukázat důvod a tlačítko „Načíst náhled zápisu“",
       "proc": "Zkouška KL × Pipedrive 30. 11. (STAV_KL_PIPEDRIVE_2026-11-30.md, claude/testovani-kl-pipedrive); rozhodnutí J. V. 1. 12.",
-      "cekaNa": "dávka: KLP (claude/kl-pipedrive-opravy) — návrh → FABLE 2"
+      "verze": "KLP",
+      "hotovoV": "KLP",
+      "hotovoKdyz": "oprava + test s pojistkou + mutace; ruční zkouška na dealech TEST 444–447 (testovací sezení)"
     }
   ],
   "meta": {
