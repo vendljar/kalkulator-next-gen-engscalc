@@ -7359,6 +7359,10 @@ if (JEN_KONTROLA) {
     process.exit(1);
   }
   console.log('Zadání mutací jádra je v pořádku: všech ' + MUTACE.length + ' úseků se v kódu našlo právě jednou.');
+  /* Pokrytí mapy chycení (Z1a-doplněk N1): upozornění, ne chyba. Sady jako
+   * při běhu (bez výchozího běhu — přeskočené sady se tu nepoznají). */
+  { const { nactiMapu, hlaseniPokryti } = await import('./nastroje/mutace_mapa.mjs');
+    hlaseniPokryti('jádro', MUTACE, nactiMapu('jadro'), najdiSady()).radky.forEach(r => console.log(r)); }
   process.exit(0);
 }
 

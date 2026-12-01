@@ -74,6 +74,35 @@ export function poradiSad(vsechny, zMapy, zZadani) {
   return out;
 }
 
+/* POKRYTÍ MAPY (Z1a-doplněk N1, 1. 12. 2026; podmínka revize FABLE 2)
+ * Mutace, která v mapě není (nebo mapa ukazuje jen na sady, které už
+ * neexistují) a nemá ani `sady`, jde celým seznamem sad — správně, ale
+ * pomalu (server ~70–85 s na mutaci). Když jich přibude víc, části v CI
+ * přetečou limit. `--kontrola` obou mutačních skriptů proto vypíše počet
+ * a nad prahem (KNG_MUTACE_MAPA_PRAH, výchozí 10) UPOZORNĚNÍ s návodem.
+ * Je to upozornění, ne chyba: výsledek mutací tím trpět nemůže. */
+export const PRAH_BEZ_MAPY = 10;
+export function mutaceBezMapy(mutace, mapa, sady) {
+  const zna = (pole) => Array.isArray(pole) && pole.some(s => sady.includes(s));
+  return mutace.filter(m => !zna(m.sady) && !zna(mapa.get(m.nazev)));
+}
+/* → { radky: [...], upozorneni: bool, pocet } */
+export function hlaseniPokryti(druh, mutace, mapaInfo, sady, env = process.env) {
+  if (env.KNG_MUTACE_MAPA === '0') return { radky: ['Mapa chycení (' + druh + '): vypnutá (KNG_MUTACE_MAPA=0), pokrytí se nekontroluje.'], upozorneni: false, pocet: 0 };
+  const prah = /^\d+$/.test(String(env.KNG_MUTACE_MAPA_PRAH || '')) ? Number(env.KNG_MUTACE_MAPA_PRAH) : PRAH_BEZ_MAPY;
+  const bez = mutaceBezMapy(mutace, mapaInfo.mapa, sady);
+  const radky = ['Mapa chycení (' + druh + '): bez mapy a bez `sady` ' + bez.length + ' z ' + mutace.length
+    + ' mutací (práh ' + prah + '; ' + mapaInfo.popis + ').'];
+  const upozorneni = bez.length > prah;
+  if (upozorneni) {
+    radky.push('UPOZORNĚNÍ: ' + bez.length + ' mutací (' + druh + ') nemá v mapě chycení sadu ani pole `sady` — pouštějí celý seznam sad'
+      + ' a části v CI se prodlouží. Obnovte mapu (node nastroje/mutace_mapa.mjs --z-logu <logy z Actions> --zapsat) nebo doplňte sady.');
+    for (const m of bez.slice(0, 10)) radky.push('  – ' + m.nazev);
+    if (bez.length > 10) radky.push('  … a dalších ' + (bez.length - 10));
+  }
+  return { radky, upozorneni, pocet: bez.length };
+}
+
 /* Řádek logu → { nazev, sada } u chycené mutace, jinak null.
  * Server: „→ sada: 2 selhalo" | „→ sada (spadla)" | „→ sada (sada nedoběhla …)"
  * Jádro:  „→ sada (kód 1)"     | „→ sada (spadla)" */

@@ -211,7 +211,9 @@ staticke() {
   { python3 roadmapa/roadmapa.py --kontrola && python3 nastroje/prehled_stavu.py --kontrola; } || chyb=$((chyb + 1))
   echo "— značky konfliktu ve sledovaných souborech (nastroje/kontrola_konfliktu.sh, #706)"
   { bash nastroje/kontrola_konfliktu.sh && bash nastroje/kontrola_konfliktu.sh --pojistka; } || chyb=$((chyb + 1))
-  echo "STATICKE_KONTROLY: $((12 - chyb)) z 12 prošly"
+  echo "— pokrytí mapy chycení mutací: nad 10 mutací bez mapy a bez sady = upozornění (nastroje/kontrola_mapy.sh, Z1a-doplněk)"
+  { bash nastroje/kontrola_mapy.sh && bash nastroje/kontrola_mapy.sh --pojistka; } || chyb=$((chyb + 1))
+  echo "STATICKE_KONTROLY: $((13 - chyb)) z 13 prošly"
   return "$chyb"
 }
 # S3 (18. 11. 2026): pevná sada kalkulací nad <ref> × pracovní kopie (.).
