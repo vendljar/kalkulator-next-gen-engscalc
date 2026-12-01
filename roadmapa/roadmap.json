@@ -10369,6 +10369,86 @@
       "hotovoV": "v30.11.8",
       "pozn": "Rozhodnutí J. V. 1. 12.: ponechat v Kč (smluvní text K/den jako na papíře).",
       "verze": "v30.11.8"
+    },
+    {
+      "id": "844",
+      "alias": [
+        "KL-N1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "kolo": 71,
+      "nazev": "Prodáno u víc zákazníků na zakázce otevřené jen ke čtení vede do dialogu klonu (u jednoho zákazníka projde)",
+      "proc": "Zkouška KL × Pipedrive 30. 11. (STAV_KL_PIPEDRIVE_2026-11-30.md, claude/testovani-kl-pipedrive); rozhodnutí J. V. 1. 12.",
+      "cekaNa": "dávka: KLP (claude/kl-pipedrive-opravy) — návrh → FABLE 2"
+    },
+    {
+      "id": "845",
+      "alias": [
+        "KL-N2"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "kolo": 71,
+      "nazev": "SoD pole krycího listu po prodeji zamčená — povolit doplnění / úpravu vybraných SoD polí (OCK i PROJ), server hlídá výjimku",
+      "proc": "Zkouška KL × Pipedrive 30. 11. (STAV_KL_PIPEDRIVE_2026-11-30.md, claude/testovani-kl-pipedrive); rozhodnutí J. V. 1. 12.",
+      "cekaNa": "dávka: KLP (claude/kl-pipedrive-opravy) — návrh → FABLE 2"
+    },
+    {
+      "id": "846",
+      "alias": [
+        "KL-I1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "kolo": 71,
+      "nazev": "Údaje dealu se řídí kalkulací: CN-<id téhož dealu> od automatizace přepsat bez zastavení; splatnost a splátky podle KL, u PROJ splátky vymazat",
+      "proc": "Zkouška KL × Pipedrive 30. 11. (STAV_KL_PIPEDRIVE_2026-11-30.md, claude/testovani-kl-pipedrive); rozhodnutí J. V. 1. 12.",
+      "cekaNa": "dávka: KLP (claude/kl-pipedrive-opravy) — návrh → FABLE 2"
+    },
+    {
+      "id": "847",
+      "alias": [
+        "KL-I2"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "kolo": 71,
+      "nazev": "Po prodeji jinému zákazníkovi změnit kontakty dealu (osoba + Kontakt smluvní/obchodní/technický) na vítěze; nenalezená osoba = vymazat s upozorněním",
+      "proc": "Zkouška KL × Pipedrive 30. 11. (STAV_KL_PIPEDRIVE_2026-11-30.md, claude/testovani-kl-pipedrive); rozhodnutí J. V. 1. 12.",
+      "cekaNa": "dávka: KLP (claude/kl-pipedrive-opravy) — návrh → FABLE 2"
+    },
+    {
+      "id": "848",
+      "alias": [
+        "KL-I3"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "kolo": 71,
+      "nazev": "Po Prodáno se jednou neukázal náhled zápisu do Pipedrive (PROD_PD prázdné) — zjistit příčinu, ukázat důvod a tlačítko „Načíst náhled zápisu“",
+      "proc": "Zkouška KL × Pipedrive 30. 11. (STAV_KL_PIPEDRIVE_2026-11-30.md, claude/testovani-kl-pipedrive); rozhodnutí J. V. 1. 12.",
+      "cekaNa": "dávka: KLP (claude/kl-pipedrive-opravy) — návrh → FABLE 2"
     }
   ],
   "meta": {
