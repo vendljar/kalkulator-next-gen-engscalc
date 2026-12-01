@@ -10464,7 +10464,7 @@
     },
     {
       "id": "850",
-      "typ": "otazka",
+      "typ": "ukol",
       "vlna": "G",
       "stav": "ceka",
       "dulezitost": "stredni",
@@ -10472,7 +10472,7 @@
       "dopadCena": "ne",
       "nazev": "Číslo nabídky a SoD z čísla dealu Pipedrive (CN-444 → OPR-CN-444 / OVP-CN-444 / SOD-OVP-CN-444) — návrh a rizika",
       "proc": "J. V. 1. 12.: přenášet číslo dealu do čísla cenové nabídky a SoD.",
-      "cekaNa": "dávka: návrh (claude/navrh-cislovani-deal) → Fable 2 → J. V."
+      "cekaNa": "dávka: #850 hned po KLP (návrh claude/navrh-cislovani-deal d5ffc3e, rozhodnutí J. V. 1. 12.)"
     }
   ],
   "meta": {
