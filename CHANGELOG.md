@@ -8,6 +8,18 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## Z1a-doplněk (verzi přidělí koordinace) — kontrola pokrytí mapy chycení (podmínka revize FABLE 2), větev claude/z1a-doplnek
+
+- **Krok `staticke` hlídá mapu chycení** (`nastroje/kontrola_mapy.sh`, 13. kontrola): spočítá mutace serveru
+  i jádra, které nemají záznam v `nastroje/mutace_mapa.json` (nebo mapa míří jen na neexistující sadu) ani pole
+  `sady`. Nad prahem 10 (`KNG_MUTACE_MAPA_PRAH`) vypíše UPOZORNĚNÍ s návodem „obnovte mapu
+  (node nastroje/mutace_mapa.mjs --z-logu …) nebo doplňte sady“, prvních 10 názvů a v Actions `::warning`.
+  Je to upozornění, ne chyba; kód 1 jen při chybném zadání mutací. Hlášení vypisuje i `--kontrola` obou
+  mutačních skriptů. Dnes: server 0 z 2219, jádro 0 z 1633.
+- Testy: `netlify/test_mutace_mapa.mjs` 45/0 (+5 pokrytí: práh, neznámá sada v mapě i v zadání, vypnutá mapa),
+  `kontrola_mapy.sh --pojistka` 2/2 (prázdná mapa → upozornění u serveru i jádra; vysoký práh → žádné).
+  Pojistka: `hlaseniPokryti` bez upozornění → test 1 FAIL a pojistka kontroly 1 z 2. `--jen staticke` 13/13.
+
 ## v1.12.3 — Z1a — #628 zefektivnění kola: mapa chycení mutací a souběžné joby CI, větev claude/z1a-mutace
 
 - **Mapa chycení mutací (Z0 návrh #1):** `nastroje/mutace_mapa.json` (z logů Testy #227, 2189 mutací serveru

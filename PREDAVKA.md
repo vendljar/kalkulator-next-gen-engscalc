@@ -21,6 +21,12 @@ Actions: #222 nad test v30.11.4 běží, další běh nad v30.11.5 ve frontě.
 
 Dávky FO, KLP ve vlastních větvích; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
+### Z1a-doplněk — větev `claude/z1a-doplnek` nad a91cf83 (1. 12. 2026)
+
+- N1 hotovo: `nastroje/kontrola_mapy.sh` v kroku `staticke` (13 kontrol), upozornění nad 10 mutacemi bez mapy a `sady`.
+- N2 čeká: první běh Actions Testy nad `test` po v1.12.3 → skutečné časy částí do
+  `podklady/zefektivneni/Z1A_OVERENI_2026-12-01.md`; nejpomalejší část nad ~60 min → návrh víc částí.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
