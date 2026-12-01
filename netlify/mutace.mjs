@@ -147,6 +147,8 @@ const SADY = process.env.KNG_MUTACE_SADY
      'test_nav_a_navazani.mjs', '../src/test_nav_a_ui.js',
      /* PD3 #826 (30. 11. 2026): ověření fáze po zápisu prodeje (simulátor s automatizací, rychlá sada). */
      'test_pd3_826_faze.mjs', 'test_pd3_832_833.mjs', '../src/test_pd3_833_ui.js',
+     /* FO #842 (1. 12. 2026): ověření fáze po zápisu odeslání (simulátor s automatizací, rychlé sady). */
+     'test_fo_842_faze_odeslani.mjs', '../src/test_fo_842_ui.js',
      /* PO #116 (24. 11. 2026): zápis odeslání nabídky do dealu (simulátor) a karta v prohlížeči — rychlé sady. */
      'test_po_116_odeslani.mjs', '../src/test_po_116_ui.js', '../src/test_po_116_docx.js',
      /* #542 O-SECM (1. 11. 2026): nálezy security testu SEC-M M2–M9 — rychlá sada (< 1 s). */
