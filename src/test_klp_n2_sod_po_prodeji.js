@@ -10,7 +10,9 @@
  *     zákazníka volné (B163, Z1-3) — i u prodané varianty;
  *  D) server (zamekDataPorovnani): změna pole seznamu není změna dokladu,
  *     změna souseda ano; totéž v hodnotyZakaznika vítěze i jiného zákazníka;
- *  E) zamčený výsledek a snímek odeslané nabídky se doplněním nemění (dotisk).
+ *  E) zamčený výsledek a snímek odeslané nabídky se doplněním nemění (dotisk);
+ *  F) otázka E (J. V. 1. 12.): zástupci zákazníka (ZAK.zastupci kontakty) po
+ *     prodeji volní do tisku SoD; bankovní spojení a objednatel zmrazení.
  * Pojistka: před KL-N2 selže A (jen cisloSod / sodDatumPodpisu volné) a C
  * u prodané (plná moc a kontakt zmrazené).
  * Spuštění: node src/test_klp_n2_sod_po_prodeji.js
@@ -107,6 +109,22 @@ for (const [l, id] of [].concat(SOUSEDE.kryci.map(id => ['kryci', id]), SOUSEDE.
   const s7 = kop(sodP.data); s7.kryciProj.hodnoty.pmZmocnitelBytem = 'Nová 1, Kdesi';
   test('D server po tisku SoD: plná moc dál volná', por(s7, sodP) === por(sodP.data, sodP));
 }
+/* ---------- F) otázka E: zástupci zákazníka v hlavičce ---------- */
+{
+  const zz = kop(z); zz.varianty[0] = kop(v);   // prodaná, bez SoD
+  zz.zastupci = { smluvniEmail: 'a@priklad.cz', banka: 'Banka A' };
+  const nova = kop(zz); nova.zastupci = { smluvniEmail: 'b@priklad.cz', banka: 'Banka A', technickyTel: '+420 000 000 000' };
+  test('F prodaná bez SoD: zástupci (kontakty) volní — klient i server', zamekZakCestaZmrazena(zz, 'ZAK.zastupci.smluvniEmail') === ''
+    && zamekZakZmeny(zz, nova).length === 0, zamekZakZmeny(zz, nova));
+  const banka = kop(zz); banka.zastupci.banka = 'Banka B';
+  test('F prodaná: bankovní spojení a název objednatele zmrazené', zamekZakCestaZmrazena(zz, 'ZAK.zastupci.banka') !== ''
+    && zamekZakZmeny(zz, banka).includes('ZAK.zastupci.banka') && zamekZakCestaZmrazena(zz, 'ZAK.objednatel') !== '');
+  const zs = kop(zz); zs.varianty[0] = kop(sod);
+  const novaS = kop(zs); novaS.zastupci.smluvniEmail = 'c@priklad.cz';
+  test('F po tisku SoD: zástupci zmrazení (klient i server)', zamekZakCestaZmrazena(zs, 'ZAK.zastupci.smluvniEmail') !== ''
+    && zamekZakZmeny(zs, novaS).includes('ZAK.zastupci.smluvniEmail'));
+}
+
 /* ---------- E) výsledek a snímek ---------- */
 test('E zamčený výsledek a snímek se doplněním SoD polí nemění (dotisk nabídky tiskne ze snímku)',
   JSON.stringify(zamekSnimek(v)) === JSON.stringify(zamekSnimek(odeslana)) && JSON.stringify(v.zamek.vysledek) === JSON.stringify(odeslana.zamek.vysledek));

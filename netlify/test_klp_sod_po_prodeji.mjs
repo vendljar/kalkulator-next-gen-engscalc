@@ -3,6 +3,8 @@
  *  – po Prodáno projde uložení KAŽDÉHO pole seznamu ZAMEK_PRODANO_SOD_POLE
  *    (OCK) i plné moci / kontaktu zákazníka; sousedé mimo seznam 409;
  *  – po prvním tisku SoD: pole seznamu 409, kontakt zákazníka dál 200;
+ *  – otázka E: zástupci zákazníka (ZAK.zastupci kontakty) po prodeji do tisku
+ *    SoD 200, bankovní spojení a název objednatele 409, po tisku SoD 409;
  *  – U1.3: prodej uložený ze staré kopie (razítko před cizím uložením) 409.
  * Model (OCK i PROJ, VZ hodnotyZakaznika) hlídá src/test_klp_n2_sod_po_prodeji.js.
  * Pojistka: před KL-N2 padá „každé pole seznamu projde“ (409 u sodDphRezim…).
@@ -112,6 +114,15 @@ console.log('===== KL-N2: pole SoD po Prodáno =====');
     const r = await zmen(o, (h, a) => { h.objKopie1 = 'jina.kopie@priklad.cz'; a.varianty[0].data.ock.zadani.zdvih = 15; });
     test('po Prodáno: pole seznamu nepropustí změnu zadání kalkulace (409)', r.status === 409, [r.status, r.chyba]);
   }
+  /* Otázka E (J. V. 1. 12.): zástupci zákazníka po prodeji do tisku SoD. */
+  {
+    const r = await zmen(o, (h, a) => { a.zastupci = Object.assign({}, a.zastupci, { smluvniEmail: 'novy.smluvni@priklad.cz', technickyTel: '+420 000 000 000' }); });
+    test('E po Prodáno: zástupci zákazníka (smluvní e-mail, technický telefon) projdou (200)', r.status === 200, [r.status, r.chyba]);
+    const r2 = await zmen(o, (h, a) => { a.zastupci = Object.assign({}, a.zastupci, { banka: 'Jiná banka' }); });
+    test('E po Prodáno: bankovní spojení zákazníka dál 409', r2.status === 409, [r2.status, r2.chyba]);
+    const r3 = await zmen(o, (h, a) => { a.objednatel = 'Jiný objednatel s.r.o.'; });
+    test('E po Prodáno: název objednatele dál 409', r3.status === 409, [r3.status, r3.chyba]);
+  }
   /* první tisk SoD */
   {
     const g2 = await nacti(o.soubor, cO);
@@ -123,6 +134,10 @@ console.log('===== KL-N2: pole SoD po Prodáno =====');
   for (const id of ['objKopie1', 'sodPokutaDenni', 'cisloSod']) {
     const r = await zmen(o, h => { h[id] = 'Po SoD ' + id; });
     test('po tisku SoD: pole seznamu ' + id + ' → 409', r.status === 409, [r.status, r.chyba]);
+  }
+  {
+    const r = await zmen(o, (h, a) => { a.zastupci = Object.assign({}, a.zastupci, { smluvniEmail: 'po.sod@priklad.cz' }); });
+    test('E po tisku SoD: zástupci zákazníka → 409', r.status === 409, [r.status, r.chyba]);
   }
   {
     const r = await zmen(o, h => { h.jmenoPrijmeni = 'Kontakt po SoD'; });

@@ -19,13 +19,13 @@
  *     vrátí fázi dealu — K70-B-I1) a náhled varuje (otázka C, k potvrzení J. V.);
  *   · prodej jinému zákazníkovi bez zapsané organizace vítěze (vice, chyba…)
  *     = kontakty beze změny a náhled řekne proč (U4.2).
- * Rozsah polí a mazání osoby dealu jsou přepínatelné konstantami níže
- * (otázky D a C pro J. V.). pd_org_vitez dál osoby nečte ani nemění.
+ * Rozsah polí a mazání osoby dealu jsou konstanty níže (J. V. 1. 12. 2026: D = ano,
+ * C = osobu dealu zatím nemazat; mez B287). pd_org_vitez dál osoby nečte ani nemění.
  * ============================================================ */
 
-/* Otázka D (doporučení ANO): Druhý podepisující a Zmocnitel stejným režimem. */
+/* Otázka D (J. V. 1. 12.: ANO): Druhý podepisující a Zmocnitel stejným režimem; firma v podpisu ne. */
 export const PD_KONTAKTY_VITEZ_POLE = ['kontaktSmluvni', 'kontaktObchodni', 'kontaktTechnicky', 'podpis2', 'zmocnitel'];
-/* Otázka C (doporučení NE): kontaktní osobu dealu při nenalezení nemazat. */
+/* Otázka C (J. V. 1. 12.: zatím NEMAZAT, jen varovat; osobu vítěze má časem zakládat #849). */
 export const PD_OSOBA_DEALU_MAZAT = false;
 
 export const PD_OSOBA_DEALU_PONECHANA = 'kontaktní osoba dealu patří původnímu zákazníkovi a smluvní kontakt vítěze v Pipedrive není — '

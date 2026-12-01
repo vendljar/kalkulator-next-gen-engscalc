@@ -1961,7 +1961,8 @@ Meze B220–B229 přidělila koordinace etapám VZ; E0 bere B220.
   escapuje). Volání z obrazovky po prodeji (`vzPoProdejiPd`) zapojí háček
   E4 (#603); do té doby se akce volá jen tlačítkem „Zkusit zápis znovu“.
   Přijato J. V. 25. 11. 2026 jako zbytková mez (#636): duplicitní organizace se v Pipedrive sloučí ručně.
-  **Doplněk KLP (#847, 1. 12. 2026; číslo nové meze přidělí koordinace, potvrdí J. V. jako B284):**
+  **Revize B287 (KLP #847, potvrdil J. V. 1. 12. 2026: „při prodeji jinému zákazníkovi se
+  kontakty dealu přepíší na osoby vítěze, nenalezené se vymažou, osoby se nezakládají“):**
   kontakty dealu po prodeji jinému zákazníkovi se mění — ale NE v `pd_org_vitez`
   (ten dál osoby nečte ani nemění), nýbrž v zápisu PRODEJE (`/api/pd/prodej`,
   `netlify/lib/pd_kontakty_vitez.mjs`), tedy jen po potvrzení náhledu „dnes /
@@ -1976,7 +1977,9 @@ Meze B220–B229 přidělila koordinace etapám VZ; E0 bere B220.
   nedoběhlé hledání = beze změny. Kontaktní osoba dealu = smluvní kontakt
   vítěze; nenalezený = osoba se NEmaže (smazání by spustilo automatizaci,
   která vrací fázi — K70-B-I1), náhled varuje. Rozsah polí a mazání osoby dealu
-  jsou konstanty k potvrzení J. V. (otázky C a D). Do protokolu jen názvy polí.
+  jsou konstanty (`pd_kontakty_vitez.mjs`; J. V. 1. 12.: D = ano, C = osobu dealu zatím
+  nemazat). Do protokolu jen názvy polí. Aby osoba vítěze v KL šla opravit, jsou po
+  prodeji do tisku SoD volní i zástupci zákazníka (`ZAMEK_PRODANO_ZAK_VOLNE`, otázka E).
 - **B221 — E1 (#600, 16. 11. 2026): obrazovka víc zákazníků hlídá práva jen
   v prohlížeči.** Tlačítko „Přidat zákazníka“, formulář, přepínač a karta
   „Zákazníci zakázky“ (`src/ui/vice_zakazniku_ui.js`) se ukážou jen se
@@ -2718,3 +2721,7 @@ revize plánu Fable P1–P9 a revize rozdílu S1, N1, N2. Číslo meze B284 potv
   deal → kalkulace = úspěch s varováním, další pokus ho doplní (N1); souběh ve dvou instancích funkce
   zachytí jen otisk (`update_time` dealu po prvním PATCH), ne výhradní úsek; automatizace účtu Pipedrive po přepisu
   CN (R3) aplikace nevidí — ověřit na dealu TEST. Stopa: protokol zakázky a log funkce (`pd_vazba:` jen číslo dealu).
+
+- **B287 — po prodeji jinému zákazníkovi se kontakty dealu přepíší na osoby vítěze (KLP #847, revize B226; potvrdil
+  J. V. 1. 12. 2026).** Nenalezené se vymažou, osoby se nezakládají, kontaktní osoba dealu se zatím nemaže (varování).
+  Podrobnosti v odstavci „Revize B287“ u B226 (`netlify/lib/pd_kontakty_vitez.mjs`).

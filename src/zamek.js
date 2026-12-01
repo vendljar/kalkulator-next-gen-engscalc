@@ -579,6 +579,22 @@ function zamekNabidkaPohled(v) {
  * která tiskne smlouva o dílo (sod.js: objednatel, IČO, sídlo). */
 const ZAMEK_ZAK_PO_SOD = ['ZAK.objednatel', 'ZAK.ico', 'ZAK.adresaObjednatele',
   'ZAK.projHlavicka.objednatel', 'ZAK.projHlavicka.ico', 'ZAK.projHlavicka.adresaObjednatele'];
+/* KL-N2 / otázka E (J. V. 1. 12. 2026): zástupci a kontakty zákazníka v krycím
+ * listu (hlavička ZAK.zastupci — ve věcech smluvních / obchodních / technických
+ * a fakturace) se po PRODEJI smí doplnit až do prvního tisku smlouvy o dílo —
+ * vítěz u víc zákazníků je jinak nemá jak opravit (zápis kontaktů do dealu,
+ * KL-I2). Bankovní spojení a zápis v rejstříku ne. Po tisku SoD zamčeno jako
+ * dřív. Klient (zamekZakCestaZmrazena) i server (zamekZakZmeny) čtou tentýž seznam. */
+const ZAMEK_PRODANO_ZAK_VOLNE = ['smluvniJmeno', 'smluvniPozice', 'smluvniTel', 'smluvniEmail',
+  'obchodniJmeno', 'obchodniTel', 'obchodniEmail', 'technickyJmeno', 'technickyTel', 'technickyEmail',
+  'fakturyEmail', 'fakturyTel'].map(k => 'ZAK.zastupci.' + k);
+/* Odešla ze zakázky smlouva o dílo (kterákoli zamčená varianta s tiskem SoD)? */
+function zamekZakSodVytistena(zak) {
+  return ((zak && zak.varianty) || []).some(v => variantaUzamcena(v) && !zamekKryciOtevreny(v));
+}
+function zamekZakProdanoVolna(zak, cesta) {
+  return ZAMEK_PRODANO_ZAK_VOLNE.indexOf(String(cesta)) >= 0 && !zamekZakSodVytistena(zak);
+}
 function zamekZakCesty() {
   const out = { poCn: [], poSod: ZAMEK_ZAK_PO_SOD.slice() };
   [['kryci', typeof KRYCI_SEKCE !== 'undefined' ? KRYCI_SEKCE : null],
@@ -758,6 +774,7 @@ function zamekZakCestaZmrazena(zak, cesta) {
     const d = vzZakaznikPoleZmrazeno(zak, vzRidiciId(zak), mz[1]);
     if (d) return d;
   }
+  if (zamekZakProdanoVolna(zak, cesta)) return '';   // KL-N2 / E: zástupci do tisku SoD
   const st = zamekZakStav(zak);
   if (!st.cn && !st.sod) return '';
   const c = zamekZakCesty();
@@ -809,7 +826,8 @@ function zamekZakZmeny(stara, nova) {
     const k = JSON.parse(JSON.stringify(stara));
     if (vzVymenRidiciho(k, vzRidiciId(nova)).ok) srovnana = k;
   }
-  return cesty.filter(cesta => hodnota(srovnana, cesta) !== hodnota(nova, cesta));
+  /* KL-N2 / E: zástupci zákazníka po prodeji do tisku SoD (podle ULOŽENÉ verze). */
+  return cesty.filter(cesta => !zamekZakProdanoVolna(stara, cesta) && hodnota(srovnana, cesta) !== hodnota(nova, cesta));
 }
 
 /* Data zamčené varianty k porovnání „změnilo se něco odeslaného?" — bez
@@ -1703,7 +1721,7 @@ function zamekJenDotisk(ted, ulozeno) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { ZAMEK_JAZYKY, ZAMEK_JAZYK_TYPY, zamekJazykNorm, zamekMenaJazyka, zamekMenaOdeslani, zamekJazykServer, zamekJenDotisk, variantaCisloZ, variantaCisloDialog, ZAMEK_TYPY_PROJ, zamekCisloPapir, zamekCisloSedi, zamekCisloZobraz, nabidkaDatum, zamekDatumZeSymbolu, zamekDenPraha, zamekDatumPlatne, zamekDatumNabidkyProblem, ZAMEK_DATUM_NABIDKY_ZPET_DNI, zamekNesouhlasiText, zamekZpracovatelSnimek, zamekZakVzOdeslano, variantaProdana, ZAMEK_PRODANO_SOD_POLE, zamekProdanoSodVolne, zamekProdanoVzdyVolne, ZAMEK_PRODANO_TERMINY, zamekProdanoTerminVolny, listaZakazkyRozhodni, listaZalohaStejna, listaZalohaNovejsi, zakazkaMaOdeslanou, zamekVysledek, vypocetZ, vypocetProjZ, zamekPrepoctenoDnes, kurzEurZ, ZAMEK_DOKUMENTY, dokumentZamyka, dokumentPopis,
+  module.exports = { ZAMEK_JAZYKY, ZAMEK_JAZYK_TYPY, zamekJazykNorm, zamekMenaJazyka, zamekMenaOdeslani, zamekJazykServer, zamekJenDotisk, variantaCisloZ, variantaCisloDialog, ZAMEK_TYPY_PROJ, zamekCisloPapir, zamekCisloSedi, zamekCisloZobraz, nabidkaDatum, zamekDatumZeSymbolu, zamekDenPraha, zamekDatumPlatne, zamekDatumNabidkyProblem, ZAMEK_DATUM_NABIDKY_ZPET_DNI, zamekNesouhlasiText, zamekZpracovatelSnimek, zamekZakVzOdeslano, variantaProdana, ZAMEK_PRODANO_SOD_POLE, zamekProdanoSodVolne, zamekProdanoVzdyVolne, ZAMEK_PRODANO_ZAK_VOLNE, zamekZakSodVytistena, zamekZakProdanoVolna, ZAMEK_PRODANO_TERMINY, zamekProdanoTerminVolny, listaZakazkyRozhodni, listaZalohaStejna, listaZalohaNovejsi, zakazkaMaOdeslanou, zamekVysledek, vypocetZ, vypocetProjZ, zamekPrepoctenoDnes, kurzEurZ, ZAMEK_DOKUMENTY, dokumentZamyka, dokumentPopis,
                      zamekVysledekSpocti, ZAMEK_OVERENI_CASTI, ZAMEK_OVERENI_JADRO, ZAMEK_OVERENI_JADRO_PRISNE, zamekVysledekRozdily, zamekOvereni, zamekOvereniText,
                      zamekCteniSmiOdemknout, zamekCteniDuvod, priponaPrvniNalez, priponaPrvniOprav,
                      variantaPripona, dalsiPriponaVarianty, variantaCislo,
