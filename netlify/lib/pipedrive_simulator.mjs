@@ -238,16 +238,29 @@ export function pdSimNastav(volby = {}) {
   /* #826: automatizace účtu (vzor „Povinný kontakt v5“) — po PATCH, který deal
    * přesune do fáze `zFaze`, ho za `poMs` vrátí do `naFazi`, když `kdyz(deal, data)`
    * (výchozí: kontaktní osoba dealu nemá telefon i e-mail). Běží ASYNCHRONNĚ jako
-   * v Pipedrive: projeví se až v požadavku po uplynutí lhůty. null = vypnuto. */
+   * v Pipedrive: projeví se až v požadavku po uplynutí lhůty. null = vypnuto.
+   * FO #842: `zFaze` může být i seznam fází; `priVyhre` = spustí ji i PATCH stavu
+   * „won“; `stavOtevreny` = vrátí i stav na „open“; `poznamka` = přidá k dealu
+   * poznámku. Celý tvar skutečné automatizace: PD_SIM_POVINNY_KONTAKT_V5. */
   if (volby.automatizace !== undefined) {
     const a = volby.automatizace;
-    s.automatizace = a && typeof a === 'object' ? { zFaze: +a.zFaze || 26, naFazi: +a.naFazi || 22, poMs: Math.max(0, +a.poMs || 0),
+    const zFazi = (Array.isArray(a && a.zFaze) ? a.zFaze : [a && a.zFaze]).map(Number).filter((x) => Number.isInteger(x) && x > 0);
+    s.automatizace = a && typeof a === 'object' ? { zFaze: zFazi[0] || 26, zFazi: zFazi.length ? zFazi : [26], naFazi: +a.naFazi || 22,
+      poMs: Math.max(0, +a.poMs || 0), priVyhre: a.priVyhre === true, stavOtevreny: a.stavOtevreny === true,
+      poznamka: typeof a.poznamka === 'string' ? a.poznamka : '',
       kdyz: typeof a.kdyz === 'function' ? a.kdyz : pdSimBezKontaktu } : null;
     s.automatCeka = [];
   }
   /* Hodiny simulátoru (test posouvá čas, nečeká). */
   if (volby.hodiny !== undefined) s.hodiny = typeof volby.hodiny === 'function' ? volby.hodiny : null;
 }
+/* FO #842: automatizace účtu „Povinný kontakt v5“ podle snímků J. V. (1. 12. 2026):
+ * spouštěč = změna fáze dealu; podmínka = fáze Nabídka odeslána (23), Vyjednávání
+ * (24), Před podpisem (25) nebo Vyhrané k podpisu SoD (26), NEBO stav vyhraný;
+ * kontaktní osoba bez telefonu a e-mailu → fáze Zkontaktováno (22), stav otevřený
+ * a poznámka. Prodleva v kole 70B ~4 s. */
+export const PD_SIM_POVINNY_KONTAKT_V5 = Object.freeze({ zFaze: [23, 24, 25, 26], naFazi: 22, poMs: 4000, priVyhre: true, stavOtevreny: true,
+  poznamka: 'UPOZORNĚNÍ PIPEDRIVE: Pro posun do další obchodní fáze prosím vyplň telefon a e-mail kontaktní osoby.' });
 const simTed = (s) => (typeof s.hodiny === 'function' ? s.hodiny() : Date.now());
 /* Výchozí podmínka automatizace: deal bez kontaktní osoby s telefonem a e-mailem. */
 export function pdSimBezKontaktu(deal, D) {
@@ -263,9 +276,15 @@ function automatDobehni(s) {
     if (c.kdy > ted) return true;
     const deal = s.data.dealy.find((d) => d.id === c.deal);
     const f = s.data.faze.find((x) => x.id === c.na);
-    if (deal && f && deal.stage_id === c.z) {
+    if (deal && f && (deal.stage_id === c.z || c.vyhra)) {
       deal.stage_id = f.id; deal.pipeline_id = f.pipeline_id;
+      if (c.stavOtevreny) deal.status = 'open';
       deal.update_time = new Date(ted).toISOString().slice(0, 19) + 'Z';
+      if (c.poznamka) {
+        if (!s.data.poznamky) s.data.poznamky = [];
+        s.data.poznamky.push({ id: 9000 + s.data.poznamky.length + 1, deal_id: deal.id, content: c.poznamka, active_flag: true,
+          add_time: new Date(ted).toISOString().slice(0, 19).replace('T', ' ') });
+      }
     }
     return false;
   });
@@ -416,8 +435,10 @@ async function pdSimFetchVnitrni(url, init = {}) {
       deal.update_time = new Date().toISOString().slice(0, 19) + 'Z';
       /* #826: automatizace účtu naplánuje vrácení fáze (doběhne v pozdějším požadavku). */
       const a = s.automatizace;
-      if (a && fazeNova && fazeNova.id === a.zFaze && a.kdyz(deal, D))
-        s.automatCeka.push({ deal: deal.id, z: a.zFaze, na: a.naFazi, kdy: simTed(s) + a.poMs });
+      const vyhra = !!(a && a.priVyhre && telo.status === 'won');
+      if (a && ((fazeNova && a.zFazi.includes(fazeNova.id)) || vyhra) && a.kdyz(deal, D))
+        s.automatCeka.push({ deal: deal.id, z: deal.stage_id, na: a.naFazi, kdy: simTed(s) + a.poMs, vyhra,
+          stavOtevreny: a.stavOtevreny, poznamka: a.poznamka });
       return data(kopie(deal));
     }
     return chyba(405, 'Method not allowed');

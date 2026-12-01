@@ -313,6 +313,33 @@ test('cizí obchodník → 403', r.status === 403, r);
   test('ověření starého zápisu po novém zápisu nepřepíše jeho stav ani protokol', r.status === 200 && r.faze === 'vracena' && !r.razitko
     && stav(H.soubor).faze.stav === 'overuje' && protokol(H.soubor).length === prot, [r, stav(H.soubor), protokol(H.soubor).length - prot]);
 }
+/* ---------- 8. SKUTEČNÁ AUTOMATIZACE „POVINNÝ KONTAKT V5“ (snímky J. V. 1. 12.) ---------- */
+puvodniLog('\n===== 8. POVINNÝ KONTAKT V5 =====\n');
+{
+  SIM.pdSimNastav({ automatizace: SIM.PD_SIM_POVINNY_KONTAKT_V5 });
+  POSUN = 0;
+  const P = await odeslanaZakazka({ faze: 22 });
+  const osoba = D().osoby.find((o) => o.id === dealNyni(P.deal.id).person_id);
+  if (osoba) { osoba.phones = []; osoba.emails = []; osoba.phone = ''; osoba.email = ''; }
+  r = await zapis(P);
+  test('v5: zápis odeslání 22 → 23, ověřuje se', r.status === 200 && r.faze === 'overuje' && dealNyni(P.deal.id).stage_id === 23, r);
+  POSUN = 4500;
+  r = await overeni(P);
+  const d = dealNyni(P.deal.id);
+  test('v5: deal bez telefonu a e-mailu → Zkontaktováno (22), stav otevřený, poznámka automatizace', d.stage_id === 22 && d.status === 'open'
+    && (D().poznamky || []).some((n) => n.deal_id === P.deal.id && /^UPOZORNĚNÍ PIPEDRIVE: Pro posun do další obchodní fáze/.test(n.content)), d);
+  test('v5: ověření pozná návrat → vracena s textem J. V. (příčina: kontaktní osoba s telefonem a e-mailem)', r.faze === 'vracena' && r.upozorneni === TEXT
+    && stav(P.soubor).faze.stav === 'vracena', r);
+  POSUN = 0;
+  const Q = await odeslanaZakazka({ faze: 22 });
+  const oq = D().osoby.find((o) => o.id === dealNyni(Q.deal.id).person_id);
+  oq.phones = [{ value: '+420 000 000 842', primary: true }]; oq.emails = [{ value: 'kontakt.fo842@priklad.cz', primary: true }];
+  r = await zapis(Q);
+  POSUN = 9000;
+  r = await overeni(Q);
+  test('v5: kontakt s telefonem i e-mailem → fáze zůstane → overena', r.faze === 'overena' && dealNyni(Q.deal.id).stage_id === 23, r);
+  SIM.pdSimNastav({ automatizace: null });
+}
 test('text upozornění odeslání = prodeje = jádra', PP.PD_PRODEJ_FAZE_VRACENA === TEXT && OBJ.PROD_PD_FAZE_VRACENA === TEXT);
 
 test('do sítě za celý běh nic', venku.length === 0, venku);

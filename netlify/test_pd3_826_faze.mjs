@@ -328,6 +328,23 @@ puvodniLog('\n===== 6b. SOUBĚH OVĚŘENÍ A NOVÉHO ZÁPISU =====\n');
     && pdStav(H.soubor).faze.stav === 'overuje' && protokol(H.soubor).length === prot, [r, pdStav(H.soubor), protokol(H.soubor).length - prot]);
 }
 
+/* ---------- 6e. SKUTEČNÁ AUTOMATIZACE „POVINNÝ KONTAKT V5“ (FO #842, snímky J. V. 1. 12.) ---------- */
+puvodniLog('\n===== 6e. POVINNÝ KONTAKT V5 =====\n');
+{
+  SIM.pdSimNastav({ automatizace: SIM.PD_SIM_POVINNY_KONTAKT_V5 });
+  POSUN = 0;
+  const P = await prodanaZakazka();
+  const osoba = D().osoby.find((o) => o.id === dealNyni(P.deal.id).person_id);
+  if (osoba) { osoba.phones = []; osoba.emails = []; osoba.phone = ''; osoba.email = ''; }
+  r = await zapis(P);
+  POSUN = 4500;
+  r = await overeni(P);
+  const d = dealNyni(P.deal.id);
+  test('v5: prodej do 26 bez kontaktu → deal 22, otevřený, poznámka; ověření → vracena s textem J. V.', r.faze === 'vracena' && r.upozorneni === TEXT
+    && d.stage_id === 22 && d.status === 'open' && (D().poznamky || []).some((n) => n.deal_id === P.deal.id && /^UPOZORNĚNÍ PIPEDRIVE/.test(n.content)), [r, d.stage_id, d.status]);
+  SIM.pdSimNastav({ automatizace: null });
+}
+
 /* ---------- 7. ČISTÁ LOGIKA ---------- */
 puvodniLog('\n===== 7. ČISTÁ LOGIKA =====\n');
 const fazeSeznam = D().faze;
