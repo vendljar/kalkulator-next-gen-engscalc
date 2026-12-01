@@ -173,12 +173,26 @@ const zakMax = cti(path.join(KOREN, 'netlify', 'lib', 'zakazka_kontrola.mjs')).m
 test('(b) strop zakázky ' + (zakMax && zakMax[1]) + ' MB', !!zakMax && TEXT.includes('zakázky ' + zakMax[1] + ' MB') && TEXT.includes('zakázka nejvýš ' + zakMax[1] + ' MB'));
 const node = (cti(path.join(KOREN, 'netlify.toml')).match(/NODE_VERSION = "([\d.]+)"/) || [])[1];
 test('(b) verze Node ' + node + ' jako v netlify.toml', !!node && TEXT.includes('Node ' + node));
-const nodeAkce = (cti(path.join(KOREN, '.github', 'workflows', 'testy.yml')) || '').match(/cast: \[([^\]]*)\]/g) || [];
+const WF = cti(path.join(KOREN, '.github', 'workflows', 'testy.yml')) || '';
+const nodeAkce = WF.match(/cast: \[([^\]]*)\]/g) || [];
 /* T2 #543 (2. 11. 2026): server 16 částí (dřív 10, části přes limit 90 min).
  * CI-24 (23. 11. 2026): server 24 částí; CI-32 (24. 11. 2026): server 32 částí (1852 mutací, 2 části z 24 přes limit 100 min). */
 /* SV-CI1 (1. 12. 2026): jádro 6 částí (1625 mutací, části 1–2 ze 3 přes limit 75 min). */
-test('(b) části mutací v Actions (server 32, jádro 6)', nodeAkce.length >= 2 && /'32\/32'/.test(nodeAkce[0]) && /'6\/6'/.test(nodeAkce[1])
-  && TEXT.includes('mutace serveru v 32 částech') && TEXT.includes('mutace jádra v 6 částech'), nodeAkce);
+/* Z1a (#628, 1. 12. 2026): s mapou chycení mutací se počty částí snížily. Počet
+ * částí a limit se berou z workflow (matrix `cast` a `timeout-minutes` jobu),
+ * dokument je musí uvádět stejně — změna matrixu bez dokumentu sadu shodí. */
+const castiN = (i) => { const m = (nodeAkce[i] || '').match(/'(\d+)\/(\d+)'/); return m ? +m[2] : NaN; };
+const limitJobu = (job) => { const m = WF.match(new RegExp('\\n  ' + job + ':\\n[\\s\\S]*?timeout-minutes: (\\d+)')); return m ? +m[1] : NaN; };
+const srvN = castiN(0), jadN = castiN(1), srvLim = limitJobu('mutace-server'), jadLim = limitJobu('mutace-jadro');
+test('(b) části mutací v Actions (server ' + srvN + ' po ' + srvLim + ' min, jádro ' + jadN + ' po ' + jadLim + ' min) jako v dokumentu',
+  nodeAkce.length >= 2 && srvN > 0 && jadN > 0 && (nodeAkce[0].match(/'\d+\/\d+'/g) || []).length === srvN
+  && (nodeAkce[1].match(/'\d+\/\d+'/g) || []).length === jadN
+  && TEXT.includes('mutace serveru v ' + srvN + ' částech (limit ' + srvLim + ' min)')
+  && TEXT.includes('mutace jádra v ' + jadN + ' částech (limit ' + jadLim + ' min)'), nodeAkce);
+/* Z1a: hodiny a statické kontroly jsou samostatné joby vedle jobu testy. */
+test('(b) joby hodiny a statické vedle testů (workflow i dokument)',
+  /\n  hodiny:\n/.test(WF) && /\n  staticke:\n/.test(WF) && /--jen build,sady/.test(WF)
+  && TEXT.includes('hodiny +400 dní') && TEXT.includes('statické kontroly jako samostatné joby'));
 const role = (SD.match(/export const ROLE = \[([^\]]*)\]/) || [])[1].match(/'([^']+)'/g).map(r => r.slice(1, -1));
 const matice = tabulky(kap('kap-p-uzivatele')).find(t => /Matice práv/.test(t.titulek || ''));
 test('(b) matice práv má sloupec pro každou roli z kódu', !!matice && role.every(r => matice.hlavicka.includes(r)), role);

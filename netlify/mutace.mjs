@@ -9945,12 +9945,14 @@ function spustSadu(sada) {
   });
 }
 
-/* `prvni` (#577, 10. 11. 2026): sady, které mutace pouští NEJDŘÍV (pole
- * `sady` u mutace) — jen pořadí, ne výběr: chycení kteroukoli sadou platí
- * dál, jen se na sadu, která mutaci hlídá, nečeká přes celý seznam. Bez
- * `sady` beze změny. */
-async function spustSady(prvni) {
-  const poradi = Array.isArray(prvni) && prvni.length ? prvni.filter(s => SADY.includes(s)).concat(SADY.filter(s => !prvni.includes(s))) : SADY;
+/* Pořadí sad pro mutaci (Z1a #628, 1. 12. 2026): nejdřív sada, která ji
+ * minule chytila (mapa chycení nastroje/mutace_mapa.json), pak sady ze zadání
+ * `sady` (#577), pak zbytek seznamu. Vždy permutace SADY — jen pořadí, ne
+ * výběr: chycení kteroukoli sadou platí dál, a když sada z mapy mutaci
+ * nechytí, běží ostatní jako dřív (pojistka netlify/test_mutace_mapa.mjs). */
+const { nactiMapu, poradiSad } = await import('../nastroje/mutace_mapa.mjs');
+const MAPA = nactiMapu('server');
+async function spustSady(poradi = SADY) {
   for (const sada of poradi) {
     const { chyba, vystup } = await spustSadu(sada);
     /* test_obnova.mjs píše souhrn „N OK, M FAIL", ostatní „prošlo/selhalo". */
@@ -10016,7 +10018,8 @@ if (vyber.chyba && !(JEN_VYCHOZI && vyber.prazdny)) { console.log('CHYBA VOLBY: 
 
 console.log('MUTAČNÍ TESTOVÁNÍ SERVEROVÉ VRSTVY');
 console.log('Mutací k ověření: ' + vybrane.length + (vyber.popis ? '   (' + vyber.popis + ')' : '')
-  + '   (sady: ' + SADY.join(', ') + ')\n');
+  + '   (sady: ' + SADY.join(', ') + ')');
+console.log('Pořadí sad: ' + MAPA.popis + '\n');
 
 /* Nejdřív se ověří, že je před zásahem všechno zelené — jinak by „chycená"
  * mutace znamenala jen to, že testy padaly už předtím. */
@@ -10049,7 +10052,7 @@ for (const { m, poradi } of vybrane) {
   try {
     aktivni = { cesta, puvodni };                // od téhle chvíle ho vrací i obsluha signálu
     writeFileSync(cesta, puvodni.replace(m.hledej, m.nahrad), 'utf8');
-    const v = await spustSady(m.sady);
+    const v = await spustSady(poradiSad(SADY, MAPA.mapa.get(m.nazev), m.sady));
     if (v.chycena) { chycene++; console.log(kde + 'chycená      ' + m.nazev + '   → ' + v.kde); }
     else { nechycene.push(m); console.log(kde + 'NECHYCENÁ    ' + m.nazev + '   → ' + m.proc); }
   } finally {

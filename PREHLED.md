@@ -8,9 +8,9 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v30.11.1** (`44638b53`, 30. 11. 2026) |
-| testovací web (`test`) | **v30.11.8** (`2fbddcf6`, 1. 12. 2026) |
+| testovací web (`test`) | **v1.12.1** (`699b6958`, 1. 12. 2026) |
 
-Test je proti main napřed o 71 commitů.
+Test je proti main napřed o 94 commitů.
 
 ## V testu, ještě ne v main
 
@@ -21,6 +21,7 @@ Test je proti main napřed o 71 commitů.
 | #838 (dřív S2) | nález | Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí) | v30.11.6 |
 | #837 (dřív BO) | úkol | Opláštění: třetí volba „bez opláštění“ v zadání šachty (vedle jednotné / po stěnách) + krycí list a světlíky | v30.11.7 |
 | #836 (dřív K70-N3) | nález | Tlačítko „⚠ Zkopírovat zálohu na Disk teď“ v liště nahoře při selhání nic neukáže (výsledek jen v hlášce, kterou lišta nekreslí) | v30.11.2 |
+| #835 (dřív NAV) | úkol | Ruční (zpětné) navázání zakázky na deal v Pipedrive — administrátor a vedoucí obchodu | v1.12.1 |
 | #834 (dřív SJ) | úkol | Tabulka šablon: „soubor: …“ pod verzí + upozornění na stejné jméno souboru při nahrání | v30.11.4 |
 | #833 (dřív K70-B4) | nález | Odeslání ne-řídící varianty přepíše deal (hodnota, CN, KL) — deal má ukazovat řídící variantu | v30.11.3 |
 | #832 (dřív K70-B3) | nález | Webhook neuzná číselnou příponu varianty v CN dealu (…2) → 409; prodej uzná i neexistující příponu | v30.11.3 |
@@ -58,8 +59,8 @@ Test je proti main napřed o 71 commitů.
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | seznam polí pro #597 a uživatel tokenu (B1, B2) |
 | #806 (dřív K60-I1) | otázka | Automatizace Pipedrive „Pojmenování nového dealu v4“ přepíše při založení dealu „Číslo nabídky (CN)“ na CN-<id> → existující kalkulaci nejd… | návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK |
 
-K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
+K tomu 15 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 47: J. V. 31, kolega 4, koordinace 2, dávka 10. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 46: J. V. 32, kolega 4, koordinace 2, dávka 8. Výpis: `python3 roadmapa/roadmapa.py --zive`.

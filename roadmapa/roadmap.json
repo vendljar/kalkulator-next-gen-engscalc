@@ -6533,8 +6533,9 @@
         }
       ],
       "nazev": "Zefektivnění programu",
-      "cekaNa": "dávka: Z0 měření a plán (claude/z0-mereni, J. V. 30. 11.), pak výběr etap Z1–Z4 J. V.",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA."
+      "cekaNa": "J. V.: výběr dalších etap Z1–Z4 (Z1a hotová v1.12.3)",
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
+      "pozn": "Z1a v1.12.3 (1. 12.): mapa chycení mutací (17–24× rychlejší), joby CI souběžně, části server 8 / jádro 2. Doplněk Fable 2: N1 statická kontrola mutací bez mapy i sad; N2 zapsat časy částí z prvního běhu Actions."
     },
     {
       "id": "629",

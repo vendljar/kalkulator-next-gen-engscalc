@@ -7,11 +7,11 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "2fbddcf6",
-  "verze": "v30.11.8",
+  "sha": "699b6958",
+  "verze": "v1.12.1",
   "datum": "1. 12. 2026"
  },
- "test_navic_commitu": 71,
+ "test_navic_commitu": 94,
  "v_testu_ne_v_main": [
   {
    "id": "843",
@@ -54,6 +54,15 @@
     "K70-N3"
    ],
    "verze": "v30.11.2"
+  },
+  {
+   "id": "835",
+   "typ": "ukol",
+   "nazev": "Ruční (zpětné) navázání zakázky na deal v Pipedrive — administrátor a vedoucí obchodu",
+   "alias": [
+    "NAV"
+   ],
+   "verze": "v1.12.1"
   },
   {
    "id": "834",
@@ -265,12 +274,12 @@
    "cekaNa": "návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK"
   }
  ],
- "ceka_na_jv_odlozene": 14,
+ "ceka_na_jv_odlozene": 15,
  "nehotove_podle_kdo": {
-  "J. V.": 31,
+  "J. V.": 32,
   "kolega": 4,
   "koordinace": 2,
-  "dávka": 10
+  "dávka": 8
  },
- "nehotovych": 47
+ "nehotovych": 46
 }
