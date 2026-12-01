@@ -22,6 +22,8 @@ const vm = require('vm');
 const U = require('./uloziste.js');
 const zdroj = fs.readFileSync(__dirname + '/ui/online_ui.js', 'utf8');
 const usek = (od, po) => { const a = zdroj.indexOf(od), b = zdroj.indexOf(po, a + 1); return a > 0 && b > a ? zdroj.slice(a, b) : ''; };
+/* MD2 (#836 N1): kopie po přihlášení drží příznak „kopie běží“ (kopieDiskBezi, ze zdroje). */
+const bezi = '\n' + usek('function kopieDiskBezi(', 'function kopieDiskTedSelhani(');
 const autoKopie = usek('async function onlineKopieDiskAuto(', '/* Odlití kopie na Disk Google.');
 const autoZaloha = usek('function onlineZalohaAuto(', '/* DOPOŘÍZENÍ OTISKU PO KROCÍCH');
 const prihlas = usek('function onlinePrihlas(', '/* Po přihlášení se aplikace srovná');
@@ -60,7 +62,7 @@ const novyCtx = (o) => {
     onlineZprava: (t, typ) => { ctx.zpravy.push([String(t), typ || '']); },
   };
   vm.createContext(ctx);
-  vm.runInContext(autoKopie + '\nthis.auto = onlineKopieDiskAuto;', ctx);
+  vm.runInContext(autoKopie + bezi + '\nthis.auto = onlineKopieDiskAuto;', ctx);
   return ctx;
 };
 

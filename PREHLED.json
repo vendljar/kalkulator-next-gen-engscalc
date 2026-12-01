@@ -7,12 +7,36 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "ccf526b2",
-  "verze": "v30.11.4",
+  "sha": "b00e0b6b",
+  "verze": "v30.11.8",
   "datum": "30. 11. 2026"
  },
- "test_navic_commitu": 35,
+ "test_navic_commitu": 70,
  "v_testu_ne_v_main": [
+  {
+   "id": "839",
+   "typ": "nalez",
+   "nazev": "Historie prodeje (prodServer cislo) u zakázky jen PROJ zapisuje předlohu čísla OCK místo čísla PROJ",
+   "verze": "v30.11.8"
+  },
+  {
+   "id": "838",
+   "typ": "nalez",
+   "nazev": "Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí)",
+   "alias": [
+    "S2"
+   ],
+   "verze": "v30.11.6"
+  },
+  {
+   "id": "837",
+   "typ": "ukol",
+   "nazev": "Opláštění: třetí volba „bez opláštění“ v zadání šachty (vedle jednotné / po stěnách) + krycí list a světlíky",
+   "alias": [
+    "BO"
+   ],
+   "verze": "v30.11.7"
+  },
   {
    "id": "836",
    "typ": "nalez",
@@ -48,6 +72,15 @@
     "K70-B3"
    ],
    "verze": "v30.11.3"
+  },
+  {
+   "id": "830",
+   "typ": "ukol",
+   "nazev": "Pipedrive: nabídka v EN/DE/FR (EUR) — PROJ Platby 1–8 i hodnota dealu, OCK hodnota dealu — v eurech; změna měny dealu s potvrzením",
+   "alias": [
+    "K70-B2"
+   ],
+   "verze": "v30.11.5"
   },
   {
    "id": "828",
@@ -94,9 +127,10 @@
    "alias": [
     "S2"
    ],
+   "verze": "v30.11.6",
    "kolo": "70",
-   "stav": "otevřená",
-   "cekaNa": "dávka: S2 — kontrola zadání šachet 2+ na serveru, revize Fable"
+   "stav": "opraveno v testu (v30.11.6), v main ne",
+   "cekaNa": "—"
   }
  ],
  "ceka_na_jv": [
@@ -222,12 +256,12 @@
    "cekaNa": "návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK"
   }
  ],
- "ceka_na_jv_odlozene": 15,
+ "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 32,
+  "J. V.": 31,
   "kolega": 4,
   "koordinace": 2,
-  "dávka": 3
+  "dávka": 2
  },
- "nehotovych": 41
+ "nehotovych": 39
 }

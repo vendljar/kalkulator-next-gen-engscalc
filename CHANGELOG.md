@@ -29,6 +29,58 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   `src/test_nav_bc_ui.js`, mutace [NAVBC]. Mez B286 (odpojení) tamtéž; otázky Q1, Q2, Q5 čekají na J. V.
   (postaveny doporučené varianty). Kroky B a C jsou samostatné commity (B sloučitelné bez C).
 
+## v30.11.8 — MD2 — drobnosti #839 a K70-N3 N1 (#836), větev claude/md2-drobnosti
+
+- **Historie prodeje u zakázky jen PROJ (#839, nález PD3):** záznam `prodejHistorie` (prodej i odemčení) nese
+  číslo z papíru podle dokumentu zámku (`zamekCisloPapir`, jako zámek PROJ #772 a poznámka dealu #779) — u zámku
+  PROJ číslo PROJ, ne předlohu „2026 - OPR - CN - “. Kombinovaná zakázka s číslem OCK a zakázky OCK beze změny;
+  stará historie se nepřepisuje.
+- **Kopie zálohy na Disk (#836 N1, revize Fable K70-N3):** krok „stažení a zápis“ opuštěný po limitu 15 min běží
+  dál. Nový příznak `KOPIE_DISK.bezi` (nezávislý na limitu) drží slib kopie do jeho konce; druhý klik se mezitím
+  odmítne hláškou „Předchozí kopie ještě dobíhá…“ a kopie po přihlášení nezačne. Žádné dva souběžné zápisy
+  téhož souboru. Revize FABLE 2: příznak se uvolní nejpozději po 2× limitu kroku (30 min), i když kopie uvízne
+  natrvalo; hláška radí i „obnovte stránku (F5) a zkuste to znovu“; tlačítko ověří příznak znovu těsně před
+  zápisem (kopie po přihlášení mohla začít během výběru složky).
+- Testy: `src/test_md2_prod_cislo_proj.js` 10/0 (pojistka na aa847d7 5/5 FAIL), `src/test_k70n3_kopie_lista.js`
+  53/0 (pojistka 38 OK / 7 FAIL; doplňky FABLE 2 na 94265b4 45 OK / 6 FAIL); harness `test_554`/`test_571` bere `kopieDiskBezi` ze zdroje. Mutace [MD2] 7/7,
+  přesměrované K70N3 14/14, #554 12/12, #571 11/11. Kolo `--bez-mutaci --proti origin/test` VŠE ZELENÉ
+  (584 + 479 sad, statické 12/12), porovnání SHODA 395/395.
+
+## v30.11.7 — BO — volba „bez opláštění“ (#837), větev claude/bo-bez-oplasteni
+
+- **Zadání šachty → Opláštění** má třetí položku **„bez opláštění“** (J. V. 30. 11. 2026, Q1–Q4 podle doporučení,
+  podoba dat B a podmínky Z1–Z6 poradce Fable). V datech je to dnešní „po stěnách, A–D bez, světlíky bez“ a k tomu
+  příznak `oplasteni.bez` jen pro rozhraní; původní stěny a světlíky se uschovají a při návratu na jinou volbu vrátí.
+  „Po stěnách A–D“ zůstává beze změny (i dnešní zadání všech stěn „bez“).
+- **Cena ani dokumenty se nemění:** výpočet a texty dál plynou ze stěn a světlíků (K58-I2 / #775, #800, #815) —
+  shoda celého otisku s příznakem × bez něj doložena testem; starší verze aplikace nacení totéž.
+- Světlíky u šachty bez opláštění vždy „bez“ (Q1). Technická specifikace (krycí list) při NOVÉ volbě ukáže v oddílu
+  Opláštění šachty jen typ, rozsah, portály, nadsvětlíky a světlíky u dveří textem „bez opláštění“; ostatní řádky
+  (materiál, povrch, čelo pod nástupištěm, vnější, kotvení, vzhled kotvení, napojení dveří — řeší stavba) se nekreslí
+  ani netisknou (Q2, J. V. po ukázkách). Staré zakázky „po stěnách, vše bez“ beze změny; nabídka beze změny (#800).
+  Stará kalkulace upozorní, že kotvy, cestovné a čištění zůstávají v ceně (Q4); staré kalkulace se nepřevádějí (Q3).
+- Server hlídá tvar příznaku a úschovy i u šachet 2+; nesedící příznak (starší karta prohlížeče) se neodmítá,
+  při otevření se zahodí (cena beze změny). Svěřené BO-1 (scénáře `bo:*` v porovnání sestavení).
+- **N1 (revize Fable):** lišta „Nevyplněná povinná pole“ na specifikaci u nové volby nehlásí skryté řádky oddílu
+  Opláštění šachty (např. POVRCH OPLÁŠTĚNÍ); dokument (tsKontrola, tsHodnota) beze změny. Mutace [BO] 19/19.
+
+## v30.11.6 — S2 — ŠACHTY 2+ — server ověřuje zadání každé šachty (#838), větev claude/sachty-validace
+
+- **Nález Fable (střední):** u zakázky s víc šachtami (#617) server pouštěl část kontrol zadání jen nad šachtou 1.
+  Šachta 2+ s profilem mimo katalog jeklů nebo bez rozměru profilu (#372, B126) se uložila a jádro ji počítalo
+  s nulovou hmotností (jiná cena); nový zámek se šachtou 2+ s nulovou šířkou, hloubkou nebo zdvihem (B137) prošel.
+- **Oprava** (`netlify/lib/zakazka_kontrola.mjs`): `zakazkaSachtyZadani(v)` dává zadání všech šachet varianty;
+  kontrola profilů (#372) a rozměrů nového zámku i dotisku (B137) jde po šachtách. Ostatní kontroly (typy, výčty,
+  záporné hodnoty, rozměry, přepisy podle role, vyřazené řádky) šachty 2+ už prověřovaly stínové varianty (VS E1).
+- **Hláška uvádí pořadí šachty:** „… (2026 - … , šachta 2 „Výtah B“ — sloupek: rozměr chybí)“, u stínových variant
+  „varianta Varianta 1 — šachta 2 „Výtah B“: ock.zadani.typSachty“ (`vsStinNazev` v `src/vice_sachet.js`, jen server).
+- Platné kalkulace se neodmítají: platné 2 a 3 šachty, vzory zadání (výchozí, nová zakázka, interiér, exteriér
+  s předsazeným portálem) jako šachta 2, zámek se součtem, stará zamčená varianta (doklad se neposuzuje) i obnova.
+  Ceny, ceník ani text dokumentů beze změny.
+- Test `netlify/test_s2_sachty_validace.mjs` (69 kontrol; pojistka: na fbd1f59 26 FAIL). Mutace [S2] 8/8 chycené,
+  #372 3/3 (zadání posunuto na nové znění). Kolo `--bez-mutaci --proti origin/test` VŠE ZELENÉ, SHODA 395/395.
+- Revize FABLE 2 SLOUČIT (fuzz 1903 dvojic vada š1 × š2, 0 rozdílů). N1: zakázka s nezamčenou variantou, jejíž
+  šachta 2+ má profil mimo katalog, se neuloží, dokud se profil neopraví — před main ověřit jen čtením na ostrých datech.
 ## v30.11.5 — PDE — zápis do Pipedrive v eurech u nabídek EN/DE/FR (#830, K70-B2), větev claude/pd-eur
 
 - **Zámek nabídky** nese jazyk prvního tisku cenové nabídky (Word i náhled) a měnu (cz = CZK, en/de/fr = EUR).

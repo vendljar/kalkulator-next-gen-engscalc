@@ -76,6 +76,8 @@ const prihlas = usek('function onlinePrihlas(', '/* Po přihlášení se aplikac
 }
 
 /* ---- kopieDiskPravoPredem, kopieDiskCeka, onlineKopieDiskAuto ---- */
+/* MD2 (#836 N1): kopie po přihlášení drží příznak „kopie běží“ (kopieDiskBezi, ze zdroje). */
+const bezi = '\n' + usek('function kopieDiskBezi(', 'function kopieDiskTedSelhani(');
 const auto = usek('async function onlineKopieDiskAuto(', '/* Odlití kopie na Disk Google.');
 const novyCtx = (o) => {
   const ctx = { Promise, String, Error, Date, Object, zadosti: 0, dotazy: 0, zpravy: [],
@@ -94,7 +96,7 @@ const novyCtx = (o) => {
     kopieDiskSonda: async () => 'ok', kopieDiskZapomen: () => {},   // #574: složka na místě (sondu hlídá test_574)
     onlineZprava: (t, typ) => { ctx.zpravy.push([String(t), typ || '']); } };
   vm.createContext(ctx);
-  vm.runInContext(auto + '\nthis.auto = onlineKopieDiskAuto; this.predem = kopieDiskPravoPredem;', ctx);
+  vm.runInContext(auto + bezi + '\nthis.auto = onlineKopieDiskAuto; this.predem = kopieDiskPravoPredem;', ctx);
   return ctx;
 };
 (async () => {

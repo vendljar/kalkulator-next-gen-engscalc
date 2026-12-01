@@ -2389,7 +2389,7 @@ async function onlineZalohaStrankami(adresa, prubeh) {
  * se zasekne, síť visí), nesmí nechat ONLINE_STAV.pracuje = true — tlačítka
  * záloh by zůstala šedá. Interaktivní kroky (právo, výběr složky) mají limit
  * velkorysý, aby nepřerušily člověka, který zrovna vybírá. */
-const KOPIE_DISK = { slozka: null, nacteno: false, pravoPredem: null,
+const KOPIE_DISK = { slozka: null, nacteno: false, pravoPredem: null, bezi: null,
   limitMs: { slozka: 15000, sonda: 30000, pravo: 180000, vyber: 300000, kopie: 900000 } };
 const KOPIE_DISK_IDB_KLIC = 'zalohaDisk';
 
@@ -2655,6 +2655,8 @@ function kopieDiskVelikost(b) {
  * Ke kliknutí smí prohlížeč ukázat výběr složky i dotaz na právo zápisu. */
 async function onlineKopieDiskTed() {
   if (!jeAdminOnline()) { onlineZprava('Kopii zálohy na Disk smí pořídit jen administrátor.', 'varovani'); render(); return false; }
+  /* MD2 (#836 N1): opuštěná kopie (limit 15 min) ještě píše → druhý klik odmítnout. */
+  if (KOPIE_DISK.bezi) { kopieDiskTedVysledek(KOPIE_DISK_BEZI_TEXT, 'varovani'); render(); return false; }
   ONLINE_STAV.pracuje = true;
   try {
     render();
@@ -2693,7 +2695,10 @@ async function onlineKopieDiskTed() {
       throw new Error('prohlížeč nepovolil zápis do složky „' + h.name + '" — klikněte znovu na „Zkopírovat zálohu na Disk teď",'
         + ' vyberte složku „' + ULO_KOPIE_DISK_SLOZKA + '" na Disku Google a zápis povolte (nejlépe „Povolit při každé návštěvě")');
     }
-    const k = await kopieDiskLimit(kopieDiskProved(h), 'kopie', 'stažení a zápis zálohy na Disk se nedokončily do 15 min');
+    /* Revize FABLE 2 N2: během výběru složky / dotazu na právo mohla začít jiná
+     * kopie (po přihlášení) — znovu ověřit těsně před zápisem. */
+    if (KOPIE_DISK.bezi) { kopieDiskTedVysledek(KOPIE_DISK_BEZI_TEXT, 'varovani'); return false; }
+    const k = await kopieDiskLimit(kopieDiskBezi(kopieDiskProved(h)), 'kopie', 'stažení a zápis zálohy na Disk se nedokončily do 15 min');
     ONLINE_STAV.kopieDiskCeka = null;
     kopieDiskTedVysledek('Záloha zkopírována na Disk: ' + h.name + '/' + k.soubor + ' (' + kopieDiskVelikost(k.velikostB) + ', '
       + (k.puvod === 'nocni-otisk' ? 'noční otisk ' + k.otisk : 'aktuální stav — noční otisk za posledních 7 dní chybí') + ').'
@@ -2744,6 +2749,26 @@ function kopieDiskLimit(p, klic, krok) {
   });
   return Promise.race([Promise.resolve(p), casovac]).finally(() => clearTimeout(t));
 }
+/* MD2 (#836 N1, revize Fable K70-N3): limit kroku slib nezruší — opuštěné
+ * „stažení a zápis" (15 min) běží dál a může ještě psát soubor na Disk. Druhá
+ * kopie by psala TÝŽ soubor (jméno podle otisku) souběžně. Příznak
+ * KOPIE_DISK.bezi drží slib kopie bez ohledu na limit; uvolní se, až slib
+ * skončí (splněný i odmítnutý). Platí pro tlačítko i kopii po přihlášení. */
+const KOPIE_DISK_BEZI_TEXT = 'Předchozí kopie ještě dobíhá — stažení a zápis zálohy na Disk běží dál i po vypršení limitu'
+  + ' a druhá kopie by psala do téhož souboru. Počkejte, až doběhne, a klikněte znovu, nebo obnovte stránku (F5)'
+  + ' a zkuste to znovu.';
+/* Revize FABLE 2 N1: kopie, která uvízne natrvalo (slib nikdy neskončí),
+ * by příznak držela až do F5. Strop = 2× limit kroku kopie (30 min), pak se
+ * příznak uvolní i bez konce slibu. Bez limitu (limitMs chybí) bez stropu. */
+function kopieDiskBezi(p) {
+  KOPIE_DISK.bezi = p;
+  const ms = KOPIE_DISK.limitMs && KOPIE_DISK.limitMs.kopie;
+  let t = null;
+  const konec = () => { if (t) clearTimeout(t); if (KOPIE_DISK.bezi === p) KOPIE_DISK.bezi = null; };
+  if (ms > 0) t = setTimeout(konec, 2 * ms);
+  p.then(konec, konec);
+  return p;
+}
 function kopieDiskTedSelhani(text) {
   ONLINE_STAV.kopieDiskCeka = { duvod: 'chyba', text: text + (/[.)]$/.test(text) ? '' : '.') };
   kopieDiskTedVysledek(text, 'varovani');
@@ -2793,8 +2818,10 @@ async function onlineKopieDiskAuto(hesloPrihlaseni) {
     : 'prohlížeč nepovolil zápis do složky „' + h.name + '" (po restartu prohlížeče se na právo ptá znovu)');
   if (!hesloPrihlaseni) return kopieDiskCeka('heslo', 'chybí heslo — přihlášení proběhlo z uložené relace '
     + '(obnovení stránky), bez hesla správce server kopii nepřijme');
+  if (KOPIE_DISK.bezi) return kopieDiskCeka('chyba', 'předchozí kopie ještě dobíhá — počkejte, až doběhne,'
+    + ' nebo obnovte stránku (F5) a zkuste to znovu');   // MD2 (#836 N1)
   try {
-    const k = await kopieDiskProved(h, hesloPrihlaseni);
+    const k = await kopieDiskBezi(kopieDiskProved(h, hesloPrihlaseni));
     ONLINE_STAV.kopieDiskCeka = null;
     onlineZprava('Denní kopie zálohy se sama uložila na Disk: ' + h.name + '/' + k.soubor + ' ('
       + kopieDiskVelikost(k.velikostB) + ').' + kopieDiskUklidText(k.uklid));

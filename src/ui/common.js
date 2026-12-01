@@ -2902,6 +2902,8 @@ function nactiZakazku(ev) {
       ZAK = StorageAdapter.importuj(t);
       /* #560: zrušená volba světlíku „zajistí stavba" → „bez" v rozpracovaných variantách. */
       const stavba = (typeof svetlikyStavbaPrevod === 'function') ? svetlikyStavbaPrevod(ZAK) : 0;
+      /* BO #837 (Fable Z2): nesedící příznak „bez opláštění" se zahodí (cena beze změny). */
+      if (typeof oplasteniBezPrevod === 'function') oplasteniBezPrevod(ZAK);
       syncVarianta();
       /* SEC-M16: fotka s odkazem se při importu zahodila — říct to. */
       const fotoVar = (typeof uvodniFotoVarovani === 'function') ? uvodniFotoVarovani(ZAK.fotoZahozena) : '';

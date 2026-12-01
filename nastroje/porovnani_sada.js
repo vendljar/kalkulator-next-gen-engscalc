@@ -14,6 +14,9 @@
  *                      #451) a K36-N2 (zahraniční montáž můstků, #550)
  *          k50:*       K50-N1 (statika opláštění v zahraniční řadě)
  *          k58:*       K58-I2 (šachta bez opláštění, nová × stará kalkulace; MD N5)
+ *          bo:*        BO #837 volba „bez opláštění“ (příznak oplasteni.bez + úschova),
+ *                      jedna i víc šachet — starší sestavení příznak nezná a musí
+ *                      dát týž výsledek (Fable B3/B4)
  *          k40:*       K40-N1 (přepnutí typu šachty / zasklení, čelní sklo; #647)
  *          lak:*       LAK #666 (cena lakování z nabídky lakovny, se zdrojem i bez)
  *          vs:*        víc šachet s výchozími názvy, dokumenty EN/DE (DS #648)
@@ -321,6 +324,22 @@ function npPoBlocich(pole, bloky) {
   return out;
 }
 
+/* BO #837: zadání ve tvaru, jaký uloží volba „bez opláštění“ (podoba dat B):
+ * po stěnách, A–D jeden pás „bez“, světlíky „bez“; s příznakem navíc příznak
+ * a úschova původních stěn a světlíků (nečte je výpočet ani dokument).
+ * Sdílí src/test_bo_bez_oplasteni.js. */
+function boZadani(zad, priznak) {
+  const st = () => ({ odM: 0, pasy: [{ typ: 'bez', doM: null }] });
+  const z = Object.assign(kop(zad), {
+    oplasteni: { rezim: 'poStenach', steny: { A: st(), B: st(), C: st(), D: st() } },
+    nadDvermi: 'bez', svetlikNadDvermi: false, bokyDveri: 'bez' });
+  if (priznak) Object.assign(z.oplasteni, {
+    bez: true,
+    stenyPred: { A: { odM: 0, pasy: [{ typ: 'C.skloCelniKc', doM: null }] }, B: { odM: -0.5, pasy: [{ typ: 'C.cetrisKc', doM: 2 }, { typ: 'C.skloBokyKc', doM: null }] } },
+    svetlikyPred: { nadDvermi: 'sklo', svetlikNadDvermi: true, bokyDveri: 'plech', svetlikyBokyKs: 3 } });
+  return z;
+}
+
 function nova(cislo, nazev) {
   const zak = novaZakazka();
   zak.cislo = cislo; zak.nazevAkce = nazev;
@@ -442,6 +461,35 @@ async function otisky(src, volby) {
       v.data.cenik = Object.assign(cenikZ(false), { cestovniKc: 9000, cisteniKc: 7000, plastKotvyKc: 3000 });
       out[jm + ':' + (f ? 'm2' : 'm1')] = await scenar(zak, v, J, jm + ':' + (f ? 'm2' : 'm1'));
     }
+  }
+
+  /* 3b3) BO #837: volba „bez opláštění“ — příznak a úschova v zadání, jedna
+   *      šachta (nová × stará kalkulace, Model 1 a 2) a víc šachet (bez je jen
+   *      druhá / obě). Starší sestavení příznak nezná: výsledek i dokumenty se
+   *      musí shodovat (SHODA), jinak by starý kód zakázku nacenil jinak. */
+  for (const [jm, nova2] of [['bo:bez-nova', true], ['bo:bez-stara', false]]) {
+    for (const f of [true, false]) {
+      const zak = nova('2026-OPR-CN-9837', 'Porovnání sestavení ' + jm);
+      const v = zak.varianty[0];
+      v.data.ock.zadani = boZadani(Object.assign(v.data.ock.zadani, ZAD, nova2 ? { kalkVerze: 2 } : {}), true);
+      if (!nova2) delete v.data.ock.zadani.kalkVerze;
+      v.data.ock.fixes = f;
+      v.data.cenik = Object.assign(cenikZ(false), { cestovniKc: 9000, cisteniKc: 7000, plastKotvyKc: 3000 });
+      out[jm + ':' + (f ? 'm2' : 'm1')] = await scenar(zak, v, J, jm + ':' + (f ? 'm2' : 'm1'));
+    }
+  }
+  for (const [jm, obe] of [['bo:vs-jen-druha', false], ['bo:vs-obe', true]]) {
+    const zak = nova('2026-OPR-CN-9837', 'Porovnání sestavení ' + jm);
+    const v = zak.varianty[0];
+    Object.assign(v.data.ock.zadani, ZAD, { kalkVerze: 2, typSachty: 'exteriérová', profily: kop((global.PROFILY_VYCHOZI || {})['exteriérová'] || v.data.ock.zadani.profily) });
+    if (obe) v.data.ock.zadani = boZadani(v.data.ock.zadani, true);
+    v.data.ock.fixes = true;
+    v.data.cenik = Object.assign(cenikZ(false), { cestovniKc: 9000, cisteniKc: 7000, plastKotvyKc: 3000 });
+    v.data.ock.nazev = 'Výtah A';
+    const zB = boZadani(Object.assign(kop(global.DEFAULT_ZADANI || v.data.ock.zadani), ZAD, { sirka: 2.4, kalkVerze: 2, typSachty: 'interiérová',
+      profily: kop((global.PROFILY_VYCHOZI || {})['interiérová'] || v.data.ock.zadani.profily) }), true);
+    v.data.ock.dalsi = [{ id: 's_b', nazev: 'Výtah B', ks: 1, zadani: zB }];
+    out[jm + ':m2'] = await scenar(zak, v, J, jm + ':m2');
   }
 
   /* 3c) K40-N1 (#614, #647): přepnutí typu šachty / zasklení s vyřazeným nebo
@@ -680,7 +728,7 @@ function rozdilyPripadu(a, b) {
 
 function skupinaPripadu(jm) {
   const p = jm.split(':')[0];
-  return { fixtura: 'fixtury', scenar: 'scénáře #560 + můstky', k29: 'K29-N1 / #451', k36: 'K36-N2 / #550', k50: 'K50-N1', k58: 'K58-I2 / MD N5', k40: 'K40-N1 / #614', lak: 'LAK #666', vs: 'víc šachet #648', dotisk: 'dotisk #665', proj: 'PROJ #683 / D8', vz: 'víc zákazníků #673/#674', ukazka: 'ukázkové zakázky', fuzz: 'fuzz (semínko)' }[p] || p;
+  return { fixtura: 'fixtury', scenar: 'scénáře #560 + můstky', k29: 'K29-N1 / #451', k36: 'K36-N2 / #550', k50: 'K50-N1', k58: 'K58-I2 / MD N5', bo: 'BO #837 bez opláštění', k40: 'K40-N1 / #614', lak: 'LAK #666', vs: 'víc šachet #648', dotisk: 'dotisk #665', proj: 'PROJ #683 / D8', vz: 'víc zákazníků #673/#674', ukazka: 'ukázkové zakázky', fuzz: 'fuzz (semínko)' }[p] || p;
 }
 
 function porovnej(A, B, volby) {
@@ -818,4 +866,4 @@ if (require.main === module) {
     }
   } catch (e) { console.error('CHYBA: ' + e.message); process.exit(2); }
 }
-module.exports = { otisky, porovnej, tabulka, rozdilyPripadu, nactiOcekavane, SKUPINY, npPoBlocich, docxTextJazyk };
+module.exports = { otisky, porovnej, tabulka, rozdilyPripadu, nactiOcekavane, SKUPINY, npPoBlocich, docxTextJazyk, scenar, nactiStrom, nova, boZadani, cenikSady };

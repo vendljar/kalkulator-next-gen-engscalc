@@ -383,6 +383,91 @@ function oplasteniProhlubenSleduj(z, stara) {
   OPLASTENI_STENY.forEach(k => { z.oplasteni.steny[k].odM = hl > 0 ? -hl : 0; });
   return true;
 }
+/* ŠACHTA BEZ OPLÁŠTĚNÍ (BO #837, J. V. 30. 11. 2026; podoba dat B a Z1–Z6
+ * poradce Fable).
+ *
+ * Třetí volba „Opláštění" vedle „jednotné" a „po stěnách A–D". V datech je to
+ * dnešní „po stěnách" se všemi stěnami „bez" a světlíky „bez" — PLUS příznak
+ * `oplasteni.bez = true`. Příznak je JEN STAV ROZHRANÍ: výpočet ani žádný
+ * dokument ho nečtou (vypocet ho nikde nepoužívá); cena a texty plynou dál ze
+ * stěn a světlíků, takže i starší verze aplikace nacení přesně totéž
+ * (K58-I2 / #775, #800, #815 beze změny).
+ *
+ * Původní rozdělení stěn a volby světlíků se při zapnutí uschovají
+ * (`stenyPred`, `svetlikyPred`) a při návratu na jinou volbu vrátí a smažou.
+ * Úschovu nic jiného nečte.
+ *
+ * NESOULAD SE NEODMÍTÁ (Z2): starší karta prohlížeče příznak nezná a může
+ * uložit změněné stěny nebo světlíky. Příznak proto platí, jen když sedí
+ * (oplasteniBezPlati); jinak je to obyčejné „po stěnách" a příznak
+ * s úschovou se při otevření zakázky zahodí (oplasteniBezSrovnej). */
+const OPL_BEZ_SVETLIKY_KLICE = ['nadDvermi', 'svetlikNadDvermi', 'bokyDveri', 'svetlikyBoky', 'bokyVypln',
+  'svetlikyBokyKs', 'svetlikyBokySirkaMm'];
+function oplasteniBezStenySedi(steny) {
+  if (!steny || typeof steny !== 'object' || Array.isArray(steny)) return false;
+  return OPLASTENI_STENY.every(k => {
+    const st = steny[k];
+    return !!st && typeof st === 'object' && Array.isArray(st.pasy) && st.pasy.length > 0
+      && st.pasy.every(p => !!p && typeof p === 'object' && p.typ === 'bez');
+  });
+}
+function oplasteniBezPlati(z) {
+  const o = z && z.oplasteni;
+  if (!o || typeof o !== 'object' || o.bez !== true || o.rezim !== 'poStenach') return false;
+  return oplasteniBezStenySedi(o.steny) && nadDvermiVypln(z) === 'bez' && bokyVypln(z) === 'bez';
+}
+/* Volba v rozbalovacím seznamu: 'standard' | 'poStenach' | 'bez'. */
+function oplasteniVolba(z) {
+  if (oplasteniBezPlati(z)) return 'bez';
+  return (z && z.oplasteni && z.oplasteni.rezim === 'poStenach') ? 'poStenach' : 'standard';
+}
+/* Přepnutí volby. `c` = ceník varianty (výchozí typy stěn při návratu na po
+ * stěnách bez úschovy). Vrací true, když se zadání změnilo. */
+function oplasteniVolbaNastav(z, volba, c) {
+  if (!z || typeof z !== 'object') return false;
+  if (!z.oplasteni || typeof z.oplasteni !== 'object') z.oplasteni = { rezim: 'standard', steny: null };
+  const o = z.oplasteni;
+  const ted = oplasteniVolba(z);
+  if (volba !== 'bez' && volba !== 'poStenach') volba = 'standard';
+  if (volba === ted) return false;
+  if (volba === 'bez') {
+    const sv = {};
+    OPL_BEZ_SVETLIKY_KLICE.forEach(k => { if (z[k] !== undefined) sv[k] = z[k]; });
+    o.stenyPred = (o.steny && typeof o.steny === 'object') ? JSON.parse(JSON.stringify(o.steny)) : null;
+    o.svetlikyPred = sv;
+    o.rezim = 'poStenach';
+    o.steny = {};
+    OPLASTENI_STENY.forEach(k => { o.steny[k] = { odM: 0, pasy: [{ typ: 'bez', doM: null }] }; });
+    /* `bokyDveri` = nový tvar boků — starší počet stran se pak nečte;
+     * původní hodnoty (i starého tvaru) jsou v úschově. */
+    z.nadDvermi = 'bez'; z.svetlikNadDvermi = false; z.bokyDveri = 'bez';
+    o.bez = true;
+    return true;
+  }
+  if (ted === 'bez') {
+    const sv = (o.svetlikyPred && typeof o.svetlikyPred === 'object') ? o.svetlikyPred : null;
+    if (sv) OPL_BEZ_SVETLIKY_KLICE.forEach(k => {
+      if (Object.prototype.hasOwnProperty.call(sv, k)) z[k] = sv[k]; else delete z[k];
+    });
+    const pred = (o.stenyPred && typeof o.stenyPred === 'object' && !Array.isArray(o.stenyPred)) ? o.stenyPred : null;
+    o.steny = pred || (volba === 'poStenach' ? oplasteniStenyVychozi(z, c) : null);
+    delete o.bez; delete o.stenyPred; delete o.svetlikyPred;
+  }
+  o.rezim = volba;
+  if (volba === 'poStenach' && (!o.steny || typeof o.steny !== 'object')) o.steny = oplasteniStenyVychozi(z, c);
+  return true;
+}
+/* Z2: příznak, který nesedí (starší karta změnila stěny nebo světlíky),
+ * se zahodí i s úschovou — rozhraní ukáže „po stěnách", cena se nemění.
+ * Vrací true, když zadání změnila. */
+function oplasteniBezSrovnej(z) {
+  const o = z && z.oplasteni;
+  if (!o || typeof o !== 'object') return false;
+  const ma = o.bez !== undefined || o.stenyPred !== undefined || o.svetlikyPred !== undefined;
+  if (!ma || oplasteniBezPlati(z)) return false;
+  delete o.bez; delete o.stenyPred; delete o.svetlikyPred;
+  return true;
+}
 /* Řádky kalkulace ze součtu ploch podle typu. Pořadí je dané pořadím
  * v OPLASTENI_TYPY, aby se kalkulace nepřeskupovala podle toho, kterou
  * stěnu obchodník vyplnil dřív; „jiné" jdou nakonec, abecedně. */
@@ -3033,4 +3118,4 @@ function cenikMigraceLeseni(cenik) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { vypocet, lakNabidkaCastka, profilyNezname, mustkyPocet, mustkySkupiny, mustekSkupinaOciste, mustekSkupinaNova, mustkyNaSkupiny, mustkyCenikSkladebny, mustkyProvedeniMimoVychozi, MUSTEK_PODLAHY, MUSTEK_ZABRADLI, MUSTEK_KOTVENI, MUSTKY_SKLADBA_KLICE, MUSTEK_RADEK, MUSTKY_SKUPIN_MAX, MUSTEK_TEXT_MAX, mustkyCenikNovy, mustkyRozpad, mustekDelkaMm, mustekSloupVychoziM, MUSTEK_SLOUP_ODPOCET_M, cenikMigraceMustku, mustkyCenikKontrola, MUSTEK_REF_SIRKA_MIN_MM, MUSTEK_REF_SIRKA_MAX_MM, MUSTKY_CENIK_KLICE, MUSTEK_DELKA_VYCHOZI_MM, nadDvermiVypln, bokyVypln, NAD_DVERMI_VOLBY, NAD_DVERMI_NABIDKA, svetlikyStavbaNaBez, BOKY_VYPLN_VOLBY, BOKY_DVERI_VOLBY, bokyPocet, bokyPocetAuto, bokyPocetRucni, bokyPocetRucne, bokySirkaRucniMm, svetlikyBokyMigrace, DEFAULT_ZADANI, DEFAULT_CENIK, OPLASTENI_TYPY, oplasteniTypy, oplasteniVychoziTyp, OPLASTENI_STENY, oplasteniStenyVychozi, oplasteniPasyMeze, oplasteniProhlubenVse, oplasteniProhlubenNastav, oplasteniProhlubenSleduj, PROFILY_VYCHOZI, CEIL, cenikMigraceLeseni, cenikMigraceStatikyOpl, kalkNova, statikaOplZahrnuta, statikaOplSazba, statikaOplVolby, cenikDoplnKlice, CENIK_NEDOPLNOVAT, skloVolba, skloMigraceNazvu, SKLO_VSG441, SKLO_VSG442, nastupisteCelkem, patraProVypocet, LESENI_ODSTUP_M };
+if (typeof module !== 'undefined') module.exports = { vypocet, lakNabidkaCastka, profilyNezname, mustkyPocet, mustkySkupiny, mustekSkupinaOciste, mustekSkupinaNova, mustkyNaSkupiny, mustkyCenikSkladebny, mustkyProvedeniMimoVychozi, MUSTEK_PODLAHY, MUSTEK_ZABRADLI, MUSTEK_KOTVENI, MUSTKY_SKLADBA_KLICE, MUSTEK_RADEK, MUSTKY_SKUPIN_MAX, MUSTEK_TEXT_MAX, mustkyCenikNovy, mustkyRozpad, mustekDelkaMm, mustekSloupVychoziM, MUSTEK_SLOUP_ODPOCET_M, cenikMigraceMustku, mustkyCenikKontrola, MUSTEK_REF_SIRKA_MIN_MM, MUSTEK_REF_SIRKA_MAX_MM, MUSTKY_CENIK_KLICE, MUSTEK_DELKA_VYCHOZI_MM, nadDvermiVypln, bokyVypln, NAD_DVERMI_VOLBY, NAD_DVERMI_NABIDKA, svetlikyStavbaNaBez, BOKY_VYPLN_VOLBY, BOKY_DVERI_VOLBY, bokyPocet, bokyPocetAuto, bokyPocetRucni, bokyPocetRucne, bokySirkaRucniMm, svetlikyBokyMigrace, DEFAULT_ZADANI, DEFAULT_CENIK, OPLASTENI_TYPY, oplasteniTypy, oplasteniVychoziTyp, OPLASTENI_STENY, oplasteniStenyVychozi, oplasteniPasyMeze, oplasteniProhlubenVse, oplasteniProhlubenNastav, oplasteniProhlubenSleduj, OPL_BEZ_SVETLIKY_KLICE, oplasteniBezStenySedi, oplasteniBezPlati, oplasteniVolba, oplasteniVolbaNastav, oplasteniBezSrovnej, PROFILY_VYCHOZI, CEIL, cenikMigraceLeseni, cenikMigraceStatikyOpl, kalkNova, statikaOplZahrnuta, statikaOplSazba, statikaOplVolby, cenikDoplnKlice, CENIK_NEDOPLNOVAT, skloVolba, skloMigraceNazvu, SKLO_VSG441, SKLO_VSG442, nastupisteCelkem, patraProVypocet, LESENI_ODSTUP_M };
