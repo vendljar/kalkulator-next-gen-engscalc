@@ -7,12 +7,18 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "2e3328ab",
-  "verze": "v30.11.7",
+  "sha": "b00e0b6b",
+  "verze": "v30.11.8",
   "datum": "30. 11. 2026"
  },
- "test_navic_commitu": 63,
+ "test_navic_commitu": 70,
  "v_testu_ne_v_main": [
+  {
+   "id": "839",
+   "typ": "nalez",
+   "nazev": "Historie prodeje (prodServer cislo) u zakázky jen PROJ zapisuje předlohu čísla OCK místo čísla PROJ",
+   "verze": "v30.11.8"
+  },
   {
    "id": "838",
    "typ": "nalez",

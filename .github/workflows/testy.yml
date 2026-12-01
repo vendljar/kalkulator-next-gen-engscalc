@@ -56,7 +56,7 @@ permissions:
 jobs:
   testy:
     runs-on: ubuntu-24.04  # pevně: ubuntu-latest = 26.04 od 19. 10. 2026, Playwright tam Chromium neinstaluje
-    timeout-minutes: 45
+    timeout-minutes: 70   # SV-CI1 (1. 12. 2026): job trval 45+ min (Testy #222, #226 zrušeny limitem); Z1a ho zkrátí
     # Adresa hlavního správce se bere z proměnné prostředí, ne z konstanty
     # v repozitáři (ten je veřejný). Testům stačí SMYŠLENÁ adresa — ověřují
     # pravidla, ne konkrétní účet. Ostrý i testovací web mají svou v Netlify.
@@ -138,13 +138,15 @@ jobs:
   # Mutační testování VÝPOČETNÍHO JÁDRA (nález N19, 23. 9. 2026): mutace_jadro.mjs
   # pouští sady, které se na jádro odkazují, pro každou ze ~76 mutací.
   # 527 / 3 ≈ 176 mutací na část; limit 75 min (celé jádro se do 45 min nevešlo).
+  # SV-CI1 (1. 12. 2026): 1625 mutací / 3 → části 1 a 2 zrušil limit 75 min (Testy #226);
+  # 6 částí ≈ 270 mutací ≈ 40 min na část.
   mutace-jadro:
     runs-on: ubuntu-24.04  # pevně: ubuntu-latest = 26.04 od 19. 10. 2026, Playwright tam Chromium neinstaluje
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        cast: ['1/3', '2/3', '3/3']
+        cast: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     name: mutace-jadro (část ${{ matrix.cast }})
     env:
       KNG_MUTACE_CAST: ${{ matrix.cast }}

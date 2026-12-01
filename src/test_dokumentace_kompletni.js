@@ -176,8 +176,9 @@ test('(b) verze Node ' + node + ' jako v netlify.toml', !!node && TEXT.includes(
 const nodeAkce = (cti(path.join(KOREN, '.github', 'workflows', 'testy.yml')) || '').match(/cast: \[([^\]]*)\]/g) || [];
 /* T2 #543 (2. 11. 2026): server 16 částí (dřív 10, části přes limit 90 min).
  * CI-24 (23. 11. 2026): server 24 částí; CI-32 (24. 11. 2026): server 32 částí (1852 mutací, 2 části z 24 přes limit 100 min). */
-test('(b) části mutací v Actions (server 32, jádro 3)', nodeAkce.length >= 2 && /'32\/32'/.test(nodeAkce[0]) && /'3\/3'/.test(nodeAkce[1])
-  && TEXT.includes('mutace serveru v 32 částech') && TEXT.includes('mutace jádra ve 3 částech'), nodeAkce);
+/* SV-CI1 (1. 12. 2026): jádro 6 částí (1625 mutací, části 1–2 ze 3 přes limit 75 min). */
+test('(b) části mutací v Actions (server 32, jádro 6)', nodeAkce.length >= 2 && /'32\/32'/.test(nodeAkce[0]) && /'6\/6'/.test(nodeAkce[1])
+  && TEXT.includes('mutace serveru v 32 částech') && TEXT.includes('mutace jádra v 6 částech'), nodeAkce);
 const role = (SD.match(/export const ROLE = \[([^\]]*)\]/) || [])[1].match(/'([^']+)'/g).map(r => r.slice(1, -1));
 const matice = tabulky(kap('kap-p-uzivatele')).find(t => /Matice práv/.test(t.titulek || ''));
 test('(b) matice práv má sloupec pro každou roli z kódu', !!matice && role.every(r => matice.hlavicka.includes(r)), role);
