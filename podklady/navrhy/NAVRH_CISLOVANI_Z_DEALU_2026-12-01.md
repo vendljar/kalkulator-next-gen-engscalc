@@ -125,9 +125,10 @@ porovnání sestavení musí dát SHODA; mění se **text dokumentu** (číslo S
 
 ## Rozhodnuto J. V. 1. 12. 2026
 
-Zdroj: `podklady/ROZHODNUTI_LOG.md` (řádek #850). Ve všech osmi otázkách platí doporučená varianta (a).
+Zdroj: `podklady/ROZHODNUTI_LOG.md` (řádek #850). Platí doporučená varianta (a) kromě O1; O9, O10, P1 a P3 doplněny po revizi FABLE 2.
 
-- **O1** Bez dealu jde počítat, tisk nabídky až po navázání na deal; ruční stará řada přechodně do 31. 1. 2027.
+- **O1** ~~tisk až po navázání~~ — **ZMĚNĚNO po revizi FABLE 2 na variantu b:** bez dealu jde nabídku vytisknout
+  se starou ruční řadou s upozorněním; číslo z dealu je výchozí cesta (přehodnotit po zkušenosti).
 - **O2** Deal je vždy jen OPR, nebo jen OVP; kombinovaná zakázka = dva dealy, dvě čísla (`OPR-CN-444` + `OVP-CN-445`).
 - **O3** Bez roku a bez mezer.
 - **O4** `SOD-OPR-CN-444`, objednávka PROJ `OBJ-OVP-CN-445`; na testu `TEST-OPR-CN-444`.
@@ -136,3 +137,11 @@ Zdroj: `podklady/ROZHODNUTI_LOG.md` (řádek #850). Ve všech osmi otázkách pl
 - **O7** Tvar `ŘADA-CN-n` smí nést jen kalkulace navázaná na deal n; ruční vepsání jinde zakázat (aplikace i server).
 - **O8** Dávka #850 hned po KLP. Přepis `CN-<id>` (KL-I1) koordinace z KLP pozdržela a **převezme ho #850**
   (§ 3 „Vztah k dávce KLP“ tím platí v obráceném pořadí: rozpoznání `CN-<id dealu>` napíše #850).
+- **O9** Neodeslaná kalkulace s číslem z dealu po zrušení vazby / odpojení / přepojení dostane štítek
+  „k odstranění“; číslo se uvolní až jejím smazáním. Odeslanou přepojí jen administrátor s upozorněním;
+  webhook to řekne jasnou větou (nahrazuje R11 a R12 v § 3).
+- **O10 (mez B289)** Webhook smí zapsat číslo do pole CN dealu jen do prázdného pole nebo přes
+  „CN-<id téhož dealu>“; číslo kalkulace se odvozuje jen z ID dealu.
+- **P1** Invariant „ŘADA-CN-n jen s pdDealId = n“ se kontroluje jen při vzniku nebo změně čísla.
+- **P3** Tolerance „CN-<id>“ v odeslání, prodeji i webhooku; po PATCH deal znovu přečíst (podle revize
+  FABLE 2, předáno koordinací).
