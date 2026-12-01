@@ -342,6 +342,11 @@ export function vzServerKontrola(stara, zak, volby = {}) {
     return { status: 400, chyba: 'Zakázka nese ' + G.vzTvarText(zak.vzZahozeno) };
   let st = stara;
   if (st && typeof G.importZakazka === 'function') { try { st = G.importZakazka(JSON.parse(JSON.stringify(st))); } catch (e) { st = stara; } }
+  /* KLP N1: ruční hodnoty KL jen existujících zákazníků — i s vypnutou funkcí. */
+  if (typeof G.vzServerKlHodnoty === 'function') {
+    const kl = G.vzServerKlHodnoty(st, zak, { obnova: volby.obnova });
+    if (kl) return kl;
+  }
   if (!volby.zapnuto) {
     if (G.vzPodpis(zak) !== G.vzPodpis(st)) {
       /* D4 (dorevize Fable): nejčastější příčina s VYP je smazaná varianta,

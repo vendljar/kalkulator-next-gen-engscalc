@@ -1188,25 +1188,31 @@ function vzServerZakaznici(stara, zak, relace, volby) {
         + '", který nevyhrál, se už nemění (' + zm.join(', ') + ').' };
     }
   }
-  /* KLP N1 (revize Fable 1. 12. 2026): ruční hodnoty krycího listu jen pro
-   * EXISTUJÍCÍ zákazníky — pod neexistujícím id („z9“) by zámek prodané varianty
-   * volné pole pustil (zamekDataPorovnani) a uložil se nikomu nepatřící údaj.
-   * Hodnoty odstraněného zákazníka v zamčené variantě (doklad) zůstat smějí,
-   * jen beze změny proti uložené verzi. Obnova beze změny. */
-  if (!o.obnova) {
-    const sVar = id => ((stara && Array.isArray(stara.varianty)) ? stara.varianty : []).find(x => vzObj(x) && x.id === id);
-    for (const v of (Array.isArray(zak.varianty) ? zak.varianty : [])) {
-      if (!vzObj(v) || !vzObj(v.data)) continue;
-      for (const list of ['kryci', 'kryciProj']) {
-        const hz = vzObj(v.data[list]) && vzObj(v.data[list].hodnotyZakaznika) ? v.data[list].hodnotyZakaznika : null;
-        if (!hz) continue;
-        const sv = sVar(v.id);
-        const shz = sv && vzObj(sv.data) && vzObj(sv.data[list]) && vzObj(sv.data[list].hodnotyZakaznika) ? sv.data[list].hodnotyZakaznika : {};
-        for (const id of Object.keys(hz)) {
-          if (tedIds.has(id)) continue;
-          if (JSON.stringify(shz[id]) !== JSON.stringify(hz[id]))
-            return { status: 400, chyba: 'krycí list nese údaje zákazníka ' + id + ', který v zakázce není.' };
-        }
+  return null;
+}
+
+/* KLP N1 (revize Fable 1. 12. 2026): ruční hodnoty krycího listu jen pro
+ * EXISTUJÍCÍ zákazníky — pod neexistujícím id („z9“) by zámek prodané varianty
+ * volné pole pustil (zamekDataPorovnani) a uložil se nikomu nepatřící údaj.
+ * Hodnoty odstraněného zákazníka v zamčené variantě (doklad) zůstat smějí,
+ * jen beze změny proti uložené verzi. Běží VŽDY (i s vypnutou funkcí víc
+ * zákazníků — zakazka_kontrola vzServerKontrola), obnova beze změny.
+ * Vrací { status, chyba } nebo null. */
+function vzServerKlHodnoty(stara, zak, volby) {
+  if ((volby || {}).obnova || !zak || typeof zak !== 'object') return null;
+  const tedIds = new Set(vzZakaznici(zak).map(z => z.id));
+  const sVar = id => ((stara && Array.isArray(stara.varianty)) ? stara.varianty : []).find(x => vzObj(x) && x.id === id);
+  for (const v of (Array.isArray(zak.varianty) ? zak.varianty : [])) {
+    if (!vzObj(v) || !vzObj(v.data)) continue;
+    for (const list of ['kryci', 'kryciProj']) {
+      const hz = vzObj(v.data[list]) && vzObj(v.data[list].hodnotyZakaznika) ? v.data[list].hodnotyZakaznika : null;
+      if (!hz) continue;
+      const sv = sVar(v.id);
+      const shz = sv && vzObj(sv.data) && vzObj(sv.data[list]) && vzObj(sv.data[list].hodnotyZakaznika) ? sv.data[list].hodnotyZakaznika : {};
+      for (const id of Object.keys(hz)) {
+        if (tedIds.has(id)) continue;
+        if (JSON.stringify(shz[id]) !== JSON.stringify(hz[id]))
+          return { status: 400, chyba: 'krycí list nese údaje zákazníka ' + id + ', který v zakázce není.' };
       }
     }
   }
@@ -1923,6 +1929,6 @@ if (typeof module !== 'undefined' && module.exports)
     vzKlVlastni, vzKlZapis, vzKlZmrazeno, vzKlOznacPole, vzKlRucni, vzKlZapisRucni, vzKlOdstranZakaznika, vzKlUklid,
     vzTiskyHistorie, vzOdeslanoKdykoli, vzNecoOdeslano, vzOdstranKolapsDuvod, vzKlPoleZakaznika, vzKlZafixuj, vzKlJenZakaznika,
     vzVariantaBezCizichKl, vzRidiciSmiMenit, vzProdanaVarianta, vzProdanoKomu, vzRidiciZamceno, vzVariantaOdeslanaKomu, vzProdejNelze,
-    vzProdej, vzObnov, vzProdejPredPo, vzProdejSodPrazdna, VZ_PRODEJ_SOD_KONTROLA, vzProdejServer, vzServerRidici, vzServerKolaps, vzTypSmluvni, vzTiskKomuDokumentu, vzKlSdilenaText,
+    vzProdej, vzObnov, vzServerKlHodnoty, vzProdejPredPo, vzProdejSodPrazdna, VZ_PRODEJ_SOD_KONTROLA, vzProdejServer, vzServerRidici, vzServerKolaps, vzTypSmluvni, vzTiskKomuDokumentu, vzKlSdilenaText,
     VZ_T1_DRUHY, vzVariantaKomu, vzVariantaDruh, vzT1Stitek, vzT1PopisVarianty, vzT1Kandidati, vzT1Nastav, vzIcoNorm,
     vzOrgDealuId, vzOrgNesedi, vzOrgNesediText, vzServerInvariant, VZ_T1_OBNOVTE, VZ_ORG_DEALU_POLE, vzOrgDealuNorm, vzOrgDealuZnama };

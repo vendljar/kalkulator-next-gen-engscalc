@@ -144,6 +144,14 @@ console.log('===== KL-N2: pole SoD po Prodáno =====');
     test('po tisku SoD: kontaktní osoba zákazníka dál projde (200)', r.status === 200, [r.status, r.chyba]);
   }
 }
+console.log('===== N1: ruční hodnoty KL neexistujícího zákazníka (funkce víc zákazníků vypnutá) =====');
+{
+  const o = await odeslana('KLP N1');
+  await uloz(prodej(o.zak), cO, o.razitko);
+  const r = await zmen(o, (h, a) => { a.varianty[0].data.kryci.hodnotyZakaznika = { z9: { objKopie1: 'nikdo@priklad.cz' } }; });
+  test('N1 VYP: hodnotyZakaznika pod neexistujícím z9 → 400, nic se neuloží', r.status === 400 && /z9/.test(r.chyba || '')
+    && !((await nacti(o.soubor, cO)).varianty[0].data.kryci.hodnotyZakaznika), [r.status, r.chyba]);
+}
 console.log('===== U1.3: prodej ze staré kopie =====');
 {
   const o = await odeslana('KLP stara kopie');
