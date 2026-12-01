@@ -20,9 +20,18 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   Ověření jen čte deal ze záznamu (do Pipedrive nic), strop pokusů, po změně vazby 409 `jinyDeal`, souběh
   s novým zápisem nic nepřepíše. Deal v pozdější fázi (fáze se neposouvá) se neověřuje; nový zápis bez posunu
   starý výsledek smaže.
-- Testy: `netlify/test_fo_842_faze_odeslani.mjs` 29/0 (simulátor s automatizací 23 → 22; pojistka: se starým
+- **Simulátor: skutečná automatizace „Povinný kontakt v5“** (snímky J. V. 1. 12.) jako předvolba
+  `PD_SIM_POVINNY_KONTAKT_V5`: fáze 23–26 nebo stav vyhraný, kontaktní osoba bez telefonu a e-mailu → fáze
+  Zkontaktováno (22), stav otevřený a poznámka „UPOZORNĚNÍ PIPEDRIVE: …“. Ověření po odeslání i po prodeji (#826)
+  návrat pozná („vracena“, text J. V.); s kontaktem fáze zůstane. Pojistka: se starým simulátorem test FO 2 FAIL,
+  test #826 1 FAIL.
+- Testy: `netlify/test_fo_842_faze_odeslani.mjs` 34/0 (simulátor s automatizací 23 → 22 i v5; pojistka: se starým
   kódem 5 FAIL a pád), `src/test_fo_842_ui.js` 13/0 (pojistka: 4 FAIL a pád), `test_po_116_odeslani` upraven
-  vědomě (Fáze dealu už není mezi zapsanými, `faze: overuje`). Mutace [FO] 16/16 chycených (ekvivalentní mutace zdvojené kontroly v `overFazi` vypuštěna, kontrola jen v očistě); zadání mutace [PO] „výhradní úsek dealu“ upraveno na nový řádek (chycená).
+  vědomě (Fáze dealu už není mezi zapsanými, `faze: overuje`). `test_pd3_826_faze` 43/0 (+ scénář v5). Mutace [FO] 16/16 chycených (ekvivalentní mutace zdvojené kontroly v `overFazi` vypuštěna, kontrola jen v očistě); zadání mutace [PO] „výhradní úsek dealu“ upraveno na nový řádek (chycená).
+- Kolo `--bez-mutaci --proti origin/test` (nad 9e65b68): porovnání **SHODA 401/401**; sady 482/1/2 — jediná
+  selhaná `test_roadmapa.js` (#843 verze „—“, z integrace e2c602c); kontrola verze a 2 statické kontroly hlásí
+  totéž + `verze.txt` 30.11.8 × datum 1. 12. (verzi přidělí koordinace). Obojí převzato ze základu, ne z FO.
+  Změna simulátoru po kole nemění sestavení (jen testovací knihovna serveru).
 
 ## v30.11.8 — MD2 — drobnosti #839 a K70-N3 N1 (#836), větev claude/md2-drobnosti
 
