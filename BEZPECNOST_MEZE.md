@@ -1961,6 +1961,22 @@ Meze B220–B229 přidělila koordinace etapám VZ; E0 bere B220.
   escapuje). Volání z obrazovky po prodeji (`vzPoProdejiPd`) zapojí háček
   E4 (#603); do té doby se akce volá jen tlačítkem „Zkusit zápis znovu“.
   Přijato J. V. 25. 11. 2026 jako zbytková mez (#636): duplicitní organizace se v Pipedrive sloučí ručně.
+  **Doplněk KLP (#847, 1. 12. 2026; číslo nové meze přidělí koordinace, potvrdí J. V. jako B284):**
+  kontakty dealu po prodeji jinému zákazníkovi se mění — ale NE v `pd_org_vitez`
+  (ten dál osoby nečte ani nemění), nýbrž v zápisu PRODEJE (`/api/pd/prodej`,
+  `netlify/lib/pd_kontakty_vitez.mjs`), tedy jen po potvrzení náhledu „dnes /
+  nově“ s otiskem (PATCH nese i `person_id`). Režim platí jen u víc zákazníků,
+  když server sám zapsal organizaci vítěze (`pdOrgVitez` „zapsano“ pro tento
+  deal) a deal ji pořád má (`org_id`); prodej řídícímu („shoda“) a jeden
+  zákazník = beze změny (kontakty jen do prázdného, PD2). V režimu: Kontakt
+  smluvní / obchodní / technický (osoba podle e-mailu z KL vítěze) a Druhý
+  podepisující + Zmocnitel (podle jména) se zapíší i do vyplněného pole, ale
+  jen osoba ORGANIZACE VÍTĚZE (`organization.id` z odpovědi hledání);
+  nenalezená nebo víc shod = pole se vymaže s větou; nic se nezakládá;
+  nedoběhlé hledání = beze změny. Kontaktní osoba dealu = smluvní kontakt
+  vítěze; nenalezený = osoba se NEmaže (smazání by spustilo automatizaci,
+  která vrací fázi — K70-B-I1), náhled varuje. Rozsah polí a mazání osoby dealu
+  jsou konstanty k potvrzení J. V. (otázky C a D). Do protokolu jen názvy polí.
 - **B221 — E1 (#600, 16. 11. 2026): obrazovka víc zákazníků hlídá práva jen
   v prohlížeči.** Tlačítko „Přidat zákazníka“, formulář, přepínač a karta
   „Zákazníci zakázky“ (`src/ui/vice_zakazniku_ui.js`) se ukážou jen se

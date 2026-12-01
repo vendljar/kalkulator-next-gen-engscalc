@@ -825,6 +825,9 @@ async function vzProdejPotvrd(ano) {
   if (typeof progZprava === 'function') progZprava('Prodáno zákazníkovi ' + nazev + '.');
   render();
   await vzPoProdeji(ZAK);
+  /* KL-I3 (#848): náhled zápisu prodeje až PO zápisu organizace vítěze (náhled
+   * pak vidí novou organizaci a kontakty vítěze) — jednou, stejný strop jako ručně. */
+  if (typeof prodPdUiNahled === 'function' && typeof prodPdUiMuze === 'function' && prodPdUiMuze() && ZAK.pdDealId) await prodPdUiNahled();
 }
 
 /* HÁČEK PO ULOŽENÍ PRODEJE (návrh § 7.4): u zakázky s víc zákazníky zápis

@@ -391,7 +391,7 @@ function prodUiNahledHtml(v, strana) {
  * nic nezapíše (409) a náhled se složí znovu. Cizí číslo nabídky v dealu
  * (#115 B) zápis zastaví — převzít jde jen vědomým tlačítkem s potvrzením.
  * Výsledek (zapsáno / chyba s důvodem) píše server do záznamu prodeje. */
-const PROD_PD = { nacita: false, chyba: '', data: null, zak: null, varianta: '', telo: null };
+const PROD_PD = { nacita: false, chyba: '', data: null, zak: null, soubor: '', varianta: '', telo: null };
 function prodPdUiMuze() {
   return typeof pdnPodklad === 'function' && typeof pdnUiOnline === 'function' && pdnUiOnline()
     && !(typeof pdnUiSmi === 'function' && !pdnUiSmi()) && typeof ONLINE_STAV !== 'undefined' && !!ONLINE_STAV.soubor;
@@ -405,7 +405,7 @@ function prodPdUiNahled() {
   const telo = { soubor: ONLINE_STAV.soubor, akce: 'nahled', zdroje: pod.zdroje };
   PROD_PD.nacita = true; PROD_PD.chyba = ''; render();
   return onlineApi('/api/pd/prodej', telo)
-    .then(d => { PROD_PD.data = d; PROD_PD.zak = ZAK; PROD_PD.varianta = p.v.id; PROD_PD.telo = telo; return true; })
+    .then(d => { PROD_PD.data = d; PROD_PD.zak = ZAK; PROD_PD.soubor = telo.soubor; PROD_PD.varianta = p.v.id; PROD_PD.telo = telo; return true; })
     .catch(e => { PROD_PD.chyba = (e && e.message) || String(e); PROD_PD.data = null; return false; })
     .then(x => { PROD_PD.nacita = false; render(); return x; });
 }
@@ -524,13 +524,22 @@ function prodPdUiHtml(p) {
     hodnota dealu a přesun do fáze Vyhrané k podpisu SoD; stav dealu „Vyhrané“ se mění až po doručení podepsané SoD
     v Pipedrive): <b>${esc(stav)}</b>${kdy}${pd.stav === 'chyba' && pd.duvod ? ` — ${esc(pd.duvod)}` : ''}</div>${fazeBlok}`;
   if (!prodPdUiMuze()) return hlava + `<div class="note">Zápis do Pipedrive jde online s právem „Pipedrive: čtení a zápis do vlastních obchodních případů“.</div>`;
-  if (PROD_PD.zak !== ZAK || PROD_PD.varianta !== p.v.id) { PROD_PD.data = null; PROD_PD.chyba = ''; PROD_PD.telo = null; }
+  /* KL-I3 (#848): náhled patří ZAKÁZCE (soubor) a variantě, ne objektu ZAK —
+   * uložení / znovunačtení téže zakázky (autosave, onlineOtevri, Zpět) objekt
+   * vymění a načtený náhled se dřív tiše zahodil (karta zůstala bez náhledu
+   * a bez chyby). Otisk náhledu hlídá server (změna dealu i podkladu → 409). */
+  const soubor = typeof ONLINE_STAV !== 'undefined' ? String(ONLINE_STAV.soubor || '') : '';
+  if (PROD_PD.soubor !== soubor || PROD_PD.varianta !== p.v.id) { PROD_PD.data = null; PROD_PD.chyba = ''; PROD_PD.telo = null; PROD_PD.soubor = soubor; PROD_PD.varianta = p.v.id; }
+  PROD_PD.zak = ZAK;
   const d = PROD_PD.data;
-  const popisBtn = pd.stav === 'chyba' ? 'Zkusit zápis znovu' : pd.stav === 'zapsano' ? 'Porovnat s Pipedrive znovu' : 'Ukázat, co se zapíše do Pipedrive';
+  const popisBtn = pd.stav === 'chyba' ? 'Zkusit zápis znovu' : pd.stav === 'zapsano' ? 'Porovnat s Pipedrive znovu' : 'Načíst náhled zápisu';
   const btnNahled = `<button class="mini" id="prodPdNahled" onclick="prodPdUiNahled()" ${PROD_PD.nacita ? 'disabled' : ''}>
     ${PROD_PD.nacita ? '⏳ Pracuji…' : (d ? 'Načíst znovu' : popisBtn)}</button>`;
   const chybaBlok = PROD_PD.chyba ? `<div class="note" id="prodPdChyba" style="color:var(--red, #c0392b)">${esc(PROD_PD.chyba)}</div>` : '';
-  if (!d) return hlava + chybaBlok + `<div class="btns" style="margin:6px 0">${btnNahled}</div>`;
+  /* KL-I3: bez náhledu karta řekne proč a nabídne ho načíst (dřív prázdno). */
+  const bezNahledu = PROD_PD.nacita || PROD_PD.chyba ? '' : `<div class="note" id="prodPdBezNahledu">Náhled zápisu do Pipedrive ${pd.stav === 'zapsano'
+    ? 'se po zápisu nenačítá sám' : 'se zatím nenačetl'} — načtěte ho tlačítkem „${pd.stav === 'ceka' || !pd.stav ? 'Načíst náhled zápisu' : popisBtn}“.</div>`;
+  if (!d) return hlava + chybaBlok + bezNahledu + `<div class="btns" style="margin:6px 0">${btnNahled}</div>`;
   const nelze = d.zastaveno ? 'Zápis se neprovede: ' + d.zastaveno : !d.zapisPovolen ? 'Zápis do Pipedrive je na serveru vypnutý (PIPEDRIVE_ZAPIS) — nic se neodešle.' : '';
   const cizi = d.cizi ? `<div class="note" id="prodPdCizi" style="color:var(--red, #c0392b)"><b>Deal patří nabídce ${esc(d.cizi.cislo)}</b>
     (Číslo nabídky v dealu). Zápis se zastaví — deal jde převzít jen vědomě tlačítkem „Převzít deal a zapsat“.</div>` : '';

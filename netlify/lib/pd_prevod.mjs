@@ -217,6 +217,7 @@ export const PD_PLATBA_BEZ_MILNIKU = 'nový plán plateb tento milník nemá —
 const maPlatby = (z) => !!(z && z.platby && typeof z.platby === 'object' && !Array.isArray(z.platby));
 const platbaVymazat = (def, strana, zdroj, surova) => PD_PLATBY_MAZAT && def.prevod === 'platba' && strana === 'proj'
   && maPlatby(zdroj) && !pdPrazdne(surova);
+export const PD_KONTAKT_VITEZ_PREPIS_TEXT = 'organizace dealu je vítěz — kontakt se přepíše na osobu vítěze';
 /* SPLÁTKY U ZAKÁZKY JEN PROJ (KL-I1 #846, J. V. 1. 12. 2026): pole s `mazatProj`
  * (První / Druhá / Třetí splátka) se u zakázky BEZ strany OCK vymažou, má-li je
  * deal vyplněné — platby PROJ nesou Platba 1–8 a Platební kalendář. Strana se
@@ -300,6 +301,8 @@ export function pdDoPd(def, strana, zdroj, popis, spolecne = {}) {
   if (def.prevod === 'dohledani') {
     const d = spolecne.dohledano && spolecne.dohledano[def.klic];
     if (d && Number.isInteger(d.id) && d.id > 0) return { hodnota: d.id };
+    /* KL-I2 (#847): osoba vítěze v Pipedrive není → pole se vymaže (null) s větou. */
+    if (d && d.duvod && d.vymazat === true) return { hodnota: null, pozn: String(d.duvod) };
     if (d && d.duvod) return { duvod: String(d.duvod) };
     return { duvod: 'osobu / organizaci dohledá v Pipedrive až zápis', neovereno: true };
   }
@@ -562,8 +565,10 @@ export function pdNanecisto(definice, strany, pole, spolecne = {}, zdroje = {}) 
         r.stav = 'zapise';
         r.hodnota = vybrano.v.hodnota;
         const dohl = def.prevod === 'dohledani' && spolecne.dohledano && spolecne.dohledano[def.klic];
-        r.hodnotaText = vybrano.v.hodnota === null ? '(vyprázdnit výběr)'
+        r.hodnotaText = vybrano.v.hodnota === null ? (vybrano.v.pozn ? '(vymaže se)' : '(vyprázdnit výběr)')
           : (dohl && dohl.text) ? String(dohl.text) : pdZobraz(vybrano.v.hodnota, popis, spolecne);
+        if (vybrano.v.pozn) r.duvod = vybrano.v.pozn;
+        else if (def.orgVitez && def.prevod === 'dohledani') r.duvod = PD_KONTAKT_VITEZ_PREPIS_TEXT;
       }
       if (def.prevod === 'dohledani' && vybrano.v.neovereno && popis) r.stav = 'neovereno';
     } else if (!mapa[def.klic]) {

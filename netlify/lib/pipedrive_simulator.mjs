@@ -409,7 +409,12 @@ async function pdSimFetchVnitrni(url, init = {}) {
       /* Organizace dealu (VZ-E5b #605): jen existující nesmazaná, kontrola PŘED zápisem. */
       const orgNova = telo.org_id === undefined ? null : D.organizace.find((o) => o.id === telo.org_id && o.is_deleted !== true);
       if (telo.org_id !== undefined && !orgNova) return chyba(400, 'Invalid org_id');
+      /* Kontaktní osoba dealu (KLP #847): jen existující aktivní osoba, null = bez osoby (jako v API). */
+      const osobaNova = telo.person_id === undefined || telo.person_id === null ? null
+        : (D.osoby || []).find((o) => o.id === telo.person_id && o.active_flag !== false);
+      if (telo.person_id !== undefined && telo.person_id !== null && !osobaNova) return chyba(400, 'Invalid person_id');
       Object.assign(deal.custom_fields, telo.custom_fields || {});
+      if (telo.person_id !== undefined) deal.person_id = osobaNova ? osobaNova.id : null;
       if (fazeNova) { deal.stage_id = fazeNova.id; deal.pipeline_id = fazeNova.pipeline_id; }
       for (const k of ['value', 'currency', 'title', 'status']) if (telo[k] !== undefined) deal[k] = telo[k];
       if (orgNova) deal.org_id = orgNova.id;

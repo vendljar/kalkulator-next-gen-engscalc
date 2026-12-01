@@ -74,8 +74,8 @@ const karta = () => stranka.evaluate(() => { const el = document.getElementById(
 
 console.log('\nProdaná zakázka — stav a tlačítko náhledu');
 let h = await karta();
-zkus('stav zápisu „čeká na zápis“ a tlačítko „Ukázat, co se zapíše do Pipedrive“', /čeká na zápis/.test(h)
-  && /Ukázat, co se zapíše do Pipedrive/.test(h) && !!(await stranka.$('#prodPdNahled')), h.slice(0, 300));
+zkus('stav zápisu „čeká na zápis“ a tlačítko „Načíst náhled zápisu“ (KL-I3)', /čeká na zápis/.test(h)
+  && /Načíst náhled zápisu/.test(h) && !!(await stranka.$('#prodPdNahled')), h.slice(0, 300));
 zkus('bez náhledu se na server neptá', (await stranka.evaluate(() => window.__srv.dotazy.length)) === 0);
 
 console.log('\nNáhled → tabulka');

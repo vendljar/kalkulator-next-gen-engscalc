@@ -126,7 +126,11 @@ export function pdProdejZmeny(patch, deal) {
   }
   let faze = false;
   if (patch.stage_id !== undefined && Number(patch.stage_id) !== Number(d.stage_id)) { out.stage_id = patch.stage_id; faze = true; }
-  return { patch: Object.keys(out).length ? out : null, klice, hodnota, faze };
+  /* KL-I2 (#847): kontaktní osoba dealu (jen v režimu přepisu kontaktů vítěze). */
+  let osoba = false;
+  const osobaDnes = Number(d.person_id && typeof d.person_id === 'object' ? d.person_id.value : d.person_id) || 0;
+  if (patch.person_id !== undefined && (Number(patch.person_id) || 0) !== osobaDnes) { out.person_id = patch.person_id; osoba = true; }
+  return { patch: Object.keys(out).length ? out : null, klice, hodnota, faze, osoba };
 }
 
 /* Vlastník dealu podle čísla nabídky v dealu (#115 varianta B, J. V. 27. 10.):
@@ -174,6 +178,7 @@ export function pdProdejOznacRadky(radky, mapa, zmeny) {
     let posle = false;
     if (r.stav === 'zapise') {
       if (r.klic === 'hodnotaDealu') posle = !!zmeny.hodnota;
+      else if (r.klic === 'osobaDealu') posle = !!zmeny.osoba;   // KL-I2
       else if (r.klic === 'fazeDealu') posle = !!zmeny.faze;
       else posle = !!(mapa && mapa[r.klic] && zmenena.has(mapa[r.klic]));
     }

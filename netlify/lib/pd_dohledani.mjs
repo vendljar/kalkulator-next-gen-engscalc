@@ -42,6 +42,9 @@ export const PD_DOHLEDANI_DUVODY = Object.freeze({
   casem: 'hledání v Pipedrive nedoběhlo včas — nelze ověřit, pole se nezapíše',
   chyba: 'hledání v Pipedrive se nepovedlo — nelze ověřit, pole se nezapíše',
   kratke: 'hodnota v krycím listu je na hledání příliš krátká',
+  /* KL-I2 (#847): režim přepisu kontaktů po prodeji jinému zákazníkovi. */
+  nenalezenaVitez: 'osoba vítěze v Pipedrive není (u organizace dealu) — pole se vymaže, doplňte ručně (kalkulátor osoby nezakládá)',
+  viceVitez: 'víc osob vítěze odpovídá — pole se vymaže, vyberte osobu v dealu ručně',
 });
 
 const EMAIL_TVAR = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[^\s@,;<>()]+$/;
@@ -81,6 +84,16 @@ function dotazPole(def, v, deal) {
     const email = pdEmailNorm(v[1]);
     if (!email) return { duvod: PD_DOHLEDANI_DUVODY.bezEmailu };
     if (!EMAIL_TVAR.test(email)) return { duvod: PD_DOHLEDANI_DUVODY.spatnyEmail };
+    /* KL-I2 (#847): v režimu přepisu kontaktů jen osoba ORGANIZACE VÍTĚZE
+     * (organization.id z odpovědi hledání); nenalezená / víc shod = vymazat. */
+    const vitez = Number.isInteger(def.orgVitez) && def.orgVitez > 0 ? def.orgVitez : 0;
+    if (vitez) return { klic: 'e:' + email + ':' + vitez, cesta: '/api/v2/persons/search',
+      dotaz: { term: email, fields: 'email', exact_match: 'true', limit: 10 },
+      over: (items) => {
+        const hit = items.filter((it) => idCislo(it) && emaily(it).includes(email) && idCislo(it.organization) === vitez);
+        return hit.length === 1 ? { id: idCislo(hit[0]), text: textOsoby(hit[0]) }
+          : { duvod: hit.length ? PD_DOHLEDANI_DUVODY.viceVitez : PD_DOHLEDANI_DUVODY.nenalezenaVitez, vymazat: true };
+      } };
     return { klic: 'e:' + email, cesta: '/api/v2/persons/search',
       dotaz: { term: email, fields: 'email', exact_match: 'true', limit: 10 },
       over: (items) => {
@@ -99,7 +112,10 @@ function dotazPole(def, v, deal) {
       over: (items) => {
         const hit = items.filter((it) => idCislo(it) && pdJmenoNorm(it.name) === jmeno
           && idCislo(it.organization) === org);
+        /* KL-I2: v režimu přepisu (organizace dealu = vítěz) nenalezená = vymazat. */
+        const vitez = Number.isInteger(def.orgVitez) && def.orgVitez === org;
         return hit.length === 1 ? { id: idCislo(hit[0]), text: textOsoby(hit[0]) }
+          : vitez ? { duvod: hit.length ? PD_DOHLEDANI_DUVODY.viceVitez : PD_DOHLEDANI_DUVODY.nenalezenaVitez, vymazat: true }
           : { duvod: hit.length ? PD_DOHLEDANI_DUVODY.viceJmeno : PD_DOHLEDANI_DUVODY.nenalezenaJmeno };
       } };
   }
