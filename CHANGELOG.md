@@ -13,7 +13,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - **Souhrnný pruh nad Kalkulací OCK i PROJ (#841, J. V. 1. 12.):** číslo nabídky a název akce nad dlaždicí
   „Základní cena bez DPH“ jsou větší (název 15 → 18 px, číslo 12,5 → 16 px) a obojí tučně; číslo už není šedé.
 - **Karta „Zakázka a varianta“:** první sloupec polí (Číslo nabídky (CN), Název akce, Adresa stavby, Datum
-  vytvoření) je širší (200 → 290 px), celé nejdelší číslo „… - CN - 9991.12-C“ se vejde. Na úzké obrazovce
+  vytvoření) je širší (200 → 276 px, mezera mezi sloupci 34 → 24 px), celé nejdelší číslo „… - CN - 9991.12-C“ se vejde. Na úzké obrazovce
   (do 600 px) stojí popisek nad polem a pole vezme celou šířku.
 - Jen CSS pro obrazovku (`@media screen`): text dokumentů, tisk, cena ani data se nemění; Detail výpočtu beze
   změny. Harness `overit_hl_hlavicka.mjs` (OCK i PROJ, 1500 / 1024 / 390 px, tisk), snímky před a po

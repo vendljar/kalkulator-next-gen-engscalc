@@ -103,11 +103,14 @@
      první sloupec (CN, Název akce, Adresa stavby, Datum vytvoření), ať pravé
      okraje polí zůstanou zarovnané. Jen obrazovka — tisk se nemění. Na úzké
      obrazovce jde popisek nad pole a pole vezme celou šířku sloupce.
-     Hlídá overit_hl_hlavicka.mjs. */
+     Mezera mezi sloupci 34 → 24 px: o tolik, co přibylo prvnímu sloupci,
+     by se jinak na 1200 px zúžil druhý a popisek „Kontaktní osoba" by se
+     zalomil (chytil overit_vz_zadani.mjs). Hlídá overit_hl_hlavicka.mjs. */
   @media screen {
-    .zak-head > .zak-head-col:first-child { min-width:min(100%, 430px); }
+    .zak-head { gap:24px; }
+    .zak-head > .zak-head-col:first-child { min-width:min(100%, 410px); }
     .zak-head > .zak-head-col:first-child .row input[type=text],
-    .zak-head > .zak-head-col:first-child .row input[type=date] { width:290px; }
+    .zak-head > .zak-head-col:first-child .row input[type=date] { width:276px; }
   }
   @media screen and (max-width:600px) {
     .zak-head > .zak-head-col:first-child .row { flex-wrap:wrap; gap:2px 8px; }

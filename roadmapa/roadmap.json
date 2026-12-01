@@ -10336,7 +10336,7 @@
       "proc": "J. V. 1. 12. (snímky): číslo v poli CN se ořízne, souhrnný řádek je malý.",
       "cekaNa": "koordinace: revize a sloučení HL (claude/hl-hlavicka)",
       "vetev": "claude/hl-hlavicka",
-      "pozn": "HL 1. 12. 2026: jen CSS obrazovky (@media screen) v src/app_template.html — pruh kalkulace OCK/PROJ 18/16 px tučně, první sloupec hlavičky 290 px (úzká obrazovka: popisek nad polem); harness overit_hl_hlavicka.mjs 58/0 (před úpravou 31 selhání); snímky podklady/navrhy/HL_ukazky_2026-12-01/. Verzi přidělí koordinace."
+      "pozn": "HL 1. 12. 2026: jen CSS obrazovky (@media screen) v src/app_template.html — pruh kalkulace OCK/PROJ 18/16 px tučně, první sloupec hlavičky 276 px, mezera sloupců 24 px (úzká obrazovka: popisek nad polem); harness overit_hl_hlavicka.mjs 58/0 (před úpravou 31 selhání); snímky podklady/navrhy/HL_ukazky_2026-12-01/. Verzi přidělí koordinace."
     }
   ],
   "meta": {
