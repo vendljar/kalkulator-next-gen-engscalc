@@ -282,7 +282,8 @@ puvodniLog('\n===== OBSAZENÝ DEAL A ZAKÁZKA =====\n');
   /* Deal z části výše už má kalkulaci (rejstřík) — jiná zakázka ho nenaváže. */
   const soubor = await novaZakazka('obsazený deal');
   let r = await vazba({ soubor, akce: 'navazat-nahled', deal: String(hotovo.deal.id) }, cA);
-  test('deal s jinou kalkulací (rejstřík + odkaz) 409 obsazeno, „krok B“', r.status === 409 && r.kod === 'obsazeno' && /krok B/.test(r.chyba || ''), r);
+  test('deal s jinou (ne prázdnou) kalkulací (rejstřík + odkaz) 409 obsazeno s důvodem, proč ji nejde odpojit (NAV-C)', r.status === 409
+    && r.kod === 'obsazeno' && /nejde odpojit: nezaložil ji webhook/.test(r.chyba || ''), r);
   const d = volnyDeal('open');
   d.custom_fields[HASH_ODKAZ] = 'https://jinde.example/?zakazka=cizi';
   r = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
@@ -291,9 +292,10 @@ puvodniLog('\n===== OBSAZENÝ DEAL A ZAKÁZKA =====\n');
   const s2 = await novaZakazka('jiný deal', (z) => { z.pdDealId = '1005'; });
   const d2 = volnyDeal('open');
   r = await vazba({ soubor: s2, akce: 'navazat-nahled', deal: String(d2.id) }, cA);
-  test('zakázka s jiným dealem 409 jinyDeal (přepojení je krok B)', r.status === 409 && r.kod === 'jinyDeal' && /krok B/.test(r.chyba || ''), r);
+  test('zakázka s jiným dealem → náhled přepojení (NAV-B krok B)', r.status === 200 && r.typ === 'prepojeni' && r.stary.id === 1005, r);
   r = await vazba({ soubor: hotovo.soubor, akce: 'navazat-nahled', deal: String(d2.id) }, cA);
-  test('zakázka s živou vazbou na jiný deal 409 jinyDeal', r.status === 409 && r.kod === 'jinyDeal', r);
+  test('zakázka s živou vazbou na jiný deal → náhled přepojení, náš odkaz ve starém dealu se smaže', r.status === 200 && r.typ === 'prepojeni'
+    && r.stary.id === hotovo.deal.id && r.stary.odkaz === 'nas' && r.stary.nove === 'smazat', r);
   /* Zakázka s pdDealId = týž deal bez vazby (zadal obchodník) jde navázat. */
   const d3 = volnyDeal('open');
   const s3 = await novaZakazka('týž deal z Controllingu', (z) => { z.pdDealId = String(d3.id); });
@@ -521,10 +523,11 @@ stropReset();
   const soubor = await novaZakazka('S1 autosave');
   const d = volnyDeal('open');
   const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
-  let poPatch = false;
+  /* NAV-B P1: kontrolní čtení dealu jde až po zápisu vazby — cizí uložení se
+   * vkládá hned za PATCH (mezi PATCH a zápis vazby). */
+  let poPatch = true;
   SIM.pdSimNastav({ poPozadavku: (q) => {
-    if (q === 'PATCH /api/v2/deals/' + d.id) poPatch = true;
-    else if (poPatch && q === 'GET /api/v2/deals/' + d.id) {
+    if (poPatch && q === 'PATCH /api/v2/deals/' + d.id) {
       poPatch = false;
       const g = zakazka(soubor); g.nazevAkce = 'TEST S1 — uloženo jinde'; g.uloRazitko = 'cizi-razitko-s1';
       pamet.set('zakazky/z/' + soubor, JSON.stringify(g));   // jiná instance: zápis mimo náš výhradní úsek

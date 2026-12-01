@@ -11,7 +11,6 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 | `main` | 44638b5 | v30.11.1 | ostrý web, nasazeno 30. 11. (J. V.); tag a release vydány; víc šachet i víc zákazníků ZAPNUTO |
 | `test` | aa847d7 | v30.11.5 | + K70-N3 (v30.11.2), PD3 + NAV-A (v30.11.3), SJ (v30.11.4), PDE (v30.11.5); kola zelená, SHODA 395/395 |
 | `claude/integrace-16-10` (integrace) | aa847d7+ | v30.11.5 | = test + dokumenty; `main` je předkem |
-| `claude/nav-bc` | (dávka) | — | NAV-B/C #835 přepojení a odpojení; nejdřív návrh → FABLE 2 |
 | `claude/z0-mereni` | (dávka) | — | Z0 #628 měření a plán (jen čtení), termín 1. 12. 11:00 |
 
 Poradce: PORADCE FABLE 2 (session_018mwHQJmUWfLNgwYATATc51) od 30. 11.; PORADCE FABLE (…GoFdREZwhAUkf3sQ3) revize ukončil (BO), zůstává k dotazům.
@@ -20,7 +19,7 @@ Actions: #222 nad test v30.11.4 běží, další běh nad v30.11.5 ve frontě.
 
 ## Běžící dávky
 
-NAV-B/C (#835) ve vlastní větvi; S2 sloučena v v30.11.6, BO v v30.11.7, MD2 v v30.11.8 (archiv `podklady/predavky/2026-11.md`).
+Dávky HL, FO, Z1a, KLP ve vlastních větvích; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
 ## Čeká na J. V.
 

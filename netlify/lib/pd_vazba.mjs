@@ -58,6 +58,15 @@ export function pdVazbaNorm(x) {
   return v;
 }
 
+/* NAV-C #835: `zak.kOdstraneni = { kdo, kdy, deal, duvod }` — odpojená prázdná kalkulace
+ * označená k odstranění (štítek v Přehledu; smaže ji administrátor). Čistý tvar. */
+export function pdKOdstraneniNorm(x) {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+  const deal = String(x.deal == null ? '' : x.deal);
+  if (!ID.test(deal) || !KDY.test(String(x.kdy || ''))) return null;
+  return { kdo: txt(x.kdo, 200), kdy: x.kdy, deal, duvod: txt(x.duvod, 200) };
+}
+
 export function pdOdmitnuteNorm(x) {
   return Array.isArray(x) ? [...new Set(x.map((d) => String(d == null ? '' : d)).filter((d) => ID.test(d)))].slice(-PD_ODMITNUTE_MAX) : [];
 }
@@ -135,6 +144,12 @@ export function pdVazbaDrz(stara, zak, volby = {}) {
     if (novy && novy !== n(stara.pdDealId) && o.includes(novy)) o.splice(o.indexOf(novy), 1);
   }
   if (o.length) zak.pdDealyOdmitnute = o; else delete zak.pdDealyOdmitnute;
+  /* NAV-C #835 (revize Fable P4): příznak „k odstranění“ píše jen server
+   * (odpojení prázdné kalkulace, zrušení označení, nové navázání). Uložení
+   * i obnova ze souboru ho berou z uložené verze, obnova z otisku ze zálohy;
+   * nová zakázka (klon) bez uložené verze ho nemá. */
+  const ko = pdKOdstraneniNorm(zdroj && zdroj.kOdstraneni);
+  if (ko) zak.kOdstraneni = ko; else delete zak.kOdstraneni;
   /* #733: příznak „čerstvá z webhooku“ (pdCerstva) píše jen webhook při
    * založení. Uložení z prohlížeče ho vždy zahodí — co člověk uložil, už
    * čerstvé není a další otevření nesmí jeho práci přepsat výchozími

@@ -409,6 +409,8 @@ function uloRejstrikZaznam(zak, opts) {
      * ji vidí v Přehledu cenových nabídek. Klíč jen u nahlášené živé vazby. */
     ...((zak && zak.pdVazbaWebhook && typeof zak.pdVazbaWebhook === 'object' && zak.pdVazbaWebhook.nahlaseno
       && zak.pdVazbaWebhook.stav !== 'zruseno') ? { pdNahlaseno: true } : {}),
+    /* NAV-C #835: odpojená prázdná kalkulace označená k odstranění (příznak píše jen server). */
+    ...((zak && zak.kOdstraneni && typeof zak.kOdstraneni === 'object' && !Array.isArray(zak.kOdstraneni)) ? { kOdstraneni: true } : {}),
     variant: varianty.length,
     odeslane: varianty.filter(zamcena).length,
     upraveno,
@@ -540,6 +542,7 @@ function uloRejstrikNormalizuj(x) {
       /* VZ-E6 #606: zákazníci zakázky jen v platném tvaru (bez cen). */
       ...(uloRejstrikZakazniciTvar(z.zakaznici) ? { zakaznici: uloRejstrikZakazniciTvar(z.zakaznici) } : {}),
       ...(z.pdNahlaseno === true ? { pdNahlaseno: true } : {}),   // K40c #581
+      ...(z.kOdstraneni === true ? { kOdstraneni: true } : {}),   // NAV-C #835
       variant: cislo(z.variant),
       odeslane: cislo(z.odeslane),
       upraveno: uloRejstrikText(z.upraveno),

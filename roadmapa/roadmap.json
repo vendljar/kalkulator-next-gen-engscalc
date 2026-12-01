@@ -10231,14 +10231,15 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
-      "cekaNa": "dávka: NAV-B/C (claude/nav-bc) — návrh → FABLE 2",
       "nazev": "Ruční (zpětné) navázání zakázky na deal v Pipedrive — administrátor a vedoucí obchodu",
       "proc": "Návrh Fable podklady/navrhy/NAVRH_NAVAZANI_DEALU.md (claude/navrh-navazani-dealu ece9474); rozhodnutí J. V. 30. 11. v ROZHODNUTI_LOG.",
-      "hotovoKdyz": "A: navázání volné zakázky na volný deal (role ze serveru, otisk, náhled dnes/nově, přepis CN volitelně, vyhraný jen admin, PIPEDRIVE_ZAPIS vypnutý = nepovolit) + testy práv/souběhu/simulátor + mutace + mez v BEZPECNOST_MEZE; B přepojení; C odpojení prázdné kalkulace"
+      "hotovoKdyz": "A: navázání volné zakázky na volný deal (role ze serveru, otisk, náhled dnes/nově, přepis CN volitelně, vyhraný jen admin, PIPEDRIVE_ZAPIS vypnutý = nepovolit) + testy práv/souběhu/simulátor + mutace + mez v BEZPECNOST_MEZE; B přepojení; C odpojení prázdné kalkulace",
+      "verze": "v1.12.1",
+      "hotovoV": "v1.12.1"
     },
     {
       "id": "836",

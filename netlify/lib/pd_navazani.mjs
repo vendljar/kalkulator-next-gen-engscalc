@@ -20,7 +20,7 @@
  * ============================================================ */
 import { createHash } from 'node:crypto';
 import { pdVazbaSmiNavazat, pdVazbaZiva, pdOdmitnuto } from './pd_vazba.mjs';
-import { pdWebhookCisloVariantaChybi } from './pd_webhook.mjs';
+import { pdWebhookCisloVariantaChybi, PD_WEBHOOK_AUTOR } from './pd_webhook.mjs';
 import { pdProdejCnSedi } from './pd_prodej.mjs';
 
 /* Strop potvrzení navázání na jeden deal za hodinu (čerpají i neúspěšné; vzor B217). */
@@ -28,7 +28,8 @@ export const PD_NAVAZANI_STROP_DEAL = 10;
 /* Časový rozpočet celého požadavku navázání (pod limitem funkce Netlify 10 s). */
 export const PD_NAVAZANI_CELKEM_MS = 8000;
 export const PD_NAVAZANI_DEAL_TVAR = /^[1-9][0-9]{0,9}$/;
-export const PD_NAVAZANI_KROK_B = ' Přepojení na jiný deal zatím aplikace neumí (krok B) — nic se nezměnilo.';
+/* Dovětek k obsazenému dealu (NAV-C: prázdnou kalkulaci z webhooku navázání odpojí samo). */
+export const PD_NAVAZANI_KROK_B = ' Kalkulaci, která deal drží, odpojte („Zrušit vazbu“); prázdnou kalkulaci založenou webhookem by navázání odpojilo samo. Nic se nezměnilo.';
 
 const odmitni = (status, chyba, kod = '') => ({ status, chyba, ...(kod ? { kod } : {}) });
 
@@ -112,10 +113,14 @@ export function pdNavazaniPatch({ hashOdkaz, hashCn, odkazDealu, nasOdkaz, cnNov
   return Object.keys(cf).length ? { custom_fields: cf } : null;
 }
 
-/* Otisk náhledu: co člověk viděl a co se zapíše (obě varianty CN). */
-export function pdNavazaniOtisk({ deal, updateTime, patchBezCn, patchSCn, razitko, odmitnuty }) {
+/* Otisk náhledu: co člověk viděl a co se zapíše (obě varianty CN). NAV-B/C:
+ * u přepojení navíc režim a starý deal (P5 revize Fable — stav odkazu ve
+ * starém dealu ani jeho update_time se NEporovnávají, odkaz se ověří těsně
+ * před smazáním). Navázání (krok A) má otisk beze změny. */
+export function pdNavazaniOtisk({ deal, updateTime, patchBezCn, patchSCn, razitko, odmitnuty, stary, odpojit }) {
   const t = JSON.stringify({ d: String(deal), u: String(updateTime || ''), p0: patchBezCn || null, p1: patchSCn || null,
-    r: String(razitko || ''), o: !!odmitnuty });
+    r: String(razitko || ''), o: !!odmitnuty, ...(stary ? { s: String(stary), m: 'prepojeni' } : {}),
+    ...(odpojit ? { e: String(odpojit.soubor), er: String(odpojit.razitko || '') } : {}) });
   return createHash('sha256').update(t).digest('hex').slice(0, 32);
 }
 
@@ -147,4 +152,181 @@ export function pdNavazaniProtokol(deal, patch, hashOdkaz, hashCn, cnDnes, cnNov
     + '; do dealu zapsáno: ' + (casti.length ? casti.join(', ') : 'nic (odkaz už v dealu byl)')
     + (cnNove && !(hashCn && cf[hashCn]) ? '; číslo nabídky v dealu (' + (cnDnes || 'prázdné') + ') ponecháno' : '')
     + '; hlavička zakázky se z dealu nedoplňovala';
+}
+
+/* ============================================================
+ * NAV-B (#835 krok B) — PŘEPOJENÍ ZAKÁZKY NA JINÝ DEAL (rozhodnutí J. V.
+ * 30. 11. 2026 a 1. 12. 2026: odeslanou i PRODANOU — i po tisku smlouvy a s
+ * odemčeným prodejem — přepojí administrátor i vedoucí obchodu; prodej ze
+ * starého dealu se nepřenáší, náhled upozorní; návrh
+ * podklady/navrhy/NAV_BC_navrh.md, revize Fable P1–P9).
+ * ============================================================ */
+
+/* Stav zakázky pro upozornění náhledu přepojení (od J. V. 1. 12. 2026 už ne pro
+ * meze — role je u všech stavů stejná). `prodana` bere i HISTORII (P6b):
+ * odemčený prodej mohl už odejít do dealu — neprázdná `prodejHistorie` nebo
+ * zapsaný prodej = prodaná (náhled upozorní, že prodej je třeba zapsat znovu). `sod` = některá
+ * zamčená varianta má v tiscích smlouvu o dílo (sod / sodProj, i jazykové). */
+export function pdPrepojeniStavZakazky(zak, G = globalThis) {
+  const vs = zak && Array.isArray(zak.varianty) ? zak.varianty.filter((x) => x && typeof x === 'object') : [];
+  const zamcena = (v) => (typeof G.variantaUzamcena === 'function' ? G.variantaUzamcena(v) : !!(v.zamek && v.zamek.zamceno));
+  const prodana = (v) => (typeof G.variantaProdana === 'function' ? G.variantaProdana(v)
+    : !!(v.prodano && typeof v.prodano === 'object' && zamcena(v)));
+  const smlouva = (t) => {
+    if (typeof G.vzTiskSmlouva === 'function') return G.vzTiskSmlouva(t);
+    const typ = String((t && t.typ) || '').replace(/_(en|de|fr)$/, '');
+    return typ === 'sod' || typ === 'sodProj';
+  };
+  const historie = Array.isArray(zak && zak.prodejHistorie) && zak.prodejHistorie.length > 0;
+  return {
+    odeslana: vs.some(zamcena),
+    prodana: historie || vs.some((v) => prodana(v) || !!(v.prodano && v.prodano.pipedrive && v.prodano.pipedrive.stav === 'zapsano')),
+    sod: vs.some((v) => zamcena(v) && Array.isArray(v.zamek.tisky) && v.zamek.tisky.some((t) => t && typeof t === 'object' && smlouva(t))),
+  };
+}
+
+/* Posouzení zakázky: navázání (krok A), přepojení (krok B), nebo odmítnutí.
+ * → { rezim: 'navazani' } | { rezim: 'prepojeni', stary, stav } | { odmitnuti }. */
+export function pdPrepojeniPosud(zak, deal, relace, normDeal, G = globalThis) {
+  const k = pdNavazaniKontrolaZakazky(zak, deal, relace, normDeal);
+  if (!k) return { rezim: 'navazani' };
+  if (k.kod !== 'jinyDeal') return { odmitnuti: k };
+  const n = typeof normDeal === 'function' ? normDeal : (x) => String(x == null ? '' : x).trim();
+  const ziva = pdVazbaZiva(zak, n);
+  const stary = ziva ? ziva.deal : (n(zak && zak.pdDealId) || '');
+  if (!PD_NAVAZANI_DEAL_TVAR.test(stary)) return { odmitnuti: k };
+  /* J. V. 1. 12. 2026 (Q3, Q6): prodanou zakázku — i po tisku SoD a s odemčeným
+   * prodejem — přepojí administrátor i vedoucí obchodu (role hlídá
+   * pdNavazaniKontrolaZakazky výš); stav slouží jen upozornění v náhledu. */
+  const stav = pdPrepojeniStavZakazky(zak, G);
+  return { rezim: 'prepojeni', stary, stav };
+}
+
+/* Odkaz ve starém dealu: 'nas' | 'cizi' | 'prazdne' | 'nenalezen'. */
+export function pdPrepojeniOdkazStary(d, hashOdkaz, nasOdkaz, pdHodnota) {
+  if (!d || typeof d !== 'object' || d.is_deleted === true || d.status === 'deleted') return 'nenalezen';
+  const cf = (d.custom_fields && typeof d.custom_fields === 'object') ? d.custom_fields : {};
+  const o = String(typeof pdHodnota === 'function' ? pdHodnota(cf[hashOdkaz]) : (cf[hashOdkaz] == null ? '' : cf[hashOdkaz])).trim();
+  return !o ? 'prazdne' : (o === nasOdkaz ? 'nas' : 'cizi');
+}
+
+/* P3: pole psaná serverem pro STARÝ deal — po přepojení nesmí platit pro nový.
+ * pdStav / pdZadani se mažou (jako „Zrušit vazbu“); odeslání, organizace-vítěz
+ * a skutečná organizace dealu nesou číslo dealu — jiný než nový = smazat;
+ * zápis prodeje do starého dealu se vrátí na „čeká na zápis“ (Q3 a: do nového
+ * dealu se prodej nepřenáší, zapíše se znovu). Vrací seznam vyčištěných polí. */
+export function pdPrepojeniVycisti(zak, novy, kdy = new Date().toISOString()) {
+  const pryc = [];
+  for (const k of ['pdStav', 'pdZadani']) if (k in zak) { delete zak[k]; pryc.push(k); }
+  for (const k of ['pdOdeslani', 'pdOrgVitez', 'pdOrgDealu']) {
+    const x = zak[k];
+    if (x && typeof x === 'object' && String(x.deal) !== String(novy)) { delete zak[k]; pryc.push(k); }
+  }
+  for (const v of (Array.isArray(zak.varianty) ? zak.varianty : [])) {
+    const p = v && v.prodano;
+    if (p && typeof p === 'object' && p.pipedrive && typeof p.pipedrive === 'object' && p.pipedrive.stav !== 'ceka') {
+      p.pipedrive = { stav: 'ceka', kdy };
+      pryc.push('prodano.pipedrive');
+    }
+  }
+  return pryc;
+}
+
+/* Věta do protokolu zakázky po přepojení (bez údajů z Pipedrive kromě čísel). */
+export function pdPrepojeniProtokol(stary, deal, patch, hashOdkaz, hashCn, cnDnes, cnNove, odmitnuty, vycisteno) {
+  const cf = (patch && patch.custom_fields) || {};
+  const casti = [];
+  if (hashOdkaz && cf[hashOdkaz]) casti.push('odkaz na kalkulaci');
+  if (hashCn && cf[hashCn]) casti.push('číslo nabídky ' + (cnDnes || '(prázdné)') + ' → ' + cnNove);
+  return 'Zakázku ručně přepojil z dealu ' + stary + ' na deal ' + deal + ' (vazba potvrzená; deal ' + stary + ' je u kalkulace odmítnutý)'
+    + (odmitnuty ? '; deal ' + deal + ' byl u kalkulace odmítnutý — navázán výslovně znovu' : '')
+    + '; do dealu ' + deal + ' zapsáno: ' + (casti.length ? casti.join(', ') : 'nic (odkaz už v dealu byl)')
+    + (cnNove && !(hashCn && cf[hashCn]) ? '; číslo nabídky v dealu (' + (cnDnes || 'prázdné') + ') ponecháno' : '')
+    + ((vycisteno || []).includes('prodano.pipedrive') ? '; zápis prodeje do Pipedrive je znovu „čeká na zápis“ — prodej ve starém dealu zůstal' : '')
+    + '; hlavička zakázky se z dealu nedoplňovala';
+}
+
+/* Věta o odkazu ve starém dealu (protokol i varování). */
+export const PD_PREPOJENI_STARY_TEXT = {
+  smazano: 'odkaz na kalkulaci smazán',
+  cizi: 'odkaz míří na jinou kalkulaci — ponechán',
+  prazdne: 'odkaz na kalkulaci v něm nebyl',
+  nenalezen: 'deal v Pipedrive není (smazaný) — nic se nemazalo',
+  nezjisteno: 'odkaz se nepodařilo ověřit ani smazat — smažte ho v Pipedrive ručně',
+};
+
+/* ============================================================
+ * NAV-C (#835 krok C) — ODPOJENÍ PRÁZDNÉ KALKULACE ZALOŽENÉ WEBHOOKEM
+ * (rozhodnutí J. V. 30. 11. 2026: odpojení prázdné kalkulace = 2. dávka;
+ * revize Fable P2, P4, P6a). Odpojení jde JEN v témže potvrzení jako navázání
+ * nebo přepojení správné zakázky na týž deal; nic se nemaže.
+ * ============================================================ */
+
+/* Soubor kalkulace, na kterou míří odkaz v dealu — jen s NAŠÍM základem adresy. */
+export function pdOdpojeniSouborZOdkazu(odkaz, nasOdkaz) {
+  const o = String(odkaz || '').trim(), n = String(nasOdkaz || '');
+  const i = n.indexOf('/?zakazka=');
+  if (!o || i < 0) return '';
+  const zaklad = n.slice(0, i + '/?zakazka='.length);
+  if (!o.startsWith(zaklad)) return '';
+  let s = '';
+  try { s = decodeURIComponent(o.slice(zaklad.length)); } catch (e) { return ''; }
+  return /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/.test(s) ? s : '';
+}
+
+/* Kandidát na odpojení: kalkulace, která obsazuje deal — rejstřík webhooku (a má
+ * týž deal), nebo NÁŠ odkaz v dealu. Rejstřík i odkaz musí ukazovat na TUTÉŽ
+ * kalkulaci (jinak jsou deal obsazený dvě a nic se neodpojuje). '' = žádný. */
+export function pdOdpojeniKandidat({ deal, soubor, indexSoubor, indexPdDeal, odkazDealu, nasOdkaz }) {
+  const zIndexu = indexSoubor && indexSoubor !== soubor && String(indexPdDeal || '') === String(deal) ? indexSoubor : '';
+  const o = String(odkazDealu || '').trim();
+  const zOdkazu = o && o !== nasOdkaz ? pdOdpojeniSouborZOdkazu(o, nasOdkaz) : '';
+  if (o && o !== nasOdkaz && !zOdkazu) return '';            // cizí odkaz (jiná adresa) — neodpojujeme
+  if (zIndexu && zOdkazu && zIndexu !== zOdkazu) return '';
+  const k = zIndexu || zOdkazu;
+  return k && k !== soubor ? k : '';
+}
+
+/* Je kalkulace E PRÁZDNÁ a smí se od dealu odpojit? → { ok } | { ok: false, duvod }.
+ * Q1 a (doporučeno, čeká na J. V.): založil ji webhook a nic z ní neodešlo — i když
+ * ji někdo po otevření uložil. Tvrdé výluky P4 (revize Fable). */
+export function pdOdpojeniPrazdna(e, deal, normDeal, G = globalThis) {
+  const ne = (duvod) => ({ ok: false, duvod });
+  /* N2 (revize Fable): kalkulace deal NEdrží — odkaz v dealu je zastaralý (např. starý
+   * deal po přepojení, kde se odkaz nepodařilo smazat); „Zrušit vazbu“ tu nepomůže. */
+  if (!e || typeof e !== 'object') return { ok: false, duvod: 'kalkulace v databázi není', zastaraly: true };
+  const n = typeof normDeal === 'function' ? normDeal : (x) => String(x == null ? '' : x).trim();
+  const v = pdVazbaZiva(e, n);
+  if (!v || v.deal !== String(deal)) return { ok: false, duvod: 'není navázaná na tento deal', zastaraly: true };
+  if (v.stav !== 'webhook' || !(v.zalozil === true || e.autor === PD_WEBHOOK_AUTOR)) return ne('nezaložil ji webhook „Vygenerovat nabídku“');
+  const st = pdPrepojeniStavZakazky(e, G);
+  if (st.prodana) return ne('je prodaná');
+  if (st.odeslana) return ne('má odeslanou (zamčenou) nabídku');
+  const vs = Array.isArray(e.varianty) ? e.varianty : [];
+  if (vs.length !== 1) return ne('má ' + vs.length + ' variant (webhook zakládá jednu)');
+  if (vs.some((x) => x && x.zamek && Array.isArray(x.zamek.tisky) && x.zamek.tisky.length)) return ne('má vytištěný dokument');
+  /* N1 (revize Fable): varianta odeslaná a pak odemčená administrátorem není prázdná. */
+  if (vs.some((x) => x && Array.isArray(x.odemceni) && x.odemceni.length)) return ne('varianta byla dřív odeslaná (odemčená)');
+  if (e.pdOdeslani && typeof e.pdOdeslani === 'object') return ne('nabídka z ní už odešla do Pipedrive');
+  if (e.pdOrgVitez && e.pdOrgVitez.stav === 'zapsano') return ne('zapsala organizaci do Pipedrive');
+  if (e.objednane && typeof e.objednane === 'object' && Object.keys(e.objednane).length) return ne('má objednané položky');
+  if (Array.isArray(e.dalsiZakaznici) && e.dalsiZakaznici.length) return ne('má další zákazníky');
+  const cisloProj = String((e.projHlavicka && e.projHlavicka.cislo) || '').trim();
+  const cisloOck = String(e.cislo || '').trim();
+  const vyplneno = (c) => (typeof G.uloCisloVyplneno === 'function' ? G.uloCisloVyplneno(c) : !!c);
+  if (v.strana === 'ock' && vyplneno(cisloProj)) return ne('má vyplněné číslo nabídky PROJ, které webhook nezakládal');
+  if (v.strana === 'proj' && vyplneno(cisloOck)) return ne('má vyplněné číslo nabídky OCK, které webhook nezakládal');
+  return { ok: true };
+}
+
+/* Od založení ji uložil jen webhook (výchozí „k odstranění“ = zaškrtnuto, P4). */
+export function pdOdpojeniNedotcena(e) {
+  return !!e && String(e.upravil || '') === PD_WEBHOOK_AUTOR;
+}
+
+/* Věta do protokolu ODPOJENÉ kalkulace. */
+export function pdOdpojeniProtokol(deal, cisloZ, kOdstraneni) {
+  return 'Kalkulaci ručně odpojil od dealu ' + deal + ' (prázdná, založená webhookem) — deal převzala zakázka ' + (cisloZ || '(bez čísla)')
+    + '; deal je u kalkulace odmítnutý' + (kOdstraneni ? '; označena k odstranění (smaže ji administrátor v Přehledu cenových nabídek)' : '')
+    + '; nic se nesmazalo';
 }

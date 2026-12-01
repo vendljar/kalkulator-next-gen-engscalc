@@ -8,6 +8,28 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v1.12.1 — NAV-B/C — přepojení na jiný deal a odpojení prázdné kalkulace (#835 kroky B a C), větev claude/nav-bc
+
+- **Nové (krok C): odpojení prázdné kalkulace.** Drží-li deal kalkulace, kterou omylem založil webhook
+  „Vygenerovat nabídku“ (nic z ní neodešlo), navázání nebo přepojení správné zakázky ji v témže potvrzení od
+  dealu odpojí. Nic se nesmaže: na dotaz ji jde označit „k odstranění“ (štítek v Přehledu, smaže administrátor;
+  označení zruší administrátor tlačítkem „Zrušit označení“). Kalkulaci, ve které někdo pracoval, náhled ukáže
+  a označení k odstranění pak není výchozí.
+
+- **Nové: „Přepojit na jiný deal…“** v hlavičce zakázky, která už deal má (administrátor a vedoucí obchodu).
+  Náhled ukáže dnes / nově: deal zakázky, odkaz a číslo nabídky v novém dealu, odkaz ve starém dealu
+  (smaže se jen náš). Potvrzení: jeden zápis do nového a nejvýš jeden do starého dealu; starý deal je pak
+  u kalkulace odmítnutý. Prodanou zakázku (i po tisku smlouvy a s odemčeným prodejem) přepojí
+  administrátor i vedoucí obchodu (J. V. 1. 12.); náhled upozorní, že prodej zůstal ve starém dealu a do nového se
+  zapíše znovu.
+- Po přepojení neplatí pro nový deal nic, co se zapsalo do starého (stav, zadání, odeslání, organizace); prodej
+  se vrátí na „čeká na zápis“ — do nového dealu se zapíše znovu, ve starém zůstává.
+- Krok A (navázání): kontrolní čtení dealu po zápisu jde až po zápisu vazby (revize Fable P1), zakázka se těsně
+  před zápisem do Pipedrive ověří znovu (P2).
+- Mez B285 (přepojení) v `BEZPECNOST_MEZE.md`. Testy `netlify/test_nav_bc.mjs`,
+  `src/test_nav_bc_ui.js`, mutace [NAVBC]. Mez B286 (odpojení) tamtéž; otázky Q1, Q2, Q5 čekají na J. V.
+  (postaveny doporučené varianty). Kroky B a C jsou samostatné commity (B sloučitelné bez C).
+
 ## v30.11.8 — MD2 — drobnosti #839 a K70-N3 N1 (#836), větev claude/md2-drobnosti
 
 - **Historie prodeje u zakázky jen PROJ (#839, nález PD3):** záznam `prodejHistorie` (prodej i odemčení) nese

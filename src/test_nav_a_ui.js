@@ -44,7 +44,7 @@ test('administrátor: tlačítko „Navázat na deal…“ u zakázky bez vazby'
 test('vedoucí obchodu: tlačítko vidí', /data-pd-vazba="navazat"/.test(tl(VED, bez)));
 test('obchodník (i autor): tlačítko nevidí', tl(OBCH, bez) === '');
 test('odhlášený: nic', tl(null, bez) === '');
-test('zakázka s živou vazbou: nic (přepojení je krok B)', tl(ADMIN, ziva) === '');
+test('zakázka s živou vazbou: místo navázání „Přepojit na jiný deal…“ (NAV-B)', /data-pd-vazba="prepojit"/.test(tl(ADMIN, ziva)) && !/data-pd-vazba="navazat"/.test(tl(ADMIN, ziva)));
 test('zrušená vazba: tlačítko zase je', /navazat/.test(tl(ADMIN, { pdVazbaWebhook: { deal: '5', stav: 'zruseno' } })));
 test('zakázka mimo online databázi: nic', tl(ADMIN, bez, '') === '');
 test('tlačítko má cteni-ok (jde i u zamčené zakázky) a noprint', /cteni-ok/.test(tl(ADMIN, bez)) && /noprint/.test(tl(ADMIN, bez)));
@@ -111,9 +111,11 @@ const reset = () => { S.api = []; S.hlasky = []; S.otevreno = 0; S.volbaMoznosti
   reset(); ctx.ONLINE_STAV.ja = OBCH; S.dotaz = '4711'; S.nahled = NAHLED(); S.volba = 'cn';
   await f('pdNavazatUI')();
   test('obchodník: dialog se vůbec neotevře', S.api.length === 0);
-  reset(); ctx.ONLINE_STAV.ja = ADMIN; ctx.ZAK = ziva;
+  /* Zakázka s živou vazbou: dialog přepojení (podrobně src/test_nav_bc_ui.js). */
+  reset(); ctx.ONLINE_STAV.ja = ADMIN; ctx.ZAK = ziva; S.dotaz = '5000';
+  S.nahled = NAHLED({ typ: 'prepojeni', stary: { id: 4711, stav: 'open', odkaz: 'nas', nove: 'smazat' } }); S.volba = 'bez';
   await f('pdNavazatUI')();
-  test('zakázka s živou vazbou: dialog se neotevře', S.api.length === 0);
+  test('zakázka s živou vazbou: otevře se přepojení s echem starého dealu', S.api.length === 2 && S.api[1].prepojitZ === '4711', S.api);
 
   console.log(`\n${ok} prošlo, ${fail} selhalo`);
   process.exit(fail ? 1 : 0);
