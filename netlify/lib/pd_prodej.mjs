@@ -142,6 +142,12 @@ export function pdProdejCnSedi(cisloZakazky, cnDealu, zak) {
   return v.pripona > 0 && pdWebhookVariantaPripona(zak, v.pripona) && pdWebhookCisloSedi(cisloZakazky, v.zaklad, zak);
 }
 
+/* KL-N2 (#845): otisk podkladu zápisu prodeje (strany krycího listu, hodnota,
+ * kalendář) — jen 16 hex, bez hodnot. Do záznamu prodeje při „zapsano“. */
+export function pdProdejPodkladOtisk(strany) {
+  return createHash('sha256').update(JSON.stringify(strany || null)).digest('hex').slice(0, 16);
+}
+
 /* Otisk toho, co obchodník v náhledu potvrdil: deal, jeho update_time
  * (souběh — kdokoli deal mezitím změnil, otisk nesedí), přesné tělo PATCH
  * a cizí číslo nabídky. Zápis otisk spočítá znovu a bez shody nezapíše. */
@@ -170,8 +176,11 @@ export function pdProdejOznacRadky(radky, mapa, zmeny) {
 /* Stav zápisu do záznamu prodeje (v.prodano.pipedrive). `prevzeti` = zahájené
  * převzetí dealu { od: cizí CN, kdy } (revize PV S1) — zapisuje se PŘED PATCH
  * a drží se, dokud zápis neskončí „zapsano“ (pak se doplní poznámka k dealu). */
-export function pdProdejStavZaznam(stav, duvod, kdy = new Date().toISOString(), prevzeti = null, faze = null) {
+export function pdProdejStavZaznam(stav, duvod, kdy = new Date().toISOString(), prevzeti = null, faze = null, podklad = '') {
   const o = { stav, kdy };
+  /* KL-N2 (#845, revize poradce U2.1): otisk podkladu zapsaného prodeje — po
+   * doplnění SoD polí krycího listu náhled pozná, že se podklad od zápisu změnil. */
+  if (stav === 'zapsano' && typeof podklad === 'string' && /^[0-9a-f]{16}$/.test(podklad)) o.podklad = podklad;
   /* #826: ověření fáze po zápisu (jen u „zapsano“; tvar hlídá prodPdFazeOciste). */
   if (stav === 'zapsano' && faze && typeof faze === 'object') o.faze = faze;
   if (stav === 'chyba') o.duvod = String(duvod || 'zápis se nepovedl').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, PD_PRODEJ_DUVOD_MAX);

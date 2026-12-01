@@ -477,9 +477,26 @@ function zamekSnimek(v) {
  * Pole SoD proto zůstávají po Prodáno zapisovatelná (podle běžných pravidel
  * zámku), dokud z varianty neodešla smlouva o dílo; po prvním tisku SoD se
  * zamknou. Ostatní krycí list prodané varianty zůstává zamčený. */
-const ZAMEK_PRODANO_SOD_POLE = { kryci: ['cisloSod', 'sodDatumPodpisu'], kryciProj: ['cisloSod'] };
+/* KL-N2 (#845, J. V. 1. 12. 2026, seznam navrhl poradce FABLE 2): po prodeji
+ * se smí doplnit i ostatní údaje smlouvy o dílo — u víc zákazníků má vítěz
+ * ruční hodnoty KL vlastní (VZ-E3) a podpisy / kopie faktur dřív nešlo doplnit
+ * bez „Odemknout prodej“. Celá sekce „Smlouva o dílo (SoD realizace)“ OCK
+ * a podpisy, kopie, poplatky a pokuta PROJ; NE plán plateb ani Platby 1–8
+ * (peníze nabídky). Platí jen do prvního tisku SoD (zamekKryciOtevreny), pak
+ * zamčeno jako dřív. Tentýž seznam čte server (zamekDataPorovnani). */
+const ZAMEK_PRODANO_SOD_POLE = {
+  kryci: ['cisloSod', 'sodDatumPodpisu', 'sodDphRezim', 'sodMistoPlneni', 'sodPokutaDenni',
+    'objPodpisFirma', 'objPodpis2Jmeno', 'objPodpis2Funkce', 'objKopie1', 'objKopie2'],
+  kryciProj: ['cisloSod', 'sodpSpravniPoplatky', 'sodpPokutaDenni',
+    'objPodpisFirma', 'objPodpis2Jmeno', 'objPodpis2Funkce', 'objKopie1', 'objKopie2'],
+};
 function zamekProdanoSodVolne(v, list, id) {
   return (ZAMEK_PRODANO_SOD_POLE[list] || []).indexOf(String(id)) >= 0 && zamekKryciOtevreny(v);
+}
+/* KL-N2 (poradce): plná moc a kontaktní osoba zákazníka jsou volné i po tisku
+ * SoD (B163, Z1-3) — po prodeji dřív zamčené, nekonzistentně. Teď volné vždy. */
+function zamekProdanoVzdyVolne(list, id) {
+  return zamekKryciPolePlnaMoc(list, id) || ((list === 'kryci' || list === 'kryciProj') && ZAMEK_KRYCI_PO_SOD_VOLNE.indexOf(String(id)) >= 0);
 }
 /* TERMÍNY PRODANÉ VARIANTY (D8, J. V. 19. 11. 2026): termíny krycího listu
  * PROJ se dopočítávají až od data podpisu z Prodáno (lhuty_proj.js) a ruční
@@ -503,7 +520,8 @@ function zamekKryciPoleStav(v, list, id) {
    * Platí i pro pole jen pro správce (K8-K1, #516) — jeho změnu by
    * zamekSnimkyVrat před odesláním stejně vrátila. */
   /* #540: po Prodáno nic — kromě polí SoD do prvního tisku smlouvy (K37-N2). */
-  if (variantaProdana(v) && !zamekProdanoSodVolne(v, list, id) && !zamekProdanoTerminVolny(v, list, id)) return 'zmrazeno';
+  if (variantaProdana(v) && !zamekProdanoSodVolne(v, list, id) && !zamekProdanoTerminVolny(v, list, id)
+      && !zamekProdanoVzdyVolne(list, id)) return 'zmrazeno';
   if (typeof zamekSnimekCekaNaServer === 'function' && zamekSnimekCekaNaServer(v)) return 'zmrazeno';
   if (tab && tab.jenAdmin.indexOf(id) >= 0) return 'jen_admin';
   if (!zamekKryciOtevreny(v))
@@ -1685,7 +1703,7 @@ function zamekJenDotisk(ted, ulozeno) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { ZAMEK_JAZYKY, ZAMEK_JAZYK_TYPY, zamekJazykNorm, zamekMenaJazyka, zamekMenaOdeslani, zamekJazykServer, zamekJenDotisk, variantaCisloZ, variantaCisloDialog, ZAMEK_TYPY_PROJ, zamekCisloPapir, zamekCisloSedi, zamekCisloZobraz, nabidkaDatum, zamekDatumZeSymbolu, zamekDenPraha, zamekDatumPlatne, zamekDatumNabidkyProblem, ZAMEK_DATUM_NABIDKY_ZPET_DNI, zamekNesouhlasiText, zamekZpracovatelSnimek, zamekZakVzOdeslano, variantaProdana, ZAMEK_PRODANO_SOD_POLE, zamekProdanoSodVolne, ZAMEK_PRODANO_TERMINY, zamekProdanoTerminVolny, listaZakazkyRozhodni, listaZalohaStejna, listaZalohaNovejsi, zakazkaMaOdeslanou, zamekVysledek, vypocetZ, vypocetProjZ, zamekPrepoctenoDnes, kurzEurZ, ZAMEK_DOKUMENTY, dokumentZamyka, dokumentPopis,
+  module.exports = { ZAMEK_JAZYKY, ZAMEK_JAZYK_TYPY, zamekJazykNorm, zamekMenaJazyka, zamekMenaOdeslani, zamekJazykServer, zamekJenDotisk, variantaCisloZ, variantaCisloDialog, ZAMEK_TYPY_PROJ, zamekCisloPapir, zamekCisloSedi, zamekCisloZobraz, nabidkaDatum, zamekDatumZeSymbolu, zamekDenPraha, zamekDatumPlatne, zamekDatumNabidkyProblem, ZAMEK_DATUM_NABIDKY_ZPET_DNI, zamekNesouhlasiText, zamekZpracovatelSnimek, zamekZakVzOdeslano, variantaProdana, ZAMEK_PRODANO_SOD_POLE, zamekProdanoSodVolne, zamekProdanoVzdyVolne, ZAMEK_PRODANO_TERMINY, zamekProdanoTerminVolny, listaZakazkyRozhodni, listaZalohaStejna, listaZalohaNovejsi, zakazkaMaOdeslanou, zamekVysledek, vypocetZ, vypocetProjZ, zamekPrepoctenoDnes, kurzEurZ, ZAMEK_DOKUMENTY, dokumentZamyka, dokumentPopis,
                      zamekVysledekSpocti, ZAMEK_OVERENI_CASTI, ZAMEK_OVERENI_JADRO, ZAMEK_OVERENI_JADRO_PRISNE, zamekVysledekRozdily, zamekOvereni, zamekOvereniText,
                      zamekCteniSmiOdemknout, zamekCteniDuvod, priponaPrvniNalez, priponaPrvniOprav,
                      variantaPripona, dalsiPriponaVarianty, variantaCislo,

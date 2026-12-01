@@ -101,7 +101,7 @@ console.log('===== Prodáno nad odeslanou nabídkou =====');
 
   /* Po prodeji je krycí list zmrazený celý — i volné pole mimo nabídku. */
   const a = zk.importZakazka(kopie(g));
-  a.varianty[0].data.kryci.hodnoty.jmenoPrijmeni = 'Po prodeji';
+  a.varianty[0].data.kryci.hodnoty.odchylky = 'Po prodeji';
   const r2 = await uloz(a, cO, g.uloRazitko);
   test('po prodeji: ani volné pole krycího listu se nezmění (409)', r2.status === 409, r2);
 
@@ -187,7 +187,7 @@ console.log('===== K37-N2: pole SoD po Prodáno do prvního tisku SoD =====');
   await uloz(prodej(o.zak), cO, o.razitko);
   const g = await nacti(o.soubor, cO);
   const a = zk.importZakazka(kopie(g));
-  Object.assign(a.varianty[0].data.kryci.hodnoty, { cisloSod: 'SoD-8731/2026', jmenoPrijmeni: 'Schovaný přepis' });
+  Object.assign(a.varianty[0].data.kryci.hodnoty, { cisloSod: 'SoD-8731/2026', odchylky: 'Schovaný přepis' });
   const r = await uloz(a, cO, g.uloRazitko);
   test('K37-N2: číslo SoD nepropustí přepis jiného pole krycího listu (409)', r.status === 409, r);
 }

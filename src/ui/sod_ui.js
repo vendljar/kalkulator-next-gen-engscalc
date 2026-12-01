@@ -543,6 +543,7 @@ function prodPdUiHtml(p) {
       ${d.hodnotaZdroj === 'sod' ? ' · hodnota dealu = cena díla podle SoD (s objednanými příplatky)' : ''}.
       Zapíšou se jen pole označená „zapíše se“; nic se nemaže.</div>
     ${d.rezim === 'simulator' ? '<div class="note" style="color:var(--red, #c0392b)"><b>SIMULÁTOR PIPEDRIVE</b> — smyšlená data.</div>' : ''}
+    ${d.podkladZmenen ? `<div class="note" id="prodPdPodkladZmenen"><b>Krycí list se od posledního zápisu prodeje změnil</b> — zkontrolujte řádky „zapíše se“ a zapište znovu.</div>` : ''}
     ${cizi}${nelze ? `<div class="note" id="prodPdNelze" style="color:var(--red, #c0392b)"><b>${esc(nelze)}</b></div>` : ''}${chybaBlok}
     ${prodPdUiTabulka(d)}${mena}
     <div class="btns" style="margin:6px 0">${potvrdit} ${btnNahled}</div>`;

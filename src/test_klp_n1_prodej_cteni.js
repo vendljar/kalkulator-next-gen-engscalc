@@ -18,7 +18,9 @@
  *  D) vypnutá funkce víc zákazníků dál zastaví s větou;
  *  E) Odemknout prodej (prodOdemkni) po prodeji B v režimu čtení = jediná změna;
  *  F) prodej B + jiná neuložená změna v režimu čtení → neuloží se, vrátí se
- *     zakázka (vzObnov), žádný klon.
+ *     zakázka (vzObnov), žádný klon;
+ *  G) revize poradce U1.1: prodej B + změna KL / jiná varianta / hlavička /
+ *     další zákazník / přepnutí řídící varianty → skutečná prodJedinaZmena = ne.
  * Pojistka: před opravou (vzProdejOtevri / vzProdejPotvrd volaly vzStop)
  * A, B selžou — zavolá se zamekCteniStop a VZ_UI.prodej zůstane null.
  * Spuštění: node src/test_klp_n1_prodej_cteni.js
@@ -150,6 +152,7 @@ const nic = (s) => s.klon === 0 && s.cteniStop === 0;
   /* ---------- B) z krycího listu ---------- */
   {
     const z = otevri(false);
+    vzOtevrenyId();   // naváže VZ_UI na otevřenou zakázku
     VZ_UI.otevreny = 'z2';
     const vzal = vzProdejZKryciho(aktivniVarianta(z));
     test('B vzProdejZKryciho v režimu čtení: karta převzala prodej, potvrzení otevřené, bez klonu',
@@ -195,6 +198,45 @@ const nic = (s) => s.klon === 0 && s.cteniStop === 0;
     await vzProdejPotvrd(true);
     test('F prodej s jinou neuloženou změnou: neuloží se, prodej vrácen, bez klonu',
       !prodStav(z) && vzRidiciId(z) === 'z1' && nic(ST) && ST.hl.some(t => /Prodej se neuložil/.test(t)), { hl: ST.hl, ST });
+  }
+  /* ---------- G) U1.1 poradce: jiné změny spolu s prodejem B (skutečná prodJedinaZmena) ---------- */
+  for (const [popis, zmen] of [
+    ['pole krycího listu prodávané varianty', z => { const v = z.varianty[0]; v.data.kryci = v.data.kryci || { hodnoty: {} };
+      v.data.kryci.hodnoty = v.data.kryci.hodnoty || {}; v.data.kryci.hodnoty.zaloha1 = '99 % – podstrčeno'; }],
+    ['jiná varianta (nová neodeslaná)', z => { z.varianty.push(Object.assign(JSON.parse(JSON.stringify(z.varianty[0])), { id: 'vjina', nazev: 'Jiná', zamek: null, ridici: false, prodano: undefined })); }],
+    ['hlavička — kontakt řídícího', z => { z.kontakt = 'Podstrčený kontakt'; }],
+    ['údaje dalšího zákazníka', z => { const d = (z.dalsiZakaznici || [])[0]; if (d && d.hlavicka) d.hlavicka.kontakt = 'Podstrčený'; }],
+  ]) {
+    const z = otevri(true);
+    zmen(z);
+    vzProdejOtevri('z2');
+    await vzProdejPotvrd(true);
+    test('G prodej B + ' + popis + ' v režimu čtení: neuloží se, bez klonu',
+      !prodStav(z) && nic(ST) && ST.uloz.length === 1 && !ST.uloz[0].jenProdej && ST.hl.some(t => /Prodej se neuložil/.test(t)), { hl: ST.hl, uloz: ST.uloz });
+  }
+  {
+    /* přepnutí řídící varianty na neprodanou spolu s prodejem — model přímo */
+    const z = otevri(true);
+    const ulozeno = ONLINE_STAV.posledni;
+    const r = vzProdej(z, 'z2', objDnes(), { kdo: 'obchodnik@priklad.cz', role: 'Obchodník' });
+    const jina = z.varianty.find(v => !v.prodano);
+    z.varianty.forEach(v => { v.ridici = v === jina; });
+    /* Přepnutí řídící na neprodanou se neprosadí: prodaná varianta je vždy
+     * řídící (PR #563) — srovnání i server (prodRidiciSrovnej) ji vrátí. */
+    const k = JSON.parse(JSON.stringify(z)); prodRidiciSrovnej(k);
+    test('G prodej B + přepnutí řídící varianty na neprodanou: srovná se zpět na prodanou (nic jiného se neuloží)',
+      r.ok && k.varianty.find(v => v.ridici).prodano && prodJedinaZmena(JSON.stringify(k), ulozeno) === true);
+  }
+  /* ---------- H) KL-N2: prázdné SoD údaje vítěze v potvrzení ---------- */
+  {
+    const z = otevri(true);
+    const vB = z.varianty.find(v => v.id === vzZakaznik(z, 'z2').varianta);
+    vB.data.kryci = { hodnoty: { objKopie1: 'kopie.alfa@priklad.cz' }, vzVlastnik: { objKopie1: 'z1' } };
+    const p1 = vzProdejSodPrazdna(z, 'z2');
+    test('H vítěz B: prázdné SoD údaje včetně Faktur v kopii 1 (hodnota patří A)', p1.includes('Faktury v kopii na (1)') && p1.includes('Druhý podepisující za zákazníka — jméno'), p1);
+    vzKlZapisRucni(vB.data.kryci, z, 'z2', 'objKopie1', 'kopie.beta@priklad.cz');
+    test('H po doplnění u B se Faktury v kopii 1 nehlásí', !vzProdejSodPrazdna(z, 'z2').includes('Faktury v kopii na (1)'), [vB.data.kryci, vzProdejSodPrazdna(z, 'z2')]);
+    test('H nesmyslný zákazník = []', vzProdejSodPrazdna(z, 'z9').length === 0);
   }
   console.log('\n' + ok + ' OK, ' + fail + ' FAIL');
   process.exit(fail ? 1 : 0);

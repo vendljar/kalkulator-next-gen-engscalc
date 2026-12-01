@@ -50,7 +50,7 @@ test('beze změny → false (nic k uložení)', O.prodJedinaZmena(ulozeno, uloze
   test('…i s objektem místo JSON', O.prodJedinaZmena(a, JSON.parse(ulozeno)) === true);
   const b = kopie(a); b.varianty[0].data.ock.zadani.zdvih = 12;
   test('prodej + změna kalkulace → false', O.prodJedinaZmena(b, ulozeno) === false);
-  const c = kopie(a); c.varianty[0].data.kryci.hodnoty.jmenoPrijmeni = 'Jiný';
+  const c = kopie(a); c.varianty[0].data.kryci.hodnoty.odchylky = 'Jiné';
   test('prodej + změna krycího listu → false', O.prodJedinaZmena(c, ulozeno) === false);
   const d = kopie(a); d.nazevAkce = 'Přejmenováno';
   test('prodej + změna hlavičky → false', O.prodJedinaZmena(d, ulozeno) === false);
@@ -115,7 +115,7 @@ console.log('— 5. K37-N2: pole SoD prodané varianty do prvního tisku SoD —
     st(p, 'kryci', 'cisloSod') === 'editovatelne' && st(p, 'kryci', 'sodDatumPodpisu') === 'editovatelne'
       && st(p, 'kryciProj', 'cisloSod') === 'editovatelne', [st(p, 'kryci', 'cisloSod'), st(p, 'kryci', 'sodDatumPodpisu'), st(p, 'kryciProj', 'cisloSod')]);
   test('po Prodáno: ostatní krycí list zamčený (kontakt, záloha, PROJ odpovědná osoba)',
-    st(p, 'kryci', 'jmenoPrijmeni') === 'zmrazeno' && st(p, 'kryci', 'zaloha1') === 'zmrazeno' && st(p, 'kryciProj', 'odpovednyJmeno') === 'zmrazeno');
+    st(p, 'kryci', 'odchylky') === 'zmrazeno' && st(p, 'kryci', 'zaloha1') === 'zmrazeno' && st(p, 'kryciProj', 'odpovednyJmeno') === 'zmrazeno');
   const q = kopie(p); zamkniVariantu(q, { typ: 'sod', kdy: '2026-11-02T10:00:00.000Z' });
   test('po prvním tisku SoD: pole SoD zamčená', st(q, 'kryci', 'cisloSod') === 'zmrazeno' && st(q, 'kryci', 'sodDatumPodpisu') === 'zmrazeno');
   const r = kopie(p); zamkniVariantu(r, { typ: 'sodProj', kdy: '2026-11-02T10:00:00.000Z' });
@@ -123,7 +123,7 @@ console.log('— 5. K37-N2: pole SoD prodané varianty do prvního tisku SoD —
   test('server porovná bez polí SoD (zamekDataPorovnani se zámkem uložené prodané varianty)', (() => {
     const a = kopie(p.data), b = kopie(p.data);
     b.kryci.hodnoty.cisloSod = 'SoD-1/2026'; b.kryci.hodnoty.sodDatumPodpisu = '2026-11-02';
-    const c = kopie(b); c.kryci.hodnoty.jmenoPrijmeni = 'Jiný';
+    const c = kopie(b); c.kryci.hodnoty.odchylky = 'Jiné';
     return zamekDataPorovnani(a, p) === zamekDataPorovnani(b, p) && zamekDataPorovnani(a, p) !== zamekDataPorovnani(c, p)
       && zamekDataPorovnani(a, q) !== zamekDataPorovnani(b, q);
   })());

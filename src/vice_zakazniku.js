@@ -1527,6 +1527,37 @@ function vzProdejPredPo(zak, id, varId) {
   ];
 }
 
+/* KL-N2 (#845, doporučení J. V. 1. 12. 2026): před Prodáno zákazníkovi
+ * upozornit, které údaje smlouvy o dílo má v krycím listu prázdné (ruční
+ * hodnoty KL se vedou po zákaznících, VZ-E3 — vítěz má často jen předvyplnění).
+ * Jen informace (po prodeji je jde doplnit do tisku SoD, ZAMEK_PRODANO_SOD_POLE).
+ * Pole bez předvyplnění; vrací popisky polí, nebo []. */
+const VZ_PRODEJ_SOD_KONTROLA = {
+  kryci: ['sodMistoPlneni', 'sodPokutaDenni', 'objPodpis2Jmeno', 'objPodpis2Funkce', 'objKopie1', 'objKopie2'],
+  kryciProj: ['sodpSpravniPoplatky', 'sodpPokutaDenni', 'objPodpis2Jmeno', 'objPodpis2Funkce', 'objKopie1', 'objKopie2'],
+};
+function vzProdejSodPrazdna(zak, id, varId) {
+  const z = vzZakaznik(zak, id);
+  if (!z) return [];
+  const vid = varId == null || varId === '' ? z.varianta : String(varId);
+  const v = ((zak && zak.varianty) || []).find(x => x && String(x.id) === vid);
+  if (!v || !vzObj(v.data)) return [];
+  const out = [];
+  [['kryci', typeof KRYCI_SEKCE !== 'undefined' ? KRYCI_SEKCE : null], ['kryciProj', typeof KRYCI_PROJ_SEKCE !== 'undefined' ? KRYCI_PROJ_SEKCE : null]]
+    .forEach(([list, sekce]) => {
+      /* Jen krycí list strany, která se počítá (vyřazená strana se netiskne, D6g). */
+      const vyr = typeof zakazkaVyrazenaStrana === 'function' ? zakazkaVyrazenaStrana(zak) : '';
+      if (!Array.isArray(sekce) || vyr === (list === 'kryci' ? 'ock' : 'proj')) return;
+      VZ_PRODEJ_SOD_KONTROLA[list].forEach(pid => {
+        const r = vzKlRucni(vzObj(v.data[list]) ? v.data[list] : null, z.id, pid);
+        if (r !== undefined && String(r).trim() !== '') return;
+        const pole = sekce.reduce((a, s) => a || ((s && s.pole) || []).find(p => p && p.id === pid), null);
+        if (pole && out.indexOf(pole.label) < 0) out.push(String(pole.label).replace(/^—\s*/, ''));
+      });
+    });
+  return out;
+}
+
 /* SERVER — prodej u zákazníka (volá prodServer u NOVÉHO prodeje varianty `v`;
  * `zadany` = prodano.zakaznik z požadavku). Jeden zákazník → klíč pryč (dnešek).
  * Víc zákazníků: zákazník musí existovat a varianta mu musela odejít (razítka
@@ -1854,6 +1885,6 @@ if (typeof module !== 'undefined' && module.exports)
     vzKlVlastni, vzKlZapis, vzKlZmrazeno, vzKlOznacPole, vzKlRucni, vzKlZapisRucni, vzKlOdstranZakaznika, vzKlUklid,
     vzTiskyHistorie, vzOdeslanoKdykoli, vzNecoOdeslano, vzOdstranKolapsDuvod, vzKlPoleZakaznika, vzKlZafixuj, vzKlJenZakaznika,
     vzVariantaBezCizichKl, vzRidiciSmiMenit, vzProdanaVarianta, vzProdanoKomu, vzRidiciZamceno, vzVariantaOdeslanaKomu, vzProdejNelze,
-    vzProdej, vzObnov, vzProdejPredPo, vzProdejServer, vzServerRidici, vzServerKolaps, vzTypSmluvni, vzTiskKomuDokumentu, vzKlSdilenaText,
+    vzProdej, vzObnov, vzProdejPredPo, vzProdejSodPrazdna, VZ_PRODEJ_SOD_KONTROLA, vzProdejServer, vzServerRidici, vzServerKolaps, vzTypSmluvni, vzTiskKomuDokumentu, vzKlSdilenaText,
     VZ_T1_DRUHY, vzVariantaKomu, vzVariantaDruh, vzT1Stitek, vzT1PopisVarianty, vzT1Kandidati, vzT1Nastav, vzIcoNorm,
     vzOrgDealuId, vzOrgNesedi, vzOrgNesediText, vzServerInvariant, VZ_T1_OBNOVTE, VZ_ORG_DEALU_POLE, vzOrgDealuNorm, vzOrgDealuZnama };

@@ -85,6 +85,18 @@ function vzStop(popis) {
   if (proc) { if (typeof hlaska === 'function') hlaska(proc); render(); return true; }
   return false;
 }
+/* KL-N1 (#844, J. V. 1. 12. 2026): Prodáno (a jeho potvrzení) u víc zákazníků
+ * je povolená akce nad odeslanou nabídkou i v zakázce otevřené JEN KE ČTENÍ —
+ * stejně jako u jednoho zákazníka (prodejUiProdej). Zámek čtení se tady
+ * nekontroluje (vzStop by nabídl klon varianty); uložení hlídá prodUiUloz:
+ * v režimu čtení projde jen jediná změna = záznam prodeje (onlineJenProdej →
+ * prodJedinaZmena), jinak hláška bez klonu. Náhled a vypnutá funkce dál stop;
+ * prodaná zakázka a zákazník bez odeslané nabídky řeší vzProdejNelze. */
+function vzProdejStop(popis) {
+  if (typeof nahledStop === 'function' && nahledStop(popis)) return true;
+  if (!vzZap()) { if (typeof hlaska === 'function') hlaska(vzProcNe()); render(); return true; }
+  return false;
+}
 
 /* ---------- otevřený zákazník (jedno místo pro čtení a zápis) ---------- */
 
@@ -721,7 +733,7 @@ function vzRidiciProcNe() {
 /* Otevře potvrzení prodeje u zákazníka (karta pod hlavičkou OCK). `varId`
  * nepovinně (Prodáno z krycího listu: otevřená varianta). */
 function vzProdejOtevri(id, varId) {
-  if (vzStop('zápis prodeje')) return;
+  if (vzProdejStop('zápis prodeje')) return;
   const z = vzZakaznik(ZAK, id);
   if (!z) return;
   const proc = vzProdejNelze(ZAK, z.id, varId);
@@ -752,11 +764,19 @@ function vzProdejPotvrzeniHtml(l) {
   return `<div class="vz-potvrzeni" id="vzProdejPotvrzeni"><b>Prodáno zákazníkovi ${esc(vzNazevZ(z))} — nabídka ${esc(vzCisloSPismenem(vzCisloVarianty(ZAK, v), z.pismeno))}?</b>
     ${radky}
     ${r('Ostatní zákazníci', 'zůstávají v zakázce se zamčenými nabídkami (odstranit je jde dál, prodaného ne)')}
-    ${r('Pipedrive', 'organizace dealu se přepíše na vítězného zákazníka; kontaktní osobu doplní obchodník v Pipedrive')}
+    ${vzProdejSodRadek(z.id, v.id, r)}
+    ${r('Pipedrive', 'organizace dealu se přepíše na vítězného zákazníka; kontakty dealu se přepíší na osoby vítěze v zápisu prodeje (náhled před zápisem)')}
     ${r('Zámek', 'krycí list i hlavička zakázky se definitivně zamknou; odemknout smí vedoucí nebo administrátor (řídícího zákazníka odemčení nevrací)')}
     <div class="vz-pt"><label>Datum prodeje <input type="date" id="vzProdejDatum" value="${esc(dnes)}" max="${esc(dnes)}"${minD ? ' min="' + esc(minD) + '"' : ''}></label>
       <button type="button" class="vz-modre" id="vzProdejAno" onclick="vzProdejPotvrd(true)">Prodáno</button>
       <button type="button" class="mini" id="vzProdejNe" onclick="vzProdejPotvrd(false)">Zrušit</button></div></div>`;
+}
+
+/* KL-N2 (#845): prázdné údaje SoD vítěze v krycím listu — jen informace. */
+function vzProdejSodRadek(id, varId, r) {
+  const prazdna = typeof vzProdejSodPrazdna === 'function' ? vzProdejSodPrazdna(ZAK, id, varId) : [];
+  return prazdna.length ? r('Krycí list — smlouva o dílo', '<span id="vzProdejSodPrazdna">prázdné: ' + esc(prazdna.join(', '))
+    + ' (doplníte i po prodeji, do tisku smlouvy o dílo)</span>') : '';
 }
 
 async function vzProdejPotvrd(ano) {
@@ -765,7 +785,7 @@ async function vzProdejPotvrd(ano) {
   const datum = el && el.value ? el.value : objDnes();
   VZ_UI.prodej = null;
   if (!ano || !p) { render(); return; }
-  if (vzStop('zápis prodeje')) return;
+  if (vzProdejStop('zápis prodeje')) return;
   const v = vzVarianta(p.varianta);
   const proc = vzProdejNelze(ZAK, p.id, p.varianta);
   if (proc || !v) { if (typeof hlaska === 'function') hlaska(proc || 'Varianta neexistuje.'); render(); return; }
