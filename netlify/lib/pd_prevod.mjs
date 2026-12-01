@@ -306,8 +306,7 @@ export function pdDoPd(def, strana, zdroj, popis, spolecne = {}) {
   if (def.prevod === 'dohledani') {
     const d = spolecne.dohledano && spolecne.dohledano[def.klic];
     if (d && Number.isInteger(d.id) && d.id > 0) return { hodnota: d.id };
-    /* KL-I2 (#847): osoba vítěze v Pipedrive není → pole se vymaže (null) s větou. */
-    if (d && d.duvod && d.vymazat === true) return { hodnota: null, pozn: String(d.duvod) };
+    /* KL-I2 (#847): „vymazat“ (osoba vítěze nenalezena) vyřídil už začátek funkce (režim orgVitez). */
     if (d && d.duvod) return { duvod: String(d.duvod) };
     return { duvod: 'osobu / organizaci dohledá v Pipedrive až zápis', neovereno: true };
   }

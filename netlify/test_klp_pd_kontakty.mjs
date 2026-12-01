@@ -227,6 +227,17 @@ puvodniLog('\n===== A2) S1 prázdný a neplatný KL vítěze =====\n');
   test('S1 zápis: obchodní, technický a Druhý podepisující v dealu prázdné, smluvní = osoba vítěze', r.status === 200
     && d.custom_fields[H('kontaktObchodni')] === null && d.custom_fields[H('kontaktTechnicky')] === null && d.custom_fields[H('podpis2')] === null
     && d.custom_fields[H('kontaktSmluvni')] === 4, [r.status, d.custom_fields[H('kontaktObchodni')], d.custom_fields[H('podpis2')]]);
+  /* S1 přímo nad dohledáním: „vymazat“ jen v režimu vítěze a jen u vyplněného pole dealu. */
+  const defZm = POLE_DEALU.find((x) => x.klic === 'zmocnitel');
+  const mapa = { mapa: { zmocnitel: H('zmocnitel') } };
+  const bezVolani = () => { throw new Error('nemá se hledat'); };
+  const prazdnyKl = { ock: { hodnoty: {} } };
+  const v1 = await DH.pdDohledej(KV.pdKontaktyVitezDefinice([defZm], W), prazdnyKl, mapa, { custom_fields: {} }, bezVolani);
+  test('S1 dohledání: režim vítěze, prázdné pole dealu i KL → žádný záznam (nic se nemaže)', !('zmocnitel' in v1.dohledano), v1.dohledano);
+  const v2 = await DH.pdDohledej([defZm], prazdnyKl, mapa, { custom_fields: { [H('zmocnitel')]: 3 } }, bezVolani);
+  test('S1 dohledání: mimo režim vítěze, vyplněné pole dealu, prázdný KL → žádný záznam', !('zmocnitel' in v2.dohledano), v2.dohledano);
+  const v3 = await DH.pdDohledej(KV.pdKontaktyVitezDefinice([defZm], W), prazdnyKl, mapa, { custom_fields: { [H('zmocnitel')]: 3 } }, bezVolani);
+  test('S1 dohledání: režim vítěze, vyplněné pole dealu, prázdný KL → vymazat s větou', v3.dohledano.zmocnitel && v3.dohledano.zmocnitel.vymazat === true, v3.dohledano);
 }
 
 /* ---------- B) smluvní kontakt vítěze chybí ---------- */
