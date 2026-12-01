@@ -1,7 +1,7 @@
 # STAV kola 71 — zkouška novinek Pipedrive na testu (PD3, NAV-A, PDE), 1. 12. 2026
 
-Stav: **HOTOVO**. Verdikt: **ZELENÁ s výhradou** — žádná vada; NAV-A z pohledu vedoucího obchodu NEOVĚŘENO (na testu
-není účet té role, otázka u koordinace); 2 informace (K71-I1, K71-I2). Dopad na cenu: ne.
+Stav: **HOTOVO**. Verdikt: **ZELENÁ** — žádná vada; 2 informace (K71-I1, K71-I2). Dopad na cenu: ne.
+(NAV-A vedoucí obchodu doplněno 1. 12. odpoledne — viz Dodatek.)
 
 ## Hlavička
 - Test v30.11.8 (`b00e0b6`, `/api/zdravi`). Main nic. TESTOVÁNÍ 5, větev `claude/testovani-5`.
@@ -22,7 +22,7 @@ není účet té role, otázka u koordinace); 2 informace (K71-I1, K71-I2). Dopa
 | PD3 #825 | číslo PROJ v dialozích | OK | Prodáno u 9983 (jen PROJ): „Označit variantu TEST - 2026 - OVP - CN - 9983 jako PRODANOU“ (dřív předloha OCK, K70-B1). |
 | NAV-A 1 | obchodník | OK | Náhled navázání 403 „ručně navazuje jen administrátor nebo vedoucí obchodu“. (Tlačítko v UI: viz testy dávky.) |
 | NAV-A 2 | správce naváže zakázku bez dealu, přepis CN | OK | Náhled: CN dnes/nově, odkaz prázdný/nový. Navázání 448 a 449 s přepisem CN → CN = číslo zakázky, odkaz zapsán; vazba „potvrzeno“, zdroj „rucne“, protokol „Zakázku ručně navázal na deal …“. |
-| NAV-A 3 | vyhraný deal | OK (admin) / NEOVĚŘENO (vedoucí) | Admin na vyhraný 450: varování „Deal je v Pipedrive vyhraný“, navázání projde; bez přepisu CN zůstalo `CN-450`. Vedoucí (má dostat 403): na testu není účet. |
+| NAV-A 3 | vyhraný deal | OK (admin i vedoucí, viz Dodatek) | Admin na vyhraný 450: varování „Deal je v Pipedrive vyhraný“, navázání projde; bez přepisu CN zůstalo `CN-450`. Vedoucí (má dostat 403): na testu není účet. |
 | NAV-A 4 | obsazený deal / jiný deal | OK | 9877 → 448: 409 „Deal 448 už má v aplikaci jinou kalkulaci“ (`obsazeno`); 9982 → 450: 409 `jinyDeal`. |
 | NAV-A 5 | po navázání odeslání a prodej; Zrušit vazbu | OK | 448 a 449 po ručním navázání: odeslání i prodej zapsány (níže). Zrušit vazbu 9984↔450 → `odkazVDealu: smazano`. „R3 automatizace účtu“ ze zadání: nerozpoznáno, neověřeno. |
 | PDE a | DE nabídka OCK, deal s hodnotou v Kč | OK | Zámek `jazyk de / mena EUR` (server). Náhled odeslání: `zmenaMeny CZK→EUR`, hodnota v EUR, kolize „zapíše se až po potvrzení změny měny“, poznámka s EUR. Zápis bez potvrzení → 409 `menaNepotvrzena` „… Nic se nezapsalo“; s `potvrzeniMeny: EUR` → deal měna EUR, hodnota = náhled. |
@@ -38,8 +38,18 @@ není účet té role, otázka u koordinace); 2 informace (K71-I1, K71-I2). Dopa
   ověření fáze (#826) běží jen po prodeji, po odeslání aplikace nic nehlásí. Návrh: totéž ověření i po zápisu odeslání.
 - **K71-I2 (informace, cena ne):** u EUR dealu (449) se „Pokuta za prodlení zákazníka se součinností (Kč / den)“ zapíše
   v CZK podle textu KL („1 000 Kč“) — pole je v Kč z názvu, deal v EUR. Ponechat / rozhodne J. V.
-- NAV-A vedoucí obchodu: NEOVĚŘENO — na testu chybí účet role Vedoucí obchodu (otázka koordinaci 1. 12.).
 
 ## Co zůstalo na testu a v Pipedrive
 - Zakázky TEST 9982 (2 varianty, řídící `.2`, prodej odemčen, SoD v Kč), 9983 (prodaná), 9984 (vazba zrušena).
 - Dealy TEST 448 (EUR, CN `….2`), 449 (EUR, Platby), 450 (vyhraný, odkaz smazán). Mazat s ostatními po kole po main.
+
+## Dodatek — NAV-A vedoucí obchodu (1. 12. odpoledne)
+
+- Souhlas J. V. v sezení: „souhlasím se založením účtu TEST K71 Vedoucí“ (varianta a, koordinace).
+- Účet `TEST K71 Vedoucí` (`@priklad.cz`, role Vedoucí) založen správcem; heslo jen v proměnné jednoho běhu, nikam nezapsáno.
+- Vedoucí → vyhraný deal 450: 403 „Deal je v Pipedrive vyhraný — na vyhraný deal navazuje jen administrátor.“ OK
+- Vedoucí → otevřený deal TEST 451, zakázka TEST 9877: náhled (CN dnes CN-451 / nově číslo zakázky, odkaz) → navázání
+  s přepisem CN 200; vazba „potvrzeno“, zdroj „rucne“, protokol „Zakázku ručně navázal na deal 451“ s autorem
+  TEST K71 Vedoucí. OK
+- Účet hned deaktivován: přihlášení 401, stará relace 401 „Účet je vypnutý. Obraťte se na správce.“
+- Zůstává: deaktivovaný účet TEST K71 Vedoucí, deal TEST 451 navázaný na TEST 9877.
