@@ -2706,7 +2706,9 @@ revize plánu Fable P1–P9 a revize rozdílu S1, N1, N2. Číslo meze B284 potv
 ## NAV-B — přepojení zakázky na jiný deal (#835 krok B, dávka NAV-B/C, 30. 11. 2026)
 
 Meze rozhodl J. V. 30. 11. 2026 (`podklady/ROZHODNUTI_LOG.md`, řádek „Ruční navázání zakázky na deal“): přepojit
-odeslanou nabídku smí administrátor i vedoucí obchodu, prodanou a po tisku smlouvy jen administrátor. Návrh
+odeslanou nabídku smí administrátor i vedoucí obchodu. **Rozhodnuto J. V. 1. 12. 2026: prodanou přepojí
+administrátor i vedoucí obchodu** (i po tisku SoD a s odemčeným prodejem; nahrazuje „prodanou jen administrátor“
+z 30. 11.). Návrh
 `podklady/navrhy/NAV_BC_navrh.md`, revize plánu Fable P1–P9. Čísla mezí B285 (přepojení)
 a B286 (odpojení) přidělila koordinace 30. 11. 2026 (rozšíření B284).
 
@@ -2714,9 +2716,10 @@ a B286 (odpojení) přidělila koordinace 30. 11. 2026 (rozšíření B284).
   zakázkou, která už deal má — týž endpoint, týž otisk, tytéž role (`pdVazbaSmiNavazat`), týž strop a časový rozpočet. Navíc:
   · režim určí server (`pdPrepojeniPosud`); potvrzení musí nést echo starého dealu `prepojitZ` (jinak 409
     `prepojeni`) — náhled navázání nejde potvrdit jako přepojení; otisk nese i starý deal (P5);
-  · prodaná zakázka nebo zakázka po tisku smlouvy o dílo (`vzTiskSmlouva` v tiscích zamčené varianty) jen
-    administrátor (403). „Prodaná“ bere i historii prodeje a zapsaný prodej (P6b) — odemčení prodeje vedoucím
-    mez neobejde;
+  · prodanou zakázku i zakázku po tisku smlouvy o dílo přepojí administrátor i vedoucí obchodu (J. V. 1. 12.);
+    stav (`pdPrepojeniStavZakazky`: „prodaná“ i z historie prodeje a zapsaného prodeje, P6b; SoD z tisků
+    zamčené varianty) slouží jen upozornění náhledu: prodej zapsaný ve starém dealu se nepřenáší, v zakázce se
+    vrátí na „čeká na zápis“ a je třeba ho zapsat do nového dealu znovu;
   · do každého dealu nejvýš jeden PATCH: nový deal odkaz (+ CN se zaškrtnutím), starý deal jen
     `{ odkaz: null }` a jen když v něm je odkaz na TUTO kalkulaci (ověří se těsně před zápisem; cizí hodnota
     zůstane); nic jiného (organizace, osoby, hodnota, fáze, poznámky) se v Pipedrive nemění;

@@ -10,7 +10,8 @@
  *   NAV-B (#835 krok B): zakázka s jiným dealem nebo živou vazbou = PŘEPOJENÍ — náhled
  *   vrátí typ 'prepojeni', stary { id, stav, odkaz, nove } a zakazka { odeslana, prodana,
  *   sod }; potvrzení musí nést echo prepojitZ = starý deal (jinak 409 'prepojeni').
- *   Prodanou nebo po tisku SoD přepojí jen administrátor (403).
+ *   Prodanou (i po tisku SoD, s odemčeným prodejem) přepojí administrátor i vedoucí
+ *   obchodu (J. V. 1. 12. 2026); náhled upozorní, že prodej je třeba zapsat znovu.
  *   403 jiná role než administrátor / vedoucí obchodu, vyhraný deal jiný než administrátor,
  *   409 zakázka má jiný deal nebo živou vazbu, deal obsazený, ztracený / smazaný, odmítnutý
  *   bez výslovného souhlasu, změna od náhledu (kod 'zmeneno'), 429 strop,
@@ -324,7 +325,7 @@ async function navazani(req, relace, telo, soubor, akce) {
       const st = p.pos.stav;
       if (st.prodana) varovani.push('Zakázka je prodaná: prodej zapsaný do dealu ' + p.stary + ' tam zůstává (hodnota, fáze, číslo nabídky) — '
         + 'do nového dealu se nepřenáší, zapište ho znovu. Starý i nový deal pak mohou nést totéž číslo nabídky.');
-      else if (st.sod) varovani.push('Ze zakázky už odešla smlouva o dílo.');
+      if (st.sod) varovani.push('Ze zakázky už odešla smlouva o dílo — přepojení ji nemění; smlouva i údaje ve starém dealu zůstávají.');
       if (!st.prodana && st.odeslana) varovani.push('Zakázka má odeslanou nabídku — údaje zapsané do dealu ' + p.stary + ' tam zůstávají, '
         + 'starý i nový deal pak mohou nést totéž číslo nabídky.');
       if (odkaz === 'nezjisteno') varovani.push('Starý deal ' + p.stary + ' se nepodařilo přečíst — odkaz v něm se ověří znovu při přepojení.');

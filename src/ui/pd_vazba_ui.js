@@ -20,8 +20,8 @@
  *     přepisu CN“ → potvrzení s otiskem (functions/pd_vazba.mjs).
  *   · „Přepojit na jiný deal…“ (NAV-B #835 krok B; tytéž role, zakázka s dealem):
  *     náhled dnes / nově i se starým dealem (náš odkaz se z něj smaže) →
- *     potvrzení s echem starého dealu. Prodanou a po tisku SoD jen administrátor
- *     (rozhoduje server).
+ *     potvrzení s echem starého dealu. Prodanou (i po tisku SoD) přepojí
+ *     administrátor i vedoucí obchodu (J. V. 1. 12. 2026; rozhoduje server).
  *   · NAV-C #835 krok C: drží-li deal PRÁZDNÁ kalkulace založená webhookem, náhled
  *     ji ukáže a navázání / přepojení ji v témže kroku odpojí; dotaz „označit
  *     k odstranění“ (výchozí Ano jen u kalkulace, kterou od založení nikdo

@@ -156,14 +156,16 @@ export function pdNavazaniProtokol(deal, patch, hashOdkaz, hashCn, cnDnes, cnNov
 
 /* ============================================================
  * NAV-B (#835 krok B) — PŘEPOJENÍ ZAKÁZKY NA JINÝ DEAL (rozhodnutí J. V.
- * 30. 11. 2026: odeslanou přepojí administrátor i vedoucí obchodu, prodanou
- * a po tisku smlouvy jen administrátor; návrh podklady/navrhy/NAV_BC_navrh.md,
- * revize Fable P1–P9).
+ * 30. 11. 2026 a 1. 12. 2026: odeslanou i PRODANOU — i po tisku smlouvy a s
+ * odemčeným prodejem — přepojí administrátor i vedoucí obchodu; prodej ze
+ * starého dealu se nepřenáší, náhled upozorní; návrh
+ * podklady/navrhy/NAV_BC_navrh.md, revize Fable P1–P9).
  * ============================================================ */
 
-/* Stav zakázky pro meze přepojení. `prodana` bere i HISTORII (P6b): vedoucí
- * smí prodej odemknout (v.prodano zmizí), prodej ale už mohl odejít do dealu —
- * neprázdná `prodejHistorie` nebo zapsaný prodej = prodaná. `sod` = některá
+/* Stav zakázky pro upozornění náhledu přepojení (od J. V. 1. 12. 2026 už ne pro
+ * meze — role je u všech stavů stejná). `prodana` bere i HISTORII (P6b):
+ * odemčený prodej mohl už odejít do dealu — neprázdná `prodejHistorie` nebo
+ * zapsaný prodej = prodaná (náhled upozorní, že prodej je třeba zapsat znovu). `sod` = některá
  * zamčená varianta má v tiscích smlouvu o dílo (sod / sodProj, i jazykové). */
 export function pdPrepojeniStavZakazky(zak, G = globalThis) {
   const vs = zak && Array.isArray(zak.varianty) ? zak.varianty.filter((x) => x && typeof x === 'object') : [];
@@ -193,10 +195,10 @@ export function pdPrepojeniPosud(zak, deal, relace, normDeal, G = globalThis) {
   const ziva = pdVazbaZiva(zak, n);
   const stary = ziva ? ziva.deal : (n(zak && zak.pdDealId) || '');
   if (!PD_NAVAZANI_DEAL_TVAR.test(stary)) return { odmitnuti: k };
+  /* J. V. 1. 12. 2026 (Q3, Q6): prodanou zakázku — i po tisku SoD a s odemčeným
+   * prodejem — přepojí administrátor i vedoucí obchodu (role hlídá
+   * pdNavazaniKontrolaZakazky výš); stav slouží jen upozornění v náhledu. */
   const stav = pdPrepojeniStavZakazky(zak, G);
-  if ((stav.prodana || stav.sod) && !(relace && relace.role === 'Administrátor'))
-    return { odmitnuti: odmitni(403, 'Zakázka je ' + (stav.prodana ? 'prodaná' : 'po tisku smlouvy o dílo')
-      + ' — na jiný deal ji přepojí jen administrátor.') };
   return { rezim: 'prepojeni', stary, stav };
 }
 

@@ -19,8 +19,9 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - **Nové: „Přepojit na jiný deal…“** v hlavičce zakázky, která už deal má (administrátor a vedoucí obchodu).
   Náhled ukáže dnes / nově: deal zakázky, odkaz a číslo nabídky v novém dealu, odkaz ve starém dealu
   (smaže se jen náš). Potvrzení: jeden zápis do nového a nejvýš jeden do starého dealu; starý deal je pak
-  u kalkulace odmítnutý. Prodanou zakázku a zakázku po tisku smlouvy přepojí jen administrátor (i když vedoucí
-  prodej mezitím odemkl).
+  u kalkulace odmítnutý. Prodanou zakázku (i po tisku smlouvy a s odemčeným prodejem) přepojí
+  administrátor i vedoucí obchodu (J. V. 1. 12.); náhled upozorní, že prodej zůstal ve starém dealu a do nového se
+  zapíše znovu.
 - Po přepojení neplatí pro nový deal nic, co se zapsalo do starého (stav, zadání, odeslání, organizace); prodej
   se vrátí na „čeká na zápis“ — do nového dealu se zapíše znovu, ve starém zůstává.
 - Krok A (navázání): kontrolní čtení dealu po zápisu jde až po zápisu vazby (revize Fable P1), zakázka se těsně

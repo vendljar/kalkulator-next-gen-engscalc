@@ -164,7 +164,8 @@ puvodniLog('\n===== ČISTÉ FUNKCE (NAV-B) =====\n');
   test('posudek: jen pdDealId (bez vazby) = prepojeni', NAV.pdPrepojeniPosud({ pdDealId: '78', varianty: [v0] }, '5', V, null, G).stary === '78');
   test('posudek: týž deal = uzNavazano', NAV.pdPrepojeniPosud(zakS(), '77', V, null, G).odmitnuti.kod === 'uzNavazano');
   const prod = zakS({ varianty: [{ id: 'v1', zamek: { zamceno: true, kdy: '2026-11-20T08:00:00.000Z' }, prodano: { datum: '2026-11-21' } }] });
-  test('posudek: prodaná vedoucí 403, administrátor prepojeni', NAV.pdPrepojeniPosud(prod, '5', V, null, G).odmitnuti.status === 403
+  test('J. V. 1. 12.: prodaná — vedoucí i administrátor prepojeni (stav prodana pro upozornění)', NAV.pdPrepojeniPosud(prod, '5', V, null, G).rezim === 'prepojeni'
+    && NAV.pdPrepojeniPosud(prod, '5', V, null, G).stav.prodana === true
     && NAV.pdPrepojeniPosud(prod, '5', A, null, G).rezim === 'prepojeni');
   test('posudek: obchodník 403', NAV.pdPrepojeniPosud(zakS(), '5', { role: 'Obchodník' }, null, G).odmitnuti.status === 403);
   test('odkaz starého dealu: náš / cizí / prázdný / smazaný', NAV.pdPrepojeniOdkazStary({ custom_fields: { h: 'L' } }, 'h', 'L') === 'nas'
@@ -285,10 +286,8 @@ puvodniLog('\n===== MEZE: ODESLANÁ / PRODANÁ / SoD / P6b / VYHRANÝ N =====\n'
   uprav(soubor, (z) => { z.varianty[0].zamek = ZAMEK(z); z.varianty[0].prodano = { datum: '2026-11-25', kdo: 'Obch NAV', kdy: '2026-11-25T10:00:00.000Z',
     pipedrive: { stav: 'zapsano', kdy: '2026-11-25T10:00:05.000Z' } }; z.pdOdeslani = { deal: String(s.id), varianty: {} }; });
   const N = volnyDeal('open');
-  let x = await prepoj(soubor, N.id, cV);
-  test('prodaná: vedoucí 403 už v náhledu', x.r.status === 403 && /jen administrátor/.test(x.r.chyba || ''), x.r);
-  x = await prepoj(soubor, N.id, cA);
-  test('prodaná: administrátor přepojí; náhled: prodej zůstává ve starém dealu', x.r.status === 200 && x.nahled.zakazka.prodana
+  const x = await prepoj(soubor, N.id, cV);
+  test('J. V. 1. 12.: prodanou přepojí vedoucí obchodu; náhled: prodej zůstává ve starém dealu, zapsat znovu', x.r.status === 200 && x.nahled.zakazka.prodana
     && (x.nahled.varovani || []).some((v) => /zůstává/.test(v) && /zapište ho znovu/.test(v)), x);
   const z = zakazka(soubor);
   test('P3: zápis prodeje znovu „čeká“, odeslání starého dealu smazané', z.varianty[0].prodano.pipedrive.stav === 'ceka' && !z.pdOdeslani
@@ -299,15 +298,15 @@ puvodniLog('\n===== MEZE: ODESLANÁ / PRODANÁ / SoD / P6b / VYHRANÝ N =====\n'
   uprav(soubor, (z) => { z.varianty[0].zamek = ZAMEK(z); z.prodejHistorie = [{ akce: 'prodano', varianta: z.varianty[0].id, kdy: '2026-11-25T10:00:00.000Z' },
     { akce: 'odemceno', varianta: z.varianty[0].id, kdy: '2026-11-26T10:00:00.000Z' }]; });
   const x = await prepoj(soubor, volnyDeal('open').id, cV);
-  test('P6b: vedoucí odemkl prodej (historie) → přepojení 403', x.r.status === 403, x.r);
+  test('P6b: odemčený prodej (historie) = prodaná — vedoucí přepojí, náhled upozorní na prodej', x.r.status === 200 && x.nahled.zakazka.prodana
+    && (x.nahled.varovani || []).some((v) => /zapište ho znovu/.test(v)), x);
 }
 {
   const { soubor } = await navazana('po SoD');
   uprav(soubor, (z) => { z.varianty[0].zamek = Object.assign(ZAMEK(z), { tisky: [{ typ: 'cn', kdy: '2026-11-20T08:00:00.000Z' }, { typ: 'sod', kdy: '2026-11-22T08:00:00.000Z' }] }); });
   const x = await prepoj(soubor, volnyDeal('open').id, cV);
-  test('po tisku SoD: vedoucí 403', x.r.status === 403 && /smlouvy o dílo/.test(x.r.chyba || ''), x.r);
-  const y = await prepoj(soubor, volnyDeal('open').id, cA);
-  test('po tisku SoD: administrátor 200', y.r.status === 200, y.r);
+  test('J. V. 1. 12.: po tisku SoD přepojí vedoucí, náhled upozorní na smlouvu', x.r.status === 200 && x.nahled.zakazka.sod
+    && (x.nahled.varovani || []).some((v) => /smlouva o dílo/.test(v)), x);
 }
 {
   const { soubor } = await navazana('vyhraný nový');
@@ -385,7 +384,29 @@ puvodniLog('\n===== CHYBOVÉ CESTY A SOUBĚH =====\n');
   test('uložená mezi kroky → 409 zmeneno, nic do Pipedrive', u.ok && r.status === 409 && r.kod === 'zmeneno' && tela().length === t0, r);
 }
 {
-  /* P2: během PATCH N jiná instance zakázku zamkne a PRODÁ → vedoucí nesmí — vazba se nezapíše. */
+  /* P2: během PATCH N jiná instance zakázku navede na JINÝ deal (X) → čerstvá kopie posouzená znovu: starý deal
+   * nesedí → 409, vazba se nezapíše, starý deal ani rejstřík se nedotknou. */
+  const { soubor, s } = await navazana('P2 jiný deal během');
+  const N = volnyDeal('open'), X = volnyDeal('open');
+  const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cV);
+  let jednou = true;
+  SIM.pdSimNastav({ poPozadavku: (q) => {
+    if (jednou && q === 'PATCH /api/v2/deals/' + N.id) {
+      jednou = false;
+      const g = zakazka(soubor); g.pdDealId = String(X.id); g.pdVazbaWebhook = { ...g.pdVazbaWebhook, deal: String(X.id) };
+      g.uloRazitko = 'cizi-razitko-p2'; pamet.set('zakazky/z/' + soubor, JSON.stringify(g));
+    }
+  } });
+  const r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, prepojitZ: String(s.id) }, cV);
+  SIM.pdSimNastav({ poPozadavku: null });
+  const z = zakazka(soubor);
+  test('P2: zakázka během potvrzení na jiném dealu → 409 „odkaz už míří …, zakázka se změnila“, cizí stav zůstal', r.status === 409 && r.kod === 'vazbaNeulozena'
+    && /už míří na tuto zakázku/.test(r.chyba || '') && z.pdDealId === String(X.id) && z.uloRazitko === 'cizi-razitko-p2', r);
+  test('… starý deal se nedotkl (odkaz zůstal)', s.custom_fields[HASH_ODKAZ] === ODKAZ(soubor));
+}
+{
+  /* P2 + P3: prodej zapsaný během potvrzení (jiná instance) — vedoucí smí (J. V. 1. 12.), čerstvá kopie se
+   * vyčistí: zápis prodeje do starého dealu → „čeká“, prodej zůstane. */
   const { soubor, s } = await navazana('P2 prodej během');
   const N = volnyDeal('open');
   const n1 = await vazba({ soubor, akce: 'navazat-nahled', deal: String(N.id) }, cV);
@@ -393,16 +414,16 @@ puvodniLog('\n===== CHYBOVÉ CESTY A SOUBĚH =====\n');
   SIM.pdSimNastav({ poPozadavku: (q) => {
     if (jednou && q === 'PATCH /api/v2/deals/' + N.id) {
       jednou = false;
-      const g = zakazka(soubor); g.varianty[0].zamek = ZAMEK(g); g.varianty[0].prodano = { datum: '2026-11-30', kdo: 'x', kdy: '2026-11-30T10:00:00.000Z' };
-      g.uloRazitko = 'cizi-razitko-p2'; pamet.set('zakazky/z/' + soubor, JSON.stringify(g));
+      const g = zakazka(soubor); g.varianty[0].zamek = ZAMEK(g);
+      g.varianty[0].prodano = { datum: '2026-11-30', kdo: 'x', kdy: '2026-11-30T10:00:00.000Z', pipedrive: { stav: 'zapsano', kdy: '2026-11-30T10:00:05.000Z' } };
+      g.uloRazitko = 'cizi-razitko-p2b'; pamet.set('zakazky/z/' + soubor, JSON.stringify(g));
     }
   } });
   const r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: false, prepojitZ: String(s.id) }, cV);
   SIM.pdSimNastav({ poPozadavku: null });
   const z = zakazka(soubor);
-  test('P2: prodej během potvrzení → 409 „odkaz už míří …, zakázka se změnila“, zakázka dál na S a prodaná', r.status === 409 && r.kod === 'vazbaNeulozena'
-    && /už míří na tuto zakázku/.test(r.chyba || '') && z.pdDealId === String(s.id) && !!z.varianty[0].prodano && z.uloRazitko === 'cizi-razitko-p2', r);
-  test('… starý deal se nedotkl (odkaz zůstal)', s.custom_fields[HASH_ODKAZ] === ODKAZ(soubor));
+  test('P2+P3: prodej během potvrzení → přepojeno, prodej zůstal, jeho zápis „čeká“', r.status === 200 && z.pdDealId === String(N.id)
+    && !!z.varianty[0].prodano && z.varianty[0].prodano.pipedrive.stav === 'ceka', [r, z.varianty[0].prodano]);
 }
 {
   /* P2: uložení zakázky během ČTENÍ nového dealu (po porovnání otisku, před PATCH) → 409, do Pipedrive nic. */

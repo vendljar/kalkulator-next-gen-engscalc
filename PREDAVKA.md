@@ -24,15 +24,12 @@ NAV-B/C (#835) ve vlastní větvi; S2 sloučena v v30.11.6, BO v v30.11.7, MD2 v
 
 ## NAV-B/C (claude/nav-bc, #835 kroky B a C)
 
-Nad aa847d7 (v30.11.5), značka NAVBC, verzi přidělí koordinace. Commity: B e588604 (přepojení), C f3a0afb
-(odpojení prázdné kalkulace), revize N1/N2 (tento commit). Návrh `podklady/navrhy/NAV_BC_navrh.md` (§ 8 = P1–P9).
-- Fable 2 (revize @ f3a0afb): **B SLOUČIT; C SLOUČIT po rozhodnutí J. V. ke Q1/Q2/Q5** (kód = varianty a);
-  N1, N2 doplněny, N3 (rejstřík zakázek před kontrolní čtení) nezapracován — volitelný.
-- Kolo `--bez-mutaci --proti origin/test` @ f3a0afb: VŠE ZELENÉ, 585 sad + 480 s hodinami, statické 12/12,
-  SHODA 395/395. Mutace [NAV*] server 54/54, jádro 16/16. Testy test_nav_bc.mjs 95/0, test_nav_bc_ui.js 20/0.
-- Čeká na J. V. (přes koordinaci): Q1 prázdná kalkulace, Q2 označení k odstranění, Q3/Q4 (Fable souhlas a),
-  Q5 odpojení i vedoucím (rozšíření B284). Meze B285 (přepojení) a B286 (odpojení) přidělila koordinace.
-- P7: zámky deal → zakázka ověřeny (webhook, prodej, odeslání, org-vítěz); NAV deal vzestupně, pak zakázky.
+Nad integrací v30.11.8 (sloučena 89adbfe), značka NAVBC, verzi přidělí koordinace. Commity: B e588604, C f3a0afb,
+N1/N2 6afcde0, meze B285/B286 6f43d5f, rozhodnutí J. V. 1. 12. (tento commit). Návrh `podklady/navrhy/NAV_BC_navrh.md`.
+- J. V. 1. 12.: Q1, Q2, Q4, Q5 = a (odpojí i vedoucí, B286); Q3/Q6 ZMĚNA — prodanou (i po SoD, odemčený prodej)
+  přepojí administrátor i vedoucí; prodej se nepřenáší, zápis prodeje → „čeká“, náhled upozorní.
+- Fable 2 @ f3a0afb: B SLOUČIT, C SLOUČIT (po J. V.); N1/N2 hotové, N3 nezapracován. Rozdíl 1. 12. u Fable.
+- P7: zámky deal → zakázka ověřeny; NAV deal vzestupně, pak zakázky podle jména.
 - Kolo potřebuje `node_modules/playwright` → /opt/node-tools (necommitovat).
 
 ## Čeká na J. V.
