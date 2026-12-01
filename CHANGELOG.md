@@ -8,6 +8,31 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v1.12.4 — FO — ověření fáze po zápisu odeslání (#842, K71-I1), větev claude/fo-faze-odeslani
+
+- **Ověření fáze dealu i po zápisu ODESLÁNÍ nabídky (J. V. 1. 12. 2026):** automatizace účtu Pipedrive
+  („Povinný kontakt“) vrací deal bez kontaktní osoby s telefonem a e-mailem i z fáze „Nabídka odeslána“ (23 → 22).
+  Převzat mechanismus #826: zápis odeslání, který fázi posunul DOPŘEDU, ji nehlásí jako zapsanou („Fáze dealu
+  (ověří se čtením dealu)“), uloží ke stavu varianty `pdOdeslani.varianty[…].faze` { overuje, cíl, fáze za ním,
+  deal zápisu } a prohlížeč na pozadí volá akci `overeni` (3 s, pak podle `dalsiZaMs`, nejvýš 4 pokusy; lhůta 8 s
+  od zápisu podle času serveru). Vrácená fáze = hláška, zpráva, karta a protokol textem J. V. „Pipedrive vrátil
+  fázi — doplňte kontaktní osobu s telefonem a e-mailem“; karta má tlačítko „Ověřit fázi v Pipedrive“.
+  Ověření jen čte deal ze záznamu (do Pipedrive nic), strop pokusů, po změně vazby 409 `jinyDeal`, souběh
+  s novým zápisem nic nepřepíše. Deal v pozdější fázi (fáze se neposouvá) se neověřuje; nový zápis bez posunu
+  starý výsledek smaže.
+- **Simulátor: skutečná automatizace „Povinný kontakt v5“** (snímky J. V. 1. 12.) jako předvolba
+  `PD_SIM_POVINNY_KONTAKT_V5`: fáze 23–26 nebo stav vyhraný, kontaktní osoba bez telefonu a e-mailu → fáze
+  Zkontaktováno (22), stav otevřený a poznámka „UPOZORNĚNÍ PIPEDRIVE: …“. Ověření po odeslání i po prodeji (#826)
+  návrat pozná („vracena“, text J. V.); s kontaktem fáze zůstane. Pojistka: se starým simulátorem test FO 2 FAIL,
+  test #826 1 FAIL.
+- Testy: `netlify/test_fo_842_faze_odeslani.mjs` 34/0 (simulátor s automatizací 23 → 22 i v5; pojistka: se starým
+  kódem 5 FAIL a pád), `src/test_fo_842_ui.js` 13/0 (pojistka: 4 FAIL a pád), `test_po_116_odeslani` upraven
+  vědomě (Fáze dealu už není mezi zapsanými, `faze: overuje`). `test_pd3_826_faze` 43/0 (+ scénář v5). Mutace [FO] 16/16 chycených (ekvivalentní mutace zdvojené kontroly v `overFazi` vypuštěna, kontrola jen v očistě); zadání mutace [PO] „výhradní úsek dealu“ upraveno na nový řádek (chycená).
+- Kolo `--bez-mutaci --proti origin/test` (nad 9e65b68): porovnání **SHODA 401/401**; sady 482/1/2 — jediná
+  selhaná `test_roadmapa.js` (#843 verze „—“, z integrace e2c602c); kontrola verze a 2 statické kontroly hlásí
+  totéž + `verze.txt` 30.11.8 × datum 1. 12. (verzi přidělí koordinace). Obojí převzato ze základu, ne z FO.
+  Změna simulátoru po kole nemění sestavení (jen testovací knihovna serveru).
+
 ## v1.12.3 — Z1a — #628 zefektivnění kola: mapa chycení mutací a souběžné joby CI, větev claude/z1a-mutace
 
 - **Mapa chycení mutací (Z0 návrh #1):** `nastroje/mutace_mapa.json` (z logů Testy #227, 2189 mutací serveru

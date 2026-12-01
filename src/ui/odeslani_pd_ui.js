@@ -172,10 +172,14 @@ async function odeslPdZapis() {
     + '. Stav dealu se nemění; fáze se posouvá jen dopředu.';
   if (!await potvrd(otazka, { nadpis: 'Odeslání nabídky do Pipedrive', ano: 'Zapsat', ne: 'Nezapisovat' })) return;
   ODESL_PD.nacita = true; render();
-  const zpravy = []; let chyba = '', znovu = false;
+  const zpravy = []; let chyba = '', znovu = false, overitZa = 0;
+  const cil = { soubor: t.soubor, varianta: t.varianta, zamekKdy: t.zamekKdy };
   try {
     const o = await onlineApi('/api/pd/odeslani', Object.assign({}, t, { akce: 'zapis', otisk: d.otisk }, pdMenaTelo(d)));
-    zpravy.push('Odeslání zapsáno do Pipedrive' + (o.zapsano && o.zapsano.length ? ': ' + o.zapsano.join(', ') : '') + '.');
+    /* FO #842 (vzor #826): přesunutou fázi server nehlásí jako zapsanou — ověří se čtením dealu na pozadí. */
+    if (o.faze === 'overuje') overitZa = +o.overeniZaMs || 3000;
+    zpravy.push('Odeslání zapsáno do Pipedrive' + (o.zapsano && o.zapsano.length ? ': ' + o.zapsano.join(', ') : '') + '.'
+      + (overitZa ? ' Fázi dealu ověřuji v Pipedrive…' : ''));
     (o.varovani || []).filter(x => !/SIMULÁTOR/.test(x)).forEach(x => zpravy.push(x));
     const p = await odeslPdPriloz(v, true);
     if (p) zpravy.push(p);
@@ -187,8 +191,73 @@ async function odeslPdZapis() {
   try { if (typeof onlineOtevri === 'function') await onlineOtevri(ONLINE_STAV.soubor); } catch (e) { /* zakázka zůstane, jak je */ }
   ODESL_PD.zak = ZAK; ODESL_PD.varId = v.id;
   ODESL_PD.info = zpravy.join(' ');
+  if (overitZa) odeslPdOverPlanuj(cil, overitZa, 0);
   if (chyba) await hlaska('Zápis do Pipedrive se nepovedl: ' + chyba + (znovu ? '' : '\n\nNabídka platí dál — zápis můžete zkusit znovu.'));
   if (znovu) await odeslPdNahled(0); else render();
+}
+
+/* OVĚŘENÍ FÁZE PO ZÁPISU ODESLÁNÍ (FO #842, K71-I1; J. V. 1. 12. 2026) — týž
+ * mechanismus jako po zápisu prodeje (#826, sod_ui.js prodPdUiOver): automatizace
+ * v účtu Pipedrive vrací deal bez kontaktní osoby s telefonem a e-mailem z fáze
+ * „Nabídka odeslána“ zpět. Prohlížeč se na POZADÍ (setTimeout) zeptá serveru
+ * (akce „overeni“, server deal jen přečte a rozhodne podle času zápisu ze svého
+ * záznamu): „overuje“ = znovu za `dalsiZaMs` (nejvýš 4 pokusy), „vracena“ =
+ * upozornění přesným textem J. V., „overena“ = krátká zpráva. Výsledek zapisuje
+ * server do stavu varianty a protokolu; karta nabídne „Ověřit fázi v Pipedrive“. */
+const ODESL_PD_OVER = { bezi: false };
+const ODESL_PD_OVER_POKUSU = 4;
+function odeslPdOverPlanuj(cil, zaMs, pokus) {
+  if (pokus >= ODESL_PD_OVER_POKUSU) {
+    if (typeof onlineZprava === 'function') onlineZprava('Fázi dealu v Pipedrive se zatím nepodařilo ověřit — ověřte ji tlačítkem „Ověřit fázi v Pipedrive“ v kartě odeslání.', 'varovani');
+    return;
+  }
+  setTimeout(() => { odeslPdOver(cil, pokus, false); }, Math.max(500, +zaMs || 3000));
+}
+async function odeslPdOver(cil, pokus, rucne) {
+  if (ODESL_PD_OVER.bezi || !cil || !cil.soubor) return;
+  ODESL_PD_OVER.bezi = true;
+  if (rucne) render();
+  let o = null, chyba = '';
+  try { o = await onlineApi('/api/pd/odeslani', { soubor: cil.soubor, varianta: cil.varianta, zamekKdy: cil.zamekKdy, akce: 'overeni' }); }
+  catch (e) { chyba = (e && e.message) || String(e); }
+  ODESL_PD_OVER.bezi = false;
+  const tady = typeof ONLINE_STAV !== 'undefined' && ONLINE_STAV.soubor === cil.soubor;
+  if (chyba) {
+    const t = 'Fázi dealu v Pipedrive se nepodařilo ověřit: ' + chyba;
+    if (rucne) await hlaska(t); else if (typeof onlineZprava === 'function') onlineZprava(t, 'varovani');
+    render();
+    return;
+  }
+  if (o.faze === 'overuje') {
+    odeslPdOverPlanuj(cil, o.dalsiZaMs, (+pokus || 0) + 1);
+    if (rucne) render();
+    return;
+  }
+  /* Server změnil stav odeslání (nové razítko) — načíst, ať další uložení nenarazí;
+   * rozpracované změny se nezahazují. */
+  if (tady && o.razitko && !(typeof historieNeulozeno === 'function' && historieNeulozeno())) {
+    try { if (typeof onlineOtevri === 'function') await onlineOtevri(cil.soubor); } catch (e) { /* zůstane, jak je */ }
+  }
+  if (o.faze === 'vracena') {
+    const t = (tady ? '' : 'Zakázka ' + cil.soubor + ': ') + (o.upozorneni || PROD_PD_FAZE_VRACENA);
+    if (typeof onlineZprava === 'function') onlineZprava(t, 'varovani');
+    render();
+    await hlaska(t);
+    return;
+  }
+  if (typeof onlineZprava === 'function' && (tady || rucne)) onlineZprava('Fáze dealu v Pipedrive ověřena — deal zůstal v zapsané fázi.');
+  render();
+}
+function odeslPdOverUI() {
+  const v = aktivniVarianta(ZAK);
+  if (!v || !v.zamek || typeof ONLINE_STAV === 'undefined' || !ONLINE_STAV.soubor) return;
+  return odeslPdOver({ soubor: ONLINE_STAV.soubor, varianta: v.id, zamekKdy: v.zamek.kdy }, 0, true);
+}
+/* Stav ověření fáze v kartě: null nebo { stav, text }. */
+function odeslPdFaze(rec) {
+  const f = rec && rec.pole && rec.pole.stav === 'zapsano' ? rec.faze : null;
+  if (!f || !['overuje', 'overena', 'vracena'].includes(f.stav)) return null;
+  return { stav: f.stav, text: f.stav === 'vracena' ? PROD_PD_FAZE_VRACENA : f.stav === 'overuje' ? 'fáze dealu se ověřuje' : 'fáze dealu ověřena' };
 }
 
 async function odeslPdPrilozUI() {
@@ -255,18 +324,24 @@ function odeslPdKarta() {
   const kroky = rec ? [odeslPdKrokText(rec.pole, 'údaje dealu'), odeslPdKrokText(pozn, 'poznámka'), odeslPdKrokText(rec.soubor, 'soubor Wordu')].filter(Boolean) : [];
   const hlava = `<div class="note" id="odeslPdStav"><b>Odeslání do Pipedrive</b> (údaje krycího listu, číslo nabídky, hodnota dealu,
     fáze „Nabídka odeslána“ jen dopředu, poznámka${odeslPdBlob(v) ? ', Word' : ''}): ${kroky.length ? esc(kroky.join(' · ')) : 'nezapsáno'}</div>`;
+  /* FO #842: výsledek ověření fáze; „vracena“ červeně přesným textem, tlačítko ověřit (znovu). */
+  const fz = odeslPdFaze(rec);
+  const fazeBlok = fz ? `<div class="note" id="odeslPdFaze" data-odeslpd-faze="${esc(fz.stav)}"${fz.stav === 'vracena' ? ' style="color:var(--red, #c0392b)"' : ''}>
+      ${fz.stav === 'vracena' ? '<b>⚠ ' + esc(fz.text) + '</b>' : esc(fz.text)}
+      ${fz.stav !== 'overena' && ZAK.pdDealId && odeslPdMuze() ? `<button class="mini" id="odeslPdOverit" onclick="odeslPdOverUI()" ${ODESL_PD_OVER.bezi ? 'disabled' : ''}>
+        ${ODESL_PD_OVER.bezi ? '⏳ Ověřuji…' : 'Ověřit fázi v Pipedrive'}</button>` : ''}</div>` : '';
   const info = ODESL_PD.info ? `<div class="note" id="odeslPdInfo"><b>${esc(ODESL_PD.info)}</b></div>` : '';
   const chybaBlok = ODESL_PD.chyba ? `<div class="note" id="odeslPdChyba" style="color:var(--red, #c0392b)">${esc(ODESL_PD.chyba)}</div>` : '';
   if (jiny) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta">${hlava}<div class="note" id="odeslPdJiny">Nabídka odešla dalšímu zákazníkovi (${esc(jiny)}) — deal vede řídící zákazník, do Pipedrive se nic nezapisuje.</div></div>`;
-  if (!ZAK.pdDealId || !odeslPdMuze()) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta">${hlava}${info}</div>`;
+  if (!ZAK.pdDealId || !odeslPdMuze()) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta">${hlava}${fazeBlok}${info}</div>`;
   const d = ODESL_PD.data;
   const souborBtn = odeslPdBlob(v) && rec && rec.pole && rec.pole.stav === 'zapsano' && !(rec.soubor && rec.soubor.stav === 'zapsano')
     ? ` <button class="mini" id="odeslPdPriloz" onclick="odeslPdPrilozUI()" ${ODESL_PD.nacita ? 'disabled' : ''}>Přiložit Word k dealu</button>` : '';
   const btnNahled = `<button class="mini" id="odeslPdNahled" onclick="odeslPdNahledUI(0)" ${ODESL_PD.nacita ? 'disabled' : ''}>${ODESL_PD.nacita ? '⏳ Pracuji…'
     : d ? 'Načíst znovu' : rec && rec.pole && rec.pole.stav === 'zapsano' ? 'Porovnat s Pipedrive znovu' : rec ? 'Zkusit zápis znovu' : 'Ukázat, co se zapíše do Pipedrive'}</button>`;
-  if (!d) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta"><span>${hlava}${info}${chybaBlok}</span><span class="sp"></span>${btnNahled}${souborBtn}</div>`;
+  if (!d) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta"><span>${hlava}${fazeBlok}${info}${chybaBlok}</span><span class="sp"></span>${btnNahled}${souborBtn}</div>`;
   const nelze = d.zastaveno ? 'Zápis se neprovede: ' + d.zastaveno : !d.zapisPovolen ? 'Zápis do Pipedrive je na serveru vypnutý (PIPEDRIVE_ZAPIS) — nic se neodešle.' : '';
-  return `<div class="zamek-odeslpd prod-karta" id="odeslPdKarta">${hlava}
+  return `<div class="zamek-odeslpd prod-karta" id="odeslPdKarta">${hlava}${fazeBlok}
     <div class="note">Deal ${esc(d.deal.id)} „${esc(d.deal.nazev)}“ · ${esc((typeof PDN_REZIM !== 'undefined' && PDN_REZIM[d.rezim]) || d.rezim || '')}.
       Zapíšou se jen pole označená „zapíše se“; nic se nemaže.</div>
     ${d.rezim === 'simulator' ? '<div class="note" style="color:var(--red, #c0392b)"><b>SIMULÁTOR PIPEDRIVE</b> — smyšlená data.</div>' : ''}
@@ -280,5 +355,6 @@ function odeslPdKarta() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ODESL_PD, ODESL_PD_TYPY, odeslPdSoubor, odeslPdBlob, odeslPdPoZamku, odeslPdKarta, odeslPdOdeslana, odeslPdNahled, odeslPdNahledUI, odeslPdRidiciVolba, odeslPdNeRidici, odeslPdZapis, odeslPdPrilozUI, odeslPdBase64, odeslPdJinyZakaznik, pdMenaPotvrzeniHtml, pdMenaBlokuje, pdMenaTelo, odeslPdMena };
+  module.exports = { ODESL_PD, ODESL_PD_TYPY, odeslPdSoubor, odeslPdBlob, odeslPdPoZamku, odeslPdKarta, odeslPdOdeslana, odeslPdNahled, odeslPdNahledUI, odeslPdRidiciVolba, odeslPdNeRidici, odeslPdZapis, odeslPdPrilozUI, odeslPdBase64, odeslPdJinyZakaznik, pdMenaPotvrzeniHtml, pdMenaBlokuje, pdMenaTelo, odeslPdMena,
+    ODESL_PD_OVER, ODESL_PD_OVER_POKUSU, odeslPdOverPlanuj, odeslPdOver, odeslPdOverUI, odeslPdFaze };
 }

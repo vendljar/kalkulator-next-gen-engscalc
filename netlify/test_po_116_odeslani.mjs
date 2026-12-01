@@ -187,7 +187,7 @@ test('parametr stav → 400', r.status === 400, r);
 const dealPred = kopie(D().dealy.find((d) => d.id === A.deal.id));
 r = await odesl({ ...zaklad(A), akce: 'zapis', otisk: n.otisk }, cP);
 test('zápis → 200 zapsano, poznámka založena', r.status === 200 && r.stav === 'zapsano' && r.poznamka === 'zalozeno'
-  && r.zapsano.includes('Hodnota dealu') && r.zapsano.includes('Fáze dealu'), r);
+  && r.zapsano.includes('Hodnota dealu') && !r.zapsano.includes('Fáze dealu') && r.faze === 'overuje' && r.overeniZaMs > 0, r);   // FO #842: fáze až po ověření
 const telo = JSON.parse((tela()[0] || {}).telo || '{}');
 test('jediný PATCH: stage_id 23, value = cena, NIKDY status, jen změněná pole', patche().length === 1 && telo.stage_id === 23
   && Math.abs(telo.value - cena) < 0.01 && !('status' in telo)

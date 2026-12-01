@@ -243,10 +243,32 @@ export function pdOdeslaniNorm(x) {
     const pole = krok(e.pole), soubor = krok(e.soubor, ['id', 'nazev', 'velikost']);
     if (pole) z.pole = pole;
     if (soubor) z.soubor = soubor;
+    /* FO #842: ověření fáze po zápisu — jen u zapsaných údajů dealu. */
+    const faze = pole && pole.stav === 'zapsano' ? pdOdeslaniFazeOciste(e.faze) : null;
+    if (faze) z.faze = faze;
     o.varianty[id] = z;
   }
   return o;
 }
+/* ---------- OVĚŘENÍ FÁZE PO ZÁPISU ODESLÁNÍ (FO #842, K71-I1; J. V. 1. 12. 2026) ----------
+ * Automatizace v účtu Pipedrive („Povinný kontakt“) vrací deal bez kontaktní
+ * osoby s telefonem a e-mailem i z fáze „Nabídka odeslána“ zpět (23 → 22).
+ * Týž mechanismus jako po zápisu prodeje (#826, lib/pd_prodej.mjs: cíl, verdikt,
+ * lhůta 8 s, text J. V.): zápis, který fázi posunul DOPŘEDU, uloží ke stavu
+ * varianty `faze = { stav: 'overuje', cil, dal, deal }`; akce „overeni“ deal jen
+ * přečte. `deal` = deal zápisu — po změně vazby se neověřuje (409 jinyDeal). */
+const FAZE_STAVY = ['overuje', 'overena', 'vracena'];
+export function pdOdeslaniFazeOciste(f) {
+  if (!f || typeof f !== 'object' || Array.isArray(f) || !FAZE_STAVY.includes(f.stav)) return null;
+  const cil = Number(f.cil);
+  if (!Number.isInteger(cil) || cil <= 0) return null;
+  if (typeof f.deal !== 'string' || !ID_TVAR.test(f.deal)) return null;
+  const dal = (Array.isArray(f.dal) ? f.dal : []).map(Number).filter((x) => Number.isInteger(x) && x > 0).slice(0, 50);
+  const o = { stav: f.stav, cil, dal, deal: f.deal };
+  if (typeof f.kdy === 'string' && f.kdy) o.kdy = cisty(f.kdy, 40);
+  return o;
+}
+
 /* Při uložení zakázky z prohlížeče se pole bere z ULOŽENÉ verze (vzor
  * pdOrgVitezDrz); obnova ze souboru ho nepřebírá, obnova z otisku ano. */
 export function pdOdeslaniDrz(stara, zak, volby = {}) {

@@ -4,6 +4,9 @@
  *   → 200 { ok, rezim, deal, radky, poznamka, soubor, stav, otisk, zapisPovolen, nicKZapisu, zastaveno, varovani }
  * POST … { akce: 'zapis', otisk }            → 200 { ok, stav: 'zapsano', zapsano, poznamka, razitko, varovani }
  * POST … { akce: 'soubor', obsah: base64 }   → 200 { ok, stav: 'zapsano', nazev, uz?, razitko }
+ * POST … { akce: 'overeni' }   (FO #842, vzor #826) → 200 { ok, faze: 'overuje', dalsiZaMs }
+ *   | { ok, faze: 'overena' | 'vracena', upozorneni?, razitko }; 409 zápis fázi neposouval,
+ *   409 kod 'jinyDeal' vazba se od zápisu změnila; jen čtení dealu, nic do Pipedrive.
  *   400 neplatný požadavek / soubor není docx, 401/403 přihlášení / původ / právo crm.pipedrive / kdo nesmí,
  *   404 zakázka, 409 zámek ještě není uložený (kod 'zamekNeulozen'), nejde o cenovou nabídku, bez dealu,
  *   vazba neověřená, zastaveno (ztracený deal, cizí CN), změna od náhledu (kod 'zmeneno'),
@@ -37,13 +40,16 @@ import { pdRejstrikZapis, pdProtokol } from '../lib/pd_vazba.mjs';
 import { pdPoznamkaObsah, pdPoznamkaZnackaOdeslani, pdPoznamkaOtisk, pdPoznamkaZapisDruhu, PD_POZNAMKA_DRUH_ODESLANI } from '../lib/pd_poznamka.mjs';
 import { pdPoleMapa } from './pd_pole.mjs';
 import { pdNanecistoStrana } from './pd_nanecisto.mjs';
-import { pdProdejZmeny, pdProdejCnSedi, pdProdejOznacRadky, pdProdejChybaVeta } from '../lib/pd_prodej.mjs';
+import {
+  pdProdejZmeny, pdProdejCnSedi, pdProdejOznacRadky, pdProdejChybaVeta,
+  pdProdejFazeCil, pdProdejFazeVerdikt, pdProdejFazeDalsi, PD_PRODEJ_FAZE_VRACENA, PD_PRODEJ_OVERENI_MS, PD_PRODEJ_OVERENI_PRVNI_MS, PD_PRODEJ_HODINY,
+} from '../lib/pd_prodej.mjs';
 import { pdMenaZmena, pdMenaRadky, pdMenaPotvrzeno, pdMenaChyba, PD_MENA_KOD } from '../lib/pd_mena.mjs';
 import {
   PD_ODESLANI_POLE, PD_ODESLANI_TYPY, PD_ODESLANI_STROP, PD_ODESLANI_VOLANI_MS, PD_ODESLANI_CELKEM_MS, PD_ODESLANI_SOUBOR_MS,
   pdOdeslaniDefinice, pdOdeslaniVarianta, pdOdeslaniStrany, pdOdeslaniFazeKonfigurace, pdOdeslaniFaze, pdOdeslaniPoznamkaText,
   pdOdeslaniOtisk, pdOdeslaniDocx, pdOdeslaniNazevSouboru, pdOdeslaniZaznam, pdOdeslaniKrok, pdOdeslaniVariantaStav,
-  pdOdeslaniZastaveni, pdOdeslaniJinyZakaznik,
+  pdOdeslaniZastaveni, pdOdeslaniJinyZakaznik, pdOdeslaniNorm, pdOdeslaniFazeOciste,
 } from '../lib/pd_odeslani.mjs';
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
@@ -95,7 +101,7 @@ export default async (req) => {
   const soubor = typeof telo.soubor === 'string' ? telo.soubor : '';
   const varId = typeof telo.varianta === 'string' ? telo.varianta : '';
   const zamekKdy = typeof telo.zamekKdy === 'string' ? telo.zamekKdy.slice(0, 40) : '';
-  const akce = ['nahled', 'zapis', 'soubor'].includes(telo.akce) ? telo.akce : '';
+  const akce = ['nahled', 'zapis', 'soubor', 'overeni'].includes(telo.akce) ? telo.akce : '';
   if (!SOUBOR_TVAR.test(soubor) || !VARIANTA_TVAR.test(varId) || !zamekKdy || !akce)
     return json({ ok: false, chyba: 'Chybí zakázka, varianta, zámek nebo akce.' }, 400);
   if (telo.stav !== undefined || telo.status !== undefined)
@@ -119,8 +125,8 @@ export default async (req) => {
   /* PDE #830: vědomé potvrzení změny měny dealu (jen tvar, význam ověří zpracuj). */
   const potvrzeniMeny = typeof telo.potvrzeniMeny === 'string' ? telo.potvrzeniMeny.slice(0, 3) : '';
   const ctx = { req, relace, s, soubor, varId, zamekKdy, akce, otiskKlienta, obsah, zdroje, ULO, JEKLY, G, potvrzeniMeny };
-  /* Zápis do téhož dealu jeden po druhém (vzor PV S2). */
-  if (akce !== 'nahled' && dealPredem) return vyhradne('pd_odeslani/deal:' + dealPredem, () => zpracuj(ctx));
+  /* Zápis do téhož dealu jeden po druhém (vzor PV S2); ověření fáze jen čte (vzor #826). */
+  if (akce !== 'nahled' && akce !== 'overeni' && dealPredem) return vyhradne('pd_odeslani/deal:' + dealPredem, () => zpracuj(ctx));
   return zpracuj(ctx);
 };
 
@@ -160,6 +166,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
     return r.razitko || '';
   };
   const krokKlic = akce === 'soubor' ? 'soubor' : 'pole';
+  if (akce === 'overeni') return overFazi({ relace, s, soubor, varId, zamekKdy, ulozena, deal, kdo, cisloPapir, ULO });
 
   const strop = akce === 'nahled'
     ? await pdStropCerstvych(relace.email, 'odeslani', PD_DEAL_MAX)
@@ -306,7 +313,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
     throw e;
   }
   try { await (await uloziste(PD_CACHE_ULOZISTE)).smaz('deal:' + deal); } catch (e) { /* cache detailu jen zestárne */ }
-  const kdyPole = new Date().toISOString();
+  const kdyPole = new Date(PD_PRODEJ_HODINY.ted()).toISOString();   // FO: od něj běží lhůta ověření fáze
   /* Poznámka: shodný otisk u téže poznámky = nic; jinak úprava / založení. */
   const notaOtisk = pdPoznamkaOtisk(poznamkaText);
   const notaStara = rec && rec.poznamka ? rec.poznamka : null;
@@ -321,16 +328,75 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
       nota = { chyba: pdProdejChybaVeta(e) };
     }
   }
+  /* FO #842 (vzor #826): fáze posunutá DOPŘEDU se ověří čtením dealu (automatizace
+   * ji může vrátit) — do hlášení „zapsáno“ nejde, dokud ověření neskončí. */
+  const fazeCil = zmeny.patch && zmeny.faze ? pdProdejFazeCil(zmeny.patch.stage_id, fazeSeznam) : null;
+  if (fazeCil) fazeCil.deal = String(deal);
+  const fazeNazev = faze.radek.nazev;
+  const hlaseno = fazeCil ? zapsanoNazvy.filter((n) => n !== fazeNazev) : zapsanoNazvy;
   const veta = 'Zápis odeslání nabídky ' + cisloPapir + ' do dealu ' + deal + ': '
-    + (zapsanoNazvy.length ? 'zapsáno — ' + zapsanoNazvy.join(', ') : jenPoznamka ? 'údaje dealu beze změny (' + jenPoznamka.split(' — ')[0] + ')' : 'deal už měl všechny hodnoty, nic se neměnilo')
+    + (zapsanoNazvy.length ? 'zapsáno — ' + zapsanoNazvy.map((n) => (fazeCil && n === fazeNazev ? n + ' (ověří se čtením dealu)' : n)).join(', ') : jenPoznamka ? 'údaje dealu beze změny (' + jenPoznamka.split(' — ')[0] + ')' : 'deal už měl všechny hodnoty, nic se neměnilo')
     + (nota.chyba ? '; poznámka se nezapsala: ' + nota.chyba : nota.akce === 'beze-zmeny' ? '' : '; poznámka ' + (nota.akce === 'upraveno' ? 'upravena' : 'založena'));
   const razitko = await zaznamenej((rec2, e) => {
     e.pole = pdOdeslaniKrok('zapsano', '', {}, kdyPole);
+    if (fazeCil) e.faze = fazeCil; else delete e.faze;
     rec2.poznamka = nota.chyba ? pdOdeslaniKrok('chyba', nota.chyba, notaStara && notaStara.id ? { id: notaStara.id } : {})
       : pdOdeslaniKrok('zapsano', '', { id: nota.id, otisk: notaOtisk });
   }, veta);
   if (nota.chyba) varovani.push('Poznámka se k dealu nezapsala (' + nota.chyba + ') — údaje dealu zapsané jsou, poznámku jde zkusit znovu.');
-  return json({ ok: true, stav: 'zapsano', zapsano: zapsanoNazvy, poznamka: nota.chyba ? 'chyba' : nota.akce, razitko, varovani });
+  return json({ ok: true, stav: 'zapsano', zapsano: hlaseno, poznamka: nota.chyba ? 'chyba' : nota.akce, razitko, varovani,
+    ...(fazeCil ? { faze: 'overuje', overeniZaMs: PD_PRODEJ_OVERENI_PRVNI_MS } : {}) });
+}
+
+/* FO #842 (K71-I1, J. V. 1. 12. 2026): ověření fáze dealu po zápisu odeslání —
+ * týž mechanismus jako po zápisu prodeje (#826, functions/pd_prodej.mjs overFazi):
+ * jen čtení dealu ze záznamu zápisu, verdikt pdProdejFazeVerdikt (lhůta 8 s od
+ * zápisu podle času serveru), text J. V., strop, po změně vazby 409 jinyDeal.
+ * Změna verdiktu jde do stavu varianty (zak.pdOdeslani) a protokolu; stejný
+ * verdikt podruhé se nepíše. */
+async function overFazi({ relace, s, soubor, varId, zamekKdy, ulozena, deal, kdo, cisloPapir, ULO }) {
+  const rec = pdOdeslaniNorm(ulozena[PD_ODESLANI_POLE]);
+  const e = rec ? pdOdeslaniVariantaStav(rec, varId, zamekKdy) : null;
+  /* faze drží očista (pdOdeslaniNorm) jen u zapsaných údajů dealu — chyba zápisu ji zahodí. */
+  const fz = e ? pdOdeslaniFazeOciste(e.faze) : null;
+  if (!fz) return json({ ok: false, chyba: 'Fáze dealu se neověřuje — zápis odeslání do Pipedrive fázi nepřesouval.' }, 409);
+  /* Vazba na deal se od zápisu změnila — verdikt o jiném dealu se nevynáší (vzor revize Fable N1). */
+  if (fz.deal !== String(deal) || rec.deal !== String(deal))
+    return json({ ok: false, kod: 'jinyDeal', chyba: 'Zakázka je od zápisu odeslání navázaná na jiný deal — fázi původního dealu už kalkulátor neověřuje. Zapište odeslání znovu.' }, 409);
+  if (!await pdStropCerstvych(relace.email, 'odeslani-overeni', PD_DEAL_MAX))
+    return json({ ok: false, chyba: 'Ověření fáze jste za poslední hodinu spustili příliš často. Zkuste to později.' }, 429);
+  let dealNyni;
+  try { dealNyni = await volani()('/api/v2/deals/' + Number(deal)); }
+  catch (x) { if (x instanceof PdChyba) return chybaPd(x); throw x; }
+  const zapsano = Date.parse(e.pole.kdy || '');
+  const uplynulo = Number.isFinite(zapsano) ? PD_PRODEJ_HODINY.ted() - zapsano : PD_PRODEJ_OVERENI_MS;
+  const verdikt = pdProdejFazeVerdikt(fz, dealNyni, uplynulo);
+  if (verdikt === 'overuje') return json({ ok: true, faze: 'overuje', dalsiZaMs: pdProdejFazeDalsi(uplynulo) });
+  const odpoved = (razitko) => json({ ok: true, faze: verdikt, razitko: razitko || '',
+    ...(verdikt === 'vracena' ? { upozorneni: PD_PRODEJ_FAZE_VRACENA } : {}) });
+  if (verdikt === fz.stav) return odpoved('');
+  const fazeVDealu = dealNyni && dealNyni.stage_id != null ? String(Number(dealNyni.stage_id)) : '?';
+  const veta = 'Ověření fáze dealu ' + deal + ' po zápisu odeslání nabídky ' + cisloPapir + ': ' + (verdikt === 'vracena'
+    ? PD_PRODEJ_FAZE_VRACENA + ' (fáze v dealu ' + fazeVDealu + ', zapsaná ' + fz.cil + ').'
+    : 'fáze zůstala (' + fazeVDealu + ').');
+  const r = await vyhradne('zakazky/z/' + soubor, async () => {
+    const zak = await s.cti('z/' + soubor);
+    const x = zak && (zak.varianty || []).find((y) => y && y.id === varId);
+    if (!x || !x.zamek || x.zamek.kdy !== zamekKdy) return {};   // zámek mezitím odemčen
+    const rec2 = pdOdeslaniNorm(zak[PD_ODESLANI_POLE]);
+    const e2 = rec2 && rec2.deal === String(deal) ? pdOdeslaniVariantaStav(rec2, varId, zamekKdy) : null;
+    /* Mezitím nový zápis (jiný čas / cíl) nebo zápis bez fáze — nic se nepřipisuje. */
+    if (!e2 || !e2.pole || e2.pole.stav !== 'zapsano' || e2.pole.kdy !== e.pole.kdy || !e2.faze || Number(e2.faze.cil) !== fz.cil) return {};
+    e2.faze = Object.assign(pdOdeslaniFazeOciste(e2.faze) || fz, { stav: verdikt, kdy: new Date(PD_PRODEJ_HODINY.ted()).toISOString() });
+    zak[PD_ODESLANI_POLE] = rec2;
+    pdProtokol(zak, kdo, veta);
+    const razitko = ULO.uloRazitkoNove();
+    zak.uloRazitko = razitko;
+    await s.zapis('z/' + soubor, zak);
+    return { zak, razitko };
+  });
+  if (r.zak) await pdRejstrikZapis(s, ULO, vyhradne, r.zak, soubor, r.razitko, String(relace.email || ''));
+  return odpoved(r.razitko);
 }
 
 /* #833: řídící varianta uložené zakázky (ridiciVarianta z jádra) a číslo varianty
