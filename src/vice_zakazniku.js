@@ -1200,7 +1200,9 @@ function vzServerZakaznici(stara, zak, relace, volby) {
  * Vrací { status, chyba } nebo null. */
 function vzServerKlHodnoty(stara, zak, volby) {
   if ((volby || {}).obnova || !zak || typeof zak !== 'object') return null;
-  const tedIds = new Set(vzZakaznici(zak).map(z => z.id));
+  /* Jen id zákazníků (bez skládání hlaviček — tvar dat ještě nemusí být ověřený). */
+  const tedIds = new Set([vzObj(zak.vzRidici) && typeof zak.vzRidici.id === 'string' ? zak.vzRidici.id : VZ_RIDICI_ID]
+    .concat((Array.isArray(zak.dalsiZakaznici) ? zak.dalsiZakaznici : []).filter(d => vzObj(d) && typeof d.id === 'string').map(d => d.id)));
   const sVar = id => ((stara && Array.isArray(stara.varianty)) ? stara.varianty : []).find(x => vzObj(x) && x.id === id);
   for (const v of (Array.isArray(zak.varianty) ? zak.varianty : [])) {
     if (!vzObj(v) || !vzObj(v.data)) continue;

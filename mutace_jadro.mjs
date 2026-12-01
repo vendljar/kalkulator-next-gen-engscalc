@@ -1063,8 +1063,8 @@ const MUTACE = [
     nahrad: "    lhuty: (c.firma && c.firma.lhutyProj) || null,",
     proc: "změna tabulky by přepsala termíny prodaných zakázek", sady: ['test_d8_lhuty.js'] },
   { nazev: "D8: termíny prodané varianty zamčené [D8]", soubor: "zamek.js",
-    hledej: "  if (variantaProdana(v) && !zamekProdanoSodVolne(v, list, id) && !zamekProdanoTerminVolny(v, list, id)) return 'zmrazeno';",
-    nahrad: "  if (variantaProdana(v) && !zamekProdanoSodVolne(v, list, id)) return 'zmrazeno';",
+    hledej: "  if (variantaProdana(v) && !zamekProdanoSodVolne(v, list, id) && !zamekProdanoTerminVolny(v, list, id)\n      && !zamekProdanoVzdyVolne(list, id)) return 'zmrazeno';",
+    nahrad: "  if (variantaProdana(v) && !zamekProdanoSodVolne(v, list, id)\n      && !zamekProdanoVzdyVolne(list, id)) return 'zmrazeno';",
     proc: "dopočtený termín by po prodeji nešlo ručně přepsat", sady: ['test_d8_lhuty.js'] },
   /* „Termíny volné i po tisku SoD" (bez zamekKryciOtevreny v zamekProdanoTerminVolny)
    * je EKVIVALENTNÍ mutace — po tisku SoD pole zamkne i běžné pravidlo „po SoD"
@@ -1963,7 +1963,7 @@ const MUTACE = [
     nahrad: "const CTRL_EXPORT_VERZE = 4;",
     proc: 'controlling by nepoznal, že se export změnil (pravidlo otázky 12)' },
   { nazev: '#540: volné pole krycího listu po Prodáno editovatelné', soubor: 'zamek.js',
-    hledej: "  if (variantaProdana(v) && !zamekProdanoSodVolne(v, list, id) && !zamekProdanoTerminVolny(v, list, id)) return 'zmrazeno';",
+    hledej: "  if (variantaProdana(v) && !zamekProdanoSodVolne(v, list, id) && !zamekProdanoTerminVolny(v, list, id)\n      && !zamekProdanoVzdyVolne(list, id)) return 'zmrazeno';",
     nahrad: "",
     proc: 'po prodeji by šlo měnit krycí list, ze kterého se připravuje zápis do Pipedrive' },
   /* VZ-F2 (#663): prodaná varianta se počítá v zamekSodHlavicky (klient i server). */
@@ -6299,7 +6299,7 @@ const MUTACE = [
     hledej: "  if (!z || (z.ridici && !z.pismeno) || !vzOdeslanoKomu(zak, z.id)) return '';", nahrad: "  if (!z || z.ridici || !vzOdeslanoKomu(zak, z.id)) return '';",
     proc: "klient by po výměně nechal název a IČO B volné a server by uložení odmítl", sady: ["test_vzd_drobnosti.js"] },
   { nazev: "VZD #674d: hlavička řídícího s písmenem nehlídaná [VZD]", soubor: "zamek.js",
-    hledej: "    if (d) return d;\n  }\n  const st = zamekZakStav(zak);", nahrad: "  }\n  const st = zamekZakStav(zak);",
+    hledej: "    if (d) return d;\n  }\n  if (zamekZakProdanoVolna(zak, cesta)) return '';", nahrad: "  }\n  if (zamekZakProdanoVolna(zak, cesta)) return '';",
     proc: "pole hlavičky nového řídícího B by šla psát, uložení pak 409", sady: ["test_vzd_drobnosti.js"] },
   { nazev: "VZD #665: dotisk z přihlášeného účtu [VZD]", soubor: "zpracovatel.js",
     hledej: "  const z = zpracovatelZeZamku(varianta) || zpracovatelAktualni();", nahrad: "  const z = zpracovatelAktualni();",
