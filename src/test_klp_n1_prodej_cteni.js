@@ -1,0 +1,201 @@
+/* ============================================================
+ * KLP — KL-N1 (#844): Prodáno u víc zákazníků na zakázce otevřené JEN KE ČTENÍ
+ * (rozhodnutí J. V. 1. 12. 2026). Prodáno je povolená akce nad odeslanou
+ * nabídkou — u jednoho zákazníka (prodejUiProdej → prodUiUloz s výjimkou
+ * onlineJenProdej) projde bez dialogu klonu. U víc zákazníků karta Zákazníci
+ * (vzProdejOtevri → vzProdejPotvrd) i krycí list (vzProdejZKryciho) dřív
+ * volaly vzStop → zamekCteniStop → zamekUpozorni („pokračovat v klonu
+ * varianty“) a prodej se neprovedl.
+ *
+ * Harness: skutečné jádro (src/*.js) + skutečné ui/vice_zakazniku_ui.js;
+ * aplikace jen ve stubech. prodUiUloz napodobuje skutečnou podmínku zámku
+ * čtení (sod_ui.js): v režimu čtení projde jen jediná změna = záznam prodeje
+ * (skutečná prodJedinaZmena nad uloženou verzí).
+ *  A) zámek čtení, 2 zákazníci, Prodáno B z karty → prodáno B, výměna řídícího,
+ *     žádný dialog klonu, žádná nová varianta, uložení jako jen-prodej;
+ *  B) totéž z krycího listu (vzProdejZKryciho);
+ *  C) náhled za jiného uživatele dál zastaví (nahledStop);
+ *  D) vypnutá funkce víc zákazníků dál zastaví s větou;
+ *  E) Odemknout prodej (prodOdemkni) po prodeji B v režimu čtení = jediná změna;
+ *  F) prodej B + jiná neuložená změna v režimu čtení → neuloží se, vrátí se
+ *     zakázka (vzObnov), žádný klon.
+ * Pojistka: před opravou (vzProdejOtevri / vzProdejPotvrd volaly vzStop)
+ * A, B selžou — zavolá se zamekCteniStop a VZ_UI.prodej zůstane null.
+ * Spuštění: node src/test_klp_n1_prodej_cteni.js
+ * ============================================================ */
+'use strict';
+const path = require('path');
+const fs = require('fs');
+const vm = require('vm');
+const CORE = ['build_info.js', 'nazvy_souboru.js', 'preklad.js', 'format.js', 'engine.js', 'vice_sachet.js', 'engine_proj.js', 'techspec.js',
+  'zakazka.js', 'uloziste.js', 'retence_zaloh.js', 'zamek.js', 'vice_zakazniku.js', 'seznam.js', 'archiv.js', 'docxgen.js', 'xlsx.js', 'dokumenty.js',
+  'sleva.js', 'schvalovani.js', 'zaokrouhleni.js', 'marze.js', 'kontroly.js', 'ares.js', 'poznamky.js', 'protokol.js', 'firma.js',
+  'zpracovatel.js', 'podminky.js', 'plan_plateb.js', 'nabidka.js', 'nabidka_proj.js', 'sod.js', 'kryci.js', 'kryci_proj.js',
+  'objednane.js', 'controlling.js'];
+CORE.forEach(f => { const m = require(path.join(__dirname, f)); if (m && typeof m === 'object') Object.assign(global, m); });
+const ZC = require('./zkusebni_cenik.js');
+global.DEFAULT_CENIK = ZC.zkusebniCenik();
+global.DEFAULT_CENIK_PROJ = ZC.zkusebniCenikProj();
+const J = JSON.parse(fs.readFileSync(path.join(__dirname, 'jekly.json'), 'utf8'));
+
+let ok = 0, fail = 0;
+const test = (n, c, info) => { if (c) { ok++; console.log('OK   ' + n); }
+  else { fail++; console.log('FAIL ' + n + (info === undefined ? '' : '  ' + JSON.stringify(info).slice(0, 500))); } };
+
+/* ---------- stuby aplikace (globální, UI soubor je čte přes typeof) ---------- */
+const ST = { hl: [], klon: 0, cteniStop: 0, uloz: [], render: 0, nahled: false, zap: true };
+global.esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+global.escJs = s => global.esc(String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+global.render = () => { ST.render++; };
+global.hlaska = t => { ST.hl.push(String(t)); return Promise.resolve(); };
+global.potvrd = () => Promise.resolve(true);
+global.dotaz = () => Promise.resolve('');
+global.viceZakaznikuZapnuto = () => ST.zap;
+global.jeAdminOnline = () => false;
+global.nahledAktivni = () => ST.nahled;
+global.nahledStop = () => { if (ST.nahled) { ST.hl.push('náhled'); return true; } return false; };
+global.ZAMEK_CTENI = { zamceno: false };
+global.zamekCteniJe = () => !!global.ZAMEK_CTENI.zamceno;
+global.zamekCteniZapni = () => { global.ZAMEK_CTENI.zamceno = true; };
+/* Skutečný zamekCteniStop u zamčené varianty otevře dialog klonu — tady jen počítadlo. */
+global.zamekCteniStop = () => { if (!global.zamekCteniJe()) return false; ST.cteniStop++; ST.klon++; return true; };
+global.zamekUpozorni = () => { ST.klon++; return Promise.resolve(); };
+global.zamekKlonUI = () => { ST.klon++; };
+global.prepniTab = () => {};
+global.TAB = 'kalk';
+global.setTimeout = (f) => 0;
+global.document = { getElementById: () => null };
+global.syncVarianta = () => {};
+global.onlineZmenaUzivatele = () => {};
+global.progZprava = () => {};
+global.prodUiRole = () => 'Obchodník';
+global.prodUiSmiOdemknout = () => false;
+global.PROD_UI = { info: '', infoZak: null };
+global.ONLINE_STAV = { ja: { email: 'obchodnik@priklad.cz', role: 'Obchodník' }, soubor: '', posledni: '' };
+/* Skutečná podmínka prodUiUloz (sod_ui.js): v režimu čtení jen jediná změna = prodej. */
+global.onlineJenProdej = () => !!global.ONLINE_STAV.posledni && prodJedinaZmena(JSON.stringify(global.ZAK), global.ONLINE_STAV.posledni);
+global.prodUiUloz = async () => {
+  const jen = global.onlineJenProdej();
+  ST.uloz.push({ cteni: global.zamekCteniJe(), jenProdej: jen });
+  if (global.zamekCteniJe() && !jen) return { ok: false, duvod: 'jiné neuložené změny' };
+  global.ONLINE_STAV.posledni = JSON.stringify(global.ZAK);
+  return { ok: true, duvod: '' };
+};
+global.ZAK = null;
+global.aktivniVarianta = z => (z.varianty || []).find(v => String(v.id) === String(z.aktivni)) || z.varianty[0];
+vm.runInThisContext(fs.readFileSync(path.join(__dirname, 'ui/vice_zakazniku_ui.js'), 'utf8'), { filename: 'ui/vice_zakazniku_ui.js' });
+/* Háček po prodeji (Pipedrive) je mimo rozsah — offline nic. */
+global.vzPoProdeji = async () => null;
+
+const UD = { B: { objednatel: 'Zkušební Beta s.r.o.', adresaObjednatele: 'Betová 2, Kdesi', ico: '11112222', dic: '', kontakt: 'Osoba Beta' } };
+const ZAD = { prejezd: 3.3, zdvih: 12, prohluben: 1.2, sirka: 1.6, hloubka: 2.1, nastupiste: 4 };
+const TED = new Date().toISOString();
+let cisloN = 9840;
+function zakazka(vlastniB) {
+  const z = novaZakazka();
+  Object.assign(z, { cislo: '2026 - OPR - CN - ' + (cisloN++), nazevAkce: 'Zkušební akce KLP', adresa: 'Stavba 1, Kdesi',
+    objednatel: 'Zkušební Alfa s.r.o.', adresaObjednatele: 'Alfová 1, Kdesi', ico: '55556666', kontakt: 'Osoba Alfa', autor: 'obchodnik@priklad.cz' });
+  const v = z.varianty[0];
+  Object.assign(v.data.ock.zadani, ZAD);
+  v.data.ock.fixes = true;
+  const r = vzPridej(z, UD.B, { kdo: 'test', kdy: TED, vlastni: !!vlastniB });
+  if (!r.ok) throw new Error(r.chyba);
+  return z;
+}
+function tiskni(z, v, id) {
+  const prvni = !variantaUzamcena(v);
+  const info = { typ: 'nabidka', kdo: 'obchodnik@priklad.cz', kdy: TED, cislo: variantaCislo(z, v) };
+  if (prvni) { info.vysledek = zamekVysledekSpocti(v, J, 'klp'); info.snimek = zamekSnimekSpocti(v); }
+  info.zakaznik = vzRazitkoSnimek(z, id, v);
+  return zamkniVariantu(v, info);
+}
+/* Uložená (odeslaná oběma) zakázka otevřená z přehledu jen ke čtení. */
+function otevri(vlastniB) {
+  const z = zakazka(vlastniB);
+  const v1 = z.varianty[0];
+  tiskni(z, v1, 'z1');
+  if (vlastniB) tiskni(z, z.varianty.find(v => v.id === vzZakaznik(z, 'z2').varianta), 'z2');
+  else tiskni(z, v1, 'z2');
+  global.ZAK = z;
+  global.ONLINE_STAV.posledni = JSON.stringify(z);
+  global.ZAMEK_CTENI.zamceno = true;
+  Object.assign(ST, { hl: [], klon: 0, cteniStop: 0, uloz: [], nahled: false, zap: true });
+  return z;
+}
+const nic = (s) => s.klon === 0 && s.cteniStop === 0;
+
+(async () => {
+  /* ---------- A) karta Zákazníci, sdílená varianta ---------- */
+  {
+    const z = otevri(false);
+    const pocet = z.varianty.length;
+    vzProdejOtevri('z2');
+    test('A vzProdejOtevri v režimu čtení: otevře potvrzení (žádný dialog klonu)', VZ_UI.prodej && VZ_UI.prodej.id === 'z2' && nic(ST), { p: VZ_UI.prodej, ST });
+    await vzProdejPotvrd(true);
+    const p = prodStav(z);
+    test('A Prodáno B: prodaná varianta, prodano.zakaznik = z2, řídící = B', !!p && p.prodano.zakaznik === 'z2' && vzRidiciId(z) === 'z2', p && p.prodano);
+    test('A žádný klon, žádná nová varianta', nic(ST) && z.varianty.length === pocet, { ST, n: z.varianty.length });
+    test('A uloženo v režimu čtení jako jediná změna = prodej (onlineJenProdej)', ST.uloz.length === 1 && ST.uloz[0].cteni && ST.uloz[0].jenProdej, ST.uloz);
+    test('A zakázka zůstává jen ke čtení (zámek čtení prodej neodemyká)', zamekCteniJe() === true);
+  }
+  /* ---------- A2) vlastní varianta B ---------- */
+  {
+    const z = otevri(true);
+    vzProdejOtevri('z2');
+    await vzProdejPotvrd(true);
+    const p = prodStav(z);
+    test('A2 vlastní varianta B: prodáno B, bez klonu, uloženo jako jen-prodej',
+      !!p && p.prodano.zakaznik === 'z2' && nic(ST) && ST.uloz.length === 1 && ST.uloz[0].jenProdej, { p: p && p.prodano, ST });
+  }
+  /* ---------- B) z krycího listu ---------- */
+  {
+    const z = otevri(false);
+    VZ_UI.otevreny = 'z2';
+    const vzal = vzProdejZKryciho(aktivniVarianta(z));
+    test('B vzProdejZKryciho v režimu čtení: karta převzala prodej, potvrzení otevřené, bez klonu',
+      vzal === true && VZ_UI.prodej && VZ_UI.prodej.id === 'z2' && nic(ST), { p: VZ_UI.prodej, ST });
+    await vzProdejPotvrd(true);
+    test('B prodáno B z krycího listu', !!prodStav(z) && prodStav(z).prodano.zakaznik === 'z2' && nic(ST));
+  }
+  /* ---------- C) náhled za jiného uživatele ---------- */
+  {
+    const z = otevri(false);
+    ST.nahled = true;
+    vzProdejOtevri('z2');
+    test('C náhled: potvrzení se neotevře, hláška náhledu', !VZ_UI.prodej && ST.hl.includes('náhled'));
+    VZ_UI.prodej = { id: 'z2', varianta: z.varianty[0].id };
+    await vzProdejPotvrd(true);
+    test('C náhled: Prodáno nic neprodá', !prodStav(z) && ST.uloz.length === 0);
+  }
+  /* ---------- D) vypnutá funkce ---------- */
+  {
+    const z = otevri(false);
+    ST.zap = false;
+    vzProdejOtevri('z2');
+    test('D VYP: potvrzení se neotevře, věta o vypnuté funkci', !VZ_UI.prodej && ST.hl.some(t => /vypnut/i.test(t)) && nic(ST), ST.hl);
+    VZ_UI.prodej = { id: 'z2', varianta: z.varianty[0].id };
+    await vzProdejPotvrd(true);
+    test('D VYP: nic neprodáno', !prodStav(z));
+  }
+  /* ---------- E) odemčení prodeje po prodeji B, jen ke čtení ---------- */
+  {
+    const z = otevri(false);
+    vzProdejOtevri('z2');
+    await vzProdejPotvrd(true);
+    const p = prodStav(z);
+    const chyba = prodOdemkni(z, p.v, 'Zkušební důvod odemčení', { kdo: 'vedouci@priklad.cz', role: 'Vedoucí' });
+    test('E odemčení prodeje (model) bez chyby', !chyba, chyba);
+    test('E odemčení prodeje v režimu čtení = jediná změna (prodUiUloz ho uloží bez klonu)', onlineJenProdej() === true);
+  }
+  /* ---------- F) prodej + jiná změna v režimu čtení ---------- */
+  {
+    const z = otevri(false);
+    z.nazevAkce = 'Jiná neuložená změna';
+    vzProdejOtevri('z2');
+    await vzProdejPotvrd(true);
+    test('F prodej s jinou neuloženou změnou: neuloží se, prodej vrácen, bez klonu',
+      !prodStav(z) && vzRidiciId(z) === 'z1' && nic(ST) && ST.hl.some(t => /Prodej se neuložil/.test(t)), { hl: ST.hl, ST });
+  }
+  console.log('\n' + ok + ' OK, ' + fail + ' FAIL');
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
