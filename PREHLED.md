@@ -16,6 +16,7 @@ Test je proti main napřed o 71 commitů.
 
 | # | typ | co | verze |
 |---|---|---|---|
+| #843 (dřív K71-I2) | nález | U dealu v EUR se pole Pokuta (Kč/den) zapíše v CZK podle textu krycího listu | v30.11.8 |
 | #839 | nález | Historie prodeje (prodServer cislo) u zakázky jen PROJ zapisuje předlohu čísla OCK místo čísla PROJ | v30.11.8 |
 | #838 (dřív S2) | nález | Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí) | v30.11.6 |
 | #837 (dřív BO) | úkol | Opláštění: třetí volba „bez opláštění“ v zadání šachty (vedle jednotné / po stěnách) + krycí list a světlíky | v30.11.7 |

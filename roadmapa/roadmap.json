@@ -10366,8 +10366,9 @@
       "kolo": 71,
       "nazev": "U dealu v EUR se pole Pokuta (Kč/den) zapíše v CZK podle textu krycího listu",
       "proc": "Kolo 71 (TESTOVÁNÍ 5, 1. 12.), po PDE #830.",
-      "hotovoV": "—",
-      "pozn": "Rozhodnutí J. V. 1. 12.: ponechat v Kč (smluvní text K/den jako na papíře)."
+      "hotovoV": "v30.11.8",
+      "pozn": "Rozhodnutí J. V. 1. 12.: ponechat v Kč (smluvní text K/den jako na papíře).",
+      "verze": "v30.11.8"
     }
   ],
   "meta": {

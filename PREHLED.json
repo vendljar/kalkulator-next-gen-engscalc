@@ -14,6 +14,15 @@
  "test_navic_commitu": 71,
  "v_testu_ne_v_main": [
   {
+   "id": "843",
+   "typ": "nalez",
+   "nazev": "U dealu v EUR se pole Pokuta (Kč/den) zapíše v CZK podle textu krycího listu",
+   "alias": [
+    "K71-I2"
+   ],
+   "verze": "v30.11.8"
+  },
+  {
    "id": "839",
    "typ": "nalez",
    "nazev": "Historie prodeje (prodServer cislo) u zakázky jen PROJ zapisuje předlohu čísla OCK místo čísla PROJ",
