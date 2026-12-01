@@ -16,7 +16,7 @@
  * vazbu, souběh a záznam stavu drží functions/pd_prodej.mjs.
  * ============================================================ */
 import { createHash } from 'node:crypto';
-import { pdWebhookCisloSedi, pdWebhookCisloVarianta, pdWebhookVariantaPripona } from './pd_webhook.mjs';
+import { pdWebhookCisloSedi, pdWebhookCisloVarianta, pdWebhookVariantaPripona, pdCnVychoziDealu, PD_CN_VYCHOZI_DUVOD } from './pd_webhook.mjs';
 
 /* Strop pokusů o zápis prodeje na deal za hodinu (vzor B217, čerpají i neúspěšné). */
 export const PD_PRODEJ_STROP = 20;
@@ -132,9 +132,12 @@ export function pdProdejZmeny(patch, deal) {
 /* Vlastník dealu podle čísla nabídky v dealu (#115 varianta B, J. V. 27. 10.):
  * prázdné CN = volný deal; shodné s číslem zakázky (bez přípony varianty
  * „.2“, s písmenem zákazníka podle pdWebhookCisloSedi) = náš; jiné = cizí. */
-export function pdProdejCnSedi(cisloZakazky, cnDealu, zak) {
+export function pdProdejCnSedi(cisloZakazky, cnDealu, zak, dealId) {
   const cn = String(cnDealu == null ? '' : cnDealu).trim();
   if (!cn) return true;
+  /* KL-I1 (#846): „CN-<id téhož dealu>“ od automatizace = náš deal (přepíše se).
+   * Jen s `dealId` — navázání (pd_navazani) ho neposílá a nabízí přepis CN samo. */
+  if (dealId !== undefined && pdCnVychoziDealu(cn, dealId)) return true;
   if (!String(cisloZakazky == null ? '' : cisloZakazky).trim()) return false;
   if (pdWebhookCisloSedi(cisloZakazky, cn, zak)) return true;
   const v = pdWebhookCisloVarianta(cn);
@@ -146,6 +149,13 @@ export function pdProdejCnSedi(cisloZakazky, cnDealu, zak) {
  * kalendář) — jen 16 hex, bez hodnot. Do záznamu prodeje při „zapsano“. */
 export function pdProdejPodkladOtisk(strany) {
   return createHash('sha256').update(JSON.stringify(strany || null)).digest('hex').slice(0, 16);
+}
+
+/* KL-I1 (#846): řádek „Číslo nabídky“ s výchozí hodnotou automatizace
+ * („CN-<id dealu>“), který se přepíše, dostane důvod. Jen text náhledu. */
+export function pdCnVychoziRadky(radky, dealId) {
+  return (radky || []).map((r) => (r && r.klic === 'cisloNabidky' && r.posle && pdCnVychoziDealu(r.vCrm, dealId)
+    ? Object.assign({}, r, { duvod: PD_CN_VYCHOZI_DUVOD }) : r));
 }
 
 /* Otisk toho, co obchodník v náhledu potvrdil: deal, jeho update_time

@@ -50,7 +50,7 @@ import { pdPoleMapa } from './pd_pole.mjs';
 import {
   pdWebhookKlic, pdWebhookKlicZPozadavku, pdWebhookKlicSedi, pdWebhookDealId, pdWebhookZadani,
   pdWebhookHlavicka, pdWebhookPouzij, pdWebhookVzFirmaCizi, pdWebhookVolbaText, pdWebhookZamkyPoruseny, pdWebhookCisloKlic, pdWebhookOdkaz,
-  pdWebhookCisloZaklad, pdWebhookPismeno, pdWebhookCisloSedi, pdWebhookCisloVarianta, pdWebhookVariantaPripona,
+  pdWebhookCisloZaklad, pdWebhookPismeno, pdWebhookCisloSedi, pdCnVychoziDealu, pdWebhookCisloVarianta, pdWebhookVariantaPripona,
   pdWebhookCisloVariantaChybi, pdWebhookVariantaChybiText,
   pdWebhookOtisk, PD_WEBHOOK_POLE_ARES,
   PD_WEBHOOK_MAX, PD_WEBHOOK_TELO_MAX, PD_WEBHOOK_AUTOR, PD_WEBHOOK_AUTOR_JMENO, PD_WEBHOOK_ULOZISTE,
@@ -203,7 +203,8 @@ async function zpracuj(req, dealId, ULO, G) {
     const h = pdWebhookHlavicka(JSON.parse(JSON.stringify(stara)), zadani.strana);
     const chybi = pdWebhookCisloVariantaChybi(h.cislo, cnDealu, stara);   // #832: „….7“ bez varianty .7
     if (chybi) return json({ ok: false, chyba: pdWebhookVariantaChybiText(cnDealu, chybi, h.cislo) }, 409);
-    if (!pdWebhookCisloSedi(h.cislo, cnDealu, stara))   // VZ-E2: „…9940-B" sedí na „…9940" se zákazníkem B
+    /* KL-I1 (#846): „CN-<id téhož dealu>“ od automatizace není cizí nabídka — číslo kalkulace se nemění. */
+    if (!pdWebhookCisloSedi(h.cislo, cnDealu, stara) && !pdCnVychoziDealu(cnDealu, dealId))   // VZ-E2: „…9940-B" sedí na „…9940" se zákazníkem B
       return json({ ok: false, chyba: 'Deal patří jiné nabídce: v Pipedrive je číslo nabídky ' + cnDealu
         + ', navázaná kalkulace má ' + String(h.cislo || '') + '. Nic se nezměnilo.' }, 409);
   }

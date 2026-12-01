@@ -330,6 +330,20 @@ export function pdWebhookCisloSedi(cisloKalkulace, cnDealu, zak) {
   return v.pripona > 0 && pdWebhookCisloKlic(v.zaklad) === k && pdWebhookVariantaPripona(zak, v.pripona);
 }
 
+/* VÝCHOZÍ ČÍSLO NABÍDKY AUTOMATIZACE (KL-I1 #846, J. V. 1. 12. 2026): automatizace
+ * účtu Pipedrive při založení dealu vyplní „Číslo nabídky (CN)“ = „CN-<id dealu>“.
+ * To není cizí nabídka — odeslání i prodej ho přepíší číslem kalkulace a webhook
+ * navázané kalkulace kvůli němu nezastaví. Přesně „CN-<id TÉHOŽ dealu>“ (velikost
+ * písmen a mezery kolem pomlčky nehrají roli); „CN-<jiné id>“, „CN-0444“,
+ * „CN-444x“ ani „XCN-444“ ne. Oprávnění k zápisu CN nedokládá (dokládá vazba). */
+export function pdCnVychoziDealu(cnDealu, dealId) {
+  const id = String(dealId == null ? '' : dealId).trim();
+  if (!/^[1-9][0-9]{0,11}$/.test(id)) return false;
+  const m = /^cn\s*-\s*([1-9][0-9]{0,11})$/i.exec(String(cnDealu == null ? '' : cnDealu).trim());
+  return !!m && m[1] === id;
+}
+export const PD_CN_VYCHOZI_DUVOD = 'hodnotu nastavila automatizace při založení dealu — přepíše se číslem kalkulace';
+
 /* Odkaz do aplikace: <web>/?zakazka=<soubor> (src/ui/online_ui.js ho po
  * přihlášení otevře). Web = proměnná Netlify URL, jinak původ požadavku. */
 export function pdWebhookOdkaz(soubor, req, env = process.env) {
