@@ -10449,6 +10449,18 @@
       "nazev": "Po Prodáno se jednou neukázal náhled zápisu do Pipedrive (PROD_PD prázdné) — zjistit příčinu, ukázat důvod a tlačítko „Načíst náhled zápisu“",
       "proc": "Zkouška KL × Pipedrive 30. 11. (STAV_KL_PIPEDRIVE_2026-11-30.md, claude/testovani-kl-pipedrive); rozhodnutí J. V. 1. 12.",
       "cekaNa": "dávka: KLP (claude/kl-pipedrive-opravy) — návrh → FABLE 2"
+    },
+    {
+      "id": "849",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Víc zákazníků: organizaci a kontaktní osobu dalšího zákazníka založit (synchronizovat) v Pipedrive už při tisku / odeslání cenové nabídky",
+      "proc": "J. V. 1. 12. (k otázce C dávky KLP): ať osoba vítěze při prodeji vždy existuje a kontakty dealu jdou přepnout.",
+      "cekaNa": "koordinace: návrh FABLE 2 → otázky J. V."
     }
   ],
   "meta": {
