@@ -10329,13 +10329,16 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "S",
       "dopadCena": "ne",
       "nazev": "Hlavička kalkulace: číslo nabídky a název větší (+2 b.) a tučně; širší první sloupec v kartě Zakázka a varianta pro celé číslo CN s variantou a zákazníkem",
       "proc": "J. V. 1. 12. (snímky): číslo v poli CN se ořízne, souhrnný řádek je malý.",
-      "cekaNa": "dávka: HL (claude/hl-hlavicka)"
+      "verze": "v1.12.2",
+      "hotovoV": "v1.12.2",
+      "vetev": "claude/hl-hlavicka",
+      "pozn": "HL 1. 12. 2026: jen CSS obrazovky — pruh kalkulace OCK/PROJ 18/16 px tučně, první sloupec hlavičky 276 px; harness overit_hl_hlavicka.mjs 58/0 (před úpravou 31 selhání). Snímky schválil J. V. 1. 12."
     },
     {
       "id": "842",

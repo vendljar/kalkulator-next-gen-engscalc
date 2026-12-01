@@ -97,6 +97,27 @@
   .zak-head .row > label { flex:1; text-align:left; }
   .zak-head .row input[type=text], .zak-head .row input[type=date], .zak-head .row select { width:200px; text-align:left; }
   .zak-head .pct-wrap { width:200px; text-align:right; color:var(--mut); }
+  /* HL #841 (J. V. 1. 12. 2026): do pole „Číslo nabídky (CN)" se má vejít celé
+     nejdelší číslo včetně přípony varianty a písmene zákazníka
+     („TEST - 2026 - OPR - CN - 9991.12-C"); 200 px ho uřízlo. Širší je celý
+     první sloupec (CN, Název akce, Adresa stavby, Datum vytvoření), ať pravé
+     okraje polí zůstanou zarovnané. Jen obrazovka — tisk se nemění. Na úzké
+     obrazovce jde popisek nad pole a pole vezme celou šířku sloupce.
+     Mezera mezi sloupci 34 → 24 px: o tolik, co přibylo prvnímu sloupci,
+     by se jinak na 1200 px zúžil druhý a popisek „Kontaktní osoba" by se
+     zalomil (chytil overit_vz_zadani.mjs). Hlídá overit_hl_hlavicka.mjs. */
+  @media screen {
+    .zak-head { gap:24px; }
+    .zak-head > .zak-head-col:first-child { min-width:min(100%, 410px); }
+    .zak-head > .zak-head-col:first-child .row input[type=text],
+    .zak-head > .zak-head-col:first-child .row input[type=date] { width:276px; }
+  }
+  @media screen and (max-width:600px) {
+    .zak-head > .zak-head-col:first-child .row { flex-wrap:wrap; gap:2px 8px; }
+    .zak-head > .zak-head-col:first-child .row > label { flex:1 1 100%; }
+    .zak-head > .zak-head-col:first-child .row input[type=text],
+    .zak-head > .zak-head-col:first-child .row input[type=date] { width:100%; }
+  }
   .zak-head .pct-wrap input { width:70px; text-align:right; }
   .zak-cena { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px;
               padding:8px 12px; background:#eef4ff; border:1px solid #cfe0ff; border-radius:8px; }
@@ -275,6 +296,14 @@
   /* titulek nad cenovou kalkulací (název akce) */
   .kalk-title { font-size:15px; font-weight:700; color:var(--ink); margin:0 0 10px; }
   .kalk-title .kt-cislo { color:var(--mut); font-weight:600; font-size:12.5px; margin-right:8px; }
+  /* HL #841 (J. V. 1. 12. 2026): v souhrnném pruhu nad Kalkulací OCK i PROJ
+     je číslo nabídky i název o víc než 2 body větší a obojí tučně, číslo už
+     ne šedé. Jen obrazovka a jen pruh kalkulací (Detail výpočtu a tisk beze
+     změny). Hlídá overit_hl_hlavicka.mjs. */
+  @media screen {
+    #page-kalk .kalk-title, #page-proj .kalk-title { font-size:18px; }
+    #page-kalk .kalk-title .kt-cislo, #page-proj .kalk-title .kt-cislo { color:var(--ink); font-weight:700; font-size:16px; margin-right:10px; }
+  }
   /* Stav otevřené varianty vedle čísla nabídky (21. 8. 2026). Zelená = dá se
      měnit, červená = odeslaná a zamčená. Tiskne se taky: na papíře je pak
      vidět, jestli šlo o rozpracovanou kalkulaci, nebo o odeslanou nabídku. */
