@@ -22,10 +22,16 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - **Ověření:** server 1/32 (69 mutací) a 26/32 (68) a jádro 1/6 (271) s mapou dávají stejný seznam chycených
   mutací jako CI #227 bez mapy (stejný kód); místně mutace serveru ~3–5 s místo ~70–85 s.
   Části s mapou: server 1/32 8 min (CI 80 min), 26/32 10 min (CI přes 100 min, zrušeno limitem), jádro 1/6
-  3,3 min (CI 44 min). ZMERENO_BEZ_MAPY
+  3,3 min (CI 44 min).
+  Bez mapy místně: server 26/32 mutace 98 min (s mapou 5,7 min, 17×), jádro 1/6 45 min (s mapou 1,9 min, 24×),
+  seznamy shodné. Protokol `podklady/zefektivneni/Z1A_OVERENI_2026-12-01.md`.
 - Testy: `netlify/test_mutace_mapa.mjs` 40/0 (skutečné mutační běhy serveru i jádra s podvrženými sadami
   a mapou; mapa na sadu, která nechytá → mutace chycená ostatními sadami). Pojistka: `poradiSad` vracející
-  jen sadu z mapy → 13 FAIL. Kolo `--bez-mutaci` KOLO_VYSLEDEK.
+  jen sadu z mapy → 13 FAIL. Kolo `--bez-mutaci`: sady 481/0 + 586/0 (bez 1 sady, viz níž), hodiny 481/0, statické
+  12/12; jediné selhání je kontrola verze (`verze.txt` 30.11.8 × commit 1. 12. — stav integrace, totéž v CI #227;
+  verzi přidělí koordinace). S dočasnou verzí 1.12.99 (necommitnuto) projde vše kromě `test_release_odkaz.js`,
+  který pro neexistující verzi nenajde oddíl CHANGELOG (se skutečnou verzí 30/0).
+  `src/test_harness_podklady.js` T3 přijímá rozdělení CI do jobů (pojistka: bez jobu hodiny FAIL).
 
 ## v30.11.8 — MD2 — drobnosti #839 a K70-N3 N1 (#836), větev claude/md2-drobnosti
 
