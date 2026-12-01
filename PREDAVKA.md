@@ -22,6 +22,13 @@ Actions: #222 nad test v30.11.4 běží, další běh nad v30.11.5 ve frontě.
 
 NAV-B/C (#835) ve vlastní větvi; S2 sloučena v v30.11.6, BO v v30.11.7, MD2 v v30.11.8 (archiv `podklady/predavky/2026-11.md`).
 
+### Dávka HL (#841) — claude/hl-hlavicka
+
+1. 12. 2026: hlavička kalkulace — pruh nad Kalkulací větší a tučně, širší první sloupec karty Zakázka a varianta
+(pole CN pro „… 9991.12-C“). Jen CSS obrazovky v `src/app_template.html`. Harness `overit_hl_hlavicka.mjs`
+(pojistka: před úpravou 31 ✗, po ní 58 ✓). Snímky `podklady/navrhy/HL_ukazky_2026-12-01/{pred,po}/`.
+Stav: hotovo, čeká na revizi a sloučení koordinací. Verzi přidělí koordinace.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
