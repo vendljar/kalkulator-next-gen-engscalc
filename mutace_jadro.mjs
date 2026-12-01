@@ -318,6 +318,12 @@ const PRIORITA = [
  * jen proto, že ji sem nikdo nedopsal (přesně na tohle doplácel starý glob
  * `test_*.js`, který míjel `test.js` — viz komentář ve spust_testy.sh). */
 function najdiSady() {
+  /* KNG_MUTACE_SADY (Z1a, 1. 12. 2026) nahradí seznam sad — výhradně pro
+   * pojistku mapy chycení (netlify/test_mutace_mapa.mjs), stejně jako
+   * u netlify/mutace.mjs. Cesta absolutní nebo vůči src/. Běžný běh ji
+   * nenastavuje. */
+  if (process.env.KNG_MUTACE_SADY)
+    return process.env.KNG_MUTACE_SADY.split(',').map(s => s.trim()).filter(Boolean);
   const vse = readdirSync(SRC).filter(f => /^test.*\.js$/.test(f));
   const dotykaSeJadra = f => {
     const t = readFileSync(resolve(SRC, f), 'utf8');
@@ -7329,6 +7335,8 @@ if (vyber.chyba) { console.log('CHYBA VOLBY: ' + vyber.chyba); process.exit(2); 
   if (ch) { console.log('CHYBA VOLBY: ' + ch); process.exit(2); } }
 
 const vsechnySady = najdiSady();
+const { nactiMapu, poradiSad } = await import('./nastroje/mutace_mapa.mjs');
+const MAPA = nactiMapu('jadro');
 
 console.log('MUTAČNÍ TESTOVÁNÍ VÝPOČETNÍHO JÁDRA');
 console.log('Jádra: ' + JADRA.map(j => 'src/' + j).join(', '));
@@ -7363,7 +7371,8 @@ console.log('\nVýchozí stav: ' + zelene.length + ' sad zelených'
 
 const vybrane = vyber.vybrane;
 console.log('Mutací k ověření: ' + vybrane.length + (filtr ? ' (filtr: „' + filtr + '")' : '')
-  + (vyber.popis ? ' (' + vyber.popis + ')' : '') + '\n');
+  + (vyber.popis ? ' (' + vyber.popis + ')' : ''));
+console.log('Pořadí sad: ' + MAPA.popis + '\n');
 /* Prázdný výběr (i překlep ve filtru) hlásí už mutaceCast jako chybu volby
  * (K8-W2, #514) — dřív tu stála vlastní kontrola jen pro filtr. */
 
@@ -7388,8 +7397,9 @@ for (const { m, poradi } of vybrane) {
   }
   try {
     writeFileSync(cesta, puvodni.replace(m.hledej, m.nahrad), 'utf8');
-    /* `sady` (#577): sady, které mutace pouští nejdřív — jen pořadí */
-    const v = spustSady(Array.isArray(m.sady) ? m.sady.filter(s => zelene.includes(s)).concat(zelene.filter(s => !m.sady.includes(s))) : zelene);
+    /* Nejdřív sada z mapy chycení (Z1a #628), pak `sady` (#577), pak zbytek —
+     * jen pořadí, vždy všechny zelené sady (nastroje/mutace_mapa.mjs). */
+    const v = spustSady(poradiSad(zelene, MAPA.mapa.get(m.nazev), m.sady));
     if (v.chycena) { chycene++; console.log(kde + 'chycená      ' + m.nazev + '   → ' + v.kde); }
     else { nechycene.push(m); console.log(kde + 'NECHYCENÁ    ' + m.nazev + '   → ' + m.proc); }
   } finally {
