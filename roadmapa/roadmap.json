@@ -10335,6 +10335,38 @@
       "nazev": "Hlavička kalkulace: číslo nabídky a název větší (+2 b.) a tučně; širší první sloupec v kartě Zakázka a varianta pro celé číslo CN s variantou a zákazníkem",
       "proc": "J. V. 1. 12. (snímky): číslo v poli CN se ořízne, souhrnný řádek je malý.",
       "cekaNa": "dávka: HL (claude/hl-hlavicka)"
+    },
+    {
+      "id": "842",
+      "alias": [
+        "K71-I1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "kolo": 71,
+      "nazev": "Automatizace Pipedrive „Povinný kontakt“ vrací fázi dealu i po ODESLÁNÍ (23→22); ověření fáze (#826) běží jen po prodeji",
+      "proc": "Kolo 71 (TESTOVÁNÍ 5, 1. 12.). Návrh: ověření fáze i po zápisu odeslání.",
+      "cekaNa": "J. V.: rozšířit ověření fáze na odeslání?"
+    },
+    {
+      "id": "843",
+      "alias": [
+        "K71-I2"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "kolo": 71,
+      "nazev": "U dealu v EUR se pole Pokuta (Kč/den) zapíše v CZK podle textu krycího listu",
+      "proc": "Kolo 71 (TESTOVÁNÍ 5, 1. 12.), po PDE #830.",
+      "cekaNa": "J. V.: ponechat Kč, nebo přepočíst / psát v EUR?"
     }
   ],
   "meta": {

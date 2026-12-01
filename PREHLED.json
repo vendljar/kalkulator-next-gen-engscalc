@@ -254,14 +254,32 @@
     "K60-I1"
    ],
    "cekaNa": "návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK"
+  },
+  {
+   "id": "842",
+   "typ": "nalez",
+   "nazev": "Automatizace Pipedrive „Povinný kontakt“ vrací fázi dealu i po ODESLÁNÍ (23→22); ověření fáze (#826) běží jen po prodeji",
+   "alias": [
+    "K71-I1"
+   ],
+   "cekaNa": "rozšířit ověření fáze na odeslání?"
+  },
+  {
+   "id": "843",
+   "typ": "nalez",
+   "nazev": "U dealu v EUR se pole Pokuta (Kč/den) zapíše v CZK podle textu krycího listu",
+   "alias": [
+    "K71-I2"
+   ],
+   "cekaNa": "ponechat Kč, nebo přepočíst / psát v EUR?"
   }
  ],
  "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 31,
+  "J. V.": 33,
   "kolega": 4,
   "koordinace": 2,
   "dávka": 3
  },
- "nehotovych": 40
+ "nehotovych": 42
 }
