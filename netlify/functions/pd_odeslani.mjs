@@ -37,7 +37,7 @@ import { pdRejstrikZapis, pdProtokol } from '../lib/pd_vazba.mjs';
 import { pdPoznamkaObsah, pdPoznamkaZnackaOdeslani, pdPoznamkaOtisk, pdPoznamkaZapisDruhu, PD_POZNAMKA_DRUH_ODESLANI } from '../lib/pd_poznamka.mjs';
 import { pdPoleMapa } from './pd_pole.mjs';
 import { pdNanecistoStrana } from './pd_nanecisto.mjs';
-import { pdProdejZmeny, pdProdejCnSedi, pdProdejOznacRadky, pdProdejChybaVeta, pdCnVychoziRadky } from '../lib/pd_prodej.mjs';
+import { pdProdejZmeny, pdProdejCnSedi, pdProdejOznacRadky, pdProdejChybaVeta } from '../lib/pd_prodej.mjs';
 import { pdMenaZmena, pdMenaRadky, pdMenaPotvrzeno, pdMenaChyba, PD_MENA_KOD } from '../lib/pd_mena.mjs';
 import {
   PD_ODESLANI_POLE, PD_ODESLANI_TYPY, PD_ODESLANI_STROP, PD_ODESLANI_VOLANI_MS, PD_ODESLANI_CELKEM_MS, PD_ODESLANI_SOUBOR_MS,
@@ -209,7 +209,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   const cisloZak = String((typeof G.zakazkaCisloVedouci === 'function' ? G.zakazkaCisloVedouci(ulozena) : ulozena.cislo) || '');
   /* #832 (K70-B3): CN „<naše číslo>.N“ bez varianty N — zastavit s jasnou větou. */
   const chybi = cnDealu ? pdWebhookCisloVariantaChybi(cisloZak, cnDealu, ulozena) : 0;
-  const cizi = cnDealu && !chybi && !pdProdejCnSedi(cisloZak, cnDealu, ulozena, deal) ? cnDealu : '';   // KL-I1: CN-<id> automatizace = náš
+  const cizi = cnDealu && !chybi && !pdProdejCnSedi(cisloZak, cnDealu, ulozena) ? cnDealu : '';
   const jinyZakaznik = pdOdeslaniJinyZakaznik(ulozena, v, G);
   const zastaveno = pdOdeslaniZastaveni(dealData, cizi, jinyZakaznik) || (chybi ? pdWebhookVariantaChybiText(cnDealu, chybi, cisloZak) : '');
   const rec = ulozena[PD_ODESLANI_POLE] && ulozena[PD_ODESLANI_POLE].deal === deal ? ulozena[PD_ODESLANI_POLE] : null;
@@ -269,7 +269,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
     ? Object.assign({}, r, { stav: 'ponechano', duvod: jenPoznamka }) : r));
   /* PDE #830: změna měny dealu s vyplněnou hodnotou jen po potvrzení. */
   const zmenaMeny = pdMenaZmena(dealData, zmeny.patch);
-  const radky = pdCnVychoziRadky(pdMenaRadky(pdProdejOznacRadky(radkyVse, mapa, zmeny), zmenaMeny), deal);
+  const radky = pdMenaRadky(pdProdejOznacRadky(radkyVse, mapa, zmeny), zmenaMeny);
 
   /* Poznámka: všechny odeslané varianty s cenou, šachty, zpracovatel, odkaz. */
   const odeslane = (ulozena.varianty || []).filter((x) => x && x.zamek && x.zamek.zamceno === true && PD_ODESLANI_TYPY.includes(x.zamek.typ));

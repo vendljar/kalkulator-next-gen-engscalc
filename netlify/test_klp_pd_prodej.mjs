@@ -1,19 +1,14 @@
 /* ============================================================
- * KLP — KL-I1 (#846): údaje dealu podle kalkulace (J. V. 1. 12. 2026) a U2.1
- * (KL-N2 #845) — zápis PRODEJE proti simulátoru Pipedrive (harness jako
- * test_pv_597_zapis.mjs).
- *  1. pdCnVychoziDealu / pdProdejCnSedi: „CN-<id téhož dealu>“ = náš deal,
- *     jen se 4. parametrem; jiné tvary dál cizí (revize poradce);
- *  2. náhled + zápis prodeje s CN-<vlastní id>: nezastaví, nehlásí cizí,
- *     řádek CN s důvodem automatizace, zápis přepíše CN číslem kalkulace;
- *  3. CN-<jiné id> = cizí (převzetí jako dnes); CN nedokládá vazbu
- *     (bez vazby a odkazu 409 „neovereno“ i s CN-<id>);
+ * KLP — KL-I1 (#846): splátky dealu podle kalkulace (J. V. 1. 12. 2026), 5b
+ * a U2.1 (KL-N2 #845) — zápis PRODEJE proti simulátoru Pipedrive (harness jako
+ * test_pv_597_zapis.mjs). Přepis „CN-<id dealu>“ číslem kalkulace se do
+ * rozhodnutí J. V. o odvození čísla z dealu (#850) NEDĚLÁ — beze změny.
+ *  5b. „…-B“ po výměně řídícího uznají prodej i webhook (sdílené pravidlo);
  *  4. splátky u zakázky jen PROJ: vymažou se (null, „(vymaže se)“, otisk);
  *     kombinovaná a OCK beze změny; prázdné v dealu = žádný klíč v PATCH;
  *  5. U2.1: otisk podkladu v záznamu prodeje; po doplnění SoD pole krycího
  *     listu náhled hlásí podkladZmenen.
- * Pojistka: před KLP selže 1 (funkce chybí), 2 (náhled „cizi“, zápis 409),
- * 4 (splátky zůstanou), 5 (podkladZmenen chybí).
+ * Pojistka: před KLP selže 4 (splátky zůstanou) a 5 (podkladZmenen chybí).
  * Spuštění: node netlify/test_klp_pd_prodej.mjs
  * ============================================================ */
 process.env.TAJEMSTVI_RELACE = 'testovaci-tajemstvi-jen-pro-lokalni-beh';
@@ -148,64 +143,19 @@ const pdStav = (soubor) => { const z = zakazka(soubor); const p = OBJ.prodStav(z
 const PV = await import('./lib/pd_prevod.mjs');
 const PW = await import('./lib/pd_webhook.mjs');
 
-/* ---------- 1. pravidlo CN ---------- */
-puvodniLog('\n===== 1. CN-<id dealu> =====\n');
-test('pdCnVychoziDealu: CN-444 u dealu 444 (i malá písmena a mezery kolem pomlčky)', PW.pdCnVychoziDealu('CN-444', 444)
-  && PW.pdCnVychoziDealu(' cn - 444 ', '444') && PW.pdCnVychoziDealu('Cn-444', 444));
-test('pdCnVychoziDealu: jiné tvary NE (CN-445, CN-0444, CN-444x, XCN-444, prázdné, bez id)',
-  ['CN-445', 'CN-0444', 'CN-444x', 'XCN-444', 'CN 444', 'CN-', '', 'CN-444.2', 'CN-444-B'].every((c) => !PW.pdCnVychoziDealu(c, 444))
-  && !PW.pdCnVychoziDealu('CN-444', '') && !PW.pdCnVychoziDealu('CN-444', 'x') && !PW.pdCnVychoziDealu('CN-0', 0));
-test('pdProdejCnSedi: CN-<id> je náš jen se 4. parametrem (navázání ho neposílá → beze změny)',
-  PP.pdProdejCnSedi('2026 - OPR - CN - 9991', 'CN-444', {}, '444') === true
-  && PP.pdProdejCnSedi('2026 - OPR - CN - 9991', 'CN-444', {}) === false
-  && PP.pdProdejCnSedi('2026 - OPR - CN - 9991', 'CN-445', {}, '444') === false
-  && PP.pdProdejCnSedi('2026 - OPR - CN - 9991', 'CN-0444', {}, '444') === false);
-
+let n, r;
 /* 5b (K70-B3 / KL-I4): po prodeji jinému zákazníkovi (výměna řídícího → vítěz
  * nese písmeno B) uzná prodej i webhook „…-B“; neexistující písmeno a varianta ne. */
 {
   const cis = '2026 - OPR - CN - 9993';
   const zak = { cislo: cis, vzRidici: { id: 'z2', pismeno: 'B', varianta: 'v1' }, dalsiZakaznici: [{ id: 'z1', pismeno: '' }],
     varianty: [{ id: 'v1', pripona: 1 }, { id: 'v2', pripona: 2 }] };
-  test('5b po výměně řídícího: „…-B“ uznají prodej i webhook (sdílené pravidlo)', PP.pdProdejCnSedi(cis, cis + '-B', zak, '446')
+  test('5b po výměně řídícího: „…-B“ uznají prodej i webhook (sdílené pravidlo)', PP.pdProdejCnSedi(cis, cis + '-B', zak)
     && PW.pdWebhookCisloSedi(cis, cis + '-B', zak));
   test('5b „…-C“ (zákazník neexistuje) cizí; „….2-B“ jen s variantou 2; „….7-B“ ne',
-    !PP.pdProdejCnSedi(cis, cis + '-C', zak, '446') && PP.pdProdejCnSedi(cis, cis + '.2-B', zak, '446')
-    && !PP.pdProdejCnSedi(cis, cis + '.7-B', zak, '446'));
+    !PP.pdProdejCnSedi(cis, cis + '-C', zak) && PP.pdProdejCnSedi(cis, cis + '.2-B', zak)
+    && !PP.pdProdejCnSedi(cis, cis + '.7-B', zak));
 }
-
-/* ---------- 2. prodej s CN-<vlastní id> ---------- */
-puvodniLog('\n===== 2. prodej, deal s CN-<vlastní id> =====\n');
-const A = await prodanaZakazka();
-const podA = podklad(A.soubor);
-const dA = D().dealy.find((d) => d.id === A.deal.id);
-const cisloA = zakazka(A.soubor).cislo;
-dA.custom_fields[HASH_CN] = 'CN-' + A.deal.id;
-let n = await prodej({ soubor: A.soubor, akce: 'nahled', ...podA }, cP);
-test('náhled: CN-<id dealu> není cizí ani zastavení', n.status === 200 && !n.cizi && !n.zastaveno, [n.status, n.cizi, n.zastaveno, n.chyba]);
-test('náhled: řádek Číslo nabídky přepíše CN-<id> číslem kalkulace s důvodem automatizace', radek(n, 'cisloNabidky').posle === true
-  && radek(n, 'cisloNabidky').vCrm === 'CN-' + A.deal.id && radek(n, 'cisloNabidky').duvod === PW.PD_CN_VYCHOZI_DUVOD
-  && String(radek(n, 'cisloNabidky').hodnotaText).startsWith(cisloA.split(' ')[0]), radek(n, 'cisloNabidky'));
-let r = await prodej({ soubor: A.soubor, akce: 'zapis', ...podA, otisk: n.otisk }, cP);
-test('zápis: 200 zapsano bez převzetí, CN v dealu = číslo kalkulace', r.status === 200 && r.stav === 'zapsano' && r.prevzato === false
-  && String(dA.custom_fields[HASH_CN]).startsWith(cisloA.split(' ')[0]) && dA.custom_fields[HASH_CN] !== 'CN-' + A.deal.id, [r, dA.custom_fields[HASH_CN]]);
-test('zápis: žádná poznámka o převzetí, protokol bez „PŘEVZAT“', !(zakazka(A.soubor).protokol || []).some((p) => /PŘEVZAT/.test(p.co)));
-
-/* ---------- 3. CN-<jiné id>, bez vazby ---------- */
-puvodniLog('\n===== 3. cizí CN a vazba =====\n');
-const B = await prodanaZakazka();
-const podB = podklad(B.soubor);
-const dB = D().dealy.find((d) => d.id === B.deal.id);
-dB.custom_fields[HASH_CN] = 'CN-' + (B.deal.id + 1000);
-n = await prodej({ soubor: B.soubor, akce: 'nahled', ...podB }, cP);
-test('CN-<jiné id> = cizí (převzetí jako dnes)', n.status === 200 && n.cizi && n.cizi.cislo === 'CN-' + (B.deal.id + 1000), n.cizi);
-r = await prodej({ soubor: B.soubor, akce: 'zapis', ...podB, otisk: n.otisk }, cP);
-test('CN-<jiné id> bez převzetí → 409 ciziCislo', r.status === 409 && r.kod === 'ciziCislo', r);
-dB.custom_fields[HASH_CN] = 'CN-' + B.deal.id;
-const zb = zakazka(B.soubor); delete zb.pdVazbaWebhook; zapisZakazku(B.soubor, zb);
-dB.custom_fields[HASH_ODKAZ] = '';
-n = await prodej({ soubor: B.soubor, akce: 'nahled', ...podB }, cP);
-test('CN-<id> nedokládá vazbu: bez vazby a odkazu → 409 neovereno', n.status === 409 && n.stav === 'neovereno', n);
 
 /* ---------- 4. splátky u zakázky jen PROJ (pdZamyslenyZapis, tentýž kód jako odeslání i prodej) ---------- */
 puvodniLog('\n===== 4. splátky PROJ =====\n');
