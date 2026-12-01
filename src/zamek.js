@@ -581,10 +581,11 @@ const ZAMEK_ZAK_PO_SOD = ['ZAK.objednatel', 'ZAK.ico', 'ZAK.adresaObjednatele',
   'ZAK.projHlavicka.objednatel', 'ZAK.projHlavicka.ico', 'ZAK.projHlavicka.adresaObjednatele'];
 /* KL-N2 / otázka E (J. V. 1. 12. 2026): zástupci a kontakty zákazníka v krycím
  * listu (hlavička ZAK.zastupci — ve věcech smluvních / obchodních / technických
- * a fakturace) se po PRODEJI smí doplnit až do prvního tisku smlouvy o dílo —
- * vítěz u víc zákazníků je jinak nemá jak opravit (zápis kontaktů do dealu,
- * KL-I2). Bankovní spojení a zápis v rejstříku ne. Po tisku SoD zamčeno jako
- * dřív. Klient (zamekZakCestaZmrazena) i server (zamekZakZmeny) čtou tentýž seznam. */
+ * a fakturace) jsou volné, DOKUD ZE ZAKÁZKY NEODEŠLA SMLOUVA O DÍLO — i po
+ * prodeji (dřív je prodej zamkl; před prodejem volné byly vždy). Vítěz u víc
+ * zákazníků by je jinak neměl jak opravit (zápis kontaktů do dealu, KL-I2).
+ * Bankovní spojení a zápis v rejstříku ne. Po tisku SoD zamčeno jako dřív.
+ * Klient (zamekZakCestaZmrazena) i server (zamekZakZmeny) čtou tentýž seznam. */
 const ZAMEK_PRODANO_ZAK_VOLNE = ['smluvniJmeno', 'smluvniPozice', 'smluvniTel', 'smluvniEmail',
   'obchodniJmeno', 'obchodniTel', 'obchodniEmail', 'technickyJmeno', 'technickyTel', 'technickyEmail',
   'fakturyEmail', 'fakturyTel'].map(k => 'ZAK.zastupci.' + k);

@@ -1172,6 +1172,22 @@ function vzServerZakaznici(stara, zak, relace, volby) {
     const zz = VZ_ZASTUPCI_POLE.filter(k => vzText(p.zastupci[k]) !== vzText(n.zastupci[k]));
     if (zz.length) return { status: 409, chyba: vzSodZmrazenoText(p) + ' (' + zz.join(', ') + ').' };
   }
+  /* KLP S2 (revize Fable 1. 12. 2026): prodaná zakázka (uložená i ukládaná) —
+   * údaje zákazníků, kteří nevyhráli (další zákazníci), se nemění: UI je
+   * zamyká (vzSmiMenit), server dosud ne. Vítěz (řídící) se řídí zámkem
+   * hlavičky (zástupci do tisku SoD volní, ZAMEK_PRODANO_ZAK_VOLNE). */
+  const prodana = z => !!z && typeof prodStav === 'function' && !!prodStav(z);
+  if (!o.obnova && prodana(stara) && prodana(zak)) {
+    for (const n of ted) {
+      if (n.ridici) continue;
+      const p = predIds.get(n.id);
+      if (!p) continue;
+      const zm = VZ_HLAVICKA_POLE.filter(k => vzText(p.hlavicka[k]) !== vzText(n.hlavicka[k]))
+        .concat(VZ_ZASTUPCI_POLE.filter(k => vzText(p.zastupci[k]) !== vzText(n.zastupci[k])));
+      if (zm.length) return { status: 409, chyba: 'zakázka je prodaná — údaje zákazníka „' + (vzText(p.hlavicka.objednatel).trim() || p.id)
+        + '", který nevyhrál, se už nemění (' + zm.join(', ') + ').' };
+    }
+  }
   /* KLP N1 (revize Fable 1. 12. 2026): ruční hodnoty krycího listu jen pro
    * EXISTUJÍCÍ zákazníky — pod neexistujícím id („z9“) by zámek prodané varianty
    * volné pole pustil (zamekDataPorovnani) a uložil se nikomu nepatřící údaj.
