@@ -1,3 +1,15 @@
+# Předávka — 1. 12. 2026: výsledek testu KL → Pipedrive, větev `claude/eager-carson-1xznt2` (jen dokumentace)
+
+- Testovací sezení session_018mwHQJ3F2NkTiAFexsHgca dokončilo 30. 11. (`claude/testovani-kl-pipedrive`,
+  `podklady/kola/STAV_KL_PIPEDRIVE_2026-11-30.md`): 4 TEST kalkulace 9991–9994, dealy 444–447; všechna mapovaná
+  pole KL sedí (odeslání i prodej). Nálezy KL-N1 (víc zákazníků: Prodáno jen ke čtení nabídne klon) a KL-N2
+  (víc zákazníků: SoD údaje vítěze prázdné, po prodeji jen přes Odemknout) — střední, cena ne. Informace KL-I1
+  (automatizace integrátora plní CN = CN-<id> + splatnost a splátky 50/40 i u PROJ → rozhodnout návod vs.
+  úprava automatizace), KL-I2–I4. Automatické CN (naše T2) tím ověřeno.
+- Souhrn (nahoře) má tabulky výsledků a nálezů pro J. V. Úklid TEST záznamů jen na pokyn J. V.
+
+---
+
 # Předávka — 30. 11. 2026: stav testů přenosů Pipedrive ↔ kalkulátor, větev `claude/eager-carson-1xznt2` (jen dokumentace)
 
 - Zdroj: `podklady/PIPEDRIVE_SPUSTENI.md` a `podklady/ROZHODNUTI_LOG.md` v `claude/integrace-16-10` (30. 11.).
