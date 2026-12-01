@@ -1172,6 +1172,28 @@ function vzServerZakaznici(stara, zak, relace, volby) {
     const zz = VZ_ZASTUPCI_POLE.filter(k => vzText(p.zastupci[k]) !== vzText(n.zastupci[k]));
     if (zz.length) return { status: 409, chyba: vzSodZmrazenoText(p) + ' (' + zz.join(', ') + ').' };
   }
+  /* KLP N1 (revize Fable 1. 12. 2026): ruční hodnoty krycího listu jen pro
+   * EXISTUJÍCÍ zákazníky — pod neexistujícím id („z9“) by zámek prodané varianty
+   * volné pole pustil (zamekDataPorovnani) a uložil se nikomu nepatřící údaj.
+   * Hodnoty odstraněného zákazníka v zamčené variantě (doklad) zůstat smějí,
+   * jen beze změny proti uložené verzi. Obnova beze změny. */
+  if (!o.obnova) {
+    const sVar = id => ((stara && Array.isArray(stara.varianty)) ? stara.varianty : []).find(x => vzObj(x) && x.id === id);
+    for (const v of (Array.isArray(zak.varianty) ? zak.varianty : [])) {
+      if (!vzObj(v) || !vzObj(v.data)) continue;
+      for (const list of ['kryci', 'kryciProj']) {
+        const hz = vzObj(v.data[list]) && vzObj(v.data[list].hodnotyZakaznika) ? v.data[list].hodnotyZakaznika : null;
+        if (!hz) continue;
+        const sv = sVar(v.id);
+        const shz = sv && vzObj(sv.data) && vzObj(sv.data[list]) && vzObj(sv.data[list].hodnotyZakaznika) ? sv.data[list].hodnotyZakaznika : {};
+        for (const id of Object.keys(hz)) {
+          if (tedIds.has(id)) continue;
+          if (JSON.stringify(shz[id]) !== JSON.stringify(hz[id]))
+            return { status: 400, chyba: 'krycí list nese údaje zákazníka ' + id + ', který v zakázce není.' };
+        }
+      }
+    }
+  }
   return null;
 }
 

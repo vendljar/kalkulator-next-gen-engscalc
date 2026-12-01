@@ -7,6 +7,8 @@
  *     smluvní kontakt vítěze; osoba s e-mailem z KL u JINÉ organizace a
  *     neexistující e-mail → pole se vymaže s větou; Druhý podepisující
  *     (víc osob vítěze téhož jména) vymazán — nevybírá se; PATCH a otisk;
+ *  A2) S1 (revize Fable): prázdný Druhý podepisující, kontakt bez e-mailu a s neplatným
+ *     e-mailem v KL vítěze → vyplněné pole dealu se vymaže s větou;
  *  B) smluvní kontakt vítěze chybí → osoba dealu se NEMAŽE, řádek varuje;
  *  C) prodej řídícímu („shoda“) a jeden zákazník → kontakty jen do prázdného;
  *  D) organizace vítěze nezapsaná (stav „vice“) → kontakty beze změny + věta;
@@ -199,6 +201,32 @@ puvodniLog('\n===== A) přepis kontaktů na vítěze =====\n');
     && d.custom_fields[H('podpis2')] === null && d.person_id === 5 && puvodniOsoba !== 5, [d.custom_fields[H('kontaktSmluvni')], d.custom_fields[H('kontaktObchodni')], d.person_id]);
   test('E protokol: jen názvy polí, žádný e-mail ani jméno osoby', !(zakazka(P.soubor).protokol || []).some((p) => /@|nikdo|Jiná Osoba/.test(p.co))
     && !(zakazka(P.soubor).protokol || []).some((p) => p.co.includes(osoba(5).name)));
+}
+
+/* ---------- A2) S1: prázdná / neplatná hodnota KL vítěze ---------- */
+puvodniLog('\n===== A2) S1 prázdný a neplatný KL vítěze =====\n');
+{
+  const W = 4;
+  const { P, d } = await vzProdana({ orgVitez: W,
+    zastupci: { smluvniJmeno: osoba(4).name, smluvniEmail: email(4), obchodniJmeno: 'Jen Jméno', obchodniEmail: '',
+      technickyJmeno: 'Špatný', technickyEmail: 'neni-to-email' } });
+  d.org_id = W;
+  d.custom_fields[H('kontaktObchodni')] = 11; d.custom_fields[H('kontaktTechnicky')] = 21; d.custom_fields[H('podpis2')] = 1;
+  d.custom_fields[H('zmocnitel')] = null;
+  const pod = podklad(P.soubor);
+  const n = await prodej({ soubor: P.soubor, akce: 'nahled', ...pod }, cP);
+  const chybi = DH.PD_DOHLEDANI_DUVODY.chybiVitez;
+  test('S1 Druhý podepisující prázdný u vítěze, v dealu osoba A → vymaže se s větou', radek(n, 'podpis2').posle === true
+    && radek(n, 'podpis2').hodnota === null && radek(n, 'podpis2').duvod === chybi, radek(n, 'podpis2'));
+  test('S1 Kontakt obchodní: jméno bez e-mailu → vymaže se s větou', radek(n, 'kontaktObchodni').posle === true
+    && radek(n, 'kontaktObchodni').hodnota === null && radek(n, 'kontaktObchodni').duvod.includes(chybi), radek(n, 'kontaktObchodni'));
+  test('S1 Kontakt technický: neplatný e-mail → vymaže se s větou', radek(n, 'kontaktTechnicky').posle === true
+    && radek(n, 'kontaktTechnicky').hodnota === null && radek(n, 'kontaktTechnicky').duvod.includes(chybi), radek(n, 'kontaktTechnicky'));
+  test('S1 prázdné pole dealu + prázdný KL vítěze (Zmocnitel) → nic', !radek(n, 'zmocnitel').posle);
+  const r = await prodej({ soubor: P.soubor, akce: 'zapis', ...pod, otisk: n.otisk }, cP);
+  test('S1 zápis: obchodní, technický a Druhý podepisující v dealu prázdné, smluvní = osoba vítěze', r.status === 200
+    && d.custom_fields[H('kontaktObchodni')] === null && d.custom_fields[H('kontaktTechnicky')] === null && d.custom_fields[H('podpis2')] === null
+    && d.custom_fields[H('kontaktSmluvni')] === 4, [r.status, d.custom_fields[H('kontaktObchodni')], d.custom_fields[H('podpis2')]]);
 }
 
 /* ---------- B) smluvní kontakt vítěze chybí ---------- */

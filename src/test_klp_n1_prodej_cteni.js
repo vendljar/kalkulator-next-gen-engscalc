@@ -238,6 +238,23 @@ const nic = (s) => s.klon === 0 && s.cteniStop === 0;
     test('H po doplnění u B se Faktury v kopii 1 nehlásí', !vzProdejSodPrazdna(z, 'z2').includes('Faktury v kopii na (1)'), [vB.data.kryci, vzProdejSodPrazdna(z, 'z2')]);
     test('H nesmyslný zákazník = []', vzProdejSodPrazdna(z, 'z9').length === 0);
   }
+  /* ---------- I) N1 revize Fable: ruční hodnoty KL jen existujících zákazníků (server) ---------- */
+  {
+    const z = otevri(true);
+    const stara = JSON.parse(JSON.stringify(z));
+    const rel = { email: 'obchodnik@priklad.cz', role: 'Obchodník' };
+    const k = JSON.parse(JSON.stringify(z)); const kv = k.varianty[0];
+    kv.data.kryci = kv.data.kryci || { hodnoty: {} }; kv.data.kryci.hodnotyZakaznika = { z9: { objKopie1: 'nikdo@priklad.cz' } };
+    const r = vzServerZakaznici(stara, k, rel, {});
+    test('I server: ruční hodnota KL pod neexistujícím zákazníkem z9 → 400', !!r && r.status === 400 && /z9/.test(r.chyba), r);
+    const k2 = JSON.parse(JSON.stringify(z)); const kv2 = k2.varianty[0];
+    kv2.data.kryci = kv2.data.kryci || { hodnoty: {} }; kv2.data.kryci.hodnotyZakaznika = { z2: { objKopie1: 'beta@priklad.cz' } };
+    test('I server: ruční hodnota KL existujícího zákazníka z2 projde', vzServerZakaznici(stara, k2, rel, {}) === null);
+    const st2 = JSON.parse(JSON.stringify(k)); const k3 = JSON.parse(JSON.stringify(k));
+    test('I server: hodnoty odstraněného zákazníka beze změny proti uložené verzi projdou (doklad)', vzServerZakaznici(st2, k3, rel, {}) === null);
+    k3.varianty[0].data.kryci.hodnotyZakaznika.z9.objKopie1 = 'zmena@priklad.cz';
+    test('I server: jejich změna → 400', !!vzServerZakaznici(st2, k3, rel, {}));
+  }
   console.log('\n' + ok + ' OK, ' + fail + ' FAIL');
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

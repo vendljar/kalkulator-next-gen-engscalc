@@ -257,6 +257,11 @@ export function pdDoPd(def, strana, zdroj, popis, spolecne = {}) {
   if (!def || !PD_SMER_ZAPIS.includes(def.smer)) return { prazdne: true };
   const kl = def.kl && def.kl[strana];
   if (!kl) return { prazdne: true };
+  /* KL-I2 S1: v režimu přepisu kontaktů vítěze rozhodlo dohledání o vymazání i u prázdného KL. */
+  if (def.orgVitez && def.prevod === 'dohledani') {
+    const dv = spolecne.dohledano && spolecne.dohledano[def.klic];
+    if (dv && dv.vymazat === true && dv.duvod) return { hodnota: null, pozn: String(dv.duvod) };
+  }
   if (def.jenRucne && def.jenRucne.includes(strana) && !rucne(zdroj, kl)) return { prazdne: true };
 
   const ids = [].concat(kl);

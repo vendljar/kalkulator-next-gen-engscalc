@@ -22,7 +22,7 @@
  * jméno a organizace NALEZENÉ osoby jdou jen do tabulky „dnes / nově“
  * tomu, kdo má k dealu právo (funkce odeslání / prodeje).
  * ============================================================ */
-import { PD_SMER_ZAPIS, pdJenPrazdneDuvod } from './pd_prevod.mjs';
+import { PD_SMER_ZAPIS, pdJenPrazdneDuvod, pdPrazdne } from './pd_prevod.mjs';
 import { PdChyba } from './pipedrive.mjs';
 
 export const PD_DOHLEDANI_MAX = 6;
@@ -45,6 +45,7 @@ export const PD_DOHLEDANI_DUVODY = Object.freeze({
   /* KL-I2 (#847): režim přepisu kontaktů po prodeji jinému zákazníkovi. */
   nenalezenaVitez: 'osoba vítěze v Pipedrive není (u organizace dealu) — pole se vymaže, doplňte ručně (kalkulátor osoby nezakládá)',
   viceVitez: 'víc osob vítěze odpovídá — pole se vymaže, vyberte osobu v dealu ručně',
+  chybiVitez: 'v krycím listu vítěze chybí — pole se vymaže; doplňte a zapište znovu',
 });
 
 const EMAIL_TVAR = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[^\s@,;<>()]+$/;
@@ -149,12 +150,17 @@ export async function pdDohledej(definice, strany, pole, deal, zavolej, volby = 
   const dotazy = new Map();   // klíč dotazu → { cesta, dotaz, pole: [{ klic, over }] }
   for (const def of definice || []) {
     if (!def || def.prevod !== 'dohledani' || !PD_SMER_ZAPIS.includes(def.smer) || !mapa[def.klic]) continue;
+    /* KL-I2 S1 (revize Fable): v režimu přepisu kontaktů vítěze (`orgVitez`) se
+     * vyplněné pole dealu (osoba zákazníka A) nenechá být, když KL vítěze
+     * hodnotu nemá nebo je neplatná — vymaže se s větou. Deal bez hodnoty = nic. */
+    const vitezMaz = Number.isInteger(def.orgVitez) && def.orgVitez > 0
+      && !pdPrazdne(((deal.custom_fields && typeof deal.custom_fields === 'object') ? deal.custom_fields : {})[mapa[def.klic]]);
     const v = hodnotyPole(def, strany);
-    if (!v) continue;
+    if (!v) { if (vitezMaz) dohledano[def.klic] = { duvod: PD_DOHLEDANI_DUVODY.chybiVitez, vymazat: true }; continue; }
     if (pdJenPrazdneDuvod(def, pole, deal)) continue;   // obsazené pole se nehledá (nic se nepřepíše)
     const d = dotazPole(def, v, deal);
     if (!d) continue;
-    if (d.duvod) { dohledano[def.klic] = { duvod: d.duvod }; continue; }
+    if (d.duvod) { dohledano[def.klic] = vitezMaz ? { duvod: d.duvod + ' — ' + PD_DOHLEDANI_DUVODY.chybiVitez, vymazat: true } : { duvod: d.duvod }; continue; }
     if (!dotazy.has(d.klic)) {
       if (dotazy.size >= max) { dohledano[def.klic] = { duvod: PD_DOHLEDANI_DUVODY.limit }; continue; }
       dotazy.set(d.klic, { cesta: d.cesta, dotaz: d.dotaz, pole: [] });
