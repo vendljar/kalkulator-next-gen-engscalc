@@ -8,6 +8,22 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## FO (verzi přidělí koordinace) — ověření fáze po zápisu odeslání (#842, K71-I1), větev claude/fo-faze-odeslani
+
+- **Ověření fáze dealu i po zápisu ODESLÁNÍ nabídky (J. V. 1. 12. 2026):** automatizace účtu Pipedrive
+  („Povinný kontakt“) vrací deal bez kontaktní osoby s telefonem a e-mailem i z fáze „Nabídka odeslána“ (23 → 22).
+  Převzat mechanismus #826: zápis odeslání, který fázi posunul DOPŘEDU, ji nehlásí jako zapsanou („Fáze dealu
+  (ověří se čtením dealu)“), uloží ke stavu varianty `pdOdeslani.varianty[…].faze` { overuje, cíl, fáze za ním,
+  deal zápisu } a prohlížeč na pozadí volá akci `overeni` (3 s, pak podle `dalsiZaMs`, nejvýš 4 pokusy; lhůta 8 s
+  od zápisu podle času serveru). Vrácená fáze = hláška, zpráva, karta a protokol textem J. V. „Pipedrive vrátil
+  fázi — doplňte kontaktní osobu s telefonem a e-mailem“; karta má tlačítko „Ověřit fázi v Pipedrive“.
+  Ověření jen čte deal ze záznamu (do Pipedrive nic), strop pokusů, po změně vazby 409 `jinyDeal`, souběh
+  s novým zápisem nic nepřepíše. Deal v pozdější fázi (fáze se neposouvá) se neověřuje; nový zápis bez posunu
+  starý výsledek smaže.
+- Testy: `netlify/test_fo_842_faze_odeslani.mjs` 29/0 (simulátor s automatizací 23 → 22; pojistka: se starým
+  kódem 5 FAIL a pád), `src/test_fo_842_ui.js` 13/0 (pojistka: 4 FAIL a pád), `test_po_116_odeslani` upraven
+  vědomě (Fáze dealu už není mezi zapsanými, `faze: overuje`). Mutace [FO] 17.
+
 ## v30.11.8 — MD2 — drobnosti #839 a K70-N3 N1 (#836), větev claude/md2-drobnosti
 
 - **Historie prodeje u zakázky jen PROJ (#839, nález PD3):** záznam `prodejHistorie` (prodej i odemčení) nese

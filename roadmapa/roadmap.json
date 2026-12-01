@@ -10350,7 +10350,8 @@
       "kolo": 71,
       "nazev": "Automatizace Pipedrive „Povinný kontakt“ vrací fázi dealu i po ODESLÁNÍ (23→22); ověření fáze (#826) běží jen po prodeji",
       "proc": "Kolo 71 (TESTOVÁNÍ 5, 1. 12.). Návrh: ověření fáze i po zápisu odeslání.",
-      "cekaNa": "dávka: FO (claude/fo-faze-odeslani) — J. V. 1. 12. ano"
+      "cekaNa": "koordinace: revize PORADCE FABLE 2 a sloučení FO (oprava hotová ve větvi, verzi přidělí koordinace)",
+      "pozn": "FO 1. 12. 2026: ověření fáze čtením dealu i po zápisu odeslání, jen když zápis fázi posunul dopředu (akce overeni v pd_odeslani, mechanismus a text #826); test_fo_842_faze_odeslani.mjs, src/test_fo_842_ui.js; mutace [FO]."
     },
     {
       "id": "843",

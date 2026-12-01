@@ -22,6 +22,14 @@ Actions: #222 nad test v30.11.4 běží, další běh nad v30.11.5 ve frontě.
 
 NAV-B/C (#835) ve vlastní větvi; S2 sloučena v v30.11.6, BO v v30.11.7, MD2 v v30.11.8 (archiv `podklady/predavky/2026-11.md`).
 
+### Dávka FO (#842, K71-I1) — větev `claude/fo-faze-odeslani` nad integrací e2c602c
+
+Ověření fáze po zápisu odeslání převzato z #826 (server `functions/pd_odeslani.mjs` akce `overeni`,
+`lib/pd_odeslani.mjs` očista `faze` ve stavu varianty, karta a pozadí `src/ui/odeslani_pd_ui.js`). Text, lhůty
+a hodiny sdílené z `lib/pd_prodej.mjs` (#826). Testy `netlify/test_fo_842_faze_odeslani.mjs`,
+`src/test_fo_842_ui.js`, mutace [FO]. Stav: hotovo → revize PORADCE FABLE 2, pak koordinace. Zkouška na dealu
+TEST (testovací sezení, souhlas J. V.): odeslání do dealu bez kontaktu ve fázi 22 → za ~4 s červený text v kartě.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
