@@ -357,7 +357,8 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
 async function overFazi({ relace, s, soubor, varId, zamekKdy, ulozena, deal, kdo, cisloPapir, ULO }) {
   const rec = pdOdeslaniNorm(ulozena[PD_ODESLANI_POLE]);
   const e = rec ? pdOdeslaniVariantaStav(rec, varId, zamekKdy) : null;
-  const fz = e && e.pole && e.pole.stav === 'zapsano' ? pdOdeslaniFazeOciste(e.faze) : null;
+  /* faze drží očista (pdOdeslaniNorm) jen u zapsaných údajů dealu — chyba zápisu ji zahodí. */
+  const fz = e ? pdOdeslaniFazeOciste(e.faze) : null;
   if (!fz) return json({ ok: false, chyba: 'Fáze dealu se neověřuje — zápis odeslání do Pipedrive fázi nepřesouval.' }, 409);
   /* Vazba na deal se od zápisu změnila — verdikt o jiném dealu se nevynáší (vzor revize Fable N1). */
   if (fz.deal !== String(deal) || rec.deal !== String(deal))

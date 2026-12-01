@@ -22,7 +22,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   starý výsledek smaže.
 - Testy: `netlify/test_fo_842_faze_odeslani.mjs` 29/0 (simulátor s automatizací 23 → 22; pojistka: se starým
   kódem 5 FAIL a pád), `src/test_fo_842_ui.js` 13/0 (pojistka: 4 FAIL a pád), `test_po_116_odeslani` upraven
-  vědomě (Fáze dealu už není mezi zapsanými, `faze: overuje`). Mutace [FO] 17.
+  vědomě (Fáze dealu už není mezi zapsanými, `faze: overuje`). Mutace [FO] 16/16 chycených (ekvivalentní mutace zdvojené kontroly v `overFazi` vypuštěna, kontrola jen v očistě); zadání mutace [PO] „výhradní úsek dealu“ upraveno na nový řádek (chycená).
 
 ## v30.11.8 — MD2 — drobnosti #839 a K70-N3 N1 (#836), větev claude/md2-drobnosti
 

@@ -231,6 +231,14 @@ POSUN = 0;
   const F = await odeslanaZakazka({ faze: 22 });
   r = await overeni(F);
   test('ověření bez zápisu odeslání → 409', r.status === 409, r);
+  /* Zápis s posunem fáze, pak NEPOVEDENÝ zápis (pole „chyba“) — starý výsledek se neověřuje. */
+  const K = await odeslanaZakazka({ faze: 22 });
+  r = await zapis(K);
+  { const z = zakazka(K.soubor); const e = z.pdOdeslani.varianty[z.varianty[0].id];
+    e.pole = { stav: 'chyba', kdy: e.pole.kdy, duvod: 'Pipedrive neodpověděl' }; zapisZakazku(K.soubor, z); }
+  const p1 = pozadavky().length;
+  r = await overeni(K);
+  test('po nepovedeném zápisu → ověření 409, do Pipedrive nic', r.status === 409 && pozadavky().length === p1, r);
   /* Opakovaný zápis A (deal vrácen do 22) fázi znovu posune → nové ověření; zápis
    * bez posunu fáze (B, deal ve 23) starý výsledek ověření smaže. */
   r = await zapis(B);
