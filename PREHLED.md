@@ -56,11 +56,9 @@ Test je proti main napřed o 71 commitů.
 | #726 (dřív VZD-N1) | úkol | Zastaralé řádky termínu DPZ ve Firmě: oprava dat testu + varování v aplikaci | bod 3 — zkontrolovat Firmu na main (test bod 1 není potřeba: výchozí znění, 26. 11.) |
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | seznam polí pro #597 a uživatel tokenu (B1, B2) |
 | #806 (dřív K60-I1) | otázka | Automatizace Pipedrive „Pojmenování nového dealu v4“ přepíše při založení dealu „Číslo nabídky (CN)“ na CN-<id> → existující kalkulaci nejd… | návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK |
-| #842 (dřív K71-I1) | nález | Automatizace Pipedrive „Povinný kontakt“ vrací fázi dealu i po ODESLÁNÍ (23→22); ověření fáze (#826) běží jen po prodeji | rozšířit ověření fáze na odeslání? |
-| #843 (dřív K71-I2) | nález | U dealu v EUR se pole Pokuta (Kč/den) zapíše v CZK podle textu krycího listu | ponechat Kč, nebo přepočíst / psát v EUR? |
 
 K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 42: J. V. 33, kolega 4, koordinace 2, dávka 3. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 41: J. V. 31, kolega 4, koordinace 2, dávka 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.

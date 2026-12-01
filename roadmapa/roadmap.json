@@ -10350,7 +10350,7 @@
       "kolo": 71,
       "nazev": "Automatizace Pipedrive „Povinný kontakt“ vrací fázi dealu i po ODESLÁNÍ (23→22); ověření fáze (#826) běží jen po prodeji",
       "proc": "Kolo 71 (TESTOVÁNÍ 5, 1. 12.). Návrh: ověření fáze i po zápisu odeslání.",
-      "cekaNa": "J. V.: rozšířit ověření fáze na odeslání?"
+      "cekaNa": "dávka: FO (claude/fo-faze-odeslani) — J. V. 1. 12. ano"
     },
     {
       "id": "843",
@@ -10359,14 +10359,16 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "S",
       "dopadCena": "ne",
       "kolo": 71,
       "nazev": "U dealu v EUR se pole Pokuta (Kč/den) zapíše v CZK podle textu krycího listu",
       "proc": "Kolo 71 (TESTOVÁNÍ 5, 1. 12.), po PDE #830.",
-      "cekaNa": "J. V.: ponechat Kč, nebo přepočíst / psát v EUR?"
+      "verze": "—",
+      "hotovoV": "—",
+      "pozn": "Rozhodnutí J. V. 1. 12.: ponechat v Kč (smluvní text K/den jako na papíře)."
     }
   ],
   "meta": {
