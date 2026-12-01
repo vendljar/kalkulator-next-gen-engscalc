@@ -7,11 +7,11 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "b00e0b6b",
+  "sha": "2fbddcf6",
   "verze": "v30.11.8",
-  "datum": "30. 11. 2026"
+  "datum": "1. 12. 2026"
  },
- "test_navic_commitu": 70,
+ "test_navic_commitu": 71,
  "v_testu_ne_v_main": [
   {
    "id": "839",
@@ -261,7 +261,7 @@
   "J. V.": 31,
   "kolega": 4,
   "koordinace": 2,
-  "dávka": 2
+  "dávka": 3
  },
- "nehotovych": 39
+ "nehotovych": 40
 }
