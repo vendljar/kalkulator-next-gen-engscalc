@@ -122,3 +122,17 @@ porovnání sestavení musí dát SHODA; mění se **text dokumentu** (číslo S
   (b) jen varovat.
 - **O8 Pořadí s dávkou KLP:** (a) KLP dokončit beze změny, #850 jako další dávka nad ní — *doporučeno*;
   (b) #850 přibalit do KLP.
+
+## Rozhodnuto J. V. 1. 12. 2026
+
+Zdroj: `podklady/ROZHODNUTI_LOG.md` (řádek #850). Ve všech osmi otázkách platí doporučená varianta (a).
+
+- **O1** Bez dealu jde počítat, tisk nabídky až po navázání na deal; ruční stará řada přechodně do 31. 1. 2027.
+- **O2** Deal je vždy jen OPR, nebo jen OVP; kombinovaná zakázka = dva dealy, dvě čísla (`OPR-CN-444` + `OVP-CN-445`).
+- **O3** Bez roku a bez mezer.
+- **O4** `SOD-OPR-CN-444`, objednávka PROJ `OBJ-OVP-CN-445`; na testu `TEST-OPR-CN-444`.
+- **O5** Staré zakázky se nepřečíslují.
+- **O6** Webhook zapíše nové číslo do pole CN hned při „Vygenerovat nabídku“.
+- **O7** Tvar `ŘADA-CN-n` smí nést jen kalkulace navázaná na deal n; ruční vepsání jinde zakázat (aplikace i server).
+- **O8** Dávka #850 hned po KLP. Přepis `CN-<id>` (KL-I1) koordinace z KLP pozdržela a **převezme ho #850**
+  (§ 3 „Vztah k dávce KLP“ tím platí v obráceném pořadí: rozpoznání `CN-<id dealu>` napíše #850).
