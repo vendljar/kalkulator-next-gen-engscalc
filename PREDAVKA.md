@@ -22,6 +22,15 @@ Actions: #222 nad test v30.11.4 běží, další běh nad v30.11.5 ve frontě.
 
 NAV-B/C (#835) ve vlastní větvi; S2 sloučena v v30.11.6, BO v v30.11.7, MD2 v v30.11.8 (archiv `podklady/predavky/2026-11.md`).
 
+### Z1a (#628) — mapa chycení mutací a CI joby, větev `claude/z1a-mutace` (1. 12. 2026)
+
+- Nad `claude/integrace-16-10` (2fbddcf), verze nezvýšená (značka Z1A). Aplikace beze změny.
+- Hotovo: `nastroje/mutace_mapa.{mjs,json}` + zapojení v `netlify/mutace.mjs` a `mutace_jadro.mjs` (jen pořadí sad);
+  CI joby `testy` / `hodiny` / `staticke` souběžně; server 8 částí (90 min), jádro 2 (60 min); docs a test dokumentace.
+- Pojistka `netlify/test_mutace_mapa.mjs` 40/0. Vzorek s mapou = CI #227 (server 1/32, 26/32, jádro 1/6).
+- Po sloučení: první běh Actions potvrdí časy částí; mapu obnovovat z logů, když přibude mutací
+  (`node nastroje/mutace_mapa.mjs --z-logu <logy> --zapsat`). Revize: PORADCE FABLE 2.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

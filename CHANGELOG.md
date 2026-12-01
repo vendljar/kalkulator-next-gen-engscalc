@@ -8,6 +8,25 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## Z1a (verzi přidělí koordinace) — Z1a #628 zefektivnění kola: mapa chycení mutací a souběžné joby CI, větev claude/z1a-mutace
+
+- **Mapa chycení mutací (Z0 návrh #1):** `nastroje/mutace_mapa.json` (z logů Testy #227, 2189 mutací serveru
+  a 1625 jádra) říká, která sada mutaci minule chytila. `netlify/mutace.mjs` i `mutace_jadro.mjs` ji pustí
+  první, pak sady ze zadání `sady`, pak zbytek seznamu — vždy všechny sady, mění se jen pořadí. Když sada z mapy
+  mutaci nechytí, běží ostatní jako dřív; výsledek chycená / NECHYCENÁ je stejný jako bez mapy.
+  `KNG_MUTACE_MAPA=0` mapu vypne (srovnávací běh). Obnova mapy: `node nastroje/mutace_mapa.mjs --z-logu <logy> --zapsat`.
+- **CI (Z0 #3, #5):** v `testy.yml` jsou hodiny +400 dní a statické kontroly samostatné joby souběžně s jobem
+  `testy` (sestavení a sady). Mutace serveru 32 → 8 částí (limit 90 min), jádra 6 → 2 části (limit 60 min).
+  Dokumentace: `CLAUDE.md`, `manual/kompletni/provoz.json`. `src/test_dokumentace_kompletni.js` bere počty
+  částí a limity přímo z workflow.
+- **Ověření:** server 1/32 (69 mutací) a 26/32 (68) a jádro 1/6 (271) s mapou dávají stejný seznam chycených
+  mutací jako CI #227 bez mapy (stejný kód); místně mutace serveru ~3–5 s místo ~70–85 s.
+  Části s mapou: server 1/32 8 min (CI 80 min), 26/32 10 min (CI přes 100 min, zrušeno limitem), jádro 1/6
+  3,3 min (CI 44 min). ZMERENO_BEZ_MAPY
+- Testy: `netlify/test_mutace_mapa.mjs` 40/0 (skutečné mutační běhy serveru i jádra s podvrženými sadami
+  a mapou; mapa na sadu, která nechytá → mutace chycená ostatními sadami). Pojistka: `poradiSad` vracející
+  jen sadu z mapy → 13 FAIL. Kolo `--bez-mutaci` KOLO_VYSLEDEK.
+
 ## v30.11.8 — MD2 — drobnosti #839 a K70-N3 N1 (#836), větev claude/md2-drobnosti
 
 - **Historie prodeje u zakázky jen PROJ (#839, nález PD3):** záznam `prodejHistorie` (prodej i odemčení) nese
