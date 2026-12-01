@@ -6533,9 +6533,9 @@
         }
       ],
       "nazev": "Zefektivnění programu",
-      "cekaNa": "J. V.: výběr dalších etap Z1–Z4 (Z1a hotová v1.12.3)",
+      "cekaNa": "koordinace: dávka Z1d (mutace jen změněných souborů, po ověření Z1a v Actions) + Z4a po příštím main; Z1b, Z1c, Z2, Z3 odloženo J. V. 1. 12.",
       "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
-      "pozn": "Z1a v1.12.3 (1. 12.): mapa chycení mutací (17–24× rychlejší), joby CI souběžně, části server 8 / jádro 2. Doplněk Fable 2: N1 statická kontrola mutací bez mapy i sad; N2 zapsat časy částí z prvního běhu Actions."
+      "pozn": "Z1a v1.12.3 (1. 12.): mapa chycení mutací (17–24× rychlejší), joby CI souběžně, části server 8 / jádro 2. Doplněk Fable 2: N1 statická kontrola mutací bez mapy i sad; N2 zapsat časy částí z prvního běhu Actions. Z1a-doplněk N1 v1.12.5."
     },
     {
       "id": "629",
@@ -10240,7 +10240,8 @@
       "proc": "Návrh Fable podklady/navrhy/NAVRH_NAVAZANI_DEALU.md (claude/navrh-navazani-dealu ece9474); rozhodnutí J. V. 30. 11. v ROZHODNUTI_LOG.",
       "hotovoKdyz": "A: navázání volné zakázky na volný deal (role ze serveru, otisk, náhled dnes/nově, přepis CN volitelně, vyhraný jen admin, PIPEDRIVE_ZAPIS vypnutý = nepovolit) + testy práv/souběhu/simulátor + mutace + mez v BEZPECNOST_MEZE; B přepojení; C odpojení prázdné kalkulace",
       "verze": "v1.12.1",
-      "hotovoV": "v1.12.1"
+      "hotovoV": "v1.12.1",
+      "pozn": "Ověřeno kolem 72 (TESTOVÁNÍ 5, 1. 12., ZELENÁ)."
     },
     {
       "id": "836",
@@ -10467,7 +10468,8 @@
       "dopadCena": "ne",
       "nazev": "Víc zákazníků: organizaci a kontaktní osobu dalšího zákazníka založit (synchronizovat) v Pipedrive už při tisku / odeslání cenové nabídky",
       "proc": "J. V. 1. 12. (k otázce C dávky KLP): ať osoba vítěze při prodeji vždy existuje a kontakty dealu jdou přepnout.",
-      "cekaNa": "dávka: #849 po sloučení KLP (návrh Fable 2 schválen J. V. 1. 12.; správce Pipedrive ověří automatizace na novou osobu/organizaci)"
+      "cekaNa": "koordinace: dávka po #850 (automatizace Pipedrive ověřeny J. V. 1. 12.)",
+      "pozn": "1. 12.: automatizace ověřeny — Make ani kampaně nic, „Deal created – add payment terms“ vypnuta, „Povinný kontakt v5“ (fáze 23–26/vyhraný bez telefonu i e-mailu kontaktu → Zkontaktováno): při prodeji nejdřív vyměnit osobu, pak stav."
     },
     {
       "id": "850",
@@ -10480,6 +10482,53 @@
       "nazev": "Číslo nabídky a SoD z čísla dealu Pipedrive (CN-444 → OPR-CN-444 / OVP-CN-444 / SOD-OVP-CN-444) — návrh a rizika",
       "proc": "J. V. 1. 12.: přenášet číslo dealu do čísla cenové nabídky a SoD.",
       "cekaNa": "dávka: #850 hned po KLP (návrh claude/navrh-cislovani-deal d5ffc3e, rozhodnutí J. V. 1. 12.)"
+    },
+    {
+      "id": "851",
+      "alias": [
+        "K72-N1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "kolo": 72,
+      "nazev": "Protokol zápisu prodeje u zakázky jen PROJ nese „varianta 2026 - OPR - CN - “ (předloha OCK) místo čísla PROJ",
+      "proc": "Kolo 72 (TESTOVÁNÍ 5, 1. 12.); rodina #772/#825/#839, netlify/lib pd_prodej.",
+      "cekaNa": "koordinace: zařadit do malé dávky"
+    },
+    {
+      "id": "852",
+      "alias": [
+        "K72-I1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "kolo": 72,
+      "nazev": "Protokol odpojení kalkulace (NAV-C) píše „prázdná“ i u upravené kalkulace",
+      "proc": "Kolo 72 (TESTOVÁNÍ 5, 1. 12.), informace.",
+      "cekaNa": "koordinace: zařadit do malé dávky"
+    },
+    {
+      "id": "853",
+      "alias": [
+        "OP30"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Oprava vytištěné nabídky do 30 min: autor si sám odemkne odeslanou variantu (stejné číslo), Pipedrive znovu zápis + poznámka, starý Word kalkulátoru smazat",
+      "proc": "J. V. 1. 12.: obchodníci po tisku najdou chybu a nová varianta komplikuje číslování. Cesta B: zámek dál hned při tisku; autor odemkne do 30 min od PRVNÍHO tisku (čas serveru), opakovaně v lhůtě, ne u prodané a po tisku SoD; stopa v odemceni[]; varování „pokud už odešla zákazníkovi, novou variantu“. Pipedrive: po novém tisku znovu nabídnout zápis + nový Word + poznámka „opraveno v lhůtě 30 min“; smazat jen Word přiložený kalkulátorem (uložené id), nová mez.",
+      "cekaNa": "koordinace: po KLP a #850; návrh nejdřív Fable 2, mez schválí J. V."
     }
   ],
   "meta": {

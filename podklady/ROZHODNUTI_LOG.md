@@ -10,6 +10,9 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 1. 12. 2026 | Oprava vytištěné nabídky (#853 OP30): autor ji smí sám odemknout do 30 min od prvního tisku (lhůta se tiskem neprodlužuje, ne u prodané a po SoD); po opravě znovu zápis do dealu + poznámka „opraveno v lhůtě 30 min“; starý Word přiložený kalkulátorem smazat (nová mez). | #853 |
+| 1. 12. 2026 | Z0 #628: Z1b zatím ne (počkat na úsporu Z1a v Actions); Z1d ano po Z1a (v kole dávky mutace jen změněných souborů, celé před test → main a 1× týdně); Z1c, Z2 a měření Blobs na testu zatím ne; Z4a úklid kořene po příštím sloučení do main. | #628 |
+| 1. 12. 2026 | Automatizace Pipedrive pro #849 ověřeny: Make ani kampaně nic nehlídají; „Deal created – add payment terms“ vypnuta; „Povinný kontakt v5“ zůstává — #849 při prodeji nejdřív vymění osobu, pak stav; hláška FO ponechána (text 30. 11.). | #849, #842 |
 | 1. 12. 2026 | #850 tvar (zpřesnění): zákazník B ve variantě 1 = `OPR-CN-445.1.B` — u písmene zákazníka se číslo varianty píše vždy (nahrazuje příklad OPR-CN-445.B z řádku níž); varianta 1 bez dalšího zákazníka zůstává `OPR-CN-445`. | #850 |
 | 1. 12. 2026 | HL #841 schváleno podle snímků před/po, sloučit. | #841 |
 | 1. 12. 2026 | #850 tvar: u NOVÝCH čísel z dealu se písmeno dalšího zákazníka odděluje TEČKOU, ne pomlčkou — OPR-CN-445.2.B (varianta 2, zákazník B), OPR-CN-445.B (varianta 1, zákazník B); SoD SOD-OPR-CN-445.2.B, objednávka OBJ-OVP-CN-445.2.B. Staré zakázky a vytištěné nabídky si ponechají „-B“ (webhook, prodej a odeslání musí uznat oba tvary). | #850 |

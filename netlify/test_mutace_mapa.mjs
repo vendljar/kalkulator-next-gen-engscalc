@@ -28,7 +28,7 @@ import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { poradiSad, rozeberRadek, mapaZLogu } from '../nastroje/mutace_mapa.mjs';
+import { poradiSad, rozeberRadek, mapaZLogu, mutaceBezMapy, hlaseniPokryti } from '../nastroje/mutace_mapa.mjs';
 
 const KOREN = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -54,6 +54,25 @@ test('rozeberRadek: NECHYCENÁ do mapy nejde', rozeberRadek('[3/9] NECHYCENÁ   
   const m = mapaZLogu(['MUTAČNÍ TESTOVÁNÍ SERVEROVÉ VRSTVY\n[1/2] chycená      M1   → s1.mjs (spadla)\n[2/2] chycená      M1   → s2.mjs: 1 selhalo',
     'MUTAČNÍ TESTOVÁNÍ VÝPOČETNÍHO JÁDRA\n[1/1] chycená      J1   → t.js (kód 1)']);
   test('mapaZLogu: druh podle hlavičky, dvě sady u stejného jména', JSON.stringify(m) === JSON.stringify({ server: { M1: ['s1.mjs', 's2.mjs'] }, jadro: { J1: 't.js' } }), m);
+}
+
+/* Pokrytí mapy (Z1a-doplněk N1): mutace bez mapy a bez `sady` → upozornění nad prahem. */
+{
+  const mut = Array.from({ length: 13 }, (_, i) => ({ nazev: 'M' + i }));
+  mut[0].sady = ['a'];                      // pokryje zadání
+  mut[1].sady = ['zmizela'];                // zadání míří na neznámou sadu → nepokryje
+  const mapa = new Map([['M2', ['b']], ['M3', ['pryc']]]);   // M3: mapa na neznámou sadu
+  const info = { mapa, popis: 'zkušební' };
+  const bez = mutaceBezMapy(mut, mapa, ['a', 'b']).map(m => m.nazev);
+  test('pokrytí: bez mapy je 11 mutací (zadání a mapa na neznámou sadu nepočítají)', bez.length === 11 && !bez.includes('M0') && !bez.includes('M2') && bez.includes('M1') && bez.includes('M3'), bez);
+  const h = hlaseniPokryti('server', mut, info, ['a', 'b'], {});
+  test('pokrytí: 11 > práh 10 → UPOZORNĚNÍ s návodem', h.upozorneni && h.radky.some(r => /^UPOZORNĚNÍ: 11 mutací .*node nastroje\/mutace_mapa\.mjs --z-logu/.test(r)), h.radky);
+  const h2 = hlaseniPokryti('server', mut.slice(0, 12), info, ['a', 'b'], {});
+  test('pokrytí: 10 = práh → bez upozornění', !h2.upozorneni && h2.pocet === 10, h2.radky);
+  const h3 = hlaseniPokryti('server', mut, info, ['a', 'b'], { KNG_MUTACE_MAPA_PRAH: '50' });
+  test('pokrytí: práh z KNG_MUTACE_MAPA_PRAH', !h3.upozorneni && /práh 50/.test(h3.radky[0]), h3.radky);
+  const h4 = hlaseniPokryti('server', mut, info, ['a', 'b'], { KNG_MUTACE_MAPA: '0' });
+  test('pokrytí: vypnutá mapa se nekontroluje', !h4.upozorneni && /vypnutá/.test(h4.radky[0]), h4.radky);
 }
 
 /* ---------- skutečné mutační běhy s podstrčenými sadami ---------- */

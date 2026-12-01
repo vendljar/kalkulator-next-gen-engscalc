@@ -7,11 +7,11 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "699b6958",
-  "verze": "v1.12.1",
+  "sha": "a91cf83f",
+  "verze": "v1.12.3",
   "datum": "1. 12. 2026"
  },
- "test_navic_commitu": 94,
+ "test_navic_commitu": 104,
  "v_testu_ne_v_main": [
   {
    "id": "843",
@@ -21,6 +21,15 @@
     "K71-I2"
    ],
    "verze": "v30.11.8"
+  },
+  {
+   "id": "841",
+   "typ": "ukol",
+   "nazev": "Hlavička kalkulace: číslo nabídky a název větší (+2 b.) a tučně; širší první sloupec v kartě Zakázka a varianta pro celé číslo CN s variant…",
+   "alias": [
+    "HL"
+   ],
+   "verze": "v1.12.2"
   },
   {
    "id": "839",
@@ -274,12 +283,12 @@
    "cekaNa": "návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK"
   }
  ],
- "ceka_na_jv_odlozene": 15,
+ "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 32,
+  "J. V.": 31,
   "kolega": 4,
-  "koordinace": 2,
-  "dávka": 8
+  "koordinace": 7,
+  "dávka": 6
  },
- "nehotovych": 46
+ "nehotovych": 48
 }

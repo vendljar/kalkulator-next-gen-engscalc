@@ -10064,6 +10064,9 @@ if (process.argv.includes('--kontrola')) {
     process.exit(1);
   }
   console.log('Zadání mutací je v pořádku: všech ' + MUTACE.length + ' úseků se v kódu našlo právě jednou.');
+  /* Pokrytí mapy chycení (Z1a-doplněk N1): upozornění, ne chyba. */
+  { const { hlaseniPokryti } = await import('../nastroje/mutace_mapa.mjs');
+    hlaseniPokryti('server', MUTACE, MAPA, SADY).radky.forEach(r => console.log(r)); }
   process.exit(0);
 }
 
