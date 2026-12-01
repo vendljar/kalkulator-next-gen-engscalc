@@ -10461,6 +10461,18 @@
       "nazev": "Víc zákazníků: organizaci a kontaktní osobu dalšího zákazníka založit (synchronizovat) v Pipedrive už při tisku / odeslání cenové nabídky",
       "proc": "J. V. 1. 12. (k otázce C dávky KLP): ať osoba vítěze při prodeji vždy existuje a kontakty dealu jdou přepnout.",
       "cekaNa": "koordinace: návrh FABLE 2 → otázky J. V."
+    },
+    {
+      "id": "850",
+      "typ": "otazka",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "L",
+      "dopadCena": "ne",
+      "nazev": "Číslo nabídky a SoD z čísla dealu Pipedrive (CN-444 → OPR-CN-444 / OVP-CN-444 / SOD-OVP-CN-444) — návrh a rizika",
+      "proc": "J. V. 1. 12.: přenášet číslo dealu do čísla cenové nabídky a SoD.",
+      "cekaNa": "dávka: návrh (claude/navrh-cislovani-deal) → Fable 2 → J. V."
     }
   ],
   "meta": {
