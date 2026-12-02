@@ -47,7 +47,9 @@ if (!process.env.ADMIN_EMAIL) process.env.ADMIN_EMAIL = 'spravce@priklad.cz';
  * je soubor zmutovaný. Běžný běh ji nenastavuje. */
 const SADY = process.env.KNG_MUTACE_SADY
   ? process.env.KNG_MUTACE_SADY.split(',').map(s => s.trim()).filter(Boolean)
-  : [/* KLP (1. 12. 2026): #844–#848 Prodáno u víc zákazníků, SoD po prodeji, splátky PROJ, kontakty vítěze, náhled zápisu (rychlé sady). */
+  : [/* #850 (2. 12. 2026): číslo nabídky z čísla dealu — webhook, B289, P3, tolerance (rychlá sada). */
+     'test_850_cislo_deal.mjs', '../src/test_850_cislo_deal.js',
+     /* KLP (1. 12. 2026): #844–#848 Prodáno u víc zákazníků, SoD po prodeji, splátky PROJ, kontakty vítěze, náhled zápisu (rychlé sady). */
      'test_klp_sod_po_prodeji.mjs', 'test_klp_pd_prodej.mjs', 'test_klp_pd_kontakty.mjs',
      '../src/test_klp_n1_prodej_cteni.js', '../src/test_klp_n2_sod_po_prodeji.js', '../src/test_klp_i3_nahled_prodeje.js',
      /* BO (30. 11. 2026): #837 volba „bez opláštění“ — jádro, převod, server, obrazovka, specifikace (rychlá sada). */

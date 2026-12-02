@@ -111,6 +111,20 @@ test('CN - 444 s mezerami', f('cdCnVychoziDealu')(' CN - 444 ', 444) === true);
 test('CN-4444 není téhož dealu', f('cdCnVychoziDealu')('CN-4444', '444') === false);
 test('OPR-CN-444 není výchozí CN', f('cdCnVychoziDealu')('OPR-CN-444', '444') === false);
 
+// lišta upozornění v aplikaci (ui/cislo_deal_ui.js) nad zástupným ZAK
+{
+  let UI = {};
+  G.esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  try { UI = require('./ui/cislo_deal_ui.js'); } catch (e) { UI = {}; }
+  const lista = (cislo, proj) => { G.ZAK = proj ? { cislo: '', projHlavicka: { cislo } } : { cislo };
+    return typeof UI.cdBezDealuLista === 'function' ? UI.cdBezDealuLista(proj ? 'proj' : 'ock') : '§chybí'; };
+  test('lišta: stará řada → upozornění noprint', /class="cd-bez-dealu noprint"/.test(lista('2026 - OPR - CN - 0412')) && /nemá číslo z dealu/.test(lista('2026 - OPR - CN - 0412')));
+  test('lišta: číslo z dealu → nic', lista('OPR-CN-444') === '');
+  test('lišta PROJ: stará řada → upozornění', /nemá číslo z dealu/.test(lista('2026 - OVP - CN - 0412', true)));
+  test('lišta PROJ: OVP-CN-445 → nic', lista('OVP-CN-445', true) === '');
+  delete G.ZAK;
+}
+
 // sestavení
 const build = fs.readFileSync(__dirname + '/../build.py', 'utf8');
 test('build.py skládá cislo_deal.js', /'cislo_deal\.js'/.test(build));
