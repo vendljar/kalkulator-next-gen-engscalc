@@ -26,7 +26,7 @@ Dávka KLP ve vlastní větvi; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a
 - #855 PRES-ROH: text pravidla `vysky` pro výtah přes roh (`src/kontroly.js`, `kontrolyMetry`); kód a úroveň beze změny.
 - #852 K72-I1: protokol odpojení „prázdná“ / „upravená, nic neodešlo“ (`pdOdpojeniProtokol`, `pd_vazba.mjs`).
 - Testy s pojistkou: `test_kontroly.js` +8, `test_vs_kontroly.js` +1, `test_nav_bc.mjs` +3; mutace [MD3] jádro 6 + server 4.
-- Stav: KOLO_STAV
+- Stav: hotovo 2. 12.; kolo --bez-mutaci --proti origin/test VŠE ZELENÉ (593/0, hodiny 487/0, statické 13/13), SHODA 401/401; mutace [MD3] 6/6 + 4/4.
 - Další krok: koordinace reviduje a slučuje; pd_prodej (#851) nesahat do KLP.
 
 ## Čeká na J. V.
