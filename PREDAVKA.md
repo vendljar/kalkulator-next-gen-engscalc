@@ -29,6 +29,8 @@ upozornění bez dealu), webhook (číslo z id dealu, CN do dealu podle B289, zn
 v prodeji/odeslání, O9 v `pd_vazba` / `pd_navazani` / `zakazka_kontrola`, lišta `ui/cislo_deal_ui.js`.
 Vědomé změny chování (testy přepsané, uvést J. V.): deal bez CN → kalkulace z id dealu (dřív 422); cizí ruční CN bez
 kalkulace → 409 (dřív nová kalkulace s tím číslem); odpojená E z webhooku je vždy „k odstranění“ (nese číslo dealu).
+Kolo 2. 12.: VŠE ZELENÉ (sady 604 vč. prohlížeče, hodiny 496, statické 13/13, porovnání proti test SHODA 401/401); mutace [850]
+jádro 18/18, server 17/17.
 Otevřené pro revizi: (1) 409 u cizího CN bez kalkulace — alternativa: založit OPR-CN-<id> a CN nechat (deal pak trvale
 nesoulad); (2) SoD na testu `TEST-SOD-OPR-CN-…` (předpona TEST- vpředu); (3) #857 navazuje na `CD_NEPRENESENO`.
 
