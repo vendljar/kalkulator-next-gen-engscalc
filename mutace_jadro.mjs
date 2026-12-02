@@ -229,7 +229,10 @@ const JADRA = ['engine.js', 'engine_proj.js', 'zaokrouhleni.js', 'marze.js', 'sa
   /* slovnik.js (K70-N1, 27. 11. 2026): shoda razítka slovníku při dotisku staré
    * nabídky (přidaná hesla bez vlivu na text) a popis změny v dialogu.
    * Hlídá src/test_k70n1_slovnik_dialog.js. */
-  'slovnik.js'];
+  'slovnik.js',
+  /* porovnani_vyber.js (FP #854, 2. 12. 2026): filtr porovnání variant —
+   * které varianty a vůči čemu se počítá rozdíl. Hlídá src/test_fp_filtr_porovnani.js. */
+  'porovnani_vyber.js'];
 /* Filtr = první argument, který není přepínač ani hodnota `--cast` / `--od`
  * (stejně jako netlify/mutace.mjs; výběr části běhu P2, 23. 10. 2026 —
  * nastroje/mutace_cast.mjs). */
@@ -347,6 +350,59 @@ function najdiSady() {
  *   proc   … co by se v praxi pokazilo, kdyby tuhle chybu někdo udělal doopravdy
  * ============================================================ */
 const MUTACE = [
+  /* FP #854 (2. 12. 2026): filtr porovnání variant. Prohlížeč: overit_fp_filtr.mjs. */
+  { nazev: "[FP] heslo tisku porovnání se bere jako použité", soubor: "slovnik.js",
+    hledej: "  if (h.kdyz === 'tiskPorovnani') return !dv || !dv.texty.has(slovnikNorm(h.klic));",
+    nahrad: "  if (h.kdyz === 'tiskPorovnani') return false;",
+    proc: "dotisk každé starší odeslané nabídky by hlásil změněný slovník (planý dialog K70-N1)", sady: ["test_fp_filtr_porovnani.js", "test_k70n1_slovnik_dialog.js"] },
+  { nazev: "[FP] heslo tisku porovnání se odebere i z dat", soubor: "slovnik.js",
+    hledej: "  if (h.kdyz === 'tiskPorovnani') return !dv || !dv.texty.has(slovnikNorm(h.klic));",
+    nahrad: "  if (h.kdyz === 'tiskPorovnani') return true;",
+    proc: "dotisk s textem hesla v datech by tiše nesl jiný překlad bez upozornění", sady: ["test_fp_filtr_porovnani.js"] },
+  { nazev: "[FP] výchozí základ novější", soubor: "porovnani_vyber.js",
+    hledej: "  return { ids: porVyberPoradi(vs, dve.map(x => x.id)), zakladId: dve[0].id };",
+    nahrad: "  return { ids: porVyberPoradi(vs, dve.map(x => x.id)), zakladId: dve[1].id };",
+    proc: "rozdíl by ukazoval opačně — čím se starší liší od novější", sady: ["test_fp_filtr_porovnani.js"] },
+  { nazev: "[FP] minimum 2 propustí jednu", soubor: "porovnani_vyber.js",
+    hledej: "  if (v.ids.length <= 2) return { vyber: v, hlaska: POR_VYBER_MIN_HLASKA };",
+    nahrad: "  if (v.ids.length < 2) return { vyber: v, hlaska: POR_VYBER_MIN_HLASKA };",
+    proc: "tabulka s jedinou variantou nemá co porovnat", sady: ["test_fp_filtr_porovnani.js"] },
+  { nazev: "[FP] základ jde odškrtnout", soubor: "porovnani_vyber.js",
+    hledej: "  if (id === v.zakladId) return { vyber: v, hlaska: POR_VYBER_ZAKLAD_HLASKA };",
+    nahrad: "  if (false) return { vyber: v, hlaska: POR_VYBER_ZAKLAD_HLASKA };",
+    proc: "rozdíl by se počítal proti variantě, která v tabulce není", sady: ["test_fp_filtr_porovnani.js"] },
+  { nazev: "[FP] po smazání zbude jedna", soubor: "porovnani_vyber.js",
+    hledej: "  if (ids.length < 2) return porovnaniVyberVychozi(vs);\n  const zakladId",
+    nahrad: "  if (ids.length < 1) return porovnaniVyberVychozi(vs);\n  const zakladId",
+    proc: "po smazání varianty by filtr ukázal jedinou variantu místo výchozího stavu", sady: ["test_fp_filtr_porovnani.js"] },
+  { nazev: "[FP] Jen odeslané vybere všechny", soubor: "porovnani_vyber.js",
+    hledej: "  const ids = (varianty || []).filter(x => jeOdeslana(x)).map(x => x.id);",
+    nahrad: "  const ids = (varianty || []).filter(x => true).map(x => x.id);",
+    proc: "„Jen odeslané“ by ukázalo i neodeslané varianty", sady: ["test_fp_filtr_porovnani.js"] },
+  { nazev: "[FP] smazaný základ zůstane", soubor: "porovnani_vyber.js",
+    hledej: "  const zakladId = ids.indexOf(vyber.zakladId) >= 0 ? vyber.zakladId : porVyberNejstarsi(vs, ids);",
+    nahrad: "  const zakladId = vyber.zakladId;",
+    proc: "rozdíl proti smazané variantě — sloupec bez základu", sady: ["test_fp_filtr_porovnani.js"] },
+  { nazev: "[FP] rozdíl dál proti řídící", soubor: "zakazka.js",
+    hledej: "      if (m.bezRozdilu || x.zaklad) return null;",
+    nahrad: "      if (m.bezRozdilu || x.ridici) return null;",
+    proc: "sloupec rozdílu by ignoroval základ zvolený ve filtru", sady: ["test_fp_filtr_porovnani.js"] },
+  { nazev: "[FP] detail položek přeskočí řídící místo základu", soubor: "zakazka.js",
+    hledej: "      if (sl.zaklad || !ock || !ridOck)",
+    nahrad: "      if (sl.ridici || !ock || !ridOck)",
+    proc: "detail by vynechal řídící a porovnal základ sám se sebou", sady: ["test_fp_filtr_porovnani.js"] },
+  { nazev: "[FP] opts.zakladId se nečte", soubor: "zakazka.js",
+    hledej: "(opts.zakladId && zak.varianty.find(v => v.id === opts.zakladId))",
+    nahrad: "(false && zak.varianty.find(v => v.id === opts.zakladId))",
+    proc: "filtr základu by neměl žádný účinek", sady: ["test_fp_filtr_porovnani.js"] },
+  { nazev: "[FP] tisk porovnání bez výběru", soubor: "ui/zakazka_ui.js",
+    hledej: "  const p = porovnaniData(TZ, fpVyber());",
+    nahrad: "  const p = porovnaniData(TZ);",
+    proc: "tisk by nesl všechny varianty proti řídící, ne výběr z obrazovky", sady: ["test_fp_filtr_porovnani.js"] },
+  { nazev: "[FP] tisk detailu bez výběru", soubor: "ui/zakazka_ui.js",
+    hledej: "  const p = porovnaniPolozkyData(TZ, fpVyber());",
+    nahrad: "  const p = porovnaniPolozkyData(TZ);",
+    proc: "tisk detailu by nesl všechny varianty proti řídící", sady: ["test_fp_filtr_porovnani.js"] },
   /* NAV-B (30. 11. 2026): #835 krok B — „Přepojit na jiný deal…“. Hlídá src/test_nav_bc_ui.js;
    * server netlify/mutace.mjs [NAVBC]. */
   { nazev: "[NAVBC] echo starého dealu se neposílá", soubor: "ui/pd_vazba_ui.js",

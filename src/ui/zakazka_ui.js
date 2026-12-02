@@ -238,13 +238,110 @@ function renderZakazka() {
  * ZAK-2 – POROVNÁNÍ VARIANT VEDLE SEBE
  * Jen čtení: bere hotové výsledky ze spocitejVariantu() a skládá je
  * funkcí porovnaniVariant() (zakazka.js). Nemění žádná data ani výpočet.
- * Sloupec rozdílu se počítá proti ŘÍDÍCÍ variantě.
+ * Sloupec rozdílu se počítá proti variantě zvolené ve filtru (FP #854;
+ * výchozí = starší ze dvou nejnověji vytvořených variant).
  * ============================================================ */
 
-function porovnaniData(zak) {
+function porovnaniData(zak, vyber) {
   const z = zak || ZAK;   // VZ-E2 #601: tisk dává pohled zákazníka
+  /* FP #854: s výběrem filtru jen vybrané varianty a rozdíl proti základu;
+   * bez něj (otisk zámku, zamek_ui.js) celá zakázka proti řídící jako dřív. */
+  if (vyber) {
+    const u = porovnaniVyberPouzij(z, vyber);
+    const vyp = u.zak.varianty.map(v => ({ id: v.id, ...spocitejVariantu(v) }));
+    return porovnaniVariant(u.zak, vyp, { zakladId: u.zakladId, ridiciId: ridiciVarianta(z).id, ridiciNazev: ridiciVarianta(z).nazev });
+  }
   const vypocty = z.varianty.map(v => ({ id: v.id, ...spocitejVariantu(v) }));
   return porovnaniVariant(z, vypocty);
+}
+
+/* ============================================================
+ * FP #854 – FILTR POROVNÁNÍ VARIANT (J. V. 1. 12. 2026)
+ * Jeden výběr pro obě karty i oba tisky. Logika je v porovnani_vyber.js;
+ * tady jen paměť prohlížeče a pruh. Výběr je JEN ZOBRAZENÍ — nic se
+ * nepřepočítá ani neuloží do zakázky ani na server. Prohlížeč si ho
+ * pamatuje pro zakázku (localStorage, klíč porovnaniVyberKlic); bez
+ * úložiště (sandbox) platí výchozí stav a filtr funguje do překreslení.
+ * ============================================================ */
+const FP_STAV = { klic: '', vyber: null, hlaska: '' };
+
+function fpVyber() {
+  const klic = porovnaniVyberKlic(ZAK);
+  if (FP_STAV.klic !== klic) {
+    let ul = null;
+    try { const t = window.localStorage.getItem(klic); ul = t ? JSON.parse(t) : null; } catch (e) { ul = null; }
+    FP_STAV.klic = klic; FP_STAV.vyber = (ul && typeof ul === 'object') ? ul : null; FP_STAV.hlaska = '';
+  }
+  return porovnaniVyberPlatny(ZAK.varianty, FP_STAV.vyber);
+}
+
+function fpZapis(vyber, hlaska) {
+  FP_STAV.klic = porovnaniVyberKlic(ZAK);
+  FP_STAV.vyber = vyber ? { ids: vyber.ids.slice(), zakladId: vyber.zakladId } : null;
+  FP_STAV.hlaska = hlaska || '';
+  try {
+    if (FP_STAV.vyber) window.localStorage.setItem(FP_STAV.klic, JSON.stringify(FP_STAV.vyber));
+    else window.localStorage.removeItem(FP_STAV.klic);
+  } catch (e) { /* úložiště zakázané nebo plné — výběr platí do překreslení */ }
+  fpPrekresli();
+}
+
+function fpPrepni(id) { const r = porovnaniVyberPrepni(ZAK.varianty, fpVyber(), id); fpZapis(r.vyber, r.hlaska); }
+function fpZaklad(id) { fpZapis(porovnaniVyberZaklad(ZAK.varianty, fpVyber(), id)); }
+function fpVse() { fpZapis(porovnaniVyberVse(ZAK.varianty, fpVyber())); }
+function fpOdeslane() {
+  const r = porovnaniVyberOdeslane(ZAK.varianty, fpVyber(), v => typeof variantaUzamcena === 'function' && variantaUzamcena(v));
+  fpZapis(r.vyber, r.hlaska);
+}
+function fpVychozi() { fpZapis(null); }
+
+/* Překreslí jen obě karty (ne celou stránku): pozice a rozbalení zůstanou. */
+function fpPrekresli() {
+  const a = document.getElementById('kartaPorovnani'), b = document.getElementById('kartaPorovnaniPolozky');
+  if (!a || !b) { if (typeof render === 'function') render(); return; }
+  a.outerHTML = porovnaniKarta();
+  b.outerHTML = porovnaniPolozkyKarta();
+}
+
+/* „(3 z 5)" na tlačítku tisku, je-li výběr užší než celá zakázka */
+function fpTiskPocet(vyber) {
+  return vyber.ids.length < ZAK.varianty.length ? ` (${vyber.ids.length} z ${ZAK.varianty.length})` : '';
+}
+
+function fpNazev(id) {
+  const v = ZAK.varianty.find(x => x.id === id);
+  return v ? v.nazev : '';
+}
+
+/* souhrn vpravo v nadpisu karty */
+function fpSouhrn(vyber) {
+  return `<span class="fp-souhrn">Zobrazeno ${vyber.ids.length} z ${ZAK.varianty.length} variant · rozdíl vůči ${esc(fpNazev(vyber.zakladId))}</span>`;
+}
+
+/* pruh filtru mezi nadpisem a tabulkou */
+function fpPruh(vyber) {
+  const rid = ridiciVarianta(ZAK);
+  const stitky = ZAK.varianty.map(v => {
+    const zap = vyber.ids.indexOf(v.id) >= 0, zakl = v.id === vyber.zakladId;
+    const odesl = typeof variantaUzamcena === 'function' && variantaUzamcena(v);
+    return `<button type="button" class="fp-chip" data-id="${esc(v.id)}" aria-pressed="${zap}"
+      ${zakl ? 'disabled title="Základ rozdílu — změňte ho v poli Rozdíl počítat vůči"' : ''}
+      onclick="fpPrepni(this.dataset.id)"><span class="fp-box"></span>${esc(v.nazev)}${v.id === rid.id ? ' <span class="fp-t">řídící</span>' : ''}${zakl ? ' <span class="fp-z">· základ</span>' : ''}${odesl ? '' : ' <span class="fp-z">· neodeslaná</span>'}</button>`;
+  }).join('');
+  const moznosti = ZAK.varianty.filter(v => vyber.ids.indexOf(v.id) >= 0).map(v =>
+    `<option value="${esc(v.id)}"${v.id === vyber.zakladId ? ' selected' : ''}>${esc(v.nazev)}${v.id === rid.id ? ' (řídící)' : ''}</option>`).join('');
+  const vychozi = porovnaniVyberJeVychozi(ZAK.varianty, vyber);
+  return `<div class="fp-filtr" role="group" aria-label="Filtr porovnání">
+    <div class="fp-rad"><span class="fp-lbl">Porovnávané varianty</span>${stitky}</div>
+    <div class="fp-rad"><span class="fp-lbl">Rozdíl počítat vůči</span>
+      <select class="fp-zaklad" aria-label="Základ pro rozdíl" onchange="fpZaklad(this.value)">${moznosti}</select>
+      <span class="fp-mezera"></span>
+      <button type="button" class="fp-lnk" onclick="fpVse()">Vybrat všechny</button>
+      <button type="button" class="fp-lnk" onclick="fpOdeslane()">Jen odeslané</button>
+      <button type="button" class="fp-lnk" onclick="fpVychozi()"${vychozi ? ' disabled' : ''}>Výchozí</button></div>
+    <div class="fp-pozn">${FP_STAV.hlaska ? `<b class="fp-hlaska">${esc(FP_STAV.hlaska)}</b>`
+      : 'Výběr je jen pro zobrazení — nic se nepřepočítá ani neuloží. Kalkulátor si ho pamatuje pro tuto zakázku v tomto prohlížeči. Výchozí: dvě naposledy vytvořené varianty, rozdíl vůči starší z nich.'}</div>
+  </div>`;
 }
 
 /* metriky, které smí vidět uživatel podle role (náklad a marže jen admin) */
@@ -283,22 +380,25 @@ function porovnaniKarta() {
   if (ZAK.varianty.length < 2)
     return card('Porovnání variant vedle sebe',
       `<div class="note">Zakázka má zatím jedinou variantu, není co porovnávat.
-       Tlačítkem <b>+ Nová varianta</b> výše vytvoříte kopii otevřené varianty a tabulka se objeví.</div>`);
+       Tlačítkem <b>+ Nová varianta</b> výše vytvoříte kopii otevřené varianty a tabulka se objeví.</div>`,
+      false, 'kartaPorovnani');
 
-  const p = porovnaniData();
+  const vyb = fpVyber();   // FP #854: jen vybrané varianty, rozdíl proti základu z filtru
+  const p = porovnaniData(ZAK, vyb);
   const met = porovnaniMetriky(p);
   const vs = p.varianty;
 
+  /* Zvýrazněný sloupec patří ZÁKLADU; řídící nese dál štítek „řídící". */
   const hlavicka = vs.map(v =>
-    `<th class="${v.ridici ? 'ridici' : ''}">${esc(v.nazev)}${v.ridici ? ' <span class="tag">řídící</span>' : ''}
+    `<th class="${v.zaklad ? 'ridici' : ''}">${esc(v.nazev)}${v.ridici ? ' <span class="tag">řídící</span>' : ''}${v.zaklad && !v.ridici ? ' <span class="tag">základ</span>' : ''}
      ${v.zakaznik ? `<div class="note">${esc(v.zakaznik)}</div>` : ''}${vsPorovnaniStitek(v.id)}</th>
-     ${v.ridici ? '' : '<th class="rozdil">rozdíl</th>'}`).join('');
+     ${v.zaklad ? '' : '<th class="rozdil">rozdíl</th>'}`).join('');
 
   const telo = met.map(m => {
     const bunky = vs.map((v, i) => {
       const h = m.hodnoty[i];
-      return `<td class="${v.ridici ? 'ridici' : ''}">${porovnaniHodnota(m, h)}</td>`
-        + (v.ridici ? '' : `<td class="rozdil">${m.bezRozdilu ? '<span class="note">—</span>'
+      return `<td class="${v.zaklad ? 'ridici' : ''}">${porovnaniHodnota(m, h)}</td>`
+        + (v.zaklad ? '' : `<td class="rozdil">${m.bezRozdilu ? '<span class="note">—</span>'
             : porovnaniRozdil(m, m.rozdily[i], m.rozdilyPct[i])}</td>`);
     }).join('');
     return `<tr class="${m.hlavni ? 'hlavni' : ''}${m.pozn ? ' pozn' : ''}">
@@ -308,21 +408,23 @@ function porovnaniKarta() {
   const chyby = vs.filter(v => v.chyba)
     .map(v => `<div class="neg">Varianta „${esc(v.nazev)}": ${esc(v.chyba)}.</div>`).join('');
 
-  return card('Porovnání variant vedle sebe',
-    `<div style="overflow-x:auto"><table class="portbl">
+  return card('Porovnání variant vedle sebe' + fpSouhrn(vyb),
+    `${fpPruh(vyb)}
+     <div style="overflow-x:auto"><table class="portbl">
        <tr><th class="lbl"></th>${hlavicka}</tr>
        ${telo}
      </table></div>
      ${chyby}
      <div class="btns" style="margin-top:10px">
-       <button onclick="porovnaniTisk()">🖨 Tisk / PDF porovnání</button>
+       <button onclick="porovnaniTisk()">🖨 Tisk / PDF porovnání${fpTiskPocet(vyb)}</button>
      </div>
      <div class="note">Tabulka je <b>jen ke čtení</b> – nic nepřepočítává ani neukládá, jen ukazuje
-     už spočtené hodnoty jednotlivých variant. Sloupec <b>rozdíl</b> je vždy proti řídící variantě
-     „${esc(p.ridiciNazev)}" (červeně dráž, zeleně levněji). <b>Celkem</b> = cena OCK po schválené
+     už spočtené hodnoty jednotlivých variant. Sloupec <b>rozdíl</b> je vždy proti variantě zvolené
+     ve filtru – teď „${esc(p.zakladNazev)}" (červeně dráž, zeleně levněji). <b>Celkem</b> = cena OCK po schválené
      slevě + kalkulace PROJ, stejně jako v cenové nabídce; <b>příplatky</b> se do celku nezapočítávají,
      nabízejí se zvlášť. Sazba DPH se přebírá z ceníku dané varianty a použije se i na část PROJ.
-     ${smiZobrazit('porovnani.naklad') ? 'Řádky s nákladem a marží vidí jen role, které na ně mají právo.' : ''}</div>`);
+     ${smiZobrazit('porovnani.naklad') ? 'Řádky s nákladem a marží vidí jen role, které na ně mají právo.' : ''}</div>`,
+    false, 'kartaPorovnani');
 }
 
 /* ============================================================
@@ -332,8 +434,13 @@ function porovnaniKarta() {
  * odebrané nebo změněné. Nic se nepřepočítává ani neukládá.
  * ============================================================ */
 
-function porovnaniPolozkyData(zak) {
+function porovnaniPolozkyData(zak, vyber) {
   const z = zak || ZAK;   // VZ-E2 #601: tisk dává pohled zákazníka
+  if (vyber) {   // FP #854: jen vybrané varianty proti základu z filtru
+    const u = porovnaniVyberPouzij(z, vyber);
+    const vyp = u.zak.varianty.map(v => ({ id: v.id, ...spocitejVariantu(v) }));
+    return porovnaniPolozek(u.zak, vyp, { zakladId: u.zakladId, ridiciId: ridiciVarianta(z).id, ridiciNazev: ridiciVarianta(z).nazev });
+  }
   const vypocty = z.varianty.map(v => ({ id: v.id, ...spocitejVariantu(v) }));
   return porovnaniPolozek(z, vypocty);
 }
@@ -361,13 +468,15 @@ function porovnaniDvojice(sr, sv, format, zvyrazni) {
 function porovnaniPolozkyKarta() {
   if (ZAK.varianty.length < 2)
     return card('Detail položek – co se mezi variantami liší',
-      `<div class="note">Zakázka má zatím jedinou variantu, není co porovnávat.</div>`);
+      `<div class="note">Zakázka má zatím jedinou variantu, není co porovnávat.</div>`,
+      false, 'kartaPorovnaniPolozky');
 
-  const p = porovnaniPolozkyData();
+  const vyb = fpVyber();   // FP #854: týž výběr jako karta Porovnání
+  const p = porovnaniPolozkyData(ZAK, vyb);
   const atr = porovnaniAtributy();
 
   const bloky = p.souhrn.map((s, idx) => {
-    if (s.ridici) return '';
+    if (s.zaklad) return '';
     if (s.chyba)
       return `<div class="neg" style="margin-top:8px">Varianta „${esc(s.nazev)}": ${esc(s.chyba)}.</div>`;
 
@@ -406,7 +515,7 @@ function porovnaniPolozkyKarta() {
       <th>Cena položky</th><th class="rozdil">rozdíl</th></tr>`;
 
     const telo = skupiny || `<tr><td colspan="${4 + atr.length}" class="note">
-      Varianta je položkově shodná s řídící variantou „${esc(p.ridiciNazev)}".</td></tr>`;
+      Varianta je položkově shodná se základem porovnání „${esc(p.zakladNazev)}".</td></tr>`;
 
     const celkem = `<div class="note" style="margin:6px 0 2px">
       Rozdíl v ceně porovnávaných položek: <b class="${s.rozdilKc > 0 ? 'neg' : (s.rozdilKc < 0 ? 'pos' : '')}">
@@ -416,23 +525,26 @@ function porovnaniPolozkyKarta() {
       · shodných položek: ${s.pocty.shodne}</div>`;
 
     return `<details class="pordet" ${s.bezeZmen ? '' : 'open'}>
-      <summary><b>${esc(s.nazev)}</b> proti „${esc(p.ridiciNazev)}" &nbsp; ${stitky}</summary>
+      <summary><b>${esc(s.nazev)}</b> proti „${esc(p.zakladNazev)}" &nbsp; ${stitky}</summary>
       ${celkem}
       <div style="overflow-x:auto"><table class="portbl poltbl">${hlavicka}${telo}</table></div>
     </details>`;
   }).join('');
 
-  return card('Detail položek – co se mezi variantami liší',
+  const nDalsich = vyb.ids.length - 1;
+  return card('Detail položek – co se mezi variantami liší'
+      + `<span class="fp-souhrn">${nDalsich} ${nDalsich === 1 ? 'varianta' : (nDalsich < 5 ? 'varianty' : 'variant')} proti „${esc(p.zakladNazev)}"</span>`,
     `${bloky}
      <div class="btns" style="margin-top:10px">
-       <button onclick="porovnaniPolozkyTisk()">🖨 Tisk / PDF detailu položek</button>
+       <button onclick="porovnaniPolozkyTisk()">🖨 Tisk / PDF detailu položek${fpTiskPocet(vyb)}</button>
      </div>
-     <div class="note">Přehled je <b>jen ke čtení</b>. Každá varianta se porovnává proti řídící variantě
-     „${esc(p.ridiciNazev)}": <b>+ přidáno</b> = položka je navíc, <b>− odebráno</b> = ve variantě není,
+     <div class="note">Přehled je <b>jen ke čtení</b> a ukazuje varianty vybrané ve filtru karty Porovnání.
+     Každá se porovnává proti variantě zvolené ve filtru – teď „${esc(p.zakladNazev)}": <b>+ přidáno</b> = položka je navíc, <b>− odebráno</b> = ve variantě není,
      <b>≠ změněno</b> = liší se množství, jednotková cena nebo název. Položky beze změny se neuvádějí,
      jejich počet je v souhrnu. <b>Volitelné položky</b> se řídí zaškrtnutím v kalkulaci, u <b>příplatků</b>
      znamená nulové množství, že se nenabízejí. Ceny položek jsou <b>s marží, bez DPH</b>; příplatky se
-     do celkové ceny nezapočítávají.${smiZobrazit('porovnani.naklad') ? ' Sloupec Náklad položky vidí jen role, které na něj mají právo.' : ''}</div>`);
+     do celkové ceny nezapočítávají.${smiZobrazit('porovnani.naklad') ? ' Sloupec Náklad položky vidí jen role, které na něj mají právo.' : ''}</div>`,
+    false, 'kartaPorovnaniPolozky');
 }
 
 /* Tiskový pohled detailu položek – popisky v jazyce dokumentů */
@@ -440,14 +552,18 @@ function porovnaniPolozkyTisk() {
   const vt = vzTiskVstup('porovnani');   // VZ-E2 #601: detail položek jen z variant otevřeného zákazníka
   if (!vt) return;
   const TZ = vt.zak;
-  const p = porovnaniPolozkyData(TZ);
+  const p = porovnaniPolozkyData(TZ, fpVyber());   // FP #854: tiskne jen výběr filtru
   const atr = porovnaniAtributy();
   const L = jazyk();
   const f0 = v => v == null ? '—' : fmt0(v);
   const fn = v => v == null ? '—' : (+v).toLocaleString('cs-CZ', { maximumFractionDigits: 2 });
+  /* Základ = řídící: texty jako dřív. Jiný základ: „základ porovnání". */
+  const protiRidici = p.zakladId === p.ridiciId;
+  const shodnaTxt = protiRidici ? 'Varianta je položkově shodná s řídící variantou.'
+    : 'Varianta je položkově shodná se základem porovnání.';
 
   const bloky = p.souhrn.map((s, idx) => {
-    if (s.ridici || s.chyba) return '';
+    if (s.zaklad || s.chyba) return '';
     const skupiny = p.skupiny.map(g => {
       const v = g.varianty[idx];
       if (!v.polozky.length) return '';
@@ -470,7 +586,7 @@ function porovnaniPolozkyTisk() {
       <table><tr><th>${esc(T('Stav'))}</th><th>${esc(T('Položka'))}</th>
         ${atr.map(a => `<th>${esc(T(a.popis))}</th>`).join('')}
         <th>${esc(T('Cena položky'))}</th><th>${esc(T('rozdíl'))}</th></tr>
-        ${skupiny || `<tr><td colspan="${4 + atr.length}">${esc(T('Varianta je položkově shodná s řídící variantou.'))}</td></tr>`}
+        ${skupiny || `<tr><td colspan="${4 + atr.length}">${esc(T(shodnaTxt))}</td></tr>`}
       </table>`;
   }).join('');
 
@@ -492,9 +608,10 @@ function porovnaniPolozkyTisk() {
     <div class="bar noprint"><button onclick="window.print()">🖨 ${esc(T('Tisk / Uložit jako PDF'))}</button></div>
     <h1>${esc(T('Detail položek'))}${TZ.cislo ? ' – ' + esc(vzTiskCislo(TZ)) : ''}</h1>
     <div class="sub">${esc(TZ.nazevAkce || '')}${TZ.objednatel ? ' · ' + esc(TZ.objednatel) : ''} ·
-      ${esc(T('řídící varianta'))}: ${esc(p.ridiciNazev)}</div>
-    ${bloky || `<p class="sub">${esc(T('Varianta je položkově shodná s řídící variantou.'))}</p>`}
-    <p class="sub">${esc(T('Rozdíl je počítán proti řídící variantě.'))} ${esc(T('Ceny jsou v Kč.'))}
+      ${esc(T('řídící varianta'))}: ${esc(p.ridiciNazev)}${protiRidici ? ''
+        : ` · ${esc(T('základ porovnání'))}: ${esc(p.zakladNazev)}`}</div>
+    ${bloky || `<p class="sub">${esc(T(shodnaTxt))}</p>`}
+    <p class="sub">${esc(T(protiRidici ? 'Rozdíl je počítán proti řídící variantě.' : 'Rozdíl je počítán proti základu porovnání.'))} ${esc(T('Ceny jsou v Kč.'))}
        ${esc(T('Položky beze změny se neuvádějí.'))}</p>
     </body></html>`);
   w.document.close();
@@ -505,14 +622,16 @@ function porovnaniTisk() {
   const vt = vzTiskVstup('porovnani');   // VZ-E2 #601: jen varianty otevřeného zákazníka
   if (!vt) return;
   const TZ = vt.zak;
-  const p = porovnaniData(TZ);
+  const p = porovnaniData(TZ, fpVyber());   // FP #854: tiskne jen výběr filtru
   const met = porovnaniMetriky(p);
   const vs = p.varianty;
   const L = jazyk();
+  const protiRidici = p.zakladId === p.ridiciId;
 
   const hlavicka = vs.map(v =>
-    `<th>${esc(v.nazev)}${v.ridici ? `<br><span class="tag">${esc(T('řídící varianta'))}</span>` : ''}</th>`
-    + (v.ridici ? '' : `<th>${esc(T('rozdíl'))}</th>`)).join('');
+    `<th>${esc(v.nazev)}${v.ridici ? `<br><span class="tag">${esc(T('řídící varianta'))}</span>` : ''}${v.zaklad && !v.ridici
+      ? `<br><span class="tag">${esc(T('základ porovnání'))}</span>` : ''}</th>`
+    + (v.zaklad ? '' : `<th>${esc(T('rozdíl'))}</th>`)).join('');
 
   const telo = met.map(m => {
     const bunky = vs.map((v, i) => {
@@ -520,7 +639,7 @@ function porovnaniTisk() {
       const r = m.rozdily[i];
       const rTxt = (m.bezRozdilu || r == null || Math.abs(r) < 0.5) ? '—'
         : (r > 0 ? '+' : '−') + fmt0(Math.abs(r)).replace('-', '');
-      return `<td>${porovnaniHodnota(m, h)}</td>` + (v.ridici ? '' : `<td>${rTxt}</td>`);
+      return `<td>${porovnaniHodnota(m, h)}</td>` + (v.zaklad ? '' : `<td>${rTxt}</td>`);
     }).join('');
     return `<tr class="${m.hlavni ? 'hlavni' : ''}"><th>${esc(T(m.popis))}</th>${bunky}</tr>`;
   }).join('');
@@ -544,7 +663,7 @@ function porovnaniTisk() {
     <h1>${esc(T('Porovnání variant'))}${TZ.cislo ? ' – ' + esc(vzTiskCislo(TZ)) : ''}</h1>
     <div class="sub">${esc(TZ.nazevAkce || '')}${TZ.objednatel ? ' · ' + esc(TZ.objednatel) : ''}</div>
     <table><tr><th></th>${hlavicka}</tr>${telo}</table>
-    <p class="sub">${esc(T('Rozdíl je počítán proti řídící variantě.'))} ${esc(T('Ceny jsou v Kč.'))}</p>
+    <p class="sub">${esc(T(protiRidici ? 'Rozdíl je počítán proti řídící variantě.' : 'Rozdíl je počítán proti základu porovnání.'))} ${esc(T('Ceny jsou v Kč.'))}</p>
     </body></html>`);
   w.document.close();
 }
