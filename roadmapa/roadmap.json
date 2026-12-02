@@ -5815,19 +5815,20 @@
       "stav": "hotovo",
       "dulezitost": "vysoka",
       "slozitost": "L",
-      "hotovoV": "v10.11.1",
+      "hotovoV": "v2.12.1",
       "nazev": "AS: noční kopie zálohy na Disk skriptem Google Apps Script — bez prohlížeče a bez přihlášení",
       "proc": "J. V. 10. 11. 2026: „přihlášený v ostrém webu jsem od rána a nic. potřebuju, aby to fungovalo automaticky a nemusel jsem nic klikat.“ Kopii nočního otisku na Disk dělal jen prohlížeč správce (File System Access, #554/#571/#574) po přihlášení heslem a s uděleným právem zápisu; poslední kopie ostrého byla ze 6. 11. Rozhodnutí J. V.: plně automatická kopie skriptem Apps Script v jeho Google účtu, prohlížečová kopie zůstává jako záloha záloh.",
       "detail": "Server: /api/zaloha_disk (functions/zaloha_disk.mjs, lib/kopie_skript.mjs) jen s tokenem KNG_DISK_TOKEN (≥ 32 znaků, jinak vypnuto) v hlavičce Authorization: Bearer, porovnání tajneShodne, token v adrese 400, Origin 403, četnost (špatný token 10/15 min na adresu, správný 300/h a 200 kusů/den), log bez obsahu. Soubor .json.gz se připravuje po krocích (části nočního otisku → očištění otiskProDisk → deflate se Z_SYNC_FLUSH, jeden gzip, průběžné CRC-32 a SHA-256 se stavem v úložišti) a vydává po kusech 3 MiB (= 12 × 256 KiB; odpověď Netlify 6 MB i s base64, blob Apps Scriptu 50 MB) — ověřeno na 67 MiB gzip. Potvrzení jen pro připravený soubor (otisk, jméno, SHA, velikost) → záznam kopie zdroj skript / token-skript, kopieDiskPodlozena ho bere (retence v Netlify podle dnešních pravidel); varování úbytku jen pro připravený soubor. Skript nastroje/apps_script/kopie_disk.gs: obnovitelné nahrávání Drive API kus po kuse, kontrola SHA kusu i sha256Checksum Disku, nepřepíše soubor stejného jména, posledni_kopie_<prostředí>.json, retence Disku doslova ze src/retence_zaloh.js (vloz_retenci.py), pojistka 90 % a nepotvrzené varování → nemaže + e-mail, chyba → e-mail na adresu účtu, navázání přes 6 min, druhá konfigurace pro testovací web. Aplikace: hlídka „Poslední kopie na Disku: … (skript)“, prohlížeč kopii nedělá, když skript potvrdil nejnovější noční otisk. Meze B210–B214, návod podklady/NAVOD_ZALOHA_APPS_SCRIPT.md.",
       "kde": "`netlify/functions/zaloha_disk.mjs`, `netlify/lib/kopie_skript.mjs`, `netlify/lib/zalohovani.mjs` (KOPIE_DISK_POTVRZENI), `src/retence_zaloh.js` (retenceZalohDiskJmeno), `src/uloziste.js` (uloKopieDiskStav), `nastroje/apps_script/`, `podklady/NAVOD_ZALOHA_APPS_SCRIPT.md`",
       "hotovoKdyz": "Kopie nočního otisku vzniká každé ráno na Disku bez prohlížeče; server sady (token 403/400/429, 60+ MB po kusech, složení = SHA, potvrzení jen záznam) a simulace skriptu (retence, pojistka úbytku, nepřepsání, navázání, chybové e-maily bez tokenu) zelené; na 59c56b3 padají; mutace [#577] chycené.",
-      "pozn": "Dávka AS, větev claude/as-zaloha-apps-script nad 59c56b3 (integrace v7.11.1). Na webech, Disku ani v Pipedrive nic. Čeká na J. V.: nasazení, KNG_DISK_TOKEN v Netlify (engscalc, testengscalc), vložení skriptu a spouštěč podle návodu. Verzi přečísluje koordinace.",
+      "pozn": "Dávka AS, větev claude/as-zaloha-apps-script nad 59c56b3 (integrace v7.11.1). Na webech, Disku ani v Pipedrive nic. Čeká na J. V.: nasazení, KNG_DISK_TOKEN v Netlify (engscalc, testengscalc), vložení skriptu a spouštěč podle návodu. Verzi přečísluje koordinace. 2. 12. 2026: J. V. nastavil skript (token, spouštěč 6:00–7:00); první noční kopie otisk_main_2026-12-02_0300.json.gz (64,7 MB) zdroj „skript“ ověřena na Disku.",
       "zavisi": [
         "151",
         "554",
         "571",
         "574"
-      ]
+      ],
+      "verze": "v2.12.1"
     },
     {
       "id": "579",
@@ -9426,14 +9427,16 @@
       ],
       "typ": "otazka",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
       "kolo": 60,
       "nazev": "Automatizace Pipedrive „Pojmenování nového dealu v4“ přepíše při založení dealu „Číslo nabídky (CN)“ na CN-<id> → existující kalkulaci nejde navázat novým dealem",
       "proc": "Kolo 60 (TESTOVÁNÍ 5, podklady/kola/STAV_KOLO60.md ve větvi claude/testovani-5): webhook pak založí novou kalkulaci; navázat jde jen dodatečnou změnou CN.",
-      "cekaNa": "J. V.: návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK"
+      "verze": "v2.12.1",
+      "hotovoV": "v2.12.1",
+      "pozn": "Zrušeno J. V. 1. 12. 2026: návod k ručnímu přepisu CN nepotřeba, nahrazuje #850 (číslo nabídky z dealu)."
     },
     {
       "id": "807",

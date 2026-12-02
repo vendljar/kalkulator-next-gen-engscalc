@@ -7,11 +7,11 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "a91cf83f",
-  "verze": "v1.12.3",
+  "sha": "6a4bd858",
+  "verze": "v1.12.5",
   "datum": "1. 12. 2026"
  },
- "test_navic_commitu": 104,
+ "test_navic_commitu": 114,
  "v_testu_ne_v_main": [
   {
    "id": "843",
@@ -21,6 +21,15 @@
     "K71-I2"
    ],
    "verze": "v30.11.8"
+  },
+  {
+   "id": "842",
+   "typ": "nalez",
+   "nazev": "Automatizace Pipedrive „Povinný kontakt“ vrací fázi dealu i po ODESLÁNÍ (23→22); ověření fáze (#826) běží jen po prodeji",
+   "alias": [
+    "K71-I1"
+   ],
+   "verze": "v1.12.4"
   },
   {
    "id": "841",
@@ -272,23 +281,14 @@
    "typ": "davka",
    "nazev": "Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md)",
    "cekaNa": "seznam polí pro #597 a uživatel tokenu (B1, B2)"
-  },
-  {
-   "id": "806",
-   "typ": "otazka",
-   "nazev": "Automatizace Pipedrive „Pojmenování nového dealu v4“ přepíše při založení dealu „Číslo nabídky (CN)“ na CN-<id> → existující kalkulaci nejd…",
-   "alias": [
-    "K60-I1"
-   ],
-   "cekaNa": "návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK"
   }
  ],
  "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 31,
+  "J. V.": 30,
   "kolega": 4,
   "koordinace": 7,
   "dávka": 6
  },
- "nehotovych": 48
+ "nehotovych": 47
 }

@@ -8,6 +8,15 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v2.12.1 — Z1a-doplněk N2 — skutečné časy mutací v Actions, limit jobu testy (#628), větev claude/z1a-doplnek
+
+- **N2 — skutečné časy v Actions (Testy #229 nad `test` v1.12.3):** mutace serveru 8 částí po 14,7–20,9 min,
+  jádra 2 části po 4,7 a 6,2 min, vše zelené (dřív ~40 + 3,6 runner-h, nástěnně ~3 h → 21 min); hodiny 7,0 min,
+  statické 4,2 min. Job `testy` zrušil limit 25 min těsně před koncem: Z1a ho odvodila z #227, kde se bez
+  sestavení přeskočily harnessy. Limit `testy` 25 → 60 min. Počty částí beze změny (nejpomalejší 21 min).
+  Zápis v `podklady/zefektivneni/Z1A_OVERENI_2026-12-01.md`.
+- Evidence: #577 hotovo (první noční kopie skriptem 2. 12. ověřena na Disku), #806 zrušen (nahrazuje #850).
+
 ## v1.12.5 — Z1a-doplněk — kontrola pokrytí mapy chycení (podmínka revize FABLE 2), větev claude/z1a-doplnek
 
 - **Krok `staticke` hlídá mapu chycení** (`nastroje/kontrola_mapy.sh`, 13. kontrola): spočítá mutace serveru

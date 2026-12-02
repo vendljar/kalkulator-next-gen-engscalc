@@ -10,6 +10,10 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 2. 12. 2026 | #577 noční kopie zálohy na Disk skriptem Apps Script nastavena (J. V. 1. 12.: token KNG_DISK_TOKEN, spouštěč 6:00–7:00); první kopie 2. 12. ověřena. | #577 |
+| 1. 12. 2026 | Kontrola výšek (výtah přes roh, OPR-CN-0441): text „Světlá výška podlaží vychází {x} m, méně než dveřní otvor {2,3} m. Jde o výtah přes roh? V takovém případě šachta postavit lze. Před vytištěním zkontrolujte zdvih a počet nástupišť.“ — čísla dynamicky, kontrola se nerozděluje (jen text). | #855 |
+| 1. 12. 2026 | Filtr porovnání variant schválen podle návrhu (artefakt Ab3JvXV9KYt3vWHQxmzJb1); výchozí stav = dvě nejnověji vytvořené varianty, základ rozdílu starší z nich. | #854 |
+| 1. 12. 2026 | #806 návod k ručnímu pojmenování CN zrušen — nahrazuje ho #850 (číslo nabídky z čísla dealu). | #806, #850 |
 | 1. 12. 2026 | Oprava vytištěné nabídky (#853 OP30): autor ji smí sám odemknout do 30 min od prvního tisku (lhůta se tiskem neprodlužuje, ne u prodané a po SoD); po opravě znovu zápis do dealu + poznámka „opraveno v lhůtě 30 min“; starý Word přiložený kalkulátorem smazat (nová mez). | #853 |
 | 1. 12. 2026 | Z0 #628: Z1b zatím ne (počkat na úsporu Z1a v Actions); Z1d ano po Z1a (v kole dávky mutace jen změněných souborů, celé před test → main a 1× týdně); Z1c, Z2 a měření Blobs na testu zatím ne; Z4a úklid kořene po příštím sloučení do main. | #628 |
 | 1. 12. 2026 | Automatizace Pipedrive pro #849 ověřeny: Make ani kampaně nic nehlídají; „Deal created – add payment terms“ vypnuta; „Povinný kontakt v5“ zůstává — #849 při prodeji nejdřív vymění osobu, pak stav; hláška FO ponechána (text 30. 11.). | #849, #842 |

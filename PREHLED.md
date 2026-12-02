@@ -8,15 +8,16 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v30.11.1** (`44638b53`, 30. 11. 2026) |
-| testovací web (`test`) | **v1.12.3** (`a91cf83f`, 1. 12. 2026) |
+| testovací web (`test`) | **v1.12.5** (`6a4bd858`, 1. 12. 2026) |
 
-Test je proti main napřed o 104 commitů.
+Test je proti main napřed o 114 commitů.
 
 ## V testu, ještě ne v main
 
 | # | typ | co | verze |
 |---|---|---|---|
 | #843 (dřív K71-I2) | nález | U dealu v EUR se pole Pokuta (Kč/den) zapíše v CZK podle textu krycího listu | v30.11.8 |
+| #842 (dřív K71-I1) | nález | Automatizace Pipedrive „Povinný kontakt“ vrací fázi dealu i po ODESLÁNÍ (23→22); ověření fáze (#826) běží jen po prodeji | v1.12.4 |
 | #841 (dřív HL) | úkol | Hlavička kalkulace: číslo nabídky a název větší (+2 b.) a tučně; širší první sloupec v kartě Zakázka a varianta pro celé číslo CN s variant… | v1.12.2 |
 | #839 | nález | Historie prodeje (prodServer cislo) u zakázky jen PROJ zapisuje předlohu čísla OCK místo čísla PROJ | v30.11.8 |
 | #838 (dřív S2) | nález | Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí) | v30.11.6 |
@@ -58,10 +59,9 @@ Test je proti main napřed o 104 commitů.
 | #643 | úkol | Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6) | nahrát upravený skill (mimo repo) |
 | #726 (dřív VZD-N1) | úkol | Zastaralé řádky termínu DPZ ve Firmě: oprava dat testu + varování v aplikaci | bod 3 — zkontrolovat Firmu na main (test bod 1 není potřeba: výchozí znění, 26. 11.) |
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | seznam polí pro #597 a uživatel tokenu (B1, B2) |
-| #806 (dřív K60-I1) | otázka | Automatizace Pipedrive „Pojmenování nového dealu v4“ přepíše při založení dealu „Číslo nabídky (CN)“ na CN-<id> → existující kalkulaci nejd… | návod k pojmenování CN (varianta A) — připraví TESTOVÁNÍ 5 / koordinace do NOVINEK |
 
 K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 48: J. V. 31, kolega 4, koordinace 7, dávka 6. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 47: J. V. 30, kolega 4, koordinace 7, dávka 6. Výpis: `python3 roadmapa/roadmapa.py --zive`.
