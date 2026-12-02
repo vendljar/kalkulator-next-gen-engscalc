@@ -10532,6 +10532,21 @@
       "nazev": "Oprava vytištěné nabídky do 30 min: autor si sám odemkne odeslanou variantu (stejné číslo), Pipedrive znovu zápis + poznámka, starý Word kalkulátoru smazat",
       "proc": "J. V. 1. 12.: obchodníci po tisku najdou chybu a nová varianta komplikuje číslování. Cesta B: zámek dál hned při tisku; autor odemkne do 30 min od PRVNÍHO tisku (čas serveru), opakovaně v lhůtě, ne u prodané a po tisku SoD; stopa v odemceni[]; varování „pokud už odešla zákazníkovi, novou variantu“. Pipedrive: po novém tisku znovu nabídnout zápis + nový Word + poznámka „opraveno v lhůtě 30 min“; smazat jen Word přiložený kalkulátorem (uložené id), nová mez.",
       "cekaNa": "koordinace: po KLP a #850; návrh nejdřív Fable 2, mez schválí J. V."
+    },
+    {
+      "id": "854",
+      "alias": [
+        "FP"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Filtr porovnání variant: výběr porovnávaných variant a základu pro rozdíl (karta, detail položek, tisk)",
+      "proc": "J. V. 1. 12. 2026, schválený návrh https://claude.ai/artifact/Ab3JvXV9KYt3vWHQxmzJb1",
+      "cekaNa": "koordinace: revize a sloučení FP"
     }
   ],
   "meta": {

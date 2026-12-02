@@ -36,7 +36,11 @@ const bez = (o, k) => { const c = Object.assign({}, o); delete c[k]; return c; }
 const ZAB = P.PREKLAD_ZABUDOVANY || P.PREKLAD;
 
 /* ---------- 1. rozdíl zabudovaného slovníku ---------- */
-const stary = bez(ZAB, K_NOVY);
+/* FP #854 (2. 12. 2026): tři hesla tisku porovnání přidaná PO K66-I1 —
+ * stav v25.11.6 a „tehdy" se počítají i bez nich (nejnovější skupina). */
+const K_FP = ['základ porovnání', 'Rozdíl je počítán proti základu porovnání.', 'Varianta je položkově shodná se základem porovnání.'];
+const bezFP = o => K_FP.reduce((x, k) => bez(x, k), o);
+const stary = bez(bezFP(ZAB), K_NOVY);
 test('zabudovaný slovník bez hesla K66-I1 = stav v25.11.6 (1012 hesel, otisk c3d49e6a)',
   Object.keys(stary).length === 1012 && S.slovnikRazitko(stary, null).otisk === 'c3d49e6a',
   [Object.keys(stary).length, S.slovnikRazitko(stary, null).otisk]);
@@ -45,8 +49,9 @@ test('heslo K66-I1 má stejný překlad jako dvojče se starým tvarem (dotisk d
 ['en', 'de', 'fr'].forEach(L => test('tr(' + L + ') starého i nového tvaru dá týž text',
   P.tr(K_NOVY, L) === P.tr(K_STARY, L) && P.tr(K_NOVY, L) !== K_NOVY));
 const PRIDANA = [].concat(...S.SLOVNIK_PRIDANA_HESLA.map(g => g.hesla.map(h => h.klic)));
-test('seznam přidaných hesel: RP (bm, kpl, m²), ER (ENGINEERING), K66-I1 — v tomto pořadí',
-  JSON.stringify(PRIDANA) === JSON.stringify(['bm', 'kpl', 'm²', 'ENGINEERING', K_NOVY])
+test('seznam přidaných hesel: RP (bm, kpl, m²), ER (ENGINEERING), K66-I1, FP #854 — v tomto pořadí',
+  JSON.stringify(PRIDANA) === JSON.stringify(['bm', 'kpl', 'm²', 'ENGINEERING', K_NOVY].concat(K_FP))
+  && S.SLOVNIK_PRIDANA_HESLA[3].hesla.every(h => h.kdyz === 'tiskPorovnani')
   && S.SLOVNIK_PRIDANA_HESLA[2].hesla[0].dvojce === K_STARY, PRIDANA);
 
 /* ---------- 1b. rozdíl main v24.11.7 (4e69c27) × dnes ---------- */
@@ -73,7 +78,7 @@ test('fixtura: stará režie nese ENGINEERING, ruční položka je bez jednotky,
 /* živý slovník = zabudovaný + zveřejněná verze 1 s jedním přepisem (jako na testu) */
 const zverejneno = { 'OPLÁŠTĚNÍ ŠACHTY': ['X CLADDING', 'X VERKLEIDUNG', 'X HABILLAGE'] };
 const zivyTed = Object.assign({}, ZAB, zverejneno);
-const zivyTehdy = bez(zivyTed, K_NOVY);
+const zivyTehdy = bez(bezFP(zivyTed), K_NOVY);
 const rTehdy = S.slovnikRazitko(zivyTehdy, 1), rTed = S.slovnikRazitko(zivyTed, 1);
 test('otisky před a po K66-I1 se liší (příčina dialogu)', rTehdy.otisk !== rTed.otisk);
 test('staré razítko (verze 1) × dnešní slovník (verze 1) → shoda', S.slovnikRazitkoShoda(rTehdy, zivyTed, 1) === true);
@@ -87,7 +92,7 @@ test('jiný otisk (jiný překlad, který dotisk použije) → neshoda',
   && S.slovnikRazitkoShoda(S.slovnikRazitko(Object.assign({}, zivyTehdy, { 'OPLÁŠTĚNÍ ŠACHTY': ['Y', 'Y', 'Y'] }), 1), zivyTed, 1) === false);
 const jineDvojce = Object.assign({}, zivyTed, { [K_STARY]: ['jiné', 'anders', 'autre'] });
 test('dvojče se dnes překládá jinak → heslo se neodebere, neshoda',
-  S.slovnikRazitkoShoda(S.slovnikRazitko(bez(jineDvojce, K_NOVY), 1), jineDvojce, 1) === false);
+  S.slovnikRazitkoShoda(S.slovnikRazitko(bez(bezFP(jineDvojce), K_NOVY), 1), jineDvojce, 1) === false);
 /* zámek z main: shoda jen s daty, která přidaná hesla nenesou */
 const dM = (d) => d.varianty[0].data, rM = (d) => d.varianty[0].zamek.slovnik;
 test('zámek z main bez ruční položky × dnešní slovník → shoda', S.slovnikRazitkoShoda(rM(FM.bez), ZAB, 1, dM(FM.bez)) === true);

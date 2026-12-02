@@ -706,6 +706,10 @@ const PREKLAD = {
   "řídící varianta": ["governing option","maßgebende Variante","variante de référence"],
   "rozdíl": ["difference","Differenz","écart"],
   "Rozdíl je počítán proti řídící variantě.": ["Differences are calculated against the governing option.","Die Differenzen beziehen sich auf die maßgebende Variante.","Les écarts sont calculés par rapport à la variante de référence."],
+  /* FP #854: filtr porovnání — rozdíl proti jiné než řídící variantě */
+  "základ porovnání": ["comparison baseline","Vergleichsbasis","base de comparaison"],
+  "Rozdíl je počítán proti základu porovnání.": ["Differences are calculated against the comparison baseline.","Die Differenzen beziehen sich auf die Vergleichsbasis.","Les écarts sont calculés par rapport à la base de comparaison."],
+  "Varianta je položkově shodná se základem porovnání.": ["This option is identical to the comparison baseline at line item level.","Diese Variante ist auf Positionsebene mit der Vergleichsbasis identisch.","Cette variante est identique à la base de comparaison au niveau des postes."],
   "Ceny jsou v Kč.": ["Prices are in CZK.","Preise in CZK.","Prix en CZK."],
   "Tisk / Uložit jako PDF": ["Print / Save as PDF","Drucken / Als PDF speichern","Imprimer / Enregistrer en PDF"],
   "Základní cena OCK bez DPH": ["Base price of the steel shaft structure excl. VAT","Grundpreis der Aufzugsschachtkonstruktion ohne MwSt.","Prix de base de la structure métallique de gaine HT"],

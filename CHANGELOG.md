@@ -8,6 +8,23 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## FP (verzi přidělí koordinace) — filtr porovnání variant (#854), větev claude/fp-filtr-porovnani
+
+- **Nové (J. V. 1. 12. 2026, vzhled podle schváleného návrhu):** karty „Porovnání variant vedle sebe" a „Detail
+  položek" mají společný filtr — štítky „Porovnávané varianty" (se značkou „řídící" a „neodeslaná"), výběr
+  „Rozdíl počítat vůči", odkazy „Vybrat všechny", „Jen odeslané" (zámek cenové nabídky) a „Výchozí"; v nadpisu
+  „Zobrazeno N z M variant · rozdíl vůči …". Výchozí: dvě naposledy vytvořené varianty, základ = starší z nich.
+  Základ nejde odškrtnout, vždy aspoň 2 varianty (hláška). Rozdíl i detail položek se počítají proti zvolenému
+  základu, řídící dál nese štítek, zvýrazněný sloupec patří základu. Tisk / PDF porovnání i detailu tisknou jen
+  výběr (tlačítko „(N z M)"); nové texty tisku přes T() s EN/DE/FR. Výběr je jen zobrazení: nic se nepřepočítá
+  ani neuloží, prohlížeč si ho pamatuje pro zakázku (localStorage v try/catch). Náklad a marže dál jen s právem.
+- Kód: `src/porovnani_vyber.js` (nový, čistá logika výběru), `porovnaniVariant`/`porovnaniPolozek` s `opts.zakladId`
+  (bez opts beze změny — otisk zámku, služba), `src/ui/zakazka_ui.js`, styly `fp-*`.
+- Slovník: tři nová hesla tisku porovnání jsou skupina `FP #854` v `SLOVNIK_PRIDANA_HESLA` (druh `tiskPorovnani`),
+  takže dotisk starší odeslané nabídky nehlásí změněný slovník (K70-N1).
+- Testy: `src/test_fp_filtr_porovnani.js` 53/0, `overit_fp_filtr.mjs` 34/0, `test_k70n1_slovnik_dialog.js` 64/0;
+  mutace [FP] 13/13 chycené. Snímky `podklady/navrhy/FP_ukazky_2026-12-02/`.
+
 ## v2.12.1 — Z1a-doplněk N2 — skutečné časy mutací v Actions, limit jobu testy (#628), větev claude/z1a-doplnek
 
 - **N2 — skutečné časy v Actions (Testy #229 nad `test` v1.12.3):** mutace serveru 8 částí po 14,7–20,9 min,

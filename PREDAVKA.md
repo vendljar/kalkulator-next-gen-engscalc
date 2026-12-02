@@ -21,6 +21,14 @@ Actions: #222 nad test v30.11.4 běží, další běh nad v30.11.5 ve frontě.
 
 Dávka KLP ve vlastní větvi; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
+### FP #854 — filtr porovnání variant (větev `claude/fp-filtr-porovnani` nad 0572ed28)
+
+- Stav: hotovo, čeká na revizi a sloučení koordinací. Verze nezvýšena (oddíl CHANGELOG „FP").
+- Mění: `src/porovnani_vyber.js` (nový, CORE po zakazka.js), `zakazka.js` (opts.zakladId), `ui/zakazka_ui.js`,
+  styly, `preklad.js` (3 hesla), `slovnik.js` (skupina FP #854, druh `tiskPorovnani`).
+- Pozor při revizi: slovník — nová hesla mění otisk; bez skupiny by dotisk starých nabídek ukázal dialog K70-N1.
+- Testy: test_fp_filtr_porovnani.js, overit_fp_filtr.mjs, mutace [FP] 13/13. Snímky podklady/navrhy/FP_ukazky_2026-12-02/.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
