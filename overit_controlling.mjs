@@ -382,7 +382,8 @@ const prodej = await stranka.evaluate(() => {
   const pred = { karta: !!k(), tlacitko: !!tl() && !tl().disabled, volne: zamekKryciPoleStav(v, 'kryci', 'jmenoPrijmeni') };
   ONLINE_STAV.ja = { email: 'obchodnik@priklad.cz', role: 'Obchodník', jmeno: 'O' };
   prodNastav(ZAK, v, objDnes(), { kdo: 'obchodnik@priklad.cz' }); render();
-  const po = { text: k() ? k().textContent : '', volne: zamekKryciPoleStav(v, 'kryci', 'jmenoPrijmeni') };
+  /* KLP KL-N2 (J. V. 1. 12. 2026): kontakt zákazníka (jmenoPrijmeni) zůstává po prodeji volný; zamčené volné pole = odchylky. */
+  const po = { text: k() ? k().textContent : '', volne: zamekKryciPoleStav(v, 'kryci', 'odchylky'), kontakt: zamekKryciPoleStav(v, 'kryci', 'jmenoPrijmeni') };
   ONLINE_STAV.ja = { email: 'vedouci@priklad.cz', role: 'Vedoucí', jmeno: 'V' }; render();
   const ved = k() ? k().textContent : '';
   /* #793 (J. V. 25. 11. 2026): sbalovací náhled „Co by se zapsalo do Pipedrive“ jen administrátor. */
@@ -397,7 +398,8 @@ zkus('#540: karta Prodej na konci krycího listu, Prodáno u odeslané nabídky 
 zkus('#540: po Prodáno štítek, „čeká na zápis", náhled Pipedrive jen správci (#793), volné pole zamčené, obchodník neodemkne',
   /✔ Prodáno/.test(prodej.po.text) && /čeká na zápis/.test(prodej.po.text) && !/Co by se zapsalo do Pipedrive/.test(prodej.po.text)
   && /Co by se zapsalo do Pipedrive/.test(prodej.admin)
-  && prodej.po.volne === 'zmrazeno' && !/Odemknout prodej(?! smí)/.test(prodej.po.text), prodej.po.text.slice(0, 300));
+  && prodej.po.volne === 'zmrazeno' && prodej.po.kontakt === 'editovatelne' && !/Odemknout prodej(?! smí)/.test(prodej.po.text),
+  JSON.stringify({ volne: prodej.po.volne, kontakt: prodej.po.kontakt }) + ' ' + prodej.po.text.slice(0, 300));
 zkus('#540: vedoucí má tlačítko Odemknout prodej', /Odemknout prodej(?! smí)/.test(prodej.ved), prodej.ved.slice(0, 200));
 
 zkus('bez chyb v konzoli', chyby.length === 0, chyby.slice(0, 3).join(' | '));

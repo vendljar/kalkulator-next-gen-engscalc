@@ -8,6 +8,14 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v2.12.5 — KLP-doplněk — testy v prohlížeči na nové chování po prodeji (#844–#848), větev claude/kl-pipedrive-opravy
+
+- **Prohlížečové harnessy na nové chování KLP:** `overit_controlling.mjs` a `overit_prodano_zamek.mjs` — kontakt zákazníka
+  je po prodeji volný (KL-N2), zamčené volné pole ověřují na `odchylky`; `overit_vz_prodej.mjs` — potvrzení prodeje říká,
+  že kontakty dealu přepíše zápis prodeje na osoby vítěze (KL-I2, B287). Kód beze změny.
+- Příčina přehlédnutí: v kole dávky padla kontrola verze dřív, než se sestavil `dist/kalkulacka.html`, takže se harnessy
+  přeskočily (487 sad místo 596).
+
 ## v2.12.4 — MD3 — #855 PRES-ROH, #852 K72-I1, větev claude/md3-pres-roh
 
 - **#855 PRES-ROH — kontrola výšek, text pro výtah přes roh** (text J. V. 1. 12.): při světlé výšce podlaží

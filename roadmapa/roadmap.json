@@ -6547,7 +6547,7 @@
       "slozitost": "S",
       "zavisi": [],
       "nazev": "Jmenovat kolegu s rolí administrátora (jen test)",
-      "cekaNa": "J. V.: jmenuje",
+      "cekaNa": "J. V.: jmenuje v druhé polovině týdne 7.–11. 12. 2026 (J. V. 2. 12.)",
       "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA a ROZHODNUTI_LOG 18. 11."
     },
     {
@@ -10576,6 +10576,18 @@
       "proc": "J. V. 1. 12. 2026, zakázka OPR-CN-0441 na main: výtah přes roh se postavit dá i při světlé výšce podlaží menší než výška dveří",
       "verze": "v2.12.4",
       "hotovoV": "v2.12.4"
+    },
+    {
+      "id": "856",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Kolo dávky tiše přeskočí testy v prohlížeči, když kontrola verze selže před sestavením (chybí dist/)",
+      "proc": "2. 12. 2026: KLP hlásila zelené kolo s 487 sadami místo ~600 — kontrola verze (verzi dávka nezvyšuje) spadla před buildem a spust_testy --smoke harnessy přeskočil („chybí dist“). V integraci pak 3 harnessy selhaly. Oprava: sestavit i při chybě kontroly verze, nebo přeskočení harnessů hlásit jako chybu kola.",
+      "cekaNa": "koordinace: zařadit do dávky nástrojů kola (svěřené rozhodnutí)"
     }
   ],
   "meta": {
