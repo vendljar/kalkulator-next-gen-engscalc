@@ -236,6 +236,48 @@ const k3b = kontrolyProved(ctxZdravy(c => { c.zadani.cistyVstupMm = 1600; }));
 test('K3 pozná dveře širší než šachta', kody(k3b).includes('vysky'), JSON.stringify(kody(k3b)));
 test('K3 nad výchozím zadáním mlčí', !kody(zdravy).includes('vysky'));
 
+/* #855 PRES-ROH (text J. V. 1. 12. 2026): nízká světlá výška se jen ptá na výtah
+ * přes roh. Text přesně podle zadání; číslo je SKUTEČNÁ světlá výška šachty
+ * a hodnota konstanty, obojí na 2 desetinná místa s čárkou. Kód ani úroveň se
+ * nemění. Šířka dveří má svou dnešní větu; oba problémy = obě věty za sebou. */
+{
+  const m2 = x => (Math.round(x * 100) / 100).toFixed(2).replace('.', ',');
+  const vetaRoh = sv => 'Světlá výška podlaží vychází ' + sv + ' m, méně než dveřní otvor ' + m2(KONTROLY_VYSKA_DVERI)
+    + ' m. Jde o výtah přes roh? V takovém případě šachta postavit lze. Před vytištěním zkontrolujte zdvih a počet nástupišť.';
+  const vetaSirka = 'Rozměry si odporují: sestava dveří je širší než šachta. Vyrobit se to dá, postavit ne.';
+  const ctxR = ctxZdravy(c => { c.zadani.nastupiste = 12; });
+  const nR = kontrolyProved(ctxR).nalezy.find(n => n.kod === 'vysky');
+  const sv = ctxR.vysledek.odvozene.svetlaVyska;
+  test('#855: text přes roh přesně podle J. V. se skutečnou světlou výškou', nR && nR.text === vetaRoh(m2(sv)), nR && nR.text);
+  test('#855: číslo s desetinnou čárkou a dvěma místy, konstanta jako 2,30',
+    /vychází \d+,\d\d m, méně než dveřní otvor 2,30 m\./.test(nR.text) && !/\d\.\d/.test(nR.text), nR.text);
+  test('#855: kód i úroveň beze změny', nR.kod === 'vysky' && nR.uroven === KONTROLY_UROVEN, nR);
+  /* Bez výsledku výpočtu: náhradní výpočet zdvih/(n−1) − 0,2 → 9/5 − 0,2 = 1,60. */
+  const ctxB = ctxZdravy(c => { c.zadani.zdvih = 9; c.zadani.nastupiste = 6; });
+  ctxB.vysledek = null;
+  const nB = kontrolyProved(ctxB).nalezy.find(n => n.kod === 'vysky');
+  test('#855: náhradní výpočet bez výsledku dá 1,60', nB && nB.text === vetaRoh('1,60'), nB && nB.text);
+  const ctxO = ctxZdravy(c => { c.zadani.nastupiste = 12; c.zadani.cistyVstupMm = 1600; });
+  const nO = kontrolyProved(ctxO).nalezy.filter(n => n.kod === 'vysky');
+  test('#855: oba problémy → jeden nález, obě věty za sebou', nO.length === 1
+    && nO[0].text === vetaRoh(m2(ctxO.vysledek.odvozene.svetlaVyska)) + ' ' + vetaSirka, nO.map(n => n.text));
+  const nS = kontrolyProved(ctxZdravy(c => { c.zadani.cistyVstupMm = 1600; })).nalezy.find(n => n.kod === 'vysky');
+  test('#855: jen široké dveře → dnešní věta beze změny', nS && nS.text === vetaSirka, nS && nS.text);
+  /* Konstanta se v textu nepíše natvrdo: modul načtený s jinou výškou dveří (2,5 m)
+   * musí v textu uvést 2,50 m. */
+  {
+    const zdroj = fs.readFileSync(__dirname + '/kontroly.js', 'utf8');
+    const PUV = 'const KONTROLY_VYSKA_DVERI = ' + KONTROLY_VYSKA_DVERI + ';';
+    const m = { exports: {} };
+    if (zdroj.indexOf(PUV) >= 0)
+      new Function('module', 'exports', 'require', zdroj.replace(PUV, 'const KONTROLY_VYSKA_DVERI = 2.5;'))(m, m.exports, require);
+    const nK = m.exports.kontrolyProved
+      ? m.exports.kontrolyProved(ctxZdravy(c => { c.zadani.nastupiste = 12; })).nalezy.find(n => n.kod === 'vysky') : null;
+    test('#855: text sleduje konstantu (modul s 2,5 m → „dveřní otvor 2,50 m“)', !!nK && /méně než dveřní otvor 2,50 m\./.test(nK.text), nK && nK.text);
+  }
+  test('#855: kontrolyMetry formát', kt.kontrolyMetry(1.849) === '1,85' && kt.kontrolyMetry(2.3) === '2,30' && kt.kontrolyMetry(1.6) === '1,60');
+}
+
 /* K4 – opláštění bez konstrukce. Sáhne se přímo do součtů sekcí, protože
  * přesně tak to vypadá v nabídce: sklo je, nosit ho nemá co. */
 const ctx4 = ctxZdravy();

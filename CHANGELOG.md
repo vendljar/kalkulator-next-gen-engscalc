@@ -8,6 +8,20 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v2.12.4 — MD3 — #855 PRES-ROH, #852 K72-I1, větev claude/md3-pres-roh
+
+- **#855 PRES-ROH — kontrola výšek, text pro výtah přes roh** (text J. V. 1. 12.): při světlé výšce podlaží
+  pod `KONTROLY_VYSKA_DVERI` zní nález „Světlá výška podlaží vychází 1,85 m, méně než dveřní otvor 2,30 m.
+  Jde o výtah přes roh? V takovém případě šachta postavit lze. Před vytištěním zkontrolujte zdvih a počet
+  nástupišť.“ Číslo je skutečná světlá výška šachty, obě čísla na 2 místa s čárkou (`kontrolyMetry`).
+  Široké dveře mají dál dnešní větu; nastanou-li oba problémy, jsou obě věty v jednom nálezu. Kód `vysky`
+  i úroveň beze změny (dřívější potvrzení platí), předpona „Výtah B: …“ u víc šachet zůstává. Jen text.
+- **#852 K72-I1 — protokol odpojení kalkulace (NAV-C):** „prázdná“ jen u nedotčené kalkulace, jinak
+  „upravená, nic neodešlo“; rozlišení `pdOdpojeniNedotcena` jako náhled. Chování beze změny.
+- Testy: `src/test_kontroly.js` +8 (#855: přesný text, formát čísla, kód a úroveň, náhradní výpočet, oba problémy, text sleduje konstantu,
+  jen šířka), `src/test_vs_kontroly.js` +1 (předpona šachty), `netlify/test_nav_bc.mjs` +3 (K72-I1).
+  Mutace [MD3]: jádro 6 (`mutace_jadro.mjs`), server 4 (`netlify/mutace.mjs`), se `sady`.
+
 ## v2.12.3 — FP — filtr porovnání variant (#854), větev claude/fp-filtr-porovnani
 
 - **Nové (J. V. 1. 12. 2026, vzhled podle schváleného návrhu):** karty „Porovnání variant vedle sebe" a „Detail

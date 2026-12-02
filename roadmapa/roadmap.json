@@ -10519,14 +10519,15 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "XS",
       "dopadCena": "ne",
       "kolo": 72,
       "nazev": "Protokol odpojení kalkulace (NAV-C) píše „prázdná“ i u upravené kalkulace",
       "proc": "Kolo 72 (TESTOVÁNÍ 5, 1. 12.), informace.",
-      "cekaNa": "koordinace: zařadit do malé dávky"
+      "verze": "v2.12.4",
+      "hotovoV": "v2.12.4"
     },
     {
       "id": "853",
@@ -10559,6 +10560,22 @@
       "verze": "v2.12.3",
       "hotovoV": "v2.12.3",
       "pozn": "Fable 2 SLOUČIT 2. 12.; I2: u víc zákazníků může popisek „(N z M)“ nesedět s vytištěnou sadou; I3: hesla jen pro tisk porovnání jsou v hlavním slovníku (plané upozornění při změně jejich překladu)."
+    },
+    {
+      "id": "855",
+      "alias": [
+        "PRES-ROH"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "nazev": "Kontrola výšek: text pro výtah přes roh (dveře v sousedních stěnách)",
+      "proc": "J. V. 1. 12. 2026, zakázka OPR-CN-0441 na main: výtah přes roh se postavit dá i při světlé výšce podlaží menší než výška dveří",
+      "verze": "v2.12.4",
+      "hotovoV": "v2.12.4"
     }
   ],
   "meta": {
