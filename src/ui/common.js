@@ -726,7 +726,11 @@ function set(path, v) {
    * (zámek čtení ji uvolní stejně jako doplnění pole krycího listu). */
   const dphVolna = (path === 'C.dph' || path === 'PC.dph') && typeof zamekDphVolna === 'function'
     && typeof variantaUzamcena === 'function' && variantaUzamcena(aktivniVarianta(ZAK)) && zamekDphVolna(aktivniVarianta(ZAK), path);
-  if (dphVolna) { if (typeof zamekKryciCteniUvolni === 'function' && !zamekKryciCteniUvolni()) return; }
+  /* KL-N2 / otázka E: zástupce zákazníka po prodeji (do tisku SoD) doplní i zakázka
+   * otevřená jen ke čtení — jako pole krycího listu (zámek čtení uvolní, bez klonu). */
+  const zastVolny = !dphVolna && typeof zamekZakProdanoVolna === 'function' && zamekZakProdanoVolna(ZAK, path)
+    && typeof variantaUzamcena === 'function' && variantaUzamcena(aktivniVarianta(ZAK));
+  if (dphVolna || zastVolny) { if (typeof zamekKryciCteniUvolni === 'function' && !zamekKryciCteniUvolni()) return; }
   else if (typeof zamekCteniStop === 'function' && zamekCteniStop()) return;
   if (!path.startsWith('ZAK.') && !dphVolna && typeof zamekStop === 'function' && zamekStop()) return;
   /* HLAVIČKA ODESLANÉ ZAKÁZKY (Z1): název akce a adresa stavby po tisku CN,

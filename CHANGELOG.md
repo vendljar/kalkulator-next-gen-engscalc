@@ -8,6 +8,22 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v2.12.2 — KLP — krycí list → Pipedrive po prodeji (#844–#848), větev claude/kl-pipedrive-opravy
+
+- **Prodáno u víc zákazníků i v zakázce otevřené jen ke čtení (#844, KL-N1).** Potvrzení ukáže i prázdné SoD údaje vítěze.
+- **Po prodeji jdou doplnit SoD pole krycího listu (#845, KL-N2, J. V. 1. 12.):** číslo SoD, datum podpisu, DPH, místo
+  plnění, denní pokuta, správní poplatky, podpisy, kopie; plná moc a kontakt zákazníka volné vždy; zástupci zákazníka do
+  tisku SoD. Ceny a plán plateb zůstávají zamčené; údaje zákazníků, kteří nevyhráli, po prodeji server odmítne (409).
+- **Údaje dealu (#846, KL-I1):** u zakázky jen PROJ se při zápisu prodeje v dealu vymažou První/Druhá/Třetí splátka.
+  Přepis „CN-<id dealu>“ vrácen — přijde s #850.
+- **Kontakty dealu po prodeji jinému zákazníkovi (#847, KL-I2, mez B287):** Kontakt smluvní/obchodní/technický, Druhý
+  podepisující a Zmocnitel se přepíší na osoby organizace vítěze, nenalezené se vymažou; kontaktní osoba dealu = smluvní
+  kontakt vítěze, nenajde-li se, zůstane s varováním. Osoby se nezakládají (to je #849).
+- **Náhled zápisu po Prodáno (#848, KL-I3):** nezmizí po uložení; bez náhledu tlačítko „Načíst náhled zápisu“; po změně
+  krycího listu karta upozorní „krycí list se od zápisu změnil“.
+- Kolo dávky nad ab1f475: sady 487/0, hodiny 487/0, porovnání SHODA 401/401; mutace [KLP] 37/37. Revize FABLE 2 SLOUČIT
+  (3cf5f6b i rozdíl do d3b9b30, zkušební sloučení s v2.12.1 zelené).
+
 ## v2.12.1 — Z1a-doplněk N2 — skutečné časy mutací v Actions, limit jobu testy (#628), větev claude/z1a-doplnek
 
 - **N2 — skutečné časy v Actions (Testy #229 nad `test` v1.12.3):** mutace serveru 8 částí po 14,7–20,9 min,

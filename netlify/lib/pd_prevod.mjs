@@ -217,6 +217,17 @@ export const PD_PLATBA_BEZ_MILNIKU = 'nový plán plateb tento milník nemá —
 const maPlatby = (z) => !!(z && z.platby && typeof z.platby === 'object' && !Array.isArray(z.platby));
 const platbaVymazat = (def, strana, zdroj, surova) => PD_PLATBY_MAZAT && def.prevod === 'platba' && strana === 'proj'
   && maPlatby(zdroj) && !pdPrazdne(surova);
+export const PD_KONTAKT_VITEZ_PREPIS_TEXT = 'organizace dealu je vítěz — kontakt se přepíše na osobu vítěze';
+/* SPLÁTKY U ZAKÁZKY JEN PROJ (KL-I1 #846, J. V. 1. 12. 2026): pole s `mazatProj`
+ * (První / Druhá / Třetí splátka) se u zakázky BEZ strany OCK vymažou, má-li je
+ * deal vyplněné — platby PROJ nesou Platba 1–8 a Platební kalendář. Strana se
+ * pozná stejně jako u zápisu (strany.ock chybí = OCK se nepočítá / je vyřazená);
+ * kombinovaná zakázka beze změny (rozhoduje OCK), prázdné pole = žádný PATCH. */
+export const PD_SPLATKY_PROJ_DUVOD = 'zakázka PROJ splátky nemá (platby nesou Platba 1–8 a Platební kalendář) — '
+  + 'hodnotu nejspíš vyplnila automatizace při založení dealu, vymaže se';
+export function pdSplatkaProjVymazat(def, strany, surova) {
+  return !!(def && def.mazatProj && strany && !strany.ock && strany.proj && !pdPrazdne(surova));
+}
 /* Je pole dealu `def` u zápisu jen do prázdného obsazené? → důvod, nebo ''. */
 export function pdJenPrazdneDuvod(def, pole, deal) {
   if (!def || !def.jenPrazdne) return '';
@@ -246,6 +257,11 @@ export function pdDoPd(def, strana, zdroj, popis, spolecne = {}) {
   if (!def || !PD_SMER_ZAPIS.includes(def.smer)) return { prazdne: true };
   const kl = def.kl && def.kl[strana];
   if (!kl) return { prazdne: true };
+  /* KL-I2 S1: v režimu přepisu kontaktů vítěze rozhodlo dohledání o vymazání i u prázdného KL. */
+  if (def.orgVitez && def.prevod === 'dohledani') {
+    const dv = spolecne.dohledano && spolecne.dohledano[def.klic];
+    if (dv && dv.vymazat === true && dv.duvod) return { hodnota: null, pozn: String(dv.duvod) };
+  }
   if (def.jenRucne && def.jenRucne.includes(strana) && !rucne(zdroj, kl)) return { prazdne: true };
 
   const ids = [].concat(kl);
@@ -290,6 +306,7 @@ export function pdDoPd(def, strana, zdroj, popis, spolecne = {}) {
   if (def.prevod === 'dohledani') {
     const d = spolecne.dohledano && spolecne.dohledano[def.klic];
     if (d && Number.isInteger(d.id) && d.id > 0) return { hodnota: d.id };
+    /* KL-I2 (#847): „vymazat“ (osoba vítěze nenalezena) vyřídil už začátek funkce (režim orgVitez). */
     if (d && d.duvod) return { duvod: String(d.duvod) };
     return { duvod: 'osobu / organizaci dohledá v Pipedrive až zápis', neovereno: true };
   }
@@ -390,6 +407,10 @@ export function pdZapisDealu(definice, strany, pole, spolecne = {}) {
   const mapa = (pole && pole.mapa) || {}, popisy = (pole && pole.popisy) || {};
   for (const def of definice || []) {
     if (!PD_SMER_ZAPIS.includes(def.smer)) continue;
+    /* KL-I1: splátky u zakázky jen PROJ → vymazat (null), jen když je deal má. */
+    if (def.mazatProj && mapa[def.klic] && pdSplatkaProjVymazat(def, strany, ((spolecne.deal && spolecne.deal.custom_fields) || {})[mapa[def.klic]])) {
+      custom_fields[mapa[def.klic]] = null; zapsano.push(def.klic); continue;
+    }
     for (const strana of ['ock', 'proj']) {
       if (!strany || !strany[strana]) continue;
       const r = pdDoPd(def, strana, strany[strana], mapa[def.klic] ? popisy[def.klic] : null, spolecne);
@@ -513,6 +534,14 @@ export function pdNanecisto(definice, strany, pole, spolecne = {}, zdroje = {}) 
   const radky = [];
   for (const def of definice || []) {
     if (!PD_SMER_ZAPIS.includes(def.smer) || !def.kl) continue;
+    /* KL-I1: splátky u zakázky jen PROJ — řádek „(vymaže se)“ (jen s hodnotou v dealu). */
+    if (def.mazatProj && mapa[def.klic] && cf && pdSplatkaProjVymazat(def, s, cf[mapa[def.klic]])) {
+      const popis = popisy[def.klic];
+      radky.push({ klic: def.klic, nazev: def.nazev, typ: popis ? popis.typ : (def.typ || []).join(' / '), strana: 'proj',
+        zdroj: 'PROJ: splátky nemá (Plán plateb PROJ)', hodnotaKalkulace: '', hodnota: null, hodnotaText: '(vymaže se)',
+        stav: 'zapise', duvod: PD_SPLATKY_PROJ_DUVOD, kolize: [], vCrm: pdZobraz(cf[mapa[def.klic]], popis, spolecne) });
+      continue;
+    }
     const tykaSe = pritomne.filter((k) => def.kl[k]);
     if (!tykaSe.length) continue;
     const popis = mapa[def.klic] ? popisy[def.klic] : null;
@@ -540,8 +569,10 @@ export function pdNanecisto(definice, strany, pole, spolecne = {}, zdroje = {}) 
         r.stav = 'zapise';
         r.hodnota = vybrano.v.hodnota;
         const dohl = def.prevod === 'dohledani' && spolecne.dohledano && spolecne.dohledano[def.klic];
-        r.hodnotaText = vybrano.v.hodnota === null ? '(vyprázdnit výběr)'
+        r.hodnotaText = vybrano.v.hodnota === null ? (vybrano.v.pozn ? '(vymaže se)' : '(vyprázdnit výběr)')
           : (dohl && dohl.text) ? String(dohl.text) : pdZobraz(vybrano.v.hodnota, popis, spolecne);
+        if (vybrano.v.pozn) r.duvod = vybrano.v.pozn;
+        else if (def.orgVitez && def.prevod === 'dohledani') r.duvod = PD_KONTAKT_VITEZ_PREPIS_TEXT;
       }
       if (def.prevod === 'dohledani' && vybrano.v.neovereno && popis) r.stav = 'neovereno';
     } else if (!mapa[def.klic]) {

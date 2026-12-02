@@ -119,15 +119,15 @@ else {
     /* ---------- 1b. zmrazení krycího listu a hlavičky ---------- */
     const vz = ulozena.varianty[0];
     test('#540 zámek: prodaná varianta = variantaProdana', fn('variantaProdana') && variantaProdana(vz) && !variantaProdana(stara.varianty[0]));
-    /* Příklad volného pole je kontakt zákazníka: pole SoD (číslo, datum podpisu)
-     * zůstávají po Prodáno volná do prvního tisku SoD (K37-N2, PB #547 —
-     * hlídá src/test_prodano_zamek.js). */
+    /* Příklad volného pole jsou odchylky: pole SoD zůstávají po Prodáno volná do
+     * prvního tisku SoD (K37-N2, KL-N2 #845) a kontakt zákazníka volný vždy —
+     * hlídá src/test_prodano_zamek.js a src/test_klp_n2_sod_po_prodeji.js. */
     test('#540 zámek: volné pole krycího listu (po CN editovatelné) je po Prodáno zmrazené',
-      zamekKryciPoleStav(stara.varianty[0], 'kryci', 'jmenoPrijmeni') === 'editovatelne' && zamekKryciPoleStav(vz, 'kryci', 'jmenoPrijmeni') === 'zmrazeno',
-      [zamekKryciPoleStav(stara.varianty[0], 'kryci', 'jmenoPrijmeni'), zamekKryciPoleStav(vz, 'kryci', 'jmenoPrijmeni')]);
+      zamekKryciPoleStav(stara.varianty[0], 'kryci', 'odchylky') === 'editovatelne' && zamekKryciPoleStav(vz, 'kryci', 'odchylky') === 'zmrazeno',
+      [zamekKryciPoleStav(stara.varianty[0], 'kryci', 'odchylky'), zamekKryciPoleStav(vz, 'kryci', 'odchylky')]);
     test('#540 zámek: i krycí list PROJ prodané varianty je zmrazený (odpovědná osoba — po CN jinak volná)',
       zamekKryciPoleStav(stara.varianty[0], 'kryciProj', 'odpovednyJmeno') === 'editovatelne' && zamekKryciPoleStav(vz, 'kryciProj', 'odpovednyJmeno') === 'zmrazeno');
-    const d1 = kopie(vz.data); d1.kryci = { hodnoty: { jmenoPrijmeni: 'Jiný Kontakt' } };
+    const d1 = kopie(vz.data); d1.kryci = { hodnoty: { odchylky: 'Jiný Kontakt' } };
     test('#540 zámek: serverové porovnání odeslané nabídky po Prodáno vidí změnu volného pole',
       zamekDataPorovnani(d1, vz) !== zamekDataPorovnani(vz.data, vz) && zamekDataPorovnani(d1, stara.varianty[0]) === zamekDataPorovnani(stara.varianty[0].data, stara.varianty[0]));
     const hl = kopie(ulozena); hl.ico = '87654321';

@@ -629,6 +629,8 @@ function prodOciste(p) {
   /* #826: ověření fáze dealu po zápisu { stav, cil, dal, kdy } (píše jen server). */
   const fz = pd.stav === 'zapsano' ? prodPdFazeOciste(p.pipedrive && p.pipedrive.faze) : null;
   if (fz) pd.faze = fz;
+  /* KL-N2 (#845): otisk podkladu zapsaného prodeje (16 hex, píše jen server). */
+  if (pd.stav === 'zapsano' && typeof p.pipedrive.podklad === 'string' && /^[0-9a-f]{16}$/.test(p.pipedrive.podklad)) pd.podklad = p.pipedrive.podklad;
   const o = { datum: p.datum, kdo: t(p.kdo), kdy: t(p.kdy), pipedrive: pd };
   /* VZ-E4 (#603, doplněk 2): komu se prodalo (id zákazníka) — bez něj by se
    * po obnově z otisku prodej přepojil na řídícího (E5b pojistka P1). */

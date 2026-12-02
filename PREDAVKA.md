@@ -19,7 +19,7 @@ Actions: #222 nad test v30.11.4 běží, další běh nad v30.11.5 ve frontě.
 
 ## Běžící dávky
 
-Dávka KLP ve vlastní větvi; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
+KLP v2.12.2; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
 ## Čeká na J. V.
 

@@ -1172,6 +1172,52 @@ function vzServerZakaznici(stara, zak, relace, volby) {
     const zz = VZ_ZASTUPCI_POLE.filter(k => vzText(p.zastupci[k]) !== vzText(n.zastupci[k]));
     if (zz.length) return { status: 409, chyba: vzSodZmrazenoText(p) + ' (' + zz.join(', ') + ').' };
   }
+  /* KLP S2 (revize Fable 1. 12. 2026): prodaná zakázka (uložená i ukládaná) —
+   * údaje zákazníků, kteří nevyhráli (další zákazníci), se nemění: UI je
+   * zamyká (vzSmiMenit), server dosud ne. Vítěz (řídící) se řídí zámkem
+   * hlavičky (zástupci do tisku SoD volní, ZAMEK_PRODANO_ZAK_VOLNE). */
+  const prodana = z => !!z && typeof prodStav === 'function' && !!prodStav(z);
+  if (!o.obnova && prodana(stara) && prodana(zak)) {
+    for (const n of ted) {
+      if (n.ridici) continue;
+      const p = predIds.get(n.id);
+      if (!p) continue;
+      const zm = VZ_HLAVICKA_POLE.filter(k => vzText(p.hlavicka[k]) !== vzText(n.hlavicka[k]))
+        .concat(VZ_ZASTUPCI_POLE.filter(k => vzText(p.zastupci[k]) !== vzText(n.zastupci[k])));
+      if (zm.length) return { status: 409, chyba: 'zakázka je prodaná — údaje zákazníka „' + (vzText(p.hlavicka.objednatel).trim() || p.id)
+        + '", který nevyhrál, se už nemění (' + zm.join(', ') + ').' };
+    }
+  }
+  return null;
+}
+
+/* KLP N1 (revize Fable 1. 12. 2026): ruční hodnoty krycího listu jen pro
+ * EXISTUJÍCÍ zákazníky — pod neexistujícím id („z9“) by zámek prodané varianty
+ * volné pole pustil (zamekDataPorovnani) a uložil se nikomu nepatřící údaj.
+ * Hodnoty odstraněného zákazníka v zamčené variantě (doklad) zůstat smějí,
+ * jen beze změny proti uložené verzi. Běží VŽDY (i s vypnutou funkcí víc
+ * zákazníků — zakazka_kontrola vzServerKontrola), obnova beze změny.
+ * Vrací { status, chyba } nebo null. */
+function vzServerKlHodnoty(stara, zak, volby) {
+  if ((volby || {}).obnova || !zak || typeof zak !== 'object') return null;
+  /* Jen id zákazníků (bez skládání hlaviček — tvar dat ještě nemusí být ověřený). */
+  const tedIds = new Set([vzObj(zak.vzRidici) && typeof zak.vzRidici.id === 'string' ? zak.vzRidici.id : VZ_RIDICI_ID]
+    .concat((Array.isArray(zak.dalsiZakaznici) ? zak.dalsiZakaznici : []).filter(d => vzObj(d) && typeof d.id === 'string').map(d => d.id)));
+  const sVar = id => ((stara && Array.isArray(stara.varianty)) ? stara.varianty : []).find(x => vzObj(x) && x.id === id);
+  for (const v of (Array.isArray(zak.varianty) ? zak.varianty : [])) {
+    if (!vzObj(v) || !vzObj(v.data)) continue;
+    for (const list of ['kryci', 'kryciProj']) {
+      const hz = vzObj(v.data[list]) && vzObj(v.data[list].hodnotyZakaznika) ? v.data[list].hodnotyZakaznika : null;
+      if (!hz) continue;
+      const sv = sVar(v.id);
+      const shz = sv && vzObj(sv.data) && vzObj(sv.data[list]) && vzObj(sv.data[list].hodnotyZakaznika) ? sv.data[list].hodnotyZakaznika : {};
+      for (const id of Object.keys(hz)) {
+        if (tedIds.has(id)) continue;
+        if (JSON.stringify(shz[id]) !== JSON.stringify(hz[id]))
+          return { status: 400, chyba: 'krycí list nese údaje zákazníka ' + id + ', který v zakázce není.' };
+      }
+    }
+  }
   return null;
 }
 
@@ -1527,6 +1573,37 @@ function vzProdejPredPo(zak, id, varId) {
   ];
 }
 
+/* KL-N2 (#845, doporučení J. V. 1. 12. 2026): před Prodáno zákazníkovi
+ * upozornit, které údaje smlouvy o dílo má v krycím listu prázdné (ruční
+ * hodnoty KL se vedou po zákaznících, VZ-E3 — vítěz má často jen předvyplnění).
+ * Jen informace (po prodeji je jde doplnit do tisku SoD, ZAMEK_PRODANO_SOD_POLE).
+ * Pole bez předvyplnění; vrací popisky polí, nebo []. */
+const VZ_PRODEJ_SOD_KONTROLA = {
+  kryci: ['sodMistoPlneni', 'sodPokutaDenni', 'objPodpis2Jmeno', 'objPodpis2Funkce', 'objKopie1', 'objKopie2'],
+  kryciProj: ['sodpSpravniPoplatky', 'sodpPokutaDenni', 'objPodpis2Jmeno', 'objPodpis2Funkce', 'objKopie1', 'objKopie2'],
+};
+function vzProdejSodPrazdna(zak, id, varId) {
+  const z = vzZakaznik(zak, id);
+  if (!z) return [];
+  const vid = varId == null || varId === '' ? z.varianta : String(varId);
+  const v = ((zak && zak.varianty) || []).find(x => x && String(x.id) === vid);
+  if (!v || !vzObj(v.data)) return [];
+  const out = [];
+  [['kryci', typeof KRYCI_SEKCE !== 'undefined' ? KRYCI_SEKCE : null], ['kryciProj', typeof KRYCI_PROJ_SEKCE !== 'undefined' ? KRYCI_PROJ_SEKCE : null]]
+    .forEach(([list, sekce]) => {
+      /* Jen krycí list strany, která se počítá (vyřazená strana se netiskne, D6g). */
+      const vyr = typeof zakazkaVyrazenaStrana === 'function' ? zakazkaVyrazenaStrana(zak) : '';
+      if (!Array.isArray(sekce) || vyr === (list === 'kryci' ? 'ock' : 'proj')) return;
+      VZ_PRODEJ_SOD_KONTROLA[list].forEach(pid => {
+        const r = vzKlRucni(vzObj(v.data[list]) ? v.data[list] : null, z.id, pid);
+        if (r !== undefined && String(r).trim() !== '') return;
+        const pole = sekce.reduce((a, s) => a || ((s && s.pole) || []).find(p => p && p.id === pid), null);
+        if (pole && out.indexOf(pole.label) < 0) out.push(String(pole.label).replace(/^—\s*/, ''));
+      });
+    });
+  return out;
+}
+
 /* SERVER — prodej u zákazníka (volá prodServer u NOVÉHO prodeje varianty `v`;
  * `zadany` = prodano.zakaznik z požadavku). Jeden zákazník → klíč pryč (dnešek).
  * Víc zákazníků: zákazník musí existovat a varianta mu musela odejít (razítka
@@ -1854,6 +1931,6 @@ if (typeof module !== 'undefined' && module.exports)
     vzKlVlastni, vzKlZapis, vzKlZmrazeno, vzKlOznacPole, vzKlRucni, vzKlZapisRucni, vzKlOdstranZakaznika, vzKlUklid,
     vzTiskyHistorie, vzOdeslanoKdykoli, vzNecoOdeslano, vzOdstranKolapsDuvod, vzKlPoleZakaznika, vzKlZafixuj, vzKlJenZakaznika,
     vzVariantaBezCizichKl, vzRidiciSmiMenit, vzProdanaVarianta, vzProdanoKomu, vzRidiciZamceno, vzVariantaOdeslanaKomu, vzProdejNelze,
-    vzProdej, vzObnov, vzProdejPredPo, vzProdejServer, vzServerRidici, vzServerKolaps, vzTypSmluvni, vzTiskKomuDokumentu, vzKlSdilenaText,
+    vzProdej, vzObnov, vzServerKlHodnoty, vzProdejPredPo, vzProdejSodPrazdna, VZ_PRODEJ_SOD_KONTROLA, vzProdejServer, vzServerRidici, vzServerKolaps, vzTypSmluvni, vzTiskKomuDokumentu, vzKlSdilenaText,
     VZ_T1_DRUHY, vzVariantaKomu, vzVariantaDruh, vzT1Stitek, vzT1PopisVarianty, vzT1Kandidati, vzT1Nastav, vzIcoNorm,
     vzOrgDealuId, vzOrgNesedi, vzOrgNesediText, vzServerInvariant, VZ_T1_OBNOVTE, VZ_ORG_DEALU_POLE, vzOrgDealuNorm, vzOrgDealuZnama };

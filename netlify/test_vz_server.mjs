@@ -791,6 +791,33 @@ const dnes = G.objDnes();
   const r = await opakuj({ g }, a => { delete a.vzRidici; delete a.dalsiZakaznici; }, cA);
   test('E4 doplněk 3: odstranění z1 po výměně řídícího (zbyde B, něco odešlo) i administrátorem → 409, úložiště beze změny',
     r.status === 409 && /vrátila k jednomu zákazníkovi/.test(r.chyba || '') && ulozeno(r0.soubor) === pred, { status: r.status, chyba: r.chyba }); }
+/* KLP otázka E (J. V. 1. 12. 2026, revize Fable S2): po prodeji zákazníkovi B
+ * (výměna řídícího) smí vítěz doplnit / opravit zástupce (kontakty) až do tisku
+ * SoD; banka vítěze, údaje zákazníka, který nevyhrál, a po tisku SoD vše 409/400. */
+{ const o = await sOdeslanouB('KLP E vítěz', cO);
+  const rP = await opakuj(o, a => { a.varianty[0].prodano = { datum: dnes, zakaznik: 'z2' }; });
+  test('KLP E (příprava) prodej B → 200, B je řídící', rP.status === 200 && ulozenoObj(o.soubor).vzRidici.id === 'z2', { status: rP.status, chyba: rP.chyba });
+  let g = await nacti(o.soubor, cO);
+  const r1 = await opakuj({ g }, a => { a.zastupci = Object.assign({}, a.zastupci, { smluvniEmail: 'vitez.smluvni@priklad.cz', obchodniJmeno: 'Vítěz Obchodní' }); });
+  test('KLP E po prodeji B: zástupci vítěze (smluvní e-mail, obchodní jméno) → 200',
+    r1.status === 200 && ulozenoObj(o.soubor).zastupci.smluvniEmail === 'vitez.smluvni@priklad.cz', { status: r1.status, chyba: r1.chyba });
+  g = await nacti(o.soubor, cO);
+  let pred = ulozeno(o.soubor);
+  const r2 = await opakuj({ g }, a => { a.zastupci = Object.assign({}, a.zastupci, { banka: 'Podstrčená banka' }); });
+  test('KLP E po prodeji B: banka vítěze → odmítnuto, úložiště beze změny', r2.status >= 400 && ulozeno(o.soubor) === pred, { status: r2.status, chyba: r2.chyba });
+  g = await nacti(o.soubor, cO);
+  const r3 = await opakuj({ g }, a => { const d = a.dalsiZakaznici.find(x => x.id === 'z1'); d.zastupci = Object.assign({}, d.zastupci, { smluvniEmail: 'porazeny@priklad.cz' }); });
+  test('KLP E po prodeji B: zástupci zákazníka, který nevyhrál (A) → odmítnuto', r3.status >= 400 && ulozeno(o.soubor) === pred, { status: r3.status, chyba: r3.chyba });
+  g = await nacti(o.soubor, cO);
+  const r4 = await opakuj({ g }, a => { const d = a.dalsiZakaznici.find(x => x.id === 'z1'); d.hlavicka = Object.assign({}, d.hlavicka, { objednatel: 'Jiný název A' }); });
+  test('KLP E po prodeji B: název zákazníka, který nevyhrál → odmítnuto', r4.status >= 400 && ulozeno(o.soubor) === pred, { status: r4.status, chyba: r4.chyba });
+  /* tisk SoD vítězi */
+  g = await nacti(o.soubor, cO);
+  const r5 = await opakuj({ g }, a => { zamkni(a, a.varianty[0], { id: 'z2' }); const t = a.varianty[0].zamek.tisky; t[t.length - 1].typ = 'sod'; });
+  test('KLP E (příprava) tisk SoD vítězi → 200', r5.status === 200, { status: r5.status, chyba: r5.chyba });
+  g = await nacti(o.soubor, cO); pred = ulozeno(o.soubor);
+  const r6 = await opakuj({ g }, a => { a.zastupci = Object.assign({}, a.zastupci, { smluvniEmail: 'po.sod@priklad.cz' }); });
+  test('KLP E po tisku SoD vítězi: zástupci vítěze → 409', r6.status === 409 && ulozeno(o.soubor) === pred, { status: r6.status, chyba: r6.chyba }); }
 await vypinac({ viceZakazniku: false });
 
 console.log(`\n${ok} OK, ${fail} FAIL`);

@@ -46,11 +46,12 @@ import { pdPoznamkaObsah } from '../lib/pd_poznamka.mjs';
 import { pdPoleMapa } from './pd_pole.mjs';
 import { pdNanecistoStrana } from './pd_nanecisto.mjs';
 import {
-  pdProdejStrany, pdProdejZmeny, pdProdejCnSedi, pdProdejOtisk, pdProdejOznacRadky, pdProdejStavZaznam, pdProdejPrevzetiText,
+  pdProdejStrany, pdProdejZmeny, pdProdejCnSedi, pdProdejOtisk, pdProdejPodkladOtisk, pdProdejOznacRadky, pdProdejStavZaznam, pdProdejPrevzetiText,
   pdProdejPrevzetiCeka, pdProdejChybaVeta, PD_PRODEJ_SOD_KC_TEXT, PD_PRODEJ_STROP, PD_PRODEJ_VOLANI_MS, PD_PRODEJ_CELKEM_MS,
   pdProdejFazeCil, pdProdejFazeVerdikt, pdProdejFazeDalsi, PD_PRODEJ_FAZE_VRACENA, PD_PRODEJ_OVERENI_MS, PD_PRODEJ_OVERENI_PRVNI_MS,
   PD_PRODEJ_HODINY,
 } from '../lib/pd_prodej.mjs';
+import { pdKontaktyVitezRezim, pdKontaktyVitezDefinice, pdKontaktyVitezOsoba } from '../lib/pd_kontakty_vitez.mjs';
 import { pdMenaZmena, pdMenaRadky, pdMenaPotvrzeno, pdMenaChyba, PD_MENA_KOD } from '../lib/pd_mena.mjs';
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
@@ -148,13 +149,13 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
 
   /* Výsledek pokusu o zápis do záznamu prodeje a protokolu (jen akce „zapis“).
    * Zahájené převzetí (S1) se drží, dokud zápis neskončí „zapsano“. */
-  const zaznamenej = async (stav, duvod, veta, prevzetiNove = null, faze = null) => {
+  const zaznamenej = async (stav, duvod, veta, prevzetiNove = null, faze = null, podkladOtisk = '') => {
     const v = await vyhradne('zakazky/z/' + soubor, async () => {
       const zak = await s.cti('z/' + soubor);
       const p = zak ? G.prodStav(zak) : null;
       if (!p || p.v.id !== variantaId) return {};   // prodej mezitím odemčen — nic se nepřipisuje
       p.v.prodano.pipedrive = pdProdejStavZaznam(stav, duvod, new Date(PD_PRODEJ_HODINY.ted()).toISOString(),
-        prevzetiNove || pdProdejPrevzetiCeka(p.v.prodano), faze);
+        prevzetiNove || pdProdejPrevzetiCeka(p.v.prodano), faze, podkladOtisk);
       pdProtokol(zak, kdo, veta);
       const razitko = ULO.uloRazitkoNove();
       zak.uloRazitko = razitko;
@@ -214,10 +215,18 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
   if (podklad.chyba) return json({ ok: false, chyba: podklad.chyba }, 409);
   /* PD2: osoby / organizace pro pole „jen do prázdného“ (souběžně, pod lhůtou;
    * při zápisu z dealu čteného ve výhradní sekci — ID jdou do PATCH a otisku). */
-  const dohl = await pdDohledej(POLE_DEALU, podklad.strany, pole, dealData, (c, o) => zavolej(c, o));
-  const v = pdZamyslenyZapis(POLE_DEALU, podklad.strany, pole,
+  /* KL-I2 (#847): po prodeji jinému zákazníkovi (organizace dealu = vítěz, zapsal
+   * ji server) se kontakty přepíší na osoby vítěze — i vyplněná pole. */
+  const kontakty = pdKontaktyVitezRezim(ulozena, dealData, deal, G);
+  const definice = kontakty.aktivni ? pdKontaktyVitezDefinice(POLE_DEALU, kontakty.org) : POLE_DEALU;
+  const dohl = await pdDohledej(definice, podklad.strany, pole, dealData, (c, o) => zavolej(c, o));
+  const v = pdZamyslenyZapis(definice, podklad.strany, pole,
     { uzivatele, mena: 'CZK', deal: dealData, dohledano: dohl.dohledano, dnes: pdDnesPraha() },
     { faze: 'prodano', fazeSeznam, fazeKonfigurace: pdFazeKonfigurace() }, zdroje);
+  const osobaRadek = pdKontaktyVitezOsoba(kontakty, dohl.dohledano, dealData, v.patch);
+  if (osobaRadek) v.radky.push(osobaRadek);
+  else if (kontakty.duvod) v.radky.push({ klic: 'kontaktyVitez', nazev: 'Kontakty dealu (vítěz)', typ: 'info', strana: '', zdroj: 'Prodáno jinému zákazníkovi',
+    hodnotaKalkulace: '', hodnota: null, hodnotaText: '', stav: 'ponechano', duvod: kontakty.duvod, kolize: [], vCrm: '' });
   const zmeny = v.patch ? pdProdejZmeny(v.patch, dealData) : { patch: null, klice: [], hodnota: false, faze: false };
   if (zmeny.patch && zmeny.patch.status !== undefined) delete zmeny.patch.status;   // #545: stav nikdy (pojistka)
   const mapa = (pole && pole.mapa) || {};
@@ -238,13 +247,17 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
     zdroj: 'OCK: tisk smlouvy o dílo v Kč', hodnotaKalkulace: '', hodnota: null, hodnotaText: '', stav: 'ponechano',
     duvod: PD_PRODEJ_SOD_KC_TEXT, kolize: [], vCrm: '', posle: false });
   const zapsanoNazvy = radky.filter((r) => r.posle).map((r) => r.nazev);
+  /* KL-N2 (#845, U2.1): podklad (krycí list) se od posledního zápisu změnil? */
+  const podkladOtisk = pdProdejPodkladOtisk(podklad.strany);
+  const pdUlozeny = (prod.prodano && prod.prodano.pipedrive) || {};
+  const podkladZmenen = pdUlozeny.stav === 'zapsano' && !!pdUlozeny.podklad && pdUlozeny.podklad !== podkladOtisk;
 
   if (akce === 'nahled') {
     pdProdejLog(deal, akce, 'nahled', zapsanoNazvy.length);
     return json({ ok: true, rezim: pdRezim(), deal: { id: dealData.id, nazev: dealData.title || '', stav: dealData.status || '',
       faze: dealData.stage_id || null }, radky, souhrn: v.souhrn, duvody: v.duvody, zastaveno: zastaveno || '',
     cizi: cizi ? { cislo: cizi } : null, otisk, zapisPovolen: pdZapisPovolen(), nicKZapisu: !zmeny.patch, zmenaMeny,
-    hodnotaZdroj: podklad.zdrojCeny.ock === 'sod' ? 'sod' : 'nabidka', varovani });
+    hodnotaZdroj: podklad.zdrojCeny.ock === 'sod' ? 'sod' : 'nabidka', podkladZmenen, varovani });
   }
 
   /* ---------- ZÁPIS ---------- */
@@ -294,7 +307,7 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
     + (prevzetiOd ? 'deal PŘEVZAT od nabídky ' + prevzetiOd + (cizi ? '' : ' (dokončeno po nepotvrzeném pokusu)') + '; ' : '')
     + (zapsanoNazvy.length ? 'zapsáno — ' + zapsanoNazvy.map((n) => (fazeCil && n === fazeNazev ? n + ' (ověří se čtením dealu)' : n)).join(', ')
       : 'deal už měl všechny hodnoty, nic se neměnilo');
-  const razitko = await zaznamenej('zapsano', '', veta, null, fazeCil);
+  const razitko = await zaznamenej('zapsano', '', veta, null, fazeCil, podkladOtisk);
   pdProdejLog(deal, akce, 'zapsano', zapsanoNazvy.length, !!prevzetiOd);
   return json({ ok: true, stav: 'zapsano', zapsano: hlaseno, prevzato: !!prevzetiOd, razitko, varovani,
     ...(fazeCil ? { faze: 'overuje', overeniZaMs: PD_PRODEJ_OVERENI_PRVNI_MS } : {}) });

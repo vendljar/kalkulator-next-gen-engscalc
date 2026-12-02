@@ -126,7 +126,11 @@ export function pdProdejZmeny(patch, deal) {
   }
   let faze = false;
   if (patch.stage_id !== undefined && Number(patch.stage_id) !== Number(d.stage_id)) { out.stage_id = patch.stage_id; faze = true; }
-  return { patch: Object.keys(out).length ? out : null, klice, hodnota, faze };
+  /* KL-I2 (#847): kontaktní osoba dealu (jen v režimu přepisu kontaktů vítěze). */
+  let osoba = false;
+  const osobaDnes = Number(d.person_id && typeof d.person_id === 'object' ? d.person_id.value : d.person_id) || 0;
+  if (patch.person_id !== undefined && (Number(patch.person_id) || 0) !== osobaDnes) { out.person_id = patch.person_id; osoba = true; }
+  return { patch: Object.keys(out).length ? out : null, klice, hodnota, faze, osoba };
 }
 
 /* Vlastník dealu podle čísla nabídky v dealu (#115 varianta B, J. V. 27. 10.):
@@ -140,6 +144,12 @@ export function pdProdejCnSedi(cisloZakazky, cnDealu, zak) {
   const v = pdWebhookCisloVarianta(cn);
   /* #832: jen existující varianta (dřív prošla i neexistující „.7“). */
   return v.pripona > 0 && pdWebhookVariantaPripona(zak, v.pripona) && pdWebhookCisloSedi(cisloZakazky, v.zaklad, zak);
+}
+
+/* KL-N2 (#845): otisk podkladu zápisu prodeje (strany krycího listu, hodnota,
+ * kalendář) — jen 16 hex, bez hodnot. Do záznamu prodeje při „zapsano“. */
+export function pdProdejPodkladOtisk(strany) {
+  return createHash('sha256').update(JSON.stringify(strany || null)).digest('hex').slice(0, 16);
 }
 
 /* Otisk toho, co obchodník v náhledu potvrdil: deal, jeho update_time
@@ -158,6 +168,7 @@ export function pdProdejOznacRadky(radky, mapa, zmeny) {
     let posle = false;
     if (r.stav === 'zapise') {
       if (r.klic === 'hodnotaDealu') posle = !!zmeny.hodnota;
+      else if (r.klic === 'osobaDealu') posle = !!zmeny.osoba;   // KL-I2
       else if (r.klic === 'fazeDealu') posle = !!zmeny.faze;
       else posle = !!(mapa && mapa[r.klic] && zmenena.has(mapa[r.klic]));
     }
@@ -170,8 +181,11 @@ export function pdProdejOznacRadky(radky, mapa, zmeny) {
 /* Stav zápisu do záznamu prodeje (v.prodano.pipedrive). `prevzeti` = zahájené
  * převzetí dealu { od: cizí CN, kdy } (revize PV S1) — zapisuje se PŘED PATCH
  * a drží se, dokud zápis neskončí „zapsano“ (pak se doplní poznámka k dealu). */
-export function pdProdejStavZaznam(stav, duvod, kdy = new Date().toISOString(), prevzeti = null, faze = null) {
+export function pdProdejStavZaznam(stav, duvod, kdy = new Date().toISOString(), prevzeti = null, faze = null, podklad = '') {
   const o = { stav, kdy };
+  /* KL-N2 (#845, revize poradce U2.1): otisk podkladu zapsaného prodeje — po
+   * doplnění SoD polí krycího listu náhled pozná, že se podklad od zápisu změnil. */
+  if (stav === 'zapsano' && typeof podklad === 'string' && /^[0-9a-f]{16}$/.test(podklad)) o.podklad = podklad;
   /* #826: ověření fáze po zápisu (jen u „zapsano“; tvar hlídá prodPdFazeOciste). */
   if (stav === 'zapsano' && faze && typeof faze === 'object') o.faze = faze;
   if (stav === 'chyba') o.duvod = String(duvod || 'zápis se nepovedl').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, PD_PRODEJ_DUVOD_MAX);

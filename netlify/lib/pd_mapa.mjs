@@ -116,9 +116,12 @@ export const POLE_DEALU = [
   /* Jen OCK. PROJ má proměnný plán plateb a jeho platby nese „Platební
    * kalendář SoD PROJ"; zálohu PROJ kalkulátor neposílá ani u nabídky
    * z doby před plánem (rozhodnutí J. V. 23. 10. 2026, #512). */
-  D('zaloha1Proc', 'První splátka (%)', 'procento', { ock: 'zaloha1' }, 'zapis'),
-  D('faktura2Proc', 'Druhá splátka (%)', 'procento', { ock: 'faktura2' }, 'zapis'),
-  D('fakturaKoncProc', 'Třetí splátka (%)', 'procento', { ock: 'fakturaKonc' }, 'zapis'),
+  /* KL-I1 (#846, J. V. 1. 12. 2026): údaje dealu se řídí kalkulací — u zakázky
+   * jen PROJ (bez strany OCK) se splátky, které vyplnila automatizace při
+   * založení dealu (50 / 40), VYMAŽOU (`mazatProj`, pd_prevod.mjs). */
+  D('zaloha1Proc', 'První splátka (%)', 'procento', { ock: 'zaloha1' }, 'zapis', { mazatProj: true }),
+  D('faktura2Proc', 'Druhá splátka (%)', 'procento', { ock: 'faktura2' }, 'zapis', { mazatProj: true }),
+  D('fakturaKoncProc', 'Třetí splátka (%)', 'procento', { ock: 'fakturaKonc' }, 'zapis', { mazatProj: true }),
   D('zarukaMesicu', 'Doba trvání záruky (počet měsíců)', 'cislo', { ock: 'zarukaMesicu' }, 'zapis'),
   D('zadrzneProc', 'Zádržné – do odstranění VaN', 'volba', { ock: ['zadrzne', 'zadrzneProc'] }, 'zapis',
     { prevod: 'zadrzne' }),
