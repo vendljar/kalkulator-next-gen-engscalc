@@ -8769,7 +8769,8 @@
       "detail": "Kontrolní seznam A (ověřeno na testu), B (rozhodnutí J. V.), C (den spuštění) v podklady/PIPEDRIVE_SPUSTENI.md; koordinace ho zrcadlí v kokpitu.",
       "hotovoKdyz": "všechny kroky C ☑, kouřová zkouška na skutečném dealu OK",
       "cekaNa": "J. V.: seznam polí pro #597 a uživatel tokenu (B1, B2)",
-      "bezi": "test v25.11.1 ověřen; dávky MD a PD2 (A10), 25. 11. 2026"
+      "bezi": "test v25.11.1 ověřen; dávky MD a PD2 (A10), 25. 11. 2026",
+      "pozn": "2. 12.: zapnout až s #850 a #857 (Nepřenesené do Pipedrive)."
     },
     {
       "id": "737",
@@ -10588,6 +10589,28 @@
       "nazev": "Kolo dávky tiše přeskočí testy v prohlížeči, když kontrola verze selže před sestavením (chybí dist/)",
       "proc": "2. 12. 2026: KLP hlásila zelené kolo s 487 sadami místo ~600 — kontrola verze (verzi dávka nezvyšuje) spadla před buildem a spust_testy --smoke harnessy přeskočil („chybí dist“). V integraci pak 3 harnessy selhaly. Oprava: sestavit i při chybě kontroly verze, nebo přeskočení harnessů hlásit jako chybu kola.",
       "cekaNa": "koordinace: zařadit do dávky nástrojů kola (svěřené rozhodnutí)"
+    },
+    {
+      "id": "857",
+      "alias": [
+        "PN"
+      ],
+      "typ": "davka",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "vysoka",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Nepřenesené do Pipedrive: tisk vždy, informační okno, úplný záznam v připomínkách a ruční dohrání do dealu",
+      "proc": "J. V. 2. 12. 2026: systém musí fungovat i bez navázaného dealu a při výpadku Pipedrive. Spouštěč: tisk/odeslání bez dealu (stará ruční řada), chyba spojení, zápis vrácený Pipedrive (např. automatizace Povinný kontakt v5), odmítnutí serverem. Tisk proběhne vždy, pak okno „nepřeneslo se … záznam v připomínkách“. Záznam typu „Pipedrive – nepřeneseno“ u zakázky i v databázi připomínek: zakázka, varianta, číslo, deal, kdo/kdy, druh zápisu, pole a hodnoty k zápisu, chyba. Vidí obchodník u svých zakázek, vedoucí a administrátor všechny; „Dohrát do Pipedrive“ (náhled dnes/nově, u nabídky bez dealu nejdřív navázat — NAV-A) smí administrátor a vedoucí. Žádné automatické opakování — jen záznam a ruční dohrání. Stará ruční řada bez dealu zůstává natrvalo (31. 1. 2027 neplatí).",
+      "zavisi": [
+        {
+          "id": "850",
+          "typ": "doporuceno",
+          "proc": "po #850, před zapnutím Pipedrive na main (#730)"
+        }
+      ],
+      "cekaNa": "koordinace: dávka po #850, před zapnutím Pipedrive na main; nová mez schválí J. V."
     }
   ],
   "meta": {

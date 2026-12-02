@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 2. 12. 2026 | Tisk nabídky nesmí nikdy záviset na Pipedrive: bez dealu (stará ruční řada natrvalo, 31. 1. 2027 neplatí) i při výpadku komunikace se tiskne; nepřenesené vyvolá informační okno a úplný záznam „Pipedrive – nepřeneseno“ u zakázky i v připomínkách; obchodník vidí své, vedoucí a admin všechny; dohrát do dealu smí administrátor a vedoucí (náhled + potvrzení); bez automatického opakování. Dávka #857 po #850, před zapnutím Pipedrive na main. | #857, #850, #730 |
 | 2. 12. 2026 | Další sloučení test → main 3. 12. (po zkoušce KLP na testu, před #850); propojení s Pipedrive na main (#730 C3–C9) zapnout až s #850. Kolegu administrátora (#629) jmenuje J. V. v druhé polovině týdne 7.–11. 12. | #730, #850, #629 |
 | 2. 12. 2026 | Kokpit: testovací a poradenská sezení se nezobrazují, místo nich jedna položka „Co se právě testuje“; pole Zbývá vždy jako délka + konec. | kokpit |
 | 2. 12. 2026 | #577 noční kopie zálohy na Disk skriptem Apps Script nastavena (J. V. 1. 12.: token KNG_DISK_TOKEN, spouštěč 6:00–7:00); první kopie 2. 12. ověřena. | #577 |
