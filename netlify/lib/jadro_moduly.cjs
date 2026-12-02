@@ -40,6 +40,7 @@ Object.assign(globalThis, require('../../src/engine.js'));
 Object.assign(globalThis, require('../../src/vice_sachet.js'));   // VS #570: obal výpočtu víc šachet (vypocetZ)
 Object.assign(globalThis, require('../../src/engine_proj.js'));
 Object.assign(globalThis, require('../../src/techspec.js'));
+Object.assign(globalThis, require('../../src/cislo_deal.js'));   // #850: číslo nabídky z čísla dealu Pipedrive
 Object.assign(globalThis, require('../../src/zakazka.js'));
 Object.assign(globalThis, require('../../src/uloziste.js'));
 Object.assign(globalThis, require('../../src/zamek.js'));

@@ -187,9 +187,23 @@ export function pdPrepojeniStavZakazky(zak, G = globalThis) {
 
 /* Posouzení zakázky: navázání (krok A), přepojení (krok B), nebo odmítnutí.
  * → { rezim: 'navazani' } | { rezim: 'prepojeni', stary, stav } | { odmitnuti }. */
+/* #850 (O9, J. V. 1. 12. 2026): kalkulace s číslem z dealu n, která se
+ * navazuje / přepojuje na jiný deal. Odeslanou přepojí jen administrátor
+ * (výjimka z NAV-B: vedoucí ne), neodeslaná dostane štítek „k odstranění“.
+ * → null (netýká se) | { odmitnuti } | { ztrata } (cdZtrataDealu). */
+export function pdCisloZDealuPosud(zak, deal, relace, G = globalThis) {
+  const z = typeof G.cdZtrataDealu === 'function' ? G.cdZtrataDealu(zak, deal) : { tyka: false };
+  if (!z || !z.tyka) return null;
+  if (z.jenAdmin && !(relace && relace.role === 'Administrátor'))
+    return { odmitnuti: odmitni(403, 'Kalkulace nese číslo z dealu ' + z.deal + ' a nabídka z ní už odešla — na jiný deal ji přepojí jen administrátor. Nic se nezměnilo.', 'cisloZDealu') };
+  return { ztrata: z };
+}
+
 export function pdPrepojeniPosud(zak, deal, relace, normDeal, G = globalThis) {
   const k = pdNavazaniKontrolaZakazky(zak, deal, relace, normDeal);
-  if (!k) return { rezim: 'navazani' };
+  const cd = (k && k.kod !== 'jinyDeal') ? null : pdCisloZDealuPosud(zak, deal, relace, G);
+  if (cd && cd.odmitnuti) return { odmitnuti: cd.odmitnuti };
+  if (!k) return { rezim: 'navazani', ...(cd ? { cisloZDealu: cd.ztrata } : {}) };
   if (k.kod !== 'jinyDeal') return { odmitnuti: k };
   const n = typeof normDeal === 'function' ? normDeal : (x) => String(x == null ? '' : x).trim();
   const ziva = pdVazbaZiva(zak, n);
@@ -199,7 +213,7 @@ export function pdPrepojeniPosud(zak, deal, relace, normDeal, G = globalThis) {
    * prodejem — přepojí administrátor i vedoucí obchodu (role hlídá
    * pdNavazaniKontrolaZakazky výš); stav slouží jen upozornění v náhledu. */
   const stav = pdPrepojeniStavZakazky(zak, G);
-  return { rezim: 'prepojeni', stary, stav };
+  return { rezim: 'prepojeni', stary, stav, ...(cd ? { cisloZDealu: cd.ztrata } : {}) };
 }
 
 /* Odkaz ve starém dealu: 'nas' | 'cizi' | 'prazdne' | 'nenalezen'. */

@@ -28,9 +28,14 @@ const OBJ_PROJ_NAZEV = 'Objednávka / Smlouva';
 
 /* Číslo objednávky z čísla nabídky: část „CN" (oddělená pomlčkou) → „OBJ".
  * Mezery se zahodí jako v CISLO_NABIDKY nabídky. Bez části „CN" vrací ''. */
+const _CD_OBJ = (typeof cdObjCislo !== 'function' && typeof module !== 'undefined' && typeof require === 'function')
+  ? require('./cislo_deal.js') : null;
 function objednavkaProjCislo(cisloNabidky) {
   const c = String(cisloNabidky == null ? '' : cisloNabidky).replace(/\s+/g, '');
   if (!c) return '';
+  /* #850 (O4): číslo z dealu → předpona OBJ- (OBJ-OVP-CN-445, OBJ-OVP-CN-445.2). */
+  const fObj = typeof cdObjCislo === 'function' ? cdObjCislo : (_CD_OBJ ? _CD_OBJ.cdObjCislo : null);
+  if (fObj) { const d = fObj(c); if (d) return d; }
   const casti = c.split('-');
   const i = casti.findIndex(x => x.toUpperCase() === 'CN');
   if (i < 0) return '';

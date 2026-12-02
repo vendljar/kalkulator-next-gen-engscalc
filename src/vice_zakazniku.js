@@ -564,10 +564,16 @@ function vzPismenoPohledu(zak) {
 
 /* Číslo + písmeno zákazníka: „…9940" → „…9940-B", „…9940.2" → „…9940.2-B".
  * Prázdné číslo nebo bez písmene → beze změny. */
+/* #850 (J. V. 1. 12. 2026): číslo z dealu (OPR-CN-445) nese písmeno za TEČKOU
+ * a vždy s číslem varianty: OPR-CN-445.1.B, OPR-CN-445.2.B (cdSPismenem). */
+const _CD_VZ = (typeof cdSPismenem !== 'function' && typeof module !== 'undefined' && typeof require === 'function')
+  ? require('./cislo_deal.js') : null;
+function _vzCd(n) { return (typeof globalThis !== 'undefined' && typeof globalThis[n] === 'function') ? globalThis[n] : (_CD_VZ ? _CD_VZ[n] : null); }
 function vzCisloSPismenem(cislo, pismeno) {
   const c = vzText(cislo);
   /* Nedopsaná předloha čísla („2026 - OPR - CN - ") písmeno nedostane (jako příponu varianty). */
   if (typeof hlavickaVyplneno === 'function' && !hlavickaVyplneno(c.trim())) return c;
+  if (_vzCd('cdSPismenem')) { const d = _vzCd('cdSPismenem')(c, pismeno); if (d) return d; }
   return (c.trim() && typeof pismeno === 'string' && VZ_PISMENO_TVAR.test(pismeno)) ? c.replace(/\s+$/, '') + '-' + pismeno : c;
 }
 
@@ -575,6 +581,9 @@ function vzCisloSPismenem(cislo, pismeno) {
  * Písmeno se pozná jen za číslicí: „…9940-B", „…9940.2-B". */
 function vzCisloRozloz(cislo) {
   const c = vzText(cislo).trim();
+  /* #850: číslo z dealu „OPR-CN-445.1.B" → základ „OPR-CN-445", „….2.B" → „….2". */
+  const d = _vzCd('cdRozloz') ? _vzCd('cdRozloz')(c) : null;
+  if (d && d.pismeno) return { zaklad: d.pripona > 1 ? d.zaklad + '.' + d.pripona : d.zaklad, pismeno: d.pismeno };
   const m = /^(.*\d)-([B-Z])$/.exec(c);
   return m ? { zaklad: m[1], pismeno: m[2] } : { zaklad: c, pismeno: '' };
 }

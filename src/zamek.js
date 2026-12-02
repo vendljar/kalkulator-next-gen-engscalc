@@ -176,7 +176,8 @@ function zamekCisloZakladSedi(cisloZamku, zak) {
   if (bylo === zaklad || bylo === String((zak && zak.cislo) || '')) return true;
   /* VZ-E2 (#601): přípona zákazníka „-P" (…9940-B, …9940.2-B) základ nemění. */
   if (zaklad && bylo.startsWith(zaklad + '-') && /^[B-Z]$/.test(bylo.slice(zaklad.length + 1))) return true;
-  return bylo.startsWith(zaklad + '.') && /^\d+(-[B-Z])?$/.test(bylo.slice(zaklad.length + 1));
+  /* #850: číslo z dealu nese písmeno za tečkou (….1.B, ….2.B). */
+  return bylo.startsWith(zaklad + '.') && /^\d+([.-][B-Z])?$/.test(bylo.slice(zaklad.length + 1));
 }
 
 /* Klon = nová varianta uvnitř téže zakázky. Přebírá kompletní data

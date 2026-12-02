@@ -257,6 +257,10 @@ export function pdWebhookCisloKlic(cislo) {
  * písmeno B–Z jen za číslicí. Vrací { zaklad, pismeno } (bez písmene pismeno ''). */
 export function pdWebhookCisloZaklad(cislo) {
   const c = String(cislo == null ? '' : cislo).trim();
+  /* #850: číslo z dealu nese písmeno za tečkou a s variantou („OPR-CN-445.1.B“ →
+   * základ „OPR-CN-445“, „….2.B“ → „OPR-CN-445.2“); starý tvar „-B“ dál níž. */
+  const d = typeof globalThis.cdRozloz === 'function' ? globalThis.cdRozloz(c) : null;
+  if (d && d.pismeno) return { zaklad: d.pripona > 1 ? d.zaklad + '.' + d.pripona : d.zaklad, pismeno: d.pismeno };
   const m = /^(.*\d)-([B-Z])$/.exec(c);
   return m ? { zaklad: m[1], pismeno: m[2] } : { zaklad: c, pismeno: '' };
 }
@@ -319,6 +323,12 @@ export function pdWebhookVariantaChybiText(cnDealu, pripona, cisloKalkulace) {
 export function pdWebhookCisloSedi(cisloKalkulace, cnDealu, zak) {
   const k = pdWebhookCisloKlic(cisloKalkulace);
   if (!k || k === pdWebhookCisloKlic(cnDealu)) return true;
+  /* #850 (P3): „CN-<id>“ od automatizace pojmenování v dealu, na který je
+   * zakázka navázaná = deal bez čísla nabídky (přepíše se číslem kalkulace). */
+  if (pdWebhookCnVychozi(cnDealu, zak)) return true;
+  /* #850: číslo z dealu ve tvaru „….1“ = varianta 1 (kanonický tvar). */
+  const G = globalThis;
+  if (typeof G.cdKanon === 'function' && G.cdKanon(cnDealu) && G.cdKanon(cnDealu) === G.cdKanon(cisloKalkulace)) return true;
   /* #832 (K70-B3): „<číslo kalkulace>.N“ bez písmene = varianta N téže zakázky
    * (odeslání / prodej varianty 2 zapíše „….2“) — jen když ji zakázka má. */
   const vc = pdWebhookCisloVarianta(cnDealu);
@@ -328,6 +338,41 @@ export function pdWebhookCisloSedi(cisloKalkulace, cnDealu, zak) {
   if (pdWebhookCisloKlic(r.zaklad) === k) return true;
   const v = pdWebhookCisloVarianta(r.zaklad);
   return v.pripona > 0 && pdWebhookCisloKlic(v.zaklad) === k && pdWebhookVariantaPripona(zak, v.pripona);
+}
+
+/* #850 (P3): CN dealu je „CN-<id>“ toho dealu, na který je zakázka navázaná. */
+export function pdWebhookCnVychozi(cnDealu, zak) {
+  const f = globalThis.cdCnVychoziDealu;
+  const d = String((zak && zak.pdDealId) == null ? '' : zak.pdDealId).trim();
+  return typeof f === 'function' && !!d && f(cnDealu, d);
+}
+
+/* MEZ B289 (#850, O10, J. V. 1. 12. 2026): webhook zapíše číslo kalkulace do
+ * pole „Číslo nabídky (CN)“ dealu JEN do prázdného pole nebo přes
+ * „CN-<id téhož dealu>“ (automatizace pojmenování; přepis KL-I1). Číslo
+ * z dealu se zapíše jen, když je z TOHOTO dealu (číslo kalkulace jen z id
+ * dealu; přepojená kalkulace nese číslo z jiného dealu — O9).
+ * → { zapsat, hodnota, duvod } (duvod = věta pro varování, '' = nic se neděje). */
+export function pdWebhookCnZapis(cnDealu, dealId, cisloKalkulace) {
+  const G = globalThis;
+  const cn = String(cnDealu == null ? '' : cnDealu).trim();
+  const c = String(cisloKalkulace == null ? '' : cisloKalkulace).trim();
+  const d = String(dealId == null ? '' : dealId).trim();
+  if (!c || (typeof G.hlavickaVyplneno === 'function' && !G.hlavickaVyplneno(c))) return { zapsat: false, hodnota: '', duvod: '' };
+  if (cn === c) return { zapsat: false, hodnota: c, duvod: '' };
+  const r = typeof G.cdRozloz === 'function' ? G.cdRozloz(c) : null;
+  if (r && r.deal !== d)
+    return { zapsat: false, hodnota: '', duvod: 'Číslo nabídky se do dealu nezapsalo: kalkulace nese číslo ' + c + ' z jiného dealu ('
+      + r.deal + ') — byla přepojena. Číslo z dealu dostává kalkulace jen od svého dealu.' };
+  const vychozi = typeof G.cdCnVychoziDealu === 'function' && G.cdCnVychoziDealu(cn, d);
+  if (cn && !vychozi) {
+    /* Pole nese totéž číslo jen v jiném zápisu (mezery, „.1“) — nic se nepřepisuje. */
+    if (pdWebhookCisloKlic(cn) === pdWebhookCisloKlic(c) || (typeof G.cdKanon === 'function' && G.cdKanon(c) && G.cdKanon(cn) === G.cdKanon(c)))
+      return { zapsat: false, hodnota: cn, duvod: '' };
+    return { zapsat: false, hodnota: '', duvod: 'Číslo nabídky se do dealu nezapsalo: pole „Číslo nabídky (CN)“ už nese ' + cn
+      + ' (webhook přepisuje jen prázdné pole nebo „CN-' + d + '“ — mez B289).' };
+  }
+  return { zapsat: true, hodnota: c, duvod: '' };
 }
 
 /* Odkaz do aplikace: <web>/?zakazka=<soubor> (src/ui/online_ui.js ho po

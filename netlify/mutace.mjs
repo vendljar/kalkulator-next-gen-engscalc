@@ -2460,10 +2460,8 @@ const MUTACE = [
     hledej: '      if (jiny && jiny !== dealId)',
     nahrad: '      if (false)',
     proc: 'webhook by si přivlastnil kalkulaci navázanou na jiný deal' },
-  { nazev: '#553: deal bez čísla nabídky se založí', soubor: 'functions/pd_webhook.mjs',
-    hledej: '  if (!zadani.cislo)\n',
-    nahrad: '  if (false)\n',
-    proc: 'vznikla by kalkulace „bez-cisla“ a další doručení by zakládalo nové' },
+  /* #850: deal bez čísla nabídky dostane číslo z id dealu (dřív 422) — místo
+   * zrušené mutace „deal bez čísla nabídky se založí“ hlídá [850] níž. */
   { nazev: '#553: zamčená varianta dostane údaje z dealu', soubor: 'lib/pd_webhook.mjs',
     hledej: '      if (!v || !v.data || typeof v.data !== \'object\' || zamcena(v)) continue;',
     nahrad: '      if (!v || !v.data || typeof v.data !== \'object\') continue;',

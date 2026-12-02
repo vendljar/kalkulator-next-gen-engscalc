@@ -137,7 +137,8 @@ test('platný klíč a deal → 200, akce „zalozeno"', r.status === 200 && r.o
 const S1 = r.soubor;
 const z1 = zakazka(S1);
 test('zakázka v databázi, navázaná na deal (pdDealId)', !!z1 && z1.pdDealId === String(D1.id) && zakazkyKlice().length === pred + 1, z1 && z1.pdDealId);
-test('číslo nabídky z názvu dealu (CN-…)', z1 && z1.cislo === D1.title.split(' ')[0], z1 && z1.cislo);
+/* #850: nová kalkulace = OPR-CN-<id dealu> (dřív číslo z názvu dealu). */
+test('číslo nabídky z id dealu (#850: OPR-CN-<id>)', z1 && z1.cislo === 'OPR-CN-' + D1.id, z1 && z1.cislo);
 test('název akce, zákazník (organizace dealu), IČO a kontakt z dealu',
   z1 && z1.nazevAkce === D1.title.split(' ').slice(1).join(' ') && z1.objednatel === org(D1).name
   && /^\d{8}$/.test(z1.ico) && z1.kontakt.length > 0, z1 && [z1.nazevAkce, z1.objednatel, z1.ico]);
@@ -177,7 +178,7 @@ const podvrh = { dealId: D2.id, value: 987654321, cena: 123456789, currency: 'EU
 r = await volej(podvrh);
 const z2 = zakazka(r.soubor);
 const t2 = JSON.stringify(z2);
-test('podvržená pole těla se ignorují: číslo, název a adresa z dealu', r.status === 200 && z2.cislo === D2.title.split(' ')[0]
+test('podvržená pole těla se ignorují: číslo, název a adresa z dealu', r.status === 200 && z2.cislo === 'OPR-CN-' + D2.id
   && z2.nazevAkce !== 'Podvržená akce' && z2.adresa !== 'Podvržená 1' && z2.pdDealId === String(D2.id), [r.status, z2 && z2.cislo]);
 test('cena z těla ani z CRM se do kalkulace nedostane', !t2.includes('987654321') && !t2.includes('123456789')
   && !t2.includes(String(D2.value)) && !t2.includes('EUR'));
@@ -261,16 +262,26 @@ d3.custom_fields[HASH_CN] = zakazka(Object.keys(Object.fromEntries(zakazkyKlice(
   .find((s) => zakazka(s).pdDealId === String(D2.id))).cislo;
 r = await volej({ dealId: D3.id });
 test('číslo nabídky má kalkulace jiného dealu → 409, nic nového', r.status === 409 && zakazkyKlice().length === pz, r);
+/* #850 (mez B289): CN dealu s vlastním číslem, které žádná kalkulace nemá →
+ * 409 (číslo kalkulace jen z id dealu a pole CN se přepisuje jen prázdné
+ * nebo „CN-<id>“); dřív vznikla kalkulace „CN-3333“. */
 d3.custom_fields[HASH_CN] = 'CN-3333';
 r = await volej({ dealId: D3.id });
-test('CN vyplněné v dealu má přednost před názvem', r.status === 200 && zakazka(r.soubor).cislo === 'CN-3333', r);
+test('#850: CN s cizím číslem bez kalkulace → 409, nic se nezaloží', r.status === 409 && zakazkyKlice().length === pz
+  && /CN-3333/.test(r.chyba) && /B289|CN-/.test(r.chyba), r);
+d3.custom_fields[HASH_CN] = 'CN-' + D3.id;
+r = await volej({ dealId: D3.id });
+test('#850: CN „CN-<id>“ → kalkulace OPR-CN-<id>, číslo zapsané do dealu', r.status === 200 && zakazka(r.soubor).cislo === 'OPR-CN-' + D3.id
+  && r.cnDoDealu === 'zapsano' && d3.custom_fields[HASH_CN] === 'OPR-CN-' + D3.id, r);
+/* #850: deal bez čísla nabídky (dřív 422) dostane číslo z id dealu. */
 r = await volej({ dealId: DBEZ.id });
-test('deal bez čísla nabídky → 422, nic se nezaloží', r.status === 422 && zakazkyKlice().length === pz + 1, r);
+test('#850: deal bez čísla nabídky → kalkulace OPR-CN-<id>', r.status === 200 && zakazka(r.soubor).cislo === 'OPR-CN-' + DBEZ.id
+  && zakazkyKlice().length === pz + 2, r);
 r = await volej({ dealId: 999999 });
 test('neznámý deal → 404', r.status === 404, r);
 r = await volej({ dealId: DPROJ.id });
 const zp = zakazka(r.soubor);
-test('projekce (Typ zakázky „Projekce") → hlavička PROJ', r.status === 200 && zp.projHlavicka.cislo === DPROJ.title.split(' ')[0]
+test('projekce (Typ zakázky „Projekce") → hlavička PROJ', r.status === 200 && zp.projHlavicka.cislo === 'OVP-CN-' + DPROJ.id
   && zp.projHlavicka.objednatel === org(DPROJ).name && !G.uloCisloVyplneno(zp.cislo), [r.status, zp && zp.projHlavicka]);
 /* Kalkulace se stejným číslem, ale bez vazby na deal → webhook ji naváže (CN sedí). */
 const volna = G.novaZakazka(); volna.cislo = 'CN-4444'; volna.nazevAkce = 'Ručně založená';

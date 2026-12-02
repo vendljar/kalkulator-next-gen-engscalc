@@ -407,7 +407,8 @@ puvodniLog('\n===== 8. REVIZE PV (V1 podvržené texty, S1 převzetí bez odpov�
   r = await prodej({ soubor: V.soubor, akce: 'zapis', ...pv, otisk: n.otisk }, cP);
   const t = JSON.parse(tela()[tela().length - 1].telo);
   test('V1: zápis s podvrženým tělem → do dealu serverové hodnoty (CN naše, žádný podvrh)', r.status === 200
-    && String(t.custom_fields[HASH_CN] || '').startsWith(nase.split(' ')[0]) && !JSON.stringify(t).includes('PODVRH') && !JSON.stringify(t).includes('podvrh')
+    /* #850: CN zapsal už webhook při založení (OPR-CN-<id>) — v PATCH buď chybí, nebo je naše. */
+    && (t.custom_fields[HASH_CN] === undefined || String(t.custom_fields[HASH_CN] || '').startsWith(nase.split(' ')[0])) && !JSON.stringify(t).includes('PODVRH') && !JSON.stringify(t).includes('podvrh')
     && !Object.values(t.custom_fields || {}).includes(99), t);
   n = await prodej({ soubor: V.soubor, akce: 'nahled' }, cP);
   test('V1: náhled bez těla stran funguje (strany se z požadavku nečtou)', n.status === 200 && n.cizi === null && n.nicKZapisu === true, [n.status, n.cizi, n.nicKZapisu]);

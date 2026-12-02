@@ -1,0 +1,121 @@
+/* #850 (J. V. 1. a 2. 12. 2026) — číslo cenové nabídky a SoD z čísla dealu Pipedrive.
+ *
+ * Hlídá jádro (src/cislo_deal.js) a místa, která číslo skládají:
+ *   1. tvar: OPR-CN-444, OVP-CN-445, varianta .N, zákazník .N.X (i .1.B),
+ *      SoD SOD-OPR-CN-…, objednávka OBJ-OVP-CN-…, na testu TEST-;
+ *   2. staré tvary beze změny (2026 - OPR - CN - 9970-B, CN→SOD, CN→OBJ);
+ *   3. rozpoznání tvaru (cnTvarCisla TEST-…), duplikace bez návrhu cizího dealu;
+ *   4. invariant ŘADA-CN-n jen s pdDealId = n, jen při vzniku a změně čísla (P1);
+ *   5. O9: ztráta dealu → „k odstranění“ / odeslaná jen administrátor;
+ *   6. upozornění bez dealu (tisk se neblokuje), „CN-<id>“ od automatizace.
+ *
+ * Pojistka: před #850 sada padá (src/cislo_deal.js neexistuje, písmeno se
+ * lepí pomlčkou, SoD z OPR-CN-444 dává OPR-SOD-444, TEST-OPR-CN-444 není číslo).
+ *
+ * Spuštění: cd src && node test_850_cislo_deal.js */
+const fs = require('fs');
+let ok = 0, fail = 0;
+const test = (n, c, info) => { if (c) { ok++; console.log('OK   ' + n); }
+  else { fail++; console.log('FAIL ' + n, info === undefined ? '' : JSON.stringify(info).slice(0, 400)); } };
+const eq = (n, a, b) => test(n, a === b, { dostal: a, cekal: b });
+
+let CD = {};
+try { CD = require('./cislo_deal.js'); } catch (e) { CD = {}; }
+test('src/cislo_deal.js existuje a exportuje cdCislo', typeof CD.cdCislo === 'function');
+for (const f of ['preklad.js', 'format.js', 'engine.js', 'engine_proj.js', 'techspec.js', 'zakazka.js', 'uloziste.js', 'zamek.js', 'cislo_deal.js', 'cislo_nabidky.js', 'vice_zakazniku.js', 'objednavka_proj.js']) {
+  try { Object.assign(globalThis, require('./' + f)); } catch (e) { /* před #850 cislo_deal chybí */ }
+}
+const G = globalThis;
+const f = (n) => (typeof G[n] === 'function' ? G[n] : () => '§chybí ' + n);
+
+// 1. tvar
+eq('OCK z dealu 444', f('cdCislo')(444, 'ock'), 'OPR-CN-444');
+eq('PROJ z dealu 445', f('cdCislo')('445', 'proj'), 'OVP-CN-445');
+eq('testovací web TEST-', f('cdCislo')(444, 'ock', true), 'TEST-OPR-CN-444');
+eq('neplatné id → prázdno', f('cdCislo')('0', 'ock'), '');
+eq('neplatné id (text) → prázdno', f('cdCislo')('44a', 'ock'), '');
+const zak = f('novaZakazka')();
+zak.cislo = 'OPR-CN-445';
+const v2 = JSON.parse(JSON.stringify(zak.varianty[0])); v2.id = 'v2x'; v2.pripona = 2; v2.ridici = false; zak.varianty.push(v2);
+eq('varianta 1 bez přípony', f('cisloSVariantou')(zak, zak.varianty[0]), 'OPR-CN-445');
+eq('varianta 2 = .2', f('cisloSVariantou')(zak, v2), 'OPR-CN-445.2');
+eq('zákazník B ve variantě 1 = .1.B', f('vzCisloSPismenem')('OPR-CN-445', 'B'), 'OPR-CN-445.1.B');
+eq('zákazník B ve variantě 2 = .2.B', f('vzCisloSPismenem')('OPR-CN-445.2', 'B'), 'OPR-CN-445.2.B');
+eq('test web + zákazník C', f('vzCisloSPismenem')('TEST-OPR-CN-444', 'C'), 'TEST-OPR-CN-444.1.C');
+eq('písmeno už nese → beze změny', f('vzCisloSPismenem')('OPR-CN-445.1.B', 'B'), 'OPR-CN-445.1.B');
+const rz = f('vzCisloRozloz')('OPR-CN-445.1.B');
+test('rozklad .1.B → základ OPR-CN-445, B', rz && rz.zaklad === 'OPR-CN-445' && rz.pismeno === 'B', rz);
+const rz2 = f('vzCisloRozloz')('OPR-CN-445.2.B');
+test('rozklad .2.B → základ OPR-CN-445.2, B', rz2 && rz2.zaklad === 'OPR-CN-445.2' && rz2.pismeno === 'B', rz2);
+eq('SoD z OPR-CN-444', f('sodCisloNavrh')('OPR-CN-444'), 'SOD-OPR-CN-444');
+eq('SoD z OPR-CN-445.2', f('sodCisloNavrh')('OPR-CN-445.2'), 'SOD-OPR-CN-445.2');
+eq('SoD z OPR-CN-445.1.B', f('sodCisloNavrh')('OPR-CN-445.1.B'), 'SOD-OPR-CN-445.1.B');
+eq('SoD PROJ z OVP-CN-445', f('sodCisloNavrh')('OVP-CN-445'), 'SOD-OVP-CN-445');
+eq('SoD na testu', f('sodCisloNavrh')('TEST-OPR-CN-444'), 'TEST-SOD-OPR-CN-444');
+eq('objednávka PROJ OBJ-OVP-CN-445', f('objednavkaProjCislo')('OVP-CN-445'), 'OBJ-OVP-CN-445');
+eq('objednávka PROJ varianty 2', f('objednavkaProjCislo')('OVP-CN-445.2'), 'OBJ-OVP-CN-445.2');
+eq('objednávka PROJ .2.B', f('objednavkaProjCislo')('OVP-CN-445.2.B'), 'OBJ-OVP-CN-445.2.B');
+
+// 2. staré tvary beze změny
+eq('staré písmeno pomlčkou', f('vzCisloSPismenem')('2026 - OPR - CN - 9970', 'B'), '2026 - OPR - CN - 9970-B');
+eq('starý rozklad „-B"', JSON.stringify(f('vzCisloRozloz')('2026 - OPR - CN - 9970.2-B')), JSON.stringify({ zaklad: '2026 - OPR - CN - 9970.2', pismeno: 'B' }));
+eq('stará SoD CN→SOD', f('sodCisloNavrh')('2026 - OPR - CN - 0412'), '2026 - OPR - SOD - 0412');
+eq('stará SoD s písmenem', f('sodCisloNavrh')('2026 - OPR - CN - 0640-B'), '2026 - OPR - SOD - 0640-B');
+eq('stará objednávka CN→OBJ', f('objednavkaProjCislo')('2026-OVP-CN-0376.2'), '2026-OVP-OBJ-0376.2');
+eq('stará řada: návrh dalšího čísla', f('zakazkaCisloDalsi')('2026 - OPR - CN - 0383'), '2026 - OPR - CN - 0384');
+test('starý tvar není číslo z dealu', f('cdJeZDealu')('2026 - OPR - CN - 0444') === false);
+test('stará zakázka s „-B" ze starého dealu: zámek uzná', f('zamekCisloZakladSedi')('2026 - OPR - CN - 9970-B', { cislo: '2026 - OPR - CN - 9970' }) === true);
+
+// 3. rozpoznání a duplikace
+test('TEST-OPR-CN-444 je číslo nabídky (R4)', f('cnTvarCisla')('TEST-OPR-CN-444') === true);
+test('OVP-CN-445.2.B je číslo nabídky', f('cnTvarCisla')('OVP-CN-445.2.B') === true);
+eq('duplikace čísla z dealu nic nenavrhne (R3)', f('zakazkaCisloDalsi')('OPR-CN-445'), '');
+test('zámek uzná .1.B k OPR-CN-445', f('zamekCisloZakladSedi')('OPR-CN-445.1.B', { cislo: 'OPR-CN-445' }) === true);
+test('zámek uzná .2.B k OPR-CN-445', f('zamekCisloZakladSedi')('OPR-CN-445.2.B', { cislo: 'OPR-CN-445' }) === true);
+const r = f('cdRozloz')('TEST-OPR-CN-0444.3.C');
+test('rozklad TEST, deal bez nul, přípona, písmeno', r && r.test && r.deal === '444' && r.pripona === 3 && r.pismeno === 'C' && r.rada === 'OPR', r);
+test('mezery a malá písmena se poznají', !!f('cdRozloz')('opr - cn - 444'));
+test('SOD-OPR-CN-444 není číslo nabídky z dealu', f('cdRozloz')('SOD-OPR-CN-444') === null);
+
+// 4. invariant
+test('invariant: shoda dealu = ok', f('cdInvariantText')('OPR-CN-444', '444') === '');
+test('invariant: jiný deal = odmítnutí', /deal 444/.test(f('cdInvariantText')('OPR-CN-444', '445')));
+test('invariant: bez dealu = odmítnutí', /není/.test(f('cdInvariantText')('OPR-CN-444.2.B', '')));
+test('invariant: stará řada nehlídá', f('cdInvariantText')('2026 - OPR - CN - 0444', '') === '');
+test('P1: nové číslo s jiným dealem při vzniku', !!f('cdInvariantZmena')(null, { cislo: 'OPR-CN-444', pdDealId: '9' }));
+test('P1: PROJ hlavička se hlídá taky', !!f('cdInvariantZmena')(null, { cislo: '', projHlavicka: { cislo: 'OVP-CN-445' } }));
+test('P1: číslo beze změny (přepojená kalkulace) se neposuzuje',
+  f('cdInvariantZmena')({ cislo: 'OPR-CN-444', pdDealId: '444' }, { cislo: 'OPR-CN-444', pdDealId: '555' }) === '');
+const cn = f('cnZmenaPosud')({ pred: '2026 - OPR - CN - 0001', po: 'OPR-CN-444', ulozena: true, pdDealId: '' });
+test('dialog čísla: ruční tvar z dealu = zamítnout', cn && cn.akce === 'zamitnout' && /deal 444/.test(cn.text), cn);
+const cn2 = f('cnZmenaPosud')({ pred: '', po: 'OPR-CN-444', ulozena: false, pdDealId: '444' });
+test('dialog čísla: navázaná na deal 444 smí', cn2 && cn2.akce === 'provest', cn2);
+
+// 5. O9
+const z9 = { cislo: 'OPR-CN-444', pdDealId: '444', varianty: [{ id: 'a', data: {} }] };
+const o1 = f('cdZtrataDealu')(z9, '');
+test('O9: neodeslaná po odpojení → k odstranění', o1 && o1.tyka && o1.kOdstraneni && !o1.jenAdmin, o1);
+const o2 = f('cdZtrataDealu')({ ...z9, varianty: [{ id: 'a', zamek: { zamceno: true } }] }, '555');
+test('O9: odeslaná po přepojení → jen administrátor', o2 && o2.tyka && o2.jenAdmin && !o2.kOdstraneni, o2);
+test('O9: deal zůstává → netýká se', f('cdZtrataDealu')(z9, '444').tyka === false);
+test('O9: stará řada → netýká se', f('cdZtrataDealu')({ cislo: '2026 - OPR - CN - 1', pdDealId: '444' }, '').tyka === false);
+test('štítek drží, dokud deal nesedí', f('cdKOdstraneniDrzi')({ cislo: 'OPR-CN-444', pdDealId: '' }) === true
+  && f('cdKOdstraneniDrzi')(z9) === false);
+
+// 6. upozornění bez dealu, CN-<id>
+test('bez dealu: upozornění', /nemá číslo z dealu/.test(f('cdBezDealuUpozorneni')('2026 - OPR - CN - 0412')));
+test('číslo z dealu: bez upozornění', f('cdBezDealuUpozorneni')('OPR-CN-444.2') === '');
+test('předloha / prázdno: bez upozornění', f('cdBezDealuUpozorneni')('2026 - OPR - CN - ') === '' && f('cdBezDealuUpozorneni')('') === '');
+test('CN-444 od automatizace', f('cdCnVychoziDealu')('CN-444', '444') === true);
+test('CN - 444 s mezerami', f('cdCnVychoziDealu')(' CN - 444 ', 444) === true);
+test('CN-4444 není téhož dealu', f('cdCnVychoziDealu')('CN-4444', '444') === false);
+test('OPR-CN-444 není výchozí CN', f('cdCnVychoziDealu')('OPR-CN-444', '444') === false);
+
+// sestavení
+const build = fs.readFileSync(__dirname + '/../build.py', 'utf8');
+test('build.py skládá cislo_deal.js', /'cislo_deal\.js'/.test(build));
+const jm = fs.readFileSync(__dirname + '/../netlify/lib/jadro_moduly.cjs', 'utf8');
+test('server (jadro_moduly.cjs) načítá cislo_deal.js', /src\/cislo_deal\.js/.test(jm));
+
+console.log('\n' + ok + ' OK, ' + fail + ' FAIL');
+process.exit(fail ? 1 : 0);
