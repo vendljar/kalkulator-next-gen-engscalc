@@ -115,7 +115,7 @@ const SADY = process.env.KNG_MUTACE_SADY
      /* VZ-E5: suchý běh — řádek „Poznámka dealu — další zákazníci“ (rychlá sada). */
      'test_vz_nanecisto.mjs',
      /* VZ-E5b (#605, 16. 11. 2026): organizace dealu = vítězný zákazník (simulátor, rychlá sada). */
-     'test_vz_organizace.mjs',
+     'test_vz_organizace.mjs', /* MD4 N1 */ '../src/test_md4_n1_kontakt_veta.js',
      /* VZ-E6 (#606, 17. 11. 2026): zákazníci v rejstříku, štítek a hledání v Přehledu, controlling (rychlá sada). */
      'test_vz_rejstrik.mjs',
      /* VZ-E6 (#606): společný harness víc šachet × víc zákazníků (R6, simulátor, rychlá sada). */
@@ -325,6 +325,11 @@ const filtr = filtrZArgv(process.argv.slice(2));
 const MUTACE = [
   /* MD4 (2. 12. 2026): #851 K72-N1 protokol zápisu prodeje u zakázky jen PROJ
    * nese číslo PROJ (test_pde_830_eur.mjs, oddíl 5a). [MD4] */
+  { nazev: 'MD4 N1: věta protokolu organizace vítěze zase stará [MD4]', soubor: 'lib/pd_org_vitez.mjs',
+    hledej: "export const PD_VITEZ_KONTAKT_VETA = 'Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte ji ručně.';",
+    nahrad: "export const PD_VITEZ_KONTAKT_VETA = 'Doplňte v Pipedrive kontaktní osobu vítězného zákazníka před posunem dealu na Vyhráno.';",
+    proc: 'protokol zakázky by po zápisu organizace žádal osobu před Vyhráno — v rozporu s obrazovkou a zápisem prodeje',
+    sady: ['../src/test_md4_n1_kontakt_veta.js'] },
   { nazev: 'MD4 #851: věta protokolu zase z variantaCislo [MD4]', soubor: 'functions/pd_prodej.mjs',
     hledej: "(pdProdejCisloVarianty(ulozena, prod.v, G) || String(variantaId || ''))",
     nahrad: "String((typeof G.variantaCislo === 'function' ? G.variantaCislo(ulozena, prod.v) : variantaId) || '')",

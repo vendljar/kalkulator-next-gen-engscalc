@@ -350,6 +350,12 @@ function najdiSady() {
  *   proc   … co by se v praxi pokazilo, kdyby tuhle chybu někdo udělal doopravdy
  * ============================================================ */
 const MUTACE = [
+  /* MD4 N1 (2. 12. 2026): věta po zápisu organizace vítěze sjednocená s potvrzením
+   * prodeje a protokolem (src/test_md4_n1_kontakt_veta.js). [MD4] */
+  { nazev: "[MD4] N1: blok po zápisu organizace zase žádá osobu před Vyhráno", soubor: "ui/vice_zakazniku_ui.js",
+    hledej: "const VZ_ORG_KONTAKT = 'Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte ji ručně.';",
+    nahrad: "const VZ_ORG_KONTAKT = 'Doplňte v Pipedrive kontaktní osobu vítězného zákazníka před posunem dealu na Vyhráno.';",
+    proc: "obrazovka by odporovala potvrzení prodeje (kontakty přepíše zápis prodeje)", sady: ["test_md4_n1_kontakt_veta.js"] },
   /* FP #854 (2. 12. 2026): filtr porovnání variant. Prohlížeč: overit_fp_filtr.mjs. */
   { nazev: "[FP] heslo tisku porovnání se bere jako použité", soubor: "slovnik.js",
     hledej: "  if (h.kdyz === 'tiskPorovnani') return !dv || !dv.texty.has(slovnikNorm(h.klic));",

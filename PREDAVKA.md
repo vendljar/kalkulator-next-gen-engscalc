@@ -33,6 +33,8 @@ KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-dopl
   plán běží jen z workflow na `main`, mění pravidlo 24. 9. (jen push do main a ručně) a čerpá minuty Actions.
 - **#851 K72-N1:** protokol zápisu prodeje jen PROJ nese číslo PROJ (`pdProdejCisloVarianty`, jako #839). Test
   `netlify/test_pde_830_eur.mjs` 5a, mutace [MD4] 3. Na nic jiného v `pd_prodej` nesaženo (souběh s #850).
+- **#858 MD4-N1** (bod 4 koordinace): VZ_ORG_KONTAKT a PD_VITEZ_KONTAKT_VETA = „Kontakty dealu přepíše zápis prodeje na osoby
+  vítěze; chybí-li osoba v Pipedrive, doplňte ji ručně.“ Test `src/test_md4_n1_kontakt_veta.js`.
 - Svěřené MD4-1, MD4-2. Stav kola a mutací: viz zpráva koordinaci a commit.
 
 ## Čeká na J. V.

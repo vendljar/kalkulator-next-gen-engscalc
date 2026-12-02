@@ -64,7 +64,8 @@ export const PD_VITEZ_STROP_UZIVATEL = 20;
 /* Kolik kandidátů z hledání se nejvýš ověřuje (každý = jedno čtení). */
 export const PD_VITEZ_KANDIDATI_MAX = 10;
 export const PD_VITEZ_NAZVY_MAX = 10;
-export const PD_VITEZ_KONTAKT_VETA = 'Doplňte v Pipedrive kontaktní osobu vítězného zákazníka před posunem dealu na Vyhráno.';
+/* MD4 N1 (2. 12. 2026): sjednoceno s VZ_ORG_KONTAKT a potvrzením prodeje (KL-I2). */
+export const PD_VITEZ_KONTAKT_VETA = 'Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte ji ručně.';
 export const PD_VITEZ_ARES_NENI = 'IČO v ARES není — ověřte IČO, nebo organizaci změňte ručně.';
 export const PD_VITEZ_JINY_VITEZ = 'Zakázka je prodaná jinému zákazníkovi, než je řídící — organizace dealu se nepřepisuje, dokud prodaný zákazník není řídící.';
 export const PD_VITEZ_DUVOD = {

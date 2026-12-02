@@ -10615,6 +10615,25 @@
         }
       ],
       "cekaNa": "koordinace: dávka po #850, před zapnutím Pipedrive na main; nová mez schválí J. V."
+    },
+    {
+      "id": "858",
+      "alias": [
+        "MD4-N1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "kolo": 72,
+      "nazev": "Po KLP si odporují texty o kontaktech dealu vítěze: potvrzení prodeje (přepíše zápis prodeje) × blok po zápisu organizace a protokol (doplnit ručně před Vyhráno)",
+      "proc": "Nález N1 poradce Fable 2 po KLP (2. 12. 2026). Text rozhraní a protokolu, ne dokument.",
+      "kde": "src/ui/vice_zakazniku_ui.js (VZ_ORG_KONTAKT), netlify/lib/pd_org_vitez.mjs (PD_VITEZ_KONTAKT_VETA)",
+      "vetev": "claude/md4-nastroje",
+      "cekaNa": "koordinace: revize a sloučení MD4",
+      "pozn": "MD4 2. 12. 2026 (bod 4 od koordinace): obě věty „Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte ji ručně.“; potvrzení prodeje beze změny; test src/test_md4_n1_kontakt_veta.js; overit_vz_organizace.mjs; mutace [MD4] jádro 1, server 1. Číslo #858 zvolila dávka — při souběhu přečísluje koordinace."
     }
   ],
   "meta": {

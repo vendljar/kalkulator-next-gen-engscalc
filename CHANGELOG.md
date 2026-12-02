@@ -22,6 +22,10 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - **#851 K72-N1 — protokol zápisu prodeje u zakázky jen PROJ** nese číslo PROJ (číslo z papíru podle zámku,
   `pdProdejCisloVarianty` jako historie prodeje #839) místo předlohy „2026 - OPR - CN - “. Jen text protokolu;
   Pipedrive, cena ani dokumenty beze změny. Test `netlify/test_pde_830_eur.mjs` oddíl 5a (+2), mutace [MD4] 3.
+- **#858 MD4-N1 (Fable 2 po KLP) — texty o kontaktech dealu vítěze sjednocené:** blok po zápisu organizace vítěze
+  i věta protokolu zakázky zní „Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte
+  ji ručně.“ (dřív „Doplňte … před posunem dealu na Vyhráno“, v rozporu s potvrzením prodeje). Jen text obrazovky
+  a protokolu. Test `src/test_md4_n1_kontakt_veta.js` (6), `overit_vz_organizace.mjs`, mutace [MD4] jádro 1, server 1.
 
 ## v2.12.5 — KLP-doplněk — testy v prohlížeči na nové chování po prodeji (#844–#848), větev claude/kl-pipedrive-opravy
 

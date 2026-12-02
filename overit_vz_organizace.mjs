@@ -5,8 +5,9 @@
  * Co se hlídá (server nahrazuje podvržený fetch, síť se nevolá nikdy):
  *  1. Prodaná zakázka se 2 zákazníky + pdOrgVitez.stav 'zapsano' → u řádku
  *     Stav Pipedrive (OCK) i v kartě Zákazníci zakázky PŘESNĚ věta
- *     „Doplňte v Pipedrive kontaktní osobu vítězného zákazníka před posunem
- *     dealu na Vyhráno."; neprodaná zakázka → nic.
+ *     „Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba
+ *     v Pipedrive, doplňte ji ručně." (MD4 N1; dřív výzva k doplnění osoby
+ *     před posunem na Vyhráno); neprodaná zakázka → nic.
  *  2. 'shoda' → nic.
  *  3. 'chyba' / 'vice' / 'bez-ico' → „Organizace dealu se nepřepsala" +
  *     důvod (u 'vice' počet a názvy) + tlačítko „Zkusit zápis znovu";
@@ -41,7 +42,7 @@ const test = (n, cond, info) => {
   if (cond) { ok++; console.log('OK   ' + n); }
   else { fail++; console.log('FAIL ' + n, info === undefined ? '' : JSON.stringify(info).slice(0, 400)); }
 };
-const VETA = 'Doplňte v Pipedrive kontaktní osobu vítězného zákazníka před posunem dealu na Vyhráno.';
+const VETA = 'Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte ji ručně.';   // MD4 N1
 const chyby = [];
 
 const b = await chromium.launch();
