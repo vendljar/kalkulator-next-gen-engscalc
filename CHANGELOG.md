@@ -23,7 +23,8 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - Slovník: tři nová hesla tisku porovnání jsou skupina `FP #854` v `SLOVNIK_PRIDANA_HESLA` (druh `tiskPorovnani`),
   takže dotisk starší odeslané nabídky nehlásí změněný slovník (K70-N1).
 - Testy: `src/test_fp_filtr_porovnani.js` 53/0, `overit_fp_filtr.mjs` 34/0, `test_k70n1_slovnik_dialog.js` 64/0;
-  mutace [FP] 13/13 chycené. Snímky `podklady/navrhy/FP_ukazky_2026-12-02/`.
+  mutace [FP] 13/13 chycené. Kolo `--bez-mutaci --proti origin/test`: VŠE ZELENÉ (sady 595/0, 6 přeskočeno
+  bez firemních podkladů; hodiny 488/0; statické 13/13), porovnání sestavení SHODA 401/401. Snímky `podklady/navrhy/FP_ukazky_2026-12-02/`.
 
 ## v2.12.1 — Z1a-doplněk N2 — skutečné časy mutací v Actions, limit jobu testy (#628), větev claude/z1a-doplnek
 
