@@ -456,7 +456,11 @@ function slovnikRazitko(preklad, verze) {
  *     dotisk nepřekládá (test K70-N1). Text „Engineering“ kdekoli v datech
  *     (ruční položka, vlastní řádek specifikace…) by ho použil.
  *   K66-I1 (v26.11.2, TX): česká šablona PROJ v8 opravila „PROVDITELNOSTI" →
- *     „PROVEDITELNOSTI"; heslo se starým tvarem v PREKLAD zůstává. */
+ *     „PROVEDITELNOSTI"; heslo se starým tvarem v PREKLAD zůstává.
+ *   FP #854 (filtr porovnání, verzi přidělí koordinace): texty jen tisku
+ *     porovnání variant a detailu položek (porovnaniTisk, porovnaniPolozkyTisk)
+ *     — nabídka, smlouva ani jiný zamykaný dokument je nepoužije; odebere se
+ *     i bez dat varianty, s daty jen když se mu nerovná žádný jejich text. */
 const SLOVNIK_PRIDANA_HESLA = [
   { id: 'RP #736', od: 'v24.11.6', hesla: [
     { klic: 'bm', kdyz: 'rucniJednotka' }, { klic: 'kpl', kdyz: 'rucniJednotka' }, { klic: 'm²', kdyz: 'rucniJednotka' }] },
@@ -464,6 +468,10 @@ const SLOVNIK_PRIDANA_HESLA = [
   { id: 'K66-I1', od: 'v26.11.2', hesla: [{
     klic: 'díky obsahu a zpracování je možné naší STUDII PROVEDITELNOSTI projednat v této fázi na odboru památkové péče HMP',
     dvojce: 'díky obsahu a zpracování je možné naší STUDII PROVDITELNOSTI projednat v této fázi na odboru památkové péče HMP' }] },
+  { id: 'FP #854', od: 'v2.12.3', hesla: [
+    { klic: 'základ porovnání', kdyz: 'tiskPorovnani' },
+    { klic: 'Rozdíl je počítán proti základu porovnání.', kdyz: 'tiskPorovnani' },
+    { klic: 'Varianta je položkově shodná se základem porovnání.', kdyz: 'tiskPorovnani' }] },
 ];
 /* Texty dat varianty (i víc šachet, krycí list, specifikace…) pro
  * podmíněná hesla: { texty: Set normalizovaných textů a jejich řádků,
@@ -489,6 +497,9 @@ function slovnikDataVarianty(data) {
 }
 /* Smí se heslo `h` (druh `kdyz`) odebrat — data `dv` ho nenesou? */
 function slovnikHesloNepouzite(h, dv) {
+  /* FP #854: text jen tisku porovnání — zamykaný dokument ho nepoužije ani
+   * bez dat; s daty se navíc nesmí rovnat žádnému jejich textu. */
+  if (h.kdyz === 'tiskPorovnani') return !dv || !dv.texty.has(slovnikNorm(h.klic));
   if (!dv) return false;
   if (dv.texty.has(slovnikNorm(h.klic))) return false;
   if (h.kdyz === 'rucniJednotka') return true;

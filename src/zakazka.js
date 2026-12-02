@@ -1265,13 +1265,25 @@ const POROVNANI_METRIKY = [
   { klic: 'priplatky',   popis: 'Příplatky nad rámec základní ceny', format: 'kc', pozn: true },
 ];
 
+/* FP #854 (J. V. 1. 12. 2026): `opts.zakladId` = varianta, vůči které se
+ * počítá rozdíl (filtr porovnání); bez něj je základem řídící varianta jako
+ * dřív. `opts.ridiciId` = skutečná řídící varianta, když `zak` je pohled
+ * jen s vybranými variantami (porovnaniVyberPouzij). Sloupec nese `ridici`
+ * (štítek „řídící") i `zaklad` (rozdíl proti němu) — bez opts jsou totožné. */
+function porovnaniZaklad(zak, opts) {
+  const ridId = opts.ridiciId || ridiciVarianta(zak).id;
+  const zaklad = (opts.zakladId && zak.varianty.find(v => v.id === opts.zakladId))
+    || zak.varianty.find(v => v.id === ridId) || ridiciVarianta(zak);
+  return { ridId, zaklad };
+}
+
 function porovnaniVariant(zak, vypocty, opts) {
   opts = opts || {};
   const podil = opts.slevaPodil || (typeof slevaPodil === 'function' ? slevaPodil : () => 0);
   const mapa = {};
   (vypocty || []).forEach(x => { mapa[x.id] = x; });
 
-  const rid = ridiciVarianta(zak);
+  const { ridId, zaklad: rid } = porovnaniZaklad(zak, opts);
   /* Vyřazená strana (P6, zámek strany) se neporovnává: OCK u zakázky jen
    * projekce / s číslem OVP, PROJ u zakázky s číslem OPR / jen realizace. */
   const vyrazena = (typeof zakazkaVyrazenaStrana === 'function') ? zakazkaVyrazenaStrana(zak) : (zak.jenProj ? 'ock' : '');
@@ -1370,10 +1382,10 @@ function porovnaniVariant(zak, vypocty, opts) {
       ? h.celkemBezDph + (h.dphOckKc || 0) + (h.dphProjKc || 0) : null;
 
     return { id: v.id, nazev: v.nazev, zakaznik: v.zakaznik || '', pozn: v.pozn || '',
-             ridici: v.id === rid.id, aktivni: v.id === zak.aktivni, chyba, hodnoty: h };
+             ridici: v.id === ridId, zaklad: v.id === rid.id, aktivni: v.id === zak.aktivni, chyba, hodnoty: h };
   });
 
-  const ridSloupec = varianty.find(x => x.ridici) || varianty[0];
+  const ridSloupec = varianty.find(x => x.zaklad) || varianty[0];
 
   /* Zaokrouhlení se v tabulce ukáže, jen když ho někdo použil. Zahazuje se tu,
    * a ne až v UI, aby to bylo testovatelné a aby to platilo i pro export. */
@@ -1383,7 +1395,7 @@ function porovnaniVariant(zak, vypocty, opts) {
     const hodnoty = varianty.map(x => x.hodnoty[m.klic] ?? null);
     const zaklad = ridSloupec ? (ridSloupec.hodnoty[m.klic] ?? null) : null;
     const rozdily = varianty.map((x, i) => {
-      if (m.bezRozdilu || x.ridici) return null;
+      if (m.bezRozdilu || x.zaklad) return null;
       const h = hodnoty[i];
       return (h == null || zaklad == null) ? null : h - zaklad;
     });
@@ -1392,8 +1404,12 @@ function porovnaniVariant(zak, vypocty, opts) {
     return { ...m, hodnoty, rozdily, rozdilyPct };
   });
 
-  return { ridiciId: ridSloupec ? ridSloupec.id : null,
-           ridiciNazev: ridSloupec ? ridSloupec.nazev : '',
+  const ridV = zak.varianty.find(v => v.id === ridId);
+  /* Řídící mimo vybrané (pohled filtru): id platí dál, název z opts. */
+  return { ridiciId: ridV ? ridV.id : (opts.ridiciId || (ridSloupec ? ridSloupec.id : null)),
+           ridiciNazev: ridV ? ridV.nazev : (opts.ridiciId ? (opts.ridiciNazev || '') : (ridSloupec ? ridSloupec.nazev : '')),
+           zakladId: ridSloupec ? ridSloupec.id : null,
+           zakladNazev: ridSloupec ? ridSloupec.nazev : '',
            varianty, metriky };
 }
 
@@ -1463,11 +1479,11 @@ function porovnaniPolozek(zak, vypocty, opts) {
   const mapa = {};
   (vypocty || []).forEach(x => { mapa[x.id] = x; });
 
-  const rid = ridiciVarianta(zak);
+  const { ridId, zaklad: rid } = porovnaniZaklad(zak, opts);   // FP #854: rid = základ rozdílu
   const ridOck = (mapa[rid.id] || {}).ock || null;
 
   const sloupce = zak.varianty.map(v => ({
-    id: v.id, nazev: v.nazev, ridici: v.id === rid.id, aktivni: v.id === zak.aktivni,
+    id: v.id, nazev: v.nazev, ridici: v.id === ridId, zaklad: v.id === rid.id, aktivni: v.id === zak.aktivni,
     chyba: (mapa[v.id] && mapa[v.id].ock) ? '' : 'kalkulaci OCK se nepodařilo spočítat',
   }));
 
@@ -1500,8 +1516,8 @@ function porovnaniPolozek(zak, vypocty, opts) {
       const polozky = [];
       let rozdilKc = 0;
 
-      if (sl.ridici || !ock || !ridOck)
-        return { id: sl.id, nazev: sl.nazev, ridici: sl.ridici, chyba: sl.chyba,
+      if (sl.zaklad || !ock || !ridOck)
+        return { id: sl.id, nazev: sl.nazev, ridici: sl.ridici, zaklad: sl.zaklad, chyba: sl.chyba,
                  pocty, rozdilKc: 0, polozky: [] };
 
       const klice = [];
@@ -1551,7 +1567,7 @@ function porovnaniPolozek(zak, vypocty, opts) {
                              (Math.abs(b.rozdilKc) - Math.abs(a.rozdilKc)) ||
                              String(a.popis).localeCompare(String(b.popis), 'cs'));
 
-      return { id: sl.id, nazev: sl.nazev, ridici: sl.ridici, chyba: sl.chyba,
+      return { id: sl.id, nazev: sl.nazev, ridici: sl.ridici, zaklad: sl.zaklad, chyba: sl.chyba,
                pocty, rozdilKc, polozky };
     });
 
@@ -1568,13 +1584,16 @@ function porovnaniPolozek(zak, vypocty, opts) {
       Object.keys(p).forEach(k => { p[k] += v.pocty[k]; });
       if (g.mimoCelek) rozdilMimoCelek += v.rozdilKc; else rozdilKc += v.rozdilKc;
     });
-    return { id: sl.id, nazev: sl.nazev, ridici: sl.ridici, chyba: sl.chyba,
+    return { id: sl.id, nazev: sl.nazev, ridici: sl.ridici, zaklad: sl.zaklad, chyba: sl.chyba,
              pocty: p, rozdilKc, rozdilMimoCelek,
-             bezeZmen: !sl.ridici && !sl.chyba &&
+             bezeZmen: !sl.zaklad && !sl.chyba &&
                        (p.pridano + p.odebrano + p.zmeneno) === 0 };
   });
 
-  return { ridiciId: rid.id, ridiciNazev: rid.nazev, sloupce, skupiny, souhrn };
+  const ridV = zak.varianty.find(v => v.id === ridId);
+  return { ridiciId: ridV ? ridV.id : ridId, ridiciNazev: ridV ? ridV.nazev : (opts.ridiciNazev || ''),
+           zakladId: rid.id, zakladNazev: rid.nazev,
+           sloupce, skupiny, souhrn };
 }
 
 /* StorageAdapter – jednotné rozhraní pro ukládání zakázek.
