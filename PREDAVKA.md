@@ -21,6 +21,17 @@ Actions: #222 nad test v30.11.4 běží, další běh nad v30.11.5 ve frontě.
 
 KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
+## Dávka #850 — číslo nabídky z dealu (`claude/850-cislovani`, nad 306db202 = v2.12.5)
+
+Stav: hotovo, čeká na revizi PORADCE FABLE 2 a sloučení koordinací **až po sloučení test → main**. Verze nepřidělena
+(CHANGELOG „## 850“). Co: jádro `src/cislo_deal.js` (tvar ŘADA-CN-<id>, .N, .N.X, SOD-/OBJ-, TEST-, invariant, O9,
+upozornění bez dealu), webhook (číslo z id dealu, CN do dealu podle B289, znovu přečtení P3), tolerance „CN-<id>“
+v prodeji/odeslání, O9 v `pd_vazba` / `pd_navazani` / `zakazka_kontrola`, lišta `ui/cislo_deal_ui.js`.
+Vědomé změny chování (testy přepsané, uvést J. V.): deal bez CN → kalkulace z id dealu (dřív 422); cizí ruční CN bez
+kalkulace → 409 (dřív nová kalkulace s tím číslem); odpojená E z webhooku je vždy „k odstranění“ (nese číslo dealu).
+Otevřené pro revizi: (1) 409 u cizího CN bez kalkulace — alternativa: založit OPR-CN-<id> a CN nechat (deal pak trvale
+nesoulad); (2) SoD na testu `TEST-SOD-OPR-CN-…` (předpona TEST- vpředu); (3) #857 navazuje na `CD_NEPRENESENO`.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

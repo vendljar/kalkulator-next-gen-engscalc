@@ -10493,9 +10493,10 @@
       "dulezitost": "stredni",
       "slozitost": "L",
       "dopadCena": "ne",
-      "nazev": "Číslo nabídky a SoD z čísla dealu Pipedrive (CN-444 → OPR-CN-444 / OVP-CN-444 / SOD-OVP-CN-444) — návrh a rizika",
+      "nazev": "Číslo nabídky a SoD z čísla dealu Pipedrive (OPR-CN-444 / OVP-CN-445 / SOD-OPR-CN-444 / OBJ-OVP-CN-445)",
       "proc": "J. V. 1. 12.: přenášet číslo dealu do čísla cenové nabídky a SoD.",
-      "cekaNa": "dávka: #850 hned po KLP (návrh claude/navrh-cislovani-deal d5ffc3e, rozhodnutí J. V. 1. 12.)"
+      "cekaNa": "koordinace: revize Fable 2 a sloučení po main",
+      "pozn": "Dávka claude/850-cislovani (2. 12. 2026): webhook zakládá ŘADA-CN-<id>, CN do dealu podle B289, invariant, O9, upozornění bez dealu."
     },
     {
       "id": "851",

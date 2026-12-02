@@ -8,6 +8,28 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## 850 (verzi přidělí koordinace) — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
+
+- **Nové číslo nabídky z dealu** (J. V. 1. a 2. 12.): webhook „Vygenerovat nabídku“ zakládá kalkulaci `OPR-CN-<id dealu>`
+  (realizace) nebo `OVP-CN-<id dealu>` (projekce), bez roku a mezer, na testovacím webu `TEST-OPR-CN-…`. Varianta 2+ `.N`,
+  další zákazník tečkou a vždy s variantou (`OPR-CN-445.1.B`, `OPR-CN-445.2.B`). SoD `SOD-OPR-CN-…`, objednávka PROJ
+  `OBJ-OVP-CN-…` (na testu `TEST-SOD-…`). Jádro `src/cislo_deal.js` (prohlížeč i server).
+- **Pole CN v dealu (O6, mez B289):** webhook zapíše číslo hned, jen do prázdného pole nebo přes „CN-<id téhož dealu>“
+  (KL-I1 převzaté z KLP); jinak varování jasnou větou. Po zápisu deal znovu přečte (P3). Cizí ruční číslo v CN bez
+  kalkulace → 409 s návodem (dřív vznikla kalkulace s tím číslem); deal bez čísla nabídky → kalkulace z id dealu (dřív 422).
+- **Staré zakázky se nepřečíslovávají;** stará ruční řada zůstává natrvalo pro zakázky bez dealu. Tolerance „CN-<id>“
+  navázaného dealu ve webhooku, prodeji i odeslání; staré tvary `…-B` dál platí.
+- **Invariant** `ŘADA-CN-n` jen s `pdDealId = n` při vzniku a změně čísla (server 409 `cisloZDealu`, dialog čísla).
+  Duplikace u čísla z dealu nic nenavrhne (R3); `TEST-OPR-CN-…` je číslo nabídky (R4).
+- **O9:** neodeslaná kalkulace s číslem z dealu po zrušení vazby / odpojení / přepojení / ruční změně dealu dostane štítek
+  „k odstranění“ (nejde zrušit, číslo se uvolní smazáním); odeslanou přepojí jen administrátor s upozorněním.
+- **Bez dealu (O1):** tisk se neblokuje, v kartě nabídky OCK / PROJ a v liště náhledu upozornění „nabídka nemá číslo
+  z dealu“ (noprint). Místo pro záznam „Pipedrive – nepřeneseno“ (#857): `CD_NEPRENESENO` v `src/cislo_deal.js`.
+- Testy: `src/test_850_cislo_deal.js` (61), `netlify/test_850_cislo_deal.mjs` (32), `netlify/test_nav_bc.mjs` +12,
+  `overit_850_cislo_deal.mjs` (16, prohlížeč); upravená očekávání ve `test_553_webhook`, `test_vz_webhook`, `test_nav_bc`,
+  `test_po_116_odeslani`, `test_pv_597_zapis`, `test_pde_830_eur` (číslo z id dealu, CN zapsané webhookem). Mutace [850]
+  jádro 18, server 17. Mez B289 v `BEZPECNOST_MEZE.md`.
+
 ## v2.12.5 — KLP-doplněk — testy v prohlížeči na nové chování po prodeji (#844–#848), větev claude/kl-pipedrive-opravy
 
 - **Prohlížečové harnessy na nové chování KLP:** `overit_controlling.mjs` a `overit_prodano_zamek.mjs` — kontakt zákazníka

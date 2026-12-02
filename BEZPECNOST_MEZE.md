@@ -2791,3 +2791,28 @@ administrátor) čekají na J. V.; postaveny doporučené varianty a). Revize pl
 - **B287 — po prodeji jinému zákazníkovi se kontakty dealu přepíší na osoby vítěze (KLP #847, revize B226; potvrdil
   J. V. 1. 12. 2026).** Nenalezené se vymažou, osoby se nezakládají, kontaktní osoba dealu se zatím nemaže (varování).
   Podrobnosti v odstavci „Revize B287“ u B226 (`netlify/lib/pd_kontakty_vitez.mjs`).
+
+## #850 — číslo nabídky z čísla dealu Pipedrive (dávka #850, 2. 12. 2026)
+
+Rozhodnutí J. V. 1. a 2. 12. 2026 (O1–O10, P1, P3; `podklady/ROZHODNUTI_LOG.md`), návrh
+`podklady/navrhy/NAVRH_CISLOVANI_Z_DEALU_2026-12-01.md` s revizí FABLE 2.
+
+- **B289 — webhook zapisuje číslo nabídky do pole „Číslo nabídky (CN)“ dealu (O10).** Webhook „Vygenerovat nabídku“
+  zapíše číslo kalkulace do pole CN hned (v témže PATCH jako odkaz na kalkulaci), ale **jen do prázdného pole nebo přes
+  „CN-<id téhož dealu>“** od automatizace pojmenování (mezery a velikost písmen nerozhodují; přepis KL-I1). Jiná hodnota
+  v poli se nepřepíše nikdy — webhook vrátí varování jasnou větou, proč číslo nezapsal. **Číslo kalkulace se odvozuje
+  jen z id dealu** (`<ŘADA>-CN-<id>`, na testovacím webu `TEST-`); číslo z dealu n se do jiného dealu nezapíše
+  (přepojená kalkulace, O9). Po zápisu webhook deal znovu přečte a nesoulad ohlásí (P3). Kód `pdWebhookCnZapis`
+  (`netlify/lib/pd_webhook.mjs`) a krok 7 v `netlify/functions/pd_webhook.mjs`; test `netlify/test_850_cislo_deal.mjs`.
+  Cizí ruční číslo v poli CN, které žádná kalkulace nenese, webhook kalkulaci nezaloží (409 s návodem) — jinak by deal
+  a kalkulace nesly různá čísla natrvalo.
+- **Invariant čísla z dealu (O7 / P1).** Tvar `ŘADA-CN-n` (i s `TEST-`, variantou a písmenem) smí nést jen kalkulace
+  s `pdDealId = n`. Kontroluje se jen při VZNIKU čísla a jeho ZMĚNĚ — server (`cdInvariantZmena` v
+  `zakazka_kontrola.mjs`, 409 `cisloZDealu`) i aplikace (dialog čísla nabídky, `cnZmenaPosud`). Obnova ze zálohy se
+  neposuzuje. Kalkulace přepojená na jiný deal (O9) číslo nemění, a tak ji invariant nezastaví.
+- **O9 — kalkulace s číslem z dealu, která o deal přijde.** Neodeslaná dostane po zrušení vazby, odpojení (NAV-C,
+  povinně), přepojení i ruční změně `pdDealId` štítek „k odstranění“ (píše jen server); číslo se uvolní až smazáním
+  a štítek nejde zrušit, dokud kalkulace svůj deal nemá. Webhook z dealu, jehož číslo drží taková kalkulace, nic
+  nezaloží a řekne proč. **Odeslanou přepojí, odpojí nebo jí změní deal jen administrátor** (výjimka z NAV-B: vedoucí
+  obchodu ne), náhled upozorní. Kód `cdZtrataDealu` (`src/cislo_deal.js`), `pdCisloZDealuPosud` (`pd_navazani.mjs`),
+  `pd_vazba.mjs`; test `netlify/test_nav_bc.mjs`.
