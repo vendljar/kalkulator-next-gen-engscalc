@@ -2501,6 +2501,9 @@ function tiskListaHtml(o) {
    * místo, kde je ještě co zastavit; bez čísel, náhled odchází ven. */
   /* o.kontrolyTyp (D3-N2): okno dokumentu ukáže jen kontroly, které se ho týkají. */
   const kontroly = (typeof kontrolyTiskLista === 'function') ? kontrolyTiskLista(o.kontrolyTyp) : '';
+  /* #850 (O1): nabídka bez čísla z dealu se tiskne, jen s upozorněním (noprint). */
+  const bezDealu = (/^nabidka/.test(String(o.zamekTyp || '')) && typeof cdBezDealuLista === 'function')
+    ? cdBezDealuLista(/Proj/.test(String(o.zamekTyp)) ? 'proj' : 'ock') : '';
   /* Přepínač zobrazení DPH (5. 9. 2026, zadání J. V.). Nabídka se generuje
    * BEZ DPH — zákazník ji dostává v cenách bez daně a řádky s DPH mátly.
    * Zapnout je jde jedním zaškrtnutím; volba platí pro tenhle výtisk, do
@@ -2508,7 +2511,7 @@ function tiskListaHtml(o) {
   const dphChk = o.dph === false ? '' :
     `<label class="edit"><input type="checkbox" id="tiskDphCheck" onchange="tiskDph(this.checked)">
        ${esc(o.dphPopisek || 'Zobrazit DPH a cenu s DPH')}</label>`;
-  return `${ukazka}${varovani}${stari}${marze}${kontroly}<div class="bar noprint">
+  return `${ukazka}${varovani}${stari}${marze}${kontroly}${bezDealu}<div class="bar noprint">
     <button onclick="window.print()">🖨 ${esc(btnTisk)}</button>
     ${dphChk}
     <label class="edit"><input type="checkbox" id="tiskEditCheck" onchange="tiskEditace(this.checked)"> ✏️ ${esc(btnUpravy)}</label>
