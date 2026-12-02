@@ -238,7 +238,7 @@ test('…okno zůstalo jen ke čtení (prodej zámek čtení neodemyká)', await
 o = await otevri(soubor);
 const po = await page.evaluate(() => {
   const v = aktivniVarianta(ZAK);
-  return { prodano: !!prodStav(ZAK), volne: zamekKryciPoleStav(v, 'kryci', 'jmenoPrijmeni'), sod: zamekKryciPoleStav(v, 'kryci', 'cisloSod'),
+  return { prodano: !!prodStav(ZAK), volne: zamekKryciPoleStav(v, 'kryci', 'odchylky'), kontakt: zamekKryciPoleStav(v, 'kryci', 'jmenoPrijmeni'), sod: zamekKryciPoleStav(v, 'kryci', 'cisloSod'),
     text: (document.getElementById('prodejKarta_ock') || {}).textContent || '',
     nazev: typeof zamekZakCestaZmrazena === 'function' ? !!zamekZakCestaZmrazena(ZAK, 'ZAK.objednatel') : null };
 });
@@ -254,7 +254,9 @@ test('po znovuotevření je varianta prodaná a karta to ukazuje', po.prodano &&
   test('PS #558: …i v odemčeném okně „Nabídka prodána", ne „Nabídka uzamčena"',
     !!st2 && !st2.cteni && /\bprodana\b/.test(st2.trida) && !/uzamčena/.test(st2.text), st2);
 }
-test('…krycí list zamčený i ve volném poli (kontakt zákazníka, definitivně)', po.volne === 'zmrazeno', po.volne);
+/* KLP KL-N2 (J. V. 1. 12. 2026): kontakt zákazníka je po prodeji volný vždy; volné pole odchylky zůstává zamčené. */
+test('…krycí list zamčený i ve volném poli (odchylky, definitivně)', po.volne === 'zmrazeno', po.volne);
+test('…kontakt zákazníka po prodeji volný (KL-N2)', po.kontakt === 'editovatelne', po.kontakt);
 test('…kromě čísla SoD, které jde doplnit do prvního tisku SoD (K37-N2)', po.sod === 'editovatelne', po.sod);
 test('…hlavička (zákazník) zmrazená', po.nazev === true, po.nazev);
 test('…obchodník prodej neodemkne (tlačítko jen pro vedoucího)', !/Odemknout prodej(?! smí)/.test(po.text), po.text.slice(0, 300));

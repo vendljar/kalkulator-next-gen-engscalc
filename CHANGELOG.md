@@ -8,6 +8,14 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## KLP-doplněk (verzi přidělí koordinace)
+
+- **Prohlížečové harnessy na nové chování KLP:** `overit_controlling.mjs` a `overit_prodano_zamek.mjs` — kontakt zákazníka
+  je po prodeji volný (KL-N2), zamčené volné pole ověřují na `odchylky`; `overit_vz_prodej.mjs` — potvrzení prodeje říká,
+  že kontakty dealu přepíše zápis prodeje na osoby vítěze (KL-I2, B287). Kód beze změny.
+- Příčina přehlédnutí: v kole dávky padla kontrola verze dřív, než se sestavil `dist/kalkulacka.html`, takže se harnessy
+  přeskočily (487 sad místo 596).
+
 ## v2.12.2 — KLP — krycí list → Pipedrive po prodeji (#844–#848), větev claude/kl-pipedrive-opravy
 
 - **Prodáno u víc zákazníků i v zakázce otevřené jen ke čtení (#844, KL-N1).** Potvrzení ukáže i prázdné SoD údaje vítěze.

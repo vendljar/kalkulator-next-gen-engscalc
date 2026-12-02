@@ -176,8 +176,9 @@ await priprav('dva');
   await p.click('#vzKarta_ock tr[data-vz="z2"] + tr button:text-is("Prodáno")');
   const pot = await p.evaluate(() => { const e = document.getElementById('vzProdejPotvrzeni'); return e ? e.textContent.replace(/\s+/g, ' ') : ''; });
   zkus('potvrzení před → po: řídící zákazník Alfa → Beta', pot.includes('Řídící zákazník') && pot.includes(UA.objednatel + ' → ' + UB.objednatel), pot);
-  zkus('potvrzení: číslo v dealu …-B, organizace dealu, kontaktní osobu doplní obchodník',
-    pot.includes(ZAKLAD + '-B') && /Organizace dealu/.test(pot) && /kontaktní osobu doplní obchodník v Pipedrive/.test(pot), pot);
+  /* KLP KL-I2 (J. V. 1. 12. 2026, B287): kontakty dealu přepíše zápis prodeje na osoby vítěze (dřív doplňoval obchodník). */
+  zkus('potvrzení: číslo v dealu …-B, organizace dealu, kontakty dealu přepíše zápis prodeje na vítěze',
+    pot.includes(ZAKLAD + '-B') && /Organizace dealu/.test(pot) && /kontakty dealu se přepíší na osoby vítěze v zápisu prodeje/.test(pot), pot);
   /* neuložený prodej */
   const pred = await p.evaluate(() => JSON.stringify(ZAK));
   await p.evaluate(() => { window.__ulozVysledek = { ok: false, duvod: 'Neuloženo: zkušební odmítnutí serveru' }; window.__dlg.length = 0; });
