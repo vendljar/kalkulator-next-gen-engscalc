@@ -324,9 +324,12 @@ export function pdOdpojeniNedotcena(e) {
   return !!e && String(e.upravil || '') === PD_WEBHOOK_AUTOR;
 }
 
-/* Věta do protokolu ODPOJENÉ kalkulace. */
-export function pdOdpojeniProtokol(deal, cisloZ, kOdstraneni) {
-  return 'Kalkulaci ručně odpojil od dealu ' + deal + ' (prázdná, založená webhookem) — deal převzala zakázka ' + (cisloZ || '(bez čísla)')
+/* Věta do protokolu ODPOJENÉ kalkulace. K72-I1 #852: „prázdná“ jen u nedotčené
+ * (pdOdpojeniNedotcena — stejné rozlišení jako náhled); kalkulace, kterou někdo
+ * uložil, je „upravená, nic neodešlo“ (odešlé pdOdpojeniPrazdna vůbec nepustí). */
+export function pdOdpojeniProtokol(deal, cisloZ, kOdstraneni, nedotcena) {
+  return 'Kalkulaci ručně odpojil od dealu ' + deal + ' (' + (nedotcena ? 'prázdná' : 'upravená, nic neodešlo')
+    + ', založená webhookem) — deal převzala zakázka ' + (cisloZ || '(bez čísla)')
     + '; deal je u kalkulace odmítnutý' + (kOdstraneni ? '; označena k odstranění (smaže ji administrátor v Přehledu cenových nabídek)' : '')
     + '; nic se nesmazalo';
 }

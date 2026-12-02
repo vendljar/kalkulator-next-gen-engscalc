@@ -200,6 +200,12 @@ function kontrolyBokySirka(r) {
   return out;
 }
 
+/* Metry na dvě desetinná místa s desetinnou čárkou (1,85; 2,30) — jako
+ * `metry` u světlíků. Pro text pravidla 'vysky' (#855). */
+function kontrolyMetry(x) {
+  return (Math.round(x * 100) / 100).toFixed(2).replace('.', ',');
+}
+
 /* Výčet do věty („šířka šachty, hloubka šachty a rozteč"). */
 function kontrolyVyctem(pole) {
   const k = (pole || []).filter(Boolean);
@@ -397,14 +403,20 @@ const KONTROLY = [
         : (isFinite(n) && n > 1 && isFinite(+z.zdvih) ? (+z.zdvih) / (n - 1) - 0.2 : null);
       const dvere = o ? o.sirkaDveri
         : ((+z.cistyVstupMm + 2 * (+z.sirkaRamuMm) + 40) / 1000);
-      const potize = [];
+      /* #855 (PRES-ROH, text J. V. 1. 12. 2026): nízká světlá výška podlaží
+       * nemusí být chyba — výtah přes roh (dveře v sousedních stěnách) se
+       * postavit dá. Text proto jen ptá a posílá zkontrolovat zdvih a počet
+       * nástupišť. Kód pravidla i úroveň zůstávají, starší potvrzení platí. */
+      const vety = [];
       if (svetla != null && isFinite(svetla) && svetla < KONTROLY_VYSKA_DVERI)
-        potize.push('světlá výška podlaží nestačí na dveřní otvor ' + KONTROLY_VYSKA_DVERI + ' m');
+        vety.push('Světlá výška podlaží vychází ' + kontrolyMetry(svetla)
+          + ' m, méně než dveřní otvor ' + kontrolyMetry(KONTROLY_VYSKA_DVERI) + ' m. '
+          + 'Jde o výtah přes roh? V takovém případě šachta postavit lze. '
+          + 'Před vytištěním zkontrolujte zdvih a počet nástupišť.');
       if (isFinite(dvere) && +z.sirka > 0 && dvere > +z.sirka)
-        potize.push('sestava dveří je širší než šachta');
-      if (!potize.length) return null;
-      return { text: 'Rozměry si odporují: ' + kontrolyVyctem(potize)
-        + '. Vyrobit se to dá, postavit ne.' };
+        vety.push('Rozměry si odporují: sestava dveří je širší než šachta. Vyrobit se to dá, postavit ne.');
+      if (!vety.length) return null;
+      return { text: vety.join(' ') };
     },
   },
   /* „NAD DVEŘMI NIC" (nadDvermiBez, N58) ZRUŠENO 4. 11. 2026 (#560, rozhodnutí
@@ -1999,7 +2011,7 @@ function kontrolyPotvrzeniPlati(potvrzeni, vysl) {
 
 if (typeof module !== 'undefined')
   module.exports = { KONTROLY_UROVEN, KONTROLY_UROVEN_ZABRANA,
-                     KONTROLY_VYSKA_DVERI, KONTROLY_ZDVIH_MAX_M, KONTROLY_MUSTEK_MAX_MM, KONTROLY_ROZMERY_KLADNE, KONTROLY_ROZMERY_NEZAPORNE, KONTROLY_ROZMER_MIN_M, KONTROLY_ROZMERY_MIN, kontrolyRozmery, kontrolyVyctem, kontrolyBokySirka,
+                     KONTROLY_VYSKA_DVERI, KONTROLY_ZDVIH_MAX_M, KONTROLY_MUSTEK_MAX_MM, KONTROLY_ROZMERY_KLADNE, KONTROLY_ROZMERY_NEZAPORNE, KONTROLY_ROZMER_MIN_M, KONTROLY_ROZMERY_MIN, kontrolyRozmery, kontrolyVyctem, kontrolyMetry, kontrolyBokySirka,
                      kontrolyPravidla, kontrolyProved, kontrolyText, kontrolyProjNavic, kontrolyPlatbyDuvody, kontrolyProjCenyBezSymbolu,
                      kontrolyPotvrzeni, kontrolyPotvrzeniPlati,
                      KONTROLY_DOKUMENTY_STRANY, KONTROLY_BRANA_JINDE, kontrolyDokumentStrana, kontrolyZabranaDokumentu, kontrolyProDokument,

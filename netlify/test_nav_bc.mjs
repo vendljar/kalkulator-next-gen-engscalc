@@ -550,6 +550,9 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   const e0 = { autor: 'pipedrive-webhook', upravil: 'pipedrive-webhook', pdDealId: '7', pdVazbaWebhook: { deal: '7', stav: 'webhook', zalozil: true, strana: 'ock' }, varianty: [{ id: 'v1' }] };
   const pr = (x) => N_.pdOdpojeniPrazdna(x, '7', null, G);
   test('čisté: prázdná z webhooku OK, nedotčená', pr(e0).ok && N_.pdOdpojeniNedotcena(e0));
+  test('K72-I1 čisté: věta protokolu podle nedotčenosti', /\(prázdná, /.test(N_.pdOdpojeniProtokol('7', 'Z1', false, true))
+    && /\(upravená, nic neodešlo, /.test(N_.pdOdpojeniProtokol('7', 'Z1', false, false))
+    && !/prázdná/.test(N_.pdOdpojeniProtokol('7', 'Z1', true, false)));
   test('P4: výluky — zamčená, 2 varianty, odeslání do PD, vítěz zapsán, objednané, další zákazníci, ruční vazba, jiný deal', !pr({ ...e0, varianty: [{ id: 'v1', zamek: { zamceno: true, kdy: '2026-11-20T08:00:00.000Z' } }] }).ok
     && !pr({ ...e0, varianty: [{ id: 'v1' }, { id: 'v2' }] }).ok && !pr({ ...e0, pdOdeslani: { deal: '7' } }).ok
     && !pr({ ...e0, pdOrgVitez: { deal: '7', stav: 'zapsano' } }).ok && !pr({ ...e0, objednane: { varianta: 'v1', klice: [] } }).ok
@@ -579,6 +582,9 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
     && e.pdDealyOdmitnute.includes(String(N.id)) && e.kOdstraneni && e.kOdstraneni.deal === String(N.id) && Array.isArray(e.varianty), e);
   test('C: protokol E „odpojil … nic se nesmazalo“, Z navázaná', /odpojil od dealu/.test((e.protokol || []).map((x) => x.co).join(' ')) && z.pdDealId === String(N.id)
     && z.pdVazbaWebhook.stav === 'potvrzeno');
+  /* K72-I1 #852: nedotčená E se v protokolu jmenuje „prázdná“ (jako v náhledu). */
+  test('K72-I1: protokol nedotčené E říká „prázdná“, ne „upravená“', /\(prázdná, založená webhookem\)/.test((e.protokol || []).map((x) => x.co).join(' '))
+    && !/upravená/.test((e.protokol || []).map((x) => x.co).join(' ')), e.protokol);
   test('C: rejstřík webhooku deal → Z, odkaz v dealu → Z, rejstřík zakázek E se štítkem', JSON.parse(pamet.get('pd_webhook/deal:' + N.id)).soubor === soubor
     && N.custom_fields[HASH_ODKAZ] === ODKAZ(soubor) && rejstrikZaznam(E) && rejstrikZaznam(E).kOdstraneni === true && !rejstrikZaznam(soubor).kOdstraneni);
   const ovE = await pdDealPatriZakazce(e, String(N.id), {}, G);
@@ -623,6 +629,10 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   test('Q1 a / P4: E uložená člověkem — výchozí bez označení, náhled „naposledy uložil“', u.ok && nahled.odpojit && nahled.odpojit.nedotcena === false
     && nahled.odpojit.kOdstraneniVychozi === false && !!nahled.odpojit.upravil && (nahled.varovani || []).some((x) => /naposledy ji uložil/.test(x)), nahled);
   test('… odpojení bez označení: E bez příznaku', r.status === 200 && !zakazka(E).kOdstraneni && zakazka(E).pdVazbaWebhook.stav === 'zruseno', r);
+  /* K72-I1 #852: náhled ji pozná jako upravenou — protokol nesmí psát „prázdná“. */
+  const pE = (zakazka(E).protokol || []).map((x) => x.co).filter((x) => /odpojil od dealu/.test(x)).join(' | ');
+  test('K72-I1: protokol E uložené člověkem říká „upravená, nic neodešlo“, ne „prázdná“', /\(upravená, nic neodešlo, založená webhookem\)/.test(pE)
+    && !/prázdná/.test(pE), pE);
 }
 {
   /* E neprázdná (zamčená / 2 varianty) → obsazeno s důvodem. */
