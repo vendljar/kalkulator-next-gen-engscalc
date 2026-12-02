@@ -440,13 +440,14 @@ async function navazani(req, relace, telo, soubor, akce) {
         if (!pr.ok)
           return { odpoved: json({ ok: false, kod: 'vazbaNeulozena', chyba: poPatch + 'kalkulace ' + E + ' se mezitím změnila (' + pr.duvod
             + ') — vazbu na ní zrušte ručně („Zrušit vazbu“) a navázání opakujte.' }, 409) };
+        const nedotcenaE = pdOdpojeniNedotcena(e);   // K72-I1 #852: před přepsáním `upravil`
         const ve = pdVazbaNorm(e.pdVazbaWebhook);
         ve.stav = 'zruseno'; delete ve.nahlaseno;
         e.pdVazbaWebhook = ve;
         delete e.pdDealId; delete e.pdStav; delete e.pdZadani;
         e.pdDealyOdmitnute = pdOdmitnuteNorm((e.pdDealyOdmitnute || []).concat([deal])).slice(-PD_ODMITNUTE_MAX);
         if (kOdstraneni) e.kOdstraneni = { kdo: String(relace.email || ''), kdy: ted, deal, duvod: 'odpojená prázdná kalkulace z webhooku' };
-        pdProtokol(e, kdo, pdOdpojeniProtokol(deal, String((cil.cislo || (cil.projHlavicka && cil.projHlavicka.cislo)) || soubor), kOdstraneni));
+        pdProtokol(e, kdo, pdOdpojeniProtokol(deal, String((cil.cislo || (cil.projHlavicka && cil.projHlavicka.cislo)) || soubor), kOdstraneni, nedotcenaE));
         e.upravil = String(relace.email || '');
         if (relace.jmeno) e.upravilJmeno = String(relace.jmeno); else delete e.upravilJmeno;
         e.uloRazitko = ULO.uloRazitkoNove();

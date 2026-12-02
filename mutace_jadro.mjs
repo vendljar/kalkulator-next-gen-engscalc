@@ -347,6 +347,32 @@ function najdiSady() {
  *   proc   … co by se v praxi pokazilo, kdyby tuhle chybu někdo udělal doopravdy
  * ============================================================ */
 const MUTACE = [
+  /* MD3 (2. 12. 2026): #855 PRES-ROH — text pravidla 'vysky' pro výtah přes roh
+   * (test_kontroly.js, test_vs_kontroly.js). [MD3] */
+  { nazev: 'MD3 #855: světlá výška bez desetinné čárky [MD3]', soubor: 'kontroly.js',
+    hledej: "  return (Math.round(x * 100) / 100).toFixed(2).replace('.', ',');",
+    nahrad: "  return String(Math.round(x * 100) / 100);",
+    proc: 'v textu by stálo „1.85 m“ / „2.3 m“ místo „1,85 m“ / „2,30 m“', sady: ['test_kontroly.js', 'test_vs_kontroly.js'] },
+  { nazev: 'MD3 #855: konstanta dveří natvrdo místo KONTROLY_VYSKA_DVERI [MD3]', soubor: 'kontroly.js',
+    hledej: "          + ' m, méně než dveřní otvor ' + kontrolyMetry(KONTROLY_VYSKA_DVERI) + ' m. '",
+    nahrad: "          + ' m, méně než dveřní otvor 2,30 m. '",
+    proc: 'po změně konstanty by text ukazoval starou výšku dveří', sady: ['test_kontroly.js'] },
+  { nazev: 'MD3 #855: místo skutečné světlé výšky konstanta [MD3]', soubor: 'kontroly.js',
+    hledej: "        vety.push('Světlá výška podlaží vychází ' + kontrolyMetry(svetla)",
+    nahrad: "        vety.push('Světlá výška podlaží vychází ' + kontrolyMetry(KONTROLY_VYSKA_DVERI - 0.45)",
+    proc: 'text by uváděl jinou světlou výšku, než šachta má', sady: ['test_kontroly.js'] },
+  { nazev: 'MD3 #855: bez otázky na výtah přes roh [MD3]', soubor: 'kontroly.js',
+    hledej: "          + 'Jde o výtah přes roh? V takovém případě šachta postavit lze. '",
+    nahrad: "          + 'Vyrobit se to dá, postavit ne. '",
+    proc: 'obchodník by výtah přes roh vzdal, ačkoli se postavit dá', sady: ['test_kontroly.js', 'test_vs_kontroly.js'] },
+  { nazev: 'MD3 #855: při obou problémech jen první věta [MD3]', soubor: 'kontroly.js',
+    hledej: "      if (!vety.length) return null;\n      return { text: vety.join(' ') };",
+    nahrad: "      if (!vety.length) return null;\n      return { text: vety[0] };",
+    proc: 'široké dveře by se u nízkého podlaží neohlásily', sady: ['test_kontroly.js'] },
+  { nazev: 'MD3 #855: věta o šířce bez dnešního textu [MD3]', soubor: 'kontroly.js',
+    hledej: "        vety.push('Rozměry si odporují: sestava dveří je širší než šachta. Vyrobit se to dá, postavit ne.');",
+    nahrad: "        vety.push('Sestava dveří je širší než šachta.');",
+    proc: 'J. V. schválil změnu jen u výšky; text o šířce se měnit nemá', sady: ['test_kontroly.js'] },
   /* NAV-B (30. 11. 2026): #835 krok B — „Přepojit na jiný deal…“. Hlídá src/test_nav_bc_ui.js;
    * server netlify/mutace.mjs [NAVBC]. */
   { nazev: "[NAVBC] echo starého dealu se neposílá", soubor: "ui/pd_vazba_ui.js",

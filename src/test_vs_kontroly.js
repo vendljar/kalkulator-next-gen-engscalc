@@ -87,6 +87,14 @@ const nal = (k, kod) => k.nalezy.find(n => n.kod === kod);
   test('A kontrola testu: bez dat šachet (jen šachta 1) se vada B nepozná', !nal(bez, 'rozmery'), bez.kody);
 }
 
+/* ---------- A2) #855 PRES-ROH: text přes roh u víc šachet s předponou šachty ---------- */
+{
+  const { zak, v } = zakazka(true, (z, vv) => { vv.data.ock.dalsi[0].zadani.nastupiste = 12; });
+  const n = nal(kontrolyProved(ctx(zak, v)), 'vysky');
+  test('A2 #855: nízká světlá výška jen u B → „Výtah B: Světlá výška podlaží vychází …, přes roh“', n && /^Výtah B: Světlá výška podlaží vychází \d+,\d\d m, méně než dveřní otvor 2,30 m\. Jde o výtah přes roh\?/.test(n.text)
+    && !/Výtah A/.test(n.text), n && n.text);
+}
+
 /* ---------- B) server bez ctx.ock: varianta se najde v zakázce ---------- */
 {
   const { zak, v } = zakazka(true, (z, vv) => { vv.data.ock.dalsi[0].zadani.nastupiste = 1; });

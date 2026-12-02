@@ -21,6 +21,14 @@ Actions: #222 nad test v30.11.4 běží, další běh nad v30.11.5 ve frontě.
 
 Dávka KLP ve vlastní větvi; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
+### Dávka MD3 (`claude/md3-pres-roh` nad 0572ed28, verzi nezvyšuje)
+
+- #855 PRES-ROH: text pravidla `vysky` pro výtah přes roh (`src/kontroly.js`, `kontrolyMetry`); kód a úroveň beze změny.
+- #852 K72-I1: protokol odpojení „prázdná“ / „upravená, nic neodešlo“ (`pdOdpojeniProtokol`, `pd_vazba.mjs`).
+- Testy s pojistkou: `test_kontroly.js` +8, `test_vs_kontroly.js` +1, `test_nav_bc.mjs` +3; mutace [MD3] jádro 6 + server 4.
+- Stav: KOLO_STAV
+- Další krok: koordinace reviduje a slučuje; pd_prodej (#851) nesahat do KLP.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

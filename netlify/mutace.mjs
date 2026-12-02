@@ -320,6 +320,24 @@ const filtr = filtrZArgv(process.argv.slice(2));
  * čím se nahradí, a proč nás zajímá — co by se v praxi stalo, kdyby tuhle
  * chybu někdo udělal doopravdy. */
 const MUTACE = [
+  /* MD3 (2. 12. 2026): #852 K72-I1 protokol odpojení „prázdná“ jen u nedotčené
+   * kalkulace (test_nav_bc.mjs). #855 PRES-ROH je v mutace_jadro.mjs. [MD3] */
+  { nazev: 'MD3 #852: protokol vždy „prázdná“ [MD3]', soubor: 'lib/pd_navazani.mjs',
+    hledej: "(nedotcena ? 'prázdná' : 'upravená, nic neodešlo')",
+    nahrad: "'prázdná'",
+    proc: 'protokol by u kalkulace, ve které někdo pracoval, tvrdil „prázdná“ (K72-I1)', sady: ['test_nav_bc.mjs'] },
+  { nazev: 'MD3 #852: protokol vždy „upravená“ [MD3]', soubor: 'lib/pd_navazani.mjs',
+    hledej: "(nedotcena ? 'prázdná' : 'upravená, nic neodešlo')",
+    nahrad: "'upravená, nic neodešlo'",
+    proc: 'nedotčená kalkulace by se v protokolu jmenovala upravená', sady: ['test_nav_bc.mjs'] },
+  { nazev: 'MD3 #852: nedotčenost se do protokolu nepředá [MD3]', soubor: 'functions/pd_vazba.mjs',
+    hledej: "soubor), kOdstraneni, nedotcenaE));",
+    nahrad: "soubor), kOdstraneni));",
+    proc: 'protokol by nedotčenou kalkulaci nazval upravenou', sady: ['test_nav_bc.mjs'] },
+  { nazev: 'MD3 #852: nedotčenost až po přepsání „upravil“ [MD3]', soubor: 'functions/pd_vazba.mjs',
+    hledej: "soubor), kOdstraneni, nedotcenaE));",
+    nahrad: "soubor), kOdstraneni, pdOdpojeniNedotcena(Object.assign({}, e, { upravil: String(relace.email || '') }))));",
+    proc: 'rozlišení by se vzalo z účtu, který odpojuje, ne z toho, kdo kalkulaci uložil', sady: ['test_nav_bc.mjs'] },
   /* MD2 (30. 11. 2026): #839 historie prodeje u zakázky jen PROJ nese číslo PROJ
    * (src/test_md2_prod_cislo_proj.js); #836 N1 opuštěná kopie na Disk běží dál
    * → druhý klik odmítnut (src/test_k70n3_kopie_lista.js). [MD2] */
