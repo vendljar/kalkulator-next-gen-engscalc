@@ -10,6 +10,8 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 2. 12. 2026 | Sloučení test → main už 2. 12. večer koordinací při zelených kolech 73 a 74 bez vady ceny a dokumentu (kolo 74 zelené, kolo 73 zelené s výhradami K73-N1/N2 — Pipedrive na main vypnutý, cena ne). Přes noc #850, #857 návrh, MD4. | main |
+| 2. 12. 2026 | #857 PN otázky: O1 ano (30 min, odvozeně), O8 ano (nezapsaný prodej se stejnou lhůtou), O2 při vypnutém zápisu nezakládat, O3 jen od nasazení, O4 Nezapisovat bez záznamu, O6 webhookový odkaz evidovat, O7 kontakty vítěze evidovat, O5 při tisku bez dealu volba „deal doplním později“ / „zakázka deal mít nebude“ (jen stopa). Návrh claude/navrh-pn a451ead, Fable 2 PLÁN OK (U1–U4). | #857 |
 | 2. 12. 2026 | Tisk nabídky nesmí nikdy záviset na Pipedrive: bez dealu (stará ruční řada natrvalo, 31. 1. 2027 neplatí) i při výpadku komunikace se tiskne; nepřenesené vyvolá informační okno a úplný záznam „Pipedrive – nepřeneseno“ u zakázky i v připomínkách; obchodník vidí své, vedoucí a admin všechny; dohrát do dealu smí administrátor a vedoucí (náhled + potvrzení); bez automatického opakování. Dávka #857 po #850, před zapnutím Pipedrive na main. | #857, #850, #730 |
 | 2. 12. 2026 | Další sloučení test → main 3. 12. (po zkoušce KLP na testu, před #850); propojení s Pipedrive na main (#730 C3–C9) zapnout až s #850. Kolegu administrátora (#629) jmenuje J. V. v druhé polovině týdne 7.–11. 12. | #730, #850, #629 |
 | 2. 12. 2026 | Kokpit: testovací a poradenská sezení se nezobrazují, místo nich jedna položka „Co se právě testuje“; pole Zbývá vždy jako délka + konec. | kokpit |

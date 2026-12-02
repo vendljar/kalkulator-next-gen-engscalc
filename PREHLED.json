@@ -7,12 +7,84 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "6a4bd858",
-  "verze": "v1.12.5",
-  "datum": "1. 12. 2026"
+  "sha": "b044a326",
+  "verze": "v2.12.5",
+  "datum": "2. 12. 2026"
  },
- "test_navic_commitu": 114,
+ "test_navic_commitu": 143,
  "v_testu_ne_v_main": [
+  {
+   "id": "855",
+   "typ": "ukol",
+   "nazev": "Kontrola výšek: text pro výtah přes roh (dveře v sousedních stěnách)",
+   "alias": [
+    "PRES-ROH"
+   ],
+   "verze": "v2.12.4"
+  },
+  {
+   "id": "854",
+   "typ": "ukol",
+   "nazev": "Filtr porovnání variant: výběr porovnávaných variant a základu pro rozdíl (karta, detail položek, tisk)",
+   "alias": [
+    "FP"
+   ],
+   "verze": "v2.12.3"
+  },
+  {
+   "id": "852",
+   "typ": "nalez",
+   "nazev": "Protokol odpojení kalkulace (NAV-C) píše „prázdná“ i u upravené kalkulace",
+   "alias": [
+    "K72-I1"
+   ],
+   "verze": "v2.12.4"
+  },
+  {
+   "id": "848",
+   "typ": "nalez",
+   "nazev": "Po Prodáno se jednou neukázal náhled zápisu do Pipedrive (PROD_PD prázdné) — zjistit příčinu, ukázat důvod a tlačítko „Načíst náhled zápisu“",
+   "alias": [
+    "KL-I3"
+   ],
+   "verze": "v2.12.2"
+  },
+  {
+   "id": "847",
+   "typ": "ukol",
+   "nazev": "Po prodeji jinému zákazníkovi změnit kontakty dealu (osoba + Kontakt smluvní/obchodní/technický) na vítěze; nenalezená osoba = vymazat s up…",
+   "alias": [
+    "KL-I2"
+   ],
+   "verze": "v2.12.2"
+  },
+  {
+   "id": "846",
+   "typ": "ukol",
+   "nazev": "Údaje dealu se řídí kalkulací: CN-<id téhož dealu> od automatizace přepsat bez zastavení; splatnost a splátky podle KL, u PROJ splátky vyma…",
+   "alias": [
+    "KL-I1"
+   ],
+   "verze": "v2.12.2"
+  },
+  {
+   "id": "845",
+   "typ": "nalez",
+   "nazev": "SoD pole krycího listu po prodeji zamčená — povolit doplnění / úpravu vybraných SoD polí (OCK i PROJ), server hlídá výjimku",
+   "alias": [
+    "KL-N2"
+   ],
+   "verze": "v2.12.2"
+  },
+  {
+   "id": "844",
+   "typ": "nalez",
+   "nazev": "Prodáno u víc zákazníků na zakázce otevřené jen ke čtení vede do dialogu klonu (u jednoho zákazníka projde)",
+   "alias": [
+    "KL-N1"
+   ],
+   "verze": "v2.12.2"
+  },
   {
    "id": "843",
    "typ": "nalez",
@@ -141,6 +213,21 @@
     "K70-B1"
    ],
    "verze": "v30.11.3"
+  },
+  {
+   "id": "806",
+   "typ": "otazka",
+   "nazev": "Automatizace Pipedrive „Pojmenování nového dealu v4“ přepíše při založení dealu „Číslo nabídky (CN)“ na CN-<id> → existující kalkulaci nejd…",
+   "alias": [
+    "K60-I1"
+   ],
+   "verze": "v2.12.1"
+  },
+  {
+   "id": "577",
+   "typ": "ukol",
+   "nazev": "AS: noční kopie zálohy na Disk skriptem Google Apps Script — bez prohlížeče a bez přihlášení",
+   "verze": "v2.12.1"
   }
  ],
  "vady_ceny": [
@@ -237,7 +324,7 @@
    "id": "629",
    "typ": "rozhodnuti",
    "nazev": "Jmenovat kolegu s rolí administrátora (jen test)",
-   "cekaNa": "jmenuje"
+   "cekaNa": "jmenuje v druhé polovině týdne 7.–11. 12. 2026 (J. V. 2. 12.)"
   },
   {
    "id": "630",
@@ -281,14 +368,23 @@
    "typ": "davka",
    "nazev": "Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md)",
    "cekaNa": "seznam polí pro #597 a uživatel tokenu (B1, B2)"
+  },
+  {
+   "id": "859",
+   "typ": "nalez",
+   "nazev": "Potvrzení prodeje vítězi hlásí jako prázdná pole, která krycí list vítěze ukazuje vyplněná",
+   "alias": [
+    "K73-N2"
+   ],
+   "cekaNa": "komu patří hodnoty SoD v KL při výměně řídícího zákazníka"
   }
  ],
  "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 30,
+  "J. V.": 31,
   "kolega": 4,
-  "koordinace": 6,
+  "koordinace": 9,
   "dávka": 1
  },
- "nehotovych": 41
+ "nehotovych": 45
 }

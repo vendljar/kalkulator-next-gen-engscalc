@@ -10611,6 +10611,38 @@
         }
       ],
       "cekaNa": "koordinace: dávka po #850, před zapnutím Pipedrive na main; nová mez schválí J. V."
+    },
+    {
+      "id": "858",
+      "alias": [
+        "K73-N1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "kolo": 73,
+      "nazev": "Kontakty dealu se nepřepíší na vítěze, když organizace dealu už vítěz je („shoda“)",
+      "proc": "Kolo 73 (2. 12.): pd_org_vitez vrátí „shoda“, pdKontaktyVitezRezim zapne přepis jen při „zapsano“ → kontakty poraženého zůstanou u organizace vítěze. Mělo být: přepis i při „shoda“, pokud kontakty patří jiné organizaci (aspoň upozornit v náhledu).",
+      "cekaNa": "koordinace: dávka KLP2 (po J. V. u N2)"
+    },
+    {
+      "id": "859",
+      "alias": [
+        "K73-N2"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "kolo": 73,
+      "nazev": "Potvrzení prodeje vítězi hlásí jako prázdná pole, která krycí list vítěze ukazuje vyplněná",
+      "proc": "Kolo 73 (2. 12.): KL vyplněn, když byl řídící A; po výměně řídící B → potvrzení prodeje B hlásí „prázdné: Místo plnění, Pokuta…“, ale KL B je ukazuje a zápis do dealu pokutu zapsal. Jedno pravidlo pro vlastníka hodnot — rozhodne J. V.",
+      "cekaNa": "J. V.: komu patří hodnoty SoD v KL při výměně řídícího zákazníka"
     }
   ],
   "meta": {
