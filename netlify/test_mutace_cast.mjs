@@ -101,6 +101,64 @@ const { filtrZArgv } = await import('../nastroje/mutace_cast.mjs');
 test('filtr z argumentů přeskočí hodnoty voleb', filtrZArgv(['--cast', '2/4', 'pd']) === 'pd' && filtrZArgv(['--od', '5']) === ''
   && filtrZArgv(['sleva']) === 'sleva' && filtrZArgv(['--kontrola']) === '' && filtrZArgv(['--cast=1/2', 'P2']) === 'p2');
 
+/* Z1d (MD4, 2. 12. 2026): `--zmenene <ref>` — jen mutace v souborech změněných
+ * proti <ref>; prázdná změna = 0 vybraných BEZ chyby (jasná hláška); neznámý
+ * ref = chyba (skript ji vrací kódem 2). Git se podvrhne funkcí `spust`. */
+{
+  const { zmeneneSoubory, zmeneneRef } = await import('../nastroje/mutace_cast.mjs');
+  const MUTZ = [{ nazev: 'a1', soubor: 'a.js' }, { nazev: 'b1', soubor: 'b.js' }, { nazev: 'a2', soubor: 'a.js' },
+    { nazev: 'c1', soubor: 'lib/c.mjs' }];
+  const cesta = (m) => (m.soubor.startsWith('lib/') ? 'netlify/' : 'src/') + m.soubor;
+  const git = (diff, nove = '', znamy = true) => (args) => {
+    if (args[0] === 'rev-parse') return { kod: znamy ? 0 : 1, out: '' };
+    if (args[0] === 'merge-base') return { kod: 0, out: 'abc123\n' };
+    if (args[0] === 'diff') return { kod: 0, out: diff };
+    if (args[0] === 'ls-files') return { kod: 0, out: nove };
+    return { kod: 1, out: '' };
+  };
+  const vyb = (argv, spust, env = {}) => mutaceCast(MUTZ, argv, env, null, { zmenene: zmeneneSoubory('.', argv, env, spust), cesta });
+  const jeden = vyb(['--zmenene', 'origin/test'], git('src/a.js\nPREDAVKA.md\n'));
+  test('Z1d: změna jednoho souboru (src/a.js) → jen jeho mutace a1, a2 (globální pořadí 1, 3)',
+    JSON.stringify(jeden.vybrane.map(x => x.m.nazev + '@' + x.poradi)) === '["a1@1","a2@3"]' && jeden.chyba === null, jeden);
+  test('Z1d: popis „změněné proti origin/test: 2 z 4 mutací", cely false',
+    jeden.popis === 'změněné proti origin/test: 2 z 4 mutací' && jeden.cely === false, jeden.popis);
+  const server = vyb(['--zmenene', 'origin/test'], git('netlify/lib/c.mjs\n'));
+  test('Z1d: cesta mutace od kořene repa (netlify/lib/c.mjs → c1)', server.vybrane.length === 1 && server.vybrane[0].m.nazev === 'c1', server);
+  const nesled = vyb(['--zmenene', 'origin/test'], git('', 'src/b.js\n'));
+  test('Z1d: nový (nesledovaný) soubor se počítá jako změněný', nesled.vybrane.length === 1 && nesled.vybrane[0].m.nazev === 'b1', nesled);
+  const prazdna = vyb(['--zmenene', 'origin/test'], git('README.md\n'));
+  test('Z1d: prázdná změna → 0 vybraných, BEZ chyby, jasná hláška, NE celý běh',
+    prazdna.vybrane.length === 0 && prazdna.chyba === null && prazdna.zmenenePrazdne === true && prazdna.cely === false
+    && /Žádná mutace v souborech změněných proti origin\/test/.test(prazdna.hlaska), prazdna);
+  const neznamy = vyb(['--zmenene', 'nic/takoveho'], git('src/a.js\n', '', false));
+  test('Z1d: neznámý ref → chyba „Neznámá reference", nic vybráno', /Neznámá reference „nic\/takoveho"/.test(neznamy.chyba || '') && neznamy.vybrane.length === 0, neznamy);
+  test('Z1d: --zmenene bez hodnoty → chyba', /chce referenci/.test(vyb(['--zmenene'], git('src/a.js')).chyba || ''));
+  test('Z1d: KNG_MUTACE_ZMENENE z prostředí = --zmenene', vyb([], git('src/b.js\n'), { KNG_MUTACE_ZMENENE: 'origin/test' }).vybrane.length === 1
+    && zmeneneRef([], {}) === undefined && zmeneneSoubory('.', [], {}, git('')) === null);
+  const sCasti = vyb(['--zmenene', 'origin/test', '--cast', '2/2'], git('src/a.js\n'));
+  test('Z1d: s částí 2/2 jen sudé z vybraných (žádná) → prázdná změna bez chyby', sCasti.vybrane.length === 0 && sCasti.chyba === null);
+  test('Z1d: --zmenene je povolená volba a její hodnota není filtr', filtrZArgv(['--zmenene', 'origin/test']) === ''
+    && filtrZArgv(['--zmenene', 'origin/test', 'pd']) === 'pd');
+  /* Skutečný git v dočasném repozitáři (merge-base: změny v <ref> po odbočení se nepočítají). */
+  const { mkdtempSync, writeFileSync: zapis, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { spawnSync } = await import('node:child_process');
+  const d = mkdtempSync(join(tmpdir(), 'kng_zmenene_'));
+  const g = (...a) => spawnSync('git', ['-c', 'user.email=t@priklad.cz', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { cwd: d, encoding: 'utf8' });
+  try {
+    zapis(join(d, 'a.txt'), '1'); zapis(join(d, 'b.txt'), '1');
+    g('init', '-q'); g('add', '.'); g('commit', '-qm', 'z'); g('branch', 'zaklad');
+    g('checkout', '-qb', 'jina'); zapis(join(d, 'b.txt'), '2'); g('commit', '-qam', 'jina');
+    g('checkout', '-q', 'zaklad'); g('checkout', '-qb', 'davka'); zapis(join(d, 'a.txt'), '2');
+    const r = zmeneneSoubory(d, ['--zmenene', 'jina'], {});
+    test('Z1d (git): změna jen v pracovní kopii, <ref> odbočil jinam → jen a.txt',
+      r && r.soubory && [...r.soubory].join(',') === 'a.txt', r && r.soubory ? [...r.soubory] : r);
+    const r2 = zmeneneSoubory(d, ['--zmenene', 'neni-takova'], {});
+    test('Z1d (git): neznámý ref → chyba', !!(r2 && r2.chyba), r2);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+}
+
 /* Workflow: matrix obou mutačních jobů = části 1..N téhož N, fail-fast vypnutý,
  * a část jde do kola proměnnou KNG_MUTACE_CAST. */
 const { readFileSync } = await import('node:fs');

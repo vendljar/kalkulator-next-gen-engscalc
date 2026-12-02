@@ -6536,7 +6536,7 @@
       "nazev": "Zefektivnění programu",
       "cekaNa": "koordinace: dávka Z1d (mutace jen změněných souborů, po ověření Z1a v Actions) + Z4a po příštím main; Z1b, Z1c, Z2, Z3 odloženo J. V. 1. 12.",
       "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
-      "pozn": "Z1a v1.12.3 (1. 12.): mapa chycení mutací (17–24× rychlejší), joby CI souběžně, části server 8 / jádro 2. Doplněk Fable 2: N1 statická kontrola mutací bez mapy i sad; N2 zapsat časy částí z prvního běhu Actions. Z1a-doplněk N1 v1.12.5."
+      "pozn": "Z1a v1.12.3 (1. 12.): mapa chycení mutací (17–24× rychlejší), joby CI souběžně, části server 8 / jádro 2. Doplněk Fable 2: N1 statická kontrola mutací bez mapy i sad; N2 zapsat časy částí z prvního běhu Actions. Z1a-doplněk N1 v1.12.5. Z1d MD4 2. 12. (claude/md4-nastroje): testovaci_kolo.sh --zmenene <ref> — mutace jen ve změněných souborech; týdenní plán celých mutací v testy.yml navržen (čeká na J. V.), svěřené MD4-2."
     },
     {
       "id": "629",
@@ -10511,7 +10511,9 @@
       "kolo": 72,
       "nazev": "Protokol zápisu prodeje u zakázky jen PROJ nese „varianta 2026 - OPR - CN - “ (předloha OCK) místo čísla PROJ",
       "proc": "Kolo 72 (TESTOVÁNÍ 5, 1. 12.); rodina #772/#825/#839, netlify/lib pd_prodej.",
-      "cekaNa": "koordinace: zařadit do malé dávky"
+      "cekaNa": "koordinace: revize a sloučení MD4",
+      "vetev": "claude/md4-nastroje",
+      "pozn": "MD4 2. 12. 2026: věta protokolu zápisu prodeje bere číslo z papíru podle zámku (pdProdejCisloVarianty, jako #839); test netlify/test_pde_830_eur.mjs oddíl 5a; mutace [MD4] 3. Verzi přidělí koordinace."
     },
     {
       "id": "852",
@@ -10588,7 +10590,9 @@
       "dopadCena": "ne",
       "nazev": "Kolo dávky tiše přeskočí testy v prohlížeči, když kontrola verze selže před sestavením (chybí dist/)",
       "proc": "2. 12. 2026: KLP hlásila zelené kolo s 487 sadami místo ~600 — kontrola verze (verzi dávka nezvyšuje) spadla před buildem a spust_testy --smoke harnessy přeskočil („chybí dist“). V integraci pak 3 harnessy selhaly. Oprava: sestavit i při chybě kontroly verze, nebo přeskočení harnessů hlásit jako chybu kola.",
-      "cekaNa": "koordinace: zařadit do dávky nástrojů kola (svěřené rozhodnutí)"
+      "cekaNa": "koordinace: revize a sloučení MD4",
+      "vetev": "claude/md4-nastroje",
+      "pozn": "MD4 2. 12. 2026: build sestaví i při chybě kontroly verze, --smoke bez dist/ = chyba, souhrn s počtem harnessů; test nastroje/test_kolo_verze_dist.sh; svěřené MD4-1."
     },
     {
       "id": "857",

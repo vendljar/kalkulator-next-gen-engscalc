@@ -49,7 +49,7 @@ import {
   pdProdejStrany, pdProdejZmeny, pdProdejCnSedi, pdProdejOtisk, pdProdejPodkladOtisk, pdProdejOznacRadky, pdProdejStavZaznam, pdProdejPrevzetiText,
   pdProdejPrevzetiCeka, pdProdejChybaVeta, PD_PRODEJ_SOD_KC_TEXT, PD_PRODEJ_STROP, PD_PRODEJ_VOLANI_MS, PD_PRODEJ_CELKEM_MS,
   pdProdejFazeCil, pdProdejFazeVerdikt, pdProdejFazeDalsi, PD_PRODEJ_FAZE_VRACENA, PD_PRODEJ_OVERENI_MS, PD_PRODEJ_OVERENI_PRVNI_MS,
-  PD_PRODEJ_HODINY,
+  PD_PRODEJ_HODINY, pdProdejCisloVarianty,
 } from '../lib/pd_prodej.mjs';
 import { pdKontaktyVitezRezim, pdKontaktyVitezDefinice, pdKontaktyVitezOsoba } from '../lib/pd_kontakty_vitez.mjs';
 import { pdMenaZmena, pdMenaRadky, pdMenaPotvrzeno, pdMenaChyba, PD_MENA_KOD } from '../lib/pd_mena.mjs';
@@ -300,7 +300,7 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
   if (fazeCil) fazeCil.deal = String(deal);   // revize Fable N1: ověřuje se jen týž deal
   const fazeNazev = (radky.find((r) => r.klic === 'fazeDealu') || {}).nazev || '';
   const hlaseno = fazeCil ? zapsanoNazvy.filter((n) => n !== fazeNazev) : zapsanoNazvy;
-  const veta = 'Zápis prodeje do dealu ' + deal + ' (varianta ' + String((typeof G.variantaCislo === 'function' ? G.variantaCislo(ulozena, prod.v) : variantaId) || '')
+  const veta = 'Zápis prodeje do dealu ' + deal + ' (varianta ' + (pdProdejCisloVarianty(ulozena, prod.v, G) || String(variantaId || ''))
     + '): '
     /* PD2: převzetí PŘED výčtem polí — protokol drží 600 znaků a dlouhý výčet
      * (víc zapsaných polí) by větu o převzetí uřízl. */

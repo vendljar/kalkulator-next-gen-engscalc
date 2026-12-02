@@ -16,7 +16,9 @@
 # Pořadí kroků:
 #   build          kontrola verze (build.py --kontrola-verze — špatná verze padne hned,
 #                  ne po dvaceti minutách sad) + sestavení bez zvýšení verze
-#                  (KNG_NEZVYSOVAT_VERZI=1 python3 build.py)
+#                  (KNG_NEZVYSOVAT_VERZI=1 python3 build.py); sestaví se I PŘI
+#                  chybě verze (krok zůstane červený), aby sady v prohlížeči
+#                  měly dist/ (#856, MD4)
 #   sady           spust_testy.sh --smoke: všechny src/test_*.js (včetně test.js),
 #                  všechny netlify/test_*.mjs, rychlé kontroly zadání mutací,
 #                  smoke.mjs a VŠECHNY overit_*.mjs — globem, žádný ruční seznam
@@ -33,6 +35,8 @@
 #                  krok workflow kontroly údajů (nastroje/test_workflow_udaju.sh, B252),
 #                  test nástroje porovnání sestavení (nastroje/test_porovnej_sestaveni.sh, S3),
 #                  přeskočení v kole je vidět (nastroje/test_kolo_preskoceni.sh, HN),
+#                  prohlížeč se nepřeskočí tiše (nastroje/test_kolo_verze_dist.sh, #856),
+#                  mutace jen ve změněných souborech (nastroje/test_kolo_zmenene.sh, Z1d),
 #                  PREDAVKA.md do 15 kB (chyba), main předkem HEAD (upozornění; S7),
 #                  evidence roadmap.json podle schématu S6 a PREHLED.md (vyrobit jde = jinak chyba;
 #                  neodpovídá stavu = upozornění; nastroje/prehled_stavu.py --kontrola, S8)
@@ -52,6 +56,16 @@
 #   bash nastroje/testovaci_kolo.sh --jen porovnani --proti origin/main --ocekavane <soubor>
 #   KNG_MUTACE_CAST=2/4 bash nastroje/testovaci_kolo.sh --jen mutace-server
 #                                                      jen část mutací (každá 4. od 2.)
+#   bash nastroje/testovaci_kolo.sh --bez-mutaci --zmenene origin/test
+#                                                      kolo dávky (Z1d, MD4): mutace jen
+#                                                      v souborech změněných proti <ref>
+#                                                      (merge-base + pracovní kopie); sady
+#                                                      mutace: nejdřív z mapy chycení / `sady`.
+#                                                      Přidá oba kroky mutací, i k --bez-mutaci.
+#                                                      Nic změněného = 0 mutací a hláška, kód 0.
+#                                                      Neznámý <ref> = kód 2 hned na začátku.
+#                                                      Výsledek „ZELENÁ ČÁST", nikdy „VŠE ZELENÉ";
+#                                                      celé mutace dál v Actions (matrix).
 #   KNG_MUTACE_OD=529 bash nastroje/testovaci_kolo.sh --jen mutace-server
 #                                                      pokračování přerušeného běhu
 #   KNG_MUTACE_OD patří k JEDNOMU kroku (--jen mutace-server, nebo --jen mutace-jadro):
@@ -80,7 +94,7 @@ fi
 if [ "${GITHUB_ACTIONS:-}" != "true" ]; then bash nastroje/instaluj_hooky.sh >/dev/null 2>&1 || true; fi
 
 KROKY="build,sady,hodiny,mutace-jadro,mutace-server,staticke"
-PROTI="origin/test"; PRIDAT_POROVNANI=0
+PROTI="origin/test"; PRIDAT_POROVNANI=0; ZMENENE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --bez-mutaci) KROKY="build,sady,hodiny,staticke" ;;
@@ -90,13 +104,26 @@ while [ $# -gt 0 ]; do
     --proti=*) PROTI="${1#--proti=}"; PRIDAT_POROVNANI=1 ;;
     --ocekavane) shift; KNG_POROVNANI_OCEKAVANE="${1:-}" ;;
     --ocekavane=*) KNG_POROVNANI_OCEKAVANE="${1#--ocekavane=}" ;;
-    -h|--help) sed -n '2,59p' "$0"; exit 0 ;;
+    --zmenene) shift; ZMENENE="${1:-}"; [ -n "$ZMENENE" ] || { echo "--zmenene chce referenci gitu (např. origin/test)"; exit 2; } ;;
+    --zmenene=*) ZMENENE="${1#--zmenene=}"; [ -n "$ZMENENE" ] || { echo "--zmenene chce referenci gitu (např. origin/test)"; exit 2; } ;;
+    -h|--help) awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0"; exit 0 ;;
     *) echo "neznámá volba: $1 (viz --help)"; exit 2 ;;
   esac
   shift
 done
 [ "$PRIDAT_POROVNANI" -eq 1 ] && KROKY="$KROKY,porovnani"
 chce() { case ",$KROKY," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
+# Z1d (MD4, 2. 12. 2026): mutace jen ve změněných souborech. Ref se ověří
+# hned (překlep nesmí doběhnout do kroku mutací po dvaceti minutách sad)
+# a předá se oběma mutačním skriptům prostředím (KNG_MUTACE_ZMENENE).
+if [ -n "$ZMENENE" ]; then
+  if ! git rev-parse --verify --quiet "$ZMENENE^{commit}" >/dev/null; then
+    echo "CHYBA: neznámá reference „$ZMENENE“ pro --zmenene (stáhnout: git fetch origin <větev>)."; exit 2
+  fi
+  KNG_MUTACE_ZMENENE="$ZMENENE"; export KNG_MUTACE_ZMENENE
+  chce mutace-jadro || KROKY="$KROKY,mutace-jadro"
+  chce mutace-server || KROKY="$KROKY,mutace-server"
+fi
 
 LOGY="${KNG_KOLO_LOGY:-$(mktemp -d)}"
 mkdir -p "$LOGY"
@@ -133,8 +160,15 @@ build() {
   # hlídá src/test_build_info.js): špatná verze má spadnout za vteřinu, ne
   # po dvaceti minutách. Statické kontroly na konci ji ověří znovu jako
   # závěrečnou bránu — obojí trvá zlomek vteřiny.
-  python3 build.py --kontrola-verze || return 1
-  KNG_NEZVYSOVAT_VERZI=1 python3 build.py
+  # #856 (MD4, 2. 12. 2026): sestavení proběhne I PŘI chybě kontroly verze.
+  # Dřív `|| return 1` skončil před sestavením, dist/ chyběl a krok sady pak
+  # prohlížečové harnessy tiše přeskočil („chybí dist") — kolo hlásilo zelené
+  # sady s ~487 místo ~600. Krok build zůstane červený (kód 1), sady ale
+  # dostanou dist/ a prohlížeč proběhne.
+  local verze_ok=0
+  python3 build.py --kontrola-verze || { verze_ok=1; echo "CHYBA: kontrola verze selhala — sestavuje se přesto (sady v prohlížeči potřebují dist/), krok build zůstane červený."; }
+  KNG_NEZVYSOVAT_VERZI=1 python3 build.py || return 1
+  return "$verze_ok"
 }
 
 sady() {
@@ -151,7 +185,9 @@ hodiny() {
 poznamka_hodiny() { poznamka_sady "$1"; }
 poznamka_sady() {
   local r; r="$(grep -o 'Souhrn: [0-9]* prošlo, [0-9]* selhalo, [0-9]* přeskočeno' "$1" | tail -1 | sed 's/^Souhrn: //')"
-  printf '%s' "${r:-bez souhrnu}"
+  # #856: kolik harnessů v prohlížeči běželo (spust_testy.sh „Harnessy v prohlížeči: …").
+  local h; h="$(grep -o 'Harnessy v prohlížeči: .*' "$1" | tail -1 | sed 's/^Harnessy v prohlížeči: /prohlížeč: /; s/\.$//')"
+  printf '%s%s' "${r:-bez souhrnu}" "${h:+; $h}"
 }
 # Přeskočené sady (nic neověřily) ze souhrnu spust_testy.sh — jedna na řádek.
 # Volá se až v závěru, ne z poznámky kroku: ta běží v $(…), tedy v podshellu,
@@ -205,6 +241,10 @@ staticke() {
   { bash nastroje/kontrola_vz_unik.sh && bash nastroje/kontrola_vz_unik.sh --pojistka; } || chyb=$((chyb + 1))
   echo "— přeskočení v kole je vidět: playwright, PRESKOCENO_CAST (nastroje/test_kolo_preskoceni.sh, HN)"
   bash nastroje/test_kolo_preskoceni.sh || chyb=$((chyb + 1))
+  echo "— kolo nepřeskočí prohlížeč: sestavení i při chybě verze, --smoke bez dist/ = chyba (nastroje/test_kolo_verze_dist.sh, #856)"
+  bash nastroje/test_kolo_verze_dist.sh || chyb=$((chyb + 1))
+  echo "— mutace jen ve změněných souborech: --zmenene <ref> (nastroje/test_kolo_zmenene.sh, Z1d)"
+  bash nastroje/test_kolo_zmenene.sh || chyb=$((chyb + 1))
   echo "— startovní podklady: PREDAVKA.md do 15 kB, main předkem HEAD (nastroje/kontrola_podkladu.sh, S7)"
   { bash nastroje/kontrola_podkladu.sh && bash nastroje/kontrola_podkladu.sh --pojistka; } || chyb=$((chyb + 1))
   echo "— evidence a přehled: roadmap.json podle schématu S6, PREHLED.md jde vyrobit a odpovídá stavu (S6/S8 #613)"
@@ -213,7 +253,7 @@ staticke() {
   { bash nastroje/kontrola_konfliktu.sh && bash nastroje/kontrola_konfliktu.sh --pojistka; } || chyb=$((chyb + 1))
   echo "— pokrytí mapy chycení mutací: nad 10 mutací bez mapy a bez sady = upozornění (nastroje/kontrola_mapy.sh, Z1a-doplněk)"
   { bash nastroje/kontrola_mapy.sh && bash nastroje/kontrola_mapy.sh --pojistka; } || chyb=$((chyb + 1))
-  echo "STATICKE_KONTROLY: $((13 - chyb)) z 13 prošly"
+  echo "STATICKE_KONTROLY: $((15 - chyb)) z 15 prošly"
   return "$chyb"
 }
 # S3 (18. 11. 2026): pevná sada kalkulací nad <ref> × pracovní kopie (.).
@@ -295,8 +335,9 @@ if [ "$bez_pw" -gt 0 ]; then
   fi
 fi
 cast_mutaci=""
-if { chce mutace-jadro || chce mutace-server; } && [ -n "${KNG_MUTACE_CAST:-}${KNG_MUTACE_OD:-}" ]; then
+if { chce mutace-jadro || chce mutace-server; } && [ -n "${KNG_MUTACE_CAST:-}${KNG_MUTACE_OD:-}${KNG_MUTACE_ZMENENE:-}" ]; then
   cast_mutaci="${KNG_MUTACE_CAST:+část $KNG_MUTACE_CAST}${KNG_MUTACE_CAST:+${KNG_MUTACE_OD:+, }}${KNG_MUTACE_OD:+od $KNG_MUTACE_OD.}"
+  [ -n "${KNG_MUTACE_ZMENENE:-}" ] && cast_mutaci="${cast_mutaci:+$cast_mutaci, }jen změněné soubory proti $KNG_MUTACE_ZMENENE"
 fi
 if [ "$selhalo" -eq 0 ] && [ -n "$cast_mutaci" ]; then
   echo "Výsledek: ZELENÁ ČÁST (mutace: $cast_mutaci) — ne celé kolo."

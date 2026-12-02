@@ -189,6 +189,13 @@ test('(b) části mutací v Actions (server ' + srvN + ' po ' + srvLim + ' min, 
   && (nodeAkce[1].match(/'\d+\/\d+'/g) || []).length === jadN
   && TEXT.includes('mutace serveru v ' + srvN + ' částech (limit ' + srvLim + ' min)')
   && TEXT.includes('mutace jádra v ' + jadN + ' částech (limit ' + jadLim + ' min)'), nodeAkce);
+/* Z1d (MD4, 2. 12. 2026): mutace v kole dávky jen pro změněné soubory — volba
+ * kola `--zmenene <ref>` v kódu i v dokumentu (dokument bez volby nebo volba
+ * bez dokumentu sadu shodí). */
+const KOLO = cti(path.join(KOREN, 'nastroje', 'testovaci_kolo.sh')) || '';
+test('(b) mutace v kole dávky: --zmenene <ref> v testovaci_kolo.sh i v dokumentu (0 mutací, kód 2, ZELENÁ ČÁST)',
+  /\n    --zmenene\) /.test(KOLO) && /KNG_MUTACE_ZMENENE/.test(KOLO)
+  && TEXT.includes('--zmenene origin/test') && TEXT.includes('0 mutací') && TEXT.includes('kódem 2') && /Mutace v kole dávky/.test(TEXT));
 /* Z1a: hodiny a statické kontroly jsou samostatné joby vedle jobu testy. */
 test('(b) joby hodiny a statické vedle testů (workflow i dokument)',
   /\n  hodiny:\n/.test(WF) && /\n  staticke:\n/.test(WF) && /--jen build,sady/.test(WF)

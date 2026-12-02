@@ -21,6 +21,20 @@ Actions: #222 nad test v30.11.4 běží, další běh nad v30.11.5 ve frontě.
 
 KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
+### MD4 — `claude/md4-nastroje` nad 306db20 (2. 12. 2026), verzi přidělí koordinace
+
+- **#856:** krok `build` kola sestaví i při chybě kontroly verze (krok červený); `spust_testy.sh --smoke` bez `dist/` = chyba;
+  souhrn sad a řádek kola „Harnessy v prohlížeči: N celkem (…)“. Test `nastroje/test_kolo_verze_dist.sh` (statické).
+- **Z1d (#628):** `testovaci_kolo.sh --bez-mutaci --zmenene origin/test` — mutace jen v souborech změněných proti
+  merge-base + pracovní kopie (`KNG_MUTACE_ZMENENE`, `nastroje/mutace_cast.mjs`). Bez změny 0 mutací a kód 0, neznámý ref
+  kód 2, „ZELENÁ ČÁST“. Testy `netlify/test_mutace_cast.mjs`, `nastroje/test_kolo_zmenene.sh`.
+- **Návrh pro J. V. (nezapnuto):** týdenní běh celých mutací nad `test` v `testy.yml` —
+  `schedule: - cron: '17 1 * * 1'` (po 2:17 SEČ) a v checkoutu `ref: ${{ github.event_name == 'schedule' && 'test' || '' }}`;
+  plán běží jen z workflow na `main`, mění pravidlo 24. 9. (jen push do main a ručně) a čerpá minuty Actions.
+- **#851 K72-N1:** protokol zápisu prodeje jen PROJ nese číslo PROJ (`pdProdejCisloVarianty`, jako #839). Test
+  `netlify/test_pde_830_eur.mjs` 5a, mutace [MD4] 3. Na nic jiného v `pd_prodej` nesaženo (souběh s #850).
+- Svěřené MD4-1, MD4-2. Stav kola a mutací: viz zpráva koordinaci a commit.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

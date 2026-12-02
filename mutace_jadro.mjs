@@ -49,7 +49,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, utimesSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { dirname, resolve, basename } from 'node:path';
+import { dirname, resolve, basename, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const KOREN = dirname(fileURLToPath(import.meta.url));
@@ -7450,9 +7450,21 @@ if (JEN_KONTROLA) {
 
 /* Výběr části běhu se ověří PŘED výchozím během sad — neplatný zápis
  * (0/4, 5/4, abc) skončí hned a nikdy nespustí celý běh. */
+/* Z1d (MD4): `--zmenene <ref>` / KNG_MUTACE_ZMENENE — jen mutace v souborech
+ * změněných proti <ref> (soubor mutace je od src/). */
+const { zmeneneSoubory } = await import('./nastroje/mutace_cast.mjs');
+const ZMENENE = zmeneneSoubory(KOREN, process.argv.slice(2), process.env);
 const vyber = mutaceCast(MUTACE, process.argv.slice(2), process.env, (m) => !filtr
-  || m.nazev.toLowerCase().includes(filtr) || m.soubor.toLowerCase().includes(filtr));
+  || m.nazev.toLowerCase().includes(filtr) || m.soubor.toLowerCase().includes(filtr),
+  { zmenene: ZMENENE, cesta: (m) => relative(KOREN, resolve(SRC, m.soubor)).split(sep).join('/') });
 if (vyber.chyba) { console.log('CHYBA VOLBY: ' + vyber.chyba); process.exit(2); }
+if (vyber.zmenenePrazdne) {   // Z1d: prázdná změna = 0 a jasná hláška, bez výchozího běhu sad
+  console.log('MUTAČNÍ TESTOVÁNÍ VÝPOČETNÍHO JÁDRA');
+  console.log(vyber.hlaska);
+  console.log('Chycených 0 z 0');
+  console.log('Pokryto: ' + vyber.popis + ' — NE celý běh.');
+  process.exit(0);
+}
 { const { navazaniChyba } = await import('./nastroje/mutace_cast.mjs');   // K8-W9
   const ch = navazaniChyba(dirname(fileURLToPath(import.meta.url)), vyber, process.env);
   if (ch) { console.log('CHYBA VOLBY: ' + ch); process.exit(2); } }
