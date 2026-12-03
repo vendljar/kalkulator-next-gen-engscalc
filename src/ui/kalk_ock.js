@@ -1790,11 +1790,22 @@ function rpRadekVolba(r, p, sek, i, dis) {
   const pole = {};
   (typeof TECHSPEC_DEF !== 'undefined' ? TECHSPEC_DEF : []).forEach(sk => sk.pole.forEach(x => { pole[x.id] = x.label; }));
   const zvolen = p.radekTs && rpRadekSymbol(sekceTs, p.radekTs) ? p.radekTs : '';
+  /* revize Fable 3 R1: nabízet jen řádky, které se u téhle šachty tisknou (stejná
+   * pravidla jako nabídka: skladebné můstky, šachta bez opláštění, sekce šachty) */
+  const rS = RP_UI.rS || null;
+  const mSk = !!(rS && rS.mustky && rS.mustky.skladebny);
+  const netiskne = rpRadkyNetisknute({ mustkySk: mSk,
+    bezOpl: typeof nabidkaBezOplasteni === 'function' && !!rS && nabidkaBezOplasteni(rS, Z) });
+  const sekceNe = (sekceTs === 'MŮSTKY MEZI BUDOVOU A OCK' && !mSk) || (RP_UI.vs && RP_SEKCE_SACHTY.indexOf(sekceTs) < 0);
+  const tiskne = id => !sekceNe && netiskne.indexOf(id) < 0;
   const sel = `<select class="rp-radek-ts"${dis} onchange="vlastniSet('${sek}', ${i}, 'radekTs', this.value)">`
     + `<option value=""${zvolen ? '' : ' selected'}>— vlastní řádek —</option>`
-    + radky.map(([id]) => `<option value="${esc(id)}"${id === zvolen ? ' selected' : ''}>${esc(pole[id] || id)}</option>`).join('') + '</select>';
+    + radky.filter(([id]) => tiskne(id) || id === zvolen)
+      .map(([id]) => `<option value="${esc(id)}"${id === zvolen ? ' selected' : ''}>${esc(pole[id] || id)}${tiskne(id) ? '' : ' (netiskne se)'}</option>`).join('') + '</select>';
   const rucne = zvolen && rpTsHodnotyAkt()[zvolen] != null;
-  const pozn = rucne ? `<span class="note rp-radek-rucne" style="color:#b45309">⚠ Řádek „${esc(pole[zvolen] || zvolen)}" má ruční text v technické specifikaci — v nabídce se vytiskne ten, text této položky ne (ruční text má přednost).</span>` : '';
+  const pozn = (zvolen && !tiskne(zvolen))
+    ? `<span class="note rp-radek-netiskne" style="color:#b45309">⚠ Řádek „${esc(pole[zvolen] || zvolen)}" se u této šachty v nabídce netiskne — položka dostane vlastní řádek.</span>`
+    : rucne ? `<span class="note rp-radek-rucne" style="color:#b45309">⚠ Řádek „${esc(pole[zvolen] || zvolen)}" má ruční text v technické specifikaci — v nabídce se vytiskne ten, text této položky ne (ruční text má přednost).</span>` : '';
   return `<label class="rp-radek">zapsat do řádku specifikace ${sel}</label>${pozn}`;
 }
 function rpPodRadek(r, NC) {
@@ -2639,7 +2650,7 @@ function sirotciKarta(r) {
 function renderOutputs() {
   RC_UI.vykresleno = new Set();   // řádek ruční ceny (#561) jen pod prvním řádkem s danou cestou
   let r, rS;
-  try { r = vypocetAkt(); rS = (typeof vsKalkVysledek === 'function') ? vsKalkVysledek(r) : r; }
+  try { r = vypocetAkt(); rS = (typeof vsKalkVysledek === 'function') ? vsKalkVysledek(r) : r; RP_UI.rS = rS; RP_UI.vs = !!(r && Array.isArray(r.sachty) && r.sachty.length); }
   catch (e) {
     const elS = document.getElementById('kalk-souhrn'); if (elS) elS.innerHTML = '';
     document.getElementById('outputs').innerHTML = `<div class="card"><div class="body neg">Chyba výpočtu: ${esc(e.message)}</div></div>`; return; }

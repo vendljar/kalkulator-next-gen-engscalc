@@ -31,7 +31,7 @@ VI. ZÁRUKA:                     ← nadpis: zkopírovat formát nadpisu „V. T
 {{KAP_ZARUKA_KON}}
 ```
 
-Nadpis v jazycích: EN „VI. WARRANTY:", DE „VI. GEWÄHRLEISTUNG:", FR „VI. GARANTIE :". Text dosadí aplikace:
+Nadpis v jazycích: EN „VI. WARRANTY“, DE „VI. GEWÄHRLEISTUNG“, FR „VI. GARANTIE“ — dvojtečku (a u VII.) psát **stejně jako u ostatních nadpisů kapitol v téže šabloně** (online tisk EN/DE/FR ji nemá, česky ano). Text dosadí aplikace:
 EN „Warranty on the work: 60 months from the handover and acceptance of the work.", DE „Gewährleistung für das
 Werk: 60 Monate ab Übergabe und Abnahme des Werks.", FR „Garantie de l’ouvrage : 60 mois à compter de la remise
 et de la réception de l’ouvrage." (znění reviduje poradce). Prázdná záruka → blok zmizí i s nadpisem.

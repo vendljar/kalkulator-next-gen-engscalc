@@ -238,7 +238,8 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
    * (nabidkaVsData), cenový blok po šachtách beze změny. Bez ruční položky
    * `rozpisRucni` = null a všechny symboly ceny jsou jako dosud. */
   const RP = (typeof rucniPolozkyVysledku === 'function')
-    ? { rucniPolozkyVysledku, rpRozpisCeny, rpRadkyWord, rpRadekTs, RP_SEKCE_SACHTY, rpRozdelDoRadku, rpHodnotaRadku }
+    ? { rucniPolozkyVysledku, rpRozpisCeny, rpRadkyWord, rpRadekTs, RP_SEKCE_SACHTY, rpRozdelDoRadku, rpHodnotaRadku,
+        rpRadkyNetisknute, rpOverDoRadku }
     : require('./rucni_polozky.js');
   /* K70-I3 (J. V. 27. 11. 2026): odeslaná nabídka bez značky `rpTisk` ve
    * snímku podmínek (odešla před opravou K70-I3) se dotiskne BEZE ZMĚNY, jak
@@ -257,9 +258,9 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
    * něj (vlastní řádek nevznikne); řádek s ručním textem má přednost. Jen
    * neodeslaná nabídka a odeslaná se značkou nzTisk. */
   const nzTisk = nabidkaNzTisk(varianta);
-  const rpRozdel = nzTisk ? RP.rpRozdelDoRadku(rucniVse, TSv && TSv.hodnoty, sablona && sablona.symboly, { mustkySekce: mustkySk })
+  const rpRozdel = nzTisk ? RP.rpRozdelDoRadku(rucniVse, TSv && TSv.hodnoty, sablona && sablona.symboly, { mustkySekce: mustkySk,
+    netiskne: RP.rpRadkyNetisknute({ mustkySk, bezOpl: nabidkaBezOplasteni(r, Zv) }) })   // revize R1: netištěný řádek = vlastní řádek
     : { doRadku: {}, prepsane: [], vlastni: rucniVse };
-  const rucniPol = rpRozdel.vlastni;
   const rucniCena = (nzTisk && !(moznosti && moznosti.zive)) ? rucniVse.filter(p => p.cenaSamostatne) : rucniVse;
   const rozpisRucni = (cn && !viceSachetRp)   // bez značky rucniVse = [] → rpRozpisCeny vrátí null
     ? RP.rpRozpisCeny(rucniCena, cenaPredSlevou, mustkySk ? cenaMustkyNum : 0, mena.eur ? mena.na : null, L, P) : null;
@@ -392,7 +393,9 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
      * překlady přibudou po schválení. */
     POPIS_ZAMERU_OCK: nabidkaPopisZameru(zak, Zv, P),
     OPLASTENI_VETA: (() => {
-      const m = ts('materialOplasteni');
+      /* revize R2: věta ze ZÁKLADU řádku — text ruční položky zapsané do řádku
+       * MATERIÁL OPLÁŠTĚNÍ by v dokumentu byl dvakrát */
+      const m = tsPro(TSv, r, Zv).ts('materialOplasteni');
       /* Úvod věty se překládá tady, ne slovníkem: „Opláštění šachty" by se
        * ve slovníku srazilo s nadpisem sekce OPLÁŠTĚNÍ ŠACHTY (velká písmena). */
       const uvod = { cz: 'Opláštění šachty', en: 'Shaft cladding', de: 'Schachtverkleidung',
@@ -739,6 +742,9 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
    * společná sekce (PROJEKČNÍ…) s názvem šachty, ostatní nese smyčka šachet
    * (`vs.word.polozky[i].__radkyNavic`, docxSmyckaSachet). Texty už v jazyce
    * dokumentu (rpRadekTs). */
+  /* revize R1: po sestavení symbolů — položka, jejíž text v cílovém řádku není,
+   * dostane vlastní řádek (v dokumentu vždy právě jednou) */
+  const rucniPol = RP.rpOverDoRadku(rpRozdel, placeholders, L, P).vlastni;
   const rucniTsRadky = !vs.sachty ? rucniPol.map(p => RP.rpRadekTs(p, L, P))
     : [].concat(...vs.sachty.map(sa => (sa.rucni || []).filter(p => RP.RP_SEKCE_SACHTY.indexOf(p.sekceTs) < 0)
       .map(p => { const t = RP.rpRadekTs(p, L, P); return Object.assign(t, { nazev: t.nazev + ' (' + sa.nazev + ')' }); })));
@@ -827,9 +833,11 @@ function nabidkaVsData(d, r, sablona, o) {
      * šachty (PROJEKČNÍ… je u víc šachet společná → vlastní řádek). */
     const tsSi = tsSach(d, i);
     const rucni = o.RP ? o.RP.rucniPolozkyVysledku(ri, Zi) : [];
-    const rozdel = (o.RP && o.nz) ? o.RP.rpRozdelDoRadku(rucni, tsSi && tsSi.hodnoty, sablona && sablona.symboly,
-      { sekce: o.RP.RP_SEKCE_SACHTY, mustkySekce: mSk }) : { doRadku: {}, prepsane: [], vlastni: rucni };
-    const tsI = o.tsSymbolySachty(tsSi, ri, Zi, mSk, rozdel.doRadku);
+    const rozdel0 = (o.RP && o.nz) ? o.RP.rpRozdelDoRadku(rucni, tsSi && tsSi.hodnoty, sablona && sablona.symboly,
+      { sekce: o.RP.RP_SEKCE_SACHTY, mustkySekce: mSk, netiskne: o.RP.rpRadkyNetisknute({ mustkySk: mSk, bezOpl: nabidkaBezOplasteni(ri, Zi) }) })
+      : { doRadku: {}, prepsane: [], vlastni: rucni };
+    const tsI = o.tsSymbolySachty(tsSi, ri, Zi, mSk, rozdel0.doRadku);
+    const rozdel = o.RP ? o.RP.rpOverDoRadku(rozdel0, tsI, o.L, P) : rozdel0;   // revize R1
     if (sablona && sablona.symboly && !sablona.symboly.has('TS_USAZENI_LEVA')) tsI.TS_USAZENI_BOCNI = usazeniBocniSloucene(tsI, P);
     /* R14: šachta s můstky nese jejich cenu — dovětek „vč. můstků". */
     const nazevTisk = nazev + (mustky ? ', ' + P('vč. můstků') : '');
@@ -1165,7 +1173,7 @@ function nabidkaNahledSekce(ph, lang, platby, extra, sachty, rucni, volby) {
   [['IV. POŽADAVKY PRO PROVEDENÍ REALIZACE', 'FIRMA_NAB_POZADAVKY'],
    ['V. TERMÍNY REALIZACE', 'FIRMA_NAB_TERMINY'],
    ...(nzKap ? [['VI. ZÁRUKA', 'NZ_ZARUKA_KAP']] : []),
-   [nzKap ? { hotovo: nzKap.cislo + ' ' + P('PŘEDÁNÍ DÍLA') } : 'VI. PŘEDÁNÍ DÍLA', 'FIRMA_NAB_PREDANI'],
+   [nzKap ? { hotovo: nzKap.cislo + ' ' + String(P('PŘEDÁNÍ DÍLA')).replace(/\s*:\s*$/, '') } : 'VI. PŘEDÁNÍ DÍLA', 'FIRMA_NAB_PREDANI'],   // R4: bez dvojtečky jako ostatní
    ['DOLOŽKY', 'FIRMA_NAB_DOLOZKY']].forEach(([nazev, sym]) => {
     let radky = kapRadky(sym);
     /* TERMÍN DODÁNÍ JAKO PRVNÍ ODRÁŽKA KAPITOLY V. (#330, nález TD1,
