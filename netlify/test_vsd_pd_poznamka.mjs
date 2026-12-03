@@ -456,6 +456,10 @@ async function sDealemPredVypadkem(z, deal) {
   const titulA = SIM.pdSimStav().data.dealy.find((x) => x.id === dA).title;
   test('13 D1 nová zakázka s dealem: server si zapamatuje název dealu (pdDealNazev), poznámka založena', tA.status === 200 && tA.pdPoznamka === 'zalozeno'
     && (ulozeno(soubor(tA)).pdDealNazev || {}).deal === String(dA) && ulozeno(soubor(tA)).pdDealNazev.nazev === titulA, [tA, ulozeno(soubor(tA)).pdDealNazev]);
+  /* Jedna šachta = žádná poznámka (deal se ověřením odkazem nečte) — název zapíše samo uložení (zakazkaParTest). */
+  const dC = dealy[24]; const zC = nova(false, dC); const tC = await uloz(zC);
+  test('13 D1 uložení nové zakázky s dealem (bez poznámky) zapamatuje název dealu z přečteného dealu', tC.status === 200 && !('pdPoznamka' in tC)
+    && (ulozeno(soubor(tC)).pdDealNazev || {}).nazev === SIM.pdSimStav().data.dealy.find((x) => x.id === dC).title, [tC.pdPoznamka, ulozeno(soubor(tC)).pdDealNazev]);
   zA.pdDealNazev = { deal: String(dA), nazev: 'CN-' + dA + ' TEST podvrh', kdy: '2026-12-03T10:00:00.000Z' };
   zA.nazevAkce = 'TEST VSD D1 podvrh';
   const tP = await uloz(zA);
