@@ -155,14 +155,28 @@ const CD_KOPIE_TEXT = (c) => 'Číslo nabídky „' + c + '“ je číslo z deal
 const CD_NESPRAVCE_TEXT = (c, d) => 'Číslo nabídky „' + c + '“ je číslo z dealu ' + d + ' v Pipedrive. Takové číslo dává kalkulaci '
   + 'jen Pipedrive (tlačítko „Vygenerovat nabídku“ v dealu), nebo navázání na deal administrátorem či vedoucím obchodu. '
   + 'Uložením kalkulace ho založit ani přejmenovat nejde — zvolte jiné číslo.';
-function cdVznikText(stara, zak, spravce) {
+/* R4 (revize FABLE 3 KLP2): i správce založí číslo z dealu jen v KANONICKÉM
+ * tvaru — velká písmena, bez mezer a úvodních nul, řada podle hlavičky
+ * (OCK → OPR, PROJ → OVP) a předpona TEST- jen na testovacím webu. Jinak by
+ * k témuž dealu vznikla druhá kalkulace pod jiným jménem souboru (kolize B10
+ * ji nechytí). `test` = prostředí serveru (true / false) → plný kanonický tvar;
+ * neznámé (undefined, prohlížeč) → jen zápis (písmena, mezery, nuly), řadu
+ * a předponu TEST- hlídá server. */
+const CD_KANON_TEXT = (c, k) => 'Číslo nabídky „' + c + '“ je číslo z dealu Pipedrive v jiném zápisu, než jaký dává Pipedrive („'
+  + k + '“). K jednomu dealu patří jedna kalkulace s jedním zápisem čísla — použijte „' + k + '“, nebo zvolte jiné číslo.';
+function cdVznikText(stara, zak, spravce, test) {
   const pred = new Set(_cdCislaZakazky(stara).map(c => c.replace(/\s+/g, '').toUpperCase()));
-  for (const c of _cdCislaZakazky(zak)) {
+  const pole = _cdCislaZakazky(zak);
+  for (let i = 0; i < pole.length; i++) {
+    const c = pole[i];
     if (pred.has(c.replace(/\s+/g, '').toUpperCase())) continue;
     const r = cdRozloz(c);
     if (!r) continue;
     if (r.pripona || r.pismeno) return CD_KOPIE_TEXT(c.trim());
     if (!spravce) return CD_NESPRAVCE_TEXT(c.trim(), r.deal);
+    const strana = (zak && typeof zak.cislo === 'string' && i === 0) ? 'ock' : 'proj';
+    const k = typeof test === 'boolean' ? cdCislo(r.deal, strana, test) : r.zaklad;
+    if (c !== k) return CD_KANON_TEXT(c.trim(), k);
   }
   return '';
 }
