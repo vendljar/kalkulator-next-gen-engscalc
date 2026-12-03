@@ -329,6 +329,10 @@ const filtr = filtrZArgv(process.argv.slice(2));
 const MUTACE = [
   /* OP30 #853 (3. 12. 2026): oprava odeslané nabídky autorem do 30 min, Pipedrive po novém tisku
    * (netlify/test_op30_oprava.mjs). [OP30] */
+  { nazev: 'OP30 R4: souběh přepíše zapsané „smazano“ [OP30]', soubor: 'functions/pd_odeslani.mjs',
+    hledej: 'return x && p.stav !== \'smazano\' ? Object.assign(',
+    nahrad: 'return x ? Object.assign(',
+    proc: 'souběžný krok by přepsal smazaný Word na „ponechano“ a hlásil ho jako zůstavší', sady: ['test_op30_oprava.mjs'] },
   { nazev: 'OP30 D1: nový zámek s číslem jiné varianty projde [OP30]', soubor: 'lib/zakazka_kontrola.mjs',
     hledej: '      if (jinaNese)\n        return odmitni(403, \'Neuloženo: číslo nabídky \'',
     nahrad: '      if (false)\n        return odmitni(403, \'Neuloženo: číslo nabídky \'',

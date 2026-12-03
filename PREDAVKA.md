@@ -33,7 +33,7 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 - Sloučena integrace v3.12.7 (s KLP2). Kolo `--bez-mutaci --proti origin/test`: VŠE ZELENÉ — sady 611/0, hodiny
   502/0, prohlížeč 109/0 (5 přeskočeno KNG_PODKLADY), statické 15/15, porovnání SHODA 401/401.
 - Dorevize FABLE 4: D1 (zámek s číslem jiné varianty / op30 = 403), D2 (protokol o opravě jen ze serveru) opraveny;
-  test 64/64 (pojistka 4× FAIL), mutace D 3/3.
+  test 66/66 (pojistka 4× FAIL), mutace D 3/3; test souběhu R4 (404 i oba smazali) + mutace 1/1.
 - Další krok: revize D1/D2 poradcem, sloučení do integrace; B290 a R1 potvrdí J. V.
 
 ## Čeká na J. V.

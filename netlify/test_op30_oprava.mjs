@@ -442,6 +442,28 @@ puvodniLog('\n===== 7. REVIZE R1–R5 =====\n');
   test('R5: náhled po „ponechano“ smazání neslibuje', n.status === 200 && !(n.op30 && n.op30.smazatWord.length), n.op30);
 }
 
+{ /* R4 souběh: druhý krok „soubor“ mezitím starý Word smazal a zapsal „smazano“ — tento krok to nepřepíše. */
+  for (const [popis, skryt] of [['DELETE vrátí 404', true], ['oba smazali (DELETE projde)', false]]) {
+    const X = await odeslanaZakazka();
+    await zapisAWord(X);
+    const w = aktivni(X.deal.id)[0];
+    await oprav(X.soubor, cP); await znovuVytiskni(X.soubor);
+    const vid = zakazka(X.soubor).varianty[0].id;
+    /* GET detailu: souběžný krok mezitím zapsal „smazano“; DELETE pak (při skrytí) najde soubor smazaný → 404. */
+    SIM.pdSimNastav({ poPozadavku: (x) => {
+      if (x === 'GET /api/v1/files/' + w.id) {
+        const z = zakazka(X.soubor); const e = z.pdOdeslani && z.pdOdeslani.varianty[vid];
+        if (e && e.predchozi && e.predchozi[0]) { e.predchozi[0].stav = 'smazano'; zapisZakazku(X.soubor, z); }
+      }
+      if (skryt && x === 'DELETE /api/v1/files/' + w.id) D().soubory.find((y) => y.id === w.id).active_flag = false;
+    } });
+    k = await zapisAWord(X, 17);
+    SIM.pdSimNastav({ poPozadavku: null });
+    const pr = zakazka(X.soubor).pdOdeslani.varianty[vid].predchozi[0];
+    test('R4 souběh (' + popis + '): zapsané „smazano“ zůstane', k.s.status === 200 && pr.stav === 'smazano', [k.s.stareWordy, pr]);
+  }
+}
+
 /* ---------- 8. DOREVIZE FABLE 4 (D1, D2) ---------- */
 puvodniLog('\n===== 8. DOREVIZE D1, D2 =====\n');
 { /* D1: druhá varianta s toutéž příponou jako odemčená (op30), rovnou zamčená → 403. */
