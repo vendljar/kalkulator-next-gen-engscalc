@@ -28,7 +28,7 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
   se stopou. D5: `vzKlUklid` výjimka. D4: skill pravidlo 9 + `podklady/kola/README.md`. Nástroj
   `nastroje/vypis_krizeni_test.mjs` (jen čtení) pro J. V.
 - Pozor: mutační běh obnoví soubory jádra do stavu před během — během mutací needitovat `src/`, `netlify/`.
-- Stav: kolo `--bez-mutaci --proti origin/test` + mutace [KLP3] → SHA koordinaci (sloučí jako v3.12.8).
+- Stav: kolo nad a33df630 VŠE ZELENÉ (sady 610/0, hodiny 501/0, statické 15/15, SHODA 401/401); mutace změněných souborů jádro 155/155 (+VZ-E4), server 461/461. SHA poslán koordinaci.
 
 ## Čeká na J. V.
 
