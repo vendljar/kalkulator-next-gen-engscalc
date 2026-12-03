@@ -203,6 +203,8 @@ let prepojena;
   test('echo s jiným dealem → 409, nic', r.status === 409 && tela().length === t0, r);
   const p0 = pozadavky().length;
   r = await vazba({ soubor, akce: 'navazat', deal: String(N.id), otisk: n1.otisk, prepisCn: true, prepojitZ: String(s.id) }, cV);
+  test('KLP3 D1: ruční navázání si zapamatuje název nového dealu (pdDealNazev)', (zakazka(soubor).pdDealNazev || {}).deal === String(N.id)
+    && zakazka(soubor).pdDealNazev.nazev === N.title, zakazka(soubor).pdDealNazev);
   test('vedoucí přepojil neodeslanou zakázku (200, stary.odkaz smazano)', r.status === 200 && r.stary.id === s.id && r.stary.odkaz === 'smazano' && r.zapsano.cn, r);
   const vse = vsechnyPozadavky(p0);
   const naN = vse.filter((x) => x.endsWith('/deals/' + N.id)), naS = vse.filter((x) => x.endsWith('/deals/' + s.id));

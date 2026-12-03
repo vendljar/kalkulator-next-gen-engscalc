@@ -36,6 +36,7 @@
  *             nezastaví — vrátí varování a zapíše se do protokolu.
  * Vše se zapisuje do protokolu zakázky. Zamčené varianty se nemění (vazba je
  * v hlavičce zakázky, mimo data variant). */
+import { pdDealNazevZapis } from '../lib/pd_overeni.mjs';   // KLP3 D1
 import { uloziste, json, vyhradne } from '../lib/sdilene.mjs';
 import { jadro, jadroChyba } from '../lib/jadro.mjs';
 import {
@@ -482,6 +483,7 @@ async function navazani(req, relace, telo, soubor, akce) {
       }
       const strana = typeof G.zakazkaVedouciStrana === 'function' && G.zakazkaVedouciStrana(cil) === 'proj' ? 'proj' : 'ock';
       cil.pdDealId = deal;
+      pdDealNazevZapis(cil, deal, p.d.title);   // KLP3 D1: poslední známý název dealu (poznámky při uložení)
       delete cil.kOdstraneni;   // NAV-C: nové navázání označení „k odstranění“ ruší
       /* #850 (O9) + KLP2 (J. V. 3. 12. 2026): kalkulace s číslem z JINÉHO dealu sem projde
        * jen odeslaná a jen u administrátora (pdPrepojeniPosud); neodeslanou posudek odmítl. */

@@ -446,5 +446,41 @@ async function sDealemPredVypadkem(z, deal) {
   test('12 (b) další uložení s jednou šachtou: beze změny', t3.pdPoznamka === 'beze-zmeny' && pozadavkyNotes().length === req, t3.pdPoznamka);
 }
 
+/* 13) KLP3 D1 (dorevize FABLE 3): pravidlo TEST i pro poznámku při uložení — podle posledního
+ * známého názvu dealu `pdDealNazev`, který píše jen server (deal stejně čte). */
+{
+  await vypinac(true);
+  const dA = dealy[22], dB = dealy[23];
+  const zA = nova(true, dA);
+  const tA = await uloz(zA);
+  const titulA = SIM.pdSimStav().data.dealy.find((x) => x.id === dA).title;
+  test('13 D1 nová zakázka s dealem: server si zapamatuje název dealu (pdDealNazev), poznámka založena', tA.status === 200 && tA.pdPoznamka === 'zalozeno'
+    && (ulozeno(soubor(tA)).pdDealNazev || {}).deal === String(dA) && ulozeno(soubor(tA)).pdDealNazev.nazev === titulA, [tA, ulozeno(soubor(tA)).pdDealNazev]);
+  zA.pdDealNazev = { deal: String(dA), nazev: 'CN-' + dA + ' TEST podvrh', kdy: '2026-12-03T10:00:00.000Z' };
+  zA.nazevAkce = 'TEST VSD D1 podvrh';
+  const tP = await uloz(zA);
+  test('13 D1 podvržený pdDealNazev z prohlížeče se neuloží (drží server)', tP.status === 200 && ulozeno(soubor(tP)).pdDealNazev.nazev === titulA, ulozeno(soubor(tP)).pdDealNazev);
+  /* Server zná deal jako TEST (např. přejmenovaný a přečtený při ověření odkazem) × ostrá kalkulace → nezapíše. */
+  const u = ulozeno(soubor(tA)); u.pdDealNazev.nazev = 'CN-' + dA + ' TEST přejmenovaný'; pamet.set('zakazky/z/' + soubor(tA), JSON.stringify(u));
+  const req = pozadavkyNotes().length;
+  zA.varianty[0].data.ock.dalsi[0].nazev = 'Výtah C';   // text poznámky se změní
+  const tT = await uloz(zA);
+  test('13 D1 deal známý jako TEST × ostrá kalkulace: uloží se, poznámka se NEZAPÍŠE (neovereno, věta pravidla TEST)', tT.status === 200
+    && tT.pdPoznamka === 'neovereno' && /deal TEST/.test(String(tT.varovani || '')) && pozadavkyNotes().length === req, { p: tT.pdPoznamka, v: tT.varovani, n: pozadavkyNotes().length - req });
+  /* Testovací web, dvojice navázaná dřív (název dealu neznámý) → nezapíše. */
+  const zB = nova(true, dB);
+  const tB = await uloz(zB);
+  const uB = ulozeno(soubor(tB)); delete uB.pdDealNazev; pamet.set('zakazky/z/' + soubor(tB), JSON.stringify(uB));
+  process.env.PROSTREDI = 'test';
+  const cAt = await prihlas(ADMIN_EMAIL, 'Docasne.Heslo.123');
+  const reqB = pozadavkyNotes().length;
+  zB.varianty[0].data.ock.dalsi[0].nazev = 'Výtah D';
+  const rB = await post(zakazky, 'http://x/api/zakazky', { zakazka: zB, ocekavaneRazitko: zB.uloRazitko }, cAt);
+  const tBt = { status: rB.status, ...(await rB.json()) };
+  delete process.env.PROSTREDI;
+  test('13 D1 testovací web, název dealu neznámý (navázáno dřív): uloží se, poznámka se nezapíše', tB.pdPoznamka === 'zalozeno' && tBt.status === 200
+    && tBt.pdPoznamka === 'neovereno' && /Název dealu aplikace nezná/.test(String(tBt.varovani || '')) && pozadavkyNotes().length === reqB, tBt);
+}
+
 console.log(ok + ' OK, ' + fail + ' FAIL');
 if (fail) process.exit(1);

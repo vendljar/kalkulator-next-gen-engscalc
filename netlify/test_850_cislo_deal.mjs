@@ -179,6 +179,8 @@ console.log('\n===== PRAVIDLO TEST: WEBHOOK (deal × kalkulace × web) =====\n')
   let q = await volej({ dealId: DA.id });
   test('TEST a) ostrý web, deal TEST (malými) → 200, kalkulace TEST-OPR-CN-<id>, CN zapsané', q.status === 200
     && zakazka(q.soubor).cislo === 'TEST-OPR-CN-' + DA.id && cn(DA) === 'TEST-OPR-CN-' + DA.id, q);
+  test('TEST a) KLP3 D1: webhook si zapamatuje název dealu (pdDealNazev)', (zakazka(q.soubor).pdDealNazev || {}).deal === String(DA.id)
+    && zakazka(q.soubor).pdDealNazev.nazev === DA.title, zakazka(q.soubor).pdDealNazev);
   /* b) ostrý web, deal TEST, navázaná OSTRÁ kalkulace (deal D1 přejmenovaný na TEST) → 409. */
   const t1 = D1.title, cn1 = cn(D1), z1 = zakazkyKlice().length;
   D1.title = t1.replace(/^(CN-\d+ )/, '$1TEST ');

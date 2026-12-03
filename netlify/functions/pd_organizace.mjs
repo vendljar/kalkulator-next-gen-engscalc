@@ -35,7 +35,7 @@ import { pdPristup, pdNastaveno, pdZavolej, PdChyba, pdStropCerstvych, PD_CACHE_
 import { pdHodnota, pdIco } from '../lib/pd_mapa.mjs';
 import { pdPoleMapa } from './pd_pole.mjs';
 import { pdWebhookHlavicka, pdWebhookOdkaz } from '../lib/pd_webhook.mjs';
-import { pdDealPatriZakazce } from '../lib/pd_overeni.mjs';
+import { pdDealPatriZakazce, pdParTestZapis } from '../lib/pd_overeni.mjs';
 import { aresNacti, ARES_SIT } from '../lib/ares_server.mjs';
 import { pdOrgVitezAkce } from '../lib/pd_org_vitez.mjs';
 import { funkceCti } from '../lib/funkce.mjs';
@@ -102,6 +102,9 @@ export default async (req) => {
     if (!ov.ok) return json({ ok: false, stav: 'neovereno', chyba: ov.duvod }, 409);
     const d = await pdZavolej('/api/v2/deals/' + Number(deal), { casLimitMs: PD_ORGANIZACE_CAS_MS });
     if (!d) return json({ ok: false, chyba: 'Pipedrive deal zakázky nezná.' }, 404);
+    /* KLP3 D1: pravidlo TEST i pro organizaci dealu — náhled i zápis. */
+    const parTest = pdParTestZapis(ulozena, d, G);
+    if (parTest) return json({ ok: false, stav: 'parTest', kod: 'parTest', chyba: parTest }, 409);
     if (!d.org_id) return json({ ok: false, chyba: 'K dealu není navázaná organizace.' }, 409);
     const orgId = Number(d.org_id);
     if (akce === 'zapis' && Number(telo.organizace) !== orgId)

@@ -39,7 +39,7 @@ import {
 import { POLE_DEALU, pdHodnota } from '../lib/pd_mapa.mjs';
 import { pdZamyslenyZapis, pdFazeKonfigurace, pdDnesPraha } from '../lib/pd_prevod.mjs';
 import { pdDohledej } from '../lib/pd_dohledani.mjs';
-import { pdDealPatriZakazce } from '../lib/pd_overeni.mjs';
+import { pdDealPatriZakazce, pdParTestZapis } from '../lib/pd_overeni.mjs';
 import { pdWebhookOdkaz, pdWebhookCisloVariantaChybi, pdWebhookVariantaChybiText } from '../lib/pd_webhook.mjs';
 import { pdRejstrikZapis, pdProtokol } from '../lib/pd_vazba.mjs';
 import { pdPoznamkaObsah } from '../lib/pd_poznamka.mjs';
@@ -200,6 +200,10 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
       : json({ ok: false, stav: 'neovereno', chyba: ov.duvod }, 409);
     dealData = ov.deal || await zavolej('/api/v2/deals/' + Number(deal));   // PV N3: deal z ověření odkazem
     if (!dealData || typeof dealData !== 'object') throw new PdChyba('Pipedrive deal zakázky nezná.', 404);
+    /* KLP3 D1: pravidlo TEST i pro zápis prodeje (deal × kalkulace) — před PATCH. */
+    const parTest = pdParTestZapis(ulozena, dealData, G);
+    if (parTest) return akce === 'zapis' ? jenOdpoved(409, parTest, { kod: 'parTest' })
+      : json({ ok: false, stav: 'parTest', kod: 'parTest', chyba: parTest }, 409);
     const u = await zavolej('/api/v1/users');
     /* PD2 U6 (a PV N1): uživatel Pipedrive jen aktivní (active_flag). */
     uzivatele = Array.isArray(u) ? u.filter((x) => x && x.active_flag !== false)

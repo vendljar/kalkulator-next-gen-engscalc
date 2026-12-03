@@ -39,6 +39,7 @@
  * webhook tajný klíč (PIPEDRIVE_WEBHOOK_KLIC v Netlify, nastavuje J. V.; do
  * repozitáře ani klientovi nejde). Odpověď nenese e-maily, telefony, jména
  * ani token — jen názvy polí a odkaz (K8-S3, SEC-PD). */
+import { pdDealNazevZapis } from '../lib/pd_overeni.mjs';   // KLP3 D1
 import { uloziste, json, vyhradne } from '../lib/sdilene.mjs';
 import { jadro, jadroChyba } from '../lib/jadro.mjs';
 import { pdNastaveno, pdRezim, pdZavolej, PdChyba, pdStropCerstvych, PD_CACHE_ULOZISTE } from '../lib/pipedrive.mjs';
@@ -344,6 +345,7 @@ async function zpracuj(req, dealId, ULO, G) {
     if (vazbaPlati && vazbaPlati.nahlaseno) vazba.nahlaseno = vazbaPlati.nahlaseno;
     if (pdIcoShoda(icoSurove, pdWebhookHlavicka(zak, zadani.strana).ico).ok) vazba.icoShoda = true;
     zak.pdVazbaWebhook = pdVazbaNorm(vazba);
+    pdDealNazevZapis(zak, dealId, deal.title);   // KLP3 D1: poslední známý název dealu (poznámky při uložení)
     if (stara && !bezVazby && !zmena.zmeneno.length && JSON.stringify(zak.pdZadani) === JSON.stringify(stara.pdZadani)
         && JSON.stringify(zak.pdVazbaWebhook) === JSON.stringify(pdVazbaNorm(stara.pdVazbaWebhook)))
       return { akce: 'bezeZmeny', zmena };   // opakované doručení: nic se nezapisuje, razítko zůstává

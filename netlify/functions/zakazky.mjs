@@ -17,6 +17,7 @@ import { pdPoleMapa } from './pd_pole.mjs';
 import { pdWebhookOdkaz } from '../lib/pd_webhook.mjs';
 import { pdVazbaNorm } from '../lib/pd_vazba.mjs';   // K54-N1 N3: totožnost čerstvé kalkulace
 import { pdNastaveno, pdZavolej, PdChyba } from '../lib/pipedrive.mjs';   // pravidlo TEST (KLP2): název dealu
+import { pdDealNazevZapis } from '../lib/pd_overeni.mjs';   // KLP3 D1: poslední známý název dealu
 
 /* Jméno k e-mailu z účtů (P7 / K16-N87) — jen pro hlášku o kolizi verzí
  * u zakázek uložených dřív, než se jméno začalo zapisovat. Jedno čtení,
@@ -475,8 +476,10 @@ async function zakazkaParTest(stara, zak) {
   try {
     const d = await pdZavolej('/api/v2/deals/' + Number(id), { pokusu: 1, casLimitMs: ZAKAZKA_PAR_TEST_MS });
     nazev = String((d && d.title) || '');
+    pdDealNazevZapis(zak, id, nazev);   // KLP3 D1: poznámky při uložení ověří pravidlo TEST podle něj
   } catch (e) {
-    if (!(e instanceof PdChyba && e.stav === 404)) {
+    if (e instanceof PdChyba && e.stav === 404) pdDealNazevZapis(zak, id, '');
+    else {
       /* KLP3 D3 (dorevize FABLE 3): na ostrém webu se OSTRÁ kalkulace při chybě čtení
        * uloží (křížení ostrá ↔ deal TEST nic nepoškodí — zápisy do dealu pravidlo hlídají
        * samy, D1) a zapíše se stopa; odmítá se jen kalkulace TEST-… a testovací web. */
