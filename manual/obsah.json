@@ -1,6 +1,6 @@
 {
   "titul": "Kalkulátor Next Gen — příručka obchodníka",
-    "verze": "Platí pro aplikaci v18.11.6 · sestaveno 18. 11. 2026",
+    "verze": "Platí pro aplikaci v3.12.6 · sestaveno 3. 12. 2026",
 
   "uvod": [
     {
@@ -39,7 +39,7 @@
       "id": "kap-role",
       "nadpis": "2. Kdo je kdo: role a účty",
       "bloky": [
-        { "typ": "text", "text": "Každý účet má jednu ze tří rolí: **Obchodník**, **Vedoucí** a **Administrátor**. Obchodník a Vedoucí mají dnes v aplikaci prakticky stejná práva — obojí smí zakládat, počítat a ukládat zakázky a číst platný ceník, ale ani jeden nesmí ceník zveřejnit, spravovat účty ani vyvážet data. Rozdíl mezi nimi je zatím hlavně organizační. Administrátor je jediná role, která smí sáhnout na ceník, na firemní údaje a na účty." },
+        { "typ": "text", "text": "Každý účet má jednu ze tří rolí: **Obchodník**, **Vedoucí** a **Administrátor**. Obchodník i vedoucí smějí zakládat, počítat a ukládat zakázky a číst platný ceník; ani jeden nesmí ceník zveřejnit, spravovat účty ani vyvážet data. **Vedoucí** má navíc práva nad cizími zakázkami: schvaluje slevy nad strop obchodníka (kapitola 19), s důvodem **odemyká prodej** (kapitola 24) a po zapnutí propojení s Pipedrive **navazuje a přepojuje zakázky na deal** (kapitola 36). Administrátor je jediná role, která smí sáhnout na ceník, na firemní údaje a na účty." },
         { "typ": "text", "text": "U účtu se kromě e-mailu, jména a role vyplňuje ještě **titul před jménem, funkce a telefon**. Není to evidence pro evidenci: tyhle tři údaje se tisknou do cenové nabídky do bloku „Vypracoval“ místo jména kolegy, které tam kdysi stálo natvrdo v šabloně. Zákazník tedy vidí kontakt na toho, kdo nabídku opravdu psal, a nevolá pokaždé jednomu člověku. Když je administrátor nechá prázdné, doplníte si je sám v okně **Můj profil** (kapitola 3)." },
         { "typ": "text", "text": "Hlavnímu administrátorskému účtu nejde snížit role ani ho vypnout, a hlídá to server, ne prohlížeč. Je to pojistka proti situaci, kdy by si správce dvěma kliknutími zamkl dveře a nikdo by už firemní ceník nezveřejnil." },
         { "typ": "text", "text": "**Heslo mění administrátor jen cizím účtům.** V seznamu uživatelů má u kolegů tlačítko *Nové heslo…* (reset), u svého vlastního řádku **Změnit heslo…** — stejné okno jako každý jiný uživatel, se starým heslem. Vlastní heslo bez znalosti starého server resetovat nedovolí: kdo by se zmocnil přihlášení správce, nesmí si tím převzít účet natrvalo." }
@@ -105,7 +105,7 @@
       "nadpis": "5. Nová zakázka: hlavička je vstupenka do databáze",
       "bloky": [
         { "typ": "text", "text": "Novou zakázku založíte tlačítkem **✚ Nová zakázka**. Hned pod trojicí tlačítek se objeví řádek, který řekne, v jakém stavu zakázka je — u čerstvě založené zní jasně: hlavička není vyplněná, a proto zakázka ještě není v databázi." },
-        { "typ": "text", "text": "Povinná jsou dvě pole, **Číslo nabídky (CN)** a **Název akce**, a jsou povinná ze zcela praktického důvodu: z čísla nabídky vzniká název souboru v databázi. Kdyby stačila samotná předloha `2026 - OPR - CN - `, mířily by všechny nové zakázky na jeden a týž soubor a přepisovaly by se navzájem." },
+        { "typ": "text", "text": "Povinná jsou dvě pole, **Číslo nabídky (CN)** a **Název akce**, a jsou povinná ze zcela praktického důvodu: z čísla nabídky vzniká název souboru v databázi. Kdyby stačila samotná předloha `2026 - OPR - CN - `, mířily by všechny nové zakázky na jeden a týž soubor a přepisovaly by se navzájem. Tahle **ruční číselná řada** zůstává natrvalo pro zakázky bez dealu v Pipedrive. Po zapnutí propojení s Pipedrive dostane kalkulace založená z dealu číslo z dealu, například `OPR-CN-445` (kapitola 36)." },
         {
           "typ": "kroky", "nadpis": "Postup: nová zakázka",
           "polozky": [
@@ -117,7 +117,7 @@
           ]
         },
         { "typ": "podnadpis", "text": "Hlavička ve čtyřech sloupcích" },
-        { "typ": "text", "text": "Karta **Zakázka a varianta** má čtyři sloupce: vlevo se vyplňuje zakázka, vpravo se řídí varianta a ceník." },
+        { "typ": "text", "text": "Karta **Zakázka a varianta** má čtyři sloupce: vlevo se vyplňuje zakázka, vpravo se řídí varianta a ceník. První sloupec (číslo nabídky, název akce, adresa stavby) je širší, aby se vešlo i dlouhé číslo; na úzké obrazovce je popisek nad polem. **Číslo nabídky a název akce** stojí i v souhrnném pruhu nad Kalkulací OCK a PROJ — velkým tučným písmem, ať je na první pohled jasné, kterou zakázku máte otevřenou." },
         {
           "typ": "obrazek", "snimek": "hlavicka-zakazky",
           "titulek": "Hlavička zakázky s vyplněnou ukázkovou nabídkou.",
@@ -128,9 +128,7 @@
             { "popisek": "Ceník", "cely": ".row", "text": "Přepínač **ČR / Zahraničí** rozhoduje, ze které řady ceníku se počítá (kapitola 9)." }
           ]
         },
-        { "typ": "text", "text": "Nahoře v pravém sloupci hlavičky je řádek **Stav Pipedrive**: štítek a pole se stavem dealu propojeného se zakázkou (Otevřené / Ztracené / Vyhrané / Smazané). Je **jen ke čtení** a nic v kalkulaci neovlivňuje — cenu, zámek nabídky ani smlouvu. Bez propojeného dealu je pole šedé — „— zakázka nemá deal —“." },
-        { "typ": "text", "text": "Stav se načte **jednou po otevření zakázky** — ať ji otevřete z databáze, **ze souboru na disku, obnovíte ji ze zálohy v prohlížeči**, nebo jste ji měli otevřenou ještě před přihlášením (pak se načte hned po přihlášení). Při dalších úpravách a ukládání se aplikace Pipedrive znovu neptá. **Deal, který někdo v Pipedrive smazal (leží v koši), se ukáže jako „Smazané“.** U dealu, který Pipedrive odstranil úplně, a ve chvíli, kdy Pipedrive neodpovídá, zůstane v poli **poslední známý stav**. Když vám stav nesedí, podívejte se do Pipedrive — v kalkulaci se nemění." },
-        { "typ": "text", "text": "**Co kalkulace do Pipedrive zapisuje:** údaje z kalkulace jdou do dealu **jen po vašem potvrzení**, a to dvakrát: **při odeslání nabídky** a **po prodeji** (karta Prodej na konci krycího listu, kapitola Prodáno). **Odeslání nabídky:** po prvním tisku cenové nabídky (Word i tisk, OCK i PROJ) se pod lištou odeslané nabídky ukáže karta **Odeslání do Pipedrive** s tabulkou „Dnes v Pipedrive / Nově“ — údaje krycího listu, číslo nabídky, hodnota dealu a přesun do fáze *Nabídka odeslána* (jen dopředu; deal ve Vyjednávání nebo dál zůstane, kde je). Po **Potvrdit a zapsat do Pipedrive** se zapíše i poznámka „Nabídka odeslána“ se souhrnem a k dealu se přiloží vygenerovaný Word. U prodané zakázky nebo vyhraného dealu se údaje dealu nemění — zapíše se jen poznámka a Word; nabídka pro dalšího zákazníka (víc zákazníků) se do dealu nezapisuje. Word se k dealu přiloží jen z okna, ve kterém vznikl, a jen u zakázky uložené online — u zakázky, která se uloží až po vygenerování Wordu, ho přiložte ručně nebo Word vygenerujte znovu. Tisk to nikdy nezdrží; bez dealu nebo bez práva karta jen řekne proč, nepovedený krok jde zopakovat tlačítkem. Dotisk sám nic nezapisuje. **Hodnota dealu** je cena prodané varianty (ta je vždy řídící) bez DPH (u zakázky s realizací i projekcí jejich součet; po tisku smlouvy o dílo cena díla s objednanými příplatky); když cena některé části chybí, hodnota se nezapíše. **Platby projekce** jdou do jednoho pole *Platební kalendář SoD PROJ* stejným textem jako ve smlouvě o dílo („Platba ve výši … proběhne …“). Do polí *Platba 1–8* kalkulace nezapisuje, ani u starších nabídek. Jinak deal vyplňujete v Pipedrive jako dosud." },
+        { "typ": "text", "text": "Nahoře v pravém sloupci hlavičky je řádek **Stav Pipedrive**. Je **jen ke čtení** a nic v kalkulaci neovlivňuje — cenu, zámek nabídky ani smlouvu. Bez propojeného dealu je pole šedé — „— zakázka nemá deal —“. Co v něm uvidíte a co kalkulace do Pipedrive zapisuje, popisuje **kapitola 36** — na ostrém webu se propojení zapne až po dohodě vlastníka aplikace." },
         { "typ": "text", "text": "Drobnost, která ušetří nejvíc času: **Tabulátor prochází hlavičku po sloupcích** shora dolů, ne zpátky na první pole. Celá hlavička se tak dá vyplnit, aniž sáhnete na myš." },
         { "typ": "text", "text": "Dvě pole si zaslouží komentář, protože se pravidelně pletou. **Adresa stavby a sídlo objednatele nejsou totéž** — developer sídlí zpravidla jinde, než staví. Krycí list bere adresu stavby do řádku „Adresa stavby“ a sídlo do řádku „Adresa objednatele“; dokud sídlo nevyplníte, zůstane v krycím listu prázdné. A **IČO objednatele** není jen evidence: po jeho vyplnění zesvětlá tlačítko *Najít firmu v ARES*, které doplní název i adresu za vás." },
         { "typ": "podnadpis", "text": "Kontaktní osoba: aplikace se zeptá, koho vybrat" },
@@ -260,7 +258,11 @@
         },
         { "typ": "text", "text": "**Číslo nabídky je identifikátor zakázky, ne pole pro hledání.** Kdo hledá jinou zakázku, klikne na **📂 Načíst zakázku**: hledá se v ní podle čísla nabídky, názvu akce, adresy stavby, zákazníka i jména obchodníka — stačí část slova a diakritika nevadí (totéž umí karta *Vyhledání nabídek* v Přehledu cenových nabídek). Když do pole **Číslo nabídky (CN)** napíšete text, který jako číslo nevypadá (např. „Vinohradská“), aplikace se zeptá **„Chtěli jste zakázku vyhledat?“** a na tlačítko *Vyhledat zakázku* otevře Načíst zakázku s tímto textem v hledání. U zakázky, která už je uložená, se změna čísla provede až po potvrzení **„Opravdu chcete změnit číslo nabídky z X na Y?“** (*NE* vrátí původní číslo); zakázka se pak uloží pod novým číslem jako nový záznam a změna se zapíše do protokolu. Číslo, které už má jiná zakázka, aplikace nepřijme. Číslo **odeslané** nabídky smí změnit jen administrátor, číslo **prodané** nabídky nikdo — nejdřív musí vedoucí nebo administrátor odemknout prodej." },
         { "typ": "text", "text": "Dvě dvojice tlačítek bývají zdrojem nedorozumění, takže na rovinu: **Uložit zakázku / Načíst zakázku** pracuje s online databází. **Uložit do souboru (JSON) / Načíst ze souboru** pracuje se souborem na vašem disku. Soubor obsahuje celou zakázku včetně všech variant, zadání OCK, technické specifikace i kalkulace PROJ — hodí se, když chcete zakázku poslat mailem nebo si ji odložit stranou. Soubory se jmenují podle obsahu: zakázka `ZAKAZKA_2026-OPR-CN-0383_27.10.2.json` (číslo zakázky a verze aplikace), nabídka `NABIDKA_2026-OPR-CN-0383-OCK-CZ.docx` (anglicky `PRICE-QUOTATION_…-EN`, německy `ANGEBOT_…-DE`, francouzsky `DEVIS_…-FR`), smlouva `SOD_…`. Starší soubory `zakazka_….json` se načtou stejně. **Pokud vám administrátor skryl náklady, soubor nenese ceníky rozpracovaných variant** — jen to, čím se varianta od platného ceníku liší (vaše přirážka, sazba DPH, dohodnuté ceny). Při načtení se ceník doplní z ceníku, který právě platí, takže cena zůstane stejná; odeslané (uzamčené) varianty jdou do souboru celé." },
-        { "typ": "text", "text": "**Mazat online zakázky smí jen administrátor.** Před smazáním se aplikace zeptá a vypíše, čeho se to týká; je-li ve výběru odeslaná nabídka, přijde ještě druhá otázka, protože odeslaná nabídka je doklad o tom, co odešlo zákazníkovi. Smazaná zakázka je pryč i s historií cen a variant a vrátit ji jde jen ze zálohy databáze." }
+        { "typ": "text", "text": "**Mazat online zakázky smí jen administrátor.** Před smazáním se aplikace zeptá a vypíše, čeho se to týká; je-li ve výběru odeslaná nabídka, přijde ještě druhá otázka, protože odeslaná nabídka je doklad o tom, co odešlo zákazníkovi. Smazaná zakázka je pryč i s historií cen a variant a vrátit ji jde jen ze zálohy databáze." },
+        {"typ": "podnadpis", "text": "Porovnání variant: vyberete, co porovnat"},
+        {"typ": "text", "text": "U otevřené zakázky jsou na stránce **Přehled cenových nabídek** pod souhrnem řídící varianty karty **Porovnání variant vedle sebe** a **Detail položek – co se mezi variantami liší**. Obě mají společný filtr:"},
+        {"typ": "odrazky", "polozky": ["**Porovnávané varianty** — klepnutím na štítek variantu přidáte nebo uberete. Štítek nese značku *řídící*, *· základ* nebo *· neodeslaná*. Porovnávají se vždy aspoň dvě varianty.", "**Rozdíl počítat vůči** — varianta, od které se počítá rozdíl (základ). Základ nejde odškrtnout; nejdřív zvolte jiný.", "Odkazy **Vybrat všechny**, **Jen odeslané** (varianty s odeslanou nabídkou) a **Výchozí**.", "**Výchozí výběr** jsou dvě naposledy vytvořené varianty, rozdíl vůči starší z nich. Nadpis karty říká „Zobrazeno N z M variant · rozdíl vůči …“.", "**Tisk / PDF porovnání (N z M)** a **Tisk / PDF detailu položek (N z M)** tisknou jen vybrané varianty. Náklad a marži vidí v tisku dál jen ten, kdo na ně má právo."]},
+        {"typ": "text", "text": "Výběr je jen pro zobrazení — nic se nepřepočítá ani neuloží. Aplikace si ho pamatuje pro tuto zakázku v tomto prohlížeči."}
       ]
     },
     {
@@ -458,7 +460,10 @@
             "Technická specifikace popíše rozsah opláštění po stěnách v řádku **ROZSAH OPLÁŠTĚNÍ**, ve všech jazycích nabídky, a to jen z pásů, které se opravdu započítaly do ceny.",
             "Když režim vypnete, rozdělení stěn se nezahodí. Po opětovném zapnutí ho najdete, jak jste ho nechal."
           ]
-        }
+        },
+        {"typ": "podnadpis", "text": "Šachta bez opláštění"},
+        {"typ": "text", "text": "Volba **Opláštění** v Zadání šachty má tři možnosti: *jednotné (standard)*, *po stěnách A–D* a **bez opláštění**. Bez opláštění jsou stěny A–D i světlíky u dveří bez opláštění — světlík zvolíte až po přepnutí na *po stěnách A–D*. Po přepnutí zpět se vrátí původní rozdělení stěn i volby světlíků."},
+        {"typ": "text", "text": "Cena je stejná jako u volby *po stěnách A–D* se všemi stěnami bez opláštění. **Nová kalkulace** bez opláštění nepočítá plastové kotvy, cestovné ani čištění opláštění; starší kalkulace je v ceně nechává a pod volbou to řekne poznámkou **Stará kalkulace**. Krycí list a technická specifikace ukážou v oddílu opláštění jen typ, rozsah, portály, nadsvětlíky a světlíky s textem „bez opláštění“."}
       ]
     },
     {
@@ -788,8 +793,9 @@
         },
         { "typ": "text", "text": "Kapitoly IV.–VI. a doložky **vyplňuje administrátor** v Nastavení, které obchodník nevidí; jeden řádek je jedna odrážka. Vy je v zakázce neměníte. Když je potřebujete u konkrétní nabídky upravit, udělejte to ve Wordu." },
         { "typ": "text", "text": "**Každý jazyk má vlastní text** — smluvní podmínky se strojově nepřekládají. Čeština, angličtina, němčina i francouzština mají výchozí znění. Kdyby administrátor text některého jazyka vymazal, nabídka v tom jazyce vytiskne kapitolu česky **s viditelným upozorněním**, aby se to nestalo potichu. A **prázdná kapitola se z nabídky vypustí i s nadpisem**; proto na ni upozorní kontrola před nabídkou „Nevyplněné kapitoly nabídky“ (níž). Nabídka PROJ tyhle kapitoly nemá." },
-        { "typ": "text", "text": "Náhled i Word berou kapitoly ze stejného zdroje, pokud administrátor nahrál aktuální šablonu nabídky (CN v11). Uvidíte-li ve Wordu jiné znění kapitol než v náhledu, dejte mu vědět." },
+        { "typ": "text", "text": "Náhled i Word berou kapitoly ze stejného zdroje, pokud administrátor nahrál aktuální šablonu nabídky (dnes CN v19). Uvidíte-li ve Wordu jiné znění kapitol než v náhledu, dejte mu vědět." },
         { "typ": "text", "text": "**Odeslaná nabídka se nemění ani po změně firemních textů.** Při prvním tisku (zamčení varianty) se s platebními podmínkami uloží i texty kapitol IV.–VI. a doložek ve všech jazycích, věty platebního kalendáře a splátky smlouvy o dílo. Dotisk odeslané nabídky i smlouva z ní je tisknou tak, jak odešly. Rozpracované nabídky berou vždy aktuální texty." },
+        {"typ": "text", "text": "**Dotisk staré nabídky vyjde beze změny** — i když nabídka odešla ve starší verzi aplikace. Dotisk drží pořadí příplatků (i u víc šachet), ruční položky, zpracovatele a podpis z prvního odeslání i překlady tak, jak odešly. Okno **Dotisk se změněným slovníkem** se ukáže jen tehdy, když se od odeslání opravdu změnil překladový slovník; tlačítkem *Tisknout* dotisknete. Jedinou výjimkou je pevný text nové šablony nabídky: **CN v19** se projeví i v dotisku (záruka jako samostatný bod, poznámky k ceně jako seznam a. b. c., „Vypracoval:“)."},
         { "typ": "podnadpis", "text": "Nabídka v angličtině, němčině a francouzštině" },
         { "typ": "text", "text": "Jazyk dokumentu volíte u tlačítek tisku výběrem **Jazyk tisku** (česky, anglicky, německy, francouzsky; „dle Nastavení“ = jazyk aplikace). U nabídky OCK je to táž volba jako **Jazyk dokumentu** v hlavičce technické specifikace: změna jedné přepne i druhou (u nabídky PROJ a smlouvy o dílo se jazyk specifikace nepřepíná). Volba se k zakázce neukládá. Pevný text dokumentu dodá jazyková verze šablony, kterou zveřejňuje administrátor; údaje ze zakázky přeloží aplikace." },
         {
@@ -808,9 +814,10 @@
         { "typ": "text", "text": "V kartě Cenová nabídka, na konci Technické specifikace OCK u tlačítek tisku a ještě jednou v tiskovém náhledu hlídá aplikace věci, na které by jinak přišel až zákazník: nesmyslné rozměry, ATYP bez práce navíc, položky bez ceny, slevu bez schválení, marži pod minimem, neostrý ceník, prázdnou hlavičku a další. Když něco najde, svítí panel **„Než nabídku odešlete – …“** se seznamem nálezů." },
         {
           "typ": "obrazek", "snimek": "kontroly-pred-nabidkou",
-          "titulek": "Panel kontrol před nabídkou s varováním."
+          "titulek": "Panel kontrol před nabídkou: nízká světlá výška podlaží a dotaz „Jde o výtah přes roh?“."
         },
         { "typ": "text", "text": "**Varování se neblokují.** Nález buď opravíte, nebo tlačítkem **Beru na vědomí, pokračovat** potvrdíte, že o něm víte. Potvrzení se uloží k variantě i s vaším jménem, aby bylo dohledatelné, že se na to někdo díval. Přibude-li potom nový nález, panel se rozsvítí znovu." },
+        {"typ": "text", "text": "**Jde o výtah přes roh?** Když světlá výška podlaží vychází nižší než dveřní otvor (2,30 m), kontrola **Výšky a šířky si odporují** se zeptá: „Světlá výška podlaží vychází … m, méně než dveřní otvor 2,30 m. Jde o výtah přes roh? V takovém případě šachta postavit lze. Před vytištěním zkontrolujte zdvih a počet nástupišť.“ Je to otázka, ne chyba: u výtahu přes roh (dveře v sousedních stěnách) nález potvrďte tlačítkem *Beru na vědomí, pokračovat*; jinak opravte zdvih nebo počet nástupišť. U víc šachet stojí před nálezem jméno šachty („Výtah B: …“)."},
         {"typ": "text", "text": "**Zábrana (⛔) je výjimka: dokument nevznikne, dokud zábrana trvá.** Odklepnout ji nejde — po opravě se tlačítka sama rozsvítí. Zábranou je:"},
         {"typ": "odrazky", "polozky": ["nesmyslný rozměr (zdvih záporný nebo nad 99 m; zdvih, šířka či hloubka šachty pod 0,6 m), rozměr profilu mimo katalog jeklů;", "záporná částka, množství nebo hodiny, nulová cena nabídky;", "sleva označená jako schválená automaticky nad stropem role;", "v Modelu 2 ruční šířka bočního světlíku, která se vedle dveří nevejde."]},
         {"typ": "text", "text": "Tlačítka dotčených dokumentů jsou zhasnutá a bublina (i hláška při pokusu o tisk) řekne, co opravit. Zábrana v kalkulaci OCK zastaví nabídku OCK (náhled i Word), smlouvu o dílo OCK a krycí list OCK; zábrana v kalkulaci PROJ totéž u projekce. Plnou moc nezastaví žádná. Hlídá se varianta, ze které dokument vzniká (i řídící, když tisknete z ní)."},
@@ -853,8 +860,11 @@
         { "typ": "text", "text": "**Tisk smlouvy si zapamatuje objednané příplatky a cenu díla.** Dotisk smlouvy nese stav z tisku; když administrátor objednané po tisku změní, zapíše se kdo a kdy a rámeček to oranžově řekne (smlouva i dotisk dál nesou cenu díla z tisku). Šablona smlouvy bez rozpisu objednaných příplatků dostane jen celkovou cenu díla — aplikace na to po vytvoření smlouvy upozorní." },
         { "typ": "text", "text": "**Rozpis objednaných příplatků ve smlouvě** umí šablona smlouvy o dílo realizace **v4** (česky, anglicky, německy i francouzsky): v článku o ceně je za celkovou cenou díla rozepsaná cena podle cenové nabídky, seznam objednaných příplatků a příplatky celkem. Bez objednaných příplatků tyto řádky ze smlouvy zmizí. Šablony a jejich jazykové verze zveřejňuje administrátor v Nastavení → Smlouvy / Šablony; jazykovou verzi umí doplnit i k české šabloně, která už platí." },
 { "typ": "podnadpis", "text": "Prodáno — konec krycího listu" },
-        { "typ": "text", "text": "Na konci **Krycího listu zakázky OCK** i **PROJ** je karta **Prodej**. Až zákazník nabídku přijme, vyberte **datum prodeje** (výchozí dnešek; ne v budoucnosti a ne dřív než den odeslání nabídky) a stiskněte **Prodáno**; aplikace se nejdřív zeptá. Datum prodeje smí být nejvýš **7 dní před okamžikem, kdy server odeslanou nabídku přijal** (uložil) — chybně nastavené hodiny počítače tak prodej nepošlou do starého období. Starší datum (ale ne dřív než odeslání nabídky) smí zapsat jen **vedoucí nebo administrátor s důvodem**: aplikace se na důvod zeptá a zapíše ho do historie prodeje. Obchodník starší datum nezapíše ani s důvodem. Prodat jde jen **odeslanou (zamčenou)** nabídku a v zakázce jen jednu variantu. **Prodaná varianta je vždy řídící:** když řídící ještě nebyla (typicky prodaný klon odeslané nabídky), Prodáno ji ve stejném uložení nastaví jako řídící — výběr *Otevřená varianta* ukáže „… · řídící“ a objeví se hláška *Prodaná varianta … je teď řídící.* Podle řídící varianty se pak řídí i hodnota dealu v Pipedrive a controlling. Jinou variantu jako řídící jde nastavit až po odemčení prodeje (vedoucí, administrátor). Stisk zapíše datum prodeje a prodanou variantu — podle nich bere zakázku **controlling** (objednané příplatky jen doplňují, co zákazník přiobjednal) — a **definitivně zamkne krycí list** včetně polí, která se po odeslání nabídky jinak doplňovat smějí, i údaje zákazníka v hlavičce. Výjimkou jsou **číslo SoD a datum podpisu** — ty jdou doplnit až do prvního tisku smlouvy o dílo, pak se zamknou také. Prodáno funguje i u zakázky otevřené jen ke čtení: zapíše se jen prodej, nic jiného se neukládá a klon varianty nevzniká. Zároveň se připraví **zápis do Pipedrive**: údaje krycího listu a přesun dealu do fáze *Vyhrané k podpisu SoD*; **stav dealu (Vyhrané) se nemění** — ten se v Pipedrive přepíná až po doručení podepsané SoD. Když deal není otevřený (je ztracený, smazaný nebo už vyhraný) nebo jeho pipeline fázi *Vyhrané k podpisu SoD* nemá, nezapíše se nic a tabulka řekne proč. **Zápis do Pipedrive po potvrzení:** hned po uložení prodeje karta ukáže tabulku **Pole v Pipedrive / Dnes v Pipedrive / Nová hodnota** — u každého pole, zda se *zapíše*, je *beze změny*, nebo se *nezapíše* (s důvodem, např. text delší než 255 znaků nebo hodnota bez volby v Pipedrive; prázdná pole se nikdy neposílají a nic se nemaže). Zapisují se údaje krycího listu, **hodnota dealu** (cena prodané varianty bez DPH, po tisku SoD cena díla s objednanými příplatky) a fáze. Teprve tlačítko **Potvrdit a zapsat do Pipedrive** zapíše jen změněná pole. Když se deal v Pipedrive mezitím změnil, nezapíše se nic a tabulka se načte znovu. Když v dealu stojí **jiné číslo nabídky**, zápis se zastaví — deal převezmete jen vědomě tlačítkem **Převzít deal a zapsat** (k dealu se zapíše poznámka, kdo a z jaké nabídky ho převzal, a převzetí jde do protokolu zakázky). Výsledek vidíte v kartě: **zapsáno** s datem, nebo **zápis selhal** s důvodem a tlačítkem **Zkusit zápis znovu** — prodej přitom platí, selhání zápisu ho nevrací. Zapsat smí autor zakázky, kdo prodal, vedoucí a administrátor s právem pracovat s Pipedrive." },
+        { "typ": "text", "text": "Na konci **Krycího listu zakázky OCK** i **PROJ** je karta **Prodej**. Až zákazník nabídku přijme, vyberte **datum prodeje** (výchozí dnešek; ne v budoucnosti a ne dřív než den odeslání nabídky) a stiskněte **Prodáno**; aplikace se nejdřív zeptá. Datum prodeje smí být nejvýš **7 dní před okamžikem, kdy server odeslanou nabídku přijal** (uložil) — chybně nastavené hodiny počítače tak prodej nepošlou do starého období. Starší datum (ale ne dřív než odeslání nabídky) smí zapsat jen **vedoucí nebo administrátor s důvodem**: aplikace se na důvod zeptá a zapíše ho do historie prodeje. Obchodník starší datum nezapíše ani s důvodem. Prodat jde jen **odeslanou (zamčenou)** nabídku a v zakázce jen jednu variantu. **Prodaná varianta je vždy řídící:** když řídící ještě nebyla (typicky prodaný klon odeslané nabídky), Prodáno ji ve stejném uložení nastaví jako řídící — výběr *Otevřená varianta* ukáže „… · řídící“ a objeví se hláška *Prodaná varianta … je teď řídící.* Podle řídící varianty se pak řídí i hodnota dealu v Pipedrive a controlling. Jinou variantu jako řídící jde nastavit až po odemčení prodeje (vedoucí, administrátor). Stisk zapíše datum prodeje a prodanou variantu — podle nich bere zakázku **controlling** (objednané příplatky jen doplňují, co zákazník přiobjednal) — a **zamkne ceny a plán plateb** krycího listu i údaje zákazníka v hlavičce. Údaje smlouvy o dílo, zástupce a kontakt zákazníka doplníte i po prodeji (níž *Po prodeji: co jde ještě doplnit*). Prodáno funguje i u zakázky otevřené jen ke čtení: zapíše se jen prodej, nic jiného se neukládá a klon varianty nevzniká. Po zapnutí propojení s Pipedrive se po prodeji připraví i zápis do dealu (kapitola 36)." },
         { "typ": "text", "text": "**Odemknout prodej** smí jen **vedoucí** nebo **administrátor**, vždy s důvodem; kdo, kdy a proč prodej zapsal nebo odemkl, ukazuje **Historie prodeje** v téže kartě. Obchodník prodej neodemkne — když je potřeba něco opravit, požádejte vedoucího." },
+        {"typ": "podnadpis", "text": "Po prodeji: co jde ještě doplnit"},
+        {"typ": "text", "text": "Zákazník často podepisuje smlouvu až po přijetí nabídky. Proto po **Prodáno** zůstávají volná pole, která potřebuje smlouva o dílo — **až do prvního tisku smlouvy o dílo**; tiskem se zamknou. Prodáno to v potvrzení připomene řádkem **Krycí list — smlouva o dílo** s výčtem prázdných polí."},
+        {"typ": "seznam", "polozky": [{"pojem": "Krycí list OCK", "vyklad": "Sekce **Smlouva o dílo (SoD realizace)**: Číslo SoD, Režim DPH ve smlouvě, druh místa plnění, denní pokuta za prodlení zákazníka, Datum podpisu smlouvy, firma v podpisové doložce, druhý podepisující za zákazníka a jeho funkce, faktury v kopii na (1) a (2)."}, {"pojem": "Krycí list PROJ", "vyklad": "Číslo SoD, správní poplatky stavebnímu úřadu, pokuta za prodlení zákazníka se součinností, podpisy, kopie faktur a termíny — ty se po prodeji dopočtou od data podpisu; ruční datum má přednost a ↺ vrátí dopočet."}, {"pojem": "Zástupci a kontakty zákazníka", "vyklad": "Osoby ve věcech smluvních, obchodních a technických — volné do tisku smlouvy o dílo, do které se tisknou. **Kontaktní osoba** zákazníka a údaje plné moci zůstávají volné vždy."}, {"pojem": "Zamčené zůstává", "vyklad": "Ceny, sleva, platební podmínky a **plán plateb**, údaje zákazníka v hlavičce (název, sídlo, IČO, DIČ). U víc zákazníků jdou po prodeji doplnit jen údaje vítěze."}]},
         { "typ": "podnadpis", "text": "Smlouva o dílo v angličtině, němčině a francouzštině" },
         { "typ": "text", "text": "Vedle tlačítka smlouvy je **Jazyk tisku** (stejná volba jako u nabídek; plná moc je vždy česky). **Anglicky** vznikne smlouva z anglické šablony smlouvy o dílo — je to věrný překlad české šablony (před zveřejněním ho kontrolují rodilí mluvčí), ne samostatné právní znění. Ceny a platby jsou v eurech podle pravidel cizojazyčné nabídky (kurz z ceníku, kurz se v dokumentu neuvádí); seznam splátek, platby projekce, druh místa plnění, věty režimu DPH a výčet činností smlouvy projekce přeloží aplikace; co jste v krycím listu napsali vlastními slovy, zůstane, jak jste to napsali. Stejně fungují **němčina a francouzština**. **Bez zveřejněné šablony v daném jazyce smlouva nevznikne** — hláška pod tlačítkem řekne, že ji administrátor nahraje v **Nastavení → Smlouvy / Šablony → Šablona smlouvy o dílo … → EN / DE / FR**; do té doby tiskněte česky." },
         { "typ": "podnadpis", "text": "Smlouva o dílo projekce vyjmenuje jen to, co nabízíte" },
@@ -948,6 +958,7 @@
           "typ": "text",
           "text": "Víc šachet počítá jen **Model 2 – opravený**. U varianty v Modelu 1 jsou pole zhasnutá a přepnout variantu s víc šachtami na Model 1 nejde. Nabídka smí mít nejvýš **10 variant šachet** a každá **1–20 kusů**; když data (třeba z klonu nebo ze souboru) mez překročí, **kontrola před nabídkou** to ohlásí upozorněním dřív, než uložení skončí chybou."
         },
+        {"typ": "text", "text": "**Server kontroluje zadání každé šachty.** Když má druhá nebo další šachta neúplné zadání (chybí rozměr profilu, rozměr nedává smysl), zakázka se neuloží a hláška řekne pořadí a jméno šachty, např. „šachta 2 „Výtah B“ — sloupek: rozměr chybí“. Opravte zadání té šachty a uložte znovu."},
         {
           "typ": "podnadpis",
           "text": "Co dostane zákazník a co ostatní"
@@ -977,7 +988,7 @@
             },
             {
               "pojem": "Pipedrive",
-              "vyklad": "U zakázky navázané na deal zapíše uložení seznam šachet (názvy, kusy a číslo nabídky) do **jedné poznámky u dealu** — jen účtem, který smí pracovat s Pipedrive. Při změně šachet ji upraví, nepřidává další; když nabídka klesne na jednu šachtu, poznámka to řekne."
+              "vyklad": "Po zapnutí propojení s Pipedrive (kapitola 36) zapíše uložení u zakázky navázané na deal seznam šachet (názvy, kusy a číslo nabídky) do **jedné poznámky u dealu** — jen účtem, který smí pracovat s Pipedrive. Při změně šachet ji upraví, nepřidává další; když nabídka klesne na jednu šachtu, poznámka to řekne."
             }
           ]
         }
@@ -1031,7 +1042,7 @@
         },
         {
           "typ": "text",
-          "text": "**Řídící zákazník** je ten v hlavičce zakázky. Jeho data nese deal v Pipedrive, přehled nabídek, controlling a dokumenty projekce (PROJ se u víc zákazníků tiskne jen pro řídícího). Ručně ho vymění jen **autor zakázky nebo administrátor** (přepínač *Řídící* v kartě); **prodejem** jinému zákazníkovi se vítěz stane řídícím sám."
+          "text": "**Řídící zákazník** je ten v hlavičce zakázky. Jeho data nese deal v Pipedrive, přehled nabídek, controlling a dokumenty projekce (PROJ se u víc zákazníků tiskne jen pro řídícího). Řídícího určuje hlavička zakázky: pole **Řídící varianta** a **Řídící zákazník** (hvězdička ★ v kartě ukazuje, kdo jím je). U vlastní varianty se zákazník nastaví sám (**🔒 automaticky**), u sdílené ho vyberete — bez něj zakázku nejde uložit. Ručně ho vymění jen **autor zakázky nebo administrátor**; **prodejem** jinému zákazníkovi se vítěz stane řídícím sám."
         },
         {
           "typ": "podnadpis",
@@ -1062,7 +1073,7 @@
           "typ": "odrazky",
           "polozky": [
             "Každý tisk nese **razítko adresáta** — aplikace ví, komu která nabídka odešla. Číslo s písmenem a stav v kartě se podle toho mění samy.",
-            "**Prodáno** jde jen zákazníkovi, kterému nabídka té varianty **odešla**. Před uložením aplikace ukáže, co se změní (řídící zákazník, řídící varianta, organizace dealu).",
+            "**Prodáno** jde jen zákazníkovi, kterému nabídka té varianty **odešla**. Před uložením aplikace ukáže, co se změní (řídící zákazník, řídící varianta, organizace dealu) a v řádku **Krycí list — smlouva o dílo**, které údaje smlouvy jsou ještě prázdné — doplníte je i po prodeji, do tisku smlouvy o dílo (kapitola 24). Tlačítko **Prodáno** v kartě zákazníků funguje i v zakázce otevřené jen ke čtení.",
             "**Smlouvu o dílo** vytvoříte jen pro zákazníka, kterému nabídka té varianty odešla — hlídá to tisk i server. U prodané sdílené varianty jde krycí list i smlouva vždy vítězi, i když máte otevřeného jiného zákazníka. **Plná moc** se u víc zákazníků tiskne jen pro řídícího zákazníka.",
             "Zákazníka, kterému už odešla nabídka, **odstraní jen administrátor**; zákazník bez odeslané nabídky se odstraní tlačítkem *Odstranit* po potvrzení. Po odstranění posledního dalšího zákazníka je zakázka stejná jako dřív."
           ]
@@ -1084,7 +1095,7 @@
             },
             {
               "pojem": "Pipedrive",
-              "vyklad": "Deal vede řídící zákazník. Ostatní zákazníky zapíše uložení do **jedné poznámky u dealu** „Další zákazníci na zakázce“ (název, číslo nabídky, odeslaná nabídka s cenou, stav). Po prodeji jinému zákazníkovi aplikace přepojí **organizaci dealu** na vítěze; kontaktní osobu dealu přepojte ručně v Pipedrive."
+              "vyklad": "Platí po zapnutí propojení (kapitola 36). Deal vede řídící zákazník; ostatní zákazníky zapíše uložení do **jedné poznámky u dealu** „Další zákazníci na zakázce“. Po prodeji jinému zákazníkovi aplikace přepojí **organizaci dealu** na vítěze a zápis prodeje přepíše kontakty dealu na osoby vítěze."
             },
             {
               "pojem": "Controlling",
@@ -1234,9 +1245,7 @@
         { "typ": "text", "text": "Co se z toho týká vás: export bere údaje přímo ze zakázky — **datum prodeje z tlačítka Prodáno a objednané příplatky** (kapitola 24), **Stav Pipedrive** (kapitola 5) a číslo dealu, které ke zakázce zadává administrátor. Když je máte vyplněné správně, controlling se nemusí doptávat." },
         { "typ": "podnadpis", "text": "Mapa polí CRM (jen administrátor)" },
         { "typ": "text", "text": "V **Nastavení → Mapa polí CRM** administrátor vidí, jak se pole kalkulace párují s vlastními poli Pipedrive: nahoře souhrn se štítky (**spárováno**, **chybí v CRM**, **jiný typ**, **dvakrát**, **nezařazená v CRM**), pod ním tabulka polí se směrem (čte se z CRM / zapisuje se do CRM) a zdrojem (OCK / PROJ) a seznam vlastních polí CRM, která kalkulátor nezná. Tlačítko **Obnovit z CRM** načte mapu znovu. Pole se párují **přesně podle názvu** dohodnutého s integrátorem — kdo pole v Pipedrive přejmenuje, uvidí ho tu jako „chybí v CRM“ a kalkulátor do něj nic nezapíše ani z něj nečte. Ručně se nic nepřiřazuje." },
-        { "typ": "text", "text": "**Vygenerovat nabídku z Pipedrive (zapíná se zvlášť, zatím nenasazeno).** Až integrátor v Pipedrive založí pole *Vygenerovat nabídku* a *Odkaz na kalkulaci* a správce v Netlify vloží tajný klíč, může obchodník kalkulaci založit přímo z dealu: změna pole v Pipedrive pošle kalkulátoru **jen ID dealu**, ten si deal sám načte a založí — nebo doplní — kalkulaci s číslem a názvem akce, adresou, zákazníkem, IČO, kontaktem a termínem předání, a do dealu vrátí odkaz na ni. **Autorem nové kalkulace je vlastník dealu** — když má v kalkulátoru aktivní účet se stejným e-mailem jako v Pipedrive; z odkazu v dealu si ji pak otevře rovnou k úpravám. Jinak zůstane autorem technický účet a kalkulaci odemkne vedoucí nebo administrátor. **Cena se z Pipedrive nikdy nebere a dokument na serveru nevzniká** — nabídku vypočítá a vytiskne obchodník v prohlížeči jako dosud. Opakované spuštění druhou kalkulaci nezaloží, **odeslanou (zamčenou) nabídku to nikdy nezmění** a co obchodník v kalkulaci přepsal ručně, zůstane. Bez klíče nebo se špatným klíčem se požadavek odmítne a do Pipedrive se vůbec nesáhne. Podrobnosti pro integrátora: `podklady/PIPEDRIVE_WEBHOOK_553.md`." },
-        { "typ": "text", "text": "**Firma z ARES a upozornění na vazbu.** Zákazníka, sídlo, IČO a DIČ vezme webhook z rejstříku **ARES** podle IČO organizace dealu; kontakt, adresu stavby, název akce a termín z dealu. Když ARES neodpoví nebo IČO nezná, použijí se údaje z dealu a kalkulace to řekne. Navázal-li webhook **kalkulaci, která už existovala** (podle čísla nabídky), ukáže se po otevření nad hlavičkou **žlutý pruh**: kdy a na který deal se navázala, co se doplnilo a jak dopadl ARES. **V pořádku** pruh potvrdí — smí jen **administrátor**; ostatní vidí štítek „čeká na potvrzení správcem“ (do potvrzení se do dealu nic nezapisuje). Když kalkulace k dealu nepatří (překlep v čísle nabídky), zvolí autor zakázky nebo administrátor **Zrušit vazbu**: kalkulace se od dealu odpojí, webhook ji na tento deal už nikdy nenaváže a odkaz v dealu se smaže. **Údaje, které webhook doplnil, zůstanou** — opravte je ručně. U kalkulací navázaných na deal ještě před touto změnou může první další spuštění z Pipedrive nahradit zákazníka a IČO, které tam dřív doplnil webhook z dealu, úředními údaji téže firmy z ARES. Ostatní obchodníci místo toho kliknou **Vazba je chybná** a autor s administrátorem to uvidí v pruhu i v Přehledu cenových nabídek (štítek *vazba nahlášena*)." },
-        { "typ": "text", "text": "**Opravit firmu v Pipedrive.** Liší-li se organizace v Pipedrive od ARES (název, adresa, DIČ), nabídne pruh autorovi zakázky a administrátorovi tlačítko **Opravit firmu v Pipedrive**. Dialog ukáže „v Pipedrive je → podle ARES bude“ a do Pipedrive se zapíše **až po potvrzení** a jen to, co se liší. Tlačítko je zhasnuté, když se IČO organizace dealu liší od IČO v hlavičce zakázky. Nemá-li organizace v Pipedrive pole DIČ, dialog řekne, že se DIČ nezapíše — pole se nezakládá." },
+        { "typ": "text", "text": "**Propojení s Pipedrive** — kalkulace z dealu, vazba na deal, zápis odeslání a prodeje do dealu — popisuje **kapitola 36**. Na ostrém webu se zapne až po dohodě vlastníka aplikace." },
         { "typ": "text", "text": "Administrátor také může nastavit, které volitelné položky a které projekční činnosti mají být v nové zakázce rovnou zaškrtnuté. **Nemění to nic na zakázkách, které už máte rozdělané** — jen na těch, které teprve založíte. Když vám v nové nabídce něco chybí nebo naopak přebývá, je to tohle nastavení, ne chyba." },
         { "typ": "text", "text": "A ještě jedna věc, o které je dobré vědět: administrátor si může **zapnout náhled a vidět aplikaci přesně tak, jak ji vidíte vy** — bez toho, aby se hlásil na váš účet. Vaše heslo tím nikdo nezná a do vaší zakázky se v náhledu nedá nic zapsat. Slouží to k jedinému: aby vám na dotaz „nevidím tam to tlačítko“ uměl odpovědět, aniž by si musel sedat k vašemu počítači." },
         { "typ": "podnadpis", "text": "Co je v Nastavení (pro představu)" },
@@ -1290,14 +1299,14 @@
             {"text": "Vpravo nahoře klikněte na ozubené kolo **⚙** a v Nastavení na záložku **Databáze**.", "snimek": "k30-zalozky", "klik": {"obsahuje": "Databáze"}},
             {"text": "V kartě **Online databáze** klikněte na **Zálohovat teď**. Záloha se pořizuje po částech — aplikace průběžně píše „Zálohuji databázi po částech… zpracováno X z Y záznamů“. Okno nezavírejte.", "snimek": "k30-online-pred", "klik": {"obsahuje": "Zálohovat teď"}},
             {"text": "Hotovo: „Záloha databáze pořízena (…, N zakázek, M účtů)“ a pod tím řádek **Poslední záloha databáze**.", "snimek": "k30-online-po", "klik": {"obsahuje": "Záloha databáze pořízena", "stitek": "hotovo"}},
-            {"text": "Kopii na Disk Google pořídíte tlačítkem **Zkopírovat zálohu na Disk teď**. Poprvé vyberte složku **_Zaloha Netlify DB** a povolte zápis. Uloží se soubor `otisk_main_RRRR-MM-DD_HHMM.json.gz` (na testovacím webu `otisk_test_…`) a hláška řekne, kolik starších kopií ve složce uklidila.", "snimek": "k30-online-po", "klik": {"obsahuje": "Zkopírovat zálohu na Disk teď"}},
+            {"text": "Kopii na Disk Google pořídíte tlačítkem **Zkopírovat zálohu na Disk teď**. Poprvé vyberte složku **_Zaloha Netlify DB** a povolte zápis. Uloží se soubor `otisk_main_RRRR-MM-DD_HHMM.json.gz` (kopie zkušebního prostředí se jmenuje `otisk_test_…`) a hláška řekne, kolik starších kopií ve složce uklidila.", "snimek": "k30-online-po", "klik": {"obsahuje": "Zkopírovat zálohu na Disk teď"}},
             {"text": "Soubor se zálohou do počítače stáhnete tlačítkem **Stáhnout zálohu** — stahuje se ze serveru po stránkách („Stahuji zálohu… stránka N“), u velké databáze to chvíli trvá.", "snimek": "k30-online-po", "klik": {"obsahuje": "Stáhnout zálohu"}},
             {"text": "Když karta červeně hlásí **úbytek dat** (nová záloha nese méně než předchozí, nebo méně než nejvyšší stav za posledních 30 dní), mazání starých záloh stojí. Zkontrolujte, co ubylo; byl-li úbytek záměrný (smazané zakázky či účty), klikněte na **Úbytek byl záměrný** a potvrďte svým heslem. Potvrdit smí jen **hlavní správce**; ostatní správci vidí jen upozornění. Čeká-li víc varování, potvrzují se postupně od nejstaršího — karta řekne, kolik jich ještě zbývá. Hlásí-li karta **poškozený záznam varování**, mazání stojí také; po kontrole záloh ho stejným tlačítkem potvrdí hlavní správce svým heslem."},
             {"text": "Zálohu pořízenou **před obnovou** (cesta zpátky) mazání samo smaže až po 6 měsících; tu nejnovější nikdy. Když ji už nepotřebujete dřív: **Obnovit ze zálohy…**, v seznamu záloh ji vyberte, klikněte na **Smazat tento otisk…** a potvrďte svým heslem. Během rozběhnuté obnovy to nejde."}
           ]
         },
         {"typ": "text", "text": "**Pro administrátora — kopie záloh na Disk Google.** V kartě Online databáze je tlačítko **Zkopírovat zálohu na Disk teď**."},
-        {"typ": "odrazky", "polozky": ["Poprvé vyberte na Disku Google složku **_Zaloha Netlify DB** (vedle složky _DB) a povolte zápis.", "Uloží se poslední noční záloha jako **otisk_<prostředí>_RRRR-MM-DD_HHMM.json.gz** — prostředí `main` (ostrý web) nebo `test` (testovací web), datum nočního otisku a čas jeho pořízení v českém čase (komprimovaná, bez otisků hesel a bez podpisů) — a vedle **posledni_kopie_<prostředí>.json** s datem, velikostí a kontrolním součtem; aplikace ukáže cestu a velikost.", "Kopie se pak pořídí sama každý den po přihlášení heslem, jakmile je v Netlify nová noční záloha (po obnovení stránky jen připomínka); starší než 3 dny svítí v kartě jako varování.", "Kopii `.json.gz` načte obnova *ze souboru* přímo; mimo aplikaci ji rozbalí běžný program (7-Zip)."]},
+        {"typ": "odrazky", "polozky": ["Poprvé vyberte na Disku Google složku **_Zaloha Netlify DB** (vedle složky _DB) a povolte zápis.", "Uloží se poslední noční záloha jako **otisk_<prostředí>_RRRR-MM-DD_HHMM.json.gz** — prostředí `main` (ostrý web) nebo `test` (zkušební prostředí), datum nočního otisku a čas jeho pořízení v českém čase (komprimovaná, bez otisků hesel a bez podpisů) — a vedle **posledni_kopie_<prostředí>.json** s datem, velikostí a kontrolním součtem; aplikace ukáže cestu a velikost.", "Kopie se pak pořídí sama každý den po přihlášení heslem, jakmile je v Netlify nová noční záloha (po obnovení stránky jen připomínka); starší než 3 dny svítí v kartě jako varování.", "Kopii `.json.gz` načte obnova *ze souboru* přímo; mimo aplikaci ji rozbalí běžný program (7-Zip)."]},
         {"typ": "text", "text": "**Noční kopie skriptem Google Apps Script.** Kopii na Disk může každou noc dělat sám skript v Google účtu správce — bez prohlížeče a bez přihlášení. Nastavuje se jednou podle návodu `podklady/NAVOD_ZALOHA_APPS_SCRIPT.md` (token v Netlify a ve vlastnostech skriptu, spouštěč)."},
         {"typ": "odrazky", "polozky": ["Skript uloží tutéž kopii jako tlačítko: `otisk_<prostředí>_RRRR-MM-DD_HHMM.json.gz` + `posledni_kopie_<prostředí>.json`, ověří velikost a SHA-256, kopii potvrdí serveru a staré kopie uklidí podle stejného pravidla (při úbytku dat nemaže a pošle e-mail).", "V Nastavení → Databáze je pak vidět **Poslední kopie na Disku: … (skript)**. Prohlížeč po přihlášení kopii nedělá ani nestraší, když skript kopii nejnovější noční zálohy potvrdil.", "Když se kopie nepodaří, přijde e-mail na adresu účtu, pod kterým skript běží. Tlačítko **Zkopírovat zálohu na Disk teď** zůstává jako záloha záloh.", "Token skriptu umí jen stáhnout očištěnou noční zálohu a potvrdit její kopii — nic nemaže, neobnovuje ani nepotvrzuje úbytek dat. Nikdy ho neposílejte e-mailem ani do chatu."]},
         {"typ": "text", "text": "**Záloha po částech.** Velká databáze se nezálohuje jedním zápisem:"},
@@ -1366,7 +1375,7 @@
               }
             },
             {
-              "text": "Zvolte, co hlásíte (🐞 **Chyba**, 💰 **Cena**, 💡 **Návrh**, ❓ **Dotaz**), popište to vlastními slovy, nepovinně ukažte místo (📍) a klikněte na **Odeslat připomínku**. Dokud není zvolený typ a napsaná aspoň krátká věta, tlačítko nejde stisknout.",
+              "text": "Zvolte, co hlásíte (🐞 **Chyba**, 💰 **Cena**, 💡 **Návrh**, ❓ **Dotaz**), popište to vlastními slovy, v kroku **3 · Kde to je?** nepovinně vyznačte místo na snímku a klikněte na **Odeslat připomínku**. Dokud není zvolený typ a napsaná aspoň krátká věta, tlačítko nejde stisknout.",
               "snimek": "k34-pripominka-panel",
               "klik": {
                 "obsahuje": "Odeslat připomínku"
@@ -1381,7 +1390,7 @@
             "Klikněte na **Připomínka** — zprava se vysune panel se záložkami **Nová připomínka** a **Moje připomínky**.",
             "Zvolte, co hlásíte: 🐞 **Chyba**, 💰 **Cena**, 💡 **Návrh** nebo ❓ **Dotaz**. Nápověda v poli pod tím se podle volby změní.",
             "Popište to **vlastními slovy** — stačí krátká věta. Dokud není zvolený typ a napsaný text, tlačítko Odeslat nejde stisknout.",
-            "Nepovinně klikněte na **📍 Ukázat místo na obrazovce**: panel se schová, nahoře se objeví lišta a prvek pod myší se orámuje oranžově. Klikněte na místo, kterého se připomínka týká (klik nic nespustí). Zpět v panelu uvidíte čip „📍 Sekce › Popisek“; křížkem ho zrušíte.",
+            "Nepovinně v kroku **3 · Kde to je?** klikněte na **✏️ Zakroužkovat problém na snímku** (nebo na miniaturu snímku). Otevře se editor **Vyznačte, kde je problém** přes celé okno: nástroji **▭ Rámeček** a **◯ Kroužek** vyznačte až 20 míst, **↶ Zpět** (Ctrl+Z) vrátí poslední značku, **🗑 Smazat vše** všechny; potvrďte **✓ Hotovo**. Tlačítko **📷 Pořídit nový snímek** snímek obnoví, **📍 Kliknout na prvek** označí konkrétní prvek obrazovky (čip „📍 Sekce › Popisek“ zrušíte křížkem). Bez snímku se vyznačená místa neodešlou.",
             "Klikněte na **Odeslat připomínku**. Dostanete číslo **P-…** a popis, co bude dál."
           ]
         },
@@ -1411,6 +1420,172 @@
             "V hlavičce svítí číslo verze a pokud je na serveru novější, aplikace na to sama upozorní. Obnovte stránku (`Ctrl+F5`) — rozpracovaná nabídka se předtím uloží.",
             "Pro kterou verzi aplikace příručka platí, stojí na její titulní straně. Aplikace se mění několikrát denně, takže když se chování liší od popisu, může to být i tím."
           ]
+        }
+      ]
+    },
+    {
+      "id": "kap-pipedrive",
+      "nadpis": "36. Propojení s Pipedrive (platí po zapnutí)",
+      "bloky": [
+        {
+          "typ": "ram",
+          "druh": "varovne",
+          "nadpis": "Platí až po zapnutí",
+          "odstavce": [
+            "Na ostrém webu je propojení s Pipedrive **zatím vypnuté**. Nic z této kapitoly tam zatím nefunguje a kalkulace do Pipedrive nic nezapisuje. Zapne se spolu s číslováním nabídek z dealu; o zapnutí dá vědět administrátor. Do té doby zakládejte zakázky postaru (kapitola 5)."
+          ]
+        },
+        {
+          "typ": "podnadpis",
+          "text": "Kalkulace z dealu: Vygenerovat nabídku"
+        },
+        {
+          "typ": "text",
+          "text": "Kalkulaci pro deal založíte **přímo z Pipedrive** spuštěním **Vygenerovat nabídku** v dealu. Kalkulátor si deal sám načte a založí — nebo doplní — kalkulaci: číslo nabídky z čísla dealu, název akce, adresu stavby, zákazníka, sídlo, IČO a DIČ z rejstříku **ARES** podle IČO organizace dealu, kontaktní osobu (jen jménem) a termín předání. Do dealu vrátí **odkaz na kalkulaci**. Autorem je **vlastník dealu**, když má v kalkulátoru aktivní účet se stejným e-mailem jako v Pipedrive; z odkazu v dealu si kalkulaci otevře rovnou k úpravám. Jinak zůstane autorem technický účet a kalkulaci odemkne vedoucí nebo administrátor."
+        },
+        {
+          "typ": "text",
+          "text": "**Cena se z Pipedrive nikdy nebere** a dokument na serveru nevzniká — nabídku vypočítáte a vytisknete v kalkulátoru jako dosud. Opakované spuštění druhou kalkulaci nezaloží, **odeslanou nabídku nikdy nezmění** a co jste v kalkulaci přepsali ručně, zůstane. Když ARES neodpoví nebo IČO nezná, použijí se údaje z dealu a kalkulace to řekne."
+        },
+        {
+          "typ": "kroky",
+          "nadpis": "Postup: nabídka z dealu",
+          "polozky": [
+            {
+              "text": "V Pipedrive otevřete deal a zkontrolujte, že má **organizaci s IČO** a **kontaktní osobu s telefonem a e-mailem** (proč, viz níž). Spusťte **Vygenerovat nabídku**."
+            },
+            {
+              "text": "V dealu klikněte na **odkaz na kalkulaci**. Kalkulace se otevře s číslem z dealu a vyplněnou hlavičkou; spočítejte ji jako každou jinou."
+            },
+            {
+              "text": "Na konci Technické specifikace OCK, v kartě **Cenová nabídka (OCK)**, zkontrolujte, že nad tlačítky tisku **nesvítí** upozornění **Nabídka nemá číslo z dealu Pipedrive**. Když svítí, kalkulace nevznikla z dealu a s dealem se nespáruje — založte ji z dealu, nebo požádejte vedoucího o navázání.",
+              "snimek": "k23-spec-nabidka",
+              "klik": {
+                "obsahuje": "nemá číslo z dealu",
+                "stitek": "zkontrolujte"
+              }
+            },
+            {
+              "text": "Nabídku vytiskněte. Pod lištou odeslané nabídky se ukáže karta **Odeslání do Pipedrive** — zkontrolujte tabulku a klikněte na **Potvrdit a zapsat do Pipedrive**."
+            }
+          ]
+        },
+        {
+          "typ": "podnadpis",
+          "text": "Číslo nabídky z čísla dealu"
+        },
+        {
+          "typ": "seznam",
+          "polozky": [
+            {
+              "pojem": "Realizace (OCK)",
+              "vyklad": "`OPR-CN-445` — 445 je číslo dealu; bez roku a bez mezer."
+            },
+            {
+              "pojem": "Projekce (PROJ)",
+              "vyklad": "`OVP-CN-445`."
+            },
+            {
+              "pojem": "Další varianta",
+              "vyklad": "`OPR-CN-445.2`, `OPR-CN-445.3` …"
+            },
+            {
+              "pojem": "Další zákazník",
+              "vyklad": "Varianta a písmeno zákazníka za tečkou, varianta vždy, i první: `OPR-CN-445.1.B`, `OPR-CN-445.2.B` (kapitola 26)."
+            },
+            {
+              "pojem": "Smlouva a objednávka",
+              "vyklad": "Smlouva o dílo `SOD-OPR-CN-445`, objednávka PROJ `OBJ-OVP-CN-445`."
+            }
+          ]
+        },
+        {
+          "typ": "text",
+          "text": "Kalkulátor zapíše číslo i do pole čísla nabídky v dealu — jen když je prázdné nebo v něm stojí „CN-445“ téhož dealu; jinak řekne proč a pole nechá."
+        },
+        {
+          "typ": "text",
+          "text": "**Stará ruční řada zůstává natrvalo.** Zakázky založené dřív se nepřečíslovávají a zakázka bez dealu dál dostane číslo ručně (`2026 - OPR - CN - …`, kapitola 5). Tisk se kvůli tomu nezastaví, ale nad tlačítky nabídky OCK a PROJ i v liště náhledu svítí upozornění **Nabídka nemá číslo z dealu Pipedrive** (do tisku nejde): taková nabídka se s dealem nespáruje. Výchozí cesta je založit kalkulaci z dealu."
+        },
+        {
+          "typ": "text",
+          "text": "**Číslo z dealu nejde vepsat ručně.** Číslo tvaru `OPR-CN-…` / `OVP-CN-…` dává kalkulaci jen Pipedrive (*Vygenerovat nabídku*), nebo navázání na deal administrátorem či vedoucím. Uložením kalkulace ho založit ani přejmenovat nejde a kopie ani přejmenovaná kalkulace číslo z dealu nepřevezme — aplikace řekne, ať zvolíte jiné číslo. Neodeslanou kalkulaci s číslem z dealu nejde přepojit na jiný deal: pro jiný deal založte kalkulaci tlačítkem *Vygenerovat nabídku* v novém dealu."
+        },
+        {
+          "typ": "podnadpis",
+          "text": "Stav Pipedrive v hlavičce"
+        },
+        {
+          "typ": "obrazek",
+          "snimek": "hlavicka-zakazky",
+          "titulek": "Hlavička zakázky: řádek Stav Pipedrive vpravo nahoře (ukázková zakázka bez dealu).",
+          "odkazy": [
+            {
+              "obsahuje": "Stav Pipedrive",
+              "cely": ".row",
+              "text": "Stav dealu propojeného se zakázkou — jen ke čtení. Bez dealu „— zakázka nemá deal —“."
+            }
+          ]
+        },
+        {
+          "typ": "text",
+          "text": "Nahoře v pravém sloupci hlavičky je řádek **Stav Pipedrive**: štítek a pole se stavem dealu propojeného se zakázkou (Otevřené / Ztracené / Vyhrané / Smazané). Je **jen ke čtení** a nic v kalkulaci neovlivňuje — cenu, zámek nabídky ani smlouvu. Bez propojeného dealu je pole šedé — „— zakázka nemá deal —“."
+        },
+        {
+          "typ": "text",
+          "text": "Stav se načte **jednou po otevření zakázky** — ať ji otevřete z databáze, **ze souboru na disku, obnovíte ji ze zálohy v prohlížeči**, nebo jste ji měli otevřenou ještě před přihlášením (pak se načte hned po přihlášení). Při dalších úpravách a ukládání se aplikace Pipedrive znovu neptá. **Deal, který někdo v Pipedrive smazal (leží v koši), se ukáže jako „Smazané“.** U dealu, který Pipedrive odstranil úplně, a ve chvíli, kdy Pipedrive neodpovídá, zůstane v poli **poslední známý stav**. Když vám stav nesedí, podívejte se do Pipedrive — v kalkulaci se nemění."
+        },
+        {
+          "typ": "podnadpis",
+          "text": "Kontakt v dealu: telefon a e-mail"
+        },
+        {
+          "typ": "text",
+          "text": "V účtu Pipedrive běží automatizace **Povinný kontakt v5**: deal bez kontaktní osoby s **telefonem a e-mailem** vrátí z fáze *Nabídka odeslána* zpět na *Zkontaktováno*. Než nabídku odešlete, doplňte proto v dealu kontaktní osobu s telefonem i e-mailem. Kalkulátor po zápisu odeslání fázi ověří čtením dealu; když ji Pipedrive vrátil, karta Odeslání do Pipedrive červeně ukáže **⚠ Pipedrive vrátil fázi — doplňte kontaktní osobu s telefonem a e-mailem**. Po doplnění kontaktu klikněte na **Ověřit fázi v Pipedrive**."
+        },
+        {
+          "typ": "podnadpis",
+          "text": "Zápis odeslání nabídky"
+        },
+        {
+          "typ": "text",
+          "text": "**Co kalkulace do Pipedrive zapisuje:** údaje z kalkulace jdou do dealu **jen po vašem potvrzení**, a to dvakrát: **při odeslání nabídky** a **po prodeji** (karta Prodej na konci krycího listu, kapitola Prodáno). **Odeslání nabídky:** po prvním tisku cenové nabídky (Word i tisk, OCK i PROJ) se pod lištou odeslané nabídky ukáže karta **Odeslání do Pipedrive** s tabulkou „Dnes v Pipedrive / Nově“ — údaje krycího listu, číslo nabídky, hodnota dealu a přesun do fáze *Nabídka odeslána* (jen dopředu; deal ve Vyjednávání nebo dál zůstane, kde je). Po **Potvrdit a zapsat do Pipedrive** se zapíše i poznámka „Nabídka odeslána“ se souhrnem a k dealu se přiloží vygenerovaný Word. U prodané zakázky nebo vyhraného dealu se údaje dealu nemění — zapíše se jen poznámka a Word; nabídka pro dalšího zákazníka (víc zákazníků) se do dealu nezapisuje. Word se k dealu přiloží jen z okna, ve kterém vznikl, a jen u zakázky uložené online — u zakázky, která se uloží až po vygenerování Wordu, ho přiložte ručně nebo Word vygenerujte znovu. Tisk to nikdy nezdrží; bez dealu nebo bez práva karta jen řekne proč, nepovedený krok jde zopakovat tlačítkem. Dotisk sám nic nezapisuje. **Hodnota dealu** je cena prodané varianty (ta je vždy řídící) bez DPH (u zakázky s realizací i projekcí jejich součet; po tisku smlouvy o dílo cena díla s objednanými příplatky); když cena některé části chybí, hodnota se nezapíše. **Platby projekce** jdou do jednoho pole *Platební kalendář SoD PROJ* stejným textem jako ve smlouvě o dílo („Platba ve výši … proběhne …“). Do polí *Platba 1–8* kalkulace nezapisuje, ani u starších nabídek. Jinak deal vyplňujete v Pipedrive jako dosud."
+        },
+        {
+          "typ": "text",
+          "text": "Nabídka v angličtině, němčině nebo francouzštině se do dealu zapíše **v eurech**; má-li deal jinou měnu, zápis chce zaškrtnout *Potvrzuji změnu měny dealu*. Odesíláte-li jinou než řídící variantu, nabídne karta tlačítko **Nastavit jako řídící a zapsat**."
+        },
+        {
+          "typ": "podnadpis",
+          "text": "Zápis prodeje a kontakty vítěze"
+        },
+        {
+          "typ": "text",
+          "text": "Po **Prodáno** se připraví **zápis do Pipedrive**: údaje krycího listu a přesun dealu do fáze *Vyhrané k podpisu SoD*; **stav dealu (Vyhrané) se nemění** — ten se v Pipedrive přepíná až po doručení podepsané SoD. Když deal není otevřený (je ztracený, smazaný nebo už vyhraný) nebo jeho pipeline fázi *Vyhrané k podpisu SoD* nemá, nezapíše se nic a tabulka řekne proč. **Zápis do Pipedrive po potvrzení:** hned po uložení prodeje karta ukáže tabulku **Pole v Pipedrive / Dnes v Pipedrive / Nová hodnota** — u každého pole, zda se *zapíše*, je *beze změny*, nebo se *nezapíše* (s důvodem, např. text delší než 255 znaků nebo hodnota bez volby v Pipedrive; prázdná pole se nikdy neposílají a nic se nemaže). Zapisují se údaje krycího listu, **hodnota dealu** (cena prodané varianty bez DPH, po tisku SoD cena díla s objednanými příplatky) a fáze. Teprve tlačítko **Potvrdit a zapsat do Pipedrive** zapíše jen změněná pole. Když se deal v Pipedrive mezitím změnil, nezapíše se nic a tabulka se načte znovu. Když v dealu stojí **jiné číslo nabídky**, zápis se zastaví — deal převezmete jen vědomě tlačítkem **Převzít deal a zapsat** (k dealu se zapíše poznámka, kdo a z jaké nabídky ho převzal, a převzetí jde do protokolu zakázky). Výsledek vidíte v kartě: **zapsáno** s datem, nebo **zápis selhal** s důvodem a tlačítkem **Zkusit zápis znovu** — prodej přitom platí, selhání zápisu ho nevrací. Zapsat smí autor zakázky, kdo prodal, vedoucí a administrátor s právem pracovat s Pipedrive."
+        },
+        {
+          "typ": "text",
+          "text": "Tlačítko v kartě Prodej zní podle stavu **Načíst náhled zápisu**, **Zkusit zápis znovu** nebo **Porovnat s Pipedrive znovu**. Změníte-li krycí list po zápisu (třeba doplníte údaje smlouvy), karta řekne **Krycí list se od posledního zápisu prodeje změnil** — zkontrolujte řádky „zapíše se“ a zapište znovu."
+        },
+        {
+          "typ": "text",
+          "text": "**Kontakty vítěze:** zápis prodeje přepíše kontakty dealu (smluvní, obchodní, technický, druhý podepisující, zmocnitel) na osoby organizace zákazníka, kterému jste prodali. Osoba, kterou v Pipedrive u té organizace nenajde, se v dealu vymaže — kalkulátor osoby nezakládá; chybí-li osoba v Pipedrive, doplňte ji ručně. U víc zákazníků vede deal řídící zákazník a ostatní zákazníky zapíše uložení do **jedné poznámky u dealu** „Další zákazníci na zakázce“; po prodeji jinému zákazníkovi přepojí kalkulátor **organizaci dealu** na vítěze."
+        },
+        {
+          "typ": "podnadpis",
+          "text": "Vazba na deal"
+        },
+        {
+          "typ": "text",
+          "text": "**Firma z ARES a upozornění na vazbu.** Zákazníka, sídlo, IČO a DIČ vezme webhook z rejstříku **ARES** podle IČO organizace dealu; kontakt, adresu stavby, název akce a termín z dealu. Když ARES neodpoví nebo IČO nezná, použijí se údaje z dealu a kalkulace to řekne. Navázal-li webhook **kalkulaci, která už existovala** (podle čísla nabídky), ukáže se po otevření nad hlavičkou **žlutý pruh**: kdy a na který deal se navázala, co se doplnilo a jak dopadl ARES. **V pořádku** pruh potvrdí — smí jen **administrátor nebo vedoucí**; ostatní vidí štítek „čeká na potvrzení správcem“ (do potvrzení se do dealu nic nezapisuje). Když kalkulace k dealu nepatří (překlep v čísle nabídky), zvolí autor zakázky nebo administrátor **Zrušit vazbu**: kalkulace se od dealu odpojí, webhook ji na tento deal už nikdy nenaváže a odkaz v dealu se smaže. **Údaje, které webhook doplnil, zůstanou** — opravte je ručně. U kalkulací navázaných na deal ještě před touto změnou může první další spuštění z Pipedrive nahradit zákazníka a IČO, které tam dřív doplnil webhook z dealu, úředními údaji téže firmy z ARES. Ostatní obchodníci místo toho kliknou **Vazba je chybná** a autor s administrátorem to uvidí v pruhu i v Přehledu cenových nabídek (štítek *vazba nahlášena*)."
+        },
+        {
+          "typ": "text",
+          "text": "**Opravit firmu v Pipedrive.** Liší-li se organizace v Pipedrive od ARES (název, adresa, DIČ), nabídne pruh autorovi zakázky a administrátorovi tlačítko **Opravit firmu v Pipedrive**. Dialog ukáže „v Pipedrive je → podle ARES bude“ a do Pipedrive se zapíše **až po potvrzení** a jen to, co se liší. Tlačítko je zhasnuté, když se IČO organizace dealu liší od IČO v hlavičce zakázky. Nemá-li organizace v Pipedrive pole DIČ, dialog řekne, že se DIČ nezapíše — pole se nezakládá."
+        },
+        {
+          "typ": "text",
+          "text": "**Navázání a přepojení.** Kalkulaci, která vznikla bez dealu, **naváže na deal** nebo na jiný deal **přepojí** jen administrátor nebo vedoucí (v hlavičce *Navázat na deal…* / *Přepojit na jiný deal…*). Obchodník o to požádá vedoucího. Neodeslaná kalkulace s číslem z dealu, jejíž vazba se zrušila, dostane štítek **🗑 k odstranění** a číslo se uvolní, až ji administrátor smaže."
         }
       ]
     }

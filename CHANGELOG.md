@@ -8,6 +8,33 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v3.12.6 — MAN — #861 aktualizace uživatelských příruček, větev claude/man-prirucky
+
+- **Příručky obchodníka a administrátora pro v3.12.2** (J. V. 3. 12.: příručky aktualizovat): řádek verze „Platí pro
+  aplikaci v3.12.2 · sestaveno 3. 12. 2026“ v `manual/obsah.json`, `manual/admin/obsah.json` i `manual/kompletni/provoz.json`
+  (sestav.sh / sestav.js hlídají `verze.txt`, proto ne v2.12.5 ze zadání). Kód aplikace ani texty dokumentů beze změny.
+- **Nové kapitoly:** 36 „Propojení s Pipedrive (platí po zapnutí)“ (Vygenerovat nabídku, číslo z dealu `OPR-CN-445`, `.2`,
+  `.1.B`, `SOD-OPR-CN-…`, stará ruční řada natrvalo, číslo z dealu nejde vepsat ručně — KLP2 podle J. V. 3. 12., Stav
+  Pipedrive, Povinný kontakt v5 a Ověřit fázi, zápis odeslání a prodeje s náhledem, kontakty vítěze, vazba a přepojení)
+  a A17 „Propojení s Pipedrive (platí po zapnutí)“ pro administrátora / vedoucího (navázání, přepojení, k odstranění,
+  pole, fáze, proměnné, právo). Texty o Pipedrive z kapitol 5, 24, 25, 26, 30, A4, A12 přesunuté nebo označené „po zapnutí“.
+- **Změněné kapitoly obchodníka:** 2 role (vedoucí), 5 hlavička (#841) a ruční řada, 8 filtr porovnání variant (#854),
+  13 šachta bez opláštění (BO #837), 23 „Jde o výtah přes roh?“ (#855), dotisk staré nabídky beze změny a CN v19,
+  24 po prodeji co jde doplnit (KLP: SoD pole, zástupci, kontakt; ceny a plán plateb zamčené), 25 kontrola šachet na
+  serveru (S2 #838), 26 Řídící varianta / zákazník v hlavičce a Prodáno i jen ke čtení, 34 připomínky se značkami
+  na snímku (PP), zmínky o testovacím webu v kap. 32 odstraněné (overit.js).
+- **Změněné kapitoly administrátora:** A1 (A1–A17, část B 1–36), A2 vedoucí, A3 Naposledy aktivní, A4 Pipedrive po zapnutí,
+  A5 šablony (nový soubor s vyšším číslem, CN v19, Nahrát přeložený soubor místo zrušeného Vyrobit z češtiny),
+  A8 a A9 noční kopie na Disk skriptem Apps Script a tlačítko kopie, A10 `PIPEDRIVE_ZAPIS` a `PIPEDRIVE_WEBHOOK_KLIC`,
+  A12 stav zápisu, A16 zvětšení snímku připomínky.
+- **Snímky (`manual/snimky_auto.mjs`):** k34 — relace nese `pripominky.zapnuto` (NN #712), bez něj tlačítko nevzniklo
+  a skript padal; kontroly před nabídkou — ATYP od ER #757 panel nerozsvítí, snímek ukazuje dotaz přes roh (#855);
+  k4 červená lišta — od PS #558 se při přihlašovacím okně nekreslí, pro snímek se vykreslí funkcí aplikace. Snímky
+  ani hotové příručky do repozitáře nejdou (.gitignore, sestav.sh odmítne výstup v repu).
+- Ověření: `manual/overit.js` 25/0, `manual/admin/overit.js` 47/0, `manual/kompletni/sestav.sh` (87 kapitol, 213 stran);
+  `src/test_dokumentace_kompletni.js` 95/0, `test_prirucka_admin.js` 101/0, `test_prirucka_postupy.js` 22/0,
+  `test_manual_fakta.js` 14/0.
+
 ## v3.12.5 — ZL #865 — žlutá lišta rozpracované zakázky, větev claude/zl-zluta-lista
 
 - **Tlačítka žluté lišty** (J. V. 3. 12.): „Pokračovat v rozpracované kalkulaci“ → **„Pokračovat v rozpracované zakázce“**,

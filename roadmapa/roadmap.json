@@ -10719,6 +10719,24 @@
       "vetev": "claude/zl-zluta-lista",
       "pozn": "Test src/test_zl865_lista_tlacitka.js (pojistka 4 OK / 14 FAIL před, 18 / 0 po); overit_zaloha_lista.mjs 11a (okno Zakázky online, záloha zůstane). Harnessy se starými texty upraveny. Snímek k8-rozpracovana-lista přefotit. Verzi přidělí koordinace.",
       "verze": "v3.12.5"
+    },
+    {
+      "id": "861",
+      "alias": [
+        "MAN"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Aktualizace uživatelských příruček obchodníka a administrátora (v18.11.6 → v3.12.2) a samostatná kapitola Propojení s Pipedrive (platí po zapnutí)",
+      "proc": "J. V. 3. 12. 2026: příručky platily pro v18.11.6; od té doby filtr porovnání, hlavička, přes roh, bez opláštění, KLP, připomínky se snímkem, CN v19, Apps Script, NAV, FO, S2, #850. Pipedrive je na ostrém webu vypnutý — popis v kapitolách 36 a A17.",
+      "kde": "manual/obsah.json, manual/admin/obsah.json, manual/kompletni/provoz.json (řádek verze), manual/snimky_auto.mjs (snímky k4, k34, kontroly)",
+      "vetev": "claude/man-prirucky",
+      "pozn": "Číslo zvolila dávka — při souběhu přečísluje koordinace. Řádek verze v3.12.2 (sestav.sh hlídá verze.txt); při sloučení s novou verzí ho koordinace přepíše.",
+      "verze": "v3.12.6"
     }
   ],
   "meta": {
