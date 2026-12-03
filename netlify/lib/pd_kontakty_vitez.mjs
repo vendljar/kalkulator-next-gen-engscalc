@@ -8,7 +8,9 @@
  * „dnes / nově“ + otisk) v REŽIMU PŘEPISU KONTAKTŮ:
  *   · režim platí jen u víc zákazníků, prodané zakázky, kde server sám zapsal
  *     organizaci vítěze (`pdOrgVitez` stav „zapsano“ pro TENTO deal) a deal má
- *     pořád tuto organizaci (`org_id`); prodej řídícímu („shoda“) = beze změny;
+ *     pořád tuto organizaci (`org_id`); „shoda“ (organizace dealu už vítěz byla)
+ *     = přepis jen tehdy, když kontakty / osoba dealu patří jiné organizaci
+ *     (K73-N1 #858, J. V. 3. 12. 2026), jinak beze změny;
  *   · pole Kontakt smluvní / obchodní / technický (osoba podle e-mailu z KL
  *     vítěze) a Druhý podepisující + Zmocnitel (osoba podle jména) se zapíší
  *     i do vyplněného pole — jen osoba ORGANIZACE VÍTĚZE (organizace dealu);
@@ -48,12 +50,47 @@ export function pdKontaktyVitezRezim(zak, dealData, dealId, G = globalThis) {
   const ov = obj(zak.pdOrgVitez) && String(zak.pdOrgVitez.deal) === deal ? zak.pdOrgVitez : null;
   const orgDealu = Number(obj(dealData.org_id) ? dealData.org_id.value : dealData.org_id) || 0;
   if (ov && ov.stav === 'zapsano' && Number.isInteger(ov.org) && ov.org > 0 && ov.org === orgDealu) return { aktivni: true, org: ov.org, duvod: '' };
-  /* Prodej řídícímu (organizace už vítěz byla, „shoda“) nebo bez pokusu o přepojení:
-   * kontakty jako dřív (jen do prázdného). Pokus o přepojení, který organizaci
-   * vítěze nezapsal (vice, chyba, bez-ico, neovereno…), nebo deal mezitím přepojený
-   * jinam: kontakty beze změny a náhled řekne proč (U4.2). */
+  /* K73-N1 (#858, J. V. 3. 12. 2026): organizace dealu už vítěz byla („shoda“ —
+   * přepojená dřív nebo prodej řídícímu). Režim přepisu se zapne jen tehdy, když
+   * kontakty / osoba dealu patří JINÉ organizaci než vítěz — to rozhodne
+   * pdKontaktyVitezShoda (čte osoby z Pipedrive); dotaz nese `overit`. */
+  if (ov && ov.stav === 'shoda' && Number.isInteger(ov.org) && ov.org > 0 && ov.org === orgDealu)
+    return { aktivni: false, org: ov.org, duvod: '', overit: true };
+  /* Bez pokusu o přepojení, nebo „shoda“ u dealu s jinou organizací: kontakty jako
+   * dřív (jen do prázdného). Pokus o přepojení, který organizaci vítěze nezapsal
+   * (vice, chyba, bez-ico, neovereno…), nebo deal mezitím přepojený jinam:
+   * kontakty beze změny a náhled řekne proč (U4.2). */
   if (!ov || ov.stav === 'shoda') return ne();
   return ne(PD_KONTAKTY_ORG_NENI_VITEZ);
+}
+
+/* K73-N1: osoby dealu, jejichž organizaci je třeba ověřit — kontaktní osoba
+ * dealu a pole režimu přepisu (Kontakt smluvní / obchodní / technický, Druhý
+ * podepisující, Zmocnitel). `mapa` = klíč pole → klíč custom_fields. */
+export function pdKontaktyVitezOsobyDealu(dealData, mapa) {
+  const id = (x) => { const n = Number(obj(x) ? x.value : x); return Number.isInteger(n) && n > 0 ? n : 0; };
+  const cf = (obj(dealData) && obj(dealData.custom_fields)) ? dealData.custom_fields : {};
+  const ids = [id(obj(dealData) ? dealData.person_id : 0)];
+  for (const k of PD_KONTAKTY_VITEZ_POLE) if (mapa && mapa[k]) ids.push(id(cf[mapa[k]]));
+  return [...new Set(ids.filter(Boolean))];
+}
+
+export const PD_KONTAKTY_SHODA_CIZI = 'organizace dealu je vítěz, ale kontakty dealu patří jiné organizaci — přepíší se na osoby vítěze';
+export const PD_KONTAKTY_SHODA_NEOVERENO = 'organizaci osob dealu se nepodařilo ověřit — kontakty se nemění (zkuste náhled znovu)';
+
+/* K73-N1: „shoda“ → režim přepisu, když některá osoba dealu patří jiné
+ * organizaci než vítěz. `cti(id)` vrátí osobu z Pipedrive (GET /api/v2/persons/id)
+ * nebo vyhodí chybu. Smazaná / neznámá osoba (null) se nepočítá. Chyba čtení =
+ * kontakty beze změny s větou (nic se nehádá). Mimo „shoda“ vrací režim beze změny. */
+export async function pdKontaktyVitezShoda(rezim, dealData, mapa, cti) {
+  if (!rezim || !rezim.overit) return rezim;
+  const zaklad = { aktivni: false, org: rezim.org, duvod: '' };
+  const ids = pdKontaktyVitezOsobyDealu(dealData, mapa);
+  if (!ids.length) return zaklad;
+  let osoby;
+  try { osoby = await Promise.all(ids.map((i) => cti(i))); } catch (e) { return Object.assign(zaklad, { duvod: PD_KONTAKTY_SHODA_NEOVERENO }); }
+  const cizi = osoby.some((o) => obj(o) && (Number(obj(o.org_id) ? o.org_id.value : o.org_id) || 0) !== rezim.org);
+  return cizi ? { aktivni: true, org: rezim.org, duvod: PD_KONTAKTY_SHODA_CIZI, shoda: true } : zaklad;
 }
 
 /* Definice polí pro zápis v režimu přepisu: vybraná pole bez „jen do prázdného“

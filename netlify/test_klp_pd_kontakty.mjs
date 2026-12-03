@@ -10,9 +10,11 @@
  *  A2) S1 (revize Fable): prázdný Druhý podepisující, kontakt bez e-mailu a s neplatným
  *     e-mailem v KL vítěze → vyplněné pole dealu se vymaže s větou;
  *  B) smluvní kontakt vítěze chybí → osoba dealu se NEMAŽE, řádek varuje;
- *  C) prodej řídícímu („shoda“) a jeden zákazník → kontakty jen do prázdného;
+ *  C) prodej řídícímu („shoda“, osoby vítěze) a jeden zákazník → kontakty jen do prázdného;
  *  D) organizace vítěze nezapsaná (stav „vice“) → kontakty beze změny + věta;
- *  E) protokol zakázky bez e-mailů a jmen osob (U4.5).
+ *  E) protokol zakázky bez e-mailů a jmen osob (U4.5);
+ *  F) K73-N1 (#858): „shoda“, ale kontakty / osoba dealu patří jiné organizaci
+ *     → režim přepisu (pojistka: před KLP2 F selže — pole „ponechano“).
  * Pojistka: před KL-I2 selže A (pole „ponechano“, osoba A zůstane) a D (věta chybí).
  * Spuštění: node netlify/test_klp_pd_kontakty.mjs
  * ============================================================ */
@@ -258,10 +260,12 @@ puvodniLog('\n===== B) osoba dealu se nemaže =====\n');
 /* ---------- C) prodej řídícímu / jeden zákazník ---------- */
 puvodniLog('\n===== C) bez přepisu =====\n');
 {
-  const { P, d } = await vzProdana({ orgVitez: 7, stav: 'shoda', zastupci: { smluvniJmeno: 'X', smluvniEmail: email(7) } });
-  d.org_id = 7; d.custom_fields[H('kontaktSmluvni')] = 1;
+  /* K73-N1: kontakty i osoba dealu patří organizaci vítěze (7, osoby 7 a 17) → nic se nepřepisuje. */
+  const { P, d } = await vzProdana({ orgVitez: 7, stav: 'shoda', zastupci: { smluvniJmeno: 'X', smluvniEmail: email(17) } });
+  d.org_id = 7; d.person_id = 17; d.custom_fields[H('kontaktSmluvni')] = 7;
+  for (const k of ['kontaktObchodni', 'kontaktTechnicky', 'podpis2', 'zmocnitel']) d.custom_fields[H(k)] = null;
   const n = await prodej({ soubor: P.soubor, akce: 'nahled', ...podklad(P.soubor) }, cP);
-  test('C prodej řídícímu („shoda“): vyplněný kontakt se nepřepisuje, osoba dealu ani věta', !radek(n, 'kontaktSmluvni').posle
+  test('C prodej řídícímu („shoda“, osoby vítěze): vyplněný kontakt se nepřepisuje, osoba dealu ani věta', !radek(n, 'kontaktSmluvni').posle
     && !(n.radky || []).some((x) => x.klic === 'osobaDealu' || x.klic === 'kontaktyVitez'), [radek(n, 'kontaktSmluvni')]);
   const J = await prodanaZakazka();
   const dj = D().dealy.find((x) => x.id === J.deal.id);
@@ -280,6 +284,38 @@ puvodniLog('\n===== D) organizace vítěze nezapsaná =====\n');
   d2.org_id = 3;   // deal mezitím přepojený jinam
   test('D „zapsano“, ale deal má jinou organizaci → režim neplatí, věta', (() => { const r = KV.pdKontaktyVitezRezim(zakazka(P2.soubor), d2, String(P2.deal.id), G);
     return r.aktivni === false && r.duvod === KV.PD_KONTAKTY_ORG_NENI_VITEZ; })());
+}
+
+/* ---------- F) K73-N1 (#858): „shoda“, ale kontakty dealu patří poraženému ---------- */
+puvodniLog('\n===== F) shoda s kontakty jiné organizace (K73-N1) =====\n');
+{
+  const W = 8;   // vítěz = organizace dealu (osoby 8, 18, 28); kontakty dealu = osoby organizace 2 (poražený)
+  const { P, d } = await vzProdana({ orgVitez: W, stav: 'shoda', zastupci: { smluvniJmeno: osoba(8).name, smluvniEmail: email(8) } });
+  d.org_id = W; d.person_id = 2; d.custom_fields[H('kontaktSmluvni')] = 2; d.custom_fields[H('kontaktObchodni')] = 12;
+  for (const k of ['kontaktTechnicky', 'podpis2', 'zmocnitel']) d.custom_fields[H(k)] = null;
+  const rez = KV.pdKontaktyVitezRezim(zakazka(P.soubor), d, String(P.deal.id), G);
+  test('F (příprava) „shoda“ → dotaz na ověření osob, zatím bez přepisu', rez.aktivni === false && rez.overit === true && rez.org === W, rez);
+  const n = await prodej({ soubor: P.soubor, akce: 'nahled', ...podklad(P.soubor) }, cP);
+  test('F náhled: Kontakt smluvní → osoba vítěze (přepis vyplněného pole)', radek(n, 'kontaktSmluvni').posle === true
+    && radek(n, 'kontaktSmluvni').hodnota === 8, radek(n, 'kontaktSmluvni'));
+  test('F náhled: Kontakt obchodní osoby poraženého, KL vítěze prázdný → vymaže se', radek(n, 'kontaktObchodni').posle === true
+    && radek(n, 'kontaktObchodni').hodnota === null, radek(n, 'kontaktObchodni'));
+  test('F náhled: kontaktní osoba dealu → smluvní kontakt vítěze', radek(n, 'osobaDealu').posle === true && radek(n, 'osobaDealu').hodnota === 8, radek(n, 'osobaDealu'));
+  test('F náhled: věta „kontakty dealu patří jiné organizaci“', radek(n, 'kontaktyVitez').duvod === KV.PD_KONTAKTY_SHODA_CIZI, radek(n, 'kontaktyVitez'));
+  const r = await prodej({ soubor: P.soubor, akce: 'zapis', ...podklad(P.soubor), otisk: n.otisk }, cP);
+  test('F zápis: deal smluvní = 8, obchodní prázdný, person_id 8', r.status === 200 && d.custom_fields[H('kontaktSmluvni')] === 8
+    && d.custom_fields[H('kontaktObchodni')] === null && d.person_id === 8, [r.status, r.chyba, d.custom_fields[H('kontaktSmluvni')], d.person_id]);
+  /* Jen osoba dealu cizí (pole prázdná) → taky přepis. */
+  const ids = KV.pdKontaktyVitezOsobyDealu({ person_id: 3, custom_fields: { a: 4, b: { value: 4 } } }, { kontaktSmluvni: 'a', podpis2: 'b' });
+  test('F osoby k ověření: osoba dealu + pole kontaktů, bez duplicit', JSON.stringify(ids) === '[3,4]', ids);
+  const jenOsoba = await KV.pdKontaktyVitezShoda({ aktivni: false, org: W, overit: true }, { person_id: 3, custom_fields: {} }, {}, async () => ({ org_id: 3 }));
+  test('F jen osoba dealu jiné organizace → režim přepisu', jenOsoba.aktivni === true && jenOsoba.org === W, jenOsoba);
+  const vse = await KV.pdKontaktyVitezShoda({ aktivni: false, org: W, overit: true }, { person_id: 18, custom_fields: {} }, {}, async () => ({ org_id: { value: W } }));
+  test('F osoby vítěze → bez přepisu', vse.aktivni === false && !vse.duvod, vse);
+  const smazana = await KV.pdKontaktyVitezShoda({ aktivni: false, org: W, overit: true }, { person_id: 99, custom_fields: {} }, {}, async () => null);
+  test('F smazaná osoba (404) se nepočítá', smazana.aktivni === false, smazana);
+  const chyba = await KV.pdKontaktyVitezShoda({ aktivni: false, org: W, overit: true }, { person_id: 3, custom_fields: {} }, {}, async () => { throw new Error('502'); });
+  test('F chyba čtení osoby → beze změny s větou', chyba.aktivni === false && chyba.duvod === KV.PD_KONTAKTY_SHODA_NEOVERENO, chyba);
 }
 
 puvodniLog('\n' + ok + ' OK, ' + fail + ' FAIL');
