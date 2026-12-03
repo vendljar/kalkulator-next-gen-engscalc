@@ -2852,10 +2852,20 @@ Rozhodnutí J. V. 3. 12. 2026 po revizi #850 (Fable 2 N1–N3), `podklady/ROZHOD
   (dvoukrok „odebrat deal, pak uložit s jiným“ přes `/api/zakazky` = 409; revize FABLE 3 R2). Návrat na vlastní deal
   projde.
   Kód `cdZtrataDealu` (`odmitnout`), `pdCisloZDealuPosud`, `zakazka_kontrola.mjs`; test `netlify/test_nav_bc.mjs`.
-- **B289 doplněk (N3) — číslo z jiného prostředí.** Nese-li pole CN dealu totéž číslo dealu s předponou jiného
-  prostředí (`TEST-OPR-CN-n` × `OPR-CN-n`), webhook dál odmítne (409, nic nezaloží ani nezapíše), ale kódem
-  `jineProstredi` a větou, že jde o číslo z testovacího / ostrého webu, ne o jinou nabídku (`pdWebhookJineProstredi`);
-  test `netlify/test_850_cislo_deal.mjs`.
+- **Pravidlo TEST — deal TEST ↔ kalkulace TEST (J. V. 3. 12. 2026, nahrazuje N3).** Deal TEST = název dealu začíná
+  „TEST“ (velikost písmen nerozhoduje, po ořezání mezer); kalkulace TEST = číslo `TEST-…` (počítá se číslo OCK i PROJ,
+  prázdné a nevyplněná předloha ne). Na obou webech jen dvojice deal TEST ↔ kalkulace TEST a ostrý deal ↔ ostrá
+  kalkulace (ta jen na ostrém webu); testovací web (`PROSTREDI=test`) pracuje jen s dealem TEST. Křížení = 409 `parTest`
+  s krátkou neutrální větou bez čísel a bez zmínky o jiném prostředí; do dealu se nic nezapíše. Hlídá webhook (nová
+  kalkulace dostane předponu `TEST-` podle dealu, ne podle webu; nalezená kalkulace se páruje před zápisem), `pd_vazba`
+  (příprava navázání i přepojení) a `/api/zakazky` (název dealu se čte z Pipedrive jen při nové zakázce s dealem,
+  změně dealu nebo změně TEST / ostrého čísla; deal, který Pipedrive nezná, je ostrý; chyba čtení = 502, nic se
+  neuloží; bez nastaveného Pipedrive se nekontroluje). R4: na ostrém webu smí správce založit `TEST-…` (dvojici pak
+  hlídá toto pravidlo), na testovacím jen `TEST-…`. Kód `cdDealTest`, `cdParTestText` (`src/cislo_deal.js`),
+  `pd_webhook.mjs`, `pd_vazba.mjs`, `zakazky.mjs` (`zakazkaParTest`); testy `netlify/test_850_cislo_deal.mjs`
+  (webhook), `netlify/test_nav_bc.mjs` (pd_vazba, /api/zakazky), `src/test_850_cislo_deal.js`.
+  **Co nehlídá:** kalkulaci bez dealu (číslo TEST- i ostré se ukládá volně); zobrazení kalkulací TEST v přehledech
+  (#868); obnovu ze zálohy (jen administrátor, jiná cesta).
 - **#859 R1 — režim DPH ve smlouvě a stará data (J. V. 3. 12., varianta a).** `sodDphRezim` je pole zákazníka, ale
   hodnota BEZ značky vlastníka (`kl.vzVlastnik`) platí jako sdílená pro všechny zákazníky varianty — dotisk SoD
   prodané zakázky (vítěz ≠ z1) dá touž větu o DPH jako před KLP2 a zápis prodeje do dealu touž sazbu. Po zákaznících

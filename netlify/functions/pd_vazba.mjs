@@ -269,6 +269,10 @@ async function navazani(req, relace, telo, soubor, akce) {
     const d = await zavolej('/api/v2/deals/' + Number(deal));
     const kd = pdNavazaniKontrolaDealu(d, relace);
     if (kd) return { odmitnuti: kd };
+    /* PRAVIDLO TEST (J. V. 3. 12. 2026, KLP2): deal TEST ↔ kalkulace TEST-…, ostrý deal ↔
+     * ostrá kalkulace jen na ostrém webu; křížení 409 s neutrální větou, do dealu nic. */
+    const parTest = G.cdParTestText(d.title, zak, String(process.env.PROSTREDI || '').trim().toLowerCase() === 'test');
+    if (parTest) return { odmitnuti: { status: 409, chyba: parTest, kod: 'parTest' } };
     const cf = (d.custom_fields && typeof d.custom_fields === 'object') ? d.custom_fields : {};
     const odkazDealu = pdHodnota(cf[mapa.odkazKalkulace]).trim();
     const idx = await sw.cti('deal:' + deal);

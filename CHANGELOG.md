@@ -17,8 +17,10 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - **Přepojení neodeslané kalkulace s číslem z dealu na jiný deal = odmítnuto (NAV-B):** „Kalkulace nese číslo dealu N.
   Pro jiný deal založte kalkulaci tlačítkem Vygenerovat nabídku v novém dealu.“ — bez štítku „k odstranění“ (dřív štítek).
   Platí pro navázání / přepojení i ruční změnu `pdDealId`. Odeslanou dál jen administrátor.
-- **Webhook — číslo z jiného prostředí (#850 N3):** `TEST-OPR-CN-n` × `OPR-CN-n` v poli CN dealu → 409 s větou
-  o testovacím / ostrém webu (kód `jineProstredi`), ne „deal patří jiné nabídce“.
+- **Pravidlo TEST (J. V. 3. 12., nahrazuje N3):** deal TEST (název začíná „TEST“) jde jen s kalkulací TEST (číslo
+  `TEST-…`), ostrý deal jen s ostrou kalkulací a jen na ostrém webu; testovací web pracuje jen s dealem TEST. Křížení =
+  409 `parTest` s krátkou neutrální větou, do dealu se nic nezapíše — webhook, navázání (`pd_vazba`) i uložení
+  (`/api/zakazky`). Na ostrém webu z dealu TEST vznikne kalkulace `TEST-OPR-CN-<id>` / `TEST-OVP-CN-<id>`.
 - **K73-N1 (#858):** zápis prodeje přepíše kontakty dealu na vítěze i při „shoda“ (organizace dealu už vítěz byla),
   když osoba dealu nebo pole kontaktů patří jiné organizaci; náhled to řekne větou.
 - **K73-N2 (#859), J. V. 3. 12. varianta a:** potvrzení „Prodáno zákazníkovi“ čte pole krycího listu stejně jako
@@ -38,6 +40,9 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   zákazníky varianty; dotisk SoD prodané zakázky dá stejnou větu o DPH jako dřív; po zákaznících jen hodnota se značkou.
   Testy `test_nav_bc.mjs` +6, `test_k40c_webhook.mjs` (R2: 409 + návrat), `src/test_850_cislo_deal.js` +4,
   `src/test_klp_n1_prodej_cteni.js` +7 (R1); mutace [KLP2] jádro +5, server +3.
+  Pravidlo TEST: testy `test_850_cislo_deal.mjs` (webhook, 7 — N3 nahrazeno), `test_nav_bc.mjs` (pd_vazba 7, /api/zakazky 6),
+  `src/test_850_cislo_deal.js` +6; mutace [KLP2] TEST jádro 5, server 6 (N3 ×3 odebrány). Zobrazení TEST jen
+  administrátorovi → roadmapa #868.
 - **R3 (J. V. 3. 12.):** osoba dealu bez organizace se při ověření „shoda“ jako cizí nepočítá (přepis kontaktů jen
   kvůli osobě jiné organizace). Test `test_klp_pd_kontakty.mjs` +5, mutace [KLP2] R3.
 - Kolo 3: testy pro nechycené mutace ([NAVBC] C, [VZ E2] ×2) a `test_mutace_mapa` nedědí `KNG_MUTACE_ZMENENE`.

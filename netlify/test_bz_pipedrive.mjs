@@ -364,8 +364,12 @@ const uloz = async (z, c) => { const r = await post(zakazky, 'http://x/api/zakaz
   const z = nova(); z.pdDealId = '1001';
   const pred = sit.length;
   const t = await uloz(z, cA);
-  test('RJ: uložení s vypnutým zápisem — 200, stav bez (odpověď ho neuvádí), varování v odpovědi, do Pipedrive nic',
-    t.status === 200 && t.pdPoznamka === undefined && /Zápis do Pipedrive je vypnutý/.test(t.varovani || '') && sit.length === pred,
+  /* Pravidlo TEST (KLP2, J. V. 3. 12. 2026): nová zakázka s dealem si přečte název dealu (jen GET téhož dealu);
+   * zápis do Pipedrive žádný. */
+  const nove = sit.slice(pred);
+  test('RJ: uložení s vypnutým zápisem — 200, stav bez (odpověď ho neuvádí), varování v odpovědi, do Pipedrive nic (jen čtení dealu)',
+    t.status === 200 && t.pdPoznamka === undefined && /Zápis do Pipedrive je vypnutý/.test(t.varovani || '')
+    && nove.every((x) => /^GET .*\/api\/v2\/deals\/1001(\?|$)/.test(x)) && nove.length <= 1,
     { s: t.status, p: t.pdPoznamka, v: t.varovani, sit: sit.slice(pred) });
   delete process.env.PIPEDRIVE_TOKEN; delete process.env.PIPEDRIVE_DOMENA;
   if (simPred !== undefined) process.env.PIPEDRIVE_SIMULATOR = simPred;
