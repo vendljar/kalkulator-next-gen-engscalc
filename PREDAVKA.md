@@ -27,7 +27,11 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 - Dotisk odeslané: značka `predaniPdfTisk` ve snímku podmínek PROJ (`podminky.js`), bez ní stará věta česky
   (`nabidkaProjPredaniPdf`). Heslo v `SLOVNIK_PRIDANA_HESLA` (`kdyz: 'predaniPdf'`) — bez dialogu u dotisku.
 - Test `src/test_862_predani_pdf.js` (25, před opravou 19 FAIL); upravené `test_proj_zbytky_preklad`,
-  `test_k70n1_slovnik_dialog`; mutace [862] jádro 4. Očekávané rozdíly `podklady/porovnani/ocekavane_862_2026-12-03.txt`.
+  `test_k70n1_slovnik_dialog`, `test_fp_filtr_porovnani`; mutace [862] jádro 5 (5/5 chycené).
+- Kolo (`--bez-mutaci --zmenene origin/test --proti origin/test --ocekavane podklady/porovnani/ocekavane_862_2026-12-03.txt`):
+  mutace jádra 121/121, serveru 26/26, statické 15/15, porovnání 390 očekávaných (jen `sod-proj`), 0 neočekávaných;
+  sady 603 OK / 2 FAIL = `netlify/test_mutace.mjs`, `test_mutace_mapa.mjs` — PŘEDCHOZÍ stav integrace d606676
+  (kolo s `--zmenene` exportuje `KNG_MUTACE_ZMENENE` i do sad; samostatně projdou). Nález pro koordinaci.
 - Čeká na J. V.: nové Word šablony nabídky PROJ (blok BLOK_STUDIE_POZN) a SoD PROJ (čl. III) pod novým jménem souboru;
   věta je v nich napevno (text ve zprávě koordinaci a v roadmapě #862).
 

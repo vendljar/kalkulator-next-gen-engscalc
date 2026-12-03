@@ -19,7 +19,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   (dotisk starých nabídek bez dialogu „slovník se změnil“); staré heslo šablony („2 paré“) zůstává.
 - **Word šablony** nabídky PROJ a SoD PROJ mají větu napevno na serveru — novou šablonu (nové jméno souboru) nahraje J. V.
 - Testy: nový `src/test_862_predani_pdf.js` (25; před opravou 19 FAIL), upravená očekávání `test_proj_zbytky_preklad`
-  (věta o předání už není { cz } nové nabídky) a `test_k70n1_slovnik_dialog` (přidané heslo #862). Mutace [862] jádro 4.
+  (věta o předání už není { cz } nové nabídky) a `test_k70n1_slovnik_dialog` (přidané heslo #862). Mutace [862] jádro 5 (5/5). Upravené i `test_fp_filtr_porovnani` (přidané heslo #862).
 
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 
