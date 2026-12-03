@@ -27,6 +27,10 @@ VI. ZÁRUKA; značka `nzTisk` pro dotisk. Návrh `podklady/navrhy/NAVRH_NZ_2026-
 `podklady/NAVOD_SABLONA_CN_NZ.md`, očekávané rozdíly `podklady/porovnani/ocekavane_nz_2026-12-03.txt` (390, vše rozpis
 a kapitola VI., ceny SHODA). Test `src/test_nz_nabidka.js`, mutace [NZ] 17/17. Verzi nezvyšovat (přidělí koordinace).
 Čeká: revize poradce Fable (návrh, překlady EN/DE/FR, diff) → sloučení; J. V. šablona CN v20 na testu; otázky O1–O3 v návrhu.
+Kolo (--bez-mutaci --zmenene origin/test --proti origin/test --ocekavane …nz…): mutace jádra 325/325, serveru 212/212,
+prohlížeč 108/0, statické 15/15, porovnání 390/390 očekávaných. Červené 3 sady: test_manual_fakta (opraveno v dalším commitu)
+a test_mutace + test_mutace_mapa — vada nástroje: kolo exportuje KNG_MUTACE_ZMENENE před sadami (testovaci_kolo.sh:123),
+selže i na d606676; mimo kolo zelené. Nález pro koordinaci.
 
 ## Čeká na J. V.
 
