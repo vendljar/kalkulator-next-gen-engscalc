@@ -490,9 +490,9 @@ const ziveVZamku = await page.evaluate(() => {
     })(),
     /* Odemčení musí být v tu chvíli dosažitelné — jinak by se oprava N25
      * změnila v past: neuložíš a nemáš čím odemknout. Od #404 (13. 10. 2026)
-     * odemyká rozpracovanou zakázku „Pokračovat v rozpracované kalkulaci"
+     * odemyká rozpracovanou zakázku „Pokračovat v rozpracované zakázce"
      * v jediné žluté liště nad záložkami. */
-    odemknout: pe(b => /Pokračovat v rozpracované kalkulaci/.test(b.textContent)),
+    odemknout: pe(b => /Pokračovat v rozpracované zakázce/.test(b.textContent)),
   };
 });
 test('otevřená zakázka z databáze je jen ke čtení', ziveVZamku.zamceno === true, ziveVZamku);
@@ -519,7 +519,7 @@ test('tlačítko Historická kalkulace v liště už není', ziveVZamku.historie
  * ne nedostupnost prvku. */
 test('Uložit zakázku se v režimu čtení vůbec nenabízí',
   ziveVZamku.ulozit === 'chybí', ziveVZamku);
-test('a odemknout jde žlutou lištou (Pokračovat v rozpracované kalkulaci, #404)',
+test('a odemknout jde žlutou lištou (Pokračovat v rozpracované zakázce, #404)',
   ziveVZamku.odemknout === 'auto', ziveVZamku);
 
 /* NOVÁ VARIANTA SE V ZAMČENÉ ZAKÁZCE NEVYROBÍ DO ZTRACENA (P3, nález N4).
@@ -630,7 +630,7 @@ const odemceniZCeniku = await page.evaluate(async () => {
   return { pred, poZablokovani, odemceno, po: C.marze, dialog: window.__dlgTexty[window.__dlgTexty.length - 1] };
 });
 test('zamčený zápis do ceníku se neprovede a dialog nabídne odemknutí',
-  odemceniZCeniku.poZablokovani === odemceniZCeniku.pred && /Pokračovat v rozpracované kalkulaci/.test(odemceniZCeniku.dialog), odemceniZCeniku);
+  odemceniZCeniku.poZablokovani === odemceniZCeniku.pred && /Pokračovat v rozpracované zakázce/.test(odemceniZCeniku.dialog), odemceniZCeniku);
 test('po odemknutí z dialogu se přirážka zapíše', odemceniZCeniku.odemceno && odemceniZCeniku.po === 0.31, odemceniZCeniku);
 await page.evaluate((v) => { set('C.marze', v); zamekCteniZapni(); prepniTab('kalk'); render(); }, odemceniZCeniku.pred);
 await page.waitForTimeout(200);

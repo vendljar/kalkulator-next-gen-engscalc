@@ -10701,6 +10701,24 @@
       "proc": "Podnět obchodníka 2. 12. (CN-0457): vyplněný popisek fotky se nevytiskl. Příčina: symbol {{UVODNI_FOTO_POPIS}} není v žádné šabloně (CN v19, PROJ v9), nadpis je pevný text; online tisk popisek také nepoužívá. Dotisk odeslaných nabídek beze změny (značka l2Tisk v zámku). J. V. 3. 12.: varianta A, popisek nejvýš 120 znaků, platí i pro PROJ, rychlá cesta.",
       "kde": "claude/rychla-863 (oprava, test src/test_l2_popisek_fotky.js); návrh podklady/navrhy/NAVRH_L2_POPISEK_FOTKY_2026-12-03.md",
       "verze": "v3.12.4"
+    },
+    {
+      "id": "865",
+      "alias": [
+        "ZL"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Žlutá lišta rozpracované zakázky: Pokračovat v rozpracované zakázce / Založit novou zakázku / nové Načíst existující zakázku",
+      "proc": "Zadání J. V. 3. 12. 2026: tlačítka lišty mluví o zakázce, ne o kalkulaci; napravo nové tlačítko otevře rovnou okno se seznamem zakázek (táž cesta jako 📂 Načíst zakázku). Text rozhraní a příručky, ne dokument ani cena.",
+      "kde": "src/ui/zamek_ui.js (listaZakazkyHtml, listaNactiTlacitko), src/ui/common.js (dialog Zakázka jen ke čtení, hlášky), manual/obsah.json",
+      "vetev": "claude/zl-zluta-lista",
+      "pozn": "Test src/test_zl865_lista_tlacitka.js (pojistka 4 OK / 14 FAIL před, 18 / 0 po); overit_zaloha_lista.mjs 11a (okno Zakázky online, záloha zůstane). Harnessy se starými texty upraveny. Snímek k8-rozpracovana-lista přefotit. Verzi přidělí koordinace.",
+      "verze": "v3.12.5"
     }
   ],
   "meta": {

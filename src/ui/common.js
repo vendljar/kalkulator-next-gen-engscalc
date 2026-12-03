@@ -2069,13 +2069,13 @@ function zamekCteniStop() {
      * tady; hodnotu pak člověk zadá znovu — ten jeden zablokovaný zápis se
      * dodatečně neprovádí, aby se do odemčené nabídky nezapsalo nic, co by
      * dialog jen odklepl. Od #404 (13. 10. 2026) mluví dialog jazykem žluté
-     * lišty: „Pokračovat v rozpracované kalkulaci" dělá totéž co její tlačítko
+     * lišty: „Pokračovat v rozpracované zakázce" (do ZL #865 „…kalkulaci") dělá totéž co její tlačítko
      * (odemkne a obnoví novější zálohu z prohlížeče, je-li). */
-    potvrd('Rozpracovaná kalkulace je otevřená jen ke čtení — změna se neuložila.\n\n'
-      + 'Pokračovat v rozpracované kalkulaci teď? Hodnotu pak zadejte znovu; od té chvíle se změny zase '
+    potvrd('Rozpracovaná zakázka je otevřená jen ke čtení — změna se neuložila.\n\n'
+      + 'Pokračovat v rozpracované zakázce teď? Hodnotu pak zadejte znovu; od té chvíle se změny zase '
       + 'ukládají samy. Dokud ji jen prohlížíte, nic se do databáze nezapisuje — otevřít si ji '
       + 'a jen se podívat je bezpečné.',
-      { nadpis: 'Kalkulace jen ke čtení', ano: 'Pokračovat v rozpracované kalkulaci', ne: 'Zůstat jen ke čtení' })
+      { nadpis: 'Zakázka jen ke čtení', ano: 'Pokračovat v rozpracované zakázce', ne: 'Zůstat jen ke čtení' })
       /* ZŮSTAT ZNAMENÁ, ŽE SE ZMĚNA NEPROVEDE — A MUSÍ TO BÝT VIDĚT
        * (P3, nález N4, 21. 9. 2026). Zablokovaný zápis se dodatečně
        * neprovádí, jenže napsaná hodnota zůstávala v políčku a tvářila se
@@ -2088,8 +2088,9 @@ function zamekCteniStop() {
       }, hotovo);
   } else if (typeof hlaska === 'function') {
     const duvod = (typeof zamekCteniDuvod === 'function') ? zamekCteniDuvod(ZAK, ja) : '';
-    hlaska('Kalkulace je otevřená jen ke čtení.' + (duvod ? '\n\n' + duvod : '')
-      + '\n\nNovou kalkulaci založíte tlačítkem „Založit novou kalkulaci" v liště nahoře. '
+    hlaska('Zakázka je otevřená jen ke čtení.' + (duvod ? '\n\n' + duvod : '')
+      + '\n\nNovou zakázku založíte tlačítkem „Založit novou zakázku" v liště nahoře, jinou existující '
+      + 'otevřete tlačítkem „Načíst existující zakázku". '
       + 'Dokud ji jen prohlížíte, nic se do databáze neukládá.')
       .then(hotovo, hotovo);
   } else hotovo();
@@ -2126,7 +2127,7 @@ function zamekCteniOdemkniUI() {
   if (typeof nahledStop === 'function' && nahledStop('odemčení nabídky k úpravám')) return;
   zamekCteniVypni();
   if (typeof onlineZprava === 'function')
-    onlineZprava('Pokračujete v rozpracované kalkulaci — od téhle chvíle se změny zase ukládají samy.');
+    onlineZprava('Pokračujete v rozpracované zakázce — od téhle chvíle se změny zase ukládají samy.');
   render();
 }
 

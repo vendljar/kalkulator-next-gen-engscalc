@@ -8,6 +8,21 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v3.12.5 — ZL #865 — žlutá lišta rozpracované zakázky, větev claude/zl-zluta-lista
+
+- **Tlačítka žluté lišty** (J. V. 3. 12.): „Pokračovat v rozpracované kalkulaci“ → **„Pokračovat v rozpracované zakázce“**,
+  „Založit novou kalkulaci“ → **„Založit novou zakázku“**; nadpis lišty „Rozpracovaná kalkulace“ → **„Rozpracovaná zakázka“**.
+- **Nové tlačítko „Načíst existující zakázku“** napravo od nich: otevře rovnou okno se seznamem zakázek touž cestou jako
+  📂 Načíst zakázku (přihlášený → Zakázky online, složka _DB → úložiště, jinak výběr souboru). Žádné nové právo — ukazuje se
+  tam, kde dnešní tlačítko (zakNactiUI v sestavení). Otevření okna na zálohu v prohlížeči nesahá.
+- Navazující texty: dialog „Zakázka jen ke čtení“ (dřív „Kalkulace jen ke čtení“), hláška bez práva odemknout odkazuje na
+  Založit novou zakázku i Načíst existující zakázku, zpráva „Pokračujete v rozpracované zakázce“; příručka obchodníka
+  (kap. 8, kap. 31, slovníček), BEZPECNOST_MEZE B90 (jen jméno tlačítka). Admin příručka texty lišty nemá.
+- Přefotit snímek příručky `k8-rozpracovana-lista` (ukazuje staré texty a nemá nové tlačítko).
+- Testy: `src/test_zl865_lista_tlacitka.js` (18; pojistka na d606676 4 OK / 14 FAIL), `overit_zaloha_lista.mjs` 11a +3
+  (okno Zakázky online, záloha i lišta zůstanou); staré texty upraveny v `overit_zaloha_lista`, `overit_v23`,
+  `overit_online`, `overit_manual`. Cena ani dokument se nemění.
+
 ## v3.12.4 — RYCHLÁ #863 — popisek úvodní fotky místo nadpisu (L2), větev claude/rychla-863
 
 - **Vada textu dokumentu** (podnět CN-0457, 2. 12.): vyplněný popisek úvodní fotky se nevytiskl nikde — šablony CN v19
