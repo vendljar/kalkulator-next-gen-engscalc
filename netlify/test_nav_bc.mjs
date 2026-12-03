@@ -889,8 +889,15 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
     let r5 = await ulozNovou('TEST-OPR-CN-' + D3.id, D3.id, cV);
     test('TEST /api/zakazky ostrý web: ostrý deal × „TEST-OPR-CN-<id>“ → 409 parTest bez čísel', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
     const DT = volnyDeal('open'); DT.title = 'TEST ' + DT.title;
-    /* Ostrá kalkulace na ostrém webu: /api/zakazky Pipedrive nečte (rozpočet uložení) — dvojici deal TEST × ostrá
-     * kalkulace hlídá webhook a pd_vazba (níž). Mez „co nehlídá“ v BEZPECNOST_MEZE. */
+    r5 = await ulozNovou('OPR-CN-' + DT.id, DT.id, cV);
+    test('TEST /api/zakazky ostrý web: deal TEST × ostré „OPR-CN-<id>“ (nová zakázka) → 409 parTest', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
+    /* Uložená ostrá kalkulace s ostrým dealem — změna pdDealId na deal TEST → 409, deal zůstává (koordinace 3. 12.). */
+    const so = await novaZakazka('TEST pravidlo změna dealu', (z) => { z.pdDealId = String(volnyDeal('open').id); }, cA);
+    const DT4 = volnyDeal('open'); DT4.title = 'TEST ' + DT4.title;
+    const gz = zakazka(so); const az = kopie(gz); const dPred = gz.pdDealId; az.pdDealId = String(DT4.id);
+    r5 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: az, ocekavaneRazitko: gz.uloRazitko }, cA)).json();
+    test('TEST /api/zakazky ostrý web: uložená ostrá kalkulace, změna dealu na deal TEST → 409 parTest, deal beze změny', !r5.ok && r5.kod === 'parTest'
+      && zakazka(so).pdDealId === dPred, r5);
     r5 = await ulozNovou('TEST-OPR-CN-' + DT.id, DT.id, cV);
     test('TEST /api/zakazky ostrý web: deal TEST × „TEST-OPR-CN-<id>“ → uloženo', r5.ok === true && zakazka('TEST-OPR-CN-' + DT.id + '.json').pdDealId === String(DT.id), r5);
     process.env.PROSTREDI = 'test';

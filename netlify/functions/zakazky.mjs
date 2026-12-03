@@ -454,11 +454,11 @@ export function lhutyProjServerDrz(stara, zak, firma) {
  * se čte z Pipedrive jen, když se dvojice mění: nová zakázka s dealem, jiný deal,
  * nebo jiné TEST- / ostré číslo proti uložené verzi. Deal, který Pipedrive nezná,
  * je ostrý (název ''); bez nastaveného Pipedrive se nekontroluje (žádný deal).
- * Čte se JEN u kalkulace TEST nebo na testovacím webu (tam hrozí zápis TEST do
- * ostrého dealu / testovací web u ostrého dealu); ostrá kalkulace na ostrém webu
- * Pipedrive nečte — rozpočet uložení (VSD, limit funkce) zůstává, dvojici deal
- * TEST × ostrá kalkulace hlídá webhook a pd_vazba. Jeden pokus s limitem
- * ZAKAZKA_PAR_TEST_MS; chyba čtení = 502, nic se neuloží. → null | { odpoved }. */
+ * Kalkulace TEST nebo testovací web: čte se i při změně TEST / ostrého čísla.
+ * Ostrá kalkulace na ostrém webu: čte se JEN při změně `pdDealId` na novou
+ * neprázdnou hodnotu (koordinace 3. 12. — vzácná operace; běžné uložení bez
+ * změny dealu Pipedrive nečte, rozpočet uložení VSD zůstává). Jeden pokus
+ * s limitem ZAKAZKA_PAR_TEST_MS; chyba čtení = 502, nic se neuloží. → null | { odpoved }. */
 export const ZAKAZKA_PAR_TEST_MS = 2500;
 async function zakazkaParTest(stara, zak) {
   const G = globalThis;
@@ -468,7 +468,8 @@ async function zakazkaParTest(stara, zak) {
     .map((c) => (typeof c === 'string' && c.trim() && G.hlavickaVyplneno(c) ? (G.cdCisloTest(c) ? 'T' : 'O') : '-')).join('');
   if (stara && G.ctrlPdDealIdNorm(stara.pdDealId) === id && druh(stara) === druh(zak)) return null;
   const testWeb = String(process.env.PROSTREDI || '').trim().toLowerCase() === 'test';
-  if (!testWeb && !druh(zak).includes('T')) return null;
+  const zmenaDealu = !stara || G.ctrlPdDealIdNorm(stara.pdDealId) !== id;
+  if (!testWeb && !druh(zak).includes('T') && !zmenaDealu) return null;
   if (!pdNastaveno()) return null;
   let nazev = '';
   try {
