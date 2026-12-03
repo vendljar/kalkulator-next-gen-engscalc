@@ -7450,6 +7450,10 @@ const MUTACE = [
   { nazev: "[862] značka predaniPdfTisk chybí ve snímku", soubor: "podminky.js",
     hledej: "  out.predaniPdfTisk = 1;\n", nahrad: "",
     proc: "nabídka odeslaná po #862 by se dotiskla se starou větou", sady: ["test_862_predani_pdf.js"] },
+  { nazev: "[862] heslo předání v PDF se bere jako použité", soubor: "slovnik.js",
+    hledej: "  if (h.kdyz === 'predaniPdf') return !dv || !dv.texty.has(slovnikNorm(h.klic));",
+    nahrad: "  if (h.kdyz === 'predaniPdf') return false;",
+    proc: "dotisk každé nabídky odeslané před #862 by hlásil změněný slovník (planý dialog K70-N1)", sady: ["test_k70n1_slovnik_dialog.js", "test_fp_filtr_porovnani.js"] },
 ];
 
 /* ============================================================

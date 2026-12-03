@@ -1,0 +1,12 @@
+# Očekávané rozdíly RYCHLÁ #862 (předání díla PROJ v PDF, J. V. 3. 12. 2026) × integrace d606676 (v3.12.2) — 3. 12. 2026
+# Formát: <vzor případu> <pole,pole|*>  # důvod   (popis v nastroje/porovnani_sada.js)
+#
+# Cena, výsledek jádra, symboly nabídky PROJ (proj-ph-cz/en), krycí listy, plná moc a objednávka PROJ
+# beze změny. Mění se jen věta pod cenou studie v blocích nabídky PROJ (pozn):
+#   „…v počtu 2 paré tištěné dokumentace včetně elektronické podoby v PDF.“ →
+#   „…v elektronické podobě ve formátu PDF. Tištěnou dokumentaci dodá na vyžádání objednatele.“
+# Pole sod-proj otiskuje celá data sodProjData = nabidkaProjData (i bloky online nabídky), proto se liší
+# ve všech případech; ověřeno: výstup B po záměně nové věty za starou = výstup A (symboly SoD = text
+# Wordu beze změny). Online bloky nabídky PROJ sada jinak neotiskuje (jen placeholders).
+# Proti origin/test (v2.12.5) platí navíc seznamy dávek integrace (MD4, #850) — tento soubor pokrývá jen #862.
+*  sod-proj   # #862: věta o předání díla v blocích nabídky PROJ (data SoD PROJ), text Wordu beze změny

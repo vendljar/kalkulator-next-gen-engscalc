@@ -505,8 +505,9 @@ function slovnikDataVarianty(data) {
 function slovnikHesloNepouzite(h, dv) {
   /* FP #854: text jen tisku porovnání — zamykaný dokument ho nepoužije ani
    * bez dat; s daty se navíc nesmí rovnat žádnému jejich textu. */
+  if (h.kdyz === 'tiskPorovnani') return !dv || !dv.texty.has(slovnikNorm(h.klic));
   /* RYCHLÁ #862: věta o předání v PDF — dotisk nabídky odeslané před #862 ji nečte. */
-  if (h.kdyz === 'tiskPorovnani' || h.kdyz === 'predaniPdf') return !dv || !dv.texty.has(slovnikNorm(h.klic));
+  if (h.kdyz === 'predaniPdf') return !dv || !dv.texty.has(slovnikNorm(h.klic));
   if (!dv) return false;
   if (dv.texty.has(slovnikNorm(h.klic))) return false;
   if (h.kdyz === 'rucniJednotka') return true;
