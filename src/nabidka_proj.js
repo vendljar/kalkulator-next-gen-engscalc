@@ -1337,6 +1337,16 @@ function nabidkaProjData(zak, varianta, lang, moznosti) {
        * — jen neodeslaná a odeslaná po TX (značka txTisk ve snímku podmínek PROJ). */
       ramecek: !(varianta && varianta.zamek && varianta.zamek.zamceno)
         || !!(varianta.data && varianta.data.kryciProj && varianta.data.kryciProj.zmrazenoPodminky && varianta.data.kryciProj.zmrazenoPodminky.txTisk === 1) }) : [],
+    /* RYCHLÁ #863 (L2): vyplněný popisek úvodní fotky PROJ nahradí nadpis nad fotkou
+     * (i „POHLED NA OBJEKT“ v rámečku šablony PROJ v9); nepřekládá se. Jen neodeslaná
+     * a odeslaná po L2 (značka l2Tisk ve snímku podmínek PROJ). */
+    ...((!(varianta && varianta.zamek && varianta.zamek.zamceno)
+      || !!(varianta.data && varianta.data.kryciProj && varianta.data.kryciProj.zmrazenoPodminky && varianta.data.kryciProj.zmrazenoPodminky.l2Tisk === 1))
+      && typeof docxNadpisFotkyNahrada === 'function' ? (() => {
+        const n = docxNadpisFotkyNahrada({ P, popisek: zak && zak.uvodniFotoProjPopis, ramecek: true,
+          foto: typeof uvodniFotoObrazky === 'function' && !!uvodniFotoObrazky(zak, 'proj').UVODNI_FOTO });
+        return n ? { odstavceTextNahrad: n } : {};
+      })() : {}),
     souhrn: { bezDph: celkemBezDph, bezDphPred: soucetSekci, zaokrKc: 0,
               soucetSekci, slevaPct: slevaPodilProj, slevaKc: slevaKcNum,
               dphPct: dphPct, dphKc: dphKc, sDph: celkemBezDph + dphKc } };

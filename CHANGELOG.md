@@ -8,6 +8,19 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v3.12.4 — RYCHLÁ #863 — popisek úvodní fotky místo nadpisu (L2), větev claude/rychla-863
+
+- **Vada textu dokumentu** (podnět CN-0457, 2. 12.): vyplněný popisek úvodní fotky se nevytiskl nikde — šablony CN v19
+  a PROJ v9 symbol `{{UVODNI_FOTO_POPIS}}` nemají, nadpis nad fotkou je pevný text.
+- **Oprava (J. V. 3. 12., varianta A):** vyplněný popisek nahradí nadpis „Pohled na objekt z ulice:“ (u PROJ i „POHLED NA
+  OBJEKT“ v rámečku šablony v9) ve Wordu i v online tisku, OCK i PROJ, CZ/EN/DE/FR; popisek se nepřekládá. Prázdný popisek =
+  dosavadní přeložený nadpis, bez fotky bez nadpisu (PD2 #771 V1). Šablony beze změny (generátor `nahradOdstavceSTextem`,
+  `docxNadpisFotkyNahrada`, volba `odstavceTextNahrad`).
+- **Nejvýš 120 znaků:** pole popisku v kartě nabídky (maxlength, uložení zkrácené); starší delší popisek se ořízne jen v tisku.
+- **Dotisky beze změny:** nová značka `l2Tisk` ve snímku podmínek při zamčení; zamčená nabídka bez ní se dotiskne s pevným nadpisem.
+- Příručka obchodníka: odstavec „Úvodní fotka a její popisek“.
+- Testy: `src/test_l2_popisek_fotky.js` (25; pojistka: před opravou 0 OK / 2 FAIL).
+
 ## v3.12.3 — RYCHLÁ #862 — nabídka PROJ: předání díla v PDF, větev claude/rychla-862
 
 - **Věta pod cenou studie proveditelnosti** (J. V. 3. 12., na žádost obchodu — tištěné dokumenty se standardně už

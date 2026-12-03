@@ -10685,6 +10685,22 @@
       "vetev": "claude/rychla-862",
       "pozn": "Nová a po #862 odeslaná nabídka: nové znění (EN/DE/FR přeložené). Odeslaná dřív (snímek bez predaniPdfTisk): dotisk se starou větou česky jako při odeslání (vzor PD3 #828). Staré heslo šablony „2 paré“ zůstává. Word šablony nabídky PROJ a SoD PROJ mají větu napevno — nová šablona pod novým jménem souboru je na J. V. Test src/test_862_predani_pdf.js; mutace [862]. Verzi přidělí koordinace.",
       "verze": "v3.12.3"
+    },
+    {
+      "id": "863",
+      "alias": [
+        "L2"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Popisek úvodní fotky nahradí nadpis „Pohled na objekt z ulice:“ (OCK i PROJ, Word i online tisk)",
+      "proc": "Podnět obchodníka 2. 12. (CN-0457): vyplněný popisek fotky se nevytiskl. Příčina: symbol {{UVODNI_FOTO_POPIS}} není v žádné šabloně (CN v19, PROJ v9), nadpis je pevný text; online tisk popisek také nepoužívá. Dotisk odeslaných nabídek beze změny (značka l2Tisk v zámku). J. V. 3. 12.: varianta A, popisek nejvýš 120 znaků, platí i pro PROJ, rychlá cesta.",
+      "kde": "claude/rychla-863 (oprava, test src/test_l2_popisek_fotky.js); návrh podklady/navrhy/NAVRH_L2_POPISEK_FOTKY_2026-12-03.md",
+      "verze": "v3.12.4"
     }
   ],
   "meta": {
