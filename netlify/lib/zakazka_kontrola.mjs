@@ -464,6 +464,28 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
   if (!obnova && zak.pdCerstva === true)
     return odmitni(409, 'Kalkulace z Pipedrive ještě není připravená nad platným ceníkem — obnovte stránku (F5) a otevřete ji znovu.');
   pdVazbaDrz(stara, zak, { obnova, zeSouboru });
+  /* #850 (O7 / P1, J. V. 1. 12. 2026): číslo nabídky ve tvaru z dealu
+   * (OPR-CN-n, OVP-CN-n) smí nést jen kalkulace s pdDealId = n — hlídá se
+   * jen při VZNIKU čísla a jeho ZMĚNĚ (nové jméno souboru = stara null, nebo
+   * číslo, které uložená verze nenesla). Obnova ze zálohy číslo nemění. */
+  if (!obnova && typeof globalThis.cdInvariantZmena === 'function') {
+    const inv = globalThis.cdInvariantZmena(stara, zak);
+    if (inv) return odmitni(409, veta(inv), 'cisloZDealu');
+  }
+  /* #850 (O9): ruční změna pdDealId u kalkulace s číslem z dealu n, která
+   * na deal n navázaná byla — odeslanou jen administrátor, neodeslaná
+   * dostane štítek „k odstranění“ (píše server, číslo se uvolní smazáním). */
+  if (!obnova && stara && typeof globalThis.cdZtrataDealu === 'function') {
+    const n = (x) => (globalThis.ctrlPdDealIdNorm ? globalThis.ctrlPdDealIdNorm(x) : String(x == null ? '' : x).trim()) || '';
+    const r = typeof globalThis.cdZakazkaRozklad === 'function' ? globalThis.cdZakazkaRozklad(stara) : null;
+    if (r && n(stara.pdDealId) === r.deal && n(zak.pdDealId) !== r.deal) {
+      const z = globalThis.cdZtrataDealu(stara, n(zak.pdDealId));
+      if (z.tyka && z.jenAdmin && relace.role !== 'Administrátor')
+        return odmitni(403, veta('Kalkulace nese číslo z dealu ' + r.deal + ' a nabídka z ní už odešla — deal jí změní jen administrátor'));
+      if (z.tyka && z.kOdstraneni)
+        zak.kOdstraneni = { kdo: String(relace.email || ''), kdy: new Date().toISOString(), deal: r.deal, duvod: 'číslo z dealu ' + r.deal + ', deal změněn ručně' };
+    }
+  }
   /* Organizace dealu = vítěz (VZ-E5b #605): `pdOrgVitez` píše jen akce
    * POST /api/pd/organizace { akce: 'vitez' } — při uložení z uložené verze. */
   pdOrgVitezDrz(stara, zak, { obnova, zeSouboru });

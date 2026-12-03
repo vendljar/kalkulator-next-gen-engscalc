@@ -1,4 +1,4 @@
-# PREDAVKA — živý stav (30. 11. 2026 večer)
+# PREDAVKA — živý stav (3. 12. 2026 dopoledne)
 
 Jen živý stav: větve a verze, běžící dávky, co čeká na J. V., další krok. Nejvýš 15 kB (krok `staticke`).
 Předávky dávek: `podklady/predavky/RRRR-MM.md` (nejnovější nahoře). Rozhodnutí J. V.: `podklady/ROZHODNUTI_LOG.md`.
@@ -10,8 +10,7 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 |---|---|---|---|
 | `main` | b044a32 | v2.12.5 | ostrý web, nasazeno 3. 12. (J. V. „slouč do main“), engscalc /api/zdravi 2.12.5 ověřeno; PIPEDRIVE_ZAPIS na main vypnutý (zapnout s #850 a #857); tag v2.12.5 vydá J. V. |
 | `test` | b044a32 | v2.12.5 | = main; kolo 74 plné kolo nabídek ZELENÉ (0 rozdílů cen/dokumentů), kolo 73 KLP ZELENÉ s výhradami K73-N1 #858, K73-N2 #859 |
-| `claude/integrace-16-10` (integrace) | test+ | v3.12.1 | + MD4 (#856, Z1d, #851, #860); `main` je předkem |
-| `claude/850-cislovani` | 11cfc54 | — | #850 číslo z dealu, Fable 2 SLOUČIT (N1/N2 čeká na J. V.: kdo smí číslo z dealu ručně; přepojení neodeslané) |
+| `claude/integrace-16-10` (integrace) | test+ | v3.12.2 | + MD4 (#856, Z1d, #851, #860) v3.12.1, #850 číslo z dealu v3.12.2 (Fable 2 SLOUČIT; N1/N2 oprava podle J. V.); `main` je předkem |
 | `claude/navrh-pn` | a451ead | — | návrh #857 PN, Fable 2 PLÁN OK (U1–U4 do zadání PN1) |
 
 Poradce: PORADCE FABLE 2 (session_018mwHQJmUWfLNgwYATATc51), kontext ~74 % — pro další revize nový poradce. Kokpit: testovací a poradenská sezení se nezobrazují.
@@ -19,7 +18,7 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 ## Běžící dávky
 
-MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
+#850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
 ## Čeká na J. V.
 

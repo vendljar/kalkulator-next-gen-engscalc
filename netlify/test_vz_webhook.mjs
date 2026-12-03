@@ -193,9 +193,10 @@ const pred3 = pamet.get('zakazky/z/' + S3);
 nastavCn(D3, cn(D3) + '-C');
 const p3 = zakazkyKlice().length;
 r = await volej(D3.id);
-test('nový deal „…-C" u zakázky jen s B → nová kalkulace „…-C" jako dřív, zakázka „…" nedotčená',
-  r.status === 200 && r.akce === 'zalozeno' && r.soubor !== S3 && zakazkyKlice().length === p3 + 1
-  && pamet.get('zakazky/z/' + S3) === pred3 && zakazka(r.soubor).cislo === cn(D3) + '-C', [r.status, r.akce, r.soubor]);
+/* #850 (mez B289): dřív vznikla kalkulace „…-C“; nová kalkulace dostane číslo
+ * jen z id dealu a cizí číslo v poli CN se nepřepíše → 409 s jasnou větou. */
+test('#850: nový deal „…-C" u zakázky jen s B → 409 (cizí CN bez kalkulace), zakázka „…" nedotčená',
+  r.status === 409 && zakazkyKlice().length === p3 && pamet.get('zakazky/z/' + S3) === pred3 && /žádná kalkulace nemá/.test(r.chyba || ''), r);
 
 /* ---------- 4. ZAKÁZKA BEZ VÍC ZÁKAZNÍKŮ ---------- */
 console.log('\n===== 4. ZAKÁZKA S JEDNÍM ZÁKAZNÍKEM =====\n');
@@ -204,10 +205,13 @@ const pred4 = pamet.get('zakazky/z/' + S4);
 nastavCn(D4, cn(D4) + '-B');
 const p4 = zakazkyKlice().length;
 r = await volej(D4.id);
-test('deal „…-B" u zakázky bez víc zákazníků → nová kalkulace jako dřív, původní nedotčená',
-  r.status === 200 && r.akce === 'zalozeno' && r.soubor !== S4 && zakazkyKlice().length === p4 + 1
-  && pamet.get('zakazky/z/' + S4) === pred4, [r.status, r.akce, r.soubor]);
-test('nová kalkulace nemá klíče víc zákazníků', !('dalsiZakaznici' in zakazka(r.soubor)) && !('vzRidici' in zakazka(r.soubor)));
+test('#850: deal „…-B" u zakázky bez víc zákazníků → 409, nic nového, původní nedotčená',
+  r.status === 409 && zakazkyKlice().length === p4 && pamet.get('zakazky/z/' + S4) === pred4, r);
+/* #850: týž deal s „CN-<id>“ → nová kalkulace OPR-CN-<id> bez klíčů víc zákazníků. */
+nastavCn(D4, 'CN-' + D4.id);
+r = await volej(D4.id);
+test('#850: „CN-<id>“ → nová kalkulace OPR-CN-<id> bez klíčů víc zákazníků', r.status === 200 && r.akce === 'zalozeno'
+  && zakazka(r.soubor).cislo === 'OPR-CN-' + D4.id && !('dalsiZakaznici' in zakazka(r.soubor)) && !('vzRidici' in zakazka(r.soubor)), r);
 
 /* ---------- 5. PŘEDNOST A CIZÍ DEAL ---------- */
 console.log('\n===== 5. PŘESNÉ ČÍSLO MÁ PŘEDNOST, CIZÍ DEAL 409 =====\n');
@@ -294,27 +298,30 @@ const pred8 = pamet.get('zakazky/z/' + S8);
 nastavCn(D8, cn(D8) + '.2-B');
 const p8 = zakazkyKlice().length;
 r = await volej(D8.id);
-test('deal „….2-B" u zakázky bez zákazníka B → nová kalkulace „….2-B" jako dřív, zakázka „…" nedotčená',
-  r.status === 200 && r.akce === 'zalozeno' && r.soubor !== S8 && zakazkyKlice().length === p8 + 1
-  && pamet.get('zakazky/z/' + S8) === pred8 && zakazka(r.soubor).cislo === cn(D8) + '.2-B', [r.status, r.akce, r.soubor]);
+/* #850 (mez B289): dřív nová kalkulace s tímto číslem; teď 409 — cizí CN bez kalkulace. */
+test('#850: deal „….2-B" u zakázky bez zákazníka B → 409, nic nového, zakázka „…" nedotčená',
+  r.status === 409 && zakazkyKlice().length === p8
+  && pamet.get('zakazky/z/' + S8) === pred8, r);
 /* c) zakázka s B, ale varianta .7 neexistuje → bezpečně nenaváže (jako dnes). */
 const S9 = ulozZakazku(cn(D9), ['B'], sVariantou);
 const pred9 = pamet.get('zakazky/z/' + S9);
 nastavCn(D9, cn(D9) + '.7-B');
 const p9 = zakazkyKlice().length;
 r = await volej(D9.id);
-test('deal „….7-B" (varianta .7 v zakázce není) → nová kalkulace jako dřív, zakázka „…" nedotčená',
-  r.status === 200 && r.akce === 'zalozeno' && r.soubor !== S9 && zakazkyKlice().length === p9 + 1
-  && pamet.get('zakazky/z/' + S9) === pred9, [r.status, r.akce, r.soubor]);
+/* #850 (mez B289): dřív nová kalkulace s tímto číslem; teď 409 — cizí CN bez kalkulace. */
+test('#850: deal „….7-B" (varianta .7 v zakázce není) → 409, nic nového, zakázka „…" nedotčená',
+  r.status === 409 && zakazkyKlice().length === p9
+  && pamet.get('zakazky/z/' + S9) === pred9, r);
 /* d) „….2" BEZ písmene u zakázky s B a variantou .2 → jako dřív (nová kalkulace „….2"). */
 const S10 = ulozZakazku(cn(D10), ['B'], sVariantou);
 const pred10 = pamet.get('zakazky/z/' + S10);
 nastavCn(D10, cn(D10) + '.2');
 const p10 = zakazkyKlice().length;
 r = await volej(D10.id);
-test('deal „….2" bez písmene → nová kalkulace „….2" jako dřív, zakázka „…" nedotčená',
-  r.status === 200 && r.akce === 'zalozeno' && r.soubor !== S10 && zakazkyKlice().length === p10 + 1
-  && pamet.get('zakazky/z/' + S10) === pred10 && zakazka(r.soubor).cislo === cn(D10) + '.2', [r.status, r.akce, r.soubor]);
+/* #850 (mez B289): dřív nová kalkulace s tímto číslem; teď 409 — cizí CN bez kalkulace. */
+test('#850: deal „….2" bez písmene → 409, nic nového, zakázka „…" nedotčená',
+  r.status === 409 && zakazkyKlice().length === p10
+  && pamet.get('zakazky/z/' + S10) === pred10, r);
 
 /* ---------- 8. VZ-E4 (#603): PO VÝMĚNĚ ŘÍDÍCÍHO WEBHOOK FIRMU NEPŘEPÍŠE ---------- */
 console.log('\n===== 8. VZ-E4: výměna řídícího a webhook (návrh § 7.3) =====\n');

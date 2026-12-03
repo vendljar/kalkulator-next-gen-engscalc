@@ -524,7 +524,8 @@ let cnWeb = 9600;
 /* Deal, na který webhook „Vygenerovat nabídku“ založil novou (prázdnou) kalkulaci E. */
 async function dealSPrazdnou() {
   const N = volnyDeal('open');
-  nastavCn(N, '2026 - OPR - CN - ' + (cnWeb++)); realizace(N);
+  /* #850: nová kalkulace z webhooku = OPR-CN-<id>; CN dealu „CN-<id>“ od automatizace. */
+  cnWeb++; nastavCn(N, 'CN-' + N.id); realizace(N);
   const w = await webhookNa(N.id);
   if (!w.ok || w.akce !== 'zalozeno') throw new Error('webhook ' + JSON.stringify(w));
   return { N, E: w.soubor };
@@ -608,8 +609,10 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   let x = await vazba({ soubor: E, akce: 'odstraneni-zrusit' }, cV);
   test('zrušit označení: vedoucí 403', x.status === 403, x);
   x = await vazba({ soubor: E, akce: 'odstraneni-zrusit' }, cA);
-  test('zrušit označení: administrátor 200, příznak i štítek pryč, protokol', x.status === 200 && !zakazka(E).kOdstraneni && !rejstrikZaznam(E).kOdstraneni
-    && /Zrušil označení/.test(zakazka(E).protokol.map((y) => y.co).join(' ')), x);
+  /* #850 (O9): E nese číslo z dealu N, na který už navázaná není — označení drží,
+   * číslo se uvolní až smazáním (dřív administrátor označení zrušil → 200). */
+  test('#850 O9: zrušit označení u čísla z dealu: i administrátor 409, příznak zůstává', x.status === 409 && !!zakazka(E).kOdstraneni
+    && /uvolní/.test(x.chyba || ''), x);
   x = await vazba({ soubor: E, akce: 'odstraneni-zrusit' }, cA);
   test('zrušit označení podruhé 409', x.status === 409, x);
 }
@@ -626,9 +629,11 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   const u = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a, ocekavaneRazitko: g.uloRazitko }, cA)).json();
   const soubor = await novaZakazka('C dotčená');
   const { nahled, r } = await navazSOdpojenim(soubor, N.id, cA, { kOdstraneni: false });
-  test('Q1 a / P4: E uložená člověkem — výchozí bez označení, náhled „naposledy uložil“', u.ok && nahled.odpojit && nahled.odpojit.nedotcena === false
-    && nahled.odpojit.kOdstraneniVychozi === false && !!nahled.odpojit.upravil && (nahled.varovani || []).some((x) => /naposledy ji uložil/.test(x)), nahled);
-  test('… odpojení bez označení: E bez příznaku', r.status === 200 && !zakazka(E).kOdstraneni && zakazka(E).pdVazbaWebhook.stav === 'zruseno', r);
+  /* #850 (O9): E nese číslo z dealu — „k odstranění“ je povinné (dřív u uložené E výchozí NE). */
+  test('Q1 a / P4 + #850: E uložená člověkem — označení povinné (číslo z dealu), náhled „naposledy uložil“', u.ok && nahled.odpojit && nahled.odpojit.nedotcena === false
+    && nahled.odpojit.kOdstraneniVychozi === true && nahled.odpojit.kOdstraneniPovinne === true && !!nahled.odpojit.upravil && (nahled.varovani || []).some((x) => /naposledy ji uložil/.test(x)), nahled);
+  test('#850 O9: odpojení i bez zaškrtnutí → E „k odstranění“ (číslo z dealu)', r.status === 200 && !!zakazka(E).kOdstraneni && zakazka(E).pdVazbaWebhook.stav === 'zruseno'
+    && r.odpojeno && r.odpojeno.kOdstraneni === true, r);
   /* K72-I1 #852: náhled ji pozná jako upravenou — protokol nesmí psát „prázdná“. */
   const pE = (zakazka(E).protokol || []).map((x) => x.co).filter((x) => /odpojil od dealu/.test(x)).join(' | ');
   test('K72-I1: protokol E uložené člověkem říká „upravená, nic neodešlo“, ne „prázdná“', /\(upravená, nic neodešlo, založená webhookem\)/.test(pE)
@@ -770,7 +775,51 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   await navazSOdpojenim(soubor, N.id, cA);
   const D = volnyDeal('open');
   const x = await navazSOdpojenim(E, D.id, cA);
-  test('odpojená E jde navázat na jiný deal; příznak k odstranění zmizí', x.r.status === 200 && !zakazka(E).kOdstraneni && zakazka(E).pdDealId === String(D.id), x.r);
+  /* #850 (O9): E nese číslo z dealu N — po navázání na jiný deal příznak zůstává (dřív zmizel). */
+  test('#850 O9: odpojená E s číslem z dealu jde navázat na jiný deal, příznak k odstranění zůstává', x.r.status === 200 && !!zakazka(E).kOdstraneni
+    && zakazka(E).pdDealId === String(D.id) && (x.nahled.varovani || []).some((v) => /k odstranění/.test(v)), x.r);
+}
+{
+  /* #850 (O9): zrušení vazby neodeslané kalkulace s číslem z dealu → „k odstranění“. */
+  const { N, E } = await dealSPrazdnou();
+  test('#850: kalkulace z webhooku nese číslo z dealu', zakazka(E).cislo === 'OPR-CN-' + N.id, zakazka(E).cislo);
+  let x = await vazba({ soubor: E, akce: 'zrusit' }, cA);
+  test('#850 O9: zrušení vazby → štítek „k odstranění“, protokol', x.status === 200 && !!zakazka(E).kOdstraneni && zakazka(E).kOdstraneni.deal === String(N.id)
+    && /k odstranění/.test(prot(E)), [x, zakazka(E).kOdstraneni]);
+  /* Číslo zůstává obsazené: webhook z téhož dealu kalkulaci nezaloží a řekne proč. */
+  const w = await webhookNa(N.id);
+  test('#850 O9: webhook z dealu s obsazeným číslem → 409 s jasnou větou', w.ok === false && /drží kalkulace/.test(w.chyba || '') && /smaže/.test(w.chyba || ''), w);
+}
+{
+  /* #850 (O9): odeslanou kalkulaci s číslem z dealu přepojí jen administrátor (vedoucí ne). */
+  const { N, E } = await dealSPrazdnou();
+  uprav(E, (z) => { delete z.pdCerstva; z.varianty[0].zamek = ZAMEK(z); });
+  const D2 = volnyDeal('open');
+  let x = await prepoj(E, D2.id, cV);
+  test('#850 O9: odeslaná s číslem z dealu — vedoucí 403 (výjimka z NAV-B)', x.r.status === 403 && x.r.kod === 'cisloZDealu', x.r);
+  x = await prepoj(E, D2.id, cA);
+  test('#850 O9: administrátor přepojí s upozorněním, bez štítku, protokol', x.r.status === 200 && zakazka(E).pdDealId === String(D2.id) && !zakazka(E).kOdstraneni
+    && (x.nahled.varovani || []).some((v) => /jen administrátor/.test(v)) && /přepojil administrátor/.test(prot(E)), [x.nahled.varovani, x.r]);
+  /* Webhook z nového dealu číslo z cizího dealu do pole CN nezapíše a řekne proč. */
+  nastavCn(D2, 'CN-' + D2.id);
+  const w = await webhookNa(D2.id);
+  test('#850: webhook přepojené kalkulace nezapíše cizí číslo do CN, řekne proč', w.ok && w.cnDoDealu === 'nezapsano'
+    && (w.varovani || []).some((v) => /z jiného dealu/.test(v)) && D2.custom_fields[HASH_CN] === 'CN-' + D2.id, w);
+}
+{
+  /* #850 (O7 / P1): ruční vepsání tvaru čísla z dealu do kalkulace bez toho dealu → 409. */
+  let chyba = '';
+  try { await novaZakazka('C ruční číslo z dealu', (z) => { z.cislo = 'OPR-CN-777777'; }); } catch (e) { chyba = e.message; }
+  test('#850 invariant: nová zakázka „OPR-CN-777777“ bez dealu → odmítnuto', /cisloZDealu|deal 777777/.test(chyba), chyba);
+  chyba = '';
+  try { await novaZakazka('C ruční číslo PROJ', (z) => { z.projHlavicka = { cislo: 'TEST-OVP-CN-777778' }; }); } catch (e) { chyba = e.message; }
+  test('#850 invariant: PROJ hlavička „TEST-OVP-CN-777778“ bez dealu → odmítnuto', /deal 777778/.test(chyba), chyba);
+  /* Ruční změna pdDealId u neodeslané kalkulace s číslem z dealu → server ji označí „k odstranění“. */
+  const { N, E } = await dealSPrazdnou();
+  uprav(E, (z) => { delete z.pdCerstva; z.varianty[0].data.cenik = ZC.zkusebniCenik(); z.varianty[0].data.proj.cenik = ZC.zkusebniCenikProj(); });
+  const g = zakazka(E); const a = kopie(g); delete a.pdDealId;
+  const u = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a, ocekavaneRazitko: g.uloRazitko }, cA)).json();
+  test('#850 O9: ruční odebrání dealu → „k odstranění“ (píše server)', u.ok && !!zakazka(E).kOdstraneni && zakazka(E).kOdstraneni.deal === String(N.id), [u, zakazka(E).kOdstraneni]);
 }
 
 puvodniLog('\nNAV-B/C přepojení a odpojení: ' + ok + ' OK, ' + fail + ' FAIL');

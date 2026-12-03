@@ -10489,13 +10489,15 @@
       "id": "850",
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "L",
       "dopadCena": "ne",
-      "nazev": "Číslo nabídky a SoD z čísla dealu Pipedrive (CN-444 → OPR-CN-444 / OVP-CN-444 / SOD-OVP-CN-444) — návrh a rizika",
+      "nazev": "Číslo nabídky a SoD z čísla dealu Pipedrive (OPR-CN-444 / OVP-CN-445 / SOD-OPR-CN-444 / OBJ-OVP-CN-445)",
       "proc": "J. V. 1. 12.: přenášet číslo dealu do čísla cenové nabídky a SoD.",
-      "cekaNa": "dávka: #850 hned po KLP (návrh claude/navrh-cislovani-deal d5ffc3e, rozhodnutí J. V. 1. 12.)"
+      "pozn": "Dávka claude/850-cislovani (2. 12. 2026): webhook zakládá ŘADA-CN-<id>, CN do dealu podle B289, invariant, O9, upozornění bez dealu. Fable 2 SLOUČIT 3. 12.; N1/N2 (číslo z dealu ručně/kopií) a O9 přepojení neodeslané → rozhodne J. V., oprava v navazující dávce; N3 text webhooku u TEST- prefixu.",
+      "verze": "v3.12.2",
+      "hotovoV": "v3.12.2"
     },
     {
       "id": "851",

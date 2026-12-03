@@ -4,11 +4,13 @@
  *                        tělo { "dealId": 123 }
  *   → 200 { ok, akce: 'zalozeno' | 'aktualizovano' | 'bezeZmeny', dealId, soubor, odkaz,
  *           zmeneno: [pole], ponechano: [pole], zamceno, odkazDoDealu: 'zapsano' | 'beze-zmeny' | 'nezapsano',
+ *           cislo, cnDoDealu: 'zapsano' | 'beze-zmeny' | 'nezapsano' | 'prepsano' (#850, mez B289),
  *           varovani: [...] }
  *   401 bez klíče / špatný klíč (do Pipedrive se nesáhne), 400 neplatné tělo
  *   nebo ID dealu, 404 deal neexistuje, 409 deal patří jiné nabídce / číslo
- *   nabídky má zakázka jiného dealu / deal je smazaný, 413 velké tělo,
- *   422 deal bez čísla nabídky, 429 strop volání, 502 Pipedrive nedostupný,
+ *   nabídky má zakázka jiného dealu / deal je smazaný / číslo z dealu drží
+ *   odpojená kalkulace / CN dealu nese číslo, které žádná kalkulace nemá (#850),
+ *   413 velké tělo, 429 strop volání, 502 Pipedrive nedostupný,
  *   503 webhook nebo napojení na Pipedrive nenastavené.
  *
  * CO SE DĚJE (varianta A, roadmapa #553):
@@ -51,7 +53,7 @@ import {
   pdWebhookKlic, pdWebhookKlicZPozadavku, pdWebhookKlicSedi, pdWebhookDealId, pdWebhookZadani,
   pdWebhookHlavicka, pdWebhookPouzij, pdWebhookVzFirmaCizi, pdWebhookVolbaText, pdWebhookZamkyPoruseny, pdWebhookCisloKlic, pdWebhookOdkaz,
   pdWebhookCisloZaklad, pdWebhookPismeno, pdWebhookCisloSedi, pdWebhookCisloVarianta, pdWebhookVariantaPripona,
-  pdWebhookCisloVariantaChybi, pdWebhookVariantaChybiText,
+  pdWebhookCisloVariantaChybi, pdWebhookVariantaChybiText, pdWebhookCnZapis,
   pdWebhookOtisk, PD_WEBHOOK_POLE_ARES,
   PD_WEBHOOK_MAX, PD_WEBHOOK_TELO_MAX, PD_WEBHOOK_AUTOR, PD_WEBHOOK_AUTOR_JMENO, PD_WEBHOOK_ULOZISTE,
   PD_WEBHOOK_KLIC_PROMENNA, pdWebhookLogRadek, pdWebhookAutor, PD_WEBHOOK_AUTOR_VAROVANI,
@@ -142,9 +144,16 @@ async function zpracuj(req, dealId, ULO, G) {
   const cf = deal.custom_fields || {};
   const cnDealu = pole.mapa.cisloNabidky ? pdHodnota(cf[pole.mapa.cisloNabidky]).trim() : '';
   const zadani = pdWebhookZadani(nase, cnDealu);
-  if (!zadani.cislo)
-    return json({ ok: false, chyba: 'Deal nemá číslo nabídky (pole „Číslo nabídky (CN)“ je prázdné a název '
-      + 'dealu nezačíná „CN-…“, „OVP-CN-…“ ani „OPR…“). Doplňte ho v Pipedrive a změňte pole znovu.' }, 422);
+  /* #850 (J. V. 1. 12. 2026): NOVÁ kalkulace dostane číslo z id dealu —
+   * <ŘADA>-CN-<id> (OPR podle Typu zakázky realizace, OVP projekce), na
+   * testovacím webu s předponou TEST-. Číslo z pole CN / názvu dealu
+   * (zadani.cislo) slouží už jen k nalezení STARÉ kalkulace (nepřečíslovává se). */
+  const testWeb = String(process.env.PROSTREDI || '').trim().toLowerCase() === 'test';
+  const cisloNove = G.cdCislo(dealId, zadani.strana, testWeb);
+  const cnZDealu = zadani.cislo;
+  const vlastniCislo = (x) => !!x && !G.cdCnVychoziDealu(x, dealId) && !(!!G.cdKanon(x) && G.cdKanon(x) === G.cdKanon(cisloNove));
+  /* Staré číslo (pole CN, jinak název dealu) → nejdřív hledat starou kalkulaci. */
+  const hledatStare = vlastniCislo(cnZDealu);
   if (!organizace) varovani.push('K dealu není navázaná organizace — zákazník zůstal prázdný.');
 
   /* 5) KTERÁ KALKULACE — podle pdDealId, pak podle čísla nabídky. */
@@ -157,7 +166,7 @@ async function zpracuj(req, dealId, ULO, G) {
     const z = await s.cti('z/' + idx.soubor);
     if (z && norm(z.pdDealId) === dealId) { jmeno = idx.soubor; stara = z; }
   }
-  if (!stara) {
+  if (!stara && hledatStare) {
     const vzor = G.novaZakazka();
     pdWebhookHlavicka(vzor, zadani.strana).cislo = zadani.cislo;
     jmeno = ULO.uloJmenoSouboru(vzor);
@@ -191,6 +200,32 @@ async function zpracuj(req, dealId, ULO, G) {
           + jiny + '). Nic se nezměnilo — opravte číslo nabídky v Pipedrive, nebo vazbu v kalkulátoru (administrátor).' }, 409);
       stara = z;
     }
+    /* #850: CN v dealu nese vlastní číslo, které žádná kalkulace nemá —
+     * nová kalkulace dostane číslo jen z id dealu a do pole CN se nesmí
+     * zapsat (mez B289), deal by zůstal s cizím číslem. Nic se nezakládá. */
+    if (!stara && vlastniCislo(cnDealu))
+      return json({ ok: false, chyba: 'V dealu je číslo nabídky ' + cnZDealu + ', které žádná kalkulace nemá. Kalkulace se nezaložila: '
+        + 'nová kalkulace dostane číslo z dealu (' + cisloNove + ') a pole „Číslo nabídky (CN)“ se přepisuje jen prázdné nebo „CN-'
+        + dealId + '“. Vymažte pole v Pipedrive (nebo vraťte CN-' + dealId + ') a změňte „Vygenerovat nabídku“ znovu.' }, 409);
+  }
+  if (!stara) {
+    /* #850: deal bez vlastního čísla (prázdné pole, „CN-<id>“, nebo už naše
+     * číslo z dealu) → kalkulace s číslem z dealu. Leží-li pod ním kalkulace,
+     * která deal nemá (zrušená vazba, odpojení, přepojení — O9: štítek
+     * „k odstranění“), číslo je obsazené, dokud ji někdo nesmaže. */
+    const vzor = G.novaZakazka();
+    pdWebhookHlavicka(vzor, zadani.strana).cislo = cisloNove;
+    jmeno = ULO.uloJmenoSouboru(vzor);
+    const z = await s.cti('z/' + jmeno);
+    if (z) {
+      const jiny = norm(z.pdDealId);
+      if (jiny !== dealId || z.kOdstraneni)
+        return json({ ok: false, chyba: 'Číslo ' + cisloNove + ' (z tohoto dealu) drží kalkulace, která už na deal ' + dealId
+          + ' navázaná není' + (jiny ? ' (přepojena na deal ' + jiny + ')' : '') + (z.kOdstraneni ? ' a je označená „k odstranění“' : '')
+          + '. Kalkulace se nezaložila a číslo se do dealu nezapsalo — číslo se uvolní, až administrátor tu kalkulaci smaže.' }, 409);
+      stara = z;
+    }
+    zadani.cislo = cisloNove;
   }
   /* ODMÍTNUTÝ DEAL (K40c #581): vazbu na tento deal autor nebo administrátor
    * u kalkulace zrušil (překlep v čísle nabídky) — PŘED jakýmkoli zápisem
@@ -346,21 +381,48 @@ async function zpracuj(req, dealId, ULO, G) {
   if (vysledek.zak) await rejstrikZapis(s, ULO, vysledek.zak, jmeno, vysledek.razitko);
   await sw.zapis('deal:' + dealId, { soubor: jmeno, kdy });
 
-  /* 7) ODKAZ DO DEALU — jediný zápis do Pipedrive. */
+  /* 7) ODKAZ A ČÍSLO NABÍDKY DO DEALU — jediný zápis do Pipedrive (PATCH
+   * jen změněných polí). #850 (O6, KL-I1): číslo kalkulace jde do pole CN
+   * hned, ale jen do prázdného pole nebo přes „CN-<id téhož dealu>“ (mez B289,
+   * pdWebhookCnZapis); co se nezapsalo, řekne varování jasnou větou. */
   const odkaz = pdWebhookOdkaz(jmeno, req);
-  let odkazDoDealu = 'nezapsano';
+  let odkazDoDealu = 'nezapsano', cnDoDealu = 'nezapsano';
   if (!pole.mapa.odkazKalkulace && (Date.now() - (pole.poridano || 0)) > MAPA_OBNOVA_MS)
     pole = await pdPoleMapa(true);
   const hash = pole.mapa.odkazKalkulace;
+  const hashCn = pole.mapa.cisloNabidky;
+  const zakPo = vysledek.zak || stara;
+  const cisloKalk = zakPo ? String(pdWebhookHlavicka(JSON.parse(JSON.stringify(zakPo)), zadani.strana).cislo || '') : '';
+  const cnPlan = hashCn ? pdWebhookCnZapis(cnDealu, dealId, cisloKalk) : { zapsat: false, hodnota: '', duvod: '' };
+  if (cnPlan.duvod) varovani.push(cnPlan.duvod);
+  if (hashCn && !cnPlan.zapsat && !cnPlan.duvod && cnPlan.hodnota) cnDoDealu = 'beze-zmeny';
+  const patchCf = {};
   if (!hash) varovani.push('V Pipedrive chybí pole „Odkaz na kalkulaci“ (text) — odkaz se do dealu nezapsal.');
   else if (pdHodnota(cf[hash]).trim() === odkaz) odkazDoDealu = 'beze-zmeny';
-  else {
+  else patchCf[hash] = odkaz;
+  if (cnPlan.zapsat) patchCf[hashCn] = cnPlan.hodnota;
+  if (Object.keys(patchCf).length) {
     try {
-      await pdZavolej('/api/v2/deals/' + Number(dealId), { metoda: 'PATCH', telo: { custom_fields: { [hash]: odkaz } } });
-      odkazDoDealu = 'zapsano';
+      await pdZavolej('/api/v2/deals/' + Number(dealId), { metoda: 'PATCH', telo: { custom_fields: patchCf } });
+      if (patchCf[hash]) odkazDoDealu = 'zapsano';
+      if (cnPlan.zapsat) cnDoDealu = 'zapsano';
       try { await (await uloziste(PD_CACHE_ULOZISTE)).smaz('deal:' + dealId); } catch (e) { /* cache detailu jen zestárne */ }
     } catch (e) {
-      varovani.push('Odkaz se do dealu nezapsal: ' + ((e instanceof PdChyba) ? e.message : 'chyba spojení') + ' Kalkulace je uložená.');
+      varovani.push((cnPlan.zapsat ? 'Odkaz ani číslo nabídky se do dealu nezapsaly: ' : 'Odkaz se do dealu nezapsal: ')
+        + ((e instanceof PdChyba) ? e.message : 'chyba spojení') + ' Kalkulace je uložená.');
+    }
+    /* P3 (revize FABLE 2): po zápisu čísla deal znovu přečíst — automatizace
+     * v účtu mohla pole hned přepsat (jméno dealu „CN-<id>“). */
+    if (cnDoDealu === 'zapsano') {
+      let po = null;
+      try { po = await pdZavolej('/api/v2/deals/' + Number(dealId)); } catch (e) { po = null; }
+      const cnPo = po ? pdHodnota(((po.custom_fields || {})[hashCn])).trim() : null;
+      if (cnPo === null) varovani.push('Číslo nabídky ' + cnPlan.hodnota + ' odešlo do dealu, ale deal se nepodařilo znovu přečíst — ověřte pole „Číslo nabídky (CN)“ v Pipedrive.');
+      else if (cnPo !== cnPlan.hodnota) {
+        cnDoDealu = 'prepsano';
+        varovani.push('Číslo nabídky ' + cnPlan.hodnota + ' se do dealu zapsalo, ale pole teď nese ' + (cnPo || '(prázdné)')
+          + ' — nejspíš ho přepsala automatizace v účtu Pipedrive. Opravte ji, nebo pole vraťte ručně.');
+      }
     }
   }
   /* RA (J. V. 23. 11. 2026): jeden řádek do logu funkce — proč se odkaz (ne)zapsal. */
@@ -368,7 +430,7 @@ async function zpracuj(req, dealId, ULO, G) {
   console.log(pdWebhookLogRadek(dealId, vysledek.akce, odkazDoDealu, varovani, autorStav));
   const z = vysledek.zmena;
   return json({ ok: true, akce: vysledek.akce, dealId, soubor: jmeno, odkaz,
-    zmeneno: z.zmeneno, ponechano: z.ponechano, zamceno: z.zamceno, odkazDoDealu, varovani,
+    zmeneno: z.zmeneno, ponechano: z.ponechano, zamceno: z.zamceno, odkazDoDealu, cislo: cisloKalk, cnDoDealu, varovani,
     ...(autorStav ? { autor: autorStav === 'vlastnik' ? 'vlastnik' : 'technicky' } : {}),
     ares, aresDotaz: aresVolano, aresRozdily,
     pozn: 'Cena se z Pipedrive nepřebírá — nabídku vygeneruje obchodník v kalkulaci.' });

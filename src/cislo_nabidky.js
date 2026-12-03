@@ -33,6 +33,8 @@ function cnTvarCisla(text) {
   const t = String(text == null ? '' : text).trim();
   if (!t || !/\d/.test(t)) return false;
   if (CN_TVAR_RADY.test(t)) return true;
+  /* #850 (R4): číslo z dealu, i s předponou testovacího webu (TEST-OPR-CN-444). */
+  if (/^(TEST-)?(OPR|OVP)-CN-\d/i.test(t.replace(/\s+/g, ''))) return true;
   return !/\p{L}{4,}/u.test(t);
 }
 
@@ -57,7 +59,9 @@ function _cnVyplneno(v) {
   return String(v == null ? '' : v).trim() !== '';
 }
 
-/* ctx = { pred, po, ulozena, dupSoubor, jeToCislo }
+const _CN_CD = (typeof cdInvariantText !== 'function' && typeof module !== 'undefined' && typeof require === 'function')
+  ? require('./cislo_deal.js') : null;
+/* ctx = { pred, po, ulozena, dupSoubor, jeToCislo, pdDealId }
  *   ulozena   — zakázka už leží v databázi (online / ve složce);
  *   dupSoubor — soubor jiné zakázky se stejným číslem (zakazkaDuplicita) nebo '';
  *   jeToCislo — uživatel u dotazu na hledání potvrdil, že jde o číslo.
@@ -69,6 +73,9 @@ function cnZmenaPosud(ctx) {
   if (pred === po) return { akce: 'nic', text: '' };
   const poVypl = _cnVyplneno(po);
   if (poVypl && !c.jeToCislo && !cnTvarCisla(po)) return { akce: 'hledat', text: CN_TEXTY.hledat(po.trim()) };
+  /* #850 (O7 / P1): tvar čísla z dealu n jen u kalkulace navázané na deal n. */
+  const fInv = typeof cdInvariantText === 'function' ? cdInvariantText : (_CN_CD ? _CN_CD.cdInvariantText : null);
+  if (poVypl && fInv) { const t = fInv(po, c.pdDealId); if (t) return { akce: 'zamitnout', text: t }; }
   if (poVypl && c.dupSoubor) return { akce: 'zamitnout', text: CN_TEXTY.duplicita(po.trim(), String(c.dupSoubor)) };
   if (c.ulozena && _cnVyplneno(pred)) return { akce: 'potvrdit', text: CN_TEXTY.potvrdit(pred.trim(), po.trim()) };
   return { akce: 'provest', text: '' };

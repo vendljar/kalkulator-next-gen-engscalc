@@ -129,6 +129,9 @@ async function odeslanaZakazka({ jazyk, typ = 'nabidka', proj = false, hodnota, 
   const w = await (await webhook(new Request('https://testweb.example/api/pd/webhook', { method: 'POST',
     headers: { 'content-type': 'application/json', 'x-kalkulator-klic': KLIC }, body: JSON.stringify({ dealId: deal.id }) }))).json();
   if (!w.ok) throw new Error('webhook ' + JSON.stringify(w));
+  /* #850: webhook zapsal do CN číslo OCK (OPR-CN-<id>); sada převádí kalkulaci
+   * na zakázku jen PROJ — deal vrací do stavu před #850 (prázdné CN). */
+  if (proj) delete D().dealy.find((d) => d.id === deal.id).custom_fields[HASH_CN];
   const soubor = w.soubor;
   const g = zakazka(soubor);
   G.cenikDnesniProVariantu = () => ({ cenik: kopie(platny().cenik), proj: { cenik: kopie(platny().cenikProj) } });

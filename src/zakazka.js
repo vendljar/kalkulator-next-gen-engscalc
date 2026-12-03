@@ -1854,8 +1854,14 @@ const StorageAdapter = {
  *
  * Číslo bez číselné skupiny se vrátí, jak přišlo — návrh pak není, ale
  * dialog se kvůli tomu neotevírat nemá. */
+const _CD_ZK = (typeof cdRozloz !== 'function' && typeof module !== 'undefined' && typeof require === 'function')
+  ? require('./cislo_deal.js') : null;
+function _zkCd(n) { return (typeof globalThis !== 'undefined' && typeof globalThis[n] === 'function') ? globalThis[n] : (_CD_ZK ? _CD_ZK[n] : null); }
 function zakazkaCisloDalsi(cislo) {
   const s = String(cislo == null ? '' : cislo);
+  /* #850 (R3): u čísla z dealu žádný návrh — „OPR-CN-445" by byl číslo CIZÍHO
+   * dealu. Nová zakázka dostane číslo z dealu jen z Pipedrive. */
+  if (_zkCd('cdJeZDealu') && _zkCd('cdJeZDealu')(s)) return '';
   let konec = -1;
   for (let i = s.length - 1; i >= 0; i--) {
     if (s[i] >= '0' && s[i] <= '9') { konec = i; break; }
@@ -1887,6 +1893,9 @@ function zakazkaCisloDalsi(cislo) {
 function sodCisloNavrh(cislo) {
   const s = String(cislo == null ? '' : cislo).trim();
   if (!hlavickaVyplneno(s)) return '';
+  /* #850 (O4): číslo z dealu → předpona SOD- před celým číslem nabídky
+   * (SOD-OPR-CN-444, SOD-OPR-CN-445.2.B, na testu TEST-SOD-OPR-CN-444). */
+  if (_zkCd('cdSodCislo')) { const d = _zkCd('cdSodCislo')(s); if (d) return d; }
   /* VZ-E2 (#601): písmeno zákazníka („…0640-B") se zachová za číslem. */
   const pismeno = /^(.*\d)-([B-Z])$/.exec(s);
   if (pismeno) { const n = sodCisloNavrh(pismeno[1]); return n ? n + '-' + pismeno[2] : ''; }

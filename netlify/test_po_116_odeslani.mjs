@@ -164,7 +164,10 @@ test('hodnota dealu = cena odeslané varianty ze serveru', Math.abs(((radek(n, '
   && radek(n, 'hodnotaDealu').posle === true, radek(n, 'hodnotaDealu'));
 test('fáze 22 → 23 „Nabídka odeslána“', radek(n, 'fazeDealu').hodnota === 23 && radek(n, 'fazeDealu').posle === true, radek(n, 'fazeDealu'));
 test('pole smlouvy o dílo v tabulce nejsou', !(n.radky || []).some((r) => PO.PD_ODESLANI_BEZ_SOD.includes(r.klic)), (n.radky || []).map((r) => r.klic));
-test('Číslo nabídky (CN) mezi zapisovanými poli', radek(n, 'cisloNabidky').posle === true, radek(n, 'cisloNabidky'));
+/* #850: webhook zapsal číslo kalkulace do pole CN už při založení — odeslání
+ * ho má v dealu stejné (nic nepřepisuje), nebo ho zapíše. */
+test('Číslo nabídky (CN) mezi zapisovanými poli (#850: nebo už v dealu z webhooku)', radek(n, 'cisloNabidky').posle === true
+  || (radek(n, 'cisloNabidky').vCrm === radek(n, 'cisloNabidky').hodnota && /^OPR-CN-\d+$/.test(radek(n, 'cisloNabidky').hodnota)), radek(n, 'cisloNabidky'));
 test('datum nabídky = datum zámku v náhledu i poznámce', n.datum === DEN && n.poznamka.includes('ze dne ' + DEN_TEXT), [n.datum, DEN, n.poznamka]);
 /* #763 (MD bod 6, J. V. 25. 11. 2026): pole dealu „Datum nabídky“ (typ date) se zapisuje datem zámku. */
 test('#763: řádek „Datum nabídky“ = datum zámku, zapíše se (pole z mapy, ne natvrdo)',

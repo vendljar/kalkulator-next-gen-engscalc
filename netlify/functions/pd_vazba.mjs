@@ -94,6 +94,10 @@ export default async (req) => {
     return json({ ok: false, chyba: 'Vazbu na deal potvrzuje jen administrátor nebo vedoucí obchodu. Je-li vazba chybná, použijte „Vazba je chybná“.' }, 403);
   if (akce === 'zrusit' && !pdVazbaSmiMenit(ulozena, relace))
     return json({ ok: false, chyba: 'Vazbu na deal smí zrušit jen autor zakázky nebo administrátor. Použijte „Vazba je chybná“.' }, 403);
+  /* #850 (O9): odeslaná kalkulace s číslem z dealu se od dealu odpojí jen administrátorem. */
+  const cdZrus = akce === 'zrusit' && typeof G.cdZtrataDealu === 'function' ? G.cdZtrataDealu(ulozena, '') : { tyka: false };
+  if (cdZrus.tyka && cdZrus.jenAdmin && relace.role !== 'Administrátor')
+    return json({ ok: false, chyba: 'Kalkulace nese číslo z dealu ' + cdZrus.deal + ' a nabídka z ní už odešla — vazbu zruší jen administrátor.' }, 403);
 
   const kdo = String(relace.jmeno || relace.email || '');
   const varovani = [];
@@ -118,10 +122,16 @@ export default async (req) => {
     } else {
       nova.stav = 'zruseno';
       delete nova.nahlaseno;
+      /* #850 (O9): neodeslaná kalkulace s číslem z dealu → štítek „k odstranění“ (číslo se uvolní smazáním). */
+      const cdZ = typeof G.cdZtrataDealu === 'function' ? G.cdZtrataDealu(zak, '') : { tyka: false };
       delete zak.pdDealId; delete zak.pdStav; delete zak.pdZadani;
       zak.pdDealyOdmitnute = pdOdmitnuteNorm((zak.pdDealyOdmitnute || []).concat([deal])).slice(-PD_ODMITNUTE_MAX);
+      if (cdZ.tyka && cdZ.kOdstraneni)
+        zak.kOdstraneni = { kdo: String(relace.email || ''), kdy: ted, deal: cdZ.deal, duvod: 'číslo z dealu ' + cdZ.deal + ', vazba zrušena' };
       pdProtokol(zak, kdo, 'Vazbu na deal ' + deal + ' zrušil; deal je u kalkulace odmítnutý (webhook ho znovu nenaváže); '
-        + 'náš odkaz v dealu se maže po zápisu; údaje doplněné webhookem zůstaly: ' + (pdPoleText(nova.doplneno) || 'žádné'));
+        + 'náš odkaz v dealu se maže po zápisu; údaje doplněné webhookem zůstaly: ' + (pdPoleText(nova.doplneno) || 'žádné')
+        + (cdZ.tyka ? (cdZ.kOdstraneni ? '; kalkulace nese číslo z dealu ' + cdZ.deal + ' — označena „k odstranění“ (číslo se uvolní smazáním)'
+          : '; kalkulace nese číslo z dealu ' + cdZ.deal + ' a nabídka z ní odešla — číslo na papíře zůstává') : ''));
     }
     zak.pdVazbaWebhook = nova;
     zak.upravil = String(relace.email || '');
@@ -336,12 +346,17 @@ async function navazani(req, relace, telo, soubor, akce) {
     if (p.odpojit) {
       const e = p.odpojit.zak;
       const nedotcena = pdOdpojeniNedotcena(e);
+      /* #850 (O9): kalkulace s číslem z dealu je po odpojení „k odstranění“ vždy. */
+      const povinne = typeof G.cdZtrataDealu === 'function' && G.cdZtrataDealu(e, '').tyka;
       odpojit = { soubor: p.odpojit.soubor, cislo: String(e.cislo || (e.projHlavicka && e.projHlavicka.cislo) || ''),
-        variant: Array.isArray(e.varianty) ? e.varianty.length : 0, nedotcena, kOdstraneniVychozi: nedotcena,
+        variant: Array.isArray(e.varianty) ? e.varianty.length : 0, nedotcena, kOdstraneniVychozi: nedotcena || povinne,
+        ...(povinne ? { kOdstraneniPovinne: true } : {}),
         upravil: nedotcena ? '' : String(e.upravilJmeno || e.upravil || ''), upravilKdy: nedotcena ? '' : String(ULO.uloRazitko(e) || '') };
       varovani.push('Deal drží prázdná kalkulace ' + (odpojit.cislo || odpojit.soubor) + ' založená webhookem — v témže kroku se od dealu odpojí'
         + (nedotcena ? ' (od založení ji nikdo neuložil).' : ' — POZOR: naposledy ji uložil ' + (odpojit.upravil || '?') + ' (' + odpojit.upravilKdy.slice(0, 10) + ').'));
     }
+    /* #850 (O9): číslo z jiného dealu — štítek „k odstranění“, nebo upozornění pro administrátora. */
+    if (p.pos.cisloZDealu) varovani.push(p.pos.cisloZDealu.upozorneni);
     if (!pdZapisPovolen()) varovani.push(PD_ZAPIS_VYPNUTY + ' Navázání proto nejde potvrdit.');
     return json({ ok: true, rezim: pdRezim(), typ: p.pos.rezim,
       deal: { id: Number(deal), nazev: String(p.d.title || ''), stav: String(p.d.status || ''), organizace },
@@ -349,6 +364,7 @@ async function navazani(req, relace, telo, soubor, akce) {
       odkaz: { dnes: !p.odkazDealu ? 'prazdne' : (p.odkazDealu === nasOdkaz ? 'nas' : 'odpojovana'), nove: nasOdkaz }, odmitnuty: p.odmitnuty, otisk: p.otisk,
       ...(stary ? { stary, zakazka: p.pos.stav } : {}),
       ...(odpojit ? { odpojit } : {}),
+      ...(p.pos.cisloZDealu ? { cisloZDealu: { deal: p.pos.cisloZDealu.deal, odeslana: p.pos.cisloZDealu.odeslana, kOdstraneni: p.pos.cisloZDealu.kOdstraneni } } : {}),
       zapisPovolen: pdZapisPovolen(), varovani });
   }
 
@@ -446,8 +462,10 @@ async function navazani(req, relace, telo, soubor, akce) {
         e.pdVazbaWebhook = ve;
         delete e.pdDealId; delete e.pdStav; delete e.pdZadani;
         e.pdDealyOdmitnute = pdOdmitnuteNorm((e.pdDealyOdmitnute || []).concat([deal])).slice(-PD_ODMITNUTE_MAX);
-        if (kOdstraneni) e.kOdstraneni = { kdo: String(relace.email || ''), kdy: ted, deal, duvod: 'odpojená prázdná kalkulace z webhooku' };
-        pdProtokol(e, kdo, pdOdpojeniProtokol(deal, String((cil.cislo || (cil.projHlavicka && cil.projHlavicka.cislo)) || soubor), kOdstraneni, nedotcenaE));
+        /* #850 (O9): odpojená kalkulace s číslem z dealu je „k odstranění“ vždy (číslo se uvolní smazáním). */
+        const kOdE = kOdstraneni || (typeof G.cdZtrataDealu === 'function' && G.cdZtrataDealu(Object.assign({}, e, { pdDealId: deal }), '').tyka);
+        if (kOdE) e.kOdstraneni = { kdo: String(relace.email || ''), kdy: ted, deal, duvod: 'odpojená prázdná kalkulace z webhooku' };
+        pdProtokol(e, kdo, pdOdpojeniProtokol(deal, String((cil.cislo || (cil.projHlavicka && cil.projHlavicka.cislo)) || soubor), kOdE, nedotcenaE));
         e.upravil = String(relace.email || '');
         if (relace.jmeno) e.upravilJmeno = String(relace.jmeno); else delete e.upravilJmeno;
         e.uloRazitko = ULO.uloRazitkoNove();
@@ -456,11 +474,19 @@ async function navazani(req, relace, telo, soubor, akce) {
           return { odpoved: json({ ok: false, kod: 'vazbaNeulozena', chyba: poPatch + 'kalkulaci ' + E + ' se nepodařilo odpojit (úložiště). '
             + 'Zobrazte náhled znovu a navázání opakujte — do dealu se podruhé nic nezapíše.' }, 500) };
         }
-        odpojenaZak = { soubor: E, zak: e };
+        odpojenaZak = { soubor: E, zak: e, kOd: !!kOdE };
       }
       const strana = typeof G.zakazkaVedouciStrana === 'function' && G.zakazkaVedouciStrana(cil) === 'proj' ? 'proj' : 'ock';
       cil.pdDealId = deal;
       delete cil.kOdstraneni;   // NAV-C: nové navázání označení „k odstranění“ ruší
+      /* #850 (O9): kalkulace s číslem z JINÉHO dealu — neodeslaná zůstane / bude „k odstranění“
+       * (číslo se uvolní smazáním); odeslanou sem pustil jen administrátor (pdPrepojeniPosud). */
+      const cdCil = typeof G.cdZtrataDealu === 'function' ? G.cdZtrataDealu(cil, deal) : { tyka: false };
+      if (cdCil.tyka && cdCil.kOdstraneni)
+        cil.kOdstraneni = { kdo: String(relace.email || ''), kdy: ted, deal: cdCil.deal, duvod: 'číslo z dealu ' + cdCil.deal + ', přepojeno na deal ' + deal };
+      if (cdCil.tyka) pdProtokol(cil, kdo, cdCil.kOdstraneni
+        ? 'Kalkulace nese číslo z dealu ' + cdCil.deal + ' — po přepojení na deal ' + deal + ' označena „k odstranění“ (číslo se uvolní smazáním)'
+        : 'Kalkulace nese číslo z dealu ' + cdCil.deal + ' a nabídka z ní odešla — přepojil administrátor na deal ' + deal + ' (číslo na papíře zůstává)');
       cil.pdVazbaWebhook = pdVazbaNorm({ deal, kdy: ted, cislo: cnPrepsano ? p.cn.cnNove : (p.cn.cnDnes || p.cn.cisloZak), strana,
         stav: 'potvrzeno', zdroj: 'rucne', aresRozdily: [], doplneno: [] });
       const odm = pdOdmitnuteNorm(cil.pdDealyOdmitnute).filter((x) => x !== deal).concat(p.stary ? [p.stary] : []);
@@ -536,10 +562,10 @@ async function navazani(req, relace, telo, soubor, akce) {
   await pdRejstrikZapis(s, ULO, vyhradne, v.zak, soubor, v.razitko, String(relace.email || ''));
   if (v.odpojenaZak) await pdRejstrikZapis(s, ULO, vyhradne, v.odpojenaZak.zak, v.odpojenaZak.soubor, v.odpojenaZak.zak.uloRazitko, String(relace.email || ''));
   try { console.log('pd_vazba: ' + JSON.stringify({ dealId: deal, akce: v.stary ? 'prepojit' : 'navazat', ...(v.stary ? { stary: v.stary, staryOdkaz: v.staryOdkaz } : {}),
-    ...(v.odpojenaZak ? { odpojena: true, kOdstraneni } : {}), odkaz: v.zapsano.odkaz, cn: v.zapsano.cn })); } catch (e) { /* log nesmí shodit */ }
+    ...(v.odpojenaZak ? { odpojena: true, kOdstraneni: v.odpojenaZak.kOd } : {}), odkaz: v.zapsano.odkaz, cn: v.zapsano.cn })); } catch (e) { /* log nesmí shodit */ }
   return json({ ok: true, akce, soubor, razitko: v.razitko, deal: Number(deal), zapsano: v.zapsano, varovani: v.varovani,
     ...(v.stary ? { stary: { id: Number(v.stary), odkaz: v.staryOdkaz } } : {}),
-    ...(v.odpojenaZak ? { odpojeno: { soubor: v.odpojenaZak.soubor, kOdstraneni } } : {}) });
+    ...(v.odpojenaZak ? { odpojeno: { soubor: v.odpojenaZak.soubor, kOdstraneni: v.odpojenaZak.kOd } } : {}) });
 }
 
 /* NAV-C (revize Fable P4): zrušení označení „k odstranění“ — jen administrátor. */
@@ -553,6 +579,9 @@ async function odstraneniZrus(relace, soubor) {
     const zak = await s.cti('z/' + soubor);
     if (!zak || typeof zak !== 'object') return { odpoved: json({ ok: false, chyba: 'Zakázka nenalezena.' }, 404) };
     if (!zak.kOdstraneni) return { odpoved: json({ ok: false, chyba: 'Kalkulace není označená k odstranění.' }, 409) };
+    /* #850 (O9): číslo z dealu, na který kalkulace už navázaná není — označení drží, číslo se uvolní smazáním. */
+    if (typeof globalThis.cdKOdstraneniDrzi === 'function' && globalThis.cdKOdstraneniDrzi(zak))
+      return { odpoved: json({ ok: false, chyba: 'Kalkulace nese číslo z dealu, na který už navázaná není — označení „k odstranění“ zůstává; číslo se uvolní jejím smazáním.' }, 409) };
     delete zak.kOdstraneni;
     pdProtokol(zak, String(relace.jmeno || relace.email || ''), 'Zrušil označení „k odstranění“');
     zak.upravil = String(relace.email || '');

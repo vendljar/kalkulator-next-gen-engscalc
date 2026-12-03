@@ -729,6 +729,7 @@ function nabidkaDokumentyBlok() {
   return `${nabidkaFotoKarta()}
     ${typeof kontrolyPanel === 'function' ? kontrolyPanel() : ''}
     ${typeof ukazkoveZabranaPanel === 'function' ? ukazkoveZabranaPanel() : ''}
+    ${typeof cdBezDealuLista === 'function' ? cdBezDealuLista('ock') : ''}
     <div class="btns" style="margin-top:10px">
       <!-- PG #1 (J. V. 19. 11. 2026): pořadí zleva náhled podkladů → Word (modrý,
            hlavní cesta) → náhled a tisk (bez barvy). Zábrany zůstávají u svých tlačítek. -->

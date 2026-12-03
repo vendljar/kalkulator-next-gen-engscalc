@@ -136,6 +136,7 @@ function nabidkaProjKarta() {
     ${typeof nabidkaFotoKarta === 'function' ? nabidkaFotoKarta('proj') : ''}
     ${typeof kontrolyPanel === 'function' ? kontrolyPanel() : ''}
     ${typeof ukazkoveZabranaPanel === 'function' ? ukazkoveZabranaPanel() : ''}
+    ${typeof cdBezDealuLista === 'function' ? cdBezDealuLista('proj') : ''}
     <div class="btns" style="margin-top:8px">
       <!-- Pořadí i barvy od 19. 8. 2026 stejné jako v Kalkulaci OCK (zadání J. V.):
            modrý (primary) je tisk nabídky, Word je vedlejší cesta bez barvy. -->
