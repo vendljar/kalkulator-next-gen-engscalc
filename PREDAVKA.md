@@ -33,6 +33,15 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
   porovnání SHODA 401/401 (bez --ocekavane). Kolo 3 našlo 3 nechycené mutace ([NAVBC] C, [VZ E2] ×2) → testy zpřísněny;
   test_mutace_mapa nedědí KNG_MUTACE_ZMENENE. Zpráva koordinaci odeslána; čeká revize Fable a sloučení.
 
+## Dávka MD5 (`claude/md5-drobnosti` nad `claude/klp2` + integrace v3.12.3, 3. 12. 2026, verzi přidělí koordinace)
+
+- **#870** (svěřené MD5-1): kolo předá `KNG_MUTACE_ZMENENE` jen krokům mutací; `test_mutace.mjs` ji vynuluje. `--zmenene` v kole dávky jde použít.
+- **#866** (alias I1 revize KLP2): `/api/zakazky` odmítne 409 `dealObsazeny` kalkulaci, která si nově nese deal držený jinou kalkulací (rejstřík deal → soubor) — přečíslování na nový soubor. Všechny role.
+- **#868**: kalkulace TEST (číslo `TEST-…`) v rejstříku a přímým odkazem jen administrátor na ostrém webu (403 `testJenAdmin`); testovací web vidí každý.
+- **Nález v KLP2:** pravidlo TEST odmítá první uložení s dealem při výpadku Pipedrive (502) — `test_vsd_pd_poznamka` (4 FAIL) a `test_vz_poznamka` (2 FAIL) na `claude/klp2` červené; MD5 testy upravila (deal uložen před výpadkem, svěřené MD5-2). Otázka pro koordinaci / J. V.
+- Otázky: testovací web vidí kalkulace TEST všichni (doporučeno ano); ukládání TEST jinými rolemi na ostrém webu (doporučeno zatím nehlídat); přečíslování navázané kalkulace — 409 s radou „Zrušit vazbu“ (doporučeno ponechat).
+- Mutace [MD5]: #866 3/3, #868 viz zpráva koordinaci. Kolo: viz zpráva koordinaci.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

@@ -8,6 +8,22 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## MD5 (verzi přidělí koordinace) — #866, #868, #870, větev claude/md5-drobnosti
+
+- **Dvě kalkulace na jeden deal (#866, alias I1 revize KLP2):** přečíslování kalkulace (např. z webhooku na starou ruční
+  řadu) se ukládá jako nový záznam a nesl si `pdDealId` téhož dealu. Server teď takové uložení odmítne (409
+  `dealObsazeny`, všechny role): „deal N už drží kalkulace X … vraťte původní číslo, nebo u X nejdřív zrušte vazbu“.
+  Kopie zakázky deal nepřebírá už od #447.
+- **Kalkulace TEST jen administrátorovi (#868, J. V. 3. 12.):** na ostrém webu kalkulace s číslem `TEST-…` (i jen
+  v hlavičce PROJ) nejsou pro ostatní role v Přehledu cenových nabídek, v okně Načíst zakázku / Zakázky online ani
+  v nabídce zákazníků; přímý odkaz jim vrátí „Kalkulaci TEST (číslo TEST-…) otevře jen administrátor.“ (403).
+  Testovací web je ukazuje všem.
+- **Kolo s `--zmenene` (#870, svěřené MD5-1):** `KNG_MUTACE_ZMENENE` dostanou jen kroky mutací; testy mutačního
+  nástroje v kroku sad už nepadají.
+- Testy: `netlify/test_868_test_jen_admin.mjs` (15), `test_nav_bc.mjs` +8, `test_kolo_zmenene.sh` +3; upravené
+  `test_mutace.mjs`, `test_nav_a_navazani.mjs`, `test_c5_test_sada.mjs`, `test_vsd_pd_poznamka.mjs`, `test_vz_poznamka.mjs`
+  (svěřené MD5-2). Mutace [MD5] server 6.
+
 ## KLP2 (verzi přidělí koordinace) — #850 N1–N3, NAV-B, K73-N1 (#858), K73-N2 (#859), větev claude/klp2
 
 - **Číslo z dealu jen webhookem nebo správcem vazby (#850 N1/N2, J. V. 3. 12.):** obchodník přes uložení zakázky
