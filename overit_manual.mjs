@@ -107,7 +107,7 @@ test('příručka popisuje obnovu rozpracované kalkulace',
 /* #404 (13. 10. 2026): jediná žlutá lišta rozpracované zakázky a jednořádková
  * informace u odeslané nabídky (modrý pruh odemknutí jen administrátorovi). */
 test('příručka popisuje lišty rozpracované a odeslané zakázky (#404)',
-  /Pokračovat v rozpracované kalkulaci/.test(text) && /Založit novou kalkulaci/.test(text)
+  /Pokračovat v rozpracované zakázce/.test(text) && /Založit novou zakázku/.test(text)
   && /Odeslaná nabídka/.test(text) && /Odemknout k úpravám/.test(text)
   && !/Nabídka je otevřená jen ke čtení/.test(text));
 test('příručka popisuje skryté a srolované sekce', /srolovat|srolovan/i.test(text));

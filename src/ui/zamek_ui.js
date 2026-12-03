@@ -644,14 +644,26 @@ function listaZakazkyHtml(r) {
   const jina = r.jinaZaloha
     ? `<button class="odkaz" onclick="listaObnovJinouUI()" title="otevřít místo téhle zakázky rozpracovanou práci uloženou v prohlížeči">obnovit zálohu jiné kalkulace (${esc(r.jinaZaloha.co)}${
         listaKdyText(r.jinaZaloha.kdy) ? ', ' + esc(listaKdyText(r.jinaZaloha.kdy)) : ''})</button>` : '';
-  return `<span>✎ <b>Rozpracovaná kalkulace</b> ${esc(r.co)}${zdroj}${kdy ? ', naposledy ' + esc(kdy) : ''}.${
+  return `<span>✎ <b>Rozpracovaná zakázka</b> ${esc(r.co)}${zdroj}${kdy ? ', naposledy ' + esc(kdy) : ''}.${
       r.cizi ? ' ' + esc(r.cizi) : ''}</span>
     <span class="sp"></span>
     ${r.pokracovat ? `<button class="primary cteni-ok" onclick="listaPokracujUI()"
-      title="${r.obnovit ? 'obnovit rozpracovanou práci z prohlížeče a pokračovat v ní' : 'odemknout zakázku k úpravám — změny se pak zase ukládají samy'}">Pokračovat v rozpracované kalkulaci</button>` : ''}
-    <button class="cteni-ok" onclick="listaZalozNovouUI()" title="začít novou prázdnou kalkulaci">Založit novou kalkulaci</button>
+      title="${r.obnovit ? 'obnovit rozpracovanou práci z prohlížeče a pokračovat v ní' : 'odemknout zakázku k úpravám — změny se pak zase ukládají samy'}">Pokračovat v rozpracované zakázce</button>` : ''}
+    <button class="cteni-ok" onclick="listaZalozNovouUI()" title="začít novou prázdnou zakázku">Založit novou zakázku</button>
+    ${listaNactiTlacitko()}
     ${jina}
     ${r.zahodit ? '<button class="odkaz" onclick="historieZahodZalohu()" title="smazat zálohu rozpracované kalkulace uloženou v prohlížeči">Zahodit zálohu</button>' : ''}`;
+}
+
+/* Načíst existující zakázku (ZL #865, zadání J. V. 3. 12. 2026) — tlačítko
+ * napravo od Pokračovat / Založit novou. Bere TUTÉŽ cestu jako 📂 Načíst
+ * zakázku v liště zakázky (zakNactiUI: přihlášený → okno Zakázky online,
+ * složka _DB → okno úložiště, jinak výběr souboru); proto i stejná viditelnost:
+ * kde ta funkce v sestavení není, tlačítko se nekreslí. Samotné otevření okna
+ * na zálohu v prohlížeči nesahá — kdo z okna nic nenačte, o zálohu nepřijde. */
+function listaNactiTlacitko() {
+  if (typeof zakNactiUI !== 'function') return '';
+  return '<button class="cteni-ok" onclick="zakNactiUI()" title="otevřít okno se seznamem existujících zakázek">Načíst existující zakázku</button>';
 }
 
 function renderListaZakazky() {
@@ -669,7 +681,7 @@ function renderListaZakazky() {
   el.classList.toggle('zobraz', !!html);
 }
 
-/* Pokračovat v rozpracované kalkulaci = odemknout režim jen ke čtení
+/* Pokračovat v rozpracované zakázce (do ZL #865 „…kalkulaci“) = odemknout režim jen ke čtení
  * (smí-li to uživatel — B-pravidlo zamekCteniSmiOdemknout, náhled zastaví)
  * a je-li v prohlížeči novější záloha, obnovit ji. */
 function listaPokracujUI() {
@@ -705,7 +717,7 @@ async function listaObnovJinouUI() {
   render();
 }
 
-/* Založit novou kalkulaci — táž cesta jako ✚ Nová zakázka (potvrzení,
+/* Založit novou zakázku (do ZL #865 „…kalkulaci“) — táž cesta jako ✚ Nová zakázka (potvrzení,
  * prázdná zakázka). Nabídka zálohy se tím vyřídí jen tehdy, když nová
  * zakázka opravdu vznikla; záloha v prohlížeči zůstává, dokud ji nepřepíše
  * nová práce. */
