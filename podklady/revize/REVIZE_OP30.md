@@ -179,3 +179,22 @@ Koordinace potvrdila revidovaný stav (hlava 2503f3b; kolo běželo nad 37ee9b4d
 - **Doporučení:** test doplnit společně s opravou D1 a D2, stejným háčkem (asi 15 řádků), a k němu mutaci
   „`p.stav !== 'smazano'` pryč“. Do „co nehlídá“ to nepatří — chování hlídané je, jen nemá pojistku. Sloučení to
   samo neblokuje.
+
+---
+
+## DRUHÁ DOREVIZE (3. 12. 2026 noc) — rozdíl `2503f3b..05255184` (D1, D2, test souběhu R4)
+
+### Verdikt: SLOUČIT
+
+Sondy proti simulátoru, `netlify/test_op30_oprava.mjs` 66/66.
+
+- **D1 opraveno.** Druhá varianta se stejným číslem, rovnou zamčená → 403 „číslo nabídky už nese jiná varianta“.
+  Ve dvou krocích (nejdřív nezamčená kopie, pak zámek) → zámek 403. Legitimní cesty fungují: klon s jinou příponou
+  se vytiskne, opravená varianta se vytiskne znovu se stejným číslem, běžná zakázka se dvěma variantami s vlastními
+  čísly projde.
+- **D2 opraveno.** Přepsaný i podvržený záznam protokolu „Oprava v lhůtě 30 min“ server zahodí a vrátí původní
+  z uložené verze; prázdný protokol záznam nesmaže.
+- **Test souběhu R4 doplněn** (oba případy: DELETE vrátí 404, oba smazali) i s mutací; k D1 a D2 přibyly tři mutace.
+
+Otevřené zůstává jen rozhodnutí J. V.: potvrdit, že variantu odemčenou opravou smí smazat jen administrátor,
+a schválit mez B290. První skutečné mazání souboru v Pipedrive zkusit na dealu TEST (ověřeno jen simulátorem).
