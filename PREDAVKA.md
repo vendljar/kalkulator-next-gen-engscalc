@@ -26,7 +26,7 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
   `podklady/navrhy/NAVRH_SM8_2026-12-03.md`. Hotovo: jádro (`sleva.js` p8, ztráta), `schvalovani.js` (role vedení,
   `schvalilRole`, bod 5), server (`zakazka_kontrola.mjs` podMez, rejstřík `podMezi`), UI karty, Schvalování, kontroly,
   Nastavení, příručky, testy s pojistkou, mutace SM8 (12).
-- Stav: kolo `--bez-mutaci --zmenene origin/test --proti origin/test` (výsledek v CHANGELOG a zprávě koordinaci).
+- Stav: kolo na cef3220 ZELENÁ ČÁST, porovnání SHODA 401/401; čeká revize Fable a sloučení koordinací.
 - Ztráta podle upřesnění J. V. 3. 12. (koordinace): obchodník/vedoucí zamítnuto, administrátor smí zadat i schválit.
 - Další krok: revize poradce Fable (cenová oblast) → koordinace sloučí. Otázka J. V.: pod mezí smí vedoucí schválit
   jen do svého stropu (doporučeno ANO, tak je to udělané).

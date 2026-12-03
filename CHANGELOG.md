@@ -32,6 +32,10 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   `test_sleva` +11, `test_schvalovani` +46, `test_schvalovani_rejstrik` +2, `test_kontroly` +7, `netlify/test_prava`
   (#341 přepsán na SM8, +9). Mutace SM8: 15.
 - Ceny se nemění (`dopadCena: ne`).
+- Opraveno po kole: mutace B2 znovu chycená (kontrola pod mezí jen role vedení), `test_mutace_mapa` maže zděděné
+  `KNG_MUTACE_ZMENENE` (pojistka: před 10 FAIL, po 45/0).
+- Kolo (cef3220) `--bez-mutaci --zmenene origin/test --proti origin/test`: ZELENÁ ČÁST — sady 604/0 (prohlížeč 108/0),
+  hodiny 496/0, mutace jádra 141/141, serveru 234/234, statické 15/15, porovnání SHODA 401/401.
 
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 
