@@ -42,12 +42,19 @@ export default async (req) => {
 
   if (req.method === 'GET') {
     const soubor = url.searchParams.get('soubor');
+    /* #868 (J. V. 3. 12. 2026): kalkulace TEST jen administrátorovi (na ostrém webu). */
+    const G = globalThis;
+    const testVidi = G.cdTestViditelne(relace.role, String(process.env.PROSTREDI || '').trim().toLowerCase() === 'test');
     if (!soubor) {
       const rejstrik = await s.cti('_rejstrik');
-      return json({ ok: true, rejstrik: rejstrik || { schema: 1, zakazky: [] } });
+      const r = rejstrik || { schema: 1, zakazky: [] };
+      if (!testVidi && Array.isArray(r.zakazky)) return json({ ok: true, rejstrik: { ...r, zakazky: r.zakazky.filter((z) => !G.cdRejstrikTest(z)) } });
+      return json({ ok: true, rejstrik: r });
     }
     if (!klicZAdresyPlatny(soubor)) return json({ ok: false, chyba: 'Neplatné jméno zakázky.' }, 400);   // SEC-I4
     const zak = await s.cti('z/' + soubor);
+    if (!testVidi && (G.cdCisloTest(soubor) || (zak && G.cdZakazkaTest(zak))))
+      return json({ ok: false, kod: 'testJenAdmin', chyba: G.CD_TEST_JEN_ADMIN_TEXT }, 403);
     /* #665 (RJ, J. V. 22. 11. 2026): sken podpisu PŮVODNÍHO zpracovatele odeslané
      * nabídky — zmrazená kopie, jejíž otisk nese snímek zámku varianty
      * (zamek.zpracovatel.podpisOtisk). Smí každý, kdo smí číst zakázku; jinou

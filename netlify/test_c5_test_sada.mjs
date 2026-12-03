@@ -16,7 +16,9 @@
 process.env.TAJEMSTVI_RELACE = 'testovaci-tajemstvi-jen-pro-lokalni-beh';
 process.env.ADMIN_INIT_HESLO = 'Docasne.Heslo.123';
 process.env.ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'spravce@priklad.cz';
-delete process.env.PROSTREDI;
+/* MD5 #868: zdroj je kopie TESTOVACÍ databáze — zakázky „TEST - …“ jsou kalkulace TEST,
+ * které na ostrém webu vidí jen administrátor; obchodník je tu čte jako na testovacím webu. */
+process.env.PROSTREDI = 'test';
 const pamet = new Map();
 globalThis.__TEST_ULOZISTE = (nazev) => ({
   async cti(k) { return pamet.has(nazev + '/' + k) ? JSON.parse(pamet.get(nazev + '/' + k)) : null; },

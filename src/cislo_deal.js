@@ -206,6 +206,16 @@ function cdParTestText(dealNazev, zak, testWeb) {
   return '';
 }
 
+/* #868 (J. V. 3. 12. 2026): kalkulace TEST (číslo „TEST-…“ v hlavičce OCK nebo PROJ)
+ * vidí v přehledech a otevře přímým odkazem jen administrátor — na OSTRÉM webu.
+ * Testovací web pracuje jen s dealy TEST, tam je vidí každý (jinak by testovací
+ * web pro ostatní role zůstal prázdný). Hlídá server: GET /api/zakazky (rejstřík
+ * i ?soubor=). Záznam rejstříku nese jen `cislo` OCK — proto i jméno souboru. */
+function cdZakazkaTest(zak) { return _cdCislaZakazky(zak).some(cdCisloTest); }
+function cdRejstrikTest(z) { return !!z && (cdCisloTest(z.cislo) || cdCisloTest(z.soubor)); }
+function cdTestViditelne(role, testWeb) { return testWeb === true || role === 'Administrátor'; }
+const CD_TEST_JEN_ADMIN_TEXT = 'Kalkulaci TEST (číslo TEST-…) otevře jen administrátor.';
+
 /* Číslo z dealu, které zakázka nese (první nalezené) → rozklad nebo null. */
 function cdZakazkaRozklad(zak) {
   for (const c of _cdCislaZakazky(zak)) { const r = cdRozloz(c); if (r) return r; }
@@ -276,5 +286,6 @@ if (typeof module !== 'undefined') module.exports = {
   CD_RADY, CD_TVAR, CD_BEZ_DEALU_TEXT, CD_NEPRENESENO,
   cdRada, cdCislo, cdRozloz, cdJeZDealu, cdSPismenem, cdKanon, cdSodCislo, cdObjCislo, cdCnVychoziDealu,
   CD_PAR_TEST_TEXT, CD_PAR_TEST_WEB_TEXT, cdDealTest, cdCisloTest, cdParTestText,
+  cdZakazkaTest, cdRejstrikTest, cdTestViditelne, CD_TEST_JEN_ADMIN_TEXT,
   cdInvariantText, cdInvariantZmena, cdVznikText, cdZakazkaRozklad, cdZtrataDealu, cdKOdstraneniDrzi, cdBezDealuUpozorneni,
 };

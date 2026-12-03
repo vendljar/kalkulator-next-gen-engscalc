@@ -4815,8 +4815,8 @@ const MUTACE = [
    * mazání v souboru dvakrát (GET i DELETE) a mutace se přestala hledat
    * jednoznačně — hlásilo se CHYBNĚ ZADANÁ. */
   { nazev: 'jméno souboru se bere, jak přijde', soubor: 'functions/zakazky.mjs',
-    hledej: '    const zak = await s.cti(\'z/\' + soubor);\n    /* #665 (RJ',
-    nahrad: '    const zak = await s.cti(soubor);\n    /* #665 (RJ',
+    hledej: '    const zak = await s.cti(\'z/\' + soubor);\n    if (!testVidi',
+    nahrad: '    const zak = await s.cti(soubor);\n    if (!testVidi',
     proc: 'požadavkem na „_rejstrik" nebo cestou ven by šlo číst cizí záznamy' },
 
   /* Mazání zakázek (21. 8. 2026). */
@@ -10207,6 +10207,18 @@ const MUTACE = [
     nahrad: "        const kOdE = kOdstraneni;",
     proc: "odpojená kalkulace s číslem dealu by nebyla k odstranění", sady: ["test_nav_bc.mjs"] },
   /* MD5 #866 (3. 12. 2026): druhá kalkulace k témuž dealu přes uložení (přečíslování na nový soubor). */
+  { nazev: "[MD5] #868: rejstřík nefiltruje kalkulace TEST", soubor: "functions/zakazky.mjs",
+    hledej: "      if (!testVidi && Array.isArray(r.zakazky)) return json(",
+    nahrad: "      if (false && Array.isArray(r.zakazky)) return json(",
+    proc: "obchodník by kalkulace TEST viděl v Přehledu a v Zakázkách online", sady: ["test_868_test_jen_admin.mjs"] },
+  { nazev: "[MD5] #868: přímý odkaz na kalkulaci TEST otevře každý", soubor: "functions/zakazky.mjs",
+    hledej: "    if (!testVidi && (G.cdCisloTest(soubor) || (zak && G.cdZakazkaTest(zak))))",
+    nahrad: "    if (false)",
+    proc: "kalkulace TEST z dealu TEST by se ostatním rolím otevřela odkazem", sady: ["test_868_test_jen_admin.mjs"] },
+  { nazev: "[MD5] #868: kalkulace TEST se pozná jen podle čísla OCK", soubor: "functions/zakazky.mjs",
+    hledej: "    if (!testVidi && (G.cdCisloTest(soubor) || (zak && G.cdZakazkaTest(zak))))",
+    nahrad: "    if (!testVidi && zak && G.cdCisloTest(zak.cislo))",
+    proc: "kalkulace TEST s číslem jen v hlavičce PROJ by se otevřela", sady: ["test_868_test_jen_admin.mjs"] },
   { nazev: "[MD5] #866: uložení nehlídá deal obsazený jinou kalkulací", soubor: "functions/zakazky.mjs",
     hledej: "  { const ob = await zakazkaDealObsazeny(s, stara, zak, jmeno); if (ob) return { odpoved: ob }; }\n",
     nahrad: "",
