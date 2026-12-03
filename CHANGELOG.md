@@ -27,12 +27,17 @@ Mění se **jen rozpis ceny**; celková cena, sleva, DPH, zaokrouhlení, krycí 
   v19 a starší beze změny. Hesla EN/DE/FR ve slovníku (`SLOVNIK_PRIDANA_HESLA`, skupina NZ #869 — dotisk starší
   nabídky nehlásí změněný slovník).
 - **Odeslané nabídky (bod 4):** značka `nzTisk` ve snímku podmínek; nabídka odeslaná bez ní se dotiskne beze změny.
+- **Revize Fable 3 (R1–R5):** položka do řádku, který se u šachty netiskne (souhrnný řádek MŮSTKY u skladebných můstků,
+  blok opláštění u šachty bez opláštění), dostane vlastní řádek — pravidlo i kontrola po sestavení symbolů; v kalkulaci
+  se takový řádek nenabízí (R1). Věta „Opláštění šachty: …“ ze základu řádku, bez textu položky (R2). Kontrola kotvy
+  Wordu podle týchž pravidel jako tisk (R3). Nadpisy VI./VII. v EN/DE/FR bez dvojtečky jako ostatní kapitoly (R4).
+  Nástroj porovnání volá tisk „Kompletní náhled a tisk“ s volbami jako aplikace (R5, svěřené NZ-1).
 - Server: typ `cenaSamostatne` (bool) a `radekTs` (id pole) u ruční položky.
-- Testy: nová `src/test_nz_nabidka.js` (58; pojistka: na d606676 selže), upravené `test_rp_rucni_polozky`,
+- Testy: nová `src/test_nz_nabidka.js` (67; pojistka: na d606676 selže, scénáře R1–R4 na ff8f1fc 9 FAIL), upravené `test_rp_rucni_polozky`,
   `test_k70i3_rp_dotisk`, `test_np_nahled_word` (syntetická šablona v20), `test_k70n1_slovnik_dialog`,
   `test_fp_filtr_porovnani`, `test_platby_ock`; zlatá sada VS přegenerovaná (rozdíl jen rozpis u 118 scénářů
-  s ruční položkou; s vnucenou volbou „samostatně" 319/319 shodných se starou sadou). Mutace [NZ] jádro 17/17.
-  Porovnání sestavení × test: 390 rozdílů, všechny očekávané (`podklady/porovnani/ocekavane_nz_2026-12-03.txt`).
+  s ruční položkou; s vnucenou volbou „samostatně" 319/319 shodných se starou sadou). Mutace [NZ] jádro 22/22.
+  Porovnání sestavení × test: 390 rozdílů (vč. `nahled-cz/en` po R5), všechny očekávané (`podklady/porovnani/ocekavane_nz_2026-12-03.txt`).
 
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 

@@ -258,6 +258,65 @@ function odesli(zak, nz) {
     test('B řádek mimo cílovou sekci → vlastní řádek', (d2.rucni.tsRadky || []).some(x => /PŘÍČKA/.test(x.nazev)), d2.rucni.tsRadky);
   }
 
+  /* ---------- B2) revize Fable 3 R1, R2: řádek, který se u šachty netiskne ---------- */
+  {
+    const BEZ_STENA = () => ({ odM: 0, pasy: [{ typ: 'bez', doM: null }] });
+    const BEZ_OPL = { oplasteni: { rezim: 'poStenach', steny: { A: BEZ_STENA(), B: BEZ_STENA(), C: BEZ_STENA(), D: BEZ_STENA() } },
+      nadDvermi: 'stavba', bokyDveri: 'stavba', svetlikNadDvermi: false, svetlikyBoky: 0, zaskleni: 'na terče', kalkVerze: 2 };
+    const TEXT = 'zkušební text NZ-R1';
+    const SEK = { 'KONSTRUKČNÍ ŘEŠENÍ ŠACHTY': 'hrubaOck', 'OPLÁŠTĚNÍ ŠACHTY': 'oplasteni', 'DOPLŇKOVÉ KONSTRUKCE': 'volitelne',
+      'MŮSTKY MEZI BUDOVOU A OCK': 'mustky', 'PROJEKČNÍ A PŘÍPRAVNÉ PRÁCE': 'rezie' };
+    const vadne = [];
+    let pocet = 0;
+    for (const [kont, o] of [['skladebné můstky', { mustky: true }], ['bez opláštění', { bezOpl: true }], ['běžná šachta', {}]]) {
+      for (const sekceTs of Object.keys(RP_RADKY_TS)) {
+        for (const [id] of RP_RADKY_TS[sekceTs]) {
+          for (const L of ['cz', 'en']) {
+            const a = zakazka({ rucni: { [SEK[sekceTs]]: [{ nazev: 'Položka NZ-R1', mnozstvi: 2, cena: 1000, dodatek: TEXT, radekTs: id,
+              jazyky: { en: { dodatek: TEXT } } }] }, mustky: o.mustky });
+            if (o.bezOpl) Object.assign(a.v.data.ock.zadani, kop(BEZ_OPL));
+            /* položka sekce Můstky bez sekce MŮSTKY ve výpočtu není vůbec (stav před NZ) — nic k ověření */
+            if (!rucniPolozkyVysledku(vypocetZ(a.v, J), a.v.data.ock.zadani).length) continue;
+            const d = nabidkaData(a.zak, a.v, J, L);
+            const t = online(d, L);
+            const nT = vyskytu(t, new RegExp(TEXT)) - vyskytu(t, new RegExp('^(Opláštění šachty|Shaft cladding): .*' + TEXT));
+            const veta = String(d.placeholders.OPLASTENI_VETA || '').indexOf(TEXT) >= 0;
+            pocet++;
+            if (nT !== 1 || veta) vadne.push([kont, L, sekceTs, id, nT, veta]);
+          }
+        }
+      }
+    }
+    test('B2 R1: každý řádek RP_RADKY_TS × (skladebné můstky, bez opláštění, běžná) × CZ/EN — text položky v online tisku právě jednou (' + pocet + ' případů)',
+      !vadne.length && pocet > 200, vadne.slice(0, 8));
+    test('B2 R2: věta „Opláštění šachty: …" textu položky nenese (žádný případ)', !vadne.some(x => x[5]), vadne.filter(x => x[5]).slice(0, 3));
+    /* R1 druhá vrstva: rpOverDoRadku vrátí do vlastního řádku položku, jejíž text cílový symbol nenese */
+    {
+      const pp = { sekceTs: 'DOPLŇKOVÉ KONSTRUKCE', radekTs: 'prosklenaPricka', mnozstvi: 1, jednotka: 'ks', dodatek: TEXT, nazev: 'X' };
+      const roz = { doRadku: { prosklenaPricka: [pp] }, prepsane: [], vlastni: [] };
+      const ok1 = rpOverDoRadku(roz, { TS_PROSKLENA_PRICKA: '1 ks, ' + TEXT }, 'cz');
+      const ok2 = rpOverDoRadku(roz, { TS_PROSKLENA_PRICKA: '' }, 'cz');
+      test('B2 R1: kontrola po sestavení — text v symbolu = do řádku, jinak vlastní řádek',
+        ok1.vlastni.length === 0 && ok1.doRadku.prosklenaPricka.length === 1 && ok2.vlastni.length === 1 && !ok2.doRadku.prosklenaPricka, [ok1, ok2]);
+    }
+    /* Word: skladebné můstky, položka do souhrnného řádku MŮSTKY (Doplňkové konstrukce) */
+    const m = zakazka({ mustky: true, rucni: { volitelne: [{ nazev: 'Položka NZ-R1', mnozstvi: 1, cena: 1000, dodatek: TEXT, radekTs: 'mustky' }] } });
+    const dm = nabidkaData(m.zak, m.v, J, 'cz');
+    test('B2 R1: skladebné můstky — řádek MŮSTKY se netiskne, položka má vlastní řádek',
+      dm.placeholders.TS_MUSTKY === '' && ((dm.rucni && dm.rucni.tsRadky) || []).some(x => /POLOŽKA NZ-R1/.test(x.nazev)), [dm.placeholders.TS_MUSTKY, dm.rucni]);
+    /* R2: materiál opláštění — text v řádku jednou, ve větě ne */
+    const mo = zakazka({ rucni: { oplasteni: [{ nazev: 'Položka NZ-R2', mnozstvi: 1, cena: 1000, dodatek: TEXT, radekTs: 'materialOplasteni' }] } });
+    const dmo = nabidkaData(mo.zak, mo.v, J, 'cz');
+    test('B2 R2: MATERIÁL OPLÁŠTĚNÍ nese text položky, věta OPLASTENI_VETA ne',
+      dmo.placeholders.TS_MATERIAL_OPLASTENI.indexOf(TEXT) >= 0 && dmo.placeholders.OPLASTENI_VETA.indexOf(TEXT) < 0
+      && vyskytu(online(dmo), new RegExp(TEXT)) === 1, [dmo.placeholders.TS_MATERIAL_OPLASTENI, dmo.placeholders.OPLASTENI_VETA]);
+    /* R3: kontrola kotvy Wordu — položka do netištěného řádku potřebuje kotvu sekce */
+    const rM = vypocetZ(m.v, J);
+    const kn = kontrolyProved({ vysledek: rM, zadani: m.v.data.ock.zadani, sablonaNabidka: { symboly: ['TS_MUSTKY', 'CENA_BEZ_DPH'] } })
+      .nalezy.find(x => x.kod === 'rucniPolozkaWord');
+    test('B2 R3: kontrola před tiskem — položka do netištěného řádku bez kotvy sekce v šabloně → upozornění', !!kn, kn);
+  }
+
   /* ---------- C) bod 3: kapitola VI. ZÁRUKA ---------- */
   {
     const a = zakazka({ rucni: false });
@@ -268,9 +327,19 @@ function odesli(zak, nz) {
       iV >= 0 && iZ > iV && iP > iZ && t[iZ + 1] === 'Záruka na dílo: 60 měsíců od předání a převzetí díla.', t.slice(iV, iP + 1));
     test('C online CZ: v kapitole V. záruka není', !t.slice(iV, iZ).some(x => /Záruka/.test(x)), t.slice(iV, iZ));
     const ten = online(nabidkaData(a.zak, a.v, J, 'en'), 'en');
-    test('C online EN: „VI. WARRANTY:", text a VII. přeložené',
-      ten.indexOf('VI. WARRANTY:') >= 0 && ten.indexOf('Warranty on the work: 60 months from the handover and acceptance of the work.') >= 0
+    test('C online EN: „VI. WARRANTY", text a VII. přeložené',
+      ten.indexOf('VI. WARRANTY') >= 0 && ten.indexOf('Warranty on the work: 60 months from the handover and acceptance of the work.') >= 0
       && ten.some(x => /^VII\. HANDOVER/.test(x)), ten.filter(x => /WARRANT|Warrant|HANDOVER/.test(x)));
+    /* revize R4: nadpisy VI./VII. bez dvojtečky v EN/DE/FR jako „V. INSTALLATION SCHEDULE" (oba online tisky) */
+    for (const L of ['en', 'de', 'fr']) {
+      const dl = nabidkaData(a.zak, a.v, J, L);
+      const tl = online(dl, L);
+      const nad = tl.filter(x => /^(V|VI|VII)\. [A-ZÄÖÜÉ]/.test(x) && !/[a-zäöüéèàç]/.test(x.replace(/^[IVX]+\. /, '')));
+      const sl = nabidkaNahledSekce(dl.placeholders, L, dl.platbyOck, dl.tsExtra, dl.sachty, dl.rucni, { tx: true, nzZaruka: dl.nzZaruka })
+        .map(x => x.sekce).filter(x => /^(V|VI|VII)\. /.test(x));
+      test('C R4 ' + L + ': nadpisy V.–VII. bez dvojtečky v obou online tiscích', nad.length === 3 && nad.concat(sl).every(x => !/:\s*$/.test(x)) && sl.length === 3,
+        [nad, sl]);
+    }
     const sek = nabidkaNahledSekce(d.placeholders, 'cz', d.platbyOck, d.tsExtra, d.sachty, d.rucni, { tx: true, nzZaruka: d.nzZaruka });
     const jm = sek.map(s => s.sekce);
     test('C tisk „Kompletní náhled a tisk": sekce VI. ZÁRUKA a VII. PŘEDÁNÍ DÍLA, záruka ne v V.',

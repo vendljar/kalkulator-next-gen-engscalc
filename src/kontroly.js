@@ -951,18 +951,28 @@ const KONTROLY = [
       if (!r) return null;
       const RPk = (typeof rucniPolozkyVysledku === 'function') ? { rucniPolozkyVysledku, rpChybiVeWordu }
         : require('./rucni_polozky.js');
-      let pol = [];
+      /* NZ #869 (revize Fable 3 R3): kotvu potřebuje jen položka s VLASTNÍM
+       * řádkem — rozdělení týmiž pravidly jako tisk (rpRozdelDoRadku: šablona,
+       * sekce šachty u víc šachet, netištěné řádky). Cenový řádek jen u položky
+       * „zobrazit samostatně s cenou". */
+      const RPr = (typeof rpRozdelDoRadku === 'function') ? { rpRozdelDoRadku, rpRadkyNetisknute, RP_SEKCE_SACHTY }
+        : require('./rucni_polozky.js');
+      const bezOpl = (typeof nabidkaBezOplasteni === 'function') ? nabidkaBezOplasteni : (() => false);
+      const symS = new Set(s.symboly);
+      const vlastni = (rx, Zx, vs) => {
+        const a = RPk.rucniPolozkyVysledku(rx, Zx);
+        const mSk = !!(rx && rx.mustky && rx.mustky.skladebny);
+        return { vse: a, vlastni: RPr.rpRozdelDoRadku(a, null, symS, { sekce: vs ? RPr.RP_SEKCE_SACHTY : null, mustkySekce: mSk,
+          netiskne: RPr.rpRadkyNetisknute({ mustkySk: mSk, bezOpl: bezOpl(rx, Zx) }) }).vlastni };
+      };
+      let pol = [], polVlastni = [];
       if (Array.isArray(r.sachty) && r.sachty.length && ctx.ock && typeof sachtyZ === 'function') {
         const zad = sachtyZ(ctx.ock);
-        r.sachty.forEach((x, i) => { pol = pol.concat(RPk.rucniPolozkyVysledku(x.vysl || r, (zad[i] || {}).zadani || ctx.zadani)); });
-      } else pol = RPk.rucniPolozkyVysledku(r, ctx.zadani);
+        r.sachty.forEach((x, i) => { const v = vlastni(x.vysl || r, (zad[i] || {}).zadani || ctx.zadani, true);
+          pol = pol.concat(v.vse); polVlastni = polVlastni.concat(v.vlastni); });
+      } else { const v = vlastni(r, ctx.zadani, false); pol = v.vse; polVlastni = v.vlastni; }
       if (!pol.length) return null;
-      /* NZ #869: položka zapsaná do řádku specifikace, který šablona má, kotvu
-       * nepotřebuje; cenový řádek jen u položky „zobrazit samostatně s cenou". */
-      const symS = new Set(s.symboly);
-      const rs = (typeof rpRadekSymbol === 'function') ? rpRadekSymbol : require('./rucni_polozky.js').rpRadekSymbol;
-      const sym = p => (p.radekTs ? rs(p.sekceTs, p.radekTs) : null);
-      const chS = RPk.rpChybiVeWordu(pol.filter(p => !(sym(p) && symS.has(sym(p)))), s.symboly);
+      const chS = RPk.rpChybiVeWordu(polVlastni, s.symboly);
       const chC = RPk.rpChybiVeWordu(pol.filter(p => p.cenaSamostatne), s.symboly);
       const ch = { specifikace: chS.specifikace, cena: chC.cena };
       const cena = ch.cena && !(Array.isArray(r.sachty) && r.sachty.length);

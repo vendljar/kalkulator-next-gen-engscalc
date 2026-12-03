@@ -108,13 +108,38 @@ function rpTextDoRadku(p, L, P) {
  * symboly šablony Wordu (bez šablony = online, všechny řádky), `o.sekce` =
  * povolené sekce (víc šachet: jen sekce šachty), `o.mustkySekce` = tiskne se
  * sekce MŮSTKY (skladebný model). */
+/* Revize Fable 3 R1: ŘÁDKY, KTERÉ SE U ŠACHTY NETISKNOU — souhrnný řádek MŮSTKY
+ * v Doplňkových konstrukcích u skladebných můstků (má vlastní sekci) a celý blok
+ * OPLÁŠTĚNÍ ŠACHTY u šachty bez opláštění (#800: jen „bez opláštění“). Položka
+ * s takovým řádkem dostane vlastní řádek. `k` = { mustkySk, bezOpl }. */
+function rpRadkyNetisknute(k) {
+  k = k || {};
+  const out = [];
+  if (k.mustkySk) out.push('mustky');
+  if (k.bezOpl) (RP_RADKY_TS['OPLÁŠTĚNÍ ŠACHTY'] || []).forEach(a => out.push(a[0]));
+  return out;
+}
+/* Kontrola po sestavení symbolů (R1, pojistka): položka zapsaná do řádku, jehož
+ * hodnota v symbolech `ph` její text nenese (řádek se vyprázdnil nebo přepsal),
+ * se vrátí do `vlastni` — v dokumentu tak je vždy právě jednou. */
+function rpOverDoRadku(rozdel, ph, L, P) {
+  const out = { doRadku: {}, prepsane: rozdel.prepsane, vlastni: rozdel.vlastni.slice() };
+  Object.keys(rozdel.doRadku || {}).forEach(id => rozdel.doRadku[id].forEach(p => {
+    const sym = rpRadekSymbol(p.sekceTs, id);
+    if (sym && String((ph || {})[sym] == null ? '' : ph[sym]).indexOf(rpTextDoRadku(p, L, P)) >= 0)
+      (out.doRadku[id] = out.doRadku[id] || []).push(p);
+    else out.vlastni.push(p);
+  }));
+  return out;
+}
 function rpRozdelDoRadku(polozky, hodnoty, symboly, o) {
   o = o || {};
   const h = hodnoty || {};
   const out = { doRadku: {}, prepsane: [], vlastni: [] };
+  const netiskne = Array.isArray(o.netiskne) ? o.netiskne : [];
   (polozky || []).forEach(p => {
     const sym = p.radekTs ? rpRadekSymbol(p.sekceTs, p.radekTs) : null;
-    const lze = !!sym && (!o.sekce || o.sekce.indexOf(p.sekceTs) >= 0)
+    const lze = !!sym && netiskne.indexOf(p.radekTs) < 0 && (!o.sekce || o.sekce.indexOf(p.sekceTs) >= 0)
       && (p.sekceTs !== 'MŮSTKY MEZI BUDOVOU A OCK' || !!o.mustkySekce)
       && (!symboly || !symboly.size || symboly.has(sym));
     if (!lze) { out.vlastni.push(p); return; }
@@ -313,5 +338,5 @@ function rpCeskeVCiziNabidce(polozky, L, trStavFn) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { RP_RADKY_TS, rpRadekSymbol, rpTextDoRadku, rpRozdelDoRadku, rpHodnotaRadku, RP_RADEK_HRUBE, rpRadekHrube, rpPomerPrepsany, RP_JEDNOTKY, RP_SEKCE_TS, RP_SEKCE_KALK, RP_SEKCE_SACHTY, RP_KOTVY, rpKotva, rpJednotka, rpZdroj,
+  module.exports = { RP_RADKY_TS, rpRadekSymbol, rpRadkyNetisknute, rpOverDoRadku, rpTextDoRadku, rpRozdelDoRadku, rpHodnotaRadku, RP_RADEK_HRUBE, rpRadekHrube, rpPomerPrepsany, RP_JEDNOTKY, RP_SEKCE_TS, RP_SEKCE_KALK, RP_SEKCE_SACHTY, RP_KOTVY, rpKotva, rpJednotka, rpZdroj,
     rucniPolozkyVysledku, rpText, rpRadekTs, rpRadkyWord, rpRozpisCeny, rpKryciText, rpCeskeVCiziNabidce, rpChybiVeWordu };

@@ -31,6 +31,7 @@ Kolo (--bez-mutaci --zmenene origin/test --proti origin/test --ocekavane …nz�
 prohlížeč 108/0, statické 15/15, porovnání 390/390 očekávaných. Červené 3 sady: test_manual_fakta (opraveno v dalším commitu)
 a test_mutace + test_mutace_mapa — vada nástroje: kolo exportuje KNG_MUTACE_ZMENENE před sadami (testovaci_kolo.sh:123),
 selže i na d606676; mimo kolo zelené. Nález pro koordinaci.
+Revize Fable 3 (claude/revize-nz 110acf7): SLOUČIT PO OPRAVÁCH — R1–R5 opraveny (test 67/0, mutace [NZ] 22/22).
 
 ## Čeká na J. V.
 

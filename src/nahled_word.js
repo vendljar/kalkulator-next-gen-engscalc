@@ -335,8 +335,10 @@ function nwBloky(data, L, o) {
   };
   kap('kapIV', 'FIRMA_NAB_POZADAVKY');
   kap('kapV', 'NAB_KAP_TERMINY', { cislovani: '1' }, nzKap ? nzKap.terminy : null);
-  if (nzKap) kap('kapZaruka', null, null, nzKap.text, T('kapZaruka'));
-  kap('kapVI', 'FIRMA_NAB_PREDANI', { cislovani: '1' }, null, nzKap ? nwDosad(nwPreloz(NW_TEXT.kapPredaniNz, L, tx), phNz) : null);
+  /* revize R4: nadpis jako ostatní kapitoly (P) — česky s dvojtečkou, EN/DE/FR bez ní */
+  const nadpisNz = t => (L === 'cz' ? t : String(t).replace(/\s*:\s*$/, ''));
+  if (nzKap) kap('kapZaruka', null, null, nzKap.text, nadpisNz(P(NW_TEXT.kapZaruka)));
+  kap('kapVI', 'FIRMA_NAB_PREDANI', { cislovani: '1' }, null, nzKap ? nadpisNz(nwDosad(nwPreloz(NW_TEXT.kapPredaniNz, L, tx), phNz)) : null);
   kap('dolozky', 'FIRMA_NAB_DOLOZKY');
 
   /* 8) PODPIS — Vypracoval (přihlášený zpracovatel) a Kancelář (Firma) */
