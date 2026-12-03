@@ -618,9 +618,15 @@
       ],
       [
        "pripominky",
-       "připomínky z aplikace (`p/P-…`: typ, text, autor, stav, odpověď, kontext obrazovky), nastavení funkce, počítadlo čísel; snímky obrazovky zvlášť v `pripominky_snimky` (mimo zálohu), limity a záznam klíče koordinace v `pripominky_limit` (mimo zálohu), otisk klíče koordinace v `program/pripominky_klic` (mimo zálohu)",
+       "připomínky z aplikace (`p/P-…`: typ, text, autor, stav, odpověď, kontext obrazovky), zrcadla „Pipedrive – nepřeneseno“ (typ `pipedrive`, autor `system`, rejstřík `pn/<zakázka>/<PN-n>`), nastavení funkce, počítadlo čísel; snímky obrazovky zvlášť v `pripominky_snimky` (mimo zálohu), limity a záznam klíče koordinace v `pripominky_limit` (mimo zálohu), otisk klíče koordinace v `program/pripominky_klic` (mimo zálohu)",
        "jméno a e-mail autora, text psaný obchodníkem, číslo zakázky; snímek může nést ceny (vidí jen správce)",
        "vyřízené podle nastavení (výchozí 365 dní), ostatní dokud je správce neuzavře"
+      ],
+      [
+       "pripominky_limit",
+       "denní počítadla připomínek, počítadla a záznam klíče koordinace, počítadla zrcadel „Pipedrive – nepřeneseno“ (`pn/den/…`, `pn/otevrenych`); mimo zálohu",
+       "e-mail autora v klíči denního počítadla",
+       "počítadla 2 dny (úklid při čtení správcem), záznam klíče posledních 100 / 50 událostí"
       ],
       [
        "uzivatele",
@@ -1709,7 +1715,13 @@
        "/api/pd/odeslani",
        "POST",
        "autor zakázky, kdo nabídku odeslal, vedoucí a administrátor s právem čtení z Pipedrive",
-       "zápis odeslání nabídky do dealu po prvním tisku cenové nabídky: náhled „dnes v Pipedrive / nová hodnota“, zápis po potvrzení (otisk náhledu) — údaje krycího listu, číslo nabídky, hodnota dealu ze serveru, fáze Nabídka odeslána jen dopředu, poznámka „Nabídka odeslána“, Word jako soubor k dealu (nejvýš 4 MB); stav dealu nikdy; jen se zapnutým zápisem (PIPEDRIVE_ZAPIS) a platnou vazbou deal ↔ zakázka"
+       "zápis odeslání nabídky do dealu po prvním tisku cenové nabídky: náhled „dnes v Pipedrive / nová hodnota“, zápis po potvrzení (otisk náhledu) — údaje krycího listu, číslo nabídky, hodnota dealu ze serveru, fáze Nabídka odeslána jen dopředu, poznámka „Nabídka odeslána“, Word jako soubor k dealu (nejvýš 4 MB); stav dealu nikdy; jen se zapnutým zápisem (PIPEDRIVE_ZAPIS) a platnou vazbou deal ↔ zakázka; akce `odmitnout` („Nezapisovat“) zanechá jen stopu kdo/kdy"
+      ],
+      [
+       "/api/pd/neprenes",
+       "GET, POST",
+       "přihlášený: seznam — obchodník své zakázky, vedoucí a administrátor všechny; zrušit jen vedoucí a administrátor",
+       "„Pipedrive – nepřeneseno“: seznam otevřených záznamů a odvozených stavů po 30 min (jen čtení) a zrušení záznamu s důvodem 10–300 znaků; záznamy zakládá a uzavírá server při zápisu do Pipedrive a při uložení zakázky"
       ]
      ]
     },

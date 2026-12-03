@@ -8,6 +8,33 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## PN1 #857 (verzi přidělí koordinace) — „Pipedrive – nepřeneseno“: záznam u zakázky a v připomínkách, větev claude/pn1-nepreneseno
+
+Rozhodnutí J. V. 2. 12. 2026 O1–O8, návrh `podklady/navrhy/NAVRH_PN_NEPRENESENO_2026-12-02.md` (revize FABLE 2 P1–P8, U1–U4).
+Cena ani dokument se nemění (porovnání sestavení SHODA). Platí jen se zapnutým zápisem do Pipedrive (O2) — na main je vypnutý.
+
+- **Záznam „Pipedrive – nepřeneseno“ u zakázky (zdroj pravdy, `zak.pdNeprenes`, píše jen server):** zakázka, varianta,
+  číslo z papíru, deal, kdo, kdy, druh zápisu, klíče polí, chyba (pevná věta), počet pokusů; nejvýš 20 na zakázku,
+  jeden otevřený na druh × variantu × zámek. **Zrcadlo** v databázi připomínek (typ `pipedrive`, autor `system`,
+  pevný text bez cen): obchodník vidí svoje (`/api/pripominky` → `nepreneseno`), vedoucí a administrátor všechna;
+  ke koordinaci nikdy. Dohráno → hotovo, zrušeno → zamítnuto.
+- **Spouštěče:** tisk CN bez dealu (bez volby nebo „deal doplním později“ = záznam, „zakázka deal mít nebude“ = jen
+  stopa; volbu server převezme jen u nového zámku — U1), prodej bez dealu, výpadek / časový limit / odmítnutí při
+  zápisu odeslání, prodeje a organizace vítěze, částečný zápis (poznámka nebo Word), kontakty vítěze (O7), vrácená
+  fáze, nezapsaný odkaz z webhooku (O6), a po 30 min odvozeně „nerozhodnuto“ (O1, O8) a „ověření fáze nedoběhlo“ —
+  ty se při čtení jen spočítají a záznamem se stanou při uložení (P2); „kdo“ = tiskař / prodávající (U2), čas serveru (U3).
+- **Úspěšný zápis záznam sám uzavře** (server, P5). Přepojení na jiný deal zruší záznamy starého dealu, pro nový
+  běží lhůta znovu (U4). Zastaralé (zámek odemčen, varianta smazaná, prodej odemčen) zruší server s pevným důvodem.
+- **„Nezapisovat“ (O4):** nová akce `/api/pd/odeslani` `odmitnout` — jen stopa kdo/kdy, záznam nevznikne.
+- **Nová funkce `/api/pd/neprenes`:** seznam (jen čtení; obchodník své zakázky, vedoucí a administrátor všechny;
+  i zrcadla smazaných zakázek) a zrušení (vedoucí / administrátor, důvod 10–300 znaků).
+- **Nic z toho nebrzdí uložení, tisk ani zápis (P1):** chyba PN = věta v protokolu, zrcadlo s mezí 300 ms se dorovná
+  při dalším zápisu. Rejstřík nese značku `pn { otevrene, kandidat }` jen u zakázky se záznamem.
+- Rozhraní (volba O5 při tisku, informační okno, filtr v připomínkách, „Dohrát do Pipedrive“) je **PN2** (#870).
+- Mez „B???“ (PN1) v `BEZPECNOST_MEZE.md` — **ke schválení J. V.** před zapnutím Pipedrive na main.
+- Testy: `netlify/test_pn_neprenes.mjs` (57), `src/test_pn_neprenes.js` (65). Mutace [PN] jádro 17, server 14.
+  Upravené mutace kvůli posunu kódu: [PO] výhradní úsek, [VZ E0] vypínač, [PR] koordinace, [PD3] #826.
+
 ## KLP2 (verzi přidělí koordinace) — #850 N1–N3, NAV-B, K73-N1 (#858), K73-N2 (#859), větev claude/klp2
 
 - **Číslo z dealu jen webhookem nebo správcem vazby (#850 N1/N2, J. V. 3. 12.):** obchodník přes uložení zakázky

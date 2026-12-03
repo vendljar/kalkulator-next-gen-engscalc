@@ -2872,3 +2872,53 @@ Rozhodnutí J. V. 3. 12. 2026 po revizi #850 (Fable 2 N1–N3), `podklady/ROZHOD
   se čte jen hodnota se značkou; nový zápis ji dostane (`vzKlZapisRucni`), `vzKlZafixuj` ji při výměně řídícího
   připíše z1 jen u NEZAMČENÉ varianty. Kód `vzKlSdileneBezZnacky`, `vzKlRucni`, `vzKlJenZakaznika`
   (`src/vice_zakazniku.js`); test `src/test_klp_n1_prodej_cteni.js` (H, H2).
+
+## PN1 — „Pipedrive – nepřeneseno“ (#857, dávka PN1, 3. 12. 2026) — KE SCHVÁLENÍ J. V.
+
+Návrh `podklady/navrhy/NAVRH_PN_NEPRENESENO_2026-12-02.md` § 7 (revize FABLE 2 P1–P8, U1–U4), rozhodnutí J. V. 2. 12.
+O1–O8 v `podklady/ROZHODNUTI_LOG.md`. **Mez ke schválení J. V. před zapnutím Pipedrive na main** (číslo přidělí koordinace).
+
+- **B??? (číslo přidělí koordinace) — záznam nepřenesených zápisů u zakázky a zrcadlo typu `pipedrive` zakládá jen
+  server.** `zak.pdNeprenes` (záznamy `PN-<n>`, stopy, značka rejstříku) píše jen server ze spouštěčů návrhu § 2:
+  tisk CN bez dealu (volba O5), prodej bez dealu, selhání a odmítnutí zápisu odeslání / prodeje / organizace vítěze,
+  částečný zápis, kontakty vítěze, vrácená fáze, nezapsaný odkaz z webhooku, odvozené „nerozhodnuto“ a „ověření
+  fáze nedoběhlo“ po 30 min. Hodnota z prohlížeče se zahodí (`pdNeprenesDrz`); obnova z otisku záznam převezme, ze
+  souboru ne; zrcadla dorovná další uložení. Typ `pipedrive` z aplikace → 400 (není v `PRIPOMINKA_TYPY`); autor
+  zrcadla je pevně `system` (mimo tvar e-mailu, účet s tímto jménem založit nejde); obnova připomínek pustí typ
+  `pipedrive` jen s autorem `system`.
+  · **Nikdy nebrzdí (P1):** výjimka v PN vrátí záznam do stavu před pokusem a zapíše větu do protokolu zakázky;
+    uložení, tisk, prodej ani zápis do Pipedrive se nezastaví. Zrcadlo má pevnou mez 300 ms; chyba nebo překročení
+    = řádek v logu funkce a dorovnání při dalším zápisu zakázky.
+  · **Čtení nic nezapisuje (P2):** `GET /api/pd/neprenes` a otevření zakázky odvozené stavy jen spočítají; trvalým
+    záznamem se stanou až při uložení zakázky (nebo jiném zápisu serverem).
+  · **Klient záznam nevybírá (P5):** zakládá a uzavírá server po skutečném výsledku kroku (zakázka × druh ×
+    varianta × zámek), parametr od klienta neexistuje. Volba O5 („zakázka deal mít nebude“) jde v těle uložení jako
+    `pdNeprenesVolba` MIMO zámek (U1): server ji převezme jen u NOVÉHO zámku (zámek, který uložená verze nenesla),
+    pak drží stopu z uložené verze; chybí-li = „deal doplním později“ (záznam vznikne). Dotisk ani pozdější uložení
+    ji nezmění.
+  · **Role (P6):** záznam a zrcadlo vidí vlastník zakázky (autor), vedoucí a administrátor; zrušit smí vedoucí
+    nebo administrátor s důvodem 10–300 znaků (role z relace). „Nezapisovat“ (O4) smí, kdo smí zapsat odeslání.
+    Dohrát (PN2) půjde dnešní branou místa.
+  · **Kdo a čas (U2, U3):** u odvozeného záznamu je „kdo“ tiskař (`zamek.zpracovatel` / `zamek.kdo`) nebo
+    prodávající (`prodano.kdo`), ne ten, kdo ukládal; lhůta 30 min se počítá z času serveru (`zamek.prijato`).
+  · **Přepojení (U4):** změna dealu zruší otevřené záznamy starého dealu s pevným důvodem; pro nový deal běží
+    lhůta znovu od přepojení (žádný záznam hned).
+  · O2: se zápisem do Pipedrive vypnutým nebo nenastaveným nevzniká nic; O3: odvozené jen pro zámky a prodeje
+    po nasazení (čas prvního zápisu `program/pn_od`).
+  · Zrcadlo nenese ceny, hodnoty polí, osoby, e-maily z Pipedrive ani snímek (pevná šablona: číslo PN, druh,
+    číslo nabídky, zakázka, číslo dealu, důvod) a ke koordinaci nikdy nejde (B257: GET i PATCH klíčem ho nevidí).
+    Správce stav zrcadla ručně nemění (409); retence maže jen uzavřená zrcadla.
+  · Stropy: 20 záznamů na zakázku (uzavřené vypadávají od nejstaršího, 21. otevřený se nezaloží — věta
+    v protokolu); 200 nových zrcadel za den a 500 otevřených — nad stropem platí jen záznam a značka.
+  · Stopa: protokol zakázky (založení, dohrání, zrušení, automatické zrušení), průběh zrcadla, log funkce (bez
+    osobních údajů). Kód `src/pd_neprenes.js`, `netlify/lib/pd_neprenes.mjs`, `netlify/functions/pd_neprenes.mjs`,
+    spouštěče v `pd_odeslani`, `pd_prodej`, `pd_org_vitez`, `pd_webhook`, `pd_vazba`; testy
+    `netlify/test_pn_neprenes.mjs`, `src/test_pn_neprenes.js`; mutace [PN].
+  **Co nehlídá:** vedoucí uvidí číslo zakázky i cizích obchodníků (totéž dnes v Přehledu nabídek). Odvozený stav se
+  stane záznamem až uložením — zakázku, kterou nikdo neuloží, nese jen značka v rejstříku a seznam ji počítá.
+  Souběh dvou instancí funkce může založit dva záznamy téhož klíče — sloučí je až ruční zrušení (B158 jako jinde).
+  Neuložený zámek (upravený prohlížeč) záznam nezaloží. Řádek protokolu zapsaný serverem při uložení drží protokol
+  zakázky jen do příštího uložení ze starší kopie v prohlížeči — trvalou stopu nese záznam sám (`kdy`, `uzavrel`).
+  Vypnutý zápis a neověřená vazba při zápisu prodeje se jako záznam neberou (jen odpověď, PV N4) — pokryje je
+  odvozené „nerozhodnuto“ po 30 min. Bez práva `crm.pipedrive` tiskař zápis nespustí — pokryje to taky „nerozhodnuto“
+  (samostatný důvod `bezPrava` PN1 nezakládá).

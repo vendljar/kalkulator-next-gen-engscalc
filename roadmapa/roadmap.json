@@ -10614,7 +10614,8 @@
           "proc": "po #850, před zapnutím Pipedrive na main (#730)"
         }
       ],
-      "cekaNa": "koordinace: dávka po #850, před zapnutím Pipedrive na main; nová mez schválí J. V."
+      "cekaNa": "koordinace: revize PN1 u poradce a sloučení; PN2 #870; mez schválí J. V. před zapnutím Pipedrive na main",
+      "pozn": "PN1 (claude/pn1-nepreneseno, 3. 12. 2026): server a jádro — záznam zak.pdNeprenes, zrcadlo typu pipedrive v připomínkách, spouštěče (odeslání, prodej, organizace a kontakty vítěze, fáze, webhookový odkaz, tisk a prodej bez dealu, odvozené po 30 min), akce „Nezapisovat“, /api/pd/neprenes (seznam, zrušení), U1–U4; mez ke schválení J. V. v BEZPECNOST_MEZE (PN1). Navazuje PN2 #870 (rozhraní a ruční dohrání)."
     },
     {
       "id": "858",
@@ -10729,6 +10730,29 @@
       "vetev": "claude/rychla-862",
       "pozn": "Nová a po #862 odeslaná nabídka: nové znění (EN/DE/FR přeložené). Odeslaná dřív (snímek bez predaniPdfTisk): dotisk se starou větou česky jako při odeslání (vzor PD3 #828). Staré heslo šablony „2 paré“ zůstává. Word šablony nabídky PROJ a SoD PROJ mají větu napevno — nová šablona pod novým jménem souboru je na J. V. Test src/test_862_predani_pdf.js; mutace [862]. Verzi přidělí koordinace.",
       "verze": "v3.12.3"
+    },
+    {
+      "id": "870",
+      "alias": [
+        "PN2"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "vysoka",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "PN2: rozhraní „Pipedrive – nepřeneseno“ — volba při tisku bez dealu, informační okno, filtr v připomínkách, značka v Přehledu, ruční „Dohrát do Pipedrive“",
+      "proc": "Druhá polovina #857 podle návrhu claude/navrh-pn (§ 3, § 5, § 9 PN2); server a jádro dodala PN1.",
+      "pozn": "Klient posílá volbu O5 jako zakazka.pdNeprenesVolba { varianta, zamekKdy, volba: 'pozdeji'|'nikdy' } při uložení nového zámku (U1); „Nezapisovat“ = POST /api/pd/odeslani { akce: 'odmitnout' }; seznam a zrušení GET/POST /api/pd/neprenes; zrcadla v GET /api/pripominky → nepreneseno. Dohrát = dnešní náhled místa (pd_odeslani, pd_prodej, organizace) — uzavírá server po úspěchu (P5); u bez dealu nejdřív NAV-A (B284). onlineApi s časovým limitem pro zápisy.",
+      "zavisi": [
+        {
+          "id": "857",
+          "typ": "nutne",
+          "proc": "PN1 server a jádro"
+        }
+      ],
+      "cekaNa": "koordinace: zařadit po sloučení PN1"
     }
   ],
   "meta": {

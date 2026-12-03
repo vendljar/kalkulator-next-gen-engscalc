@@ -478,7 +478,7 @@ function pripominkaSystemova(udaj, ted, zdroj, cislo) {
     id: pripominkaCislo(cislo), cislo: Math.max(1, Math.floor(+cislo) || 1),
     typ: 'pipedrive', text, autor: PRIPOMINKA_AUTOR_SYSTEM, autorJmeno: 'Kalkulátor', vlastnik: /@/.test(vl) ? vl : '',
     kdy, zmeneno: kdy, zdroj: zdroj === 'test' ? 'test' : 'ostry',
-    stav: 'nova', roadmapa: '', odpoved: '', odpovedKdy: '', odpovedKdo: '', duplicitniS: '',
+    roadmapa: '', stav: 'nova', odpoved: '', odpovedKdy: '', odpovedKdo: '', duplicitniS: '',
     odpovedNova: false, prectenoSpravcem: false, snimek: false, kontext: pripominkaKontextOciste({}), pn,
     prubeh: [{ kdy, stav: 'nova', kdo: 'system', text: '' }],
   } };
@@ -511,7 +511,7 @@ function pripominkaPnVidi(p, relace) {
 /* Pohled na zrcadlo pro obchodníka a vedoucího — bez kontextu a snímku. */
 function pripominkaPnPohled(p) {
   if (!pripominkaJePipedrive(p)) return null;
-  return { id: p.id, typ: p.typ, text: p.text, kdy: p.kdy, zmeneno: p.zmeneno, stav: p.stav, vlastnik: p.vlastnik || '',
+  return { id: p.id, typ: p.typ, text: p.text, kdy: p.kdy, zmeneno: p.zmeneno, vlastnik: p.vlastnik || '', stav: p.stav,
     pn: Object.assign({}, p.pn || {}), prubeh: (p.prubeh || []).map(x => ({ kdy: x.kdy, stav: x.stav })) };
 }
 function pripominkaSystemovaObnova(v) {

@@ -235,7 +235,10 @@ const JADRA = ['engine.js', 'engine_proj.js', 'zaokrouhleni.js', 'marze.js', 'sa
   'porovnani_vyber.js',
   /* cislo_deal.js (#850, 2. 12. 2026): číslo nabídky z čísla dealu Pipedrive —
    * tvar, SoD / objednávka, invariant a O9. Hlídá src/test_850_cislo_deal.js. */
-  'cislo_deal.js', 'ui/cislo_deal_ui.js'];
+  'cislo_deal.js', 'ui/cislo_deal_ui.js',
+  /* pd_neprenes.js (PN1 #857, 3. 12. 2026): záznam „Pipedrive – nepřeneseno“ — lhůta,
+   * stropy, odvozené spouštěče, U1–U4. Hlídá src/test_pn_neprenes.js. */
+  'pd_neprenes.js'];
 /* Filtr = první argument, který není přepínač ani hodnota `--cast` / `--od`
  * (stejně jako netlify/mutace.mjs; výběr části běhu P2, 23. 10. 2026 —
  * nastroje/mutace_cast.mjs). */
@@ -321,6 +324,8 @@ const PRIORITA = [
   'test_nav_bc_ui.js',
   /* RYCHLÁ #862 (3. 12. 2026) — předání díla PROJ jen v PDF (rychlá sada) */
   'test_862_predani_pdf.js',
+  /* PN1 #857 (3. 12. 2026) — „Pipedrive – nepřeneseno“ (rychlá sada) */
+  'test_pn_neprenes.js',
 ];
 
 /* Které sady vůbec pouštět: všechny, které si berou některé z obou jader.
@@ -7532,6 +7537,75 @@ const MUTACE = [
     hledej: "  if (h.kdyz === 'predaniPdf') return !dv || !dv.texty.has(slovnikNorm(h.klic));",
     nahrad: "  if (h.kdyz === 'predaniPdf') return false;",
     proc: "dotisk každé nabídky odeslané před #862 by hlásil změněný slovník (planý dialog K70-N1)", sady: ["test_k70n1_slovnik_dialog.js", "test_fp_filtr_porovnani.js"] },
+  /* PN1 #857 (3. 12. 2026): „Pipedrive – nepřeneseno“ — jádro a zrcadlo v připomínkách. */
+  { nazev: "[PN] O1: lhůta 20 min místo 30", soubor: "pd_neprenes.js",
+    hledej: "const PN_LHUTA_MS = 30 * 60 * 1000;",
+    nahrad: "const PN_LHUTA_MS = 20 * 60 * 1000;",
+    proc: "záznam „nerozhodnuto“ by vznikl dřív, než obchodník stihne zapsat (O1 30 min)", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] U3: hrana 30 min až po lhůtě", soubor: "pd_neprenes.js",
+    hledej: "    if (ted - t >= PN_LHUTA_MS) out.kandidati.push(udaj); else out.cekaji.push(t);",
+    nahrad: "    if (ted - t > PN_LHUTA_MS) out.kandidati.push(udaj); else out.cekaji.push(t);",
+    proc: "hrana 30 min by se počítala jinak než v Přehledu (U3)", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] strop 25 záznamů", soubor: "pd_neprenes.js",
+    hledej: "const PN_MAX_ZAKAZKA = 20;                   // záznamů na zakázku",
+    nahrad: "const PN_MAX_ZAKAZKA = 25;                   // záznamů na zakázku",
+    proc: "zakázka by nesla víc záznamů než strop meze", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] strop: vypadne i otevřený", soubor: "pd_neprenes.js",
+    hledej: "    const i = c.zaznamy.findIndex(z => z.stav !== 'otevreny');",
+    nahrad: "    const i = c.zaznamy.findIndex(z => true);",
+    proc: "otevřený (nedohraný) záznam by tiše zmizel", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] O2: odvozené i bez zapnutého zápisu", soubor: "pd_neprenes.js",
+    hledej: "  if (!zak || typeof zak !== 'object' || x.aktivni !== true) return out;",
+    nahrad: "  if (!zak || typeof zak !== 'object') return out;",
+    proc: "záznamy by vznikaly i s vypnutým zápisem (O2)", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] O4: Nezapisovat se nepočítá", soubor: "pd_neprenes.js",
+    hledej: "    if (deal && !(e && e.pole) && !pdNeprenesMaStopu(zak, 'nezapisovat', v.id, z.kdy)",
+    nahrad: "    if (deal && !(e && e.pole)",
+    proc: "vědomé „Nezapisovat“ by po 30 min založilo záznam (O4)", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] jen poznámka zakládá záznam", soubor: "pd_neprenes.js",
+    hledej: "      && !prod && (!ridici || ridici.id === v.id))",
+    nahrad: "      )",
+    proc: "ne-řídící varianta a prodaná zakázka (jen poznámka) by zakládaly záznam", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] U2: kdo = prázdný", soubor: "pd_neprenes.js",
+    hledej: "        cislo: pdNeprenesCisloVarianty(zak, v), kdo: _pnKdoZamku(z), veta: PN_DUVOD_TEXT.nerozhodnuto });",
+    nahrad: "        cislo: pdNeprenesCisloVarianty(zak, v), kdo: {}, veta: PN_DUVOD_TEXT.nerozhodnuto });",
+    proc: "u odvozeného záznamu by chyběl tiskař (U2)", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] U3: čas zámku z prohlížeče", soubor: "pd_neprenes.js",
+    hledej: "  return Number.isFinite(p) ? p : (Number.isFinite(k) ? k : NaN);",
+    nahrad: "  return Number.isFinite(k) ? k : (Number.isFinite(p) ? p : NaN);",
+    proc: "lhůta by běžela podle hodin prohlížeče, ne serveru (U3)", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] P5: uzavření bez ohledu na druh", soubor: "pd_neprenes.js",
+    hledej: "    if (druhy && !druhy.includes(z.druh)) continue;",
+    nahrad: "",
+    proc: "úspěch zápisu odeslání by uzavřel i záznam prodeje nebo fáze (P5)", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] U4: starý záznam blokuje nový deal", soubor: "pd_neprenes.js",
+    hledej: "  const existuje = (klic) => c.zaznamy.some(z => pdNeprenesKlic(z) === klic && (!z.deal || z.deal === deal));",
+    nahrad: "  const existuje = (klic) => c.zaznamy.some(z => pdNeprenesKlic(z) === klic);",
+    proc: "po přepojení by se pro nový deal nic nezaložilo (U4)", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] U4: přepojení záznamy starého dealu nezruší", soubor: "pd_neprenes.js",
+    hledej: "    if (z.deal && z.deal !== deal) { out.push({ id: z.id, pozn: PN_ZRUSENO_PREPOJENO }); continue; }",
+    nahrad: "",
+    proc: "záznam starého dealu by zůstal otevřený (U4)", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] O3: i zámky před nasazením", soubor: "pd_neprenes.js",
+    hledej: "    if (!Number.isFinite(t) || t < od) return;",
+    nahrad: "    if (!Number.isFinite(t)) return;",
+    proc: "po nasazení by se založily záznamy pro všechny staré nabídky (O3)", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] rejstřík bez značky", soubor: "pd_neprenes.js",
+    hledej: "  if (!c || !c.znacka) return {};",
+    nahrad: "  return {};",
+    proc: "Přehled ani seznam by o otevřeném záznamu nevěděly", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] P6: obchodník vidí cizí zrcadla", soubor: "pripominky.js",
+    hledej: "  return !!e && p.vlastnik === e;",
+    nahrad: "  return !!e;",
+    proc: "obchodník by viděl nepřenesené záznamy cizích zakázek (P6)", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] obnova zrcadla neprojde", soubor: "pripominky.js",
+    hledej: "  if (v.typ === 'pipedrive') return pripominkaSystemovaObnova(v);   // #857 PN1: jen se zrcadlem 'system'\n",
+    nahrad: "",
+    proc: "obnova ze zálohy by zrcadla ztratila", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[PN] obnova: typ pipedrive s jakýmkoli autorem", soubor: "pripominky.js",
+    hledej: "  if (!v || typeof v !== 'object' || v.typ !== 'pipedrive' || v.autor !== PRIPOMINKA_AUTOR_SYSTEM || !pripominkaIdPlatne(v.id)",
+    nahrad: "  if (!v || typeof v !== 'object' || v.typ !== 'pipedrive' || !pripominkaIdPlatne(v.id)",
+    proc: "upravený soubor zálohy by podstrčil zrcadlo od obchodníka", sady: ["test_pn_neprenes.js"] },
 ];
 
 /* ============================================================
