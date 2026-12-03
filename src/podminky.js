@@ -621,6 +621,10 @@ function podminkySnimek(firma, casti) {
    * se přeloží věta „je možné naši STUDII…“ (trPd3). Odeslaná bez značky se
    * dotiskne, jak odešla (věta česky). */
   out.pd3Tisk = 1;
+  /* #862 (J. V. 3. 12. 2026): značka „odesláno po #862“ — věta o předání díla pod
+   * cenou studie v nabídce PROJ jen v PDF (nabidkaProjPredaniPdf). Odeslaná bez
+   * značky se dotiskne se starou větou (2 paré tištěné dokumentace). */
+  out.predaniPdfTisk = 1;
   const lm = podmLhutyModul();
   if (out.nabidkaProj && lm) out.lhutyProj = lm.lhutyProjEf(firma && typeof firma === 'object' ? firma.lhutyProj : undefined);
   return out;
