@@ -52,5 +52,16 @@ t "kolo --jen build --zmenene HEAD → kroky obsahují mutace-jadro i mutace-ser
 t "kolo jen mutace --zmenene HEAD bez změny → kód 0, ZELENÁ ČÁST (jen změněné soubory proti HEAD), ne VŠE ZELENÉ" "$([ "$k" = 0 ] && ma "$TMP/o7" 'Výsledek: ZELENÁ ČÁST (mutace: jen změněné soubory proti HEAD)' && ! ma "$TMP/o7" 'VŠE ZELENÉ' && echo 0 || echo 1)" "$TMP/o7"
 t "souhrn kola: řádky mutací „chycených 0 z 0 (změněné proti HEAD: 0 z …)“" "$(grep '✓ mutace jádra' "$TMP/o7" | grep -q 'chycených 0 z 0 (změněné proti HEAD: 0 z' && grep '✓ mutace serveru' "$TMP/o7" | grep -q 'chycených 0 z 0' && echo 0 || echo 1)" "$TMP/o7"
 
+# --- 5) MD5 (#870): KNG_MUTACE_ZMENENE dostanou jen kroky mutací, ne krok sad.
+# Dřív ji kolo exportovalo hned po volbách a testy mutačního nástroje v sadách
+# (netlify/test_mutace.mjs, test_mutace_mapa.mjs) padaly (25/20 FAIL).
+# Podvržený spust_testy.sh v klonu jen vypíše, co zdědil.
+printf '#!/usr/bin/env bash\necho "SADY_ZMENENE=[${KNG_MUTACE_ZMENENE:-}]"\nexit 0\n' > "$K/spust_testy.sh"
+( cd "$K" && env KNG_KOLO_LOGY="$TMP/l8" GITHUB_ACTIONS=true KNG_BEZ_PROHLIZECE=1 bash nastroje/testovaci_kolo.sh --jen sady --zmenene HEAD ) > "$TMP/o8" 2>&1; k=$?
+t "kolo --jen sady --zmenene HEAD → sady KNG_MUTACE_ZMENENE nezdědí (prázdná)" "$(grep -rqF 'SADY_ZMENENE=[]' "$TMP/o8" "$TMP/l8" && ! grep -rqF 'SADY_ZMENENE=[HEAD]' "$TMP/o8" "$TMP/l8" && echo 0 || echo 1)" "$TMP/o8"
+t "  … a mutace ji dostanou (Žádná mutace v souborech změněných proti HEAD, ZELENÁ ČÁST)" "$([ "$k" = 0 ] && grep -rqF 'změněných proti HEAD' "$TMP/o8" "$TMP/l8" && ma "$TMP/o8" 'ZELENÁ ČÁST' && echo 0 || echo 1)" "$TMP/o8"
+( cd "$K" && env KNG_KOLO_LOGY="$TMP/l9" GITHUB_ACTIONS=true KNG_BEZ_PROHLIZECE=1 KNG_MUTACE_ZMENENE=HEAD bash nastroje/testovaci_kolo.sh --jen sady,mutace-jadro ) > "$TMP/o9" 2>&1; k=$?
+t "KNG_MUTACE_ZMENENE=HEAD prostředím → sady ji nezdědí, mutace jádra ano" "$([ "$k" = 0 ] && grep -rqF 'SADY_ZMENENE=[]' "$TMP/o9" "$TMP/l9" && grep -rqF 'změněných proti HEAD' "$TMP/o9" "$TMP/l9" && echo 0 || echo 1)" "$TMP/o9"
+
 echo "test_kolo_zmenene: $ok prošlo, $fail selhalo"
 [ "$fail" -eq 0 ]

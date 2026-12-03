@@ -56,6 +56,14 @@ const test = (n, cond, info) => {
   else { fail++; console.log('FAIL ' + n, info === undefined ? '' : info); }
 };
 const pockej = (ms) => new Promise(r => setTimeout(r, ms));
+/* MD5 (#870): běh dostane jen svou sadu. Zděděné KNG_MUTACE_ZMENENE / _CAST / _OD
+ * (např. z `testovaci_kolo.sh --zmenene`) by z výběru vyřadily jedinou mutaci
+ * tohoto testu a běh by skončil „0 z 0“ bez signálu — test by padal z cizího důvodu. */
+const envBehu = () => {
+  const env = { ...process.env, KNG_MUTACE_SADY: SADA };
+  delete env.KNG_MUTACE_ZMENENE; delete env.KNG_MUTACE_CAST; delete env.KNG_MUTACE_OD;
+  return env;
+};
 
 const puvodni = readFileSync(CIL, 'utf8');
 test('příprava: cílový soubor mutaci ještě nenese', !puvodni.includes(ZNAK_MUTACE));
@@ -80,7 +88,7 @@ setTimeout(() => { console.log('1 prošlo, 0 selhalo'); }, 60000);
 async function prerus(signal) {
   rmSync(ZNACKA, { force: true });
   const beh = spawn(process.execPath, [resolve(KOREN, 'mutace.mjs'), MUTACE],
-    { env: { ...process.env, KNG_MUTACE_SADY: SADA }, stdio: ['ignore', 'pipe', 'pipe'] });
+    { env: envBehu(), stdio: ['ignore', 'pipe', 'pipe'] });
   let vystup = '';
   beh.stdout.on('data', d => { vystup += d; });
   beh.stderr.on('data', d => { vystup += d; });

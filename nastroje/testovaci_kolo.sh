@@ -116,11 +116,16 @@ chce() { case ",$KROKY," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
 # Z1d (MD4, 2. 12. 2026): mutace jen ve změněných souborech. Ref se ověří
 # hned (překlep nesmí doběhnout do kroku mutací po dvaceti minutách sad)
 # a předá se oběma mutačním skriptům prostředím (KNG_MUTACE_ZMENENE).
+# MD5 (#870, 3. 12. 2026): KNG_MUTACE_ZMENENE se NEexportuje do celého kola —
+# zděděná proměnná rozbila testy mutačního nástroje v kroku sad (test_mutace,
+# test_mutace_mapa). Dostanou ji jen kroky mutací (mutace_jadro, mutace_server);
+# hodnota zadaná prostředím se převezme stejně jako volba --zmenene.
+[ -z "$ZMENENE" ] && ZMENENE="${KNG_MUTACE_ZMENENE:-}"
+unset KNG_MUTACE_ZMENENE
 if [ -n "$ZMENENE" ]; then
   if ! git rev-parse --verify --quiet "$ZMENENE^{commit}" >/dev/null; then
     echo "CHYBA: neznámá reference „$ZMENENE“ pro --zmenene (stáhnout: git fetch origin <větev>)."; exit 2
   fi
-  KNG_MUTACE_ZMENENE="$ZMENENE"; export KNG_MUTACE_ZMENENE
   chce mutace-jadro || KROKY="$KROKY,mutace-jadro"
   chce mutace-server || KROKY="$KROKY,mutace-server"
 fi
@@ -204,14 +209,14 @@ preskocene_ze_sady() {
   return 0
 }
 
-mutace_jadro() { node mutace_jadro.mjs; }
+mutace_jadro() { KNG_MUTACE_ZMENENE="$ZMENENE" node mutace_jadro.mjs; }
 poznamka_mutace_jadro() {
   local r; r="$(grep -o 'Chycených [0-9]* z [0-9]*' "$1" | tail -1 | sed 's/^Chycených/chycených/')"
   local c; c="$(grep -o 'Pokryto: .* — NE celý běh' "$1" | tail -1 | sed 's/^Pokryto: //; s/ — NE celý běh$//')"
   printf '%s%s' "${r:-bez souhrnu}" "${c:+ ($c)}"
 }
 
-mutace_server() { node netlify/mutace.mjs; }
+mutace_server() { KNG_MUTACE_ZMENENE="$ZMENENE" node netlify/mutace.mjs; }
 poznamka_mutace_server() {
   local r; r="$(grep -o 'Chycených [0-9]* z [0-9]*' "$1" | tail -1 | sed 's/^Chycených/chycených/')"
   local ch; ch="$(grep -o 'chybně zadaných mutací: [0-9]*' "$1" | tail -1)"
@@ -335,9 +340,9 @@ if [ "$bez_pw" -gt 0 ]; then
   fi
 fi
 cast_mutaci=""
-if { chce mutace-jadro || chce mutace-server; } && [ -n "${KNG_MUTACE_CAST:-}${KNG_MUTACE_OD:-}${KNG_MUTACE_ZMENENE:-}" ]; then
+if { chce mutace-jadro || chce mutace-server; } && [ -n "${KNG_MUTACE_CAST:-}${KNG_MUTACE_OD:-}$ZMENENE" ]; then
   cast_mutaci="${KNG_MUTACE_CAST:+část $KNG_MUTACE_CAST}${KNG_MUTACE_CAST:+${KNG_MUTACE_OD:+, }}${KNG_MUTACE_OD:+od $KNG_MUTACE_OD.}"
-  [ -n "${KNG_MUTACE_ZMENENE:-}" ] && cast_mutaci="${cast_mutaci:+$cast_mutaci, }jen změněné soubory proti $KNG_MUTACE_ZMENENE"
+  [ -n "$ZMENENE" ] && cast_mutaci="${cast_mutaci:+$cast_mutaci, }jen změněné soubory proti $ZMENENE"
 fi
 if [ "$selhalo" -eq 0 ] && [ -n "$cast_mutaci" ]; then
   echo "Výsledek: ZELENÁ ČÁST (mutace: $cast_mutaci) — ne celé kolo."
