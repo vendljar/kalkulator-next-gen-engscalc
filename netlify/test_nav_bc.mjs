@@ -898,6 +898,11 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
     r5 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: az, ocekavaneRazitko: gz.uloRazitko }, cA)).json();
     test('TEST /api/zakazky ostrý web: uložená ostrá kalkulace, změna dealu na deal TEST → 409 parTest, deal beze změny', !r5.ok && r5.kod === 'parTest'
       && zakazka(so).pdDealId === dPred, r5);
+    /* Deal beze změny, ale kalkulace dostane číslo TEST- (hlavička PROJ) → čte se deal (ostrý) → 409. */
+    const gp = zakazka(so); const ap = kopie(gp); ap.projHlavicka = Object.assign({}, ap.projHlavicka || {}, { cislo: 'TEST-2026-OVP-CN-0931' });
+    r5 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: ap, ocekavaneRazitko: gp.uloRazitko }, cA)).json();
+    test('TEST /api/zakazky ostrý web: ostrý deal beze změny, kalkulace dostane číslo TEST- → 409 parTest', !r5.ok && r5.kod === 'parTest'
+      && !/^TEST-/.test(String((zakazka(so).projHlavicka || {}).cislo || '')), r5);
     r5 = await ulozNovou('TEST-OPR-CN-' + DT.id, DT.id, cV);
     test('TEST /api/zakazky ostrý web: deal TEST × „TEST-OPR-CN-<id>“ → uloženo', r5.ok === true && zakazka('TEST-OPR-CN-' + DT.id + '.json').pdDealId === String(DT.id), r5);
     process.env.PROSTREDI = 'test';
@@ -960,6 +965,10 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   test('TEST pd_vazba testovací web: kalkulace TEST × ostrý deal → 409 parTest', x.status === 409 && x.kod === 'parTest' && bezCisel(x) && nic(DO2), x);
   x = (await navazSOdpojenim(ostra2, DT2.id, cAt)).r;
   test('TEST pd_vazba testovací web: ostrá kalkulace × deal TEST → 409 parTest', x.status === 409 && x.kod === 'parTest' && nic(DT2), x);
+  const ostra3 = await novaZakazka('TEST pravidlo ostrá 3', null, cOt);
+  const DO3 = volnyDeal('open');
+  x = (await navazSOdpojenim(ostra3, DO3.id, cAt)).r;
+  test('TEST pd_vazba testovací web: ostrá kalkulace × ostrý deal → 409 parTest (testovací web jen deal TEST)', x.status === 409 && x.kod === 'parTest' && nic(DO3), x);
   x = (await navazSOdpojenim(testK2, DT2.id, cAt)).r;
   test('TEST pd_vazba testovací web: kalkulace TEST × deal TEST → 200', x.status === 200 && zakazka(testK2).pdDealId === String(DT2.id), x);
   delete process.env.PROSTREDI;
