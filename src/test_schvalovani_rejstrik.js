@@ -72,8 +72,13 @@ test('automaticky schválená se pozná zvlášť',
   kat({ stav: 'schváleno automaticky' }) === 'auto');
 test('zamítnutá člověkem se pozná podle zamitnutoProc',
   kat({ stav: 'zamítnuto', zamitnutoProc: 12 }) === 'zamitnuto');
-test('zamítnutá výpočtem (pod marží) se pozná taky',
-  kat({ stav: 'zamítnuto', zamitnutoProc: null }) === 'podMarzi');
+/* SM8 #864: zamítnutí výpočtem je od 3. 12. 2026 ztráta; pod mezí marže čeká. */
+test('zamítnutá výpočtem (ztráta) se pozná taky',
+  kat({ stav: 'zamítnuto', zamitnutoProc: null }) === 'ztrata');
+test('SM8: čekající pod mezí marže má kategorii podMarzi (jen vedení)',
+  kat({ stav: 'čeká na schválení', podMezi: true }) === 'podMarzi');
+test('SM8: příznak podMezi projde pojistkou rejstříku (není to částka)',
+  s.schvalovaniRejstrikNeznameKlice([{ klic: 'x', sleva: { procenta: 1, podMezi: true } }]).length === 0);
 
 /* ============================================================
  * 2) Řazení — nahoru patří to, co čeká na člověka

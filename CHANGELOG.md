@@ -8,6 +8,28 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## SM8 #864 (verzi přidělí koordinace) — mez marže jako hranice schvalování slev, větev claude/sm8-sleva-marze
+
+- **Rozhodnutí J. V. 3. 12. 2026:** „Minimální marže po slevě“ (`NAST.slevy.minMarze`, žádné nové pole) už není tvrdý
+  zákaz. Pod mezí sleva **čeká na schválení** s příznakem „pod mezí marže“ a rozhodnout o ní smí jen **Vedoucí nebo
+  Administrátor** (i kdyby jiná role měla strop i právo schvalovat nad strop). Zadá-li ji sám vedoucí/administrátor ve
+  stropu své role → schváleno automaticky. **Tvrdá pojistka jen pro ztrátu** (marže < 0 %, cena po slevě pod náklady):
+  zamítnuto pro všechny — konstanta `SLEVA_MEZ_ZTRATY` v `src/sleva.js` (J. V. ještě potvrdí).
+- **Jádro:** `slevaMaxProMarzi` (p8 = 1 − náklad / (cena × (1 − mez))), `slevaVyhodnot` vrací `pMez`, `pZtrata`, `ztrata`,
+  `smiPodMez`. Schvalování: `schvalovaniSmiRozhodnout/KdoMuze(…, podMez)`, kategorie `podMarzi` (čeká na vedení)
+  a `ztrata`; schválení nese `schvalilRole` (razí server z relace); po poklesu marže pod mez drží jen schválení od vedení.
+- **Server:** rozhodnutí pod mezí jen vedení (`schvalovaniPodMezi` počítá mez jádrem), platná sleva pod mezí jen auto
+  vedení ve stropu nebo schválení vedením, ztráta 403 i administrátorovi a i bez nastavené meze. Rejstřík nese `podMezi`.
+- **Bod 5:** odeslané/zamčené nabídky a dotisky beze změny; schválená sleva zůstává; sleva dřív „zamítnutá pod marží“ se
+  při otevření přepočte, ale sama se neschválí (→ čeká; i server). Změna procent v kartě ji posoudí od začátku.
+- **UI:** karta slevy OCK i PROJ — u pole „bez schválení vedoucího max. X % (marže 8 %)“, pás zón (projde sama / ke
+  schválení / jen vedoucí nebo administrátor / ztráta), řádek „Sleva, při které marže klesne na 8 %“, hláška „Marže by
+  klesla pod 8 % – rozhodne vedoucí nebo administrátor“. Záložka Schvalování (pilulky, kdo může, souhrn), kontroly před
+  tiskem (pod mezí varování, „schválená“ ztráta = zábrana), Nastavení → Slevy (popis), příručky (kap. 19, admin Slevy).
+- Testy (pojistka: proti d6066766 31 FAIL + 2 pády, po opravě zelené): `test_sleva` +9, `test_schvalovani` +32,
+  `test_schvalovani_rejstrik` +2, `test_kontroly` +4, `netlify/test_prava` (#341 přepsán na SM8, +5). Mutace SM8: 12.
+- Ceny se nemění (`dopadCena: ne`).
+
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 
 - **Nové číslo nabídky z dealu** (J. V. 1. a 2. 12.): webhook „Vygenerovat nabídku“ zakládá kalkulaci `OPR-CN-<id dealu>`

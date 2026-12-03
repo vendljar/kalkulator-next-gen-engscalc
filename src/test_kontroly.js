@@ -718,5 +718,27 @@ test('nekompletní kontext nic neshodí a nálezy dorazí',
   test('B137: zdvih 150 → vysoky', kt.kontrolyRozmery(Object.assign({}, zad, { zdvih: 150 })).vysoky === true);
 }
 
+/* SM8 #864 (3. 12. 2026): pod mezí marže rozhoduje vedení, ztráta je zamítnutá
+ * pro všechny. Procenta se dopočítají z výsledku, ať test nezávisí na ceníku. */
+{
+  const c0 = ctxZdravy();
+  const zak = c0.vysledek.souhrn.zakladCena, nak = c0.vysledek.souhrn.zakladNaklad;
+  const v0 = sl.slevaVyhodnot(zak, nak, { procenta: 1, role: 'Obchodník' }, NAST.slevy);
+  const pod = Math.round(((v0.pMez + v0.pZtrata) / 2) * 1000) / 10;      // mezi mezí a ztrátou
+  const ztr = Math.ceil(v0.pZtrata * 100) + 2;                            // za hranicí ztráty
+  const sv = (zm) => Object.assign(sl.slevaDefault(), { role: 'Obchodník' }, zm);
+  const k1 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: pod, stav: 'čeká na schválení', podMezi: true }); }));
+  const n1 = k1.nalezy.find(n => n.kod === 'sleva');
+  test('SM8: neschválená sleva pod mezí → „rozhodne vedoucí nebo administrátor" (jen varování)',
+    !!n1 && /vedoucí nebo administrátor/.test(n1.text) && !k1.kodyBrani.includes('sleva'), n1 && n1.text);
+  const k2 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: pod, stav: 'schváleno', schvalenoProc: pod, schvalil: 'V', schvalilRole: 'Vedoucí' }); }));
+  test('SM8: schválená sleva pod mezí (vedení) kontrolu nerozsvítí', !kody(k2).includes('sleva'), kody(k2).join(','));
+  const k3 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: ztr, stav: 'zamítnuto' }); }));
+  const n3 = k3.nalezy.find(n => n.kod === 'sleva');
+  test('SM8: ztrátová sleva → „ztráta", zamítnutá', !!n3 && /ztráta/.test(n3.text) && !k3.kodyBrani.includes('sleva'), n3 && n3.text);
+  const k4 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: ztr, role: 'Administrátor', stav: 'schváleno' }); }));
+  test('SM8: „schválená" ztrátová sleva zastaví dokument', k4.kodyBrani.includes('sleva'), JSON.stringify(k4.kodyBrani));
+}
+
 console.log(`\n${ok} prošlo, ${fail} selhalo`);
 process.exit(fail ? 1 : 0);

@@ -719,9 +719,16 @@ const KONTROLY = [
       const nast = (ctx.nast && ctx.nast.slevy) || {};
       const v = slevaVyhodnot(zaklad, naklad, s, nast);
       const schvalena = s.stav === 'schváleno' || s.stav === 'schváleno automaticky';
-      if (v.podMarzi && !schvalena)
-        return { text: 'Sleva je tak velká, že by nabídku srazila pod firemní minimum marže; '
+      /* SM8 #864: ztráta je zamítnutá pro všechny; pod mezí marže rozhoduje vedení. */
+      if (v.ztrata && schvalena)
+        return { uroven: KONTROLY_UROVEN_ZABRANA, text: 'Sleva je označená jako schválená, ale cena '
+          + 'by klesla pod náklady (ztráta). Dokument nevznikne — slevu snižte.' };
+      if (v.ztrata)
+        return { text: 'Sleva je tak velká, že by cena klesla pod náklady (ztráta); '
           + 'zůstává zamítnutá a do nabídky nevstoupí.' };
+      if (v.podMarzi && !schvalena)
+        return { text: 'Marže by klesla pod firemní mez – rozhodne vedoucí nebo administrátor. '
+          + 'Dokud sleva schválená není, počítá se nabídka bez ní.' };
       /* P1 (K16-N73, 25. 9. 2026): „schváleno automaticky" nad stropem role,
        * která slevu zadala, je rozpor v datech (dřív šlo roli slevy zvolit) —
        * taková nabídka nesmí odejít, slevu musí schválit nadřízený. */
@@ -765,9 +772,15 @@ const KONTROLY = [
       const nast = (ctx.nast && ctx.nast.slevy) || {};
       const v = slevaVyhodnot(souhrn.celkem, souhrn.naklad + (souhrn.doprava || 0), s, nast);
       const schvalena = s.stav === 'schváleno' || s.stav === 'schváleno automaticky';
+      if (v.ztrata && schvalena)   // SM8 #864
+        return { uroven: KONTROLY_UROVEN_ZABRANA, text: 'Sleva projekce je označená jako schválená, ale cena '
+          + 'projekčních prací by klesla pod náklady (ztráta). Dokument nevznikne — slevu snižte.' };
+      if (v.ztrata)
+        return { text: 'Sleva projekce je tak velká, že by cena projekčních prací klesla pod náklady '
+          + '(ztráta); zůstává zamítnutá a do nabídky nevstoupí.' };
       if (v.podMarzi && !schvalena)
-        return { text: 'Sleva projekce je tak velká, že by projekční část srazila pod firemní '
-          + 'minimum marže; zůstává zamítnutá a do nabídky nevstoupí.' };
+        return { text: 'Marže projekce by klesla pod firemní mez – rozhodne vedoucí nebo administrátor. '
+          + 'Dokud sleva schválená není, počítá se nabídka projekce bez ní.' };
       if (v.nadStrop && s.stav === 'schváleno automaticky')   // P1 (K16-N73)
         return { uroven: KONTROLY_UROVEN_ZABRANA, text: 'Sleva projekce je označená jako schválená '
           + 'automaticky, ale je nad stropem role, která ji zadala. Dokument nevznikne — slevu musí schválit nadřízený.' };

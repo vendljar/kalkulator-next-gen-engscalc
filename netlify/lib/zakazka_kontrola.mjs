@@ -739,7 +739,9 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
    * stropům z programu a roli z relace; razítka píše server. V obnově se
    * posuzuje kopie — razítka v záloze jsou doklad a zůstávají. */
   const cil = obnova ? JSON.parse(JSON.stringify(zak)) : zak;
-  const rozhodnuti = SCHV.schvalovaniServerKontrola(staraPorovnani, cil, relace, slevyNast);
+  /* SM8 #864: pod mezí marže rozhoduje jen vedení — mez počítá server jádrem. */
+  const podMez = (v, cast) => SCHV.schvalovaniPodMezi(v, JEKLY, cast, slevyNast);
+  const rozhodnuti = SCHV.schvalovaniServerKontrola(staraPorovnani, cil, relace, slevyNast, podMez);
   if (!rozhodnuti.ok) return odmitni(403, veta(rozhodnuti.chyba));
   /* Minimální marže u platné slevy (#341, B71): strop role nestačí, marži
    * přepočítá server týmž jádrem jako prohlížeč. */

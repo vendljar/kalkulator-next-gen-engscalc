@@ -1519,37 +1519,68 @@ console.log('\n===== #341 (B71): MINIMÁLNÍ MARŽE U SLEVY HLÍDÁ SERVER =====
 {
   /* Hranici dopočítáme týmž jádrem, které běží na serveru (načetlo se prvním
    * voláním funkce), ať test nezávisí na konkrétním ceníku. */
-  const NAST_SL = { minMarze: 0.02, stropy: { 'Obchodník': 0.03, 'Vedoucí': 0.10, 'Administrátor': 1 } };
+  /* SM8 #864 (3. 12. 2026): mez marže je hranice schvalování, ne zákaz.
+   * Obchodník má v téhle sadě neomezený strop, aby se poznalo, že ho pod mezí
+   * zastaví právě mez (rozhoduje jen vedení), ne strop role. */
+  const NAST_SL = { minMarze: 0.02, stropy: { 'Obchodník': 1, 'Vedoucí': 1, 'Administrátor': 1 } };
   await post(program, 'http://x/api/program',
     { cenik: cenikJinak(), cenikProj: ZC.zkusebniCenikProj(), slevy: NAST_SL }, cAdmin);
   const JEK = require('../src/jekly.json');
   const vzor = zakazkaCislo('2026 - OPR - CN - 0971');
   const z = globalThis.schvalovaniZakladCasti(vzor.varianty[0], JEK, 'ock');
-  let pod = 0;
+  let pod = 0, ztr = 0;
   for (let p = 1; p <= 95 && !pod; p++)
     if (globalThis.slevaVyhodnot(z.zakladCena, z.zakladNaklad, { procenta: p }, NAST_SL).podMarzi) pod = p;
-  test('#341: příprava — hranice marže se dala dopočítat', pod > 0, JSON.stringify(z));
-  const auto = (p) => ({ procenta: p, schema: '', role: 'Administrátor', poznamka: '', stav: 'schváleno automaticky' });
+  for (let p = 1; p <= 95 && !ztr; p++)
+    if (globalThis.slevaVyhodnot(z.zakladCena, z.zakladNaklad, { procenta: p }, NAST_SL).ztrata) ztr = p;
+  test('#341: příprava — hranice marže i ztráty se daly dopočítat', pod > 0 && ztr > pod, JSON.stringify([z, pod, ztr]));
+  const auto = (p) => ({ procenta: p, schema: '', role: 'Obchodník', poznamka: '', stav: 'schváleno automaticky' });
   const podvrhM = zakazkaCislo('2026 - OPR - CN - 0971');
   podvrhM.varianty[0].data.sleva = auto(pod);
-  const odp = await post(zakazky, 'http://x/api/zakazky', { zakazka: podvrhM }, cAdmin);
+  const odp = await post(zakazky, 'http://x/api/zakazky', { zakazka: podvrhM }, cObch);
   const telo = await odp.json();
-  test('#341: podmaržovou slevu „schváleno automaticky" server neuloží ani administrátorovi (403)',
-    odp.status === 403 && /minimální marži/.test(telo.chyba || ''), odp.status + ' ' + JSON.stringify(telo));
+  test('#341/SM8: slevu pod mezí marže „schváleno automaticky" od obchodníka server neuloží (403)',
+    odp.status === 403 && /mezí marže/.test(telo.chyba || ''), odp.status + ' ' + JSON.stringify(telo));
   const ulozeno = await get(zakazky, 'http://x/api/zakazky?soubor=2026-OPR-CN-0971.json', cAdmin);
   test('#341: odmítnutá zakázka v databázi nevznikla', ulozeno.status === 404, 'vrátil ' + ulozeno.status);
+  test('SM8: vedoucí pod mezí ve svém stropu uloží „schváleno automaticky" (200)',
+    (await post(zakazky, 'http://x/api/zakazky', { zakazka: podvrhM }, UCTY['Vedoucí'].cookie)).status === 200);
   const ok = zakazkaCislo('2026 - OPR - CN - 0972');
   ok.varianty[0].data.sleva = auto(pod - 1);
-  test('#341: sleva těsně nad minimem se uloží',
-    (await post(zakazky, 'http://x/api/zakazky', { zakazka: ok }, cAdmin)).status === 200);
+  test('#341: sleva těsně nad mezí se obchodníkovi uloží automaticky',
+    (await post(zakazky, 'http://x/api/zakazky', { zakazka: ok }, cObch)).status === 200);
   const zam = zakazkaCislo('2026 - OPR - CN - 0973');
-  zam.varianty[0].data.sleva = { ...auto(pod), stav: 'zamítnuto', zamitl: '' };
-  test('#341: automaticky zamítnutá podmaržová sleva se uloží (do ceny se nepropíše)',
+  zam.varianty[0].data.sleva = { ...auto(ztr), stav: 'zamítnuto', zamitl: '' };
+  test('#341: automaticky zamítnutá ztrátová sleva se uloží (do ceny se nepropíše)',
     (await post(zakazky, 'http://x/api/zakazky', { zakazka: zam }, cObch)).status === 200);
-  /* Zpět na nastavení sady B2 (minimum vypnuté): další sady ukládají slevu
-   * 6 % nad zkušebním ceníkem a prověřují jiné věci než marži. */
+  /* SM8: schválení pod mezí jen vedení, i když má obchodník strop. */
+  const ceka = zakazkaCislo('2026 - OPR - CN - 0974');
+  ceka.varianty[0].data.sleva = { ...auto(pod), stav: 'čeká na schválení', podMezi: true };
+  test('SM8: žádost pod mezí („čeká") obchodník uloží',
+    (await post(zakazky, 'http://x/api/zakazky', { zakazka: ceka }, cObch)).status === 200);
+  const schv = (await (await get(zakazky, 'http://x/api/zakazky?soubor=2026-OPR-CN-0974.json', cAdmin)).json()).zakazka;
+  Object.assign(schv.varianty[0].data.sleva, { stav: 'schváleno', schvalenoProc: pod, schvalil: 'já', schvalilRole: 'Administrátor' });
+  delete schv.varianty[0].data.sleva.podMezi;
+  const odpO = await post(zakazky, 'http://x/api/zakazky', { zakazka: schv }, cObch);
+  const teloO = await odpO.json();
+  test('SM8: obchodník (i s neomezeným stropem) slevu pod mezí neschválí (403)',
+    odpO.status === 403 && /vedoucí nebo administrátor/.test(teloO.chyba || ''), odpO.status + ' ' + JSON.stringify(teloO));
+  const odpV = await post(zakazky, 'http://x/api/zakazky', { zakazka: schv }, UCTY['Vedoucí'].cookie);
+  const poV = (await (await get(zakazky, 'http://x/api/zakazky?soubor=2026-OPR-CN-0974.json', cAdmin)).json()).zakazka;
+  test('SM8: vedoucí slevu pod mezí schválí a server zapíše roli schvalovatele z relace',
+    odpV.status === 200 && poV.varianty[0].data.sleva.stav === 'schváleno'
+    && poV.varianty[0].data.sleva.schvalilRole === 'Vedoucí', odpV.status + ' ' + JSON.stringify(poV.varianty[0].data.sleva));
+  const ztrZ = zakazkaCislo('2026 - OPR - CN - 0978');
+  ztrZ.varianty[0].data.sleva = { ...auto(ztr) };
+  const odpZ = await post(zakazky, 'http://x/api/zakazky', { zakazka: ztrZ }, cAdmin);
+  const teloZ = await odpZ.json();
+  test('SM8: ztrátovou slevu server neuloží ani administrátorovi (403)',
+    odpZ.status === 403 && /náklady/.test(teloZ.chyba || ''), odpZ.status + ' ' + JSON.stringify(teloZ));
+  /* Zpět na nastavení sady B2 (minimum vypnuté, ukázkové stropy): další sady
+   * ukládají slevu 6 % nad zkušebním ceníkem a prověřují jiné věci než marži. */
   await post(program, 'http://x/api/program',
-    { cenik: cenikJinak(), cenikProj: ZC.zkusebniCenikProj(), slevy: { ...NAST_SL, minMarze: 0 } }, cAdmin);
+    { cenik: cenikJinak(), cenikProj: ZC.zkusebniCenikProj(),
+      slevy: { minMarze: 0, stropy: { 'Obchodník': 0.03, 'Vedoucí': 0.10, 'Administrátor': 1 } } }, cAdmin);
 }
 
 console.log('\n===== #340 (P1): TYPY POLÍ ZAKÁZKY HLÍDÁ SERVER =====\n');
@@ -3504,7 +3535,8 @@ test('vedoucí vidí totéž co obchodník',
 const REJ_KLICE = ['klic', 'cislo', 'nazevAkce', 'variantaId', 'variantaNazev',
   'cast', 'ridici', 'zamceno', 'upraveno', 'sleva'];
 const REJ_SLEVA = ['procenta', 'role', 'schema', 'poznamka', 'stav', 'schvalil', 'schvalilKdy',
-  'schvalenoProc', 'zamitl', 'zamitlKdy', 'zamitnutoProc', 'zamitnutoDuvod'];
+  'schvalenoProc', 'zamitl', 'zamitlKdy', 'zamitnutoProc', 'zamitnutoDuvod',
+  'podMezi'];   // SM8 #864: příznak bez čísla — o žádosti rozhodne jen vedení
 const naviec = [];
 rejVse.zadosti.forEach((z) => {
   Object.keys(z).forEach(k => { if (!REJ_KLICE.includes(k)) naviec.push(k); });

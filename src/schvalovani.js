@@ -39,9 +39,18 @@
  *
  * ZAMÍTNUTÍ VÝPOČTEM vs. ZAMÍTNUTÍ ČLOVĚKEM
  * Stav „zamítnuto" má dvě příčiny, které vypadají stejně, ale znamenají něco
- * jiného: sleva pod minimální marží (to říká výpočet a nikdo to nepřebije)
- * a sleva odmítnutá nadřízeným (rozhodnutí, které jde vzít zpět). Rozlišuje
- * je právě `zamitnutoProc` — a záložka podle toho píše jiné vysvětlení.
+ * jiného: sleva, po které by cena klesla pod náklady (ztráta — to říká výpočet
+ * a nikdo to nepřebije), a sleva odmítnutá nadřízeným (rozhodnutí, které jde
+ * vzít zpět). Rozlišuje je právě `zamitnutoProc` — a záložka podle toho píše
+ * jiné vysvětlení.
+ *
+ * MEZ MARŽE (SM8 #864, J. V. 3. 12. 2026)
+ * Do 3. 12. 2026 končila „zamítnuto" i sleva pod minimální marží. Nově taková
+ * sleva čeká na schválení s příznakem `podMezi` (kategorie `podMarzi`) a
+ * rozhodnout o ní smí jen vedení (SLEVA_ROLE_POD_MEZI v sleva.js), i kdyby
+ * jiná role měla strop i právo schvalovat nad strop. Schválení nese roli
+ * schvalovatele (`schvalilRole`, razí server); po poklesu marže pod mez drží
+ * jen schválení od vedení.
  * ============================================================ */
 
 /* Jména stavů jsou textová a ukládají se do zakázky — nikdy je nepřejmenovávat,
@@ -54,14 +63,15 @@ const SCHV_ZAMITNUTO = 'zamítnuto';
 
 /* Pořadí kategorií v pracovním seznamu: nahoru patří to, co čeká na člověka,
  * dolů hotové věci. Záložka je pracovní seznam, ne archiv. */
-const SCHV_PORADI = { ceka: 0, zamitnuto: 1, podMarzi: 2, schvaleno: 3, auto: 4, bez: 5 };
+const SCHV_PORADI = { ceka: 0, podMarzi: 1, zamitnuto: 2, ztrata: 3, schvaleno: 4, auto: 5, bez: 6 };
 
 const SCHV_POPIS = {
   ceka: 'čeká na rozhodnutí',
   schvaleno: 'schváleno nadřízeným',
   auto: 'schváleno automaticky (do stropu role)',
   zamitnuto: 'zamítnuto nadřízeným',
-  podMarzi: 'nelze schválit – pod minimální marží',
+  podMarzi: 'pod mezí marže – rozhodne vedoucí nebo administrátor',
+  ztrata: 'zamítnuto – cena po slevě pod náklady',
   bez: 'bez slevy',
 };
 
@@ -70,11 +80,11 @@ const SCHV_POPIS = {
 function schvalovaniKategorie(sleva) {
   if (!sleva || !(+sleva.procenta > 0)) return 'bez';
   switch (sleva.stav) {
-    case SCHV_CEKA: return 'ceka';
+    case SCHV_CEKA: return sleva.podMezi ? 'podMarzi' : 'ceka';
     case SCHV_SCHVALENO: return 'schvaleno';
     case SCHV_AUTO: return 'auto';
     case SCHV_ZAMITNUTO:
-      return sleva.zamitnutoProc === +sleva.procenta ? 'zamitnuto' : 'podMarzi';
+      return sleva.zamitnutoProc === +sleva.procenta ? 'zamitnuto' : 'ztrata';
     default: return 'bez';
   }
 }
@@ -86,9 +96,18 @@ function schvalovaniStrop(role, nast) {
   return st[role] != null ? Math.max(0, +st[role] || 0) : 0;
 }
 
-/* Smí `role` rozhodnout o slevě `procenta` (v %)? */
-function schvalovaniSmiRozhodnout(role, procenta, nast) {
+/* Role, které smějí rozhodnout o slevě pod mezí marže (SM8 #864). Jediný
+ * zdroj je SLEVA_ROLE_POD_MEZI v sleva.js; záloha jen pro prostředí bez něj. */
+function schvalovaniRolePodMezi(role) {
+  const sez = (typeof SLEVA_ROLE_POD_MEZI !== 'undefined') ? SLEVA_ROLE_POD_MEZI : ['Vedoucí', 'Administrátor'];
+  return !!role && sez.indexOf(role) >= 0;
+}
+
+/* Smí `role` rozhodnout o slevě `procenta` (v %)? `podMez` = sleva je pod
+ * mezí marže: pak navíc jen vedení (SM8 #864), i s dostatečným stropem. */
+function schvalovaniSmiRozhodnout(role, procenta, nast, podMez) {
   if (!role) return false;
+  if (podMez && !schvalovaniRolePodMezi(role)) return false;
   if (role === 'Administrátor') return true;
   const p = Math.max(0, +procenta || 0) / 100;
   return p <= schvalovaniStrop(role, nast) + 1e-9;
@@ -96,9 +115,9 @@ function schvalovaniSmiRozhodnout(role, procenta, nast) {
 
 /* Které role žádost odklepnou. Seznam rolí se předává, aby modul nezávisel
  * na NAST (v testech i na serveru je jiné). */
-function schvalovaniKdoMuze(procenta, nast, role) {
+function schvalovaniKdoMuze(procenta, nast, role, podMez) {
   return (Array.isArray(role) ? role : [])
-    .filter(r => schvalovaniSmiRozhodnout(r, procenta, nast));
+    .filter(r => schvalovaniSmiRozhodnout(r, procenta, nast, podMez));
 }
 
 /* Odstraní stopu ručního zamítnutí. Používá se všude, kde zamítnutí přestává
@@ -108,7 +127,7 @@ function schvalovaniSmazZamitnuti(sleva) {
   sleva.zamitl = ''; sleva.zamitlKdy = ''; sleva.zamitnutoDuvod = '';
 }
 function schvalovaniSmazSchvaleni(sleva) {
-  delete sleva.schvalenoProc;
+  delete sleva.schvalenoProc; delete sleva.schvalilRole;
   sleva.schvalil = ''; sleva.schvalilKdy = '';
 }
 
@@ -123,23 +142,40 @@ function schvalovaniPrepocti(sleva, v) {
   if (!(p > 0)) {
     sleva.stav = SCHV_BEZ;
     schvalovaniSmazSchvaleni(sleva); schvalovaniSmazZamitnuti(sleva);
+    delete sleva.podMezi;
     return sleva;
   }
   if (!v) return sleva;
-  if (v.podMarzi) {
-    /* Pod minimální marží nemá co držet ani schválení, ani zamítnutí člověkem:
-     * důvod je jinde a záložka ho musí pojmenovat správně. */
+  /* „Zamítnuto výpočtem" = zamítnutí bez jména (dřív pod minimální marží,
+   * od SM8 ztráta). Ruční zamítnutí má vždy jméno. */
+  const zamitnutoVypoctem = sleva.stav === SCHV_ZAMITNUTO && !sleva.zamitl;
+  if (v.ztrata) {
+    /* Ztráta (cena po slevě pod náklady) nemá co držet ani schválení, ani
+     * zamítnutí člověkem: důvod je jinde a záložka ho musí pojmenovat správně. */
     sleva.stav = SCHV_ZAMITNUTO;
+    schvalovaniSmazSchvaleni(sleva); schvalovaniSmazZamitnuti(sleva);
+    delete sleva.podMezi;
+    return sleva;
+  }
+  if (v.podMarzi) sleva.podMezi = true; else delete sleva.podMezi;
+  if (sleva.stav === SCHV_SCHVALENO && sleva.schvalenoProc === p) {
+    /* Pod mezí marže drží jen schválení od vedení. Schválení nad strop
+     * z doby, kdy marže mez ještě splňovala, pokles nekryje → znovu čeká. */
+    if (!v.podMarzi || schvalovaniRolePodMezi(sleva.schvalilRole)) return sleva;   // drž schválení
+    sleva.stav = SCHV_CEKA;
     schvalovaniSmazSchvaleni(sleva); schvalovaniSmazZamitnuti(sleva);
     return sleva;
   }
-  if (sleva.stav === SCHV_SCHVALENO && sleva.schvalenoProc === p) return sleva;   // drž schválení
   if (sleva.stav === SCHV_ZAMITNUTO && sleva.zamitnutoProc === p) return sleva;   // drž zamítnutí
   /* Sem se dojde jen tehdy, když rozhodnutí k současnému procentu nesedí —
    * typicky když obchodník po schválení slevu zvedl. Stopa po starém
    * rozhodnutí se maže celá: jméno schvalovatele u žádosti, o které se teprve
-   * rozhoduje, by v seznamu i v zakázce tvrdilo něco, co nikdo neodklepl. */
-  sleva.stav = v.stav;
+   * rozhoduje, by v seznamu i v zakázce tvrdilo něco, co nikdo neodklepl.
+   *   Sleva dřív „zamítnutá výpočtem" (do SM8 pod minimální marží) se přepočte
+   * podle nových pravidel, ale sama se neschválí (J. V. 3. 12. 2026, bod 5):
+   * místo „schváleno automaticky" čeká. Změna procent v kartě stav uvolní
+   * (slevaNastav), takže nově zadaná sleva se posoudí od začátku. */
+  sleva.stav = (zamitnutoVypoctem && v.stav === SCHV_AUTO) ? SCHV_CEKA : v.stav;
   schvalovaniSmazSchvaleni(sleva);
   schvalovaniSmazZamitnuti(sleva);
   return sleva;
@@ -147,13 +183,16 @@ function schvalovaniPrepocti(sleva, v) {
 
 /* ---------- rozhodnutí ---------- */
 
-function schvalovaniSchval(sleva, kdo, kdy) {
+/* `role` = role schvalovatele (SM8 #864): pod mezí marže drží schválení jen
+ * od vedení. Na serveru ji přepíše role relace. */
+function schvalovaniSchval(sleva, kdo, kdy, role) {
   if (!sleva) return sleva;
   schvalovaniSmazZamitnuti(sleva);
   sleva.stav = SCHV_SCHVALENO;
   sleva.schvalenoProc = +sleva.procenta || 0;
   sleva.schvalil = kdo || 'nadřízený';
   sleva.schvalilKdy = kdy || new Date().toISOString();
+  if (role) sleva.schvalilRole = String(role); else delete sleva.schvalilRole;
   return sleva;
 }
 
@@ -224,14 +263,17 @@ function schvalovaniZaznam(varianta, vypocet, nast, role, cast) {
     cenaPredSlevou: d ? d.cenaPoSleve + d.slevaKc : null,
     cenaPoSleve: d ? d.cenaPoSleve : null,
     marzePoSleve: d ? d.marzePoSleve : null,
-    podMarzi: d ? d.podMarzi : false,
+    podMarzi: d ? d.podMarzi : kat === 'podMarzi',
+    ztrata: d ? !!d.ztrata : kat === 'ztrata',
+    pMez: d ? d.pMez : null,
     nadStrop: d ? d.nadStrop : false,
     schvalil: String((sl && sl.schvalil) || ''),
     schvalilKdy: String((sl && sl.schvalilKdy) || ''),
     zamitl: String((sl && sl.zamitl) || ''),
     zamitlKdy: String((sl && sl.zamitlKdy) || ''),
     zamitnutoDuvod: String((sl && sl.zamitnutoDuvod) || ''),
-    kdoMuze: schvalovaniKdoMuze(procenta, nast, role || SCHV_ROLE_VYCHOZI),
+    kdoMuze: schvalovaniKdoMuze(procenta, nast, role || SCHV_ROLE_VYCHOZI,
+      d ? d.podMarzi : !!(sl && sl.podMezi)),
   };
 }
 
@@ -339,6 +381,7 @@ function schvalovaniZaznamRejstrik(polozka) {
     strop: null, minMarze: null, slevaKc: null,
     cenaPredSlevou: null, cenaPoSleve: null, marzePoSleve: null,
     podMarzi: kat === 'podMarzi',
+    ztrata: kat === 'ztrata',
     nadStrop: kat === 'ceka',
     schvalil: String(sl.schvalil || ''),
     schvalilKdy: String(sl.schvalilKdy || ''),
@@ -376,7 +419,7 @@ const SCHV_REJSTRIK_VYJIMKA_POVOLENO = ['stav', 'polozek', 'pasu', 'pozadal', 'p
   'schvalil', 'schvalilKdy', 'zamitl', 'zamitlKdy', 'zamitnutoDuvod'];
 const SCHV_REJSTRIK_SLEVA_POVOLENO = ['procenta', 'role', 'schema', 'poznamka', 'stav',
   'schvalil', 'schvalilKdy', 'schvalenoProc', 'zamitl', 'zamitlKdy', 'zamitnutoProc',
-  'zamitnutoDuvod'];
+  'zamitnutoDuvod', 'podMezi'];
 
 function schvalovaniRejstrikNeznameKlice(zadosti) {
   const spatne = [];
@@ -393,7 +436,7 @@ function schvalovaniRejstrikNeznameKlice(zadosti) {
 }
 
 function schvalovaniSouhrn(seznam) {
-  const out = { celkem: 0, ceka: 0, schvaleno: 0, auto: 0, zamitnuto: 0, podMarzi: 0 };
+  const out = { celkem: 0, ceka: 0, schvaleno: 0, auto: 0, zamitnuto: 0, podMarzi: 0, ztrata: 0 };
   (Array.isArray(seznam) ? seznam : []).forEach(z => {
     out.celkem++;
     if (out[z.kategorie] != null) out[z.kategorie]++;
@@ -417,11 +460,15 @@ function schvalovaniSouhrn(seznam) {
  * automaticky" je také tvrzení, že sleva je ve stropu — server ho ověří
  * proti stropu role TOHO, KDO UKLÁDÁ. Razítko `schvalil`/`zamitl` (+ e-mail)
  * píše server z relace, nikdy z těla požadavku. Zamítnutí bez jména
- * (`zamitl: ''`) je automatické „pod minimální marží" a nehlídá se tady —
- * marži server nepočítá; propsat ho do ceny stejně nejde (slevaPlati).
+ * (`zamitl: ''`) je automatické (ztráta, dřív pod minimální marží) a nehlídá
+ * se tady; propsat ho do ceny stejně nejde (slevaPlati).
  *
  * Vrací { ok:true } nebo { ok:false, chyba } a v `nova` doplní razítka.
- * `relace` = { email, jmeno, role }, `nast` = program.db.slevy (stropy). */
+ * `relace` = { email, jmeno, role }, `nast` = program.db.slevy (stropy).
+ * `podMez(v, cast)` (SM8 #864, volitelné) = je sleva té části pod mezí marže
+ * (server ji spočítá jádrem, schvalovaniPodMezi): rozhodnutí pak smí jen
+ * vedení a schválení, které prohlížeč kvůli poklesu marže vrátil na „čeká",
+ * se uložením nevrací. Bez `podMez` se mez neposuzuje (starší volání). */
 /* `bezCasu` (B105, 13. 10. 2026): čas rozhodnutí razí server, takže se do
  * porovnání „je to pořád totéž rozhodnutí" nepočítá — prohlížeč drží svůj
  * čas z okamžiku kliknutí až do příštího načtení. */
@@ -443,9 +490,9 @@ function schvalovaniKdyBlizko(kdy, ted) {
     && Math.abs(a - b) <= SCHV_KDY_TOLERANCE_MS;
 }
 /* Pole rozhodnutí, která se u vrácené žádosti obnoví z uložené verze. */
-const SCHV_ROZHODNUTI_POLE = ['stav', 'schvalenoProc', 'schvalil', 'schvalilKdy', 'schvalilEmail',
+const SCHV_ROZHODNUTI_POLE = ['stav', 'schvalenoProc', 'schvalil', 'schvalilKdy', 'schvalilEmail', 'schvalilRole',
                               'zamitnutoProc', 'zamitl', 'zamitlKdy', 'zamitlEmail', 'zamitnutoDuvod'];
-function schvalovaniServerKontrola(stara, nova, relace, nast) {
+function schvalovaniServerKontrola(stara, nova, relace, nast, podMez) {
   relace = relace || {};
   const role = relace.role || '';
   const jmeno = (relace.jmeno || relace.email || '') + (role ? ' (' + role + ')' : '');
@@ -476,6 +523,12 @@ function schvalovaniServerKontrola(stara, nova, relace, nast) {
       else if (ulozene && ulozene.role != null) sl.role = ulozene.role;
       const klicNovy = schvalovaniRozhodnutiKlic(sl, true);
       const klicUlozeny = schvalovaniRozhodnutiKlic(ulozene, true);
+      /* Pod mezí marže (SM8 #864) — počítá se líně, jen když je potřeba. */
+      let pod = null;
+      const jePodMezi = () => {
+        if (pod === null) pod = typeof podMez === 'function' ? !!podMez(v, cast === 'slevaProj' ? 'proj' : 'ock') : false;
+        return pod;
+      };
       if (klicNovy && klicNovy === klicUlozeny) {                               // beze změny
         /* Rozhodnutí zůstává celé tak, jak ho uložil server — čas (B105),
          * e-mail i důvod zamítnutí (revize 13. 10.: e-mail a důvod šly
@@ -489,6 +542,9 @@ function schvalovaniServerKontrola(stara, nova, relace, nast) {
         if (!schvalovaniSmiRozhodnout(role, p, nast))
           return { ok: false, chyba: 'Slevu ' + p + ' % smí schválit nebo zamítnout jen '
             + 'nadřízený s dostatečným stropem; role ' + (role || '?') + ' na to právo nemá.' };
+        if (!schvalovaniSmiRozhodnout(role, p, nast, jePodMezi()))
+          return { ok: false, chyba: 'Sleva ' + p + ' % je pod firemní mezí marže — schválit nebo '
+            + 'zamítnout ji smí jen vedoucí nebo administrátor; role ' + (role || '?') + ' na to právo nemá.' };
         /* ČAS ROZHODNUTÍ HLÍDÁ SERVER (B105, audit 9. 9. 2026). Dřív se bral
          * čas z prohlížeče, ať byl jakýkoli — rozhodnutí šlo antedatovat
          * (třeba před odeslání nabídky). Čas z prohlížeče se přijme jen
@@ -499,8 +555,12 @@ function schvalovaniServerKontrola(stara, nova, relace, nast) {
         const kdy = (k) => schvalovaniKdyBlizko(sl[k], ted) ? sl[k] : ted;
         if (sl.stav === SCHV_SCHVALENO) {
           sl.schvalil = jmeno; sl.schvalilEmail = relace.email || ''; sl.schvalilKdy = kdy('schvalilKdy');
+          /* Role schvalovatele z relace (SM8 #864) — pod mezí marže drží
+           * schválení jen od vedení; klientskému údaji se nevěří. */
+          if (role) sl.schvalilRole = role; else delete sl.schvalilRole;
         } else {
           sl.zamitl = jmeno; sl.zamitlEmail = relace.email || ''; sl.zamitlKdy = kdy('zamitlKdy');
+          delete sl.schvalilRole;
         }
         continue;
       }
@@ -515,13 +575,26 @@ function schvalovaniServerKontrola(stara, nova, relace, nast) {
        * pod minimální marží (bez jména) — sleva tím do ceny nejde, takže je
        * to bezpečný směr a uložení se nesmí zastavit o kontrolu marže. */
       const podMarzi = sl.stav === SCHV_ZAMITNUTO && !sl.zamitl && ulozene && ulozene.stav === SCHV_SCHVALENO;
-      if (klicUlozeny && !zmenaProc && !podMarzi && !schvalovaniSmiRozhodnout(role, p, nast)) {
+      /* SM8 #864: schválení, které nekryje pokles marže pod mez (neschválilo
+       * ho vedení), prohlížeč vrátí na „čeká". I to je bezpečný směr — ale
+       * jen když server pokles sám potvrdí, jinak by tudy šlo B101 obejít. */
+      const padMez = sl.stav === SCHV_CEKA && ulozene && ulozene.stav === SCHV_SCHVALENO
+        && !schvalovaniRolePodMezi(ulozene.schvalilRole) && jePodMezi();
+      if (klicUlozeny && !zmenaProc && !podMarzi && !padMez && !schvalovaniSmiRozhodnout(role, p, nast)) {
         SCHV_ROZHODNUTI_POLE.forEach(k => {
           if (ulozene[k] !== undefined) sl[k] = ulozene[k]; else delete sl[k];
         });
         continue;
       }
       const autoBezeZmeny = !!ulozene && ulozene.stav === SCHV_AUTO && (+ulozene.procenta || 0) === p;
+      /* Sleva dřív „zamítnutá výpočtem" se bez změny procent sama neschválí
+       * (SM8 #864, bod 5; zrcadlo schvalovaniPrepocti) — čeká na rozhodnutí. */
+      if (sl.stav === SCHV_AUTO && p > 0 && !zmenaProc && ulozene
+          && ulozene.stav === SCHV_ZAMITNUTO && !ulozene.zamitl) {
+        sl.stav = SCHV_CEKA;
+        SCHV_ROZHODNUTI_POLE.forEach(k => { if (k !== 'stav') delete sl[k]; });
+        continue;
+      }
       /* CIZÍ ŽÁDOST SE ULOŽENÍM NESCHVÁLÍ (P1 / K16-N74). Obchodník uložil
        * 10 % jako „čeká"; vedoucí zakázku jen otevřel, jeho prohlížeč stav
        * přepočítal na „schváleno automaticky" a uložení ho zapsalo — bez
@@ -547,9 +620,14 @@ function schvalovaniServerKontrola(stara, nova, relace, nast) {
  * testu 24. 9. 2026). schvalovaniServerKontrola hlídá jen strop role —
  * marži nepočítala, takže upravený klient uložil „schváleno automaticky"
  * (nebo si nechal schválit) slevu, po které nabídka klesne pod firemní
- * minimum. Prohlížeč takovou slevu sám nikdy neuloží jako platnou
- * (schvalovaniPrepocti ji přepne na „zamítnuto"), takže tahle kontrola
- * poctivého obchodníka nezastaví — leda by měl načtené starší nastavení slev.
+ * minimum.
+ *
+ * OD SM8 #864 (J. V. 3. 12. 2026) je minimum MEZ SCHVALOVÁNÍ, ne zákaz:
+ *  – ztráta (marže pod SLEVA_MEZ_ZTRATY, cena po slevě pod náklady) —
+ *    platná sleva nesmí projít nikomu;
+ *  – pod mezí marže platí sleva jen „schváleno automaticky" od vedení ve
+ *    stropu své role (role slevy = role relace, která procenta zadala),
+ *    nebo „schváleno" se `schvalilRole` z vedení (razí server).
  *
  * Server spočítá základ TÉ ČÁSTI stejně jako prohlížeč (slevaZaklad
  * v ui/common.js): OCK = souhrn.zakladCena / zakladNaklad, PROJ =
@@ -576,9 +654,25 @@ function schvalovaniZakladCasti(v, jekly, cast) {
     return { zakladCena: r.souhrn.zakladCena, zakladNaklad: r.souhrn.zakladNaklad };
   } catch (e) { return null; }
 }
+/* Vyhodnocení slevy jedné strany na serveru; null = nejde spočítat. */
+function schvalovaniVyhodnotCast(v, jekly, cast, nast) {
+  const sl = v && v.data ? v.data[cast === 'proj' ? 'slevaProj' : 'sleva'] : null;
+  if (!sl || !(+sl.procenta > 0)) return null;
+  const z = schvalovaniZakladCasti(v, jekly, cast);
+  if (!z || !isFinite(z.zakladCena) || !isFinite(z.zakladNaklad)) return null;
+  return slevaVyhodnot(z.zakladCena, z.zakladNaklad, sl, nast || {});
+}
+/* Je sleva strany pod mezí marže? Pro serverovou kontrolu rozhodnutí
+ * (schvalovaniServerKontrola, `podMez`). Nejde-li spočítat, bere se ANO —
+ * o takové slevě pak rozhoduje jen vedení (bezpečný směr). */
+function schvalovaniPodMezi(v, jekly, cast, nast) {
+  const sl = v && v.data ? v.data[cast === 'proj' ? 'slevaProj' : 'sleva'] : null;
+  if (!sl || !(+sl.procenta > 0)) return false;
+  const d = schvalovaniVyhodnotCast(v, jekly, cast, nast);
+  return d ? !!d.podMarzi : true;
+}
 function schvalovaniServerMarze(stara, nova, jekly, nast) {
   nast = nast || {};
-  if (!(+nast.minMarze > 0)) return { ok: true };                 // minimum nenastavené — není co hlídat
   const stare = (stara && Array.isArray(stara.varianty)) ? stara.varianty : [];
   const zamcena = (v) => !!(v && v.zamek && v.zamek.zamceno);
   for (const v of ((nova && Array.isArray(nova.varianty)) ? nova.varianty : [])) {
@@ -602,22 +696,28 @@ function schvalovaniServerMarze(stara, nova, jekly, nast) {
  * se tehdy neposuzovala a po vypnutí příznaku by vyšla dotiskem. */
 function schvalovaniMarzeCasti(v, jekly, cast, nast) {
   nast = nast || {};
-  if (!(+nast.minMarze > 0) || !v || !v.data) return '';
+  if (!v || !v.data) return '';
   const sl = v.data[cast === 'proj' ? 'slevaProj' : 'sleva'];
   if (!slevaPlati(sl)) return '';
-  const z = schvalovaniZakladCasti(v, jekly, cast);
-  if (!z || !isFinite(z.zakladCena) || !isFinite(z.zakladNaklad)) return '';
-  if (!slevaVyhodnot(z.zakladCena, z.zakladNaklad, sl, nast).podMarzi) return '';
-  return 'Sleva ' + (+sl.procenta || 0) + ' % ('
+  const d = schvalovaniVyhodnotCast(v, jekly, cast, nast);
+  if (!d) return '';
+  const kde = 'Sleva ' + (+sl.procenta || 0) + ' % ('
     + (cast === 'proj' ? 'projekční práce' : 'výtahová šachta') + ', varianta „'
-    + String(v.nazev || v.id) + '") by stlačila nabídku pod firemní minimální marži, '
-    + 'takže ji nejde schválit ani propsat do ceny.';
+    + String(v.nazev || v.id) + '")';
+  if (d.ztrata)
+    return kde + ' by srazila cenu pod náklady (ztráta), takže ji nejde schválit ani propsat do ceny.';
+  if (!d.podMarzi) return '';
+  /* Pod mezí: auto jen vedení ve stropu, schválení jen od vedení. */
+  if (sl.stav === SCHV_AUTO && d.smiPodMez && !d.nadStrop) return '';
+  if (sl.stav === SCHV_SCHVALENO && schvalovaniRolePodMezi(sl.schvalilRole)) return '';
+  return kde + ' je pod firemní mezí marže — platí jen se schválením vedoucího nebo administrátora.';
 }
 
 if (typeof module !== 'undefined')
   module.exports = { SCHV_BEZ, SCHV_AUTO, SCHV_CEKA, SCHV_SCHVALENO, SCHV_ZAMITNUTO, SCHV_STAVY, schvalovaniKdyBlizko,
                      schvalovaniRozhodnutiKlic, schvalovaniServerKontrola,
                      schvalovaniZakladCasti, schvalovaniServerMarze, schvalovaniMarzeCasti,
+                     schvalovaniVyhodnotCast, schvalovaniPodMezi, schvalovaniRolePodMezi,
                      SCHV_PORADI, SCHV_POPIS, SCHV_ROLE_VYCHOZI,
                      schvalovaniKategorie, schvalovaniStrop, schvalovaniSmiRozhodnout,
                      schvalovaniKdoMuze, schvalovaniPrepocti,
