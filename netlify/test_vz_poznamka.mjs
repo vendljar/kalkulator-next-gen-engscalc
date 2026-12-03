@@ -277,9 +277,23 @@ let Z2, ID2;
   test('6 bez dealu: nic', (await uloz(sVz(null))).pdPoznamkaZakaznici === undefined && pozadavkyNotes().length === req);
 }
 
+/* MD5 (3. 12. 2026): pravidlo TEST (KLP2) ověřuje při PRVNÍM uložení s dealem název
+ * dealu v Pipedrive a při výpadku uložení odmítne (502, fail-closed). Oddíl 7 hlídá,
+ * že selhání POZNÁMEK dealu uložení nezastaví — deal se proto uloží ještě před
+ * výpadkem (bez dalších zákazníků a šachet = bez poznámek), zbytek až při výpadku. */
+async function sVzDealemPredVypadkem(dealId, volby = {}) {
+  const z = sVz(dealId, volby);
+  const z0 = kopie(z);
+  delete z0.dalsiZakaznici; delete z0.vzRidici; z0.varianty[0].data.ock.dalsi = [];
+  const t = await uloz(z0);
+  if (t.status !== 200 || t.pdPoznamka === 'zalozeno' || t.pdPoznamkaZakaznici === 'zalozeno') throw new Error('příprava s dealem ' + JSON.stringify(t));
+  z.uloRazitko = z0.uloRazitko;
+  return z;
+}
+
 /* 7) výpadek, strop, časový limit, společný rozpočet */
 {
-  const z = sVz(dealy[8]);
+  const z = await sVzDealemPredVypadkem(dealy[8]);
   /* BZ (B235): první zápis do dealu nejdřív deal přečte (ověření vazby) —
    * počítají se všechny požadavky do Pipedrive: čtení organizace dealu (VZ T1)
    * a čtení dealu k ověření, každé jednou, bez opakování a bez zápisu. */
@@ -306,7 +320,7 @@ let Z2, ID2;
     && (await G.__TEST_ULOZISTE('pd_cache').cti('strop:poznamka:deal:' + dealy[8])) === null, s);
   /* visi: obě poznámky hlásí chybu a celé uložení se vejde do rozpočtu */
   await vypinac({ viceSachet: true });
-  const z2 = sVz(dealy[9], { sachty: true });
+  const z2 = await sVzDealemPredVypadkem(dealy[9], { sachty: true });
   SIM.pdSimNastav({ scenar: 'visi' });
   const t0 = Date.now();
   const t3 = await uloz(z2);

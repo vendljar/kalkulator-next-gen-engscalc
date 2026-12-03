@@ -71,6 +71,25 @@ export function pdNavazaniObsazeno({ deal, soubor, indexSoubor, indexPdDeal, odk
   return null;
 }
 
+/* #866 (MD5, alias I1 revize KLP2): DRUHÁ KALKULACE K TÉMUŽ DEALU PŘES ULOŽENÍ.
+ * Přečíslování (cnZmenaPosud „potvrdit“) uloží kalkulaci pod novým jménem jako
+ * NOVÝ soubor a původní zůstane — nový soubor si nesl `pdDealId` téhož dealu
+ * a k jednomu dealu vznikly dvě kalkulace. Kopie (zakazkaDuplikuj) deal maže už
+ * od #447. Tady stejná podmínka jako „obsazeno“ u navázání (pdNavazaniObsazeno):
+ * rejstřík webhooku deal → soubor míří na JINÝ soubor, který deal pořád nese.
+ * Platí pro všechny role (vzor KLP2 N2 — kopie / přejmenování na nový soubor
+ * číslo ani deal nepřevezme); deal se přepojuje jen akcí „Navázat na deal…“.
+ * Uložená kalkulace, která deal už nesla, se neposuzuje (null). */
+export function pdUlozeniDealObsazeny({ deal, soubor, dealUlozene, indexSoubor, indexPdDeal, cisloJine }) {
+  const d = String(deal || '');
+  if (!d || String(dealUlozene || '') === d) return null;
+  if (!indexSoubor || indexSoubor === soubor || String(indexPdDeal || '') !== d) return null;
+  const jina = String(cisloJine || '').trim() || String(indexSoubor).replace(/\.json$/, '');
+  return odmitni(409, 'Neuloženo: deal ' + d + ' už drží kalkulace „' + jina + '“. Kalkulace pod jiným číslem (nový záznam) '
+    + 'by byla druhá k témuž dealu. Vraťte původní číslo nabídky, nebo u kalkulace „' + jina + '“ nejdřív zrušte vazbu na deal '
+    + '(Zrušit vazbu) — případně pro jiný deal založte kalkulaci tlačítkem Vygenerovat nabídku v novém dealu.', 'dealObsazeny');
+}
+
 /* Číslo řídící varianty, které navázání navrhne do CN dealu (P5, revize Fable):
  *   · zakázka s jedním zákazníkem a ODESLANOU (zamčenou) řídící variantou →
  *     číslo jako na papíře (variantaCisloDialog: zámek, u PROJ číslo PROJ, #825);

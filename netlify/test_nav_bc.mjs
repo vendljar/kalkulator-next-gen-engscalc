@@ -958,6 +958,47 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   delete process.env.PROSTREDI;
 }
 
+{
+  /* #866 (MD5, alias I1 revize KLP2): přečíslování kalkulace z webhooku na ruční řadu
+   * = nový soubor; nesl by pdDealId téhož dealu → dvě kalkulace na jeden deal.
+   * Server odmítne 409 dealObsazeny pro všechny role; nic nevznikne, deal beze změny. */
+  const { N, E } = await dealSPrazdnou();
+  uprav(E, (z) => { delete z.pdCerstva; z.varianty[0].data.cenik = ZC.zkusebniCenik(); z.varianty[0].data.proj.cenik = ZC.zkusebniCenikProj(); });
+  const pocetZ = () => [...pamet.keys()].filter((k) => k.startsWith('zakazky/z/')).length;
+  const p0 = pozadavky().length;
+  let i = 0;
+  for (const [kdo, c] of [['obchodník', cO], ['vedoucí', cV], ['administrátor', cA]]) {
+    const a = kopie(zakazka(E)); a.cislo = '2026 - OPR - CN - 07' + (70 + i++); delete a.uloRazitko; delete a.uloSoubor;
+    const pred = pocetZ();
+    const r = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a }, c)).json();
+    test('#866: ' + kdo + ' — přečíslování kalkulace z webhooku na ruční řadu (nový soubor s týmž dealem) → 409 dealObsazeny, nic nevzniklo',
+      !r.ok && r.kod === 'dealObsazeny' && pocetZ() === pred && String(r.chyba).includes('OPR-CN-' + N.id) && /Zrušit vazbu/.test(r.chyba), r);
+  }
+  test('#866: původní kalkulace deal drží dál, do Pipedrive se nic nezapsalo', zakazka(E).pdDealId === String(N.id) && zapisyOd(p0).length === 0, zapisyOd(p0));
+  /* Bez dealu se přečíslovaná kopie uloží (deal zůstává u původní). */
+  const b = kopie(zakazka(E)); b.cislo = '2026 - OPR - CN - 0779'; delete b.uloRazitko; delete b.uloSoubor; delete b.pdDealId;
+  const rb = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: b }, cO)).json();
+  test('#866: přečíslovaná kopie bez dealu → uloženo', rb.ok === true && !zakazka(rb.soubor).pdDealId, rb);
+  /* Ruční zadání téhož dealu u existující kalkulace (autor) → 409 dealObsazeny. */
+  const g = zakazka(rb.soubor); const c2 = kopie(g); c2.pdDealId = String(N.id);
+  const rc = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: c2, ocekavaneRazitko: g.uloRazitko }, cO)).json();
+  test('#866: autor zadá ručně deal, který drží jiná kalkulace → 409 dealObsazeny', !rc.ok && rc.kod === 'dealObsazeny' && !zakazka(rb.soubor).pdDealId, rc);
+  /* Původní kalkulace deal pustí (vazba zrušena) → přečíslovaná s dealem projde. */
+  uprav(E, (z) => { delete z.pdDealId; });
+  const d = kopie(zakazka(E)); d.cislo = '2026 - OPR - CN - 0780'; delete d.uloRazitko; delete d.uloSoubor; d.pdDealId = String(N.id);
+  const rd = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: d }, cA)).json();
+  test('#866: deal, který původní kalkulace už nenese → přečíslovaná s dealem uložena', rd.ok === true && zakazka(rd.soubor).pdDealId === String(N.id), rd);
+  /* Čistá funkce. */
+  const F = NAV.pdUlozeniDealObsazeny;
+  test('#866 čisté: týž deal jako v uložené verzi / index na sebe / index bez dealu → null',
+    F({ deal: '7', soubor: 'A', dealUlozene: '7', indexSoubor: 'B', indexPdDeal: '7' }) === null
+    && F({ deal: '7', soubor: 'A', dealUlozene: '', indexSoubor: 'A', indexPdDeal: '7' }) === null
+    && F({ deal: '7', soubor: 'A', dealUlozene: '', indexSoubor: 'B', indexPdDeal: '' }) === null
+    && F({ deal: '', soubor: 'A', indexSoubor: 'B', indexPdDeal: '7' }) === null);
+  const f1 = F({ deal: '7', soubor: 'A', dealUlozene: '', indexSoubor: 'B.json', indexPdDeal: '7' });
+  test('#866 čisté: index míří na jiný soubor s týmž dealem → 409 dealObsazeny (číslo ze jména souboru)', f1 && f1.status === 409 && f1.kod === 'dealObsazeny' && f1.chyba.includes('„B“'), f1);
+}
+
 puvodniLog('\nNAV-B/C přepojení a odpojení: ' + ok + ' OK, ' + fail + ' FAIL');
 if (fail) { for (const x of selhalo) puvodniLog('  ' + x); process.exit(1); }
 if (venku.length) { puvodniLog('síť: ' + venku.join(', ')); process.exit(1); }

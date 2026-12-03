@@ -263,9 +263,22 @@ let Z2, ID2;
   })());
 }
 
+/* MD5 (3. 12. 2026): pravidlo TEST (KLP2) ověřuje při PRVNÍM uložení s dealem název
+ * dealu v Pipedrive a při výpadku uložení odmítne (502, fail-closed). Oddíly 7 a 9
+ * hlídají, že selhání POZNÁMKY dealu uložení nezastaví — deal se proto uloží ještě
+ * před výpadkem (jedna šachta = bez poznámky), šachty se přidají až při výpadku. */
+async function sDealemPredVypadkem(dealId) {
+  const z = nova(true, dealId);
+  const dalsi = z.varianty[0].data.ock.dalsi; z.varianty[0].data.ock.dalsi = [];
+  const t = await uloz(z);
+  if (t.status !== 200 || t.pdPoznamka === 'zalozeno') throw new Error('příprava s dealem ' + JSON.stringify(t));
+  z.varianty[0].data.ock.dalsi = dalsi;
+  return z;
+}
+
 /* 7) Pipedrive selže → uložení projde s varováním, zápis se zopakuje */
 {
-  const z = nova(true, dealy[9]);
+  const z = await sDealemPredVypadkem(dealy[9]);
   /* BZ (B235): první zápis do dealu nejdřív deal přečte (ověření vazby,
    * pd_overeni.mjs) — při výpadku selže už to čtení. Počítají se proto všechny
    * požadavky do Pipedrive: pořád jediný, bez opakování. */
@@ -321,7 +334,7 @@ let Z2, ID2;
 
 /* 9) N2 — Pipedrive visí: časový limit, uložení projde s varováním */
 {
-  const z = nova(true, dealy[11]);
+  const z = await sDealemPredVypadkem(dealy[11]);
   SIM.pdSimNastav({ scenar: 'visi' });
   const t0 = Date.now();
   const t = await uloz(z);

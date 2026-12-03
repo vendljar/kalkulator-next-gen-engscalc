@@ -289,10 +289,13 @@ puvodniLog('\n===== OBSAZENÝ DEAL A ZAKÁZKA =====\n');
   r = await vazba({ soubor, akce: 'navazat-nahled', deal: String(d.id) }, cA);
   test('deal s cizím odkazem na kalkulaci 409 obsazeno', r.status === 409 && r.kod === 'obsazeno', r);
   /* Zakázka s jiným dealem (Controlling) a zakázka s živou vazbou. */
-  const s2 = await novaZakazka('jiný deal', (z) => { z.pdDealId = '1005'; });
+  /* MD5 #866: deal 1005 tu už drží jiná kalkulace (rejstřík) — druhou k němu uložení
+   * odmítne (409 dealObsazeny); jiný deal zakázky je proto volný deal. */
+  const d1 = volnyDeal('open');
+  const s2 = await novaZakazka('jiný deal', (z) => { z.pdDealId = String(d1.id); });
   const d2 = volnyDeal('open');
   r = await vazba({ soubor: s2, akce: 'navazat-nahled', deal: String(d2.id) }, cA);
-  test('zakázka s jiným dealem → náhled přepojení (NAV-B krok B)', r.status === 200 && r.typ === 'prepojeni' && r.stary.id === 1005, r);
+  test('zakázka s jiným dealem → náhled přepojení (NAV-B krok B)', r.status === 200 && r.typ === 'prepojeni' && r.stary.id === d1.id, r);
   r = await vazba({ soubor: hotovo.soubor, akce: 'navazat-nahled', deal: String(d2.id) }, cA);
   test('zakázka s živou vazbou na jiný deal → náhled přepojení, náš odkaz ve starém dealu se smaže', r.status === 200 && r.typ === 'prepojeni'
     && r.stary.id === hotovo.deal.id && r.stary.odkaz === 'nas' && r.stary.nove === 'smazat', r);

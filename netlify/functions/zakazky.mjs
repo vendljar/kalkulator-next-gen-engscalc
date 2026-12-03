@@ -14,8 +14,9 @@ import { pdStavPripoj, pdStavUlozeni } from '../lib/pd_stav.mjs';
 import { funkceCti } from '../lib/funkce.mjs';
 import { pdPoznamkyUlozeni } from '../lib/pd_poznamka.mjs';
 import { pdPoleMapa } from './pd_pole.mjs';
-import { pdWebhookOdkaz } from '../lib/pd_webhook.mjs';
+import { pdWebhookOdkaz, PD_WEBHOOK_ULOZISTE } from '../lib/pd_webhook.mjs';
 import { pdVazbaNorm } from '../lib/pd_vazba.mjs';   // K54-N1 N3: totožnost čerstvé kalkulace
+import { pdUlozeniDealObsazeny } from '../lib/pd_navazani.mjs';   // #866: druhá kalkulace k témuž dealu
 import { pdNastaveno, pdZavolej, PdChyba } from '../lib/pipedrive.mjs';   // pravidlo TEST (KLP2): název dealu
 
 /* Jméno k e-mailu z účtů (P7 / K16-N87) — jen pro hlášku o kolizi verzí
@@ -246,6 +247,10 @@ export default async (req) => {
   /* PRAVIDLO TEST (J. V. 3. 12. 2026, KLP2): kalkulace s dealem jen v dvojici deal TEST ↔
    * kalkulace TEST-…, ostrý deal ↔ ostrá kalkulace (jen ostrý web); obnova jde jinou cestou. */
   { const par = await zakazkaParTest(stara, zak); if (par) return { odpoved: par }; }
+  /* #866 (MD5): kalkulace, která si NOVĚ nese deal (přečíslování na nový soubor,
+   * ruční zadání), ho nesmí vzít jiné kalkulaci, která ho podle rejstříku
+   * deal → soubor drží — 409 pro všechny role, nic se nezapíše. */
+  { const ob = await zakazkaDealObsazeny(s, stara, zak, jmeno); if (ob) return { odpoved: ob }; }
   if (lhChyba) return { odpoved: json({ ok: false, chyba: lhChyba }, 409) };
   /* #665: kopie podpisu dřív než zakázka — otisk ve snímku nikdy nevisí naprázdno. */
   if (podpisZamku && (zak.varianty || []).some(v => v && v.zamek && v.zamek.zpracovatel && v.zamek.zpracovatel.podpisOtisk === podpisZamku.otisk))
@@ -454,6 +459,21 @@ export function lhutyProjServerDrz(stara, zak, firma) {
  * nebo jiné TEST- / ostré číslo proti uložené verzi. Deal, který Pipedrive nezná,
  * je ostrý (název ''); bez nastaveného Pipedrive se nekontroluje (žádný deal). Chyba
  * čtení = 502, nic se neuloží. → null | odpověď 409 / 502. */
+async function zakazkaDealObsazeny(s, stara, zak, jmeno) {
+  const G = globalThis;
+  const norm = (x) => G.ctrlPdDealIdNorm(x) || '';
+  const deal = norm(zak && zak.pdDealId);
+  const dealUlozene = norm(stara && stara.pdDealId);
+  if (!deal || deal === dealUlozene) return null;
+  const idx = await (await uloziste(PD_WEBHOOK_ULOZISTE)).cti('deal:' + deal);
+  const indexSoubor = (idx && typeof idx.soubor === 'string' && /^[A-Za-z0-9._-]{1,200}$/.test(idx.soubor)) ? idx.soubor : '';
+  if (!indexSoubor || indexSoubor === jmeno) return null;
+  const jina = await s.cti('z/' + indexSoubor);
+  const o = pdUlozeniDealObsazeny({ deal, soubor: jmeno, dealUlozene, indexSoubor, indexPdDeal: jina ? norm(jina.pdDealId) : '',
+    cisloJine: jina ? String(jina.cislo || (jina.projHlavicka && jina.projHlavicka.cislo) || '') : '' });
+  return o ? json({ ok: false, kod: o.kod, chyba: o.chyba }, o.status) : null;
+}
+
 async function zakazkaParTest(stara, zak) {
   const G = globalThis;
   const id = G.ctrlPdDealIdNorm(zak && zak.pdDealId);
