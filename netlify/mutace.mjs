@@ -4857,13 +4857,13 @@ const MUTACE = [
     proc: 'apostrof a závorky stačí k ukončení řetězce v onclick' },
 
   { nazev: 'B3: odemknout přes odemceni[] smí kdokoli', soubor: 'lib/zakazka_kontrola.mjs',
-    hledej: "      if (relace.role !== 'Administrátor')\n        return odmitni(403, 'Odemknout odeslanou",
-    nahrad: "      if (false)\n        return odmitni(403, 'Odemknout odeslanou",
+    hledej: "          if (!chceOp30)\n            return odmitni(403, 'Odemknout odeslanou",   // kotva OP30 #853
+    nahrad: "          if (false)\n            return odmitni(403, 'Odemknout odeslanou",
     proc: 'obchodník by dvěma zápisy přepsal odeslanou nabídku' },
 
   { nazev: 'B3: razítko „kdo odemkl" se bere od klienta', soubor: 'lib/zakazka_kontrola.mjs',
-    hledej: "          posledni.kdo = razitkoKdo(relace);   // B95",   // kotva upravená s B95 (#347)
-    nahrad: "          posledni.kdo = posledni.kdo || relace.email;",
+    hledej: "        posledni.kdo = razitkoKdo(relace);   // B95",   // kotva upravená s B95 (#347), OP30 #853
+    nahrad: "        posledni.kdo = posledni.kdo || relace.email;",
     proc: 'záznam o odemčení by tvrdil, že to udělal někdo jiný' },
 
   { nazev: 'B2: rozhodnutí o slevě se nekontroluje', soubor: 'lib/zakazka_kontrola.mjs',

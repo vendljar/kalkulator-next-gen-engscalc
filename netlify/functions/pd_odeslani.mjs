@@ -50,6 +50,7 @@ import {
   pdOdeslaniDefinice, pdOdeslaniVarianta, pdOdeslaniStrany, pdOdeslaniFazeKonfigurace, pdOdeslaniFaze, pdOdeslaniPoznamkaText,
   pdOdeslaniOtisk, pdOdeslaniDocx, pdOdeslaniNazevSouboru, pdOdeslaniZaznam, pdOdeslaniKrok, pdOdeslaniVariantaStav,
   pdOdeslaniZastaveni, pdOdeslaniJinyZakaznik, pdOdeslaniNorm, pdOdeslaniFazeOciste,
+  pdOdeslaniPredchoziOciste, pdOdeslaniPredchoziPosud, pdOdeslaniOp30Odemcen,
 } from '../lib/pd_odeslani.mjs';
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
@@ -287,13 +288,20 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
       mena: p.strany && (p.strany.ock || p.strany.proj) ? (p.strany.ock || p.strany.proj).mena : 'CZK' };   // PDE #830
   });
   const zpr = v.zamek.zpracovatel && typeof v.zamek.zpracovatel === 'object' ? v.zamek.zpracovatel : null;
+  /* OP30 #853: zámku předchází oprava v lhůtě 30 min (záznam odemčení od serveru). */
+  const opraveno = typeof G.op30Posledni === 'function' && !!G.op30Posledni(v);
   const poznamkaText = pdOdeslaniPoznamkaText({ cislo: cisloPapir, datum, varianty, sachty: podklad.sachty,
-    vypracoval: zpr ? [zpr.titul, zpr.jmeno].filter(Boolean).join(' ') : '', odkaz: pdWebhookOdkaz(soubor, req), znacka: pdPoznamkaZnackaOdeslani(ulozena, G) });
+    vypracoval: zpr ? [zpr.titul, zpr.jmeno].filter(Boolean).join(' ') : '', odkaz: pdWebhookOdkaz(soubor, req), znacka: pdPoznamkaZnackaOdeslani(ulozena, G), opraveno });
   const otisk = pdOdeslaniOtisk(deal, dealData.update_time, zmeny.patch, zamekKdy, poznamkaText);
   const zapsanoNazvy = radky.filter((r) => r.posle).map((r) => r.nazev);
 
   if (akce === 'nahled') {
-    return json({ ok: true, rezim: pdRezim(), deal: { id: dealData.id, nazev: dealData.title || '', stav: dealData.status || '', faze: dealData.stage_id || null },
+    /* OP30 #853: který starý Word kalkulátoru se po přiložení nového smaže (jen náhled, nic se nezapisuje). */
+    const kopieRec = rec ? pdOdeslaniNorm(rec) : null;
+    const eNahled = kopieRec ? pdOdeslaniVariantaStav(kopieRec, varId, zamekKdy, true) : null;
+    const smazatWord = (eNahled && eNahled.predchozi ? eNahled.predchozi : [])
+      .filter((p) => p.stav !== 'smazano' && pdOdeslaniOp30Odemcen(v, p.zamekKdy)).map((p) => p.nazev);
+    return json({ ok: true, op30: opraveno || smazatWord.length ? { opraveno, smazatWord } : null, rezim: pdRezim(), deal: { id: dealData.id, nazev: dealData.title || '', stav: dealData.status || '', faze: dealData.stage_id || null },
       radky, poznamka: poznamkaText, datum, cislo: cisloPapir, otisk, zapisPovolen: pdZapisPovolen(), nicKZapisu: !zmeny.patch, zmenaMeny,
       zastaveno, jenPoznamka, cizi: cizi ? { cislo: cizi } : null,
       neRidici: neRidici ? { ridici: { id: ridici.id, nazev: String(ridici.nazev || ''), cislo: ridiciCislo }, prodana } : null, stav: recTento, poznamkaStav: rec && rec.poznamka ? rec.poznamka : null, varovani });
@@ -423,11 +431,15 @@ async function souborKrok({ ulozena, v, deal, cisloPapir, docx, zavolej, zazname
      * (nepotvrzený pokus, jiná varianta téhož čísla, nové odeslání po odemčení) —
      * Pipedrive nemá klíč idempotence. Čte se prvních 100 souborů dealu (B280). */
     const seznam = await zavolej('/api/v1/deals/' + Number(deal) + '/files', { dotaz: { limit: 100 } });
-    const shoda = (Array.isArray(seznam) ? seznam : []).find((f) => f && String(f.name || f.file_name || '') === nazev && Number(f.file_size) === velikost);
+    /* OP30 #853: starý Word téhož čísla a dne (stejný název, případně velikost) za nový nepovažovat. */
+    const stare = new Set(pdOdeslaniPredchoziOciste(recTento && recTento.predchozi).map((p) => p.id));
+    const shoda = (Array.isArray(seznam) ? seznam : []).find((f) => f && !stare.has(Number(f.id))
+      && String(f.name || f.file_name || '') === nazev && Number(f.file_size) === velikost);
     if (shoda) {
       const razitko = await zaznamenej((r, e) => { e.soubor = pdOdeslaniKrok('zapsano', '', { id: Number(shoda.id) || undefined, nazev, velikost }); },
         'Soubor nabídky ' + nazev + ' u dealu ' + deal + ' už je — označeno jako přiložené');
-      return json({ ok: true, stav: 'zapsano', uz: true, nazev, razitko });
+      const sm = await smazPredchozi({ v, deal, zaznamenej, recTento });
+      return json({ ok: true, stav: 'zapsano', uz: true, nazev, razitko: sm.razitko || razitko, ...sm.odpoved });
     }
   } catch (e) {
     if (e instanceof PdChyba) return selhani(e.stav === 504 ? 504 : 502, 'soubor', pdProdejChybaVeta(e), e.message);
@@ -447,9 +459,50 @@ async function souborKrok({ ulozena, v, deal, cisloPapir, docx, zavolej, zazname
     throw e;
   }
   const id = vysl && Number(vysl.id);
-  const razitko = await zaznamenej((r, e) => { e.soubor = pdOdeslaniKrok('zapsano', '', { id: Number.isInteger(id) && id > 0 ? id : undefined, nazev, velikost }); },
+  const razitko = await zaznamenej((r, e) => { e.soubor = pdOdeslaniKrok('zapsano', '', { id: Number.isInteger(id) && id > 0 ? id : undefined, nazev, velikost, nahrano: true }); },
     'Soubor nabídky ' + nazev + ' přiložen k dealu ' + deal);
-  return json({ ok: true, stav: 'zapsano', nazev, razitko });
+  const sm = await smazPredchozi({ v, deal, zaznamenej, recTento });
+  return json({ ok: true, stav: 'zapsano', nazev, razitko: sm.razitko || razitko, ...sm.odpoved });
+}
+
+/* ---------- STARÝ WORD PO OPRAVĚ V LHŮTĚ (OP30 #853, J. V. 1. 12. 2026; mez B290) ----------
+ * Až PO přiložení nového Wordu: smaže se JEN soubor, který kalkulátor sám nahrál
+ * k předchozímu zámku téže varianty (uložené id v `predchozi[]`, `nahrano`),
+ * a jen když ten zámek skončil opravou v lhůtě (odemceni[].op30). Před smazáním
+ * se detail souboru přečte a musí sedět deal, název, velikost a aktivní stav
+ * (pdOdeslaniPredchoziPosud); cizí ani změněný soubor se nemaže. Chyba mazání
+ * nový Word nevrací — jen se zapíše (stav „chyba“, protokol) a ohlásí. */
+async function smazPredchozi({ v, deal, zaznamenej, recTento }) {
+  const cekaji = pdOdeslaniPredchoziOciste(recTento && recTento.predchozi).filter((p) => p.stav === 'ceka' || p.stav === 'chyba');
+  if (!cekaji.length) return { odpoved: {} };
+  const zavolej = volani();
+  const vysledky = [];
+  for (const p of cekaji) {
+    let stav = 'ponechano', duvod = '';
+    try {
+      let f = null;
+      try { f = await zavolej('/api/v1/files/' + Number(p.id)); }
+      catch (e) { if (!(e instanceof PdChyba && e.stav === 404)) throw e; }
+      duvod = f ? pdOdeslaniPredchoziPosud(p, f, deal, v) : 'soubor v Pipedrive už není';
+      if (!duvod) { await zavolej('/api/v1/files/' + Number(p.id), { metoda: 'DELETE' }); stav = 'smazano'; }
+    } catch (e) {
+      if (!(e instanceof PdChyba)) throw e;
+      stav = 'chyba'; duvod = pdProdejChybaVeta(e);
+    }
+    vysledky.push({ id: p.id, nazev: p.nazev, stav, duvod });
+  }
+  const kdy = new Date().toISOString();
+  const veta = vysledky.map((x) => 'Starý Word ' + x.nazev + ' (soubor ' + x.id + ') u dealu ' + deal + ': '
+    + (x.stav === 'smazano' ? 'smazán (oprava v lhůtě 30 min)' : x.stav === 'chyba' ? 'smazání se nepovedlo — ' + x.duvod : 'ponechán — ' + x.duvod)).join('; ');
+  const razitko = await zaznamenej((r, e) => {
+    e.predchozi = pdOdeslaniPredchoziOciste(e.predchozi).map((p) => {
+      const x = vysledky.find((y) => y.id === p.id);
+      return x ? Object.assign({}, p, { stav: x.stav, kdy, ...(x.duvod ? { duvod: x.duvod } : {}) }) : p;
+    });
+  }, veta);
+  const smazano = vysledky.filter((x) => x.stav === 'smazano').map((x) => x.nazev);
+  const nesmazano = vysledky.filter((x) => x.stav !== 'smazano').map((x) => ({ nazev: x.nazev, duvod: x.duvod }));
+  return { razitko, odpoved: { stareWordy: { smazano, nesmazano } } };
 }
 
 export const config = { path: '/api/pd/odeslani' };

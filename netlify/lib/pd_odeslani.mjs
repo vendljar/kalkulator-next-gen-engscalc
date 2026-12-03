@@ -38,6 +38,10 @@ export const PD_ODESLANI_SOUBOR_MAX = 4 * 1024 * 1024;   // binárně; base64 v 
 export const PD_ODESLANI_DUVOD_MAX = 300;
 export const PD_ODESLANI_POZNAMKA_MAX = 2000;
 export const PD_FAZE_ODESLANO_NAZEV = 'Nabídka odeslána';
+/* OP30 #853 (J. V. 1. 12. 2026): řádek poznámky po opravě v lhůtě a strop
+ * evidovaných starých Wordů k smazání na variantu. */
+export const PD_ODESLANI_OPRAVENO = 'Opraveno v lhůtě 30 min';
+export const PD_ODESLANI_PREDCHOZI_MAX = 10;
 export const PD_FAZE_ODESLANO_PROMENNA = 'PIPEDRIVE_FAZE_ODESLANO';
 
 const cisty = (x, max = 200) => String(x == null ? '' : x).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -147,9 +151,11 @@ export function pdOdeslaniFaze(fazeSeznam, deal, konf, najdi) {
 
 /* Text poznámky (prostý text, řádky '\n'); escapuje volající
  * (pdPoznamkaObsah). Bez kontaktů a e-mailů — jen jméno zpracovatele. */
-export function pdOdeslaniPoznamkaText({ cislo, datum, varianty, sachty, vypracoval, odkaz, znacka }) {
+export function pdOdeslaniPoznamkaText({ cislo, datum, varianty, sachty, vypracoval, odkaz, znacka, opraveno }) {
   const r = [];
   r.push('Nabídka odeslána: ' + cisty(cislo, 120) + (denText(datum) ? ' ze dne ' + denText(datum) : ''));
+  /* OP30 #853: nabídka opravená autorem v lhůtě 30 min po prvním tisku (stejné číslo). */
+  if (opraveno) r.push(PD_ODESLANI_OPRAVENO + ' po prvním tisku (stejné číslo nabídky).');
   for (const x of (varianty || []).slice(0, 20)) {
     const ceny = [];
     if (typeof x.ock === 'number') ceny.push('OCK ' + castka(x.ock, x.mena));
@@ -225,6 +231,8 @@ function krok(x, navic = []) {
     if (k === 'otisk' && typeof x.otisk === 'string' && /^[0-9a-f]{16,32}$/.test(x.otisk)) o.otisk = x.otisk;
     if (k === 'nazev' && typeof x.nazev === 'string') o.nazev = cisty(x.nazev, 120);
     if (k === 'velikost' && Number.isInteger(x.velikost) && x.velikost >= 0) o.velikost = x.velikost;
+    /* OP30 #853: soubor nahrál SÁM kalkulátor (POST /api/v1/files) — jen takový se smí později smazat. */
+    if (k === 'nahrano' && x.nahrano === true) o.nahrano = true;
   }
   return o;
 }
@@ -240,9 +248,11 @@ export function pdOdeslaniNorm(x) {
     const e = v[id];
     if (!e || typeof e !== 'object' || Array.isArray(e)) continue;
     const z = { zamekKdy: cisty(e.zamekKdy, 40) };
-    const pole = krok(e.pole), soubor = krok(e.soubor, ['id', 'nazev', 'velikost']);
+    const pole = krok(e.pole), soubor = krok(e.soubor, ['id', 'nazev', 'velikost', 'nahrano']);
     if (pole) z.pole = pole;
     if (soubor) z.soubor = soubor;
+    const predchozi = pdOdeslaniPredchoziOciste(e.predchozi);
+    if (predchozi.length) z.predchozi = predchozi;
     /* FO #842: ověření fáze po zápisu — jen u zapsaných údajů dealu. */
     const faze = pole && pole.stav === 'zapsano' ? pdOdeslaniFazeOciste(e.faze) : null;
     if (faze) z.faze = faze;
@@ -285,13 +295,51 @@ export function pdOdeslaniZaznam(stary, deal) {
   return s && s.deal === deal ? s : { deal, varianty: {} };
 }
 /* Stav varianty pro tento zámek (jiný zámek = nový stav varianty). */
+/* OP30 #853: nový zámek varianty (po odemčení) převezme z předchozího stavu
+ * Word, který kalkulátor SÁM nahrál (`soubor.nahrano`, uložené id), do
+ * `predchozi[]` — smazat ho smí jen krok „soubor“ po opravě v lhůtě (pdOdeslaniPredchoziSmazat). */
 export function pdOdeslaniVariantaStav(rec, varianta, zamekKdy, zalozit = false) {
   const e = rec && rec.varianty ? rec.varianty[varianta] : null;
   if (e && e.zamekKdy === zamekKdy) return e;
   if (!zalozit) return null;
   const n = { zamekKdy };
+  const predchozi = e ? pdOdeslaniPredchoziOciste(e.predchozi).filter((p) => p.stav !== 'smazano') : [];
+  const s = e && e.soubor;
+  if (s && s.stav === 'zapsano' && s.nahrano === true && Number.isInteger(s.id) && s.id > 0 && !predchozi.some((p) => p.id === s.id))
+    predchozi.push({ id: s.id, nazev: s.nazev || '', velikost: Number.isInteger(s.velikost) ? s.velikost : -1, zamekKdy: e.zamekKdy || '', stav: 'ceka' });
+  if (predchozi.length) n.predchozi = predchozi.slice(-PD_ODESLANI_PREDCHOZI_MAX);
   rec.varianty[varianta] = n;
   return n;
+}
+
+/* ---------- STARÝ WORD PO OPRAVĚ V LHŮTĚ (OP30 #853, mez B290) ----------
+ * Záznam { id, nazev, velikost, zamekKdy, stav: ceka|smazano|ponechano|chyba, kdy?, duvod? }. */
+const PREDCHOZI_STAVY = ['ceka', 'smazano', 'ponechano', 'chyba'];
+export function pdOdeslaniPredchoziOciste(x) {
+  return (Array.isArray(x) ? x : []).filter((p) => p && typeof p === 'object' && !Array.isArray(p)
+    && Number.isInteger(p.id) && p.id > 0 && PREDCHOZI_STAVY.includes(p.stav)).slice(-PD_ODESLANI_PREDCHOZI_MAX).map((p) => {
+    const o = { id: p.id, nazev: cisty(p.nazev, 120), velikost: Number.isInteger(p.velikost) ? p.velikost : -1, zamekKdy: cisty(p.zamekKdy, 40), stav: p.stav };
+    if (p.kdy) o.kdy = cisty(p.kdy, 40);
+    if (p.duvod) o.duvod = cisty(p.duvod, PD_ODESLANI_DUVOD_MAX);
+    return o;
+  });
+}
+/* Skončil zámek `zamekKdy` varianty odemčením OP30 (záznam serveru)? */
+export function pdOdeslaniOp30Odemcen(v, zamekKdy) {
+  return !!zamekKdy && (v && Array.isArray(v.odemceni) ? v.odemceni : []).some((o) => o && o.op30 === true
+    && o.zamek && typeof o.zamek === 'object' && o.zamek.kdy === zamekKdy);
+}
+/* Rozhodnutí nad detailem souboru z Pipedrive (GET /api/v1/files/{id}):
+ * smí se smazat jen týž soubor u téhož dealu (deal, název, velikost, aktivní).
+ * → '' = smazat, jinak důvod ponechání. */
+export function pdOdeslaniPredchoziPosud(p, soubor, deal, v) {
+  if (!pdOdeslaniOp30Odemcen(v, p.zamekKdy)) return 'nabídka nebyla opravena v lhůtě 30 min — starý Word se nemaže';
+  if (!soubor || typeof soubor !== 'object') return 'soubor v Pipedrive není';
+  if (soubor.active_flag === false) return 'soubor je v Pipedrive už smazaný';
+  if (String(Number(soubor.deal_id)) !== String(Number(deal))) return 'soubor patří jinému dealu — nemaže se';
+  if (String(soubor.name || soubor.file_name || '') !== p.nazev) return 'soubor má v Pipedrive jiný název — nemaže se';
+  if (p.velikost >= 0 && Number(soubor.file_size) !== p.velikost) return 'soubor má v Pipedrive jinou velikost — nemaže se';
+  return '';
 }
 export function pdOdeslaniKrok(stav, duvod, navic = {}, kdy = new Date().toISOString()) {
   const o = Object.assign({ stav, kdy }, navic);

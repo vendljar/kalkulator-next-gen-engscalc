@@ -647,17 +647,41 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
     /* Odemčení odeslané nabídky smí jen administrátor (B3); razítko kdo/kdy
      * píše server z relace — v obnově z otisku zůstává razítko ze zálohy
      * (doklad), obnova ze souboru sem s novým odemčením nedojde (B98). */
+    /* OP30 (#853, J. V. 1. 12. 2026): AUTOR smí odeslanou variantu sám odemknout
+     * k opravě do 30 min od PRVNÍHO tisku — čas serveru (op30Posud nad ULOŽENOU
+     * variantou: nejstarší `zamek.prijato`), nikdy prodanou ani po tisku SoD,
+     * jen jedno odemčení najednou, s důvodem. Záznam dostane od serveru kdo/kdy,
+     * `op30`, `lhutaOd` a kopii ULOŽENÉHO zámku (klientské `prijato` ani
+     * „op30“ se nepřebírá). Administrátor odemyká dál kdykoli (B3). */
     const odemcene = ULO.uloOdemceniPribylo(stara, zak);
     if (odemcene.length) {
-      if (relace.role !== 'Administrátor')
-        return odmitni(403, 'Odemknout odeslanou (uzamčenou) nabídku smí jen '
-          + 'administrátor. Pokračujte klonem varianty.');
-      if (!obnova) for (const v of odemcene) {
+      const G = globalThis;
+      const tedMs = Date.now();
+      for (const v of odemcene) {
+        const sv = (stara.varianty || []).find(x => x && x.id === v.id) || null;
+        const pribylo = v.odemceni.length - (sv && Array.isArray(sv.odemceni) ? sv.odemceni.length : 0);
         const posledni = v.odemceni[v.odemceni.length - 1];
-        if (posledni && typeof posledni === 'object') {
-          posledni.kdo = razitkoKdo(relace);   // B95
-          posledni.kdy = new Date().toISOString();
+        const chceOp30 = !!posledni && typeof posledni === 'object' && posledni.op30 === true;
+        const posud = (sv && typeof G.op30Posud === 'function') ? G.op30Posud(stara, sv, relace, tedMs)
+          : { smi: false, duvod: 'varianta není odeslaná (zamčená)' };
+        if (relace.role !== 'Administrátor') {
+          if (!chceOp30)
+            return odmitni(403, 'Odemknout odeslanou (uzamčenou) nabídku smí jen '
+              + 'administrátor. Pokračujte klonem varianty.');
+          if (pribylo !== 1 || !posledni || typeof posledni !== 'object')
+            return odmitni(403, 'Neuloženo: odeslanou nabídku jde k opravě odemknout jen jednou najednou.');
+          if (!posud.smi) return odmitni(403, 'Neuloženo: ' + posud.duvod + '.');
+          if (!String(posledni.duvod || '').trim())
+            return odmitni(403, 'Neuloženo: bez uvedení důvodu se odeslaná nabídka k opravě neodemkne.');
         }
+        if (obnova || !posledni || typeof posledni !== 'object') continue;
+        posledni.kdo = razitkoKdo(relace);   // B95
+        posledni.kdy = new Date(tedMs).toISOString();
+        if (typeof posledni.duvod === 'string') posledni.duvod = posledni.duvod.trim().slice(0, 500);
+        if (chceOp30 && posud.smi) { posledni.op30 = true; posledni.lhutaOd = posud.lhutaOd; }
+        else { delete posledni.op30; delete posledni.lhutaOd; }
+        /* Doklad: zámek, který odemčení ukončilo, z ULOŽENÉ verze (ne od klienta). */
+        if (sv && zamcena(sv)) posledni.zamek = JSON.parse(JSON.stringify(sv.zamek));
       }
     }
     /* Vytištěná (odeslaná) nabídka se nikdy nepřepíše: 1) táž kontrola
@@ -741,6 +765,14 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
     const ted = String(globalThis.zamekCisloPapir(zak, v, v.zamek.typ) || '');
     const sedi = globalThis.zamekCisloSedi(zak, v);
     if (!sedi) jineCislo.push({ v, bylo, ted });
+  }
+  /* OP30 (#853): varianta odemčená k opravě v lhůtě drží číslo odemčené nabídky
+   * (op30CisloZmena) — jiné číslo smí jen administrátor (jako B56). */
+  if (!obnova && relace.role !== 'Administrátor' && typeof globalThis.op30CisloZmena === 'function') {
+    for (const v of (zak.varianty || [])) {
+      const d = v ? globalThis.op30CisloZmena(zak, v) : '';
+      if (d) return odmitni(403, 'Neuloženo: ' + d + '. Číslo smí změnit jen administrátor.');
+    }
   }
   if (jineCislo.length) {
     if (obnova)
