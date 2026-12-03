@@ -8,6 +8,21 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## KLP3 (verzi přidělí koordinace) — pravidlo TEST po dorevizi KLP2 (D1–D5), větev claude/klp3-test-pravidlo
+
+- **D2 (blokující):** deal TEST se pozná i podle skutečného názvu z automatizace „CN-<id> TEST …“ — po volitelné
+  předponě „CN-<číslo> “ / „CN-<číslo>-“ začíná SLOVEM „TEST“ s hranicí slova; „Testcom s.r.o.“ ani „CN-12 Testcom“
+  TEST nejsou (`cdDealTest`, jádro i server jednou funkcí).
+- **D1:** pravidlo TEST platí i pro zápisy do dealu — odeslání, prodej, organizace dealu a organizace vítěze ověří
+  dvojici nad dealem, který stejně čtou (409 `parTest`, nic se nezapíše). Poznámky při uložení ověří poslední známý
+  název dealu, který drží server (`pdDealNazev`). Nástroj `nastroje/vypis_krizeni_test.mjs` vypíše existující
+  křížení (jen čtení, bez názvů).
+- **D3:** na ostrém webu se ostrá kalkulace při chybě čtení dealu uloží a server zapíše stopu; 502 jen u čísla
+  `TEST-…` a na testovacím webu.
+- **D5:** úklid po odebrání zákazníků (`vzKlUklid`) nesmaže sdílený režim DPH bez značky (stará data).
+- **D4:** testovací procedura (skill, pravidlo 9) a osnova STAV: zkoušky na testu s dealy „CN-<id> TEST …“
+  a čísly `TEST-…`.
+
 ## v3.12.7 — KLP2 — #850 N1–N3, NAV-B, K73-N1 (#858), K73-N2 (#859), větev claude/klp2
 
 - **Číslo z dealu jen webhookem nebo správcem vazby (#850 N1/N2, J. V. 3. 12.):** obchodník přes uložení zakázky

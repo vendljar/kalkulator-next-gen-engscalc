@@ -128,7 +128,7 @@ Cloudové sezení může spadnout a s ním zmizí vše, co není na GitHubu. Pro
   souhlas dává J. V. přímo v tom sezení, souhlas přes koordinaci nestačí.
   Ostatní automaty (dávky, Actions) test jen ČTOU. Ostrý web engscalc: ostrá data jen ČÍST; testovací
   sezení tam smí (se souhlasem J. V. v tom sezení) zakládat a měnit VÝHRADNĚ položky TEST — deal s názvem
-  začínajícím „TEST“ a kalkulace s číslem „TEST-…“ (J. V. 3. 12. 2026). Pravidlo TEST na obou webech: deal TEST ↔
+  začínajícím slovem „TEST“ (i po předponě „CN-<id> “, KLP3 D2) a kalkulace s číslem „TEST-…“ (J. V. 3. 12. 2026). Pravidlo TEST na obou webech: deal TEST ↔
   kalkulace TEST, ostrý deal ↔ ostrá kalkulace (jen ostrý web); křížení = 409 s neutrální větou, testovací web jen TEST. Pipedrive jen simulátor / suchý běh nebo deal TEST. Postup zkoušek
   je ve skillu `.claude/skills/testovaci-procedura-kng/`.
 - STAV kola se zapisuje do `podklady/kola/STAV_KOLOnn.md`. Kopie jinde nejsou

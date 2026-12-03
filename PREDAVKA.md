@@ -20,6 +20,16 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 #850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
+### KLP3 — pravidlo TEST po dorevizi KLP2 (D1–D5), větev `claude/klp3-test-pravidlo` (nad integrací f30f3e13)
+
+- Zadání koordinace 3. 12. (revize `podklady/revize/REVIZE_KLP2.md`, větev `claude/revize-klp2`); verzi nezvyšovat.
+- D2 `cdDealTest`: po předponě „CN-<číslo> “/„CN-<číslo>-“ SLOVO „TEST“ (hranice slova). D1: `pdParTestZapis`
+  v odeslání, prodeji, organizaci, vítězi; poznámky podle `pdDealNazev` (drží server). D3: ostrá při výpadku uložit
+  se stopou. D5: `vzKlUklid` výjimka. D4: skill pravidlo 9 + `podklady/kola/README.md`. Nástroj
+  `nastroje/vypis_krizeni_test.mjs` (jen čtení) pro J. V.
+- Pozor: mutační běh obnoví soubory jádra do stavu před během — během mutací needitovat `src/`, `netlify/`.
+- Stav: kolo `--bez-mutaci --proti origin/test` + mutace [KLP3] → SHA koordinaci (sloučí jako v3.12.8).
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
