@@ -48,6 +48,13 @@ const PREKLAD = {
   "V. TERMÍNY REALIZACE": ["V. INSTALLATION SCHEDULE", "V. INSTALLATIONSZEITPLAN", "V. CALENDRIER DE RÉALISATION"],
   "VI. PŘEDÁNÍ DÍLA": ["VI. HANDOVER OF COMPLETE INSTALLATION",
     "VI. ÜBERGABE DER KOMPLETTEN INSTALLATION", "VI. REMISE DE L’OUVRAGE"],
+  /* NZ #869 (J. V. 3. 12. 2026): kapitola VI. ZÁRUKA nabídky OCK — jen nabídka
+   * neodeslaná a odeslaná po NZ (značka nzTisk); v SLOVNIK_PRIDANA_HESLA, takže
+   * dotisk starší nabídky nehlásí změněný slovník. Znění reviduje poradce. */
+  "VI. ZÁRUKA": ["VI. WARRANTY", "VI. GEWÄHRLEISTUNG", "VI. GARANTIE"],
+  "Záruka na dílo": ["Warranty on the work", "Gewährleistung für das Werk", "Garantie de l’ouvrage"],
+  "od předání a převzetí díla": ["from the handover and acceptance of the work", "ab Übergabe und Abnahme des Werks",
+    "à compter de la remise et de la réception de l’ouvrage"],
   "DOLOŽKY": ["CLAUSES", "KLAUSELN", "CLAUSES"],
   /* Smlouva o dílo v cizím jazyce (#157, 17. 10. 2026) — hodnoty, které do
    * přeložené šablony SoD skládá aplikace: řádky seznamu splátek SoD
@@ -1196,6 +1203,10 @@ const PREKLAD = {
   "* Cena je platná v případě návaznosti na STUDII PROVEDITELNOSTI": ["* The price applies if it follows on from the FEASIBILITY STUDY", "* Der Preis gilt bei Anschluss an die MACHBARKEITSSTUDIE", "* Le prix s'applique dans la continuité de l'ÉTUDE DE FAISABILITÉ"],
   "Dokumentace bude zaslána v elektronické podobě objednavateli na emailovou adresu. Objednavatel má po předání díla 5 pracovních dní na případnou kontrolu a připomínky. V případě, že v této lhůtě nebudou zaslány žádné připomínky, je dohodnuto, že je dílo převzato bez výhrad": ["The documentation will be sent to the client electronically to their e-mail address. After handover the client has 5 working days for any review and comments. If no comments are sent within this period, it is agreed that the work has been accepted without reservation", "Die Unterlagen werden dem Auftraggeber elektronisch an seine E-Mail-Adresse gesendet. Nach der Übergabe hat der Auftraggeber 5 Arbeitstage für eine etwaige Prüfung und Anmerkungen. Gehen innerhalb dieser Frist keine Anmerkungen ein, gilt das Werk als vorbehaltlos abgenommen", "Le dossier sera envoyé au client sous forme électronique à son adresse e-mail. Après la remise, le client dispose de 5 jours ouvrés pour un éventuel contrôle et ses remarques. Si aucune remarque n'est envoyée dans ce délai, il est convenu que l'ouvrage est accepté sans réserve"],
   "Zhotovitel předá objednavateli dílo v počtu 2 paré tištěné dokumentace včetně elektronické podoby v pdf": ["The contractor will hand over the work to the client in 2 printed copies of the documentation together with an electronic version in PDF", "Der Auftragnehmer übergibt dem Auftraggeber das Werk in 2 gedruckten Ausfertigungen der Unterlagen einschließlich elektronischer Fassung als PDF", "Le prestataire remettra l'ouvrage au client en 2 exemplaires imprimés du dossier, avec une version électronique en PDF"],
+  /* #862 (J. V. 3. 12. 2026): předání díla jen v PDF — nová nabídka PROJ (online
+   * i šablona PROJ s touto větou). Heslo „2 paré“ výš zůstává pro šablony se starou
+   * větou a dotisk dřív odeslaných nabídek. */
+  "Zhotovitel předá objednateli dílo v elektronické podobě ve formátu PDF. Tištěnou dokumentaci dodá na vyžádání objednatele.": ["The contractor will hand over the work to the client in electronic form in PDF format. Printed documentation will be supplied at the client's request.", "Der Auftragnehmer übergibt dem Auftraggeber das Werk in elektronischer Form im PDF-Format. Gedruckte Unterlagen liefert er auf Anforderung des Auftraggebers.", "Le prestataire remettra l'ouvrage au client sous forme électronique au format PDF. Le dossier imprimé sera fourni à la demande du client."],
   "technická zpráva elektro v rozsahu pro stavební povolení": ["electrical technical report to the extent required for the building permit", "technischer Bericht Elektro im für die Baugenehmigung erforderlichen Umfang", "rapport technique électricité dans l'étendue requise pour le permis de construire"],
   "návrh nového rozvodu a hlavního jističe pro připojení výtahové technologie": ["design of the new distribution and main circuit breaker for connecting the lift technology", "Planung der neuen Verteilung und des Hauptschalters für den Anschluss der Aufzugstechnik", "conception de la nouvelle distribution et du disjoncteur général de raccordement de l'ascenseur"],
   "Elektro projekt:": ["Electrical design:", "Elektroplanung:", "Projet électricité :"],

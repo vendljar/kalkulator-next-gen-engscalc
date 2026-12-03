@@ -77,6 +77,8 @@ const NW_TEXT = {
   kapIV: 'IV. POŽADAVKY PRO PROVEDENÍ REALIZACE:',
   kapV: 'V. TERMÍNY REALIZACE:',
   kapVI: 'VI. PŘEDÁNÍ DÍLA:',
+  /* NZ #869 (šablona CN v20): kapitola VI. ZÁRUKA a číslo Předání díla symbolem */
+  kapZaruka: 'VI. ZÁRUKA:', kapPredaniNz: '{{NAB_CISLO_PREDANI}} PŘEDÁNÍ DÍLA:',
   predaniPozn: 'Předávací protokol z bodů 1. a 2. lze nahradit oboustranně podepsaným zápisem do montážního deníku.',
   dolozky: 'DOLOŽKY:',
   vypracoval: 'Vypracoval:', tel: 'Tel: {{ZPRAC_TEL}}', email: 'Email: {{ZPRAC_EMAIL}}',
@@ -224,7 +226,8 @@ function nwBloky(data, L, o) {
     { text: T('popisNase'), styl: 'modry' },
     { text: ph.OPLASTENI_VETA, styl: 'modry' },
     { text: T('popisSkladba') }].filter(x => !nwPrazdna(x.text)),
-    pohled: T('pohled'), foto: o.foto || '',
+    /* RYCHLÁ #863: vyplněný popisek fotky místo nadpisu — stejně jako Word (data.odstavceTextNahrad) */
+    pohled: (data.odstavceTextNahrad && data.odstavceTextNahrad.text) || T('pohled'), foto: o.foto || '',
     /* PD2 #771 V1: nadpis bez fotky skrýt jen tam, kde ho skryje i Word (data.odstavceTextPryc);
      * klíč jen když platí — blok staré nabídky zůstane beze změny */
     ...((data.odstavceTextPryc || []).indexOf('Pohled na objekt z ulice:') >= 0 ? { bezPohledu: true } : {}) });
@@ -319,16 +322,24 @@ function nwBloky(data, L, o) {
   bloky.push({ typ: 'ramecek', nadpis: T('splatnostNadpis'), radky: [T('splatnost'), T('platnost')], tmavy: true, mezera: true });
 
   /* 7) IV.–VI. A DOLOŽKY — prázdná kapitola zmizí i s nadpisem (KAP_*) */
-  const kap = (klic, sym, o2) => {
-    const radky = nwRadky(ph[sym]);
+  /* NZ #869 bod 3: neodeslaná / odeslaná po NZ (data.nzTisk) se zárukou —
+   * kapitola V. bez záruky (data.nzTerminy), VI. ZÁRUKA, VII. PŘEDÁNÍ DÍLA
+   * (jako šablona CN v20). Jinak beze změny. */
+  const nzKap = (data.nzZaruka && !nwPrazdna(data.nzZaruka.text)) ? data.nzZaruka : null;
+  const phNz = nzKap ? Object.assign({}, ph, { NAB_CISLO_PREDANI: nzKap.cislo }) : ph;
+  const kap = (klic, sym, o2, hodnota, nadpis) => {
+    const radky = nwRadky(hodnota != null ? hodnota : ph[sym]);
     if (!radky.length) return;
-    bloky.push({ typ: 'nadpis', uroven: 2, text: P(NW_TEXT[klic]), mezera: true });
+    bloky.push({ typ: 'nadpis', uroven: 2, text: nadpis || P(NW_TEXT[klic]), mezera: true });
     bloky.push(Object.assign({ typ: 'ramecek', radky }, o2 || {}));
     if (klic === 'kapVI') bloky.push({ typ: 'odstavce', styl: 'drobne', radky: [T('predaniPozn')] });
   };
   kap('kapIV', 'FIRMA_NAB_POZADAVKY');
-  kap('kapV', 'NAB_KAP_TERMINY', { cislovani: '1' });
-  kap('kapVI', 'FIRMA_NAB_PREDANI', { cislovani: '1' });
+  kap('kapV', 'NAB_KAP_TERMINY', { cislovani: '1' }, nzKap ? nzKap.terminy : null);
+  /* revize R4: nadpis jako ostatní kapitoly (P) — česky s dvojtečkou, EN/DE/FR bez ní */
+  const nadpisNz = t => (L === 'cz' ? t : String(t).replace(/\s*:\s*$/, ''));
+  if (nzKap) kap('kapZaruka', null, null, nzKap.text, nadpisNz(P(NW_TEXT.kapZaruka)));
+  kap('kapVI', 'FIRMA_NAB_PREDANI', { cislovani: '1' }, null, nzKap ? nadpisNz(nwDosad(nwPreloz(NW_TEXT.kapPredaniNz, L, tx), phNz)) : null);
   kap('dolozky', 'FIRMA_NAB_DOLOZKY');
 
   /* 8) PODPIS — Vypracoval (přihlášený zpracovatel) a Kancelář (Firma) */
@@ -473,7 +484,8 @@ function nwVarovani(data, zak, o) {
   [['OBJEDNATEL', 'zákazník'], ['NAZEV_AKCE', 'název akce'], ['ADRESA', 'adresa stavby'], ['OBJEDNATEL_KONTAKT', 'kontaktní osoba']]
     .forEach(([k, n]) => { if (nwPrazdna(ph[k]) || ph[k] === '…') out.push('V hlavičce chybí ' + n + '.'); });
   [['FIRMA_NAB_POZADAVKY', 'IV. Požadavky pro provedení realizace'], ['NAB_KAP_TERMINY', 'V. Termíny realizace'],
-    ['FIRMA_NAB_PREDANI', 'VI. Předání díla'], ['FIRMA_NAB_DOLOZKY', 'Doložky']].forEach(([k, n]) => {
+    ['FIRMA_NAB_PREDANI', (data.nzZaruka ? 'VII.' : 'VI.') + ' Předání díla'],   // NZ #869
+    ['FIRMA_NAB_DOLOZKY', 'Doložky']].forEach(([k, n]) => {
     if (!nwRadky(ph[k]).length) out.push('Kapitola „' + n + '" je prázdná — v nabídce nebude.');
   });
   ['FIRMA_NAB_POZADAVKY', 'FIRMA_NAB_TERMINY', 'FIRMA_NAB_PREDANI', 'FIRMA_NAB_DOLOZKY'].forEach(k => {

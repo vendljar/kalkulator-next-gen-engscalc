@@ -42,7 +42,8 @@ function cnZmenaUI(v) {
     && (typeof jeAdmin !== 'function' || !jeAdmin())) return false;
   const pred = get('ZAK.cislo');
   const posud = (jeToCislo) => cnZmenaPosud({ pred, po: v, ulozena: cnZakazkaUlozena(),
-    dupSoubor: cnDuplicitniSoubor(v), jeToCislo, pdDealId: ZAK && ZAK.pdDealId });
+    dupSoubor: cnDuplicitniSoubor(v), jeToCislo, pdDealId: ZAK && ZAK.pdDealId,
+    spravce: typeof pdVazbaSmiPotvrditUI === 'function' && pdVazbaSmiPotvrditUI() });
   const proved = () => { CN_UI.pruchod = v; try { set('ZAK.cislo', v); } finally { CN_UI.pruchod = null; } };
   const dale = (p) => {
     if (p.akce === 'nic' || p.akce === 'provest') { proved(); return; }

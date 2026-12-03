@@ -169,7 +169,10 @@ async function scenar(zak, v, J, jm) {
       const ph = {};
       Object.keys(nd.placeholders).sort().forEach(k => { ph[k] = otisk(nd.placeholders[k]).slice(0, 12); });
       o['ph-' + L] = ph;
-      o['nahled-' + L] = otisk(zkus(() => nabidkaNahledSekce(nd.placeholders, L, nd.platbyOck, nd.tsExtra)));
+      /* revize Fable 3 R5 (NZ #869): s volbami tisku jako aplikace (src/ui/zakazka_ui.js —
+       * opravená hesla TX, kapitola VI. ZÁRUKA). Starší sestavení volby nezná a ignoruje. */
+      o['nahled-' + L] = otisk(zkus(() => nabidkaNahledSekce(nd.placeholders, L, nd.platbyOck, nd.tsExtra, nd.sachty, nd.rucni,
+        { tx: !!nd.txTisk, nzZaruka: nd.nzZaruka || null })));
       o['radky-' + L] = otisk(nd.tsRadkyNavic);
       Object.assign(o, npPoBlocich('nahled-np-' + L, zkus(() => nwBloky(nd, L, { foto: '' }))));
       o['vs-word-' + L] = otisk(nd.sachtyWord || null);   // smyčka šachet Wordu (víc šachet, DS #648)

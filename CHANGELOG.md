@@ -57,6 +57,180 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   odmítne celé kódem 409 („Sleva od schválení klesla pod mez — obnovte stránku…“) a nic neuloží ani nezamkne. Tiché
   přepnutí na „čeká“ zůstává jen pro uložení bez nového zámku; obnova ze zálohy 409 nedostane. Testy: `test_prava`
   (tisk → 409, zámek na serveru není; pojistka: před opravou 200 a zámek uložen), `test_schvalovani` +3. Mutace D1 +3.
+## v3.12.9 — NZ #869 — ruční položky v nabídce OCK a kapitola VI. ZÁRUKA, větev claude/nz-nabidka-zaruka
+
+Rozhodnutí J. V. 3. 12. 2026, podnět nabídka OCK 2026-OPR-CN-0457 (prosklená příčka 3×, záruka v kapitole V.).
+Mění se **jen rozpis ceny**; celková cena, sleva, DPH, zaokrouhlení, krycí list, SoD a Pipedrive beze změny.
+
+- **Ruční položka v ceně šachty (bod 1):** cena ruční položky je v řádku *VÝTAHOVÁ ŠACHTA* (položka sekce Můstky
+  v řádku *MŮSTKY*) a v nabídce se samostatně nezobrazí — Word, online tisk i Kompletní náhled podkladů, všechny
+  jazyky. Nová volba u položky **„zobrazit v nabídce samostatně s cenou"** (výchozí ne) = tvar jako dosud. Víc šachet:
+  cena po šachtách beze změny. Krycí list (Ruční položky v ceně) a SoD ukazují ruční položky s cenou dál.
+- **Zapsat do řádku specifikace (bod 2):** výběr řádku cílové sekce (např. *PROSKLENÁ PŘÍČKA VEDLE ŠACHTY*); text
+  „množství jednotka, dodatek" se propíše do řádku (k předvyplnění po „; "), vlastní řádek nevznikne. **Ruční text
+  řádku ve specifikaci má přednost** — vytiskne se jen on; upozornění u položky i u řádku specifikace. Šablona Wordu
+  bez symbolu řádku → vlastní řádek. Bez volby právě jeden vlastní řádek jako dosud.
+- **Kapitola VI. ZÁRUKA (bod 3):** „Záruka na dílo: N měsíců od předání a převzetí díla." (N z krycího listu),
+  Předání díla VII.; prázdná záruka → kapitola zmizí (Předání VI.). Online tisk hned; Word od šablony **CN v20**
+  (symboly `NAB_ZARUKA_KAP`, `NAB_CISLO_PREDANI`, blok `KAP_ZARUKA_ZAC/KON`; návod `podklady/NAVOD_SABLONA_CN_NZ.md`),
+  v19 a starší beze změny. Hesla EN/DE/FR ve slovníku (`SLOVNIK_PRIDANA_HESLA`, skupina NZ #869 — dotisk starší
+  nabídky nehlásí změněný slovník).
+- **Odeslané nabídky (bod 4):** značka `nzTisk` ve snímku podmínek; nabídka odeslaná bez ní se dotiskne beze změny.
+- **Revize Fable 3 (R1–R5):** položka do řádku, který se u šachty netiskne (souhrnný řádek MŮSTKY u skladebných můstků,
+  blok opláštění u šachty bez opláštění), dostane vlastní řádek — pravidlo i kontrola po sestavení symbolů; v kalkulaci
+  se takový řádek nenabízí (R1). Věta „Opláštění šachty: …“ ze základu řádku, bez textu položky (R2). Kontrola kotvy
+  Wordu podle týchž pravidel jako tisk (R3). Nadpisy VI./VII. v EN/DE/FR bez dvojtečky jako ostatní kapitoly (R4).
+  Nástroj porovnání volá tisk „Kompletní náhled a tisk“ s volbami jako aplikace (R5, svěřené NZ-1).
+- Server: typ `cenaSamostatne` (bool) a `radekTs` (id pole) u ruční položky.
+- Testy: nová `src/test_nz_nabidka.js` (67; pojistka: na d606676 selže, scénáře R1–R4 na ff8f1fc 9 FAIL), upravené `test_rp_rucni_polozky`,
+  `test_k70i3_rp_dotisk`, `test_np_nahled_word` (syntetická šablona v20), `test_k70n1_slovnik_dialog`,
+  `test_fp_filtr_porovnani`, `test_platby_ock`; zlatá sada VS přegenerovaná (rozdíl jen rozpis u 118 scénářů
+  s ruční položkou; s vnucenou volbou „samostatně" 319/319 shodných se starou sadou). Mutace [NZ] jádro 22/22.
+  Porovnání sestavení × test: 390 rozdílů (vč. `nahled-cz/en` po R5), všechny očekávané (`podklady/porovnani/ocekavane_nz_2026-12-03.txt`).
+
+## v3.12.8 — PN1 #857 — „Pipedrive – nepřeneseno“: záznam u zakázky a v připomínkách, větev claude/pn1-nepreneseno
+
+Rozhodnutí J. V. 2. 12. 2026 O1–O8, návrh `podklady/navrhy/NAVRH_PN_NEPRENESENO_2026-12-02.md` (revize FABLE 2 P1–P8, U1–U4).
+Cena ani dokument se nemění (porovnání sestavení SHODA). Platí jen se zapnutým zápisem do Pipedrive (O2) — na main je vypnutý.
+
+- **Záznam „Pipedrive – nepřeneseno“ u zakázky (zdroj pravdy, `zak.pdNeprenes`, píše jen server):** zakázka, varianta,
+  číslo z papíru, deal, kdo, kdy, druh zápisu, klíče polí, chyba (pevná věta), počet pokusů; nejvýš 20 na zakázku,
+  jeden otevřený na druh × variantu × zámek. **Zrcadlo** v databázi připomínek (typ `pipedrive`, autor `system`,
+  pevný text bez cen): obchodník vidí svoje (`/api/pripominky` → `nepreneseno`), vedoucí a administrátor všechna;
+  ke koordinaci nikdy. Dohráno → hotovo, zrušeno → zamítnuto.
+- **Spouštěče:** tisk CN bez dealu (bez volby nebo „deal doplním později“ = záznam, „zakázka deal mít nebude“ = jen
+  stopa; volbu server převezme jen u nového zámku — U1), prodej bez dealu, výpadek / časový limit / odmítnutí při
+  zápisu odeslání, prodeje a organizace vítěze, částečný zápis (poznámka nebo Word), kontakty vítěze (O7), vrácená
+  fáze, nezapsaný odkaz z webhooku (O6), a po 30 min odvozeně „nerozhodnuto“ (O1, O8) a „ověření fáze nedoběhlo“ —
+  ty se při čtení jen spočítají a záznamem se stanou při uložení (P2); „kdo“ = tiskař / prodávající (U2), čas serveru (U3).
+- **Úspěšný zápis záznam sám uzavře** (server, P5). Přepojení na jiný deal zruší záznamy starého dealu, pro nový
+  běží lhůta znovu (U4). Zastaralé (zámek odemčen, varianta smazaná, prodej odemčen) zruší server s pevným důvodem.
+- **„Nezapisovat“ (O4):** nová akce `/api/pd/odeslani` `odmitnout` — jen stopa kdo/kdy, záznam nevznikne.
+- **Nová funkce `/api/pd/neprenes`:** seznam (jen čtení; obchodník své zakázky, vedoucí a administrátor všechny;
+  i zrcadla smazaných zakázek) a zrušení (vedoucí / administrátor, důvod 10–300 znaků).
+- **Nic z toho nebrzdí uložení, tisk ani zápis (P1):** chyba PN = věta v protokolu, zrcadlo s mezí 300 ms se dorovná
+  při dalším zápisu. Rejstřík nese značku `pn { otevrene, kandidat }` jen u zakázky se záznamem.
+- **Opravy po revizi FABLE 4 (N1–N7):** jeden indexový dokument zrcadel na zakázku — uložení beze změny PN čte úložiště
+  připomínek jednou (N1); index před připomínkou, pád mezi zápisy nezaloží osiřelé zrcadlo (N2); počítadlo otevřených
+  se na stropu přepočítá (N3); `pn_od` v paměti instance, první čtení s mezí 300 ms (N4); nabídka jen pro dalšího
+  zákazníka nezakládá záznam, věta zastavení pevná (N5); Word „zahájený“ po 30 min = částečný zápis (N6); zrušení
+  vazby s vlastním důvodem, správce má zrcadla zvlášť (`nepreneseno`) a nezvyšují mu počty (N7).
+- Rozhraní (volba O5 při tisku, informační okno, filtr v připomínkách, „Dohrát do Pipedrive“) je **PN2** (#870).
+- Mez „B???“ (PN1) v `BEZPECNOST_MEZE.md` — **ke schválení J. V.** před zapnutím Pipedrive na main.
+- Testy: `netlify/test_pn_neprenes.mjs` (70), `src/test_pn_neprenes.js` (73); `test_prava.mjs` (+2 řádky matice), `test_zalohy.mjs`
+  (pn_od výjimka k vědomí J. V.), příručka (API, úložiště). Mutace [PN] jádro 21, server 22 (výsledek níž).
+- Kolo `--bez-mutaci --proti origin/test`: VŠE ZELENÉ — sady 611/0, hodiny 502/0, prohlížeč 109/0 (5 bez KNG_PODKLADY),
+  statické 15/15, porovnání SHODA 401/401.
+  Upravené mutace kvůli posunu kódu: [PO] výhradní úsek, [VZ E0] vypínač, [PR] koordinace, [PD3] #826.
+
+## v3.12.7 — KLP2 — #850 N1–N3, NAV-B, K73-N1 (#858), K73-N2 (#859), větev claude/klp2
+
+- **Číslo z dealu jen webhookem nebo správcem vazby (#850 N1/N2, J. V. 3. 12.):** obchodník přes uložení zakázky
+  nové číslo `ŘADA-CN-n` nezaloží ani nepřejmenuje (409 s větou), správce vazby (administrátor, vedoucí, B284) jen
+  základní tvar; kopie nebo přejmenování na `….N` / `….N.X` jako nový soubor = 409 pro všechny. Uložená kalkulace
+  s číslem z dealu se ukládá dál. Dialog čísla nabídky hlásí totéž dřív (`cdVznikText`).
+- **Přepojení neodeslané kalkulace s číslem z dealu na jiný deal = odmítnuto (NAV-B):** „Kalkulace nese číslo dealu N.
+  Pro jiný deal založte kalkulaci tlačítkem Vygenerovat nabídku v novém dealu.“ — bez štítku „k odstranění“ (dřív štítek).
+  Platí pro navázání / přepojení i ruční změnu `pdDealId`. Odeslanou dál jen administrátor.
+- **Pravidlo TEST (J. V. 3. 12., nahrazuje N3):** deal TEST (název začíná „TEST“) jde jen s kalkulací TEST (číslo
+  `TEST-…`), ostrý deal jen s ostrou kalkulací a jen na ostrém webu; testovací web pracuje jen s dealem TEST. Křížení =
+  409 `parTest` s krátkou neutrální větou, do dealu se nic nezapíše — webhook, navázání (`pd_vazba`) i uložení
+  (`/api/zakazky`). Na ostrém webu z dealu TEST vznikne kalkulace `TEST-OPR-CN-<id>` / `TEST-OVP-CN-<id>`.
+- **K73-N1 (#858):** zápis prodeje přepíše kontakty dealu na vítěze i při „shoda“ (organizace dealu už vítěz byla),
+  když osoba dealu nebo pole kontaktů patří jiné organizaci; náhled to řekne větou.
+- **K73-N2 (#859), J. V. 3. 12. varianta a:** potvrzení „Prodáno zákazníkovi“ čte pole krycího listu stejně jako
+  krycí list — sdílená pole (místo plnění, denní pokuta; PROJ poplatky, pokuta) z hodnot varianty, pole zákazníka po
+  zákaznících; vyplněná sdílená pole už vítězi nehlásí jako prázdná. **Režim DPH ve smlouvě** je nově pole zákazníka
+  (po výměně řídícího platí volba / předvyplnění vítěze podle jeho DIČ, ne ruční volba původního zákazníka).
+  KL, potvrzení, náhled zápisu do dealu i data SoD po výměně řídícího = hodnoty vítěze (harness `overit_klp2_ridici.mjs`).
+- Meze: `BEZPECNOST_MEZE.md` oddíl KLP2 (B289/B284 vznik čísla, mez přepojení, N3) a revize B287 (shoda).
+- Testy: `netlify/test_nav_bc.mjs` +11, `netlify/test_850_cislo_deal.mjs` +4, `src/test_850_cislo_deal.js` +7,
+  `netlify/test_klp_pd_kontakty.mjs` oddíl F (+11, C upraven), `src/test_klp_n1_prodej_cteni.js` +5,
+  `overit_klp2_ridici.mjs` (13, prohlížeč). Mutace [KLP2] jádro 9, server 12.
+- **Opravy po revizi FABLE 3:** R2 — zákaz přepojení neodeslané kalkulace s číslem z dealu nejde obejít dvěma
+  uloženími (odebrat deal, pak jiný deal) přes `/api/zakazky`; návrat na vlastní deal projde. R4 — správce vazby
+  založí číslo z dealu jen v kanonickém tvaru (velká písmena, bez úvodních nul, řada podle hlavičky, `TEST-` jen na
+  testovacím webu), druhá kalkulace k témuž dealu jiným zápisem čísla = 409. I1 → roadmapa #866.
+  R1 (J. V. 3. 12., varianta a) — režim DPH ve smlouvě bez značky vlastníka (data před KLP2) platí dál pro všechny
+  zákazníky varianty; dotisk SoD prodané zakázky dá stejnou větu o DPH jako dřív; po zákaznících jen hodnota se značkou.
+  Testy `test_nav_bc.mjs` +6, `test_k40c_webhook.mjs` (R2: 409 + návrat), `src/test_850_cislo_deal.js` +4,
+  `src/test_klp_n1_prodej_cteni.js` +7 (R1); mutace [KLP2] jádro +5, server +3.
+  Pravidlo TEST: testy `test_850_cislo_deal.mjs` (webhook, 7 — N3 nahrazeno), `test_nav_bc.mjs` (pd_vazba 7, /api/zakazky 6),
+  `src/test_850_cislo_deal.js` +6; mutace [KLP2] TEST jádro 5, server 6 (N3 ×3 odebrány). Zobrazení TEST jen
+  administrátorovi → roadmapa #868. `/api/zakazky` čte název dealu při nové zakázce s dealem a při změně `pdDealId`
+  (jeden pokus, 2,5 s; výpadek = 502), běžné uložení Pipedrive nečte; `test_vsd_pd_poznamka` / `test_vz_poznamka`
+  ukládají deal před simulovaným výpadkem (+ test 502), `test_bz_pipedrive` smí jen GET dealu.
+- **R3 (J. V. 3. 12.):** osoba dealu bez organizace se při ověření „shoda“ jako cizí nepočítá (přepis kontaktů jen
+  kvůli osobě jiné organizace). Test `test_klp_pd_kontakty.mjs` +5, mutace [KLP2] R3.
+- Kolo 3: testy pro nechycené mutace ([NAVBC] C, [VZ E2] ×2) a `test_mutace_mapa` nedědí `KNG_MUTACE_ZMENENE`.
+
+## v3.12.6 — MAN — #861 aktualizace uživatelských příruček, větev claude/man-prirucky
+
+- **Příručky obchodníka a administrátora pro v3.12.2** (J. V. 3. 12.: příručky aktualizovat): řádek verze „Platí pro
+  aplikaci v3.12.2 · sestaveno 3. 12. 2026“ v `manual/obsah.json`, `manual/admin/obsah.json` i `manual/kompletni/provoz.json`
+  (sestav.sh / sestav.js hlídají `verze.txt`, proto ne v2.12.5 ze zadání). Kód aplikace ani texty dokumentů beze změny.
+- **Nové kapitoly:** 36 „Propojení s Pipedrive (platí po zapnutí)“ (Vygenerovat nabídku, číslo z dealu `OPR-CN-445`, `.2`,
+  `.1.B`, `SOD-OPR-CN-…`, stará ruční řada natrvalo, číslo z dealu nejde vepsat ručně — KLP2 podle J. V. 3. 12., Stav
+  Pipedrive, Povinný kontakt v5 a Ověřit fázi, zápis odeslání a prodeje s náhledem, kontakty vítěze, vazba a přepojení)
+  a A17 „Propojení s Pipedrive (platí po zapnutí)“ pro administrátora / vedoucího (navázání, přepojení, k odstranění,
+  pole, fáze, proměnné, právo). Texty o Pipedrive z kapitol 5, 24, 25, 26, 30, A4, A12 přesunuté nebo označené „po zapnutí“.
+- **Změněné kapitoly obchodníka:** 2 role (vedoucí), 5 hlavička (#841) a ruční řada, 8 filtr porovnání variant (#854),
+  13 šachta bez opláštění (BO #837), 23 „Jde o výtah přes roh?“ (#855), dotisk staré nabídky beze změny a CN v19,
+  24 po prodeji co jde doplnit (KLP: SoD pole, zástupci, kontakt; ceny a plán plateb zamčené), 25 kontrola šachet na
+  serveru (S2 #838), 26 Řídící varianta / zákazník v hlavičce a Prodáno i jen ke čtení, 34 připomínky se značkami
+  na snímku (PP), zmínky o testovacím webu v kap. 32 odstraněné (overit.js).
+- **Změněné kapitoly administrátora:** A1 (A1–A17, část B 1–36), A2 vedoucí, A3 Naposledy aktivní, A4 Pipedrive po zapnutí,
+  A5 šablony (nový soubor s vyšším číslem, CN v19, Nahrát přeložený soubor místo zrušeného Vyrobit z češtiny),
+  A8 a A9 noční kopie na Disk skriptem Apps Script a tlačítko kopie, A10 `PIPEDRIVE_ZAPIS` a `PIPEDRIVE_WEBHOOK_KLIC`,
+  A12 stav zápisu, A16 zvětšení snímku připomínky.
+- **Snímky (`manual/snimky_auto.mjs`):** k34 — relace nese `pripominky.zapnuto` (NN #712), bez něj tlačítko nevzniklo
+  a skript padal; kontroly před nabídkou — ATYP od ER #757 panel nerozsvítí, snímek ukazuje dotaz přes roh (#855);
+  k4 červená lišta — od PS #558 se při přihlašovacím okně nekreslí, pro snímek se vykreslí funkcí aplikace. Snímky
+  ani hotové příručky do repozitáře nejdou (.gitignore, sestav.sh odmítne výstup v repu).
+- Ověření: `manual/overit.js` 25/0, `manual/admin/overit.js` 47/0, `manual/kompletni/sestav.sh` (87 kapitol, 213 stran);
+  `src/test_dokumentace_kompletni.js` 95/0, `test_prirucka_admin.js` 101/0, `test_prirucka_postupy.js` 22/0,
+  `test_manual_fakta.js` 14/0.
+
+## v3.12.5 — ZL #865 — žlutá lišta rozpracované zakázky, větev claude/zl-zluta-lista
+
+- **Tlačítka žluté lišty** (J. V. 3. 12.): „Pokračovat v rozpracované kalkulaci“ → **„Pokračovat v rozpracované zakázce“**,
+  „Založit novou kalkulaci“ → **„Založit novou zakázku“**; nadpis lišty „Rozpracovaná kalkulace“ → **„Rozpracovaná zakázka“**.
+- **Nové tlačítko „Načíst existující zakázku“** napravo od nich: otevře rovnou okno se seznamem zakázek touž cestou jako
+  📂 Načíst zakázku (přihlášený → Zakázky online, složka _DB → úložiště, jinak výběr souboru). Žádné nové právo — ukazuje se
+  tam, kde dnešní tlačítko (zakNactiUI v sestavení). Otevření okna na zálohu v prohlížeči nesahá.
+- Navazující texty: dialog „Zakázka jen ke čtení“ (dřív „Kalkulace jen ke čtení“), hláška bez práva odemknout odkazuje na
+  Založit novou zakázku i Načíst existující zakázku, zpráva „Pokračujete v rozpracované zakázce“; příručka obchodníka
+  (kap. 8, kap. 31, slovníček), BEZPECNOST_MEZE B90 (jen jméno tlačítka). Admin příručka texty lišty nemá.
+- Přefotit snímek příručky `k8-rozpracovana-lista` (ukazuje staré texty a nemá nové tlačítko).
+- Testy: `src/test_zl865_lista_tlacitka.js` (18; pojistka na d606676 4 OK / 14 FAIL), `overit_zaloha_lista.mjs` 11a +3
+  (okno Zakázky online, záloha i lišta zůstanou); staré texty upraveny v `overit_zaloha_lista`, `overit_v23`,
+  `overit_online`, `overit_manual`. Cena ani dokument se nemění.
+
+## v3.12.4 — RYCHLÁ #863 — popisek úvodní fotky místo nadpisu (L2), větev claude/rychla-863
+
+- **Vada textu dokumentu** (podnět CN-0457, 2. 12.): vyplněný popisek úvodní fotky se nevytiskl nikde — šablony CN v19
+  a PROJ v9 symbol `{{UVODNI_FOTO_POPIS}}` nemají, nadpis nad fotkou je pevný text.
+- **Oprava (J. V. 3. 12., varianta A):** vyplněný popisek nahradí nadpis „Pohled na objekt z ulice:“ (u PROJ i „POHLED NA
+  OBJEKT“ v rámečku šablony v9) ve Wordu i v online tisku, OCK i PROJ, CZ/EN/DE/FR; popisek se nepřekládá. Prázdný popisek =
+  dosavadní přeložený nadpis, bez fotky bez nadpisu (PD2 #771 V1). Šablony beze změny (generátor `nahradOdstavceSTextem`,
+  `docxNadpisFotkyNahrada`, volba `odstavceTextNahrad`).
+- **Nejvýš 120 znaků:** pole popisku v kartě nabídky (maxlength, uložení zkrácené); starší delší popisek se ořízne jen v tisku.
+- **Dotisky beze změny:** nová značka `l2Tisk` ve snímku podmínek při zamčení; zamčená nabídka bez ní se dotiskne s pevným nadpisem.
+- Příručka obchodníka: odstavec „Úvodní fotka a její popisek“.
+- Testy: `src/test_l2_popisek_fotky.js` (25; pojistka: před opravou 0 OK / 2 FAIL).
+
+## v3.12.3 — RYCHLÁ #862 — nabídka PROJ: předání díla v PDF, větev claude/rychla-862
+
+- **Věta pod cenou studie proveditelnosti** (J. V. 3. 12., na žádost obchodu — tištěné dokumenty se standardně už
+  neposkytují): „Zhotovitel předá objednateli dílo v počtu 2 paré tištěné dokumentace včetně elektronické podoby v PDF.“
+  → „Zhotovitel předá objednateli dílo v elektronické podobě ve formátu PDF. Tištěnou dokumentaci dodá na vyžádání
+  objednatele.“ Online nabídka PROJ CZ; v EN/DE/FR nově přeložená (stará věta byla { cz } a zůstávala česky).
+- **Dotisk odeslané nabídky beze změny:** značka `predaniPdfTisk` ve snímku podmínek PROJ (vzor PD3 #828, K70-I3);
+  nabídka odeslaná před #862 se dotiskne se starou větou česky. Nové heslo slovníku je v `SLOVNIK_PRIDANA_HESLA`
+  (dotisk starých nabídek bez dialogu „slovník se změnil“); staré heslo šablony („2 paré“) zůstává.
+- **Word šablony** nabídky PROJ a SoD PROJ mají větu napevno na serveru — novou šablonu (nové jméno souboru) nahraje J. V.
+- Testy: nový `src/test_862_predani_pdf.js` (25; před opravou 19 FAIL), upravená očekávání `test_proj_zbytky_preklad`
+  (věta o předání už není { cz } nové nabídky) a `test_k70n1_slovnik_dialog` (přidané heslo #862). Mutace [862] jádro 5 (5/5). Upravené i `test_fp_filtr_porovnani` (přidané heslo #862).
 
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 

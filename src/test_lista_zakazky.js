@@ -4,7 +4,7 @@
  * nezávislých lišt (žlutá záloha z prohlížeče, oranžová odeslaná varianta,
  * modrá „jen ke čtení") rozhoduje jediný model `listaZakazkyRozhodni`
  * v zamek.js:
- *   1. neodeslaná zakázka → žlutá „Rozpracovaná kalkulace" s Pokračovat /
+ *   1. neodeslaná zakázka → žlutá „Rozpracovaná zakázka" s Pokračovat /
  *      Založit novou (a malým Zahodit zálohu),
  *   2. odeslaná → žádná žlutá, záloha téže zakázky se tiše zahodí,
  *   3. právo `zamek.odemknout` → modrý pruh Odemknout k úpravám,

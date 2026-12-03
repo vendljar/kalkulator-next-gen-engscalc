@@ -954,8 +954,11 @@ async function nabidkaFotoPrevezmi(cast) {
   ZAK[cil.popis] = ZAK[zdroj.popis];
   render();
 }
-/* popisek pod fotkou – bez překreslení, aby při psaní neutíkal kurzor */
-function nabidkaFotoPopis(val, cast) { ZAK[nabidkaFotoPole(cast).popis] = val; }
+/* popisek pod fotkou – bez překreslení, aby při psaní neutíkal kurzor.
+ * RYCHLÁ #863: v tisku nahradí nadpis nad fotkou; nejvýš 120 znaků (= DOCX_POPISEK_FOTKY_MAX v docxgen;
+ * číslo přímo ve funkcích — sady je vyřezávají ze souboru samotné). Starý delší popisek
+ * v datech zůstane (tisk ho ořízne), nový se uloží zkrácený. */
+function nabidkaFotoPopis(val, cast) { ZAK[nabidkaFotoPole(cast).popis] = String(val == null ? '' : val).slice(0, 120); }
 
 /* Fotka do tiskového dokumentu (prázdné, není-li nahraná). */
 function nabidkaFotoHtml(cast) {
@@ -990,11 +993,14 @@ function nabidkaFotoKarta(cast) {
         ${ZAK[druha.foto] ? `<button class="mini" onclick="nabidkaFotoPrevezmi(${arg})">⇦ Převzít fotku z nabídky ${druhaNazev}</button>` : ''}</div>
       ${ZAK[p.nazev] ? `<span class="note">${esc(ZAK[p.nazev])}</span>` : ''}
     </div>
-    <input type="text" style="width:100%;margin-top:6px;text-align:left" placeholder="Popisek pod fotkou (nepovinné) – např. Bytový dům Dlouhá 12, stávající stav"
+    <input type="text" style="width:100%;margin-top:6px;text-align:left" maxlength="120"
+      placeholder="Popisek fotky (nepovinné, nejvýš 120 znaků) – např. Letecký pohled na dotčený objekt"
+      title="Vyplněný popisek se v nabídce vytiskne místo nadpisu „Pohled na objekt z ulice:“ (nepřekládá se). Prázdný = dnešní nadpis."
       value="${esc(ZAK[p.popis] || '')}" oninput="nabidkaFotoPopis(this.value, ${arg})">
     <div class="note" style="margin-top:4px"><b>Fotku jde vložit klávesami Ctrl+V</b> — stačí výstřižek
       ve schránce (třeba z map), soubor se nikam ukládat nemusí. JPG / PNG / WEBP do 2 MB. Ukládá se přímo do souboru zakázky,
       takže se přenese i na jiný počítač. Tiskne se hned pod hlavičkou nabídky.
+      <b>Popisek</b> se vytiskne místo nadpisu „Pohled na objekt z ulice:“ nad fotkou (beze změny i v EN/DE/FR, nejvýš 120 znaků); bez popisku zůstane nadpis.
       Nabídka ${NABIDKA_FOTO_NAZVY[c]} má <b>vlastní</b> fotku – nabídka ${druhaNazev} tím zůstává nedotčená.</div>`;
 }
 
@@ -1032,7 +1038,7 @@ async function nabidkaOckDokument() {
   /* sekce z nabidka.js: [0] hlavička (tiskne se jako tabulka nahoře),
    * pak technická část, obchodní část (rozepsaná níže vlastní tabulkou)
    * a nakonec nepovinný Dodavatel. */
-  const vse = nabidkaNahledSekce(p, L, data.platbyOck, data.tsExtra, data.sachty, data.rucni, { tx: !!data.txTisk });   // TX J1   // platební kalendář OCK (D1/D2)
+  const vse = nabidkaNahledSekce(p, L, data.platbyOck, data.tsExtra, data.sachty, data.rucni, { tx: !!data.txTisk, nzZaruka: data.nzZaruka || null });   // NZ #869: kapitola VI. ZÁRUKA   // TX J1   // platební kalendář OCK (D1/D2)
   let iObchod = vse.findIndex(s => s.radky.some(r => r[1] === p.CENA_S_DPH));
   if (iObchod < 0) iObchod = vse.length - 1;
   const radek = (l, v) => `<tr><td>${esc(l)}</td><td>${esc(v).replace(/\n/g, '<br>')}</td></tr>`;   // RP: dodatkový text pod množstvím

@@ -1,7 +1,7 @@
 {
   "titul": "Kalkulátor Next Gen — příručka administrátora",
-  "verze": "Platí pro aplikaci v18.11.6 · sestaveno 18. 11. 2026",
-  "castB": "Kapitoly 1–32 jsou **příručka obchodníka beze změny** — tak, jak ji dostávají obchodníci. Správce ji potřebuje znát, aby věděl, co obchodník vidí a dělá; odkazy na čísla kapitol v ní platí. Kde mluví o „administrátorovi“, jste to vy.",
+  "verze": "Platí pro aplikaci v3.12.6 · sestaveno 3. 12. 2026",
+  "castB": "Kapitoly 1–36 jsou **příručka obchodníka beze změny** — tak, jak ji dostávají obchodníci. Správce ji potřebuje znát, aby věděl, co obchodník vidí a dělá; odkazy na čísla kapitol v ní platí. Kde mluví o „administrátorovi“, jste to vy.",
   "uvod": [
     {
       "druh": "varovne",
@@ -20,7 +20,7 @@
       "bloky": [
         {
           "typ": "text",
-          "text": "Tahle příručka je **kompletní balíček pro administrátora** Kalkulatoru Next Gen: část **A** (kapitoly A1–A15) popisuje všechno, co dělá správce a provozovatel — účty a práva, Nastavení po záložkách, ceník, zálohy a obnovu, provoz na Netlify a GitHubu, testování a řešení potíží. Část **B** je **celá příručka obchodníka beze změny** (kapitoly 1–32), protože správce musí znát i to, co dělají obchodníci, a odkazy typu „kapitola 22“ v ní dál sedí."
+          "text": "Tahle příručka je **kompletní balíček pro administrátora** Kalkulatoru Next Gen: část **A** (kapitoly A1–A17) popisuje všechno, co dělá správce a provozovatel — účty a práva, Nastavení po záložkách, ceník, zálohy a obnovu, provoz na Netlify a GitHubu, testování a řešení potíží. Část **B** je **celá příručka obchodníka beze změny** (kapitoly 1–36), protože správce musí znát i to, co dělají obchodníci, a odkazy typu „kapitola 22“ v ní dál sedí."
         },
         {
           "typ": "seznam",
@@ -102,7 +102,7 @@
             },
             {
               "pojem": "Vedoucí",
-              "vyklad": "Jako obchodník, navíc **schvaluje slevy** nad strop obchodníka (do vlastního stropu) a cenové výjimky; další práva (např. Standard OCK, Slevy, Detail výpočtu) mu může přidělit správce v matici."
+              "vyklad": "Jako obchodník, navíc **schvaluje slevy** nad strop obchodníka (do vlastního stropu) a cenové výjimky a s důvodem **odemyká prodej**. Po zapnutí propojení s Pipedrive **navazuje a přepojuje zakázky na deal** a potvrzuje vazbu z webhooku (kapitola A17). Další práva (např. Standard OCK, Slevy, Detail výpočtu) mu může přidělit správce v matici."
             },
             {
               "pojem": "Administrátor",
@@ -260,7 +260,8 @@
               "vyklad": "Řádek „✔ Hlavní správce je na serveru nastavený — ochrany hlavního účtu platí.“ a případná varování záloh (kapitola A8) se ukazují i tady, aby je správce neminul."
             }
           ]
-        }
+        },
+        {"typ": "text", "text": "Sloupec **Naposledy aktivní** ukazuje, kdo s aplikací právě pracuje: zelená tečka a „online“ = aktivita v posledních 5 minutách, jinak „právě teď“, „před 3 min“, „dnes 9:12“, „včera“ nebo datum. Přesný čas a odhlášení je v bublině. Seznam se obnoví při každém přepnutí na Uživatele."}
       ]
     },
     {
@@ -451,11 +452,11 @@
             },
             {
               "pojem": "Poznámka v Pipedrive",
-              "vyklad": "Deal v Pipedrive vede **řídící** zákazník (organizace a číslo jako dnes). Ostatní zákazníky zapíše server do **jedné poznámky u dealu** „Další zákazníci na zakázce“ (název, číslo nabídky s písmenem, odeslaná nabídka s datem a cenou bez DPH, stav) a při každé změně ji přepíše — ruční úpravu poznámky v Pipedrive příští uložení přepíše. Kontakty ani IČO do poznámky nejdou."
+              "vyklad": "Po zapnutí propojení s Pipedrive (kapitola A17): deal vede **řídící** zákazník (organizace a číslo jako dnes). Ostatní zákazníky zapíše server do **jedné poznámky u dealu** „Další zákazníci na zakázce“ (název, číslo nabídky s písmenem, odeslaná nabídka s datem a cenou bez DPH, stav) a při každé změně ji přepíše — ruční úpravu poznámky v Pipedrive příští uložení přepíše. Kontakty ani IČO do poznámky nejdou."
             },
             {
               "pojem": "Organizace dealu po prodeji",
-              "vyklad": "Když se prodá jinému než původnímu řídícímu zákazníkovi, vítěz se stane řídícím a server přepojí **organizaci dealu** na vítěze: najde ji v Pipedrive podle IČO (každého kandidáta ověří), a když neexistuje, založí ji z ARES. Víc shod podle IČO, chybějící IČO nebo chybějící právo na Pipedrive = nic se nezapíše a karta Zákazníci zakázky ukáže důvod s tlačítkem *Zkusit zápis znovu*. **Kontaktní osoba dealu zůstává původní** — tu přepojí obchodník ručně v Pipedrive."
+              "vyklad": "Když se prodá jinému než původnímu řídícímu zákazníkovi, vítěz se stane řídícím a server přepojí **organizaci dealu** na vítěze: najde ji v Pipedrive podle IČO (každého kandidáta ověří), a když neexistuje, založí ji z ARES. Víc shod podle IČO, chybějící IČO nebo chybějící právo na Pipedrive = nic se nezapíše a karta Zákazníci zakázky ukáže důvod s tlačítkem *Zkusit zápis znovu*. Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplní ji obchodník ručně."
             }
           ]
         },
@@ -499,10 +500,10 @@
               }
             },
             {
-              "text": "Jazykové verze obnovte tlačítkem **Vyrobit z češtiny** u každého jazyka (nebo nahrajte doladěný překlad). Dokud jazyková verze chybí, dokument se tiskne česky.",
+              "text": "Jazykové verze nahrajte tlačítkem **Nahrát přeložený soubor** u každého jazyka — z češtiny se nevyrábějí. Dokud jazyková verze chybí, cizojazyčná nabídka se tiskne česky; smlouva o dílo v tom jazyce nevznikne (u dokumentu svítí „chybí“ s poznámkou „tiskne se česky“, u smlouvy „nevytiskne se“).",
               "snimek": "a-sablony-dokumenty",
               "klik": {
-                "obsahuje": "Vyrobit z češtiny"
+                "obsahuje": "Nahrát přeložený soubor"
               }
             },
             {
@@ -532,7 +533,7 @@
               "text": "Ve Wordu zkontrolujte řádky se značkami `{#sachty}` a `{/sachty}` (nad ZÁKLADNÍMI PARAMETRY, pod SLOUPY NAVÍC a kolem řádku ceny šachty). Do hotového dokumentu se nikdy nedostanou — jen je nemažte a neslučujte s okolními řádky."
             },
             {
-              "text": "V **Šablonách dokumentů** u *Šablony cenové nabídky OCK* nahrajte novou českou verzi a pak **EN, DE, FR** z nástroje (ne *Vyrobit z češtiny* — strojový překlad by ztratil ruční znění v16), všechny čtyři najednou, v testu i v ostré verzi naráz. Tisk vyzkoušejte na testovacím webu se zapnutou funkcí: s jednou šachtou musí nabídka vyjít jako dřív.",
+              "text": "V **Šablonách dokumentů** u *Šablony cenové nabídky OCK* nahrajte novou českou verzi a pak **EN, DE, FR** z nástroje (tlačítkem *Nahrát přeložený soubor*), všechny čtyři najednou, v testu i v ostré verzi naráz. Tisk vyzkoušejte na testovacím webu se zapnutou funkcí: s jednou šachtou musí nabídka vyjít jako dřív.",
               "snimek": "a-sablony-dokumenty",
               "klik": {
                 "obsahuje": "Nahrát novou českou verzi…"
@@ -559,7 +560,7 @@
               "text": "V **Šablonách dokumentů** u *Šablony smlouvy o dílo — REALIZACE (OCK)* nahrajte novou českou verzi **Sablona_SOD_REALIZACE_v5.docx**. Kontrola má ukázat: proti v4 **přibylo 2** (SACHTY_SOD_PREDMET, SACHTY_SOD_ROZPIS), **ubylo 0**, čeština, bez vad."
             },
             {
-              "text": "Pak nahrajte **všechny tři jazyky najednou** — **_EN**, **_DE**, **_FR** z dávky (ne *Vyrobit z češtiny*: jazykové v5 vznikly z revidovaných v4) — a **Zveřejnit**. Zkouška na testovacím webu: smlouva zakázky s jednou šachtou jako dřív, zakázka se dvěma šachtami má řádek šachet v čl. II a řádek za šachtu v čl. V."
+              "text": "Pak nahrajte **všechny tři jazyky najednou** — **_EN**, **_DE**, **_FR** z dávky (tlačítkem *Nahrát přeložený soubor*) — a **Zveřejnit**. Zkouška na testovacím webu: smlouva zakázky s jednou šachtou jako dřív, zakázka se dvěma šachtami má řádek šachet v čl. II a řádek za šachtu v čl. V."
             }
           ]
         },
@@ -631,7 +632,9 @@
               "text": "Import (*⤒ Načíst konfiguraci ze souboru*) použije jen zaškrtnuté části. Importem se dá nastavení i přepsat — dělejte ho nejdřív na testovacím webu."
             }
           ]
-        }
+        },
+        {"typ": "text", "text": "**Nová verze šablony = nový soubor s vyšším číslem.** Každou změnu šablony Wordu nahrávejte pod novým jménem souboru, např. `…_v20`. Jméno souboru není verze v aplikaci — rozhoduje „vN“ a datum zveřejnění. V přehledu šablon je jméno souboru menším písmem s popiskem „soubor: …“ a průvodce upozorní, když má nahrávaný soubor stejné jméno jako platná verze. Jazykovou verzi nahrajte tlačítkem **Nahrát přeložený soubor** — z češtiny se nevyrábí."},
+        {"typ": "text", "text": "Platná šablona cenové nabídky OCK je **CN v19**: záruka je samostatný bod v cenové části (z kapitoly V. zmizela), poznámky k ceně jsou seznam a. b. c. a „Vypracoval:“ má dvojtečku i v EN, DE a FR. Pevný text nové šablony se projeví i v dotisku starší nabídky; vše ostatní dotisk drží tak, jak nabídka odešla."}
       ]
     },
     {
@@ -847,7 +850,7 @@
             },
             {
               "pojem": "Kopie na Disk Google",
-              "vyklad": "Tlačítko **Zkopírovat zálohu na Disk teď** uloží poslední noční otisk do složky **_Zaloha Netlify DB** jako `otisk_<prostředí>_RRRR-MM-DD_HHMM.json.gz` (účty bez hesel, bez podpisů) a vedle soubor `posledni_kopie_<prostředí>.json`. Prostředí je `main` (ostrý web), `test` (testovací web) nebo `jiny` (náhled nasazení); datum je den nočního otisku, čas jeho pořízení (český čas) — např. `otisk_main_2026-11-02_0315.json.gz`. Ostrý i testovací web kopírují do téže složky a díky prostředí v názvu se nepřepíšou. Hláška „Poslední kopie záloh na Disku Google“ ukazuje jen kopii vlastního webu. Kopie se pořídí **sama každý den**: po přihlášení správce heslem, jakmile je v Netlify noční otisk novější než ten v poslední kopii tohoto webu (Chrome nebo Edge s vybranou složkou a povoleným zápisem). O právo zápisu do složky se prohlížeč po svém restartu ptá znovu — **při kliknutí na Přihlásit**; povolte ho (nejlépe „Povolit při každé návštěvě“). Když kopie potřeba je a pořídit nejde (není vybraná složka, prohlížeč nepovolil zápis, po obnovení stránky chybí heslo, chyba kopie), aplikace nikdy nemlčí: hláška řekne proč a v liště nahoře i v kartě Online databáze se ukáže tlačítko **⚠ Zkopírovat zálohu na Disk teď**. Když noční záloha neproběhla, nic se nekopíruje a hlásí to hlídka noční zálohy. Kopie starší než **3 dny** svítí jako varování. Řádky **Poslední záloha databáze**, **Poslední noční záloha** a **Poslední kopie záloh na Disku Google** mají barvu a štítek: **zelená** = záloha je a není starší než 36 hodin, **oranžová** = je starší než 36 hodin nebo hlásí chybu (nejvýš 5 dní), **červená** = chybí úplně nebo je starší než 5 dní."
+              "vyklad": "Tlačítko **Zkopírovat zálohu na Disk teď** uloží poslední noční otisk do složky **_Zaloha Netlify DB** jako `otisk_<prostředí>_RRRR-MM-DD_HHMM.json.gz` (účty bez hesel, bez podpisů) a vedle soubor `posledni_kopie_<prostředí>.json`. Prostředí je `main` (ostrý web), `test` (testovací web) nebo `jiny` (náhled nasazení); datum je den nočního otisku, čas jeho pořízení (český čas) — např. `otisk_main_2026-11-02_0315.json.gz`. Ostrý i testovací web kopírují do téže složky a díky prostředí v názvu se nepřepíšou. Hláška „Poslední kopie záloh na Disku Google“ ukazuje jen kopii vlastního webu. **Noční kopii dělá skript Google Apps Script** v Google účtu správce (bez prohlížeče a bez přihlášení, ráno po noční záloze; návod `podklady/NAVOD_ZALOHA_APPS_SCRIPT.md`): řádek pak ukáže „Poslední kopie na Disku …: … (skript)“ a při chybě přijde e-mail na účet skriptu. Když skript nejnovější kopii nepotvrdil, pořídí ji prohlížeč po přihlášení správce heslem, jakmile je v Netlify noční otisk novější než ten v poslední kopii tohoto webu (Chrome nebo Edge s vybranou složkou a povoleným zápisem). O právo zápisu do složky se prohlížeč po svém restartu ptá znovu — **při kliknutí na Přihlásit**; povolte ho (nejlépe „Povolit při každé návštěvě“). Když kopie potřeba je a pořídit nejde (není vybraná složka, prohlížeč nepovolil zápis, po obnovení stránky chybí heslo, chyba kopie), aplikace nikdy nemlčí: hláška řekne proč a v liště nahoře i v kartě Online databáze se ukáže tlačítko **⚠ Zkopírovat zálohu na Disk teď**. Když noční záloha neproběhla, nic se nekopíruje a hlásí to hlídka noční zálohy. Kopie starší než **3 dny** svítí jako varování. Řádky **Poslední záloha databáze**, **Poslední noční záloha** a **Poslední kopie záloh na Disku Google** mají barvu a štítek: **zelená** = záloha je a není starší než 36 hodin, **oranžová** = je starší než 36 hodin nebo hlásí chybu (nejvýš 5 dní), **červená** = chybí úplně nebo je starší než 5 dní."
             },
             {
               "pojem": "Stáhnout zálohu",
@@ -892,7 +895,7 @@
           "text": "Kolik záloh se drží (retence)"
         },
         {"typ": "tabulka", "zahlavi": ["Záloha", "Netlify", "Disk Google"], "radky": [["noční (denní)", "posledních **14 dní**", "posledních **7 dní**"], ["týdenní — nedělní (chybí-li, nejbližší starší v týdnu)", "**8 týdnů**", "**8 týdnů**"], ["měsíční — první v měsíci", "**6 měsíců**", "**6 měsíců**"], ["*Zálohovat teď* a otisky při přihlášení", "**7 dní**", "—"], ["otisky před obnovou", "**6 měsíců** (nejnovější zůstává vždy); dřív je smaže ručně správce s heslem (*Obnovit ze zálohy…* → vybrat otisk → *Smazat tento otisk…*, ne během obnovy)", "—"]]},
-        {"typ": "odrazky", "polozky": ["Nejnovější záloha se nesmaže nikdy.", "V Netlify se maže jen tehdy, když je na Disku podložená kopie mladší než 7 dní.", "Na Disku se maže jen po úspěšné kopii; smazané kopie leží 30 dní v koši Disku."]},
+        {"typ": "odrazky", "polozky": ["Nejnovější záloha se nesmaže nikdy.", "V Netlify se maže jen tehdy, když je na Disku podložená kopie mladší než 7 dní.", "Na Disku se maže jen po úspěšné kopii; smazané kopie leží 30 dní v koši Disku. Tlačítko **Zkopírovat zálohu na Disk teď** ukáže výsledek vždy v okně; když se kopie nedokončí, tlačítka záloh se uvolní a stačí kliknout znovu. Druhé kliknutí během běžící kopie řekne „Předchozí kopie ještě dobíhá“ (zámek se uvolní nejpozději za 30 minut)."]},
         {
           "typ": "podnadpis",
           "text": "Pojistka úbytku dat"
@@ -1048,7 +1051,7 @@
               "text": "Svítí-li varování o noční záloze: Netlify → projekt → **Logs → Functions → zaloha_nocni** a podle scénáře D v kapitole A8."
             },
             {
-              "text": "Kopie na Disk se dělá sama každý den po přihlášení heslem; tlačítko **Zkopírovat zálohu na Disk teď** jen tehdy, když to aplikace připomene nebo svítí varování."
+              "text": "Kopii na Disk dělá každou noc skript Google Apps Script — řádek kopie končí „(skript)“. Při chybě přijde e-mail a hláška radí zkontrolovat spouštěč na script.google.com. Prohlížeč po přihlášení heslem kopii dopořídí jen tehdy, když ji skript nepotvrdil; tlačítko **Zkopírovat zálohu na Disk teď** použijte, když to aplikace připomene nebo svítí varování."
             },
             {
               "text": "Svítí-li v liště nahoře **⚠ Zkopírovat zálohu na Disk teď** (denní kopie se nepořídila): klikněte na něj, vyberte na Disku Google složku **_Zaloha Netlify DB** (nabídne-li prohlížeč výběr) a povolte zápis — nejlépe „Povolit při každé návštěvě“. Důvod, proč se kopie sama nepořídila, říká hláška v kartě Online databáze."
@@ -1143,7 +1146,7 @@
             },
             {
               "pojem": "PIPEDRIVE_TOKEN, PIPEDRIVE_DOMENA",
-              "vyklad": "Napojení na Pipedrive (token dává přístup ke všem datům uživatele, žije jen na serveru). Bez nich CRM neběží, zbytek aplikace ano."
+              "vyklad": "Napojení na Pipedrive (token dává přístup ke všem datům uživatele, žije jen na serveru). Zápis do dealů navíc zapíná vypínač `PIPEDRIVE_ZAPIS` a webhook *Vygenerovat nabídku* chce tajný klíč `PIPEDRIVE_WEBHOOK_KLIC` (kapitola A17). Bez nich CRM neběží, zbytek aplikace ano."
             },
             {
               "pojem": "PROSTREDI, PROSTREDI_POPIS",
@@ -1339,8 +1342,8 @@
               "vyklad": "Kalkulace **čte** stav dealu propojeného se zakázkou (Otevřené / Ztracené / Vyhrané / Smazané) — jen ke čtení, nic neovlivňuje (kapitola 5); seznam a detail obchodních případů přes `/api/pd/*` (strop 30 čerstvých načtení detailu za hodinu na uživatele); mapa polí v Nastavení."
             },
             {
-              "pojem": "Co se zatím nezapisuje",
-              "vyklad": "**Do Pipedrive se nic nezapisuje.** Logika zápisu (hodnota dealu, platby, platební kalendář) je připravená, ale nezapojená — zapne se až po dohodě vlastníka aplikace s integrátorem."
+              "pojem": "Zápis do Pipedrive",
+              "vyklad": "Zápis (odeslání nabídky, prodej, číslo nabídky z dealu) je hotový, na ostrém webu je ale **vypnutý** proměnnou `PIPEDRIVE_ZAPIS` — zapne se spolu s číslováním nabídek z dealu po dohodě vlastníka aplikace. Co pak platí, popisuje kapitola A17 (a kapitola 36 části B)."
             },
             {
               "pojem": "Co do Pipedrive nejde nikdy",
@@ -1352,7 +1355,7 @@
             },
             {
               "pojem": "Napojení",
-              "vyklad": "Proměnné `PIPEDRIVE_TOKEN` a `PIPEDRIVE_DOMENA` v Netlify; token zůstává na serveru. Číslo dealu ke zakázce zadává administrátor."
+              "vyklad": "Proměnné `PIPEDRIVE_TOKEN` a `PIPEDRIVE_DOMENA` v Netlify; token zůstává na serveru. Na deal zakázku navazuje administrátor nebo vedoucí (kapitola A17)."
             }
           ]
         }
@@ -1571,7 +1574,7 @@
           "typ": "odrazky",
           "polozky": [
             "**Zapnutí:** funkce je výchozí **vypnutá**. Dole v oddílu *Nastavení připomínek* zaškrtněte *Funkce zapnutá* a role, které tlačítko uvidí, a uložte.",
-            "**Třídění:** čipy Nové / Ve frontě oprav / Řeší se / Na testu / Hotové / Odložené a zamítnuté / Vše, výběr zdroje (ostrý i test / jen ostrý / jen test) a hledání. Klik na řádek otevře detail: text, kontext (obrazovka, zakázka s odkazem *otevřít zakázku*, označené místo, verze a prohlížeč), snímek s vyznačeným místem a průběh.",
+            "**Třídění:** čipy Nové / Ve frontě oprav / Řeší se / Na testu / Hotové / Odložené a zamítnuté / Vše, výběr zdroje (ostrý i test / jen ostrý / jen test) a hledání. Klik na řádek otevře detail: text, kontext (obrazovka, zakázka s odkazem *otevřít zakázku*, označené místo, verze a prohlížeč), snímek s vyznačeným místem a průběh. Značky, které autor na snímku zakroužkoval, vidíte přímo na snímku. Klepnutím (nebo Enter) se snímek otevře **zvětšený**: kolečko myši nebo +/− mění velikost, **Přizpůsobit** a **1:1** vrátí měřítko, tažením se posouvá, Esc zavře.",
             "**Akce:** *➜ Do fronty oprav* (převezme koordinace), *Odpovědět a uzavřít*, *Odložit*, *Zamítnout*, *Duplicitní s…* (číslo P-…). U odložení a zamítnutí je **zdůvodnění povinné** — autor ho vidí vždy.",
             "**Limity:** připomínek za den na uživatele (výchozí 20), uchovávání vyřízených (hotové, zamítnuté, duplicitní; výchozí 365 dní, 0 = navždy; maže se při otevření seznamu správcem).",
             "**E-mail správci:** aplikace zatím e-maily neodesílá — volba se uloží a platit začne, až odesílání přibude."
@@ -1584,6 +1587,85 @@
         {
           "typ": "text",
           "text": "**Zálohy:** záznamy připomínek a nastavení jsou v nočním otisku, v ruční záloze, v kopii na Disk i v obnově (část *Připomínky z aplikace*). **Snímky obrazovky do zálohy nejdou** (velké, nesou ceny) — po obnově zůstane připomínka bez snímku. Každý web (ostrý i testovací) má vlastní databázi připomínek."
+        }
+      ]
+    },
+    {
+      "id": "kap-a-pipedrive",
+      "nadpis": "A17. Propojení s Pipedrive (platí po zapnutí)",
+      "bloky": [
+        {
+          "typ": "ram",
+          "druh": "varovne",
+          "nadpis": "Platí až po zapnutí",
+          "odstavce": [
+            "Na ostrém webu je zápis do Pipedrive **vypnutý** proměnnou `PIPEDRIVE_ZAPIS`. Zapne se spolu s číslováním nabídek z dealu a se záznamem „Pipedrive – nepřeneseno“; zapnutí určí vlastník aplikace. Do té doby kalkulace do dealů nic nezapisuje; čtení stavu dealu a mapa polí běží, jsou-li nastavené `PIPEDRIVE_TOKEN` a `PIPEDRIVE_DOMENA` (stav na ostrém webu **ověřit**)."
+          ]
+        },
+        {
+          "typ": "text",
+          "text": "Co uvidí obchodník — Vygenerovat nabídku, číslo nabídky z dealu (`OPR-CN-445`, `.2`, `.1.B`, `SOD-OPR-CN-…`), zápis odeslání a prodeje s náhledem „dnes / nově“, kontakty vítěze a automatizaci Povinný kontakt v5 — popisuje **kapitola 36** části B. Tady je, co dělá jen administrátor a vedoucí."
+        },
+        {
+          "typ": "podnadpis",
+          "text": "Navázání a přepojení zakázky na deal"
+        },
+        {
+          "typ": "kroky",
+          "nadpis": "Postup: navázat nebo přepojit zakázku",
+          "polozky": [
+            {
+              "text": "Otevřete zakázku a v hlavičce klikněte na **Navázat na deal…** (zakázka bez dealu) nebo **Přepojit na jiný deal…**. Tlačítka vidí jen administrátor a vedoucí obchodu."
+            },
+            {
+              "text": "Zadejte **číslo dealu** — jen číslice, najdete je v adrese dealu (…/deal/ČÍSLO). Aplikace ukáže náhled „dnes / nově“."
+            },
+            {
+              "text": "Vyberte **Navázat a přepsat CN**, **Navázat bez přepisu CN** nebo **Zrušit** (u přepojení *Přepojit …*). U ztraceného nebo smazaného dealu se aplikace zeptá zvlášť (**Přesto navázat** / **Nenavazovat**)."
+            },
+            {
+              "text": "Visí-li na témže dealu prázdná kalkulace z webhooku, aplikace nabídne **Odpojení prázdné kalkulace**: **Označit k odstranění**, nebo **Jen odpojit**."
+            }
+          ]
+        },
+        {
+          "typ": "odrazky",
+          "polozky": [
+            "Vyhraný deal navazuje jen administrátor. Přepojit **prodanou** zakázku smí administrátor i vedoucí; prodej se do nového dealu zapíše znovu.",
+            "**Odeslanou** kalkulaci s číslem z dealu přepojí jen administrátor (číslo na vytištěné nabídce zůstane). **Neodeslanou** kalkulaci s číslem z dealu na jiný deal přepojit nejde — pro jiný deal se kalkulace založí tlačítkem *Vygenerovat nabídku* v novém dealu.",
+            "Číslo z dealu (`OPR-CN-…`, `OVP-CN-…`) založí nebo přejmenuje jen webhook, nebo navázání administrátorem či vedoucím. Ruční vepsání do hlavičky, kopii ani přejmenování kalkulace na takové číslo server odmítne.",
+            "Štítek **🗑 k odstranění** (pruh nad hlavičkou i Přehled cenových nabídek) zruší jen administrátor tlačítkem **Zrušit označení**; kalkulaci k odstranění smaže administrátor v Přehledu cenových nabídek — tím se její číslo uvolní.",
+            "Vazbu z webhooku potvrdí tlačítkem **V pořádku** administrátor nebo vedoucí; ostatní vidí „čeká na potvrzení správcem“. Do potvrzení se do dealu nic nezapisuje."
+          ]
+        },
+        {
+          "typ": "podnadpis",
+          "text": "Co musí být připravené"
+        },
+        {
+          "typ": "seznam",
+          "polozky": [
+            {
+              "pojem": "Pole dealu",
+              "vyklad": "*Vygenerovat nabídku*, *Odkaz na kalkulaci*, číslo nabídky (CN) a pole krycího listu — párování ukazuje Mapa polí CRM (kapitola A6)."
+            },
+            {
+              "pojem": "Fáze",
+              "vyklad": "*Nabídka odeslána* (zápis odeslání posouvá jen dopředu) a *Vyhrané k podpisu SoD* (zápis prodeje). Stav dealu (Vyhrané, Ztracené) kalkulátor nemění."
+            },
+            {
+              "pojem": "Povinný kontakt v5",
+              "vyklad": "Automatizace v účtu Pipedrive zůstává zapnutá: deal bez kontaktní osoby s telefonem a e-mailem vrátí z *Nabídka odeslána* na *Zkontaktováno*. Kalkulátor to po zápisu odeslání pozná čtením dealu a obchodníkovi řekne, ať kontakt doplní."
+            },
+            {
+              "pojem": "Proměnné Netlify",
+              "vyklad": "`PIPEDRIVE_TOKEN`, `PIPEDRIVE_DOMENA`, `PIPEDRIVE_WEBHOOK_KLIC` (tajný klíč webhooku) a vypínač zápisu `PIPEDRIVE_ZAPIS` (kapitola A10). Hodnoty jen v Netlify."
+            },
+            {
+              "pojem": "Právo",
+              "vyklad": "Zapisovat smí role s právem *Pipedrive: čtení a zápis do vlastních obchodních případů* (Nastavení → Zobrazení). Kartu **Co by se zapsalo do Pipedrive** v krycím listu vidí jen administrátor."
+            }
+          ]
         }
       ]
     }

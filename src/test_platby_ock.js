@@ -259,7 +259,8 @@ const kapIII = (sek) => (Array.isArray(sek) ? sek.find(x => /^III\./.test(x.sekc
      * nabidkaNahledSekce s týmž kalendářem a vlastními řádky; šachty zvlášť po šachtách */
     /* od RP #736 (24. 11. 2026) i ruční položky jako 6. parametr (data.rucni) — povinně (revize N10) */
     /* od TX J1 (26. 11. 2026) i volby { tx } jako 7. parametr (opravená hesla slovníku jen pro nové nabídky) */
-    (ui.match(/nabidkaNahledSekce\(p, L, data\.platbyOck, data\.tsExtra, data\.sachty, data\.rucni, \{ tx: !!data\.txTisk \}\)/g) || []).length === 1
+    /* od NZ #869 (3. 12. 2026) i { nzZaruka } v 7. parametru (kapitola VI. ZÁRUKA online) */
+    (ui.match(/nabidkaNahledSekce\(p, L, data\.platbyOck, data\.tsExtra, data\.sachty, data\.rucni, \{ tx: !!data\.txTisk, nzZaruka: data\.nzZaruka \|\| null \}\)/g) || []).length === 1
     && /\(\s*ph, L, data\.platbyOck, data\.tsExtra, null, data\.rucni, \{ tx \}\)/.test(fs.readFileSync(path.join(__dirname, 'nahled_word.js'), 'utf8')));
 }
 

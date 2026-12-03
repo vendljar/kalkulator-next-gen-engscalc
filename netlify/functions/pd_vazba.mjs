@@ -54,6 +54,7 @@ import {
   pdPrepojeniPosud, pdPrepojeniOdkazStary, pdPrepojeniVycisti, pdPrepojeniProtokol, PD_PREPOJENI_STARY_TEXT,
   pdOdpojeniKandidat, pdOdpojeniPrazdna, pdOdpojeniNedotcena, pdOdpojeniProtokol,
 } from '../lib/pd_navazani.mjs';
+import { pdNeprenesZapisUdalosti } from '../lib/pd_neprenes.mjs';   // #857 PN1 (U4)
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
 const AKCE = ['potvrdit', 'zrusit', 'chybna'];
@@ -64,6 +65,14 @@ const OTISK_TVAR = /^[0-9a-f]{32}$/;
 export const PD_VAZBA_MAX = 20;
 /* Tvrdý limit jednoho volání Pipedrive (VSD N2 `casLimitMs`): akce z prohlížeče nesmí viset. */
 export const PD_VAZBA_CAS_MS = 2500;
+
+/* #857 PN1 (U4, P4): po změně vazby záznamy „Pipedrive – nepřeneseno“ starého dealu
+ * zrušit s pevným důvodem; pro nový deal běží lhůta 30 min znovu (od teď, čas
+ * serveru) — záznam vznikne až odvozeně. Zapíše jen při skutečné změně záznamu. */
+async function pnPoVazbe(s, ULO, soubor, relace) {
+  return pdNeprenesZapisUdalosti({ s, ULO, soubor, relace,
+    rejstrik: (zak, razitko) => pdRejstrikZapis(s, ULO, vyhradne, zak, soubor, razitko, String(relace.email || '')) }, () => ({}));
+}
 
 export default async (req) => {
   const { chyba, relace } = await pdPristup(req, { bezPrava: true });
@@ -187,6 +196,7 @@ export default async (req) => {
     const idx = await sw.cti('deal:' + deal);
     if (idx && idx.soubor === soubor) await sw.smaz('deal:' + deal);
   }
+  { const r = await pnPoVazbe(s, ULO, soubor, relace); if (r) v.razitko = r; }   // #857 PN1 (U4)
   return json({ ok: true, akce, soubor, razitko: v.razitko, ...(akce === 'zrusit' ? { odkazVDealu } : {}), varovani });
 };
 
@@ -269,6 +279,10 @@ async function navazani(req, relace, telo, soubor, akce) {
     const d = await zavolej('/api/v2/deals/' + Number(deal));
     const kd = pdNavazaniKontrolaDealu(d, relace);
     if (kd) return { odmitnuti: kd };
+    /* PRAVIDLO TEST (J. V. 3. 12. 2026, KLP2): deal TEST ↔ kalkulace TEST-…, ostrý deal ↔
+     * ostrá kalkulace jen na ostrém webu; křížení 409 s neutrální větou, do dealu nic. */
+    const parTest = G.cdParTestText(d.title, zak, String(process.env.PROSTREDI || '').trim().toLowerCase() === 'test');
+    if (parTest) return { odmitnuti: { status: 409, chyba: parTest, kod: 'parTest' } };
     const cf = (d.custom_fields && typeof d.custom_fields === 'object') ? d.custom_fields : {};
     const odkazDealu = pdHodnota(cf[mapa.odkazKalkulace]).trim();
     const idx = await sw.cti('deal:' + deal);
@@ -479,14 +493,11 @@ async function navazani(req, relace, telo, soubor, akce) {
       const strana = typeof G.zakazkaVedouciStrana === 'function' && G.zakazkaVedouciStrana(cil) === 'proj' ? 'proj' : 'ock';
       cil.pdDealId = deal;
       delete cil.kOdstraneni;   // NAV-C: nové navázání označení „k odstranění“ ruší
-      /* #850 (O9): kalkulace s číslem z JINÉHO dealu — neodeslaná zůstane / bude „k odstranění“
-       * (číslo se uvolní smazáním); odeslanou sem pustil jen administrátor (pdPrepojeniPosud). */
+      /* #850 (O9) + KLP2 (J. V. 3. 12. 2026): kalkulace s číslem z JINÉHO dealu sem projde
+       * jen odeslaná a jen u administrátora (pdPrepojeniPosud); neodeslanou posudek odmítl. */
       const cdCil = typeof G.cdZtrataDealu === 'function' ? G.cdZtrataDealu(cil, deal) : { tyka: false };
-      if (cdCil.tyka && cdCil.kOdstraneni)
-        cil.kOdstraneni = { kdo: String(relace.email || ''), kdy: ted, deal: cdCil.deal, duvod: 'číslo z dealu ' + cdCil.deal + ', přepojeno na deal ' + deal };
-      if (cdCil.tyka) pdProtokol(cil, kdo, cdCil.kOdstraneni
-        ? 'Kalkulace nese číslo z dealu ' + cdCil.deal + ' — po přepojení na deal ' + deal + ' označena „k odstranění“ (číslo se uvolní smazáním)'
-        : 'Kalkulace nese číslo z dealu ' + cdCil.deal + ' a nabídka z ní odešla — přepojil administrátor na deal ' + deal + ' (číslo na papíře zůstává)');
+      if (cdCil.tyka) pdProtokol(cil, kdo, 'Kalkulace nese číslo z dealu ' + cdCil.deal
+        + ' a nabídka z ní odešla — přepojil administrátor na deal ' + deal + ' (číslo na papíře zůstává)');
       cil.pdVazbaWebhook = pdVazbaNorm({ deal, kdy: ted, cislo: cnPrepsano ? p.cn.cnNove : (p.cn.cnDnes || p.cn.cisloZak), strana,
         stav: 'potvrzeno', zdroj: 'rucne', aresRozdily: [], doplneno: [] });
       const odm = pdOdmitnuteNorm(cil.pdDealyOdmitnute).filter((x) => x !== deal).concat(p.stary ? [p.stary] : []);
@@ -561,6 +572,8 @@ async function navazani(req, relace, telo, soubor, akce) {
   if (v.odpoved) return v.odpoved;
   await pdRejstrikZapis(s, ULO, vyhradne, v.zak, soubor, v.razitko, String(relace.email || ''));
   if (v.odpojenaZak) await pdRejstrikZapis(s, ULO, vyhradne, v.odpojenaZak.zak, v.odpojenaZak.soubor, v.odpojenaZak.zak.uloRazitko, String(relace.email || ''));
+  { const r = await pnPoVazbe(s, ULO, soubor, relace); if (r) v.razitko = r; }   // #857 PN1 (U4)
+  if (v.odpojenaZak) await pnPoVazbe(s, ULO, v.odpojenaZak.soubor, relace);
   try { console.log('pd_vazba: ' + JSON.stringify({ dealId: deal, akce: v.stary ? 'prepojit' : 'navazat', ...(v.stary ? { stary: v.stary, staryOdkaz: v.staryOdkaz } : {}),
     ...(v.odpojenaZak ? { odpojena: true, kOdstraneni: v.odpojenaZak.kOd } : {}), odkaz: v.zapsano.odkaz, cn: v.zapsano.cn })); } catch (e) { /* log nesmí shodit */ }
   return json({ ok: true, akce, soubor, razitko: v.razitko, deal: Number(deal), zapsano: v.zapsano, varovani: v.varovani,

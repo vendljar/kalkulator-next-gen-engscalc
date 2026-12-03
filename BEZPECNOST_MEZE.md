@@ -85,7 +85,7 @@ Hloubkový test 24. 9. 2026 (v24.9.2) vedl sedm informativních nálezů, audit
 
 **Cesta zneužití:** kdo se po odhlášení posadí k témuž prohlížeči (sdílený
 počítač pod jedním účtem operačního systému), otevře aplikaci a ve žluté
-liště „Pokračovat v rozpracované kalkulaci" dostane poslední rozpracovanou
+liště „Pokračovat v rozpracované zakázce" dostane poslední rozpracovanou
 zakázku — i s ceníkem zakázky, tedy s nákladovými sazbami (B88). Záloha
 leží v `localStorage` (`kng_rozpracovano_v1`) nejdéle týden, pak se uklidí.
 
@@ -1968,8 +1968,13 @@ Meze B220–B229 přidělila koordinace etapám VZ; E0 bere B220.
   `netlify/lib/pd_kontakty_vitez.mjs`), tedy jen po potvrzení náhledu „dnes /
   nově“ s otiskem (PATCH nese i `person_id`). Režim platí jen u víc zákazníků,
   když server sám zapsal organizaci vítěze (`pdOrgVitez` „zapsano“ pro tento
-  deal) a deal ji pořád má (`org_id`); prodej řídícímu („shoda“) a jeden
-  zákazník = beze změny (kontakty jen do prázdného, PD2). V režimu: Kontakt
+  deal) a deal ji pořád má (`org_id`); jeden zákazník = beze změny (kontakty
+  jen do prázdného, PD2). „Shoda“ (organizace dealu už vítěz byla) = přepis jen,
+  když kontaktní osoba dealu nebo některé pole režimu nese osobu JINÉ organizace
+  než vítěz (KLP2 #858 K73-N1, J. V. 3. 12. 2026; server čte osoby dealu
+  `GET /api/v2/persons/<id>`, smazaná osoba ani osoba BEZ organizace (org_id
+  prázdné / 0; R3, J. V. 3. 12.) se nepočítá, chyba čtení = beze změny
+  s větou — `pdKontaktyVitezShoda`). V režimu: Kontakt
   smluvní / obchodní / technický (osoba podle e-mailu z KL vítěze) a Druhý
   podepisující + Zmocnitel (podle jména) se zapíší i do vyplněného pole, ale
   jen osoba ORGANIZACE VÍTĚZE (`organization.id` z odpovědi hledání);
@@ -2840,3 +2845,122 @@ rozhoduje jen vedení; tvrdá pojistka zůstává jen u ztráty.
   rozhodnutí (rozhoduje vedení), ale kontrola platné slevy ji přeskočí (stav
   před SM8, I2). Číslo meze se v hláškách neuvádí.
 
+## KLP2 — číslo z dealu: kdo ho založí, přepojení, prostředí (dávka KLP2, 3. 12. 2026)
+
+Rozhodnutí J. V. 3. 12. 2026 po revizi #850 (Fable 2 N1–N3), `podklady/ROZHODNUTI_LOG.md`.
+
+- **B289 / B284 — číslo z dealu vzniká jen webhookem nebo u správce vazby.** Číslo `ŘADA-CN-n` vzniká přes webhook
+  „Vygenerovat nabídku“ (ten `/api/zakazky` nepoužívá) nebo při navázání na deal správcem vazby (role
+  `PD_VAZBA_ROLE_SPRAVCE`: Administrátor, Vedoucí — B284). Přes `/api/zakazky` (uložení, přečíslování, PROJ hlavička)
+  NOVÉ číslo z dealu v základním tvaru založí jen správce vazby (a invariant `pdDealId = n` platí dál); obchodník
+  dostane 409 `cisloZDealu` s větou. Nové číslo s příponou varianty nebo písmenem (`….N`, `….N.X`) — kopie nebo
+  přejmenování navázané kalkulace jako nový soubor — 409 pro všechny role: kopie číslo z dealu nepřevezme.
+  Uložená kalkulace, která číslo už nese, se ukládá dál (kontroluje se jen číslo, které uložená verze nenesla; obnova
+  ze zálohy se neposuzuje). Kód `cdVznikText` (`src/cislo_deal.js`), `zakazka_kontrola.mjs`, dialog čísla
+  (`cnZmenaPosud`); test `netlify/test_nav_bc.mjs` (KLP2 N1/N2), `src/test_850_cislo_deal.js`.
+  Správce založí číslo jen v KANONICKÉM tvaru (revize FABLE 3 R4): velká písmena, bez mezer a úvodních nul, řada podle
+  hlavičky (OCK → `OPR`, PROJ → `OVP`), předpona `TEST-` jen na testovacím webu (`PROSTREDI=test`); jiný zápis
+  (`OPR-CN-0n`, `opr-cn-n`, `TEST-…` na ostrém, `OVP-CN-n` v hlavičce OCK) = 409 s kanonickým tvarem ve větě.
+  Prohlížeč (dialog čísla) prostředí nezná — hlídá jen zápis, řadu a `TEST-` hlídá server.
+  **Co nehlídá:** správce vazby smí přes `/api/zakazky` založit novou zakázku s kanonickým číslem z dealu a `pdDealId`
+  toho dealu i bez webhooku (vědomě — odpovídá ručnímu navázání B284); obsazené kanonické číslo hlídá jméno souboru
+  (kolize B10). Přečíslování kalkulace z webhooku na starou ruční řadu s `pdDealId` téhož dealu (dvě kalkulace na
+  jeden deal) KLP2 neřeší — roadmapa (I1 revize FABLE 3).
+- **Mez přepojení — neodeslaná kalkulace s číslem z dealu se na jiný deal nepřepojí (NAV-B, J. V. 3. 12.).**
+  Navázání / přepojení přes `pd_vazba` i ruční změna `pdDealId` na JINÝ deal = 409 `cisloZDealu` „Kalkulace nese
+  číslo dealu N. Pro jiný deal založte kalkulaci tlačítkem Vygenerovat nabídku v novém dealu.“ — pro všechny role,
+  bez štítku „k odstranění“, nic se nezmění (ani deal). Štítek „k odstranění“ zůstává jen pro ztrátu dealu bez
+  náhrady (zrušení vazby, odpojení, odebrání `pdDealId`). Odeslanou přepojí dál jen administrátor (O9 beze změny).
+  Posuzuje se KAŽDÁ změna `pdDealId` na neprázdný deal jiný než deal z čísla, i u kalkulace, která svůj deal už nemá
+  (dvoukrok „odebrat deal, pak uložit s jiným“ přes `/api/zakazky` = 409; revize FABLE 3 R2). Návrat na vlastní deal
+  projde.
+  Kód `cdZtrataDealu` (`odmitnout`), `pdCisloZDealuPosud`, `zakazka_kontrola.mjs`; test `netlify/test_nav_bc.mjs`.
+- **Pravidlo TEST — deal TEST ↔ kalkulace TEST (J. V. 3. 12. 2026, nahrazuje N3).** Deal TEST = název dealu začíná
+  „TEST“ (velikost písmen nerozhoduje, po ořezání mezer); kalkulace TEST = číslo `TEST-…` (počítá se číslo OCK i PROJ,
+  prázdné a nevyplněná předloha ne). Na obou webech jen dvojice deal TEST ↔ kalkulace TEST a ostrý deal ↔ ostrá
+  kalkulace (ta jen na ostrém webu); testovací web (`PROSTREDI=test`) pracuje jen s dealem TEST. Křížení = 409 `parTest`
+  s krátkou neutrální větou bez čísel a bez zmínky o jiném prostředí; do dealu se nic nezapíše. Hlídá webhook (nová
+  kalkulace dostane předponu `TEST-` podle dealu, ne podle webu; nalezená kalkulace se páruje před zápisem), `pd_vazba`
+  (příprava navázání i přepojení) a `/api/zakazky` (název dealu se čte z Pipedrive při nové zakázce s dealem nebo
+  změně `pdDealId` na novou neprázdnou hodnotu, u kalkulace TEST a na testovacím webu i při změně TEST / ostrého
+  čísla; běžné uložení bez změny dealu Pipedrive nečte; jeden pokus s limitem 2,5 s; deal, který Pipedrive nezná, je
+  ostrý; chyba čtení = 502, nic se neuloží; bez nastaveného Pipedrive se nekontroluje). R4: na ostrém webu smí správce založit `TEST-…` (dvojici pak
+  hlídá toto pravidlo), na testovacím jen `TEST-…`. Kód `cdDealTest`, `cdParTestText` (`src/cislo_deal.js`),
+  `pd_webhook.mjs`, `pd_vazba.mjs`, `zakazky.mjs` (`zakazkaParTest`); testy `netlify/test_850_cislo_deal.mjs`
+  (webhook), `netlify/test_nav_bc.mjs` (pd_vazba, /api/zakazky), `src/test_850_cislo_deal.js`.
+  **Co nehlídá:** kalkulaci bez dealu (číslo TEST- i ostré se ukládá volně); zobrazení kalkulací TEST v přehledech
+  (#868); obnovu ze zálohy (jen administrátor, jiná cesta).
+- **#859 R1 — režim DPH ve smlouvě a stará data (J. V. 3. 12., varianta a).** `sodDphRezim` je pole zákazníka, ale
+  hodnota BEZ značky vlastníka (`kl.vzVlastnik`) platí jako sdílená pro všechny zákazníky varianty — dotisk SoD
+  prodané zakázky (vítěz ≠ z1) dá touž větu o DPH jako před KLP2 a zápis prodeje do dealu touž sazbu. Po zákaznících
+  se čte jen hodnota se značkou; nový zápis ji dostane (`vzKlZapisRucni`), `vzKlZafixuj` ji při výměně řídícího
+  připíše z1 jen u NEZAMČENÉ varianty. Kód `vzKlSdileneBezZnacky`, `vzKlRucni`, `vzKlJenZakaznika`
+  (`src/vice_zakazniku.js`); test `src/test_klp_n1_prodej_cteni.js` (H, H2).
+
+## PN1 — „Pipedrive – nepřeneseno“ (#857, dávka PN1, 3. 12. 2026) — KE SCHVÁLENÍ J. V.
+
+Návrh `podklady/navrhy/NAVRH_PN_NEPRENESENO_2026-12-02.md` § 7 (revize FABLE 2 P1–P8, U1–U4), rozhodnutí J. V. 2. 12.
+O1–O8 v `podklady/ROZHODNUTI_LOG.md`. **Mez ke schválení J. V. před zapnutím Pipedrive na main** (číslo přidělí koordinace).
+
+- **B??? (číslo přidělí koordinace) — záznam nepřenesených zápisů u zakázky a zrcadlo typu `pipedrive` zakládá jen
+  server.** `zak.pdNeprenes` (záznamy `PN-<n>`, stopy, značka rejstříku) píše jen server ze spouštěčů návrhu § 2:
+  tisk CN bez dealu (volba O5), prodej bez dealu, selhání a odmítnutí zápisu odeslání / prodeje / organizace vítěze,
+  částečný zápis, kontakty vítěze, vrácená fáze, nezapsaný odkaz z webhooku, odvozené „nerozhodnuto“ a „ověření
+  fáze nedoběhlo“ po 30 min. Hodnota z prohlížeče se zahodí (`pdNeprenesDrz`); obnova z otisku záznam převezme, ze
+  souboru ne; zrcadla dorovná další uložení. Typ `pipedrive` z aplikace → 400 (není v `PRIPOMINKA_TYPY`); autor
+  zrcadla je pevně `system` (mimo tvar e-mailu, účet s tímto jménem založit nejde); obnova připomínek pustí typ
+  `pipedrive` jen s autorem `system`.
+  · **Nikdy nebrzdí (P1):** výjimka v PN vrátí záznam do stavu před pokusem a zapíše větu do protokolu zakázky;
+    uložení, tisk, prodej ani zápis do Pipedrive se nezastaví. Zrcadlo má pevnou mez 300 ms; chyba nebo překročení
+    = řádek v logu funkce a dorovnání při dalším zápisu zakázky. Dorovnání čte jeden indexový dokument na zakázku
+    (`pn/<soubor>` v úložišti připomínek) a připomínku jen u záznamu, jehož otisk se liší — uložení beze změny PN
+    = 1 čtení (N1). Index se zapisuje PŘED připomínkou, pád mezi zápisy nezaloží osiřelé ani druhé zrcadlo (N2).
+    Čas nasazení `pn_od` drží paměť instance, první čtení má mez 300 ms, po ní je PN pro to volání neaktivní (N4).
+  · **Čtení nic nezapisuje (P2):** `GET /api/pd/neprenes` a otevření zakázky odvozené stavy jen spočítají; trvalým
+    záznamem se stanou až při uložení zakázky (nebo jiném zápisu serverem).
+  · **Klient záznam nevybírá (P5):** zakládá a uzavírá server po skutečném výsledku kroku (zakázka × druh ×
+    varianta × zámek), parametr od klienta neexistuje. Volba O5 („zakázka deal mít nebude“) jde v těle uložení jako
+    `pdNeprenesVolba` MIMO zámek (U1): server ji převezme jen u NOVÉHO zámku (zámek, který uložená verze nenesla),
+    pak drží stopu z uložené verze; chybí-li = „deal doplním později“ (záznam vznikne). Dotisk ani pozdější uložení
+    ji nezmění.
+  · **Role (P6):** záznam a zrcadlo vidí vlastník zakázky (autor), vedoucí a administrátor; zrušit smí vedoucí
+    nebo administrátor s důvodem 10–300 znaků (role z relace). „Nezapisovat“ (O4) smí, kdo smí zapsat odeslání.
+    Dohrát (PN2) půjde dnešní branou místa.
+  · **Kdo a čas (U2, U3):** u odvozeného záznamu je „kdo“ tiskař (`zamek.zpracovatel` / `zamek.kdo`) nebo
+    prodávající (`prodano.kdo`), ne ten, kdo ukládal; lhůta 30 min se počítá z času serveru (`zamek.prijato`).
+  · **Přepojení (U4):** změna dealu zruší otevřené záznamy starého dealu s pevným důvodem; pro nový deal běží
+    lhůta znovu od přepojení (žádný záznam hned).
+  · O2: se zápisem do Pipedrive vypnutým nebo nenastaveným nevzniká nic; O3: odvozené jen pro zámky a prodeje
+    po nasazení (čas prvního zápisu `program/pn_od`).
+  · Zrcadlo nenese ceny, hodnoty polí, osoby, e-maily z Pipedrive ani snímek (pevná šablona: číslo PN, druh,
+    číslo nabídky, zakázka, číslo dealu, důvod) a ke koordinaci nikdy nejde (B257: GET i PATCH klíčem ho nevidí).
+    Správce stav zrcadla ručně nemění (409); retence maže jen uzavřená zrcadla.
+  · Stropy: 20 záznamů na zakázku (uzavřené vypadávají od nejstaršího, 21. otevřený se nezaloží — věta
+    v protokolu); 200 nových zrcadel za den a 500 otevřených — nad stropem platí jen záznam a značka; na stropu
+    se počet otevřených přepočítá ze seznamu připomínek (N3).
+  · Nabídka jen pro dalšího zákazníka (první tisk jinému než řídícímu) záznam nezakládá ani odvozeně, ani při
+    zastavení zápisu; věta záznamu při zastavení serverem je pevná, bez názvu zákazníka a cizího čísla (N5).
+  · Stopa: protokol zakázky (založení, dohrání, zrušení, automatické zrušení), průběh zrcadla, log funkce (bez
+    osobních údajů). Kód `src/pd_neprenes.js`, `netlify/lib/pd_neprenes.mjs`, `netlify/functions/pd_neprenes.mjs`,
+    spouštěče v `pd_odeslani`, `pd_prodej`, `pd_org_vitez`, `pd_webhook`, `pd_vazba`; testy
+    `netlify/test_pn_neprenes.mjs`, `src/test_pn_neprenes.js`; mutace [PN].
+  **Co nehlídá:** vedoucí uvidí číslo zakázky i cizích obchodníků (totéž dnes v Přehledu nabídek). Odvozený stav se
+  stane záznamem až uložením — zakázku, kterou nikdo neuloží, nese jen značka v rejstříku a seznam ji počítá.
+  Souběh dvou instancí funkce může založit dva záznamy téhož klíče — sloučí je až ruční zrušení (B158 jako jinde).
+  Neuložený zámek (upravený prohlížeč) záznam nezaloží. Řádek protokolu zapsaný serverem při uložení drží protokol
+  zakázky jen do příštího uložení ze starší kopie v prohlížeči — trvalou stopu nese záznam sám (`kdy`, `uzavrel`).
+  Vypnutý zápis a neověřená vazba při zápisu prodeje se jako záznam neberou (jen odpověď, PV N4) — pokryje je
+  odvozené „nerozhodnuto“ po 30 min. Bez práva `crm.pipedrive` tiskař zápis nespustí — pokryje to taky „nerozhodnuto“
+  (samostatný důvod `bezPrava` PN1 nezakládá). Word, který se po zápisu údajů vůbec nezačal přikládat, se
+  neeviduje (zápis údajů záznam uzavře); Word „zahájený“ déle než 30 min ano (N6, doporučení revize — J. V. potvrdí).
+  Zrušení vazby na deal u vytištěné nabídky zruší záznamy starého dealu s důvodem „vazba na deal byla zrušena“
+  a nový záznam „bez dealu“ nezaloží (ten vzniká jen u nového zámku) — co zbylo nezapsané, pokryje až nové navázání
+  a odvozené „nerozhodnuto“ (N7). Počítadlo otevřených zrcadel mimo strop může být nepřesné (přepočet jen na stropu).
+  **D1 (dorevize FABLE 4):** přepočet na stropu 500 čte celý seznam připomínek (`p/`) uvnitř výhradního úseku
+  zakládání — při velkém úložišti to jedno dorovnání zdrží a může přesáhnout mez 300 ms (zrcadlo se pak dorovná
+  při dalším zápisu; uložení se nezastaví).
+  **D2 (dorevize FABLE 4):** když kontext PN nedoběhne v mezi (čtení `pn_od` přes 300 ms, N4), je PN pro to volání
+  neaktivní — záznam „tisk bez dealu“ u NOVÉHO zámku pak nevznikne a později už ne (vzniká jen u nového zámku);
+  odvozené spouštěče se dorovnají při dalším uložení.
+  **N6:** Word, který se po zápisu údajů do dealu vůbec nezačal přikládat, se neeviduje — záznam odeslání uzavře
+  zápis údajů (J. V. potvrdí).

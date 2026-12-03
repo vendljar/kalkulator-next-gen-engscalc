@@ -51,7 +51,9 @@ import {
   pdProdejFazeCil, pdProdejFazeVerdikt, pdProdejFazeDalsi, PD_PRODEJ_FAZE_VRACENA, PD_PRODEJ_OVERENI_MS, PD_PRODEJ_OVERENI_PRVNI_MS,
   PD_PRODEJ_HODINY, pdProdejCisloVarianty,
 } from '../lib/pd_prodej.mjs';
-import { pdKontaktyVitezRezim, pdKontaktyVitezDefinice, pdKontaktyVitezOsoba } from '../lib/pd_kontakty_vitez.mjs';
+import { pdNeprenesKontext, pdNeprenesUdalost, pdNeprenesZrcadla } from '../lib/pd_neprenes.mjs';   // #857 PN1
+import NP from '../lib/pd_neprenes_modul.cjs';
+import { pdKontaktyVitezRezim, pdKontaktyVitezDefinice, pdKontaktyVitezOsoba, pdKontaktyVitezShoda } from '../lib/pd_kontakty_vitez.mjs';
 import { pdMenaZmena, pdMenaRadky, pdMenaPotvrzeno, pdMenaChyba, PD_MENA_KOD } from '../lib/pd_mena.mjs';
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
@@ -149,7 +151,10 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
 
   /* Výsledek pokusu o zápis do záznamu prodeje a protokolu (jen akce „zapis“).
    * Zahájené převzetí (S1) se drží, dokud zápis neskončí „zapsano“. */
-  const zaznamenej = async (stav, duvod, veta, prevzetiNove = null, faze = null, podkladOtisk = '') => {
+  /* #857 PN1: kontext záznamu „Pipedrive – nepřeneseno“ (O2, O3, čas serveru). */
+  const pn = akce === 'nahled' ? null : await pdNeprenesKontext();
+  /* `pnU` (#857 PN1) = událost PN v témž výhradním úseku (založit / uzavřít), null = nic. */
+  const zaznamenej = async (stav, duvod, veta, prevzetiNove = null, faze = null, podkladOtisk = '', pnU = null) => {
     const v = await vyhradne('zakazky/z/' + soubor, async () => {
       const zak = await s.cti('z/' + soubor);
       const p = zak ? G.prodStav(zak) : null;
@@ -157,19 +162,24 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
       p.v.prodano.pipedrive = pdProdejStavZaznam(stav, duvod, new Date(PD_PRODEJ_HODINY.ted()).toISOString(),
         prevzetiNove || pdProdejPrevzetiCeka(p.v.prodano), faze, podkladOtisk);
       pdProtokol(zak, kdo, veta);
+      if (pnU && pn) pdNeprenesUdalost(zak, pnU, pn, relace);
       const razitko = ULO.uloRazitkoNove();
       zak.uloRazitko = razitko;
       await s.zapis('z/' + soubor, zak);
       return { zak, razitko };
     });
     if (v.zak) await pdRejstrikZapis(s, ULO, vyhradne, v.zak, soubor, v.razitko, String(relace.email || ''));
+    if (v.zak) await pdNeprenesZrcadla(soubor, v.zak);   // #857 PN1 (P1: nikdy nehází)
     return v.razitko || '';
   };
+  const pnZaklad = { varianta: variantaId, zamekKdy: (prod.v.zamek && prod.v.zamek.kdy) || '', deal: String(deal) };
   /* `text` = vlastní pevná věta (do záznamu a protokolu); `podrobnost` = surový
    * text chyby Pipedrive jen do odpovědi (revize PV S4). */
   const selhani = async (status, text, extra = {}, podrobnost = '') => {
     pdProdejLog(deal, akce, 'chyba', 0);
-    const razitko = await zaznamenej('chyba', text, 'Zápis prodeje do dealu ' + deal + ' se nepovedl: ' + text);
+    const razitko = await zaznamenej('chyba', text, 'Zápis prodeje do dealu ' + deal + ' se nepovedl: ' + text, null, null, '',
+      { zaloz: Object.assign({ druh: 'prodej', duvod: NP.pdNeprenesDuvodZeStavu(status), veta: text, pole: extra.pnPole || [] }, pnZaklad) });
+    delete extra.pnPole;
     return json({ ok: false, stav: 'chyba', chyba: text, ...(podrobnost && podrobnost !== text ? { podrobnost } : {}), razitko, ...extra }, status);
   };
   const selhaniPd = (status, e) => selhani(status, pdProdejChybaVeta(e), {}, e && e.message);
@@ -217,7 +227,11 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
    * při zápisu z dealu čteného ve výhradní sekci — ID jdou do PATCH a otisku). */
   /* KL-I2 (#847): po prodeji jinému zákazníkovi (organizace dealu = vítěz, zapsal
    * ji server) se kontakty přepíší na osoby vítěze — i vyplněná pole. */
-  const kontakty = pdKontaktyVitezRezim(ulozena, dealData, deal, G);
+  let kontakty = pdKontaktyVitezRezim(ulozena, dealData, deal, G);
+  /* K73-N1 (#858): „shoda“ — přepis, když osoby dealu patří jiné organizaci než vítěz. */
+  if (kontakty.overit) kontakty = await pdKontaktyVitezShoda(kontakty, dealData, (pole && pole.mapa) || {},
+    async (id) => { try { return await zavolej('/api/v2/persons/' + Number(id)); }
+      catch (e) { if (e instanceof PdChyba && e.stav === 404) return null; throw e; } });
   const definice = kontakty.aktivni ? pdKontaktyVitezDefinice(POLE_DEALU, kontakty.org) : POLE_DEALU;
   const dohl = await pdDohledej(definice, podklad.strany, pole, dealData, (c, o) => zavolej(c, o));
   const v = pdZamyslenyZapis(definice, podklad.strany, pole,
@@ -225,7 +239,7 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
     { faze: 'prodano', fazeSeznam, fazeKonfigurace: pdFazeKonfigurace() }, zdroje);
   const osobaRadek = pdKontaktyVitezOsoba(kontakty, dohl.dohledano, dealData, v.patch);
   if (osobaRadek) v.radky.push(osobaRadek);
-  else if (kontakty.duvod) v.radky.push({ klic: 'kontaktyVitez', nazev: 'Kontakty dealu (vítěz)', typ: 'info', strana: '', zdroj: 'Prodáno jinému zákazníkovi',
+  if ((!osobaRadek || kontakty.shoda) && kontakty.duvod) v.radky.push({ klic: 'kontaktyVitez', nazev: 'Kontakty dealu (vítěz)', typ: 'info', strana: '', zdroj: 'Prodáno jinému zákazníkovi',
     hodnotaKalkulace: '', hodnota: null, hodnotaText: '', stav: 'ponechano', duvod: kontakty.duvod, kolize: [], vCrm: '' });
   const zmeny = v.patch ? pdProdejZmeny(v.patch, dealData) : { patch: null, klice: [], hodnota: false, faze: false };
   if (zmeny.patch && zmeny.patch.status !== undefined) delete zmeny.patch.status;   // #545: stav nikdy (pojistka)
@@ -280,7 +294,7 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
   try {
     if (zmeny.patch) await zavolej('/api/v2/deals/' + Number(deal), { metoda: 'PATCH', telo: zmeny.patch });
   } catch (e) {
-    if (e instanceof PdChyba) return selhaniPd(e.stav === 504 ? 504 : 502, e);
+    if (e instanceof PdChyba) return selhani(e.stav === 504 ? 504 : 502, pdProdejChybaVeta(e), { pnPole: zmeny.klice }, e && e.message);
     throw e;
   }
   try { await (await uloziste(PD_CACHE_ULOZISTE)).smaz('deal:' + deal); } catch (e) { /* cache detailu jen zestárne */ }
@@ -307,7 +321,16 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
     + (prevzetiOd ? 'deal PŘEVZAT od nabídky ' + prevzetiOd + (cizi ? '' : ' (dokončeno po nepotvrzeném pokusu)') + '; ' : '')
     + (zapsanoNazvy.length ? 'zapsáno — ' + zapsanoNazvy.map((n) => (fazeCil && n === fazeNazev ? n + ' (ověří se čtením dealu)' : n)).join(', ')
       : 'deal už měl všechny hodnoty, nic se neměnilo');
-  const razitko = await zaznamenej('zapsano', '', veta, null, fazeCil, podkladOtisk);
+  /* #857 PN1 (O7, P3): kontakty vítěze — pole vymazané (osoba nenalezena / víc shod)
+   * nebo nevyměněné (hledání nedoběhlo) = záznam „kontakty“; jinak se uzavře. Úspěšný
+   * zápis prodeje uzavře otevřený záznam prodeje téže varianty × zámku (P5). */
+  const kontaktyChybi = kontakty.aktivni ? Object.keys(dohl.dohledano || {}).filter((k) => {
+    const d = dohl.dohledano[k]; return d && !(Number.isInteger(d.id) && d.id > 0) && (d.vymazat === true || !!d.duvod); }) : [];
+  const pnU = { uzavri: [Object.assign({ druh: 'prodej' }, { varianta: pnZaklad.varianta, zamekKdy: pnZaklad.zamekKdy })]
+    .concat(kontakty.aktivni && !kontaktyChybi.length ? [{ druh: 'kontakty', varianta: pnZaklad.varianta, zamekKdy: pnZaklad.zamekKdy }] : []),
+  ...(kontaktyChybi.length ? { zaloz: Object.assign({ druh: 'kontakty', duvod: 'castecne', pole: kontaktyChybi,
+    veta: 'Kontakty vítěze se do dealu nezapsaly celé (osoba nenalezena, víc shod nebo hledání nedoběhlo).' }, pnZaklad) } : {}) };
+  const razitko = await zaznamenej('zapsano', '', veta, null, fazeCil, podkladOtisk, pnU);
   pdProdejLog(deal, akce, 'zapsano', zapsanoNazvy.length, !!prevzetiOd);
   return json({ ok: true, stav: 'zapsano', zapsano: hlaseno, prevzato: !!prevzetiOd, razitko, varovani,
     ...(fazeCil ? { faze: 'overuje', overeniZaMs: PD_PRODEJ_OVERENI_PRVNI_MS } : {}) });
@@ -319,6 +342,7 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
  * dřív „overuje“ s `dalsiZaMs` a bez zápisu. Změna verdiktu jde do záznamu
  * prodeje a protokolu; stejný verdikt podruhé se nepíše (protokol bez opakování). */
 async function overFazi(relace, s, soubor, prod, deal, kdo, variantaId, G, ULO) {
+  const pn = await pdNeprenesKontext();   // #857 PN1
   const pdz = (prod.prodano && prod.prodano.pipedrive) || {};
   const fz = pdz.stav === 'zapsano' && typeof G.prodPdFazeOciste === 'function' ? G.prodPdFazeOciste(pdz.faze) : null;
   if (!fz) return json({ ok: false, chyba: 'Fáze dealu se neověřuje — zápis prodeje do Pipedrive fázi nepřesouval.' }, 409);
@@ -350,12 +374,18 @@ async function overFazi(relace, s, soubor, prod, deal, kdo, variantaId, G, ULO) 
     if (!pd || pd.stav !== 'zapsano' || pd.kdy !== pdz.kdy || !pd.faze || Number(pd.faze.cil) !== fz.cil) return {};
     pd.faze = Object.assign(G.prodPdFazeOciste(pd.faze) || fz, { stav: verdikt, kdy: new Date(PD_PRODEJ_HODINY.ted()).toISOString() });
     pdProtokol(zak, kdo, veta);
+    /* #857 PN1 (P3): vrácená fáze = záznam „faze / vracena“; ověřená uzavře záznam fáze. */
+    const zk = (p.v.zamek && p.v.zamek.kdy) || '';
+    pdNeprenesUdalost(zak, verdikt === 'vracena'
+      ? { zaloz: { druh: 'faze', duvod: 'vracena', varianta: variantaId, zamekKdy: zk, deal: String(deal), veta: PD_PRODEJ_FAZE_VRACENA } }
+      : { uzavri: [{ druh: 'faze', varianta: variantaId, zamekKdy: zk }] }, pn, relace);
     const razitko = ULO.uloRazitkoNove();
     zak.uloRazitko = razitko;
     await s.zapis('z/' + soubor, zak);
     return { zak, razitko };
   });
   if (v.zak) await pdRejstrikZapis(s, ULO, vyhradne, v.zak, soubor, v.razitko, String(relace.email || ''));
+  if (v.zak) await pdNeprenesZrcadla(soubor, v.zak);   // #857 PN1
   return odpoved(v.razitko);
 }
 

@@ -8,13 +8,22 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v2.12.5** (`b044a326`, 2. 12. 2026) |
-| testovací web (`test`) | **v2.12.5** (`b044a326`, 2. 12. 2026) |
+| testovací web (`test`) | **v3.12.6** (`5886f566`, 3. 12. 2026) |
 
-Test je proti main napřed o 0 commitů.
+Test je proti main napřed o 27 commitů.
 
 ## V testu, ještě ne v main
 
-Nic — test a main nesou stejné položky evidence.
+| # | typ | co | verze |
+|---|---|---|---|
+| #865 (dřív ZL) | úkol | Žlutá lišta rozpracované zakázky: Pokračovat v rozpracované zakázce / Založit novou zakázku / nové Načíst existující zakázku | v3.12.5 |
+| #863 (dřív L2) | úkol | Popisek úvodní fotky nahradí nadpis „Pohled na objekt z ulice:“ (OCK i PROJ, Word i online tisk) | v3.12.4 |
+| #862 (dřív RYCHLA-PROJ-PDF) | úkol | Nabídka PROJ: dílo se předává v PDF, tištěná dokumentace jen na vyžádání (místo „2 paré tištěné dokumentace“) | v3.12.3 |
+| #861 (dřív MAN) | úkol | Aktualizace uživatelských příruček obchodníka a administrátora (v18.11.6 → v3.12.2) a samostatná kapitola Propojení s Pipedrive (platí po z… | v3.12.6 |
+| #860 (dřív MD4-N1) | nález | Po KLP si odporují texty o kontaktech dealu vítěze: potvrzení prodeje (přepíše zápis prodeje) × blok po zápisu organizace a protokol (dopln… | v3.12.1 |
+| #856 | úkol | Kolo dávky tiše přeskočí testy v prohlížeči, když kontrola verze selže před sestavením (chybí dist/) | v3.12.1 |
+| #851 (dřív K72-N1) | nález | Protokol zápisu prodeje u zakázky jen PROJ nese „varianta 2026 - OPR - CN - “ (předloha OCK) místo čísla PROJ | v3.12.1 |
+| #850 | úkol | Číslo nabídky a SoD z čísla dealu Pipedrive (OPR-CN-444 / OVP-CN-445 / SOD-OPR-CN-444 / OBJ-OVP-CN-445) | v3.12.2 |
 
 ## Otevřené vady s dopadem na cenu
 
@@ -42,10 +51,9 @@ Nic — test a main nesou stejné položky evidence.
 | #643 | úkol | Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6) | nahrát upravený skill (mimo repo) |
 | #726 (dřív VZD-N1) | úkol | Zastaralé řádky termínu DPZ ve Firmě: oprava dat testu + varování v aplikaci | bod 3 — zkontrolovat Firmu na main (test bod 1 není potřeba: výchozí znění, 26. 11.) |
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | seznam polí pro #597 a uživatel tokenu (B1, B2) |
-| #859 (dřív K73-N2) | nález | Potvrzení prodeje vítězi hlásí jako prázdná pole, která krycí list vítěze ukazuje vyplněná | komu patří hodnoty SoD v KL při výměně řídícího zákazníka |
 
 K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 42: J. V. 31, kolega 4, koordinace 7. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 44: J. V. 30, kolega 4, koordinace 10. Výpis: `python3 roadmapa/roadmapa.py --zive`.

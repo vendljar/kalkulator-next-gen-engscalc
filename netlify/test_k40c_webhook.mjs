@@ -427,8 +427,13 @@ r = await ulozJako(rv.soubor, (v) => { v.pdDealId = '4712'; }, cCizi);
 test('cizí obchodník deal nezmění (403)', r.status === 403 && /deal id/.test(r.chyba || ''), r);
 r = await ulozJako(S2, (v) => { v.pdDealId = '4713'; }, cAutor);
 test('u zakázky založené webhookem obchodník deal nezmění (403)', r.status === 403, r);
+/* KLP2 revize FABLE 3 R2 (J. V. 3. 12. 2026): S2 nese číslo z dealu D2 a vazbu má zrušenou — na JINÝ deal
+ * ji nepřepojí ani administrátor (409 s radou); dřív tu byl 200. Návrat na vlastní deal D2 projde. */
 r = await ulozJako(S2, (v) => { v.pdDealId = '4714'; }, cA);
-test('… administrátor ano (200)', r.status === 200, r);
+test('… administrátor na jiný deal: 409 cisloZDealu (kalkulace nese číslo dealu D2)', r.status === 409 && r.kod === 'cisloZDealu'
+  && /nese číslo dealu/.test(r.chyba || '') && zakazka(S2).pdDealId !== '4714', r);
+r = await ulozJako(S2, (v) => { v.pdDealId = String(D2.id); }, cA);
+test('… administrátor vrátí vlastní deal D2 (200)', r.status === 200 && zakazka(S2).pdDealId === String(D2.id), r);
 
 /* Revize K40c N5: zakázka bez uloženého autora — deal, vazbu a firmu mění jen administrátor. */
 {

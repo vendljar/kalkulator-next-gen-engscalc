@@ -64,7 +64,8 @@ const _CN_CD = (typeof cdInvariantText !== 'function' && typeof module !== 'unde
 /* ctx = { pred, po, ulozena, dupSoubor, jeToCislo, pdDealId }
  *   ulozena   — zakázka už leží v databázi (online / ve složce);
  *   dupSoubor — soubor jiné zakázky se stejným číslem (zakazkaDuplicita) nebo '';
- *   jeToCislo — uživatel u dotazu na hledání potvrdil, že jde o číslo.
+ *   jeToCislo — uživatel u dotazu na hledání potvrdil, že jde o číslo;
+ *   spravce   — přihlášený je správce vazby (administrátor, vedoucí; KLP2).
  * → { akce: 'nic' | 'hledat' | 'zamitnout' | 'potvrdit' | 'provest', text } */
 function cnZmenaPosud(ctx) {
   const c = ctx || {};
@@ -76,6 +77,10 @@ function cnZmenaPosud(ctx) {
   /* #850 (O7 / P1): tvar čísla z dealu n jen u kalkulace navázané na deal n. */
   const fInv = typeof cdInvariantText === 'function' ? cdInvariantText : (_CN_CD ? _CN_CD.cdInvariantText : null);
   if (poVypl && fInv) { const t = fInv(po, c.pdDealId); if (t) return { akce: 'zamitnout', text: t }; }
+  /* KLP2 (#850 N1/N2): nové číslo z dealu jen správce vazby a jen základní tvar
+   * (server totéž hlídá v zakazka_kontrola — tady jen dřívější hláška). */
+  const fVz = typeof cdVznikText === 'function' ? cdVznikText : (_CN_CD ? _CN_CD.cdVznikText : null);
+  if (poVypl && fVz) { const t = fVz(null, { cislo: po }, c.spravce === true); if (t) return { akce: 'zamitnout', text: t }; }
   if (poVypl && c.dupSoubor) return { akce: 'zamitnout', text: CN_TEXTY.duplicita(po.trim(), String(c.dupSoubor)) };
   if (c.ulozena && _cnVyplneno(pred)) return { akce: 'potvrdit', text: CN_TEXTY.potvrdit(pred.trim(), po.trim()) };
   return { akce: 'provest', text: '' };
