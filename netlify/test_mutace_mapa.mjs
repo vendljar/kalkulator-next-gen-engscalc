@@ -117,7 +117,7 @@ function beh(druh, skript, mutace, cil, sadyJmena, mapaHodnota) {
   }
   writeFileSync(STOPA, '', 'utf8');
   const env = { ...process.env, KNG_MUTACE_SADY: sadyJmena.map(j => cesty[j]).join(','), KNG_MUTACE_MAPA: mapaEnv };
-  delete env.KNG_MUTACE_CAST; delete env.KNG_MUTACE_OD;
+  delete env.KNG_MUTACE_CAST; delete env.KNG_MUTACE_OD; delete env.KNG_MUTACE_ZMENENE;
   const r = spawnSync('node', [skript, mutace.nazev], { cwd: KOREN, env, encoding: 'utf8', timeout: 300000 });
   const po = readFileSync(cil, 'utf8');
   if (po !== puvodni) writeFileSync(cil, puvodni, 'utf8');      // nikdy nenechat zmutovaný soubor

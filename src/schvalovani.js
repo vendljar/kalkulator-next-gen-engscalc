@@ -565,7 +565,7 @@ function schvalovaniServerKontrola(stara, nova, relace, nast, podMez) {
         if (sl.stav === SCHV_SCHVALENO && mezInfo().ztrata && !schvalovaniRoleZtrata(role))
           return { ok: false, chyba: 'Sleva ' + p + ' % by srazila cenu pod náklady (ztráta) — schválit ji '
             + 'smí jen administrátor; role ' + (role || '?') + ' na to právo nemá.' };
-        if (!schvalovaniSmiRozhodnout(role, p, nast, jePodMezi()))
+        if (jePodMezi() && !schvalovaniRolePodMezi(role))
           return { ok: false, chyba: 'Sleva ' + p + ' % je pod firemní mezí marže — schválit nebo '
             + 'zamítnout ji smí jen vedoucí nebo administrátor; role ' + (role || '?') + ' na to právo nemá.' };
         /* ČAS ROZHODNUTÍ HLÍDÁ SERVER (B105, audit 9. 9. 2026). Dřív se bral

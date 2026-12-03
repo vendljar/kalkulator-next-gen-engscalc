@@ -4952,7 +4952,7 @@ const MUTACE = [
     nahrad: "  if (sl.stav === SCHV_SCHVALENO) return '';",
     proc: 'schválení obchodníkem se stropem by pod mezí marže platilo' },
   { nazev: 'SM8: rozhodnutí pod mezí bez kontroly role vedení', soubor: '../src/schvalovani.js',
-    hledej: "        if (!schvalovaniSmiRozhodnout(role, p, nast, jePodMezi()))",
+    hledej: "        if (jePodMezi() && !schvalovaniRolePodMezi(role))",
     nahrad: "        if (false)",
     proc: 'obchodník s právem nad strop by schválil slevu pod mezí marže' },
   { nazev: 'SM8: role schvalovatele se bere od klienta', soubor: '../src/schvalovani.js',
