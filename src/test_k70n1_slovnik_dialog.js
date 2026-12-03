@@ -39,7 +39,9 @@ const ZAB = P.PREKLAD_ZABUDOVANY || P.PREKLAD;
 /* FP #854 (2. 12. 2026): tři hesla tisku porovnání přidaná PO K66-I1 —
  * stav v25.11.6 a „tehdy" se počítají i bez nich (nejnovější skupina). */
 const K_FP = ['základ porovnání', 'Rozdíl je počítán proti základu porovnání.', 'Varianta je položkově shodná se základem porovnání.'];
-const bezFP = o => K_FP.reduce((x, k) => bez(x, k), o);
+/* RYCHLÁ #862 (3. 12. 2026): věta o předání díla jen v PDF — přidaná po FP #854. */
+const K_862 = ['Zhotovitel předá objednateli dílo v elektronické podobě ve formátu PDF. Tištěnou dokumentaci dodá na vyžádání objednatele.'];
+const bezFP = o => K_FP.concat(K_862).reduce((x, k) => bez(x, k), o);
 const stary = bez(bezFP(ZAB), K_NOVY);
 test('zabudovaný slovník bez hesla K66-I1 = stav v25.11.6 (1012 hesel, otisk c3d49e6a)',
   Object.keys(stary).length === 1012 && S.slovnikRazitko(stary, null).otisk === 'c3d49e6a',
@@ -49,9 +51,10 @@ test('heslo K66-I1 má stejný překlad jako dvojče se starým tvarem (dotisk d
 ['en', 'de', 'fr'].forEach(L => test('tr(' + L + ') starého i nového tvaru dá týž text',
   P.tr(K_NOVY, L) === P.tr(K_STARY, L) && P.tr(K_NOVY, L) !== K_NOVY));
 const PRIDANA = [].concat(...S.SLOVNIK_PRIDANA_HESLA.map(g => g.hesla.map(h => h.klic)));
-test('seznam přidaných hesel: RP (bm, kpl, m²), ER (ENGINEERING), K66-I1, FP #854 — v tomto pořadí',
-  JSON.stringify(PRIDANA) === JSON.stringify(['bm', 'kpl', 'm²', 'ENGINEERING', K_NOVY].concat(K_FP))
+test('seznam přidaných hesel: RP (bm, kpl, m²), ER (ENGINEERING), K66-I1, FP #854, #862 — v tomto pořadí',
+  JSON.stringify(PRIDANA) === JSON.stringify(['bm', 'kpl', 'm²', 'ENGINEERING', K_NOVY].concat(K_FP, K_862))
   && S.SLOVNIK_PRIDANA_HESLA[3].hesla.every(h => h.kdyz === 'tiskPorovnani')
+  && S.SLOVNIK_PRIDANA_HESLA[4].hesla.every(h => h.kdyz === 'predaniPdf')
   && S.SLOVNIK_PRIDANA_HESLA[2].hesla[0].dvojce === K_STARY, PRIDANA);
 
 /* ---------- 1b. rozdíl main v24.11.7 (4e69c27) × dnes ---------- */

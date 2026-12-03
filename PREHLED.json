@@ -7,12 +7,43 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "b044a326",
-  "verze": "v2.12.5",
-  "datum": "2. 12. 2026"
+  "sha": "d6066766",
+  "verze": "v3.12.2",
+  "datum": "3. 12. 2026"
  },
- "test_navic_commitu": 0,
- "v_testu_ne_v_main": [],
+ "test_navic_commitu": 11,
+ "v_testu_ne_v_main": [
+  {
+   "id": "860",
+   "typ": "nalez",
+   "nazev": "Po KLP si odporují texty o kontaktech dealu vítěze: potvrzení prodeje (přepíše zápis prodeje) × blok po zápisu organizace a protokol (dopln…",
+   "alias": [
+    "MD4-N1"
+   ],
+   "verze": "v3.12.1"
+  },
+  {
+   "id": "856",
+   "typ": "ukol",
+   "nazev": "Kolo dávky tiše přeskočí testy v prohlížeči, když kontrola verze selže před sestavením (chybí dist/)",
+   "verze": "v3.12.1"
+  },
+  {
+   "id": "851",
+   "typ": "nalez",
+   "nazev": "Protokol zápisu prodeje u zakázky jen PROJ nese „varianta 2026 - OPR - CN - “ (předloha OCK) místo čísla PROJ",
+   "alias": [
+    "K72-N1"
+   ],
+   "verze": "v3.12.1"
+  },
+  {
+   "id": "850",
+   "typ": "ukol",
+   "nazev": "Číslo nabídky a SoD z čísla dealu Pipedrive (OPR-CN-444 / OVP-CN-445 / SOD-OPR-CN-444 / OBJ-OVP-CN-445)",
+   "verze": "v3.12.2"
+  }
+ ],
  "vady_ceny": [
   {
    "id": "614",
