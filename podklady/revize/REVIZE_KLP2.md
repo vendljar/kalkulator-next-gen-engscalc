@@ -157,3 +157,100 @@ Návrh: parametr „nová“ → „kalkulace by tu dostala číslo …“. Zně
 `bash nastroje/testovaci_kolo.sh --jen porovnani --proti origin/test` nad d2d4d1b: **401 kalkulací, 401 shodných,
 0 rozdílných** (0 očekávaných, 0 neočekávaných). Hlášení dávky SHODA 401/401 potvrzeno — cenu KLP2 nemění.
 Pevná sada ale nemá zakázku s víc zákazníky, vítězem ≠ z1 a ruční volbou režimu DPH, takže R1 nevidí.
+
+---
+
+# DOREVIZE KLP2 (3. 12. 2026 večer)
+
+Rozsah: `d2d4d1b..e57427d312158d7786d369f51ee31f66972eb12c` (kód d636476): opravy R1–R4, nové pravidlo TEST
+(J. V. 3. 12., nahrazuje N3), I1 → #866.
+
+## Verdikt: SLOUČIT (do integrace a test); před main vyřešit D1 a D2
+
+Nálezy první revize jsou opravené. Pravidlo TEST na třech hlídaných cestách drží. D1 a D2 se týkají toho, co
+pravidlo nepokrývá, a ověření jeho předpokladu u J. V. — neblokují sloučení do test, blokují zapnutí zápisu do
+Pipedrive na main.
+
+## Opravy R1–R4
+
+| nález | stav | jak ověřeno |
+|---|---|---|
+| R1 režim DPH, stará data | opraveno | Sonda v prohlížeči (prodáno B, hodnota bez značky): data SoD vítěze i podklad zápisu do dealu nesou „česká DPH“ jako před KLP2; vítěz s cizím DIČ smlouvu vytiskne. Nový zápis B dostane vlastní hodnotu. Harness 13/0. |
+| R2 dvoukrok `pdDealId` | opraveno | Sonda přes `/api/zakazky`: druhý krok 409 `cisloZDealu`, deal zůstal prázdný. |
+| R3 osoba bez organizace | opraveno | Čtením + test dávky (40/0). |
+| R4 kanonický tvar | opraveno | Sonda: `OPR-CN-0n`, malá písmena, `OVP-` v hlavičce OCK → 409 `cisloZDealu`; `TEST-OPR-CN-n` k ostrému dealu → 409 `parTest`. |
+
+Sady: `test_nav_bc` 138/0, `test_850_cislo_deal` 39/0 a 81/0, `test_klp_pd_kontakty` 40/0, `test_k40c_webhook` 118/0,
+`test_klp_n1_prodej_cteni` 40/0. Celé kolo, mutace a porovnání jsem nepouštěl (beru kolo 9).
+
+## Pravidlo TEST — co drží (sondy přes skutečné funkce, ostrý web)
+
+- Deal TEST + číslo `TEST-…` → 200; deal TEST + ostré číslo → 409 `parTest`; ostrý deal + `TEST-…` → 409 `parTest`.
+- Kalkulace `TEST-…` bez dealu → 200 (zapsáno v „co nehlídá“).
+- Deal, který Pipedrive nezná (404), + ostré číslo → 200 (bere se jako ostrý); na testovacím webu podle kódu 409.
+- Kopie a přečíslování: nové číslo = nový soubor = `stara` chybí → deal se čte vždy, pravidlo se uplatní.
+- Webhook: testovací web odmítne ostrý deal (409 `parTest`) před jakýmkoli zápisem; nalezená kalkulace se páruje
+  před zápisem; předpona nové kalkulace jde podle dealu.
+- `pd_vazba`: kontrola je v přípravě, platí pro náhled i potvrzení, před PATCH.
+- Výkon: běžné uložení navázané kalkulace Pipedrive nečte (0 dotazů, i po přejmenování dealu). Čte se jen u nové
+  zakázky s dealem a při změně dealu nebo druhu čísla: jeden dotaz, limit 2,5 s.
+
+Sondy na testovacím webu přes `/api/zakazky` se mi nepovedly (relace z ostrého prostředí tam neplatí); chování
+běžného uložení na testovacím webu uvádím podle kódu (`zakazkaParTest`, první podmínka).
+
+## Nálezy dorevize
+
+### D1 — střední — pravidlo TEST neplatí pro zápisy do dealu a pro už navázané dvojice
+
+Místo: pravidlo volají jen `pd_webhook.mjs`, `pd_vazba.mjs`, `zakazky.mjs` (`zakazkaParTest`). Zápisové cesty
+`pd_odeslani.mjs`, `pd_prodej.mjs`, `pd_organizace.mjs`, `pd_org_vitez.mjs` a poznámky při uložení
+(`pdPoznamkyUlozeni`) ho nevolají (ověřeno hledáním v kódu, zápisy jsem nespouštěl).
+
+Scénáře:
+- Přejmenování dealu po navázání: dvojice deal TEST + kalkulace `TEST-…`, deal se v Pipedrive přejmenuje na ostrý
+  název. Běžné uložení projde (sonda, bez čtení dealu) a odeslání, prodej i poznámky šachet se zapíšou do dealu,
+  který už TEST není. Obráceně totéž.
+- Dvojice navázané před KLP2: na testovacím webu kalkulace bez `TEST-` navázané na dealy bez „TEST“ v názvu se dál
+  ukládají a zapisují do dealu. Webhook je přitom odmítne. Rozhodnutí J. V.: testovací web jen deal TEST, při
+  křížení se do dealu nic nezapíše.
+
+Návrh opravy: v zápisových funkcích, které deal před zápisem stejně čtou, ověřit `cdParTestText` před PATCH / POST
+(bez dotazu navíc); u poznámek při uložení nezapisovat, když deal poslední známý název nesplňuje pravidlo, nebo
+název dealu ukládat při navázání a ověřovat při zápisu. K tomu jednorázový výpis existujících křížení na obou
+webech pro J. V.
+
+### D2 — střední — otázka pro J. V.: pozná se deal TEST podle začátku názvu?
+
+Místo: `src/cislo_deal.js` `cdDealTest` — `/^TEST/i` nad názvem dealu.
+- (a) Simulátor i testy jmenují dealy „CN-<id> název“ (`pipedrive_simulator.mjs:212`, `test_850_cislo_deal.mjs:86`)
+  a kód mluví o „automatizaci pojmenování dealu“. Jestli skutečná automatizace dává před název předponu, deal
+  „CN-1234 TEST …“ se jako TEST nepozná: testovací web pak odmítne všechno a na ostrém webu se deal TEST bere jako
+  ostrý. Skutečné názvy jsem neověřoval (do Pipedrive jsem nesahal). Prosím potvrdit na dvou skutečných dealech.
+- (b) Vzor nemá hranici slova. Sonda: ostrý deal „Testcom s.r.o. výtah“ + ostré číslo → 409 `parTest`; webhook by
+  mu na ostrém webu založil `TEST-OPR-CN-n`. Návrh: „TEST“ jako samostatné slovo na začátku (`^TEST(\s|[-_:]|$)`).
+
+### D3 — nízká — uložení kopie nebo přečíslované navázané kalkulace závisí na Pipedrive
+
+Místo: `netlify/functions/zakazky.mjs` `zakazkaParTest` (chyba čtení = 502).
+Sonda: při výpadku (500), vyčerpaném limitu (429) i neplatném tokenu (401) se nová kalkulace s dealem a přečíslování
+navázané kalkulace neuloží (502 „Deal se v Pipedrive nepodařilo ověřit“); při visícím spojení po 2,5 s. Běžné uložení
+a tisk tím dotčené nejsou. Kopie si deal nese (I1 / #866), takže jde o běžnou operaci.
+Návrh: na ostrém webu u ostré kalkulace při chybě čtení uložit a zapsat stopu (křížení ostrá ↔ deal TEST nic
+nepoškodí); odmítat jen u čísla `TEST-…` a na testovacím webu. Nebo ve větě poradit „odeberte číslo dealu, uložte
+a deal doplňte později“.
+
+### D4 — nízká — dopad na testovací web po nasazení (pro koordinaci a testovací sezení)
+
+Stávající kalkulace testovacího webu se starou řadou bez `TEST-` už nejdou navázat ani aktualizovat webhookem
+(409), i kdyby deal byl TEST. TEST sada a postup zkoušek potřebují dealy s názvem „TEST…“ a čísla `TEST-…`.
+
+### D5 — nízká — úklid po odebrání zákazníků smaže sdílený režim DPH (čtením)
+
+Místo: `src/vice_zakazniku.js` `vzKlUklid`. Zbude-li v zakázce jediný zákazník a není to z1, mažou se u nezamčených
+variant hodnoty polí zákazníka bez značky vlastníka — tedy i sdílený `sodDphRezim` ze starých dat. Návrh: výjimka
+jako ve `vzKlRucni` (`vzKlSdileneBezZnacky`).
+
+## Shrnutí pro koordinaci
+
+Sloučit lze. Před zapnutím zápisu do Pipedrive na main: D2 potvrdit u J. V. (jinak pravidlo TEST nemusí fungovat
+vůbec), D1 doplnit. D3–D5 do roadmapy nebo do další dávky.
