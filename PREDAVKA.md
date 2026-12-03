@@ -26,7 +26,9 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 - Hotovo: generátor (`nahradOdstavceSTextem`, `docxNadpisFotkyNahrada`), nabidka.js / nabidka_proj.js (`odstavceTextNahrad`,
   značka `l2Tisk` v podminkySnimek), online tisk, UI maxlength 120, příručka, CHANGELOG, #863.
 - Test `src/test_l2_popisek_fotky.js` 25 OK (pojistka před opravou 0 OK / 2 FAIL).
-- Kolo: viz zpráva koordinaci (stav doplněn po doběhnutí).
+- Kolo 490f383 (`--bez-mutaci --zmenene origin/test --proti origin/test`, 55 min): porovnání SHODA 401/401, mutace jádra
+  289/289 (9 nových [L2]), serveru 24/24, statické 15/15; sady 603/2/7, prohlížeč 108/0/5. Jediné pády `netlify/test_mutace.mjs`
+  a `test_mutace_mapa.mjs` = nález: kolo s `--zmenene` exportuje `KNG_MUTACE_ZMENENE` už pro sady (samostatně 15/0 a 45/0).
 - Další krok: koordinace — revize, sloučení do integrace a test; J. V. dostane ID #863 a popis změny.
 
 ## Čeká na J. V.
