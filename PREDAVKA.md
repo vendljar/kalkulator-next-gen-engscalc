@@ -20,6 +20,14 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 #850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
+## Dávka NZ #869 (claude/nz-nabidka-zaruka nad d606676, 3. 12. 2026)
+
+Ruční položky v nabídce OCK (v ceně šachty, volba „samostatně s cenou“, „zapsat do řádku specifikace“) a kapitola
+VI. ZÁRUKA; značka `nzTisk` pro dotisk. Návrh `podklady/navrhy/NAVRH_NZ_2026-12-03.md`, návod šablony v20
+`podklady/NAVOD_SABLONA_CN_NZ.md`, očekávané rozdíly `podklady/porovnani/ocekavane_nz_2026-12-03.txt` (390, vše rozpis
+a kapitola VI., ceny SHODA). Test `src/test_nz_nabidka.js`, mutace [NZ] 17/17. Verzi nezvyšovat (přidělí koordinace).
+Čeká: revize poradce Fable (návrh, překlady EN/DE/FR, diff) → sloučení; J. V. šablona CN v20 na testu; otázky O1–O3 v návrhu.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

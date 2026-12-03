@@ -10667,6 +10667,22 @@
       "pozn": "MD4 2. 12. 2026 (bod 4 od koordinace): obě věty „Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte ji ručně.“; potvrzení prodeje beze změny; test src/test_md4_n1_kontakt_veta.js; overit_vz_organizace.mjs; mutace [MD4] jádro 1, server 1. Číslo #858 zvolila dávka — při souběhu přečísluje koordinace.",
       "verze": "v3.12.1",
       "hotovoV": "v3.12.1"
+    },
+    {
+      "id": "869",
+      "alias": [
+        "NZ"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "vysoka",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Nabídka OCK: ruční položka v ceně šachty (samostatně jen na přání), zápis do řádku specifikace, kapitola VI. ZÁRUKA",
+      "proc": "J. V. 3. 12. 2026 (podnět nabídka OCK 2026-OPR-CN-0457 z 2. 12.: prosklená příčka 3× — ručně v řádku specifikace, jako ruční položka a samostatný řádek ceny; záruka v kapitole V.). Mění jen rozpis ceny; celková cena, sleva, DPH, krycí list, SoD a Pipedrive beze změny.",
+      "pozn": "Dávka claude/nz-nabidka-zaruka nad integrací d606676. Bod 1 cenaSamostatne (výchozí ne), bod 2 radekTs (ruční text má přednost, upozornění), bod 3 online kapitola VI. ZÁRUKA + Word v20 (NAB_ZARUKA_KAP, NAB_CISLO_PREDANI; návod podklady/NAVOD_SABLONA_CN_NZ.md), bod 4 značka nzTisk. Test src/test_nz_nabidka.js, 17 mutací [NZ], očekávané rozdíly podklady/porovnani/ocekavane_nz_2026-12-03.txt.",
+      "cekaNa": "koordinace: revize poradcem Fable (návrh, znění překladů EN/DE/FR, diff), sloučení a verze; pak J. V. šablona CN v20 na testu (datový úkol, podklady/NAVOD_SABLONA_CN_NZ.md)"
     }
   ],
   "meta": {

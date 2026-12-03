@@ -8,6 +8,32 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## NZ #869 (verzi přidělí koordinace) — ruční položky v nabídce OCK a kapitola VI. ZÁRUKA, větev claude/nz-nabidka-zaruka
+
+Rozhodnutí J. V. 3. 12. 2026, podnět nabídka OCK 2026-OPR-CN-0457 (prosklená příčka 3×, záruka v kapitole V.).
+Mění se **jen rozpis ceny**; celková cena, sleva, DPH, zaokrouhlení, krycí list, SoD a Pipedrive beze změny.
+
+- **Ruční položka v ceně šachty (bod 1):** cena ruční položky je v řádku *VÝTAHOVÁ ŠACHTA* (položka sekce Můstky
+  v řádku *MŮSTKY*) a v nabídce se samostatně nezobrazí — Word, online tisk i Kompletní náhled podkladů, všechny
+  jazyky. Nová volba u položky **„zobrazit v nabídce samostatně s cenou"** (výchozí ne) = tvar jako dosud. Víc šachet:
+  cena po šachtách beze změny. Krycí list (Ruční položky v ceně) a SoD ukazují ruční položky s cenou dál.
+- **Zapsat do řádku specifikace (bod 2):** výběr řádku cílové sekce (např. *PROSKLENÁ PŘÍČKA VEDLE ŠACHTY*); text
+  „množství jednotka, dodatek" se propíše do řádku (k předvyplnění po „; "), vlastní řádek nevznikne. **Ruční text
+  řádku ve specifikaci má přednost** — vytiskne se jen on; upozornění u položky i u řádku specifikace. Šablona Wordu
+  bez symbolu řádku → vlastní řádek. Bez volby právě jeden vlastní řádek jako dosud.
+- **Kapitola VI. ZÁRUKA (bod 3):** „Záruka na dílo: N měsíců od předání a převzetí díla." (N z krycího listu),
+  Předání díla VII.; prázdná záruka → kapitola zmizí (Předání VI.). Online tisk hned; Word od šablony **CN v20**
+  (symboly `NAB_ZARUKA_KAP`, `NAB_CISLO_PREDANI`, blok `KAP_ZARUKA_ZAC/KON`; návod `podklady/NAVOD_SABLONA_CN_NZ.md`),
+  v19 a starší beze změny. Hesla EN/DE/FR ve slovníku (`SLOVNIK_PRIDANA_HESLA`, skupina NZ #869 — dotisk starší
+  nabídky nehlásí změněný slovník).
+- **Odeslané nabídky (bod 4):** značka `nzTisk` ve snímku podmínek; nabídka odeslaná bez ní se dotiskne beze změny.
+- Server: typ `cenaSamostatne` (bool) a `radekTs` (id pole) u ruční položky.
+- Testy: nová `src/test_nz_nabidka.js` (58; pojistka: na d606676 selže), upravené `test_rp_rucni_polozky`,
+  `test_k70i3_rp_dotisk`, `test_np_nahled_word` (syntetická šablona v20), `test_k70n1_slovnik_dialog`,
+  `test_fp_filtr_porovnani`, `test_platby_ock`; zlatá sada VS přegenerovaná (rozdíl jen rozpis u 118 scénářů
+  s ruční položkou; s vnucenou volbou „samostatně" 319/319 shodných se starou sadou). Mutace [NZ] jádro 17/17.
+  Porovnání sestavení × test: 390 rozdílů, všechny očekávané (`podklady/porovnani/ocekavane_nz_2026-12-03.txt`).
+
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 
 - **Nové číslo nabídky z dealu** (J. V. 1. a 2. 12.): webhook „Vygenerovat nabídku“ zakládá kalkulaci `OPR-CN-<id dealu>`
