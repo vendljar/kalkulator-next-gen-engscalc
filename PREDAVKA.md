@@ -28,7 +28,10 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
   Roadmapa #861 (850-doplněk), #858 → koordinace. Meze: BEZPECNOST_MEZE oddíl KLP2, revize B287.
 - #859 K73-N2 hotovo (J. V. varianta a): potvrzení čte pole jako KL (`vzKlSdilena`), `sodDphRezim` pole zákazníka.
   Harness `overit_klp2_ridici.mjs`. Rozbor `podklady/navrhy/KLP2_ROZBOR_KL_POLE_2026-12-03.md`.
-- Zbývá: kolo `--bez-mutaci --proti origin/test` + `--zmenene`, zpráva koordinaci.
+- Kolo 4 nad 46cd72ee (`--bez-mutaci --zmenene origin/claude/integrace-16-10 --proti origin/test`): ZELENÁ ČÁST — sady 606/0,
+  hodiny 497/0, prohlížeč 109/0 (5 přeskočeno KNG_PODKLADY), mutace jádro 151/151, server 356/356, statické 15/15,
+  porovnání SHODA 401/401 (bez --ocekavane). Kolo 3 našlo 3 nechycené mutace ([NAVBC] C, [VZ E2] ×2) → testy zpřísněny;
+  test_mutace_mapa nedědí KNG_MUTACE_ZMENENE. Zpráva koordinaci odeslána; čeká revize Fable a sloučení.
 
 ## Čeká na J. V.
 
