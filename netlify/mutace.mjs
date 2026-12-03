@@ -8869,8 +8869,8 @@ const MUTACE = [
     nahrad: "        if (true) return;",
     proc: 'vítěz by šel prodat bez upozornění na prázdné podpisy a kopie', sady: ['../src/test_klp_n1_prodej_cteni.js'] },
   { nazev: '[KLP] KL-N2: prázdné SoD údaje vítěze z cizí hodnoty', soubor: '../src/vice_zakazniku.js',
-    hledej: "        const r = vzKlRucni(vzObj(v.data[list]) ? v.data[list] : null, z.id, pid);",
-    nahrad: "        const r = vzKlRucni(vzObj(v.data[list]) ? v.data[list] : null, VZ_RIDICI_ID, pid);",
+    hledej: "        const r = (pole && pole.zakaznikPole) ? vzKlRucni(kl, z.id, pid) : vzKlSdilena(kl, pid);",
+    nahrad: "        const r = (pole && pole.zakaznikPole) ? vzKlRucni(kl, VZ_RIDICI_ID, pid) : vzKlSdilena(kl, pid);",
     proc: 'hodnota zákazníka A by se vítězi tvářila jako vyplněná', sady: ['../src/test_klp_n1_prodej_cteni.js'] },
   /* ---------- #545 (2. 11. 2026): Prodáno mění FÁZI dealu, ne stav ----------
    * Hlídají netlify/test_pd_nanecisto.mjs a netlify/test_pd_simulator.mjs. */
