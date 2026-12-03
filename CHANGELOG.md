@@ -19,7 +19,10 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - **Pipedrive po novém tisku:** karta odeslání znovu nabídne náhled (dnes / nově) a nový Word; poznámka k dealu dostane
   řádek „Opraveno v lhůtě 30 min po prvním tisku“; po přiložení nového Wordu se smaže JEN starý Word, který přiložil
   kalkulátor (uložené id, ověřený deal, název a velikost) — nová mez B290 ke schválení J. V. Cizí soubory zůstávají.
-- Testy `netlify/test_op30_oprava.mjs` (simulátor), `src/test_op30_zamek.js`; mutace [OP30] server 17/17, jádro 9/9.
+- **Revize FABLE 4:** variantu odemčenou opravou smaže / přejmenuje (nové id) jen administrátor (R1); oprava se zapisuje
+  do protokolu zakázky; číslo se nezmění ani v témže uložení jako nový tisk (R2); Word převzatý podle názvu se nemaže
+  a za nový se nepovažuje (R3); smazání po přechodné chybě jde zopakovat (R4); náhled neslibuje smazání ponechaného (R5).
+- Testy `netlify/test_op30_oprava.mjs` (simulátor), `src/test_op30_zamek.js`; mutace [OP30].
   Dotisk starých nabídek beze změny.
 
 ## KLP2 (verzi přidělí koordinace) — #850 N1–N3, NAV-B, K73-N1 (#858), K73-N2 (#859), větev claude/klp2
