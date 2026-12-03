@@ -478,7 +478,7 @@ const SLOVNIK_PRIDANA_HESLA = [
     { klic: 'Varianta je položkově shodná se základem porovnání.', kdyz: 'tiskPorovnani' }] },
   { id: 'RYCHLÁ #862', od: 'RYCHLÁ #862', hesla: [
     { klic: 'Zhotovitel předá objednateli dílo v elektronické podobě ve formátu PDF. Tištěnou dokumentaci dodá na vyžádání objednatele.', kdyz: 'predaniPdf' }] },
-  { id: 'NZ #869', od: 'v3.12.7', hesla: [
+  { id: 'NZ #869', od: 'NZ #869', hesla: [
     { klic: 'VI. ZÁRUKA', kdyz: 'nzTisk' }, { klic: 'Záruka na dílo', kdyz: 'nzTisk' },
     { klic: 'od předání a převzetí díla', kdyz: 'nzTisk' }] },
 ];
