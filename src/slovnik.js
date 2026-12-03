@@ -460,7 +460,11 @@ function slovnikRazitko(preklad, verze) {
  *   FP #854 (filtr porovnání, verzi přidělí koordinace): texty jen tisku
  *     porovnání variant a detailu položek (porovnaniTisk, porovnaniPolozkyTisk)
  *     — nabídka, smlouva ani jiný zamykaný dokument je nepoužije; odebere se
- *     i bez dat varianty, s daty jen když se mu nerovná žádný jejich text. */
+ *     i bez dat varianty, s daty jen když se mu nerovná žádný jejich text.
+ *   RYCHLÁ #862 (verzi přidělí koordinace): věta o předání díla jen v PDF —
+ *     nabídka PROJ ji tiskne jen bez zámku nebo se značkou predaniPdfTisk ve
+ *     snímku podmínek; nabídka odeslaná dřív (razítko bez hesla) se dotiskne
+ *     se starou větou { cz } a heslo nepoužije. Odebírá se jako FP #854. */
 const SLOVNIK_PRIDANA_HESLA = [
   { id: 'RP #736', od: 'v24.11.6', hesla: [
     { klic: 'bm', kdyz: 'rucniJednotka' }, { klic: 'kpl', kdyz: 'rucniJednotka' }, { klic: 'm²', kdyz: 'rucniJednotka' }] },
@@ -472,7 +476,9 @@ const SLOVNIK_PRIDANA_HESLA = [
     { klic: 'základ porovnání', kdyz: 'tiskPorovnani' },
     { klic: 'Rozdíl je počítán proti základu porovnání.', kdyz: 'tiskPorovnani' },
     { klic: 'Varianta je položkově shodná se základem porovnání.', kdyz: 'tiskPorovnani' }] },
-  { id: 'NZ #869', od: 'NZ (verzi přidělí koordinace)', hesla: [
+  { id: 'RYCHLÁ #862', od: 'RYCHLÁ #862', hesla: [
+    { klic: 'Zhotovitel předá objednateli dílo v elektronické podobě ve formátu PDF. Tištěnou dokumentaci dodá na vyžádání objednatele.', kdyz: 'predaniPdf' }] },
+  { id: 'NZ #869', od: 'v3.12.7', hesla: [
     { klic: 'VI. ZÁRUKA', kdyz: 'nzTisk' }, { klic: 'Záruka na dílo', kdyz: 'nzTisk' },
     { klic: 'od předání a převzetí díla', kdyz: 'nzTisk' }] },
 ];
@@ -503,6 +509,8 @@ function slovnikHesloNepouzite(h, dv) {
   /* FP #854: text jen tisku porovnání — zamykaný dokument ho nepoužije ani
    * bez dat; s daty se navíc nesmí rovnat žádnému jejich textu. */
   if (h.kdyz === 'tiskPorovnani') return !dv || !dv.texty.has(slovnikNorm(h.klic));
+  /* RYCHLÁ #862: věta o předání v PDF — dotisk nabídky odeslané před #862 ji nečte. */
+  if (h.kdyz === 'predaniPdf') return !dv || !dv.texty.has(slovnikNorm(h.klic));
   /* NZ #869: kapitola VI. ZÁRUKA jen v nabídce odeslané po NZ — dotisk starší
    * nabídky ji nepoužije; s daty se nesmí rovnat žádnému jejich textu. */
   if (h.kdyz === 'nzTisk') return !dv || !dv.texty.has(slovnikNorm(h.klic));

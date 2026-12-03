@@ -319,6 +319,8 @@ const PRIORITA = [
   'test_nav_a_ui.js',
   /* NAV-B/C (30. 11. 2026) — #835 přepojení na jiný deal a odpojení prázdné kalkulace (rychlá sada) */
   'test_nav_bc_ui.js',
+  /* RYCHLÁ #862 (3. 12. 2026) — předání díla PROJ jen v PDF (rychlá sada) */
+  'test_862_predani_pdf.js',
 ];
 
 /* Které sady vůbec pouštět: všechny, které si berou některé z obou jader.
@@ -7464,6 +7466,34 @@ const MUTACE = [
     hledej: "kryciProj.zmrazenoPodminky.pd3Tisk === 1);\n  const P3",
     nahrad: "kryciProj.zmrazenoPodminky.pd3Tisk !== 7);\n  const P3",
     proc: "stará odeslaná nabídka by se dotiskla jinak, než odešla", sady: ["test_pd3_825_828.js"] },
+  /* RYCHLÁ #863 (L2): popisek úvodní fotky místo nadpisu */
+  { nazev: "[L2] #863 snímek podmínek bez značky l2Tisk", soubor: "podminky.js",
+    hledej: "  out.l2Tisk = 1;", nahrad: "  out.l2Tisk = 0;",
+    proc: "nabídka odeslaná po L2 by se dotiskla bez popisku", sady: ["test_l2_popisek_fotky.js"] },
+  { nazev: "[L2] #863 OCK: odeslaná bez ohledu na značku", soubor: "nabidka.js",
+    hledej: "const l2Tisk = !zamS || !!(snPod && snPod.l2Tisk === 1);", nahrad: "const l2Tisk = true;",
+    proc: "stará odeslaná nabídka by se dotiskla jinak, než odešla", sady: ["test_l2_popisek_fotky.js"] },
+  { nazev: "[L2] #863 PROJ: odeslaná bez ohledu na značku", soubor: "nabidka_proj.js",
+    hledej: "kryciProj.zmrazenoPodminky.l2Tisk === 1))", nahrad: "kryciProj.zmrazenoPodminky.l2Tisk !== 7))",
+    proc: "stará odeslaná nabídka PROJ by se dotiskla jinak, než odešla", sady: ["test_l2_popisek_fotky.js"] },
+  { nazev: "[L2] #863 PROJ bez rámečku v9", soubor: "nabidka_proj.js",
+    hledej: "popisek: zak && zak.uvodniFotoProjPopis, ramecek: true,", nahrad: "popisek: zak && zak.uvodniFotoProjPopis, ramecek: false,",
+    proc: "v PROJ v9 by v rámečku zůstal nadpis „POHLED NA OBJEKT“", sady: ["test_l2_popisek_fotky.js"] },
+  { nazev: "[L2] #863 popisek bez limitu 120", soubor: "docxgen.js",
+    hledej: "return t.length > DOCX_POPISEK_FOTKY_MAX ?", nahrad: "return t.length > 1e9 ?",
+    proc: "dlouhý popisek by přetekl nadpis", sady: ["test_l2_popisek_fotky.js"] },
+  { nazev: "[L2] #863 náhrada i bez fotky", soubor: "docxgen.js",
+    hledej: "if (!(o && o.foto) || !text) return null;", nahrad: "if (!text) return null;",
+    proc: "bez fotky by se tiskl popisek bez obrázku", sady: ["test_l2_popisek_fotky.js"] },
+  { nazev: "[L2] #863 textové pole se nenahrazuje", soubor: "docxgen.js",
+    hledej: "(<w:txbxContent\\b[^>]*>)", nahrad: "(<w:txbxContentX\\b[^>]*>)",
+    proc: "rámeček PROJ v9 by nesl nadpis místo popisku", sady: ["test_l2_popisek_fotky.js"] },
+  { nazev: "[L2] #863 popisek bez escapování", soubor: "docxgen.js",
+    hledej: "const novy = xmlEsc(String(nahrada.text", nahrad: "const novy = (String(nahrada.text",
+    proc: "znak & nebo < v popisku by rozbil dokument", sady: ["test_l2_popisek_fotky.js"] },
+  { nazev: "[L2] #863 online tisk bez popisku", soubor: "nahled_word.js",
+    hledej: "pohled: (data.odstavceTextNahrad && data.odstavceTextNahrad.text) || T('pohled')", nahrad: "pohled: T('pohled')",
+    proc: "online tisk by se lišil od Wordu", sady: ["test_l2_popisek_fotky.js"] },
   { nazev: "[PD3] #826 jádro: očista pustí cizí stav", soubor: "objednane.js",
     hledej: "  if (!f || typeof f !== 'object' || Array.isArray(f) || !PROD_PD_FAZE_STAVY.includes(f.stav)) return null;",
     nahrad: "  if (!f || typeof f !== 'object' || Array.isArray(f)) return null;",
@@ -7520,6 +7550,27 @@ const MUTACE = [
     hledej: "  const jazyk = ZAMEK_JAZYK_TYPY.includes(zaznam.typ) ? zamekJazykNorm(info.jazyk) : '';",
     nahrad: "  const jazyk = zamekJazykNorm(info.jazyk);",
     proc: "první tisk SoD by zámku dal jazyk, jako by šlo o odeslanou nabídku", sady: ["test_pde_830_eur.js"] },
+  /* RYCHLÁ #862 (3. 12. 2026): věta o předání díla v nabídce PROJ jen v PDF;
+   * odeslaná bez značky predaniPdfTisk se dotiskne se starou větou. [862] */
+  { nazev: "[862] nová nabídka se starou větou", soubor: "nabidka_proj.js",
+    hledej: "  if (!(varianta && varianta.zamek && varianta.zamek.zamceno)) return true;   // rozpracovaná = nové znění",
+    nahrad: "  if (!(varianta && varianta.zamek && varianta.zamek.zamceno)) return false;   // rozpracovaná = nové znění",
+    proc: "nová nabídka PROJ by dál slibovala 2 paré tištěné dokumentace", sady: ["test_862_predani_pdf.js"] },
+  { nazev: "[862] odeslaná bez ohledu na značku", soubor: "nabidka_proj.js",
+    hledej: "  return !!(kp && kp.zmrazenoPodminky && kp.zmrazenoPodminky.predaniPdfTisk === 1);",
+    nahrad: "  return !!(kp && kp.zmrazenoPodminky);",
+    proc: "dotisk nabídky odeslané před #862 by změnil text", sady: ["test_862_predani_pdf.js"] },
+  { nazev: "[862] nová věta nepřeložená", soubor: "nabidka_proj.js",
+    hledej: "x.predaniPdf && predaniPdf) ? P(x.predaniPdf) : proza(x)",
+    nahrad: "x.predaniPdf && predaniPdf) ? x.predaniPdf : proza(x)",
+    proc: "nabídka PROJ v EN/DE/FR by nesla novou větu česky", sady: ["test_862_predani_pdf.js"] },
+  { nazev: "[862] značka predaniPdfTisk chybí ve snímku", soubor: "podminky.js",
+    hledej: "  out.predaniPdfTisk = 1;\n", nahrad: "",
+    proc: "nabídka odeslaná po #862 by se dotiskla se starou větou", sady: ["test_862_predani_pdf.js"] },
+  { nazev: "[862] heslo předání v PDF se bere jako použité", soubor: "slovnik.js",
+    hledej: "  if (h.kdyz === 'predaniPdf') return !dv || !dv.texty.has(slovnikNorm(h.klic));",
+    nahrad: "  if (h.kdyz === 'predaniPdf') return false;",
+    proc: "dotisk každé nabídky odeslané před #862 by hlásil změněný slovník (planý dialog K70-N1)", sady: ["test_k70n1_slovnik_dialog.js", "test_fp_filtr_porovnani.js"] },
 ];
 
 /* ============================================================
