@@ -610,7 +610,8 @@ function nahradOdstavceSTextem(xml, nahrada) {
       return r;
     });
   };
-  xml = xml.replace(/(<w:txbxContent[^>]*>)([\s\S]*?)(<\/w:txbxContent>)/g, (cele, zac, telo, kon) =>
+  /* textové pole (rámeček fotky PROJ v9): jen jeho vnitřní odstavce */
+  xml = xml.replace(/(<w:txbxContent\b[^>]*>)([\s\S]*?)(<\/w:txbxContent>)/g, (cele, zac, telo, kon) =>
     zac + telo.replace(/<w:p[\s>](?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, uprav) + kon);
   return xml.replace(/<w:p[\s>](?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, uprav);
 }
