@@ -8,7 +8,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
-## MD5 (verzi přidělí koordinace) — #866, #868, #871, větev claude/md5-drobnosti
+## MD5 (verzi přidělí koordinace) — #866, #868, #872, větev claude/md5-drobnosti
 
 - **Dvě kalkulace na jeden deal (#866, alias I1 revize KLP2):** přečíslování kalkulace (např. z webhooku na starou ruční
   řadu) se ukládá jako nový záznam a nesl si `pdDealId` téhož dealu. Server teď takové uložení odmítne (409
@@ -18,10 +18,56 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   v hlavičce PROJ) nejsou pro ostatní role v Přehledu cenových nabídek, v okně Načíst zakázku / Zakázky online ani
   v nabídce zákazníků; přímý odkaz jim vrátí „Kalkulaci TEST (číslo TEST-…) otevře jen administrátor.“ (403).
   Testovací web je ukazuje všem.
-- **Kolo s `--zmenene` (#871, svěřené MD5-1):** `KNG_MUTACE_ZMENENE` dostanou jen kroky mutací; testy mutačního
+- **Kolo s `--zmenene` (#872, svěřené MD5-1):** `KNG_MUTACE_ZMENENE` dostanou jen kroky mutací; testy mutačního
   nástroje v kroku sad už nepadají.
 - Testy: `netlify/test_868_test_jen_admin.mjs` (15), `test_nav_bc.mjs` +8, `test_kolo_zmenene.sh` +3; upravené
   `test_mutace.mjs`, `test_nav_a_navazani.mjs`, `test_c5_test_sada.mjs`. Mutace [MD5] server 6.
+
+## v3.12.10 — KLP3 — pravidlo TEST po dorevizi KLP2 (D1–D5), větev claude/klp3-test-pravidlo
+
+- **D2 (blokující):** deal TEST se pozná i podle skutečného názvu z automatizace „CN-<id> TEST …“ — po volitelné
+  předponě „CN-<číslo> “ / „CN-<číslo>-“ začíná SLOVEM „TEST“ s hranicí slova; „Testcom s.r.o.“ ani „CN-12 Testcom“
+  TEST nejsou (`cdDealTest`, jádro i server jednou funkcí).
+- **D1:** pravidlo TEST platí i pro zápisy do dealu — odeslání, prodej, organizace dealu a organizace vítěze ověří
+  dvojici nad dealem, který stejně čtou (409 `parTest`, nic se nezapíše). Poznámky při uložení ověří poslední známý
+  název dealu, který drží server (`pdDealNazev`). Nástroj `nastroje/vypis_krizeni_test.mjs` vypíše existující
+  křížení (jen čtení, bez názvů).
+- **D3:** na ostrém webu se ostrá kalkulace při chybě čtení dealu uloží a server zapíše stopu; 502 jen u čísla
+  `TEST-…` a na testovacím webu.
+- **D5:** úklid po odebrání zákazníků (`vzKlUklid`) nesmaže sdílený režim DPH bez značky (stará data).
+- **D4:** testovací procedura (skill, pravidlo 9) a osnova STAV: zkoušky na testu s dealy „CN-<id> TEST …“
+  a čísly `TEST-…`.
+
+## v3.12.9 — NZ #869 — ruční položky v nabídce OCK a kapitola VI. ZÁRUKA, větev claude/nz-nabidka-zaruka
+
+Rozhodnutí J. V. 3. 12. 2026, podnět nabídka OCK 2026-OPR-CN-0457 (prosklená příčka 3×, záruka v kapitole V.).
+Mění se **jen rozpis ceny**; celková cena, sleva, DPH, zaokrouhlení, krycí list, SoD a Pipedrive beze změny.
+
+- **Ruční položka v ceně šachty (bod 1):** cena ruční položky je v řádku *VÝTAHOVÁ ŠACHTA* (položka sekce Můstky
+  v řádku *MŮSTKY*) a v nabídce se samostatně nezobrazí — Word, online tisk i Kompletní náhled podkladů, všechny
+  jazyky. Nová volba u položky **„zobrazit v nabídce samostatně s cenou"** (výchozí ne) = tvar jako dosud. Víc šachet:
+  cena po šachtách beze změny. Krycí list (Ruční položky v ceně) a SoD ukazují ruční položky s cenou dál.
+- **Zapsat do řádku specifikace (bod 2):** výběr řádku cílové sekce (např. *PROSKLENÁ PŘÍČKA VEDLE ŠACHTY*); text
+  „množství jednotka, dodatek" se propíše do řádku (k předvyplnění po „; "), vlastní řádek nevznikne. **Ruční text
+  řádku ve specifikaci má přednost** — vytiskne se jen on; upozornění u položky i u řádku specifikace. Šablona Wordu
+  bez symbolu řádku → vlastní řádek. Bez volby právě jeden vlastní řádek jako dosud.
+- **Kapitola VI. ZÁRUKA (bod 3):** „Záruka na dílo: N měsíců od předání a převzetí díla." (N z krycího listu),
+  Předání díla VII.; prázdná záruka → kapitola zmizí (Předání VI.). Online tisk hned; Word od šablony **CN v20**
+  (symboly `NAB_ZARUKA_KAP`, `NAB_CISLO_PREDANI`, blok `KAP_ZARUKA_ZAC/KON`; návod `podklady/NAVOD_SABLONA_CN_NZ.md`),
+  v19 a starší beze změny. Hesla EN/DE/FR ve slovníku (`SLOVNIK_PRIDANA_HESLA`, skupina NZ #869 — dotisk starší
+  nabídky nehlásí změněný slovník).
+- **Odeslané nabídky (bod 4):** značka `nzTisk` ve snímku podmínek; nabídka odeslaná bez ní se dotiskne beze změny.
+- **Revize Fable 3 (R1–R5):** položka do řádku, který se u šachty netiskne (souhrnný řádek MŮSTKY u skladebných můstků,
+  blok opláštění u šachty bez opláštění), dostane vlastní řádek — pravidlo i kontrola po sestavení symbolů; v kalkulaci
+  se takový řádek nenabízí (R1). Věta „Opláštění šachty: …“ ze základu řádku, bez textu položky (R2). Kontrola kotvy
+  Wordu podle týchž pravidel jako tisk (R3). Nadpisy VI./VII. v EN/DE/FR bez dvojtečky jako ostatní kapitoly (R4).
+  Nástroj porovnání volá tisk „Kompletní náhled a tisk“ s volbami jako aplikace (R5, svěřené NZ-1).
+- Server: typ `cenaSamostatne` (bool) a `radekTs` (id pole) u ruční položky.
+- Testy: nová `src/test_nz_nabidka.js` (67; pojistka: na d606676 selže, scénáře R1–R4 na ff8f1fc 9 FAIL), upravené `test_rp_rucni_polozky`,
+  `test_k70i3_rp_dotisk`, `test_np_nahled_word` (syntetická šablona v20), `test_k70n1_slovnik_dialog`,
+  `test_fp_filtr_porovnani`, `test_platby_ock`; zlatá sada VS přegenerovaná (rozdíl jen rozpis u 118 scénářů
+  s ruční položkou; s vnucenou volbou „samostatně" 319/319 shodných se starou sadou). Mutace [NZ] jádro 22/22.
+  Porovnání sestavení × test: 390 rozdílů (vč. `nahled-cz/en` po R5), všechny očekávané (`podklady/porovnani/ocekavane_nz_2026-12-03.txt`).
 
 ## v3.12.8 — PN1 #857 — „Pipedrive – nepřeneseno“: záznam u zakázky a v připomínkách, větev claude/pn1-nepreneseno
 

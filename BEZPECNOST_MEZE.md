@@ -2852,8 +2852,9 @@ Rozhodnutí J. V. 3. 12. 2026 po revizi #850 (Fable 2 N1–N3), `podklady/ROZHOD
   (dvoukrok „odebrat deal, pak uložit s jiným“ přes `/api/zakazky` = 409; revize FABLE 3 R2). Návrat na vlastní deal
   projde.
   Kód `cdZtrataDealu` (`odmitnout`), `pdCisloZDealuPosud`, `zakazka_kontrola.mjs`; test `netlify/test_nav_bc.mjs`.
-- **Pravidlo TEST — deal TEST ↔ kalkulace TEST (J. V. 3. 12. 2026, nahrazuje N3).** Deal TEST = název dealu začíná
-  „TEST“ (velikost písmen nerozhoduje, po ořezání mezer); kalkulace TEST = číslo `TEST-…` (počítá se číslo OCK i PROJ,
+- **Pravidlo TEST — deal TEST ↔ kalkulace TEST (J. V. 3. 12. 2026, nahrazuje N3).** Deal TEST = název dealu po
+  ořezání mezer a po volitelné předponě automatizace „CN-<číslo> “ / „CN-<číslo>-“ začíná SLOVEM „TEST“ s hranicí
+  slova (velikost písmen nerozhoduje; „CN-458 TEST K70“ ano, „Testcom“, „TESTování“ ne — KLP3 D2); kalkulace TEST = číslo `TEST-…` (počítá se číslo OCK i PROJ,
   prázdné a nevyplněná předloha ne). Na obou webech jen dvojice deal TEST ↔ kalkulace TEST a ostrý deal ↔ ostrá
   kalkulace (ta jen na ostrém webu); testovací web (`PROSTREDI=test`) pracuje jen s dealem TEST. Křížení = 409 `parTest`
   s krátkou neutrální větou bez čísel a bez zmínky o jiném prostředí; do dealu se nic nezapíše. Hlídá webhook (nová
@@ -2861,12 +2862,24 @@ Rozhodnutí J. V. 3. 12. 2026 po revizi #850 (Fable 2 N1–N3), `podklady/ROZHOD
   (příprava navázání i přepojení) a `/api/zakazky` (název dealu se čte z Pipedrive při nové zakázce s dealem nebo
   změně `pdDealId` na novou neprázdnou hodnotu, u kalkulace TEST a na testovacím webu i při změně TEST / ostrého
   čísla; běžné uložení bez změny dealu Pipedrive nečte; jeden pokus s limitem 2,5 s; deal, který Pipedrive nezná, je
-  ostrý; chyba čtení = 502, nic se neuloží; bez nastaveného Pipedrive se nekontroluje). R4: na ostrém webu smí správce založit `TEST-…` (dvojici pak
+  ostrý; chyba čtení = 502, nic se neuloží — KLP3 D3: na ostrém webu se OSTRÁ kalkulace při chybě čtení uloží a server
+  zapíše stopu `zakazky: {"parTest":"neovereno",…}` do logu, 502 jen u čísla `TEST-…` a na testovacím webu; bez
+  nastaveného Pipedrive se nekontroluje). R4: na ostrém webu smí správce založit `TEST-…` (dvojici pak
   hlídá toto pravidlo), na testovacím jen `TEST-…`. Kód `cdDealTest`, `cdParTestText` (`src/cislo_deal.js`),
   `pd_webhook.mjs`, `pd_vazba.mjs`, `zakazky.mjs` (`zakazkaParTest`); testy `netlify/test_850_cislo_deal.mjs`
   (webhook), `netlify/test_nav_bc.mjs` (pd_vazba, /api/zakazky), `src/test_850_cislo_deal.js`.
+  **KLP3 D1 — zápisy do dealu:** odeslání (`pd_odeslani`), prodej (`pd_prodej`), organizace dealu (`pd_organizace`)
+  a organizace vítěze (`pd_org_vitez`) ověří dvojici nad dealem, který před zápisem stejně čtou
+  (`pdParTestZapis`, `pd_overeni.mjs`) — křížení = 409 `parTest` (vítěz stav `neovereno`), žádný PATCH ani POST.
+  Poznámky při uložení deal nečtou: server drží poslední známý název dealu `zak.pdDealNazev` (píše ho jen server
+  — webhook, navázání v `pd_vazba`, uložení se změnou dealu, ověření odkazem u poznámky; z prohlížeče se bere
+  uložená verze, `pdDealNazevDrz`) a před zápisem poznámky ověří pravidlo (`pdParTestPoznamka`); název neznámý →
+  ostrá kalkulace na ostrém webu jako dřív, kalkulace `TEST-…` a testovací web nezapíšou. Testy
+  `netlify/test_klp_pd_prodej.mjs` (6), `netlify/test_vz_organizace.mjs`, `netlify/test_vsd_pd_poznamka.mjs` (13).
+  Výpis existujících křížení (jen čtení): `nastroje/vypis_krizeni_test.mjs`, test `netlify/test_klp3_vypis_krizeni.mjs`.
   **Co nehlídá:** kalkulaci bez dealu (číslo TEST- i ostré se ukládá volně); zobrazení kalkulací TEST v přehledech
-  (#868); obnovu ze zálohy (jen administrátor, jiná cesta).
+  (#868); obnovu ze zálohy (jen administrátor, jiná cesta); u poznámek přejmenování dealu v Pipedrive, o kterém
+  server ještě neví (platí poslední známý název, dokud se deal znovu nepřečte — webhook, navázání, změna dealu).
 - **#859 R1 — režim DPH ve smlouvě a stará data (J. V. 3. 12., varianta a).** `sodDphRezim` je pole zákazníka, ale
   hodnota BEZ značky vlastníka (`kl.vzVlastnik`) platí jako sdílená pro všechny zákazníky varianty — dotisk SoD
   prodané zakázky (vítěz ≠ z1) dá touž větu o DPH jako před KLP2 a zápis prodeje do dealu touž sazbu. Po zákaznících

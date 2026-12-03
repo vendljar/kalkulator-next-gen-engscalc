@@ -10814,7 +10814,35 @@
       "cekaNa": "koordinace: zařadit po sloučení PN1"
     },
     {
+      "id": "869",
+      "alias": [
+        "NZ"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "vysoka",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Nabídka OCK: ruční položka v ceně šachty (samostatně jen na přání), zápis do řádku specifikace, kapitola VI. ZÁRUKA",
+      "proc": "J. V. 3. 12. 2026 (podnět nabídka OCK 2026-OPR-CN-0457 z 2. 12.: prosklená příčka 3× — ručně v řádku specifikace, jako ruční položka a samostatný řádek ceny; záruka v kapitole V.). Mění jen rozpis ceny; celková cena, sleva, DPH, krycí list, SoD a Pipedrive beze změny.",
+      "pozn": "Dávka claude/nz-nabidka-zaruka nad integrací d606676. Bod 1 cenaSamostatne (výchozí ne), bod 2 radekTs (ruční text má přednost, upozornění), bod 3 online kapitola VI. ZÁRUKA + Word v20 (NAB_ZARUKA_KAP, NAB_CISLO_PREDANI; návod podklady/NAVOD_SABLONA_CN_NZ.md), bod 4 značka nzTisk. Test src/test_nz_nabidka.js, 17 mutací [NZ], očekávané rozdíly podklady/porovnani/ocekavane_nz_2026-12-03.txt.",
+      "verze": "v3.12.9"
+    },
+    {
       "id": "871",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Osiřelá ruční položka v sekci Můstky bez skladebných můstků — tiše se nepočítá a nikde se neukáže",
+      "proc": "Zjištění poradce Fable 3 při revizi NZ #869 (3. 12. 2026): ruční položka přidaná do sekce Můstky u zakázky bez skladebných můstků (starý ceník nebo bez můstků) není ve výsledku výpočtu — nezapočítá se do ceny a netiskne se v nabídce ani v krycím listu, bez upozornění. Stejně už před NZ (d606676). Řešení: kontrola před tiskem nebo poznámka v kalkulaci.",
+      "cekaNa": "koordinace: zařadit do dávky (kontrola před tiskem nebo poznámka v kalkulaci)"
+    },
+    {
+      "id": "872",
       "typ": "ukol",
       "vlna": "G",
       "stav": "hotovo",
@@ -10826,7 +10854,7 @@
       "kde": "nastroje/testovaci_kolo.sh, netlify/test_mutace.mjs, nastroje/test_kolo_zmenene.sh",
       "vetev": "claude/md5-drobnosti",
       "verze": "MD5",
-      "pozn": "Svěřené rozhodnutí MD5-1. Test test_kolo_zmenene.sh oddíl 5 (+3, před opravou 2 FAIL); test_mutace.mjs s KNG_MUTACE_ZMENENE=HEAD před opravou 8 FAIL. Číslo původně #870 (souběh s PN2 #870, přečíslováno při sloučení v3.12.8)."
+      "pozn": "Svěřené rozhodnutí MD5-1. Test test_kolo_zmenene.sh oddíl 5 (+3, před opravou 2 FAIL); test_mutace.mjs s KNG_MUTACE_ZMENENE=HEAD před opravou 8 FAIL. Číslo původně #870 (souběh s PN2 #870 a #871 z NZ; přečíslováno při sloučení v3.12.10)."
     }
   ],
   "meta": {

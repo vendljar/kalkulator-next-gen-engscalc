@@ -56,7 +56,7 @@
  * ============================================================ */
 import { createHash } from 'node:crypto';
 import { pdNastaveno, pdZavolej, PdChyba, pdStropCerstvych, PD_PRAVO, pdZapisPovolen, PD_ZAPIS_VYPNUTY } from './pipedrive.mjs';
-import { pdDealPatriZakazce } from './pd_overeni.mjs';
+import { pdDealPatriZakazce, pdDealNazevZapis, pdParTestPoznamka } from './pd_overeni.mjs';
 
 export const PD_POZNAMKA_POLE = 'pdPoznamkaSachty';
 /* Délka seznamu šachet před escapováním (10 šachet × název ≤ 80 znaků se
@@ -345,10 +345,16 @@ export async function pdPoznamkaDruhUlozeni(druh, zak, stara, { zapnuto, relace,
   try {
     /* B235: deal musí patřit zakázce (pd_overeni.mjs). Poznámka, kterou server
      * do TÉHOŽ dealu už zapsal (plati), vazbu ověřila dřív. */
+    let volano = false;
     if (!plati) {
       const ov = await pdDealPatriZakazce(zak, dealId, { zavolej, poleMapa, odkaz }, G);
+      volano = true;
       if (!ov.ok) return { stav: 'neovereno', volano: true, varovani: nezapsal + ': ' + ov.duvod };
+      if (ov.deal) pdDealNazevZapis(zak, dealId, ov.deal.title);   // KLP3 D1: deal se právě přečetl
     }
+    /* KLP3 D1: pravidlo TEST i pro poznámku při uložení — podle posledního známého názvu dealu. */
+    const parTest = pdParTestPoznamka(zak, dealId, G);
+    if (parTest) return { stav: 'neovereno', volano, varovani: nezapsal + ': ' + parTest };
     const r = await zapisDoPipedrive(dealId, plati ? plati.id : 0, pdPoznamkaObsah(text), zak, zavolej, druh);
     zak[druh.pole] = { deal: dealId, id: r.id, otisk, kdy: new Date().toISOString() };
     return { stav: r.akce, volano: true };

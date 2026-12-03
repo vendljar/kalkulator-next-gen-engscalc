@@ -45,7 +45,7 @@
  * organizaci založit dvakrát (výhradní úsek drží jen v instanci).
  * ============================================================ */
 import { pdZavolej, PdChyba, pdStropCerstvych, PD_CACHE_ULOZISTE, pdZapisPovolen, PD_ZAPIS_VYPNUTY } from './pipedrive.mjs';
-import { pdDealPatriZakazce } from './pd_overeni.mjs';
+import { pdDealPatriZakazce, pdParTestZapis } from './pd_overeni.mjs';
 import { pdWebhookOdkaz } from './pd_webhook.mjs';
 import { pdHodnota, pdIco } from './pd_mapa.mjs';
 import { aresNacti, aresIcoNorm, aresIcoPlatne, aresText, ARES_SIT, ARES_DIC_TVAR } from './ares_server.mjs';
@@ -300,6 +300,9 @@ export async function pdOrgVitezAkce(ctx) {
       if (!ov.ok) return hotovo({ deal, org: minuleOrg, stav: 'neovereno', duvod: ov.duvod });
       const d = await zavolej('/api/v2/deals/' + Number(deal));
       if (!d) throw new PdChyba('Pipedrive deal zakázky nezná.', 404);
+      /* KLP3 D1: pravidlo TEST i pro organizaci vítěze — nic se nezaloží ani nepřepojí. */
+      const parTest = pdParTestZapis(ulozena, d, G);
+      if (parTest) return hotovo({ deal, org: minuleOrg, stav: 'neovereno', duvod: parTest });
       const puvodni = Number(d.org_id) || 0;
       if (puvodni) {
         let o = null;

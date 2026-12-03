@@ -32,6 +32,52 @@ export const PD_DEAL_CEKA = 'Vazba zakázky na deal v Pipedrive čeká na potvrz
 export const PD_DEAL_ZRUSENO = 'Vazba zakázky na tento deal v Pipedrive byla zrušena (deal je u kalkulace odmítnutý) — '
   + 'odkaz v dealu ji nedokládá, do dealu se nic nezapsalo.';
 
+/* KLP3 D1 (dorevize FABLE 3, koordinace 3. 12. 2026): PRAVIDLO TEST platí i pro
+ * zápisy do dealu — volající deal před zápisem stejně čte (žádný dotaz navíc)
+ * a před PATCH / POST ověří dvojici deal × kalkulace (cdParTestText, jádro).
+ * Křížení (např. deal TEST po navázání přejmenovaný na ostrý název, nebo dvojice
+ * navázaná na testovacím webu před KLP2) = nic se nezapíše. → '' | věta bez čísel. */
+export function pdParTestZapis(zak, deal, G = globalThis) {
+  if (typeof G.cdParTestText !== 'function') return '';
+  const testWeb = String(process.env.PROSTREDI || '').trim().toLowerCase() === 'test';
+  return G.cdParTestText(String((deal && deal.title) || ''), zak, testWeb) || '';
+}
+
+/* KLP3 D1: POSLEDNÍ ZNÁMÝ NÁZEV DEALU `zak.pdDealNazev = { deal, nazev, kdy }` —
+ * píše JEN server, když deal stejně čte (navázání webhookem a v pd_vazba,
+ * uložení se změnou dealu, ověření odkazem u poznámky); při uložení z prohlížeče
+ * ho drží z uložené verze (pdDealNazevDrz). Poznámky při uložení deal nečtou —
+ * pravidlo TEST ověří podle tohoto názvu (pdParTestPoznamka). */
+export const PD_DEAL_NAZEV_NEZNAMY = 'Název dealu aplikace nezná (deal se navázal dřív) — pravidlo TEST nejde ověřit. '
+  + 'Deal znovu navažte (Navázat deal v Pipedrive).';
+export function pdDealNazevNorm(x) {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+  const deal = String(x.deal || '');
+  if (!/^[1-9][0-9]{0,11}$/.test(deal)) return null;
+  return { deal, nazev: String(x.nazev == null ? '' : x.nazev).slice(0, 300), kdy: /^\d{4}-\d\d-\d\dT/.test(String(x.kdy || '')) ? String(x.kdy) : '' };
+}
+export function pdDealNazevZapis(zak, dealId, nazev) {
+  if (!zak || typeof zak !== 'object' || !/^[1-9][0-9]{0,11}$/.test(String(dealId || ''))) return;
+  zak.pdDealNazev = { deal: String(dealId), nazev: String(nazev == null ? '' : nazev).slice(0, 300), kdy: new Date().toISOString() };
+}
+export function pdDealNazevDrz(stara, zak, volby = {}) {
+  if (!zak || typeof zak !== 'object') return;
+  const zdroj = volby.obnova === true && volby.zeSouboru !== true ? zak : stara;
+  const v = pdDealNazevNorm(zdroj && zdroj.pdDealNazev);
+  if (v) zak.pdDealNazev = v; else delete zak.pdDealNazev;
+}
+/* Poznámka při uložení: známý název dealu → pravidlo TEST; neznámý → ostrá kalkulace
+ * na ostrém webu jako dřív, kalkulace TEST-… a testovací web nic nezapíšou. → '' | věta. */
+export function pdParTestPoznamka(zak, dealId, G = globalThis) {
+  if (typeof G.cdParTestText !== 'function') return '';
+  const testWeb = String(process.env.PROSTREDI || '').trim().toLowerCase() === 'test';
+  const z = pdDealNazevNorm(zak && zak.pdDealNazev);
+  if (z && z.deal === String(dealId)) return G.cdParTestText(z.nazev, zak, testWeb) || '';
+  const cisla = [zak && zak.cislo, zak && zak.projHlavicka && zak.projHlavicka.cislo];
+  const testCislo = typeof G.cdCisloTest === 'function' && cisla.some((c) => typeof c === 'string' && G.cdCisloTest(c));
+  return testWeb || testCislo ? PD_DEAL_NAZEV_NEZNAMY : '';
+}
+
 /* Vrací { ok: true, zdroj: 'vazba'|'odkaz' } nebo { ok: false, duvod }.
  * `zavolej(cesta)` = čtení Pipedrive (s časovou mezí volajícího),
  * `poleMapa()` = mapa polí (pd_pole.mjs), `odkaz` = odkaz na tuto kalkulaci

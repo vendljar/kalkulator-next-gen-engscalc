@@ -56,7 +56,7 @@ const test = (n, cond, info) => {
   else { fail++; console.log('FAIL ' + n, info === undefined ? '' : info); }
 };
 const pockej = (ms) => new Promise(r => setTimeout(r, ms));
-/* MD5 (#871): běh dostane jen svou sadu. Zděděné KNG_MUTACE_ZMENENE / _CAST / _OD
+/* MD5 (#872): běh dostane jen svou sadu. Zděděné KNG_MUTACE_ZMENENE / _CAST / _OD
  * (např. z `testovaci_kolo.sh --zmenene`) by z výběru vyřadily jedinou mutaci
  * tohoto testu a běh by skončil „0 z 0“ bez signálu — test by padal z cizího důvodu. */
 const envBehu = () => {

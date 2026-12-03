@@ -39,6 +39,8 @@ const { default: program } = await import('./functions/program.mjs');
 const { default: zakazky } = await import('./functions/zakazky.mjs');
 const { default: uzivatele } = await import('./functions/uzivatele.mjs');
 const { default: prodejFn } = await import('./functions/pd_prodej.mjs');
+const { default: odeslaniFn } = await import('./functions/pd_odeslani.mjs');
+const { default: orgFn } = await import('./functions/pd_organizace.mjs');
 const { ADMIN_EMAIL } = await import('./lib/sdilene.mjs');
 const SIM = await import('./lib/pipedrive_simulator.mjs');
 const PP = await import('./lib/pd_prodej.mjs');
@@ -206,6 +208,43 @@ puvodniLog('\n===== 5. podklad od zápisu změněn =====\n');
   n = await prodej({ soubor: C.soubor, akce: 'nahled', ...podklad(C.soubor) }, cP);
   test('náhled po doplnění: podkladZmenen = true a Faktury v kopii se zapíší', n.podkladZmenen === true && radek(n, 'kopie1').posle === true,
     [n.podkladZmenen, radek(n, 'kopie1')]);
+}
+
+/* ---------- 6. KLP3 D1: pravidlo TEST i pro zápisy do dealu ---------- */
+puvodniLog('\n===== 6. KLP3 D1: pravidlo TEST pro zápisy (prodej, odeslání, organizace) =====\n');
+{
+  /* Ostrá kalkulace navázaná na deal, který se po navázání v Pipedrive přejmenuje na deal TEST
+   * („CN-<id> TEST …“): náhledy i zápisy → 409 parTest, žádný PATCH ani POST. */
+  const E = await prodanaZakazka();
+  const d = D().dealy.find((x) => x.id === E.deal.id); const puvTitle = d.title;
+  const podE = podklad(E.soubor);
+  const nOst = await prodej({ soubor: E.soubor, akce: 'nahled', ...podE }, cP);   // otisk náhledu ještě s ostrým názvem
+  d.title = d.title.replace(/^(CN-\d+ )/, '$1TEST ');
+  const zapisu = () => pozadavky().filter((q) => /^(PATCH|POST|PUT|DELETE) /.test(q)).length;
+  const pred = zapisu();
+  n = await prodej({ soubor: E.soubor, akce: 'nahled', ...podE }, cP);
+  test('D1 prodej náhled: deal přejmenovaný na TEST × ostrá kalkulace → 409 parTest bez čísel', n.status === 409 && n.kod === 'parTest'
+    && !/\d/.test(String(n.chyba || '')), n);
+  r = await prodej({ soubor: E.soubor, akce: 'zapis', ...podE, otisk: nOst.otisk }, cP);
+  test('D1 prodej zápis → 409 parTest, nic se nezapsalo', r.status === 409 && r.kod === 'parTest' && zapisu() === pred, r);
+  const g = zakazka(E.soubor); const v0 = g.varianty[0];
+  const od = await post(odeslaniFn, 'http://x/api/pd/odeslani', { soubor: E.soubor, varianta: v0.id, zamekKdy: (v0.zamek || {}).kdy, akce: 'nahled' }, cP);
+  const odj = { status: od.status, ...(await od.json()) };
+  test('D1 odeslání náhled → 409 parTest', odj.status === 409 && odj.kod === 'parTest', odj);
+  const og = await post(orgFn, 'http://x/api/pd/organizace', { soubor: E.soubor, akce: 'nahled' }, cP);
+  const ogj = { status: og.status, ...(await og.json()) };
+  test('D1 organizace dealu náhled → 409 parTest', ogj.status === 409 && ogj.kod === 'parTest', ogj);
+  test('D1 žádný zápis do Pipedrive (PATCH/POST)', zapisu() === pred, pozadavky().slice(-6));
+  /* Zpět ostrý název: prodej náhled projde (pravidlo nebrání ostré dvojici). */
+  d.title = puvTitle;
+  n = await prodej({ soubor: E.soubor, akce: 'nahled', ...podE }, cP);
+  test('D1 ostrý deal × ostrá kalkulace: prodej náhled projde', n.status === 200, n);
+  /* Testovací web: ostrá dvojice (navázaná před KLP2) se nezapíše. */
+  process.env.PROSTREDI = 'test';
+  const cPt = await login(PETRA, 'Heslo12345x');
+  n = await prodej({ soubor: E.soubor, akce: 'nahled', ...podE }, cPt);
+  test('D1 testovací web: ostrý deal × ostrá kalkulace → prodej 409 parTest', n.status === 409 && n.kod === 'parTest', n);
+  delete process.env.PROSTREDI;
 }
 
 puvodniLog('\n' + ok + ' OK, ' + fail + ' FAIL');

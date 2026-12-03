@@ -151,7 +151,8 @@ test('projekce → OVP-CN-<id> v hlavičce PROJ, CN zapsané', r.status === 200 
 
 process.env.PROSTREDI = 'test';
 const DT = realizace(volny((d) => /^CN-\d+ /.test(d.title)));
-DT.title = 'TEST ' + DT.title;   // pravidlo TEST (J. V. 3. 12.): testovací web jen deal TEST
+/* pravidlo TEST (J. V. 3. 12.): testovací web jen deal TEST; KLP3 D2: skutečný tvar „CN-<id> TEST …“ */
+DT.title = DT.title.replace(/^(CN-\d+ )/, '$1TEST ');
 nastavCn(DT, 'CN - ' + DT.id);
 r = await volej({ dealId: DT.id });
 delete process.env.PROSTREDI;
@@ -164,7 +165,7 @@ r = await volej({ dealId: DX.id });
 test('CN cizího dealu („CN-<jiné id>“) bez kalkulace → 409, nic se nezaloží, pole beze změny', r.status === 409 && zakazkyKlice().length === pk
   && cn(DX) === 'CN-' + (DX.id + 1) && /žádná kalkulace nemá/.test(r.chyba || ''), r);
 
-/* PRAVIDLO TEST (J. V. 3. 12. 2026, KLP2): deal TEST (název začíná „TEST“) ↔ kalkulace TEST-…,
+/* PRAVIDLO TEST (J. V. 3. 12. 2026, KLP2): deal TEST (název začíná slovem „TEST“, i po „CN-<id> “) ↔ kalkulace TEST-…,
  * ostrý deal ↔ ostrá kalkulace jen na ostrém webu; testovací web jen deal TEST. Křížení = 409
  * „parTest“ s neutrální větou bez čísel, nic se nezaloží ani nezapíše. Nahrazuje N3. */
 console.log('\n===== PRAVIDLO TEST: WEBHOOK (deal × kalkulace × web) =====\n');
@@ -173,19 +174,21 @@ console.log('\n===== PRAVIDLO TEST: WEBHOOK (deal × kalkulace × web) =====\n')
   const zmena = () => ({ n: zakazkyKlice().length });
   /* a) ostrý web, deal TEST, nová kalkulace → TEST-OPR-CN-<id>. */
   const DA = realizace(volny((d) => /^CN-\d+ /.test(d.title)));
-  DA.title = 'test ' + DA.title;
+  DA.title = DA.title.replace(/^(CN-\d+ )/, '$1test ');
   nastavCn(DA, 'CN-' + DA.id);
   let q = await volej({ dealId: DA.id });
   test('TEST a) ostrý web, deal TEST (malými) → 200, kalkulace TEST-OPR-CN-<id>, CN zapsané', q.status === 200
     && zakazka(q.soubor).cislo === 'TEST-OPR-CN-' + DA.id && cn(DA) === 'TEST-OPR-CN-' + DA.id, q);
+  test('TEST a) KLP3 D1: webhook si zapamatuje název dealu (pdDealNazev)', (zakazka(q.soubor).pdDealNazev || {}).deal === String(DA.id)
+    && zakazka(q.soubor).pdDealNazev.nazev === DA.title, zakazka(q.soubor).pdDealNazev);
   /* b) ostrý web, deal TEST, navázaná OSTRÁ kalkulace (deal D1 přejmenovaný na TEST) → 409. */
   const t1 = D1.title, cn1 = cn(D1), z1 = zakazkyKlice().length;
-  D1.title = 'TEST ' + t1;
+  D1.title = t1.replace(/^(CN-\d+ )/, '$1TEST ');
   q = await volej({ dealId: D1.id });
   test('TEST b) ostrý web, deal TEST × ostrá kalkulace → 409 parTest, věta bez čísel, nic se nezměnilo', q.status === 409 && q.kod === 'parTest'
     && bezCisel(q) && cn(D1) === cn1 && zakazkyKlice().length === z1, q);
   /* c) ostrý web, ostrý deal × kalkulace TEST (deal DA přejmenovaný zpět) → 409. */
-  const ta = DA.title; DA.title = ta.replace(/^test /, '');
+  const ta = DA.title; DA.title = ta.replace(/^(CN-\d+ )test /, '$1');
   q = await volej({ dealId: DA.id });
   test('TEST c) ostrý web, ostrý deal × kalkulace TEST → 409 parTest, CN beze změny', q.status === 409 && q.kod === 'parTest' && bezCisel(q)
     && cn(DA) === 'TEST-OPR-CN-' + DA.id, q);
@@ -208,6 +211,13 @@ console.log('\n===== PRAVIDLO TEST: WEBHOOK (deal × kalkulace × web) =====\n')
   D1.title = t1;
   q = await volej({ dealId: D1.id });
   test('TEST g) ostrý web, ostrý deal × ostrá kalkulace → 200', q.status === 200, q);
+  /* h) KLP3 D2: „CN-<id> Testcom …“ není deal TEST (hranice slova) → ostrá OPR-CN-<id>. */
+  const DH = realizace(volny((d) => /^CN-\d+ /.test(d.title)));
+  DH.title = DH.title.replace(/^(CN-\d+ )/, '$1Testcom ');
+  nastavCn(DH, 'CN-' + DH.id);
+  q = await volej({ dealId: DH.id });
+  test('TEST h) D2 ostrý web, deal „CN-<id> Testcom …“ → 200, ostrá OPR-CN-<id> (není TEST)', q.status === 200
+    && zakazka(q.soubor).cislo === 'OPR-CN-' + DH.id && cn(DH) === 'OPR-CN-' + DH.id, q);
 }
 
 /* ---------- 3. STARÁ KALKULACE ---------- */

@@ -75,6 +75,7 @@ export function zakazkaVelikostHlaska(zak, bajtu) {
 }
 import { pdVazbaDrz, PD_VAZBA_ROLE_SPRAVCE } from './pd_vazba.mjs';
 import { pdOrgVitezDrz, pdOrgDealuDrz } from './pd_org_vitez.mjs';
+import { pdDealNazevDrz } from './pd_overeni.mjs';
 import { pdOdeslaniDrz } from './pd_odeslani.mjs';
 import { pdNeprenesDrz, pdNeprenesPriUlozeni } from './pd_neprenes.mjs';
 import { razitkoKdo } from './sdilene.mjs';
@@ -510,6 +511,8 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
   pdOrgVitezDrz(stara, zak, { obnova, zeSouboru });
   /* VZ T1 (N3): skutečná organizace dealu `pdOrgDealu` — jen server, z uložené verze. */
   pdOrgDealuDrz(stara, zak, { obnova, zeSouboru });
+  /* KLP3 D1: poslední známý název dealu `pdDealNazev` — jen server, z uložené verze. */
+  pdDealNazevDrz(stara, zak, { obnova, zeSouboru });
   /* PO #116: stav zápisu odeslání nabídky do dealu `pdOdeslani` — jen server, z uložené verze. */
   pdOdeslaniDrz(stara, zak, { obnova, zeSouboru });
   /* #857 PN1: „Pipedrive – nepřeneseno“ `pdNeprenes` — jen server, z uložené verze

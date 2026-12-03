@@ -20,16 +20,17 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 #850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
-## Dávka MD5 (`claude/md5-drobnosti` nad `claude/klp2` + integrace v3.12.7, 3. 12. 2026, verzi přidělí koordinace)
+## Dávka MD5 (`claude/md5-drobnosti` nad `claude/klp2` + integrace v3.12.10, 3. 12. 2026, verzi přidělí koordinace)
 
-- **#871** (svěřené MD5-1; #870 obsadila PN2): kolo předá `KNG_MUTACE_ZMENENE` jen krokům mutací; `test_mutace.mjs` ji vynuluje. `--zmenene` v kole dávky jde použít.
+- **#872** (svěřené MD5-1; #870, #871 obsadily jiné dávky): kolo předá `KNG_MUTACE_ZMENENE` jen krokům mutací; `test_mutace.mjs` ji vynuluje. `--zmenene` v kole dávky jde použít.
 - **#866** (alias I1 revize KLP2): `/api/zakazky` odmítne 409 `dealObsazeny` kalkulaci, která si nově nese deal držený jinou kalkulací (rejstřík deal → soubor) — přečíslování na nový soubor. Všechny role.
 - **#868**: kalkulace TEST (číslo `TEST-…`) v rejstříku a přímým odkazem jen administrátor na ostrém webu (403 `testJenAdmin`); testovací web vidí každý.
 - Nález v KLP2 (502 při výpadku Pipedrive u prvního uložení s dealem) vyřešila v3.12.7 (čte jen TEST / testovací web / změnu dealu); úpravy testů VSD/VZ z MD5 nahrazeny verzí z integrace, svěřené MD5-2 bezpředmětné.
 - Otázky: testovací web vidí kalkulace TEST všichni (doporučeno ano); ukládání TEST jinými rolemi na ostrém webu (doporučeno zatím nehlídat); přečíslování navázané kalkulace — 409 s radou „Zrušit vazbu“ (doporučeno ponechat).
-- Mutace [MD5]: #866 3/3, #868 3/3. Kolo 1 (sady, porovnání SHODA 401/401) našlo 2 nechycené mutace [KLP2] — testy na ně přinesla v3.12.7 (MD5 své duplicitní doplňky po sloučení vypustila).
+- Mutace [MD5]: #866 3/3, #868 3/3. Kolo nad v3.12.8 (7cb5adc2): sady 612/0, hodiny 503/0, prohlížeč 109/0, jádro 603/603, statické 15/15, porovnání SHODA 401/401; server 767/768 — nechycená „PV S4: text chyby Pipedrive do záznamu“ (pd_prodej.mjs) je nechycená i na samotné integraci v3.12.8 a v3.12.10 (není z MD5, nález pro koordinaci).
+- Nález k #868: zrcadla PN1 v připomínkách vidí vedoucí i u kalkulací TEST (jen se zápisem do Pipedrive) — doporučeno do PN2 #870.
 
-## Čeká na J. V.
+### Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
 (`python3 roadmapa/roadmapa.py --zive`, oddíl „čeká na: J. V.“, a `PREHLED.md`); tabulka níž je přechodná kopie.
