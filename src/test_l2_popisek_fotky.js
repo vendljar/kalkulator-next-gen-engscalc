@@ -135,8 +135,8 @@ const vypln = async (xml, data) => {
 
   /* ---------- UI: pole popisku nejvýš 120 znaků ---------- */
   { const ui = fs.readFileSync(path.join(__dirname, 'ui/zakazka_ui.js'), 'utf8');
-    test('UI: pole popisku má maxlength 120 a uložení zkracuje', /const POPISEK_FOTKY_MAX = 120;/.test(ui)
-      && /maxlength="\$\{POPISEK_FOTKY_MAX\}"/.test(ui) && /\.slice\(0, POPISEK_FOTKY_MAX\)/.test(ui)); }
+    test('UI: pole popisku má maxlength 120 a uložení zkracuje', /maxlength="120"/.test(ui)
+      && /function nabidkaFotoPopis\(val, cast\) \{[^}]*\.slice\(0, 120\)/.test(ui)); }
 
   console.log(`\n${ok} OK, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);
