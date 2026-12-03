@@ -1403,7 +1403,6 @@ function odemkniVariantu(v, opts) {
  * administrátor (B3). Server volá s časem serveru; obrazovka jen ukazuje zbytek. */
 const OP30_LHUTA_MS = 30 * 60 * 1000;
 const OP30_VAROVANI = 'Pokud už nabídka odešla zákazníkovi, vytvořte novou variantu.';
-const OP30_POZNAMKA_PD = 'Opraveno v lhůtě 30 min';
 
 function op30Cas(x) {
   if (typeof x !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x)) return NaN;
@@ -1823,7 +1822,7 @@ if (typeof module !== 'undefined')
                      PRIPONY_SCHEMA, variantaPriponaVZakazce, zamekCisloZakladSedi,
                      klonujVariantu, zamekInfo, variantaUzamcena,
                      variantaEditovatelna, zamkniVariantu, odemkniVariantu, zamekKdyProblem,
-                     OP30_LHUTA_MS, OP30_VAROVANI, OP30_POZNAMKA_PD, op30LhutaOd, op30SodVytistena, op30Posud, op30Posledni, op30CisloZmena, op30ZbyvaText,
+                     OP30_LHUTA_MS, OP30_VAROVANI, op30LhutaOd, op30SodVytistena, op30Posud, op30Posledni, op30CisloZmena, op30ZbyvaText,
                      ZAMEK_OTISK_POLE, zamekOtisk, zamekOtiskZPorovnani,
                      zajistiZamek, ZAMEK_KRYCI_SMLOUVY, zamekTiskyTypy, zamekKryciOtevreny, zamekPrvniSmlouva,
                      zamekKryciPoleVNabidce, zamekKryciPoleVolne, zamekKryciPolePlnaMoc, zamekDataPorovnani, zamekJsonKanon, zamekDataRozdilCesta,

@@ -352,8 +352,11 @@ function odeslPdKarta() {
   if (jiny) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta">${hlava}<div class="note" id="odeslPdJiny">Nabídka odešla dalšímu zákazníkovi (${esc(jiny)}) — deal vede řídící zákazník, do Pipedrive se nic nezapisuje.</div></div>`;
   if (!ZAK.pdDealId || !odeslPdMuze()) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta">${hlava}${fazeBlok}${info}</div>`;
   const d = ODESL_PD.data;
-  const souborBtn = odeslPdBlob(v) && rec && rec.pole && rec.pole.stav === 'zapsano' && !(rec.soubor && rec.soubor.stav === 'zapsano')
-    ? ` <button class="mini" id="odeslPdPriloz" onclick="odeslPdPrilozUI()" ${ODESL_PD.nacita ? 'disabled' : ''}>Přiložit Word k dealu</button>` : '';
+  /* OP30 revize R4: smazání starého Wordu, které selhalo, jde zopakovat (týž krok „soubor“). */
+  const stareChyba = !!(rec && Array.isArray(rec.predchozi) && rec.predchozi.some(p => p && p.stav === 'chyba'));
+  const prilozit = rec && rec.pole && rec.pole.stav === 'zapsano' && !(rec.soubor && rec.soubor.stav === 'zapsano');
+  const souborBtn = odeslPdBlob(v) && (prilozit || (stareChyba && rec.soubor && rec.soubor.stav === 'zapsano'))
+    ? ` <button class="mini" id="odeslPdPriloz" onclick="odeslPdPrilozUI()" ${ODESL_PD.nacita ? 'disabled' : ''}>${prilozit ? 'Přiložit Word k dealu' : 'Smazat starý Word znovu'}</button>` : '';
   const btnNahled = `<button class="mini" id="odeslPdNahled" onclick="odeslPdNahledUI(0)" ${ODESL_PD.nacita ? 'disabled' : ''}>${ODESL_PD.nacita ? '⏳ Pracuji…'
     : d ? 'Načíst znovu' : rec && rec.pole && rec.pole.stav === 'zapsano' ? 'Porovnat s Pipedrive znovu' : rec ? 'Zkusit zápis znovu' : 'Ukázat, co se zapíše do Pipedrive'}</button>`;
   if (!d) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta"><span>${hlava}${fazeBlok}${info}${chybaBlok}</span><span class="sp"></span>${btnNahled}${souborBtn}</div>`;

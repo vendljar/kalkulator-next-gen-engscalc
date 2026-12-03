@@ -50,7 +50,7 @@ import {
   pdOdeslaniDefinice, pdOdeslaniVarianta, pdOdeslaniStrany, pdOdeslaniFazeKonfigurace, pdOdeslaniFaze, pdOdeslaniPoznamkaText,
   pdOdeslaniOtisk, pdOdeslaniDocx, pdOdeslaniNazevSouboru, pdOdeslaniZaznam, pdOdeslaniKrok, pdOdeslaniVariantaStav,
   pdOdeslaniZastaveni, pdOdeslaniJinyZakaznik, pdOdeslaniNorm, pdOdeslaniFazeOciste,
-  pdOdeslaniPredchoziOciste, pdOdeslaniPredchoziPosud, pdOdeslaniOp30Odemcen,
+  pdOdeslaniPredchoziOciste, pdOdeslaniPredchoziPosud, pdOdeslaniOp30Odemcen, pdOdeslaniPredchoziKSmazani,
 } from '../lib/pd_odeslani.mjs';
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
@@ -300,7 +300,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
     const kopieRec = rec ? pdOdeslaniNorm(rec) : null;
     const eNahled = kopieRec ? pdOdeslaniVariantaStav(kopieRec, varId, zamekKdy, true) : null;
     const smazatWord = (eNahled && eNahled.predchozi ? eNahled.predchozi : [])
-      .filter((p) => p.stav !== 'smazano' && pdOdeslaniOp30Odemcen(v, p.zamekKdy)).map((p) => p.nazev);
+      .filter((p) => pdOdeslaniPredchoziKSmazani(p) && pdOdeslaniOp30Odemcen(v, p.zamekKdy)).map((p) => p.nazev);   // revize R5
     return json({ ok: true, op30: opraveno || smazatWord.length ? { opraveno, smazatWord } : null, rezim: pdRezim(), deal: { id: dealData.id, nazev: dealData.title || '', stav: dealData.status || '', faze: dealData.stage_id || null },
       radky, poznamka: poznamkaText, datum, cislo: cisloPapir, otisk, zapisPovolen: pdZapisPovolen(), nicKZapisu: !zmeny.patch, zmenaMeny,
       zastaveno, jenPoznamka, cizi: cizi ? { cislo: cizi } : null,
@@ -425,7 +425,12 @@ async function souborKrok({ ulozena, v, deal, cisloPapir, docx, zavolej, zazname
   const nazev = pdOdeslaniNazevSouboru(cisloPapir, datum);
   const velikost = docx.data.length;
   const tento = recTento ? recTento.soubor : null;
-  if (tento && tento.stav === 'zapsano') return json({ ok: true, stav: 'zapsano', uz: true, nazev: tento.nazev || nazev });
+  if (tento && tento.stav === 'zapsano') {
+    /* Revize OP30 R4: starý Word, jehož smazání se nepovedlo (chyba), jde zkusit znovu. */
+    const sm = pdOdeslaniPredchoziOciste(recTento && recTento.predchozi).some(pdOdeslaniPredchoziKSmazani)
+      ? await smazPredchozi({ v, deal, zaznamenej, recTento }) : { odpoved: {} };
+    return json({ ok: true, stav: 'zapsano', uz: true, nazev: tento.nazev || nazev, ...(sm.razitko ? { razitko: sm.razitko } : {}), ...sm.odpoved });
+  }
   try {
     /* Revize PO R2: shodu názvu a velikosti u dealu hledat VŽDY před nahráním
      * (nepotvrzený pokus, jiná varianta téhož čísla, nové odeslání po odemčení) —
@@ -473,7 +478,7 @@ async function souborKrok({ ulozena, v, deal, cisloPapir, docx, zavolej, zazname
  * (pdOdeslaniPredchoziPosud); cizí ani změněný soubor se nemaže. Chyba mazání
  * nový Word nevrací — jen se zapíše (stav „chyba“, protokol) a ohlásí. */
 async function smazPredchozi({ v, deal, zaznamenej, recTento }) {
-  const cekaji = pdOdeslaniPredchoziOciste(recTento && recTento.predchozi).filter((p) => p.stav === 'ceka' || p.stav === 'chyba');
+  const cekaji = pdOdeslaniPredchoziOciste(recTento && recTento.predchozi).filter(pdOdeslaniPredchoziKSmazani);
   if (!cekaji.length) return { odpoved: {} };
   const zavolej = volani();
   const vysledky = [];
@@ -484,7 +489,11 @@ async function smazPredchozi({ v, deal, zaznamenej, recTento }) {
       try { f = await zavolej('/api/v1/files/' + Number(p.id)); }
       catch (e) { if (!(e instanceof PdChyba && e.stav === 404)) throw e; }
       duvod = f ? pdOdeslaniPredchoziPosud(p, f, deal, v) : 'soubor v Pipedrive už není';
-      if (!duvod) { await zavolej('/api/v1/files/' + Number(p.id), { metoda: 'DELETE' }); stav = 'smazano'; }
+      if (!duvod) {
+        try { await zavolej('/api/v1/files/' + Number(p.id), { metoda: 'DELETE' }); stav = 'smazano'; }
+        /* Revize R4: 404 / 410 = soubor mezitím zmizel (souběh, ruční smazání) — „už není“, ne chyba. */
+        catch (e) { if (!(e instanceof PdChyba && (e.stav === 404 || e.stav === 410))) throw e; duvod = 'soubor v Pipedrive už není'; }
+      }
     } catch (e) {
       if (!(e instanceof PdChyba)) throw e;
       stav = 'chyba'; duvod = pdProdejChybaVeta(e);
@@ -497,7 +506,8 @@ async function smazPredchozi({ v, deal, zaznamenej, recTento }) {
   const razitko = await zaznamenej((r, e) => {
     e.predchozi = pdOdeslaniPredchoziOciste(e.predchozi).map((p) => {
       const x = vysledky.find((y) => y.id === p.id);
-      return x ? Object.assign({}, p, { stav: x.stav, kdy, ...(x.duvod ? { duvod: x.duvod } : {}) }) : p;
+      /* Revize R4: zapsané „smazano“ (souběžný krok) se nepřepisuje. */
+      return x && p.stav !== 'smazano' ? Object.assign({}, p, { stav: x.stav, kdy, ...(x.duvod ? { duvod: x.duvod } : {}) }) : p;
     });
   }, veta);
   const smazano = vysledky.filter((x) => x.stav === 'smazano').map((x) => x.nazev);

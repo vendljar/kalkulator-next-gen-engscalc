@@ -321,7 +321,7 @@ async function zamekOpravUI(id) {
   const duvod = await dotaz('Oprava odeslané nabídky ' + variantaCisloDialog(ZAK, v) + ' — zbývá asi '
     + op30ZbyvaText(p.zbyvaMs) + ' z lhůty 30 minut od prvního tisku.\n\n' + OP30_VAROVANI
     + '\n\nNabídka se odemkne se STEJNÝM číslem. Po opravě ji vytiskněte znovu — do Pipedrive se pak nabídne nový zápis '
-    + 'a nový Word (starý Word, který přiložil kalkulátor, se smaže).\n\nUveďte důvod opravy (uloží se do zakázky):', '');
+    + 'a nový Word (starý Word, který přiložil kalkulátor, se smaže, pokud ho v Pipedrive nikdo nezměnil).\n\nUveďte důvod opravy (uloží se do zakázky):', '');
   if (duvod === null) return;
   if (!String(duvod).trim()) { hlaska('Bez uvedení důvodu se nabídka neodemkne.'); return; }
   const r = odemkniVariantu(v, { op30: true, duvod, kdo: zamekKdo() });

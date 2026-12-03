@@ -305,16 +305,22 @@ export function pdOdeslaniVariantaStav(rec, varianta, zamekKdy, zalozit = false)
   const n = { zamekKdy };
   const predchozi = e ? pdOdeslaniPredchoziOciste(e.predchozi).filter((p) => p.stav !== 'smazano') : [];
   const s = e && e.soubor;
-  if (s && s.stav === 'zapsano' && s.nahrano === true && Number.isInteger(s.id) && s.id > 0 && !predchozi.some((p) => p.id === s.id))
-    predchozi.push({ id: s.id, nazev: s.nazev || '', velikost: Number.isInteger(s.velikost) ? s.velikost : -1, zamekKdy: e.zamekKdy || '', stav: 'ceka' });
+  /* Revize OP30 R3: i Word převzatý podle názvu (bez `nahrano`) se přenese — jako `cizi`
+   * (nikdy se nemaže), ať se při hledání shody nevezme za nový Word. */
+  if (s && s.stav === 'zapsano' && Number.isInteger(s.id) && s.id > 0 && !predchozi.some((p) => p.id === s.id))
+    predchozi.push({ id: s.id, nazev: s.nazev || '', velikost: Number.isInteger(s.velikost) ? s.velikost : -1, zamekKdy: e.zamekKdy || '',
+      stav: s.nahrano === true ? 'ceka' : 'cizi' });
   if (predchozi.length) n.predchozi = predchozi.slice(-PD_ODESLANI_PREDCHOZI_MAX);
   rec.varianty[varianta] = n;
   return n;
 }
 
 /* ---------- STARÝ WORD PO OPRAVĚ V LHŮTĚ (OP30 #853, mez B290) ----------
- * Záznam { id, nazev, velikost, zamekKdy, stav: ceka|smazano|ponechano|chyba, kdy?, duvod? }. */
-const PREDCHOZI_STAVY = ['ceka', 'smazano', 'ponechano', 'chyba'];
+ * Záznam { id, nazev, velikost, zamekKdy, stav: ceka|smazano|ponechano|chyba|cizi, kdy?, duvod? }.
+ * `cizi` = Word převzatý podle názvu (nenahrál ho kalkulátor) — nemaže se nikdy (revize R3).
+ * K smazání (a k zopakování po chybě, revize R4) jen `ceka` a `chyba`. */
+const PREDCHOZI_STAVY = ['ceka', 'smazano', 'ponechano', 'chyba', 'cizi'];
+export const pdOdeslaniPredchoziKSmazani = (p) => !!p && (p.stav === 'ceka' || p.stav === 'chyba');
 export function pdOdeslaniPredchoziOciste(x) {
   return (Array.isArray(x) ? x : []).filter((p) => p && typeof p === 'object' && !Array.isArray(p)
     && Number.isInteger(p.id) && p.id > 0 && PREDCHOZI_STAVY.includes(p.stav)).slice(-PD_ODESLANI_PREDCHOZI_MAX).map((p) => {

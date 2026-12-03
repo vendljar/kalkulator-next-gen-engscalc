@@ -345,11 +345,102 @@ test('po odemčení administrátorem se starý Word nemaže a poznámka opravu n
     && PO.pdOdeslaniPredchoziPosud(p, f, '7', { odemceni: [{ zamek: { kdy: 'K1' } }] }) !== '');
   const rec = { deal: '7', varianty: { a: { zamekKdy: 'K1', soubor: { stav: 'zapsano', id: 5, nazev: 'CN_X.docx', velikost: 10 } } } };
   PO.pdOdeslaniVariantaStav(rec, 'a', 'K2', true);
-  test('stav: soubor bez nahrano se do predchozi nepřenese', !rec.varianty.a.predchozi, rec.varianty.a);
+  test('stav (revize R3): soubor bez nahrano se přenese jako „cizi“ (nemaže se)', rec.varianty.a.predchozi && rec.varianty.a.predchozi[0].stav === 'cizi'
+    && !PO.pdOdeslaniPredchoziKSmazani(rec.varianty.a.predchozi[0]), rec.varianty.a);
   const rec2 = PO.pdOdeslaniNorm({ deal: '7', varianty: { a: { zamekKdy: 'K1', soubor: { stav: 'zapsano', id: 5, nazev: 'CN_X.docx', velikost: 10, nahrano: true } } } });
   PO.pdOdeslaniVariantaStav(rec2, 'a', 'K2', true);
   test('stav: nahraný soubor se přenese do predchozi (ceka) a norma ho drží', rec2.varianty.a.predchozi && rec2.varianty.a.predchozi[0].id === 5
     && PO.pdOdeslaniNorm(rec2).varianty.a.predchozi[0].stav === 'ceka', rec2.varianty.a); }
+
+/* ---------- 7. REVIZE FABLE 4 (R1–R5) ---------- */
+puvodniLog('\n===== 7. REVIZE R1–R5 =====\n');
+{ /* R1: odemčenou variantu nesmí ne-administrátor smazat ani jí změnit id; odemčení v protokolu. */
+  const X = await odeslanaZakazka();
+  r = await oprav(X.soubor, cP);
+  const prot = (zakazka(X.soubor).protokol || []).filter((p) => p.kde === 'Oprava v lhůtě 30 min');
+  test('R1: oprava v lhůtě zapsaná v protokolu zakázky (kdo, důvod, číslo)', r.status === 200 && prot.length === 1
+    && /Odemčeno k opravě v lhůtě 30 min: nabídka .*důvod: překlep/.test(prot[0].co) && /Petra/.test(prot[0].kdo), prot);
+  { const z = klient(X.soubor); z.protokol = [];
+    r = await uloz(X.soubor, z, cP);
+    test('R1: klient záznam o opravě z protokolu neodstraní', r.status === 200
+      && (zakazka(X.soubor).protokol || []).some((p) => p.kde === 'Oprava v lhůtě 30 min'), r); }
+  { const z = klient(X.soubor); const v = z.varianty[0];
+    v.id = 'vnove' + Date.now().toString(36); delete v.odemceni; zamkni(z, v);
+    r = await uloz(X.soubor, z, cP);
+    test('R1: odemčená varianta pod novým id bez historie, zamčená („nový první tisk“) → 403', r.status === 403 && /smí smazat jen administrátor/.test(r.chyba), r); }
+  { const z = klient(X.soubor); const nova = zam.klonujVariantu(z, z.varianty[0].id);
+    z.varianty = [nova]; nova.ridici = true; z.aktivni = nova.id;
+    r = await uloz(X.soubor, z, cP);
+    test('R1: smazání odemčené varianty obchodníkem → 403', r.status === 403 && /smí smazat jen administrátor/.test(r.chyba), r);
+    r = await uloz(X.soubor, z, cA);
+    test('R1: administrátor smazat smí → 200; protokol o opravě zůstal', r.status === 200
+      && (zakazka(X.soubor).protokol || []).some((p) => p.kde === 'Oprava v lhůtě 30 min'), r); }
+}
+{ /* R2: změna přípony + nový zámek v jednom uložení. */
+  const X = await odeslanaZakazka();
+  await oprav(X.soubor, cP);
+  const z = klient(X.soubor); const v = z.varianty[0]; v.pripona = 7; zamkni(z, v);
+  r = await uloz(X.soubor, z, cP);
+  test('R2: po opravě změna čísla a zámek v jednom uložení → 403, varianta nezamčená', r.status === 403 && /číslo nabídky zůstává/.test(r.chyba)
+    && !zamcena(X.soubor), r);
+  r = await uloz(X.soubor, z, cA);
+  test('R2: administrátor číslo změnit smí → 200', r.status === 200 && zamcena(X.soubor), r);
+}
+{ /* R3: první Word převzatý podle názvu, nový Word stejného názvu i velikosti → nahraje se nový, převzatý zůstane. */
+  const X = await odeslanaZakazka();
+  const nx = await odesl({ ...zaklad(X), akce: 'nahled' }, cP);
+  await odesl({ ...zaklad(X), akce: 'zapis', otisk: nx.otisk }, cP);
+  const nazev = PO.pdOdeslaniNazevSouboru(zakazka(X.soubor).varianty[0].zamek.cislo, DEN);
+  const velikost = Buffer.from(await docx(), 'base64').length;
+  D().soubory.push({ id: 9904, deal_id: X.deal.id, name: nazev, file_name: nazev, file_size: velikost, active_flag: true });
+  const s1 = await odesl({ ...zaklad(X), akce: 'soubor', obsah: await docx() }, cP);
+  await oprav(X.soubor, cP); await znovuVytiskni(X.soubor);
+  k = await zapisAWord(X);
+  test('R3: (příprava) první Word převzatý (uz)', s1.uz === true, s1);
+  test('R3: nový Word téhož názvu i velikosti se NAHRAJE, převzatý zůstane a nemaže se', k.s.status === 200 && !k.s.uz
+    && aktivni(X.deal.id).some((f) => f.id === 9904) && aktivni(X.deal.id).length === 2 && !k.s.stareWordy, [k.s, aktivni(X.deal.id).map((f) => f.id)]);
+}
+{ /* R4: přechodná chyba DELETE → chyba; další krok „soubor“ smazání zopakuje; 404 na DELETE = „už není“. */
+  const X = await odeslanaZakazka();
+  await zapisAWord(X);
+  const w = aktivni(X.deal.id)[0];
+  await oprav(X.soubor, cP); await znovuVytiskni(X.soubor);
+  pamet.delete('pd_cache/strop:odeslani:' + PETRA.toLowerCase());
+  const n = await odesl({ ...zaklad(X), akce: 'nahled' }, cP);
+  await odesl({ ...zaklad(X), akce: 'zapis', otisk: n.otisk }, cP);
+  SIM.pdSimNastav({ poPozadavku: (x) => { if (x === 'GET /api/v1/files/' + w.id) SIM.pdSimNastav({ scenar: 'vypadek' }); } });
+  const s1 = await odesl({ ...zaklad(X), akce: 'soubor', obsah: await docx(11) }, cP);
+  SIM.pdSimNastav({ scenar: '', poPozadavku: null });
+  const vid = zakazka(X.soubor).varianty[0].id;
+  test('R4: DELETE selhal → nový Word přiložen, starý „chyba“, hlášeno', s1.status === 200 && aktivni(X.deal.id).some((f) => f.id === w.id)
+    && zakazka(X.soubor).pdOdeslani.varianty[vid].predchozi[0].stav === 'chyba' && s1.stareWordy && s1.stareWordy.nesmazano.length === 1, [s1, zakazka(X.soubor).pdOdeslani.varianty[vid]]);
+  pamet.delete('pd_cache/strop:odeslani:' + PETRA.toLowerCase());
+  const n2 = await odesl({ ...zaklad(X), akce: 'nahled' }, cP);
+  test('R5: náhled po chybě dál nabízí smazání (jde zopakovat)', n2.op30 && n2.op30.smazatWord.length === 1, n2.op30);
+  const s2 = await odesl({ ...zaklad(X), akce: 'soubor', obsah: await docx(11) }, cP);
+  test('R4: opakovaný krok „soubor“ smazání zopakuje → smazano, nový Word se znovu nenahraje', s2.status === 200 && s2.uz === true
+    && !aktivni(X.deal.id).some((f) => f.id === w.id) && zakazka(X.soubor).pdOdeslani.varianty[vid].predchozi[0].stav === 'smazano'
+    && aktivni(X.deal.id).length === 1, [s2, aktivni(X.deal.id).map((f) => f.id)]);
+  const s3 = await odesl({ ...zaklad(X), akce: 'soubor', obsah: await docx(11) }, cP);
+  test('R4: po smazání další krok nic nemaže a stav „smazano“ drží', s3.status === 200 && !s3.stareWordy
+    && zakazka(X.soubor).pdOdeslani.varianty[vid].predchozi[0].stav === 'smazano', s3);
+}
+{ /* R4: soubor zmizí mezi GET a DELETE (souběh / ruční smazání) → 404 = „už není“, ne chyba. */
+  const X = await odeslanaZakazka();
+  await zapisAWord(X);
+  const w = aktivni(X.deal.id)[0];
+  await oprav(X.soubor, cP); await znovuVytiskni(X.soubor);
+  SIM.pdSimNastav({ poPozadavku: (x) => { if (x === 'GET /api/v1/files/' + w.id) D().soubory.find((f) => f.id === w.id).active_flag = false; } });
+  k = await zapisAWord(X, 13);
+  SIM.pdSimNastav({ poPozadavku: null });
+  const pr = zakazka(X.soubor).pdOdeslani.varianty[zakazka(X.soubor).varianty[0].id].predchozi[0];
+  test('R4: DELETE 404 (soubor mezitím zmizel) → „ponechano: už není“, ne chyba', k.s.status === 200 && pr.stav === 'ponechano' && /už není/.test(pr.duvod), [k.s, pr]);
+}
+{ /* R5: starý Word „ponechano“ (přejmenovaný) — další náhled už smazání neslibuje. */
+  pamet.delete('pd_cache/strop:odeslani:' + PETRA.toLowerCase());
+  const n = await odesl({ ...zaklad(Q), akce: 'nahled' }, cP);
+  test('R5: náhled po „ponechano“ smazání neslibuje', n.status === 200 && !(n.op30 && n.op30.smazatWord.length), n.op30);
+}
 
 test('do sítě za celý běh nic', venku.length === 0, venku);
 puvodniLog('\n' + ok + ' OK, ' + fail + ' FAIL' + (fail ? '\nSelhalo:\n  ' + selhalo.join('\n  ') : ''));
