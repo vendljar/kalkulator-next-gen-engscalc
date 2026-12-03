@@ -2834,13 +2834,22 @@ Rozhodnutí J. V. 3. 12. 2026 po revizi #850 (Fable 2 N1–N3), `podklady/ROZHOD
   Uložená kalkulace, která číslo už nese, se ukládá dál (kontroluje se jen číslo, které uložená verze nenesla; obnova
   ze zálohy se neposuzuje). Kód `cdVznikText` (`src/cislo_deal.js`), `zakazka_kontrola.mjs`, dialog čísla
   (`cnZmenaPosud`); test `netlify/test_nav_bc.mjs` (KLP2 N1/N2), `src/test_850_cislo_deal.js`.
-  **Co nehlídá:** správce vazby smí přes `/api/zakazky` založit novou zakázku s číslem z dealu a `pdDealId` toho dealu
-  i bez webhooku (vědomě — odpovídá ručnímu navázání B284); obsazené číslo hlídá jméno souboru (kolize B10).
+  Správce založí číslo jen v KANONICKÉM tvaru (revize FABLE 3 R4): velká písmena, bez mezer a úvodních nul, řada podle
+  hlavičky (OCK → `OPR`, PROJ → `OVP`), předpona `TEST-` jen na testovacím webu (`PROSTREDI=test`); jiný zápis
+  (`OPR-CN-0n`, `opr-cn-n`, `TEST-…` na ostrém, `OVP-CN-n` v hlavičce OCK) = 409 s kanonickým tvarem ve větě.
+  Prohlížeč (dialog čísla) prostředí nezná — hlídá jen zápis, řadu a `TEST-` hlídá server.
+  **Co nehlídá:** správce vazby smí přes `/api/zakazky` založit novou zakázku s kanonickým číslem z dealu a `pdDealId`
+  toho dealu i bez webhooku (vědomě — odpovídá ručnímu navázání B284); obsazené kanonické číslo hlídá jméno souboru
+  (kolize B10). Přečíslování kalkulace z webhooku na starou ruční řadu s `pdDealId` téhož dealu (dvě kalkulace na
+  jeden deal) KLP2 neřeší — roadmapa (I1 revize FABLE 3).
 - **Mez přepojení — neodeslaná kalkulace s číslem z dealu se na jiný deal nepřepojí (NAV-B, J. V. 3. 12.).**
   Navázání / přepojení přes `pd_vazba` i ruční změna `pdDealId` na JINÝ deal = 409 `cisloZDealu` „Kalkulace nese
   číslo dealu N. Pro jiný deal založte kalkulaci tlačítkem Vygenerovat nabídku v novém dealu.“ — pro všechny role,
   bez štítku „k odstranění“, nic se nezmění (ani deal). Štítek „k odstranění“ zůstává jen pro ztrátu dealu bez
   náhrady (zrušení vazby, odpojení, odebrání `pdDealId`). Odeslanou přepojí dál jen administrátor (O9 beze změny).
+  Posuzuje se KAŽDÁ změna `pdDealId` na neprázdný deal jiný než deal z čísla, i u kalkulace, která svůj deal už nemá
+  (dvoukrok „odebrat deal, pak uložit s jiným“ přes `/api/zakazky` = 409; revize FABLE 3 R2). Návrat na vlastní deal
+  projde.
   Kód `cdZtrataDealu` (`odmitnout`), `pdCisloZDealuPosud`, `zakazka_kontrola.mjs`; test `netlify/test_nav_bc.mjs`.
 - **B289 doplněk (N3) — číslo z jiného prostředí.** Nese-li pole CN dealu totéž číslo dealu s předponou jiného
   prostředí (`TEST-OPR-CN-n` × `OPR-CN-n`), webhook dál odmítne (409, nic nezaloží ani nezapíše), ale kódem

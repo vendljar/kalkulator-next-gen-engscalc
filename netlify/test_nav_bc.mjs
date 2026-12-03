@@ -825,6 +825,17 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   const g = zakazka(E); const a = kopie(g); delete a.pdDealId;
   const u = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a, ocekavaneRazitko: g.uloRazitko }, cA)).json();
   test('#850 O9: ruční odebrání dealu → „k odstranění“ (píše server)', u.ok && !!zakazka(E).kOdstraneni && zakazka(E).kOdstraneni.deal === String(N.id), [u, zakazka(E).kOdstraneni]);
+  /* R2 (revize FABLE 3 KLP2): druhý krok dvoukroku — uložení s JINÝM dealem u kalkulace,
+   * která svůj deal už nemá → 409 s radou; pdDealId zůstává prázdné. */
+  const D3 = volnyDeal('open');
+  const g2 = zakazka(E); const a2 = kopie(g2); a2.pdDealId = String(D3.id);
+  const u2 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a2, ocekavaneRazitko: g2.uloRazitko }, cA)).json();
+  test('R2: dvoukrok přes /api/zakazky (odebrat deal, pak jiný deal) → 409 s radou, pdDealId prázdné', !u2.ok && u2.kod === 'cisloZDealu'
+    && String(u2.chyba || '').includes(KLP2_VETA(N.id)) && !zakazka(E).pdDealId, [u2, zakazka(E).pdDealId]);
+  /* Návrat na VLASTNÍ deal N dál projde. */
+  const g3 = zakazka(E); const a3 = kopie(g3); a3.pdDealId = String(N.id);
+  const u3 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a3, ocekavaneRazitko: g3.uloRazitko }, cA)).json();
+  test('R2: návrat na vlastní deal přes /api/zakazky → uloženo', u3.ok && zakazka(E).pdDealId === String(N.id), u3);
 }
 
 {
@@ -864,6 +875,13 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
     && /Vygenerovat nabídku/.test(u.chyba) && /administrátorem či vedoucím/.test(u.chyba) && !zakazka('OPR-CN-' + D3.id + '.json'), u);
   u = await ulozNovou('OPR-CN-' + D3.id, D3.id, cV);
   test('KLP2 N1: vedoucí (správce vazby) — nová zakázka s číslem z dealu a pdDealId projde', u.ok === true, u);
+  /* R4 (revize FABLE 3 KLP2): druhá kalkulace k témuž dealu jiným zápisem čísla
+   * (úvodní nula, malá písmena, TEST- na ostrém webu, jiná řada) → 409, nic nevznikne. */
+  for (const c of ['OPR-CN-0' + D3.id, 'opr-cn-' + D3.id, 'TEST-OPR-CN-' + D3.id, 'OVP-CN-' + D3.id]) {
+    const r4 = await ulozNovou(c, D3.id, cV);
+    test('R4: vedoucí — „' + c + '“ k dealu, který už má „OPR-CN-' + D3.id + '“ → 409 s kanonickým tvarem', !r4.ok && r4.kod === 'cisloZDealu'
+      && String(r4.chyba || '').includes('„OPR-CN-' + D3.id + '“'), r4);
+  }
   /* N2: přejmenování navázané kalkulace na „….2“ jako nový soubor — ani administrátor. */
   const { N, E } = await dealSPrazdnou();
   uprav(E, (z) => { delete z.pdCerstva; z.varianty[0].data.cenik = ZC.zkusebniCenik(); z.varianty[0].data.proj.cenik = ZC.zkusebniCenikProj(); });

@@ -30,6 +30,12 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - Testy: `netlify/test_nav_bc.mjs` +11, `netlify/test_850_cislo_deal.mjs` +4, `src/test_850_cislo_deal.js` +7,
   `netlify/test_klp_pd_kontakty.mjs` oddíl F (+11, C upraven), `src/test_klp_n1_prodej_cteni.js` +5,
   `overit_klp2_ridici.mjs` (13, prohlížeč). Mutace [KLP2] jádro 9, server 12.
+- **Opravy po revizi FABLE 3:** R2 — zákaz přepojení neodeslané kalkulace s číslem z dealu nejde obejít dvěma
+  uloženími (odebrat deal, pak jiný deal) přes `/api/zakazky`; návrat na vlastní deal projde. R4 — správce vazby
+  založí číslo z dealu jen v kanonickém tvaru (velká písmena, bez úvodních nul, řada podle hlavičky, `TEST-` jen na
+  testovacím webu), druhá kalkulace k témuž dealu jiným zápisem čísla = 409. I1 → roadmapa #862.
+  Testy `test_nav_bc.mjs` +6, `src/test_850_cislo_deal.js` +4; mutace [KLP2] jádro +2, server +3.
+- Kolo 3: testy pro nechycené mutace ([NAVBC] C, [VZ E2] ×2) a `test_mutace_mapa` nedědí `KNG_MUTACE_ZMENENE`.
 
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 
