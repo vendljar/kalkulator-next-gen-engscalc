@@ -2855,3 +2855,9 @@ Rozhodnutí J. V. 3. 12. 2026 po revizi #850 (Fable 2 N1–N3), `podklady/ROZHOD
   prostředí (`TEST-OPR-CN-n` × `OPR-CN-n`), webhook dál odmítne (409, nic nezaloží ani nezapíše), ale kódem
   `jineProstredi` a větou, že jde o číslo z testovacího / ostrého webu, ne o jinou nabídku (`pdWebhookJineProstredi`);
   test `netlify/test_850_cislo_deal.mjs`.
+- **#859 R1 — režim DPH ve smlouvě a stará data (J. V. 3. 12., varianta a).** `sodDphRezim` je pole zákazníka, ale
+  hodnota BEZ značky vlastníka (`kl.vzVlastnik`) platí jako sdílená pro všechny zákazníky varianty — dotisk SoD
+  prodané zakázky (vítěz ≠ z1) dá touž větu o DPH jako před KLP2 a zápis prodeje do dealu touž sazbu. Po zákaznících
+  se čte jen hodnota se značkou; nový zápis ji dostane (`vzKlZapisRucni`), `vzKlZafixuj` ji při výměně řídícího
+  připíše z1 jen u NEZAMČENÉ varianty. Kód `vzKlSdileneBezZnacky`, `vzKlRucni`, `vzKlJenZakaznika`
+  (`src/vice_zakazniku.js`); test `src/test_klp_n1_prodej_cteni.js` (H, H2).
