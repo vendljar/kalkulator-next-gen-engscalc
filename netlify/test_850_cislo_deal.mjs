@@ -163,6 +163,33 @@ r = await volej({ dealId: DX.id });
 test('CN cizího dealu („CN-<jiné id>“) bez kalkulace → 409, nic se nezaloží, pole beze změny', r.status === 409 && zakazkyKlice().length === pk
   && cn(DX) === 'CN-' + (DX.id + 1) && /žádná kalkulace nemá/.test(r.chyba || ''), r);
 
+/* KLP2 (#850 N3, J. V. 3. 12. 2026): totéž číslo dealu s předponou jiného prostředí. */
+console.log('\n===== KLP2 N3: ČÍSLO Z JINÉHO PROSTŘEDÍ =====\n');
+{
+  process.env.PROSTREDI = 'test';
+  const DE = realizace(volny((d) => /^CN-\d+ /.test(d.title)));
+  nastavCn(DE, 'OPR-CN-' + DE.id);
+  const pk2 = zakazkyKlice().length;
+  let q = await volej({ dealId: DE.id });
+  test('KLP2 N3: testovací web, CN „OPR-CN-<id>“ z ostrého → 409 s větou o jiném prostředí, nic se nezaloží', q.status === 409 && q.kod === 'jineProstredi'
+    && /z ostrého webu/.test(q.chyba || '') && /Nejde o jinou nabídku/.test(q.chyba || '') && !/žádná kalkulace nemá|patří jiné nabídce/.test(q.chyba || '')
+    && zakazkyKlice().length === pk2 && cn(DE) === 'OPR-CN-' + DE.id, q);
+  /* Navázaná kalkulace na testu (TEST-OPR-CN-<id>), v dealu mezitím číslo z ostrého webu. */
+  nastavCn(DT, 'OPR-CN-' + DT.id);
+  q = await volej({ dealId: DT.id });
+  test('KLP2 N3: navázaná TEST- kalkulace, CN z ostrého → 409 „jiné prostředí“, ne „deal patří jiné nabídce“', q.status === 409 && q.kod === 'jineProstredi'
+    && /tento web je testovací/.test(q.chyba || '') && !/patří jiné nabídce/.test(q.chyba || ''), q);
+  delete process.env.PROSTREDI;
+  const DO = realizace(volny((d) => /^CN-\d+ /.test(d.title)));
+  nastavCn(DO, 'TEST-OPR-CN-' + DO.id);
+  q = await volej({ dealId: DO.id });
+  test('KLP2 N3: ostrý web, CN „TEST-OPR-CN-<id>“ → 409 „z testovacího webu“', q.status === 409 && q.kod === 'jineProstredi'
+    && /z testovacího webu/.test(q.chyba || '') && /tento web je ostrý/.test(q.chyba || ''), q);
+  test('KLP2 N3: jiný deal / jiná řada / stejné prostředí → bez věty', W.pdWebhookJineProstredi('OPR-CN-5', 'TEST-OPR-CN-6') === ''
+    && W.pdWebhookJineProstredi('OVP-CN-5', 'TEST-OPR-CN-5') === '' && W.pdWebhookJineProstredi('OPR-CN-5.2', 'OPR-CN-5') === ''
+    && W.pdWebhookJineProstredi('OPR-CN-5.2', 'TEST-OPR-CN-5') !== '');
+}
+
 /* ---------- 3. STARÁ KALKULACE ---------- */
 console.log('\n===== 3. STARÁ KALKULACE (NEPŘEČÍSLOVÁVÁ SE) =====\n');
 const DS = realizace(volny((d) => /^CN-\d+ /.test(d.title)));

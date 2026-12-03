@@ -340,6 +340,22 @@ export function pdWebhookCisloSedi(cisloKalkulace, cnDealu, zak) {
   return v.pripona > 0 && pdWebhookCisloKlic(v.zaklad) === k && pdWebhookVariantaPripona(zak, v.pripona);
 }
 
+/* KLP2 (#850 N3, J. V. 3. 12. 2026): CN dealu nese TOTÉŽ číslo z dealu (řada
+ * a id dealu) jen s předponou jiného prostředí — TEST-OPR-CN-<id> × OPR-CN-<id>.
+ * Webhook dál odmítá (409), ale věta řekne, že jde o číslo z jiného prostředí
+ * (testovací / ostrý web), ne o „deal jiné nabídky“. → '' | věta. */
+export function pdWebhookJineProstredi(cnDealu, cisloKalkulace) {
+  const f = globalThis.cdRozloz;
+  if (typeof f !== 'function') return '';
+  const a = f(cnDealu), b = f(cisloKalkulace);
+  if (!a || !b || a.rada !== b.rada || a.deal !== b.deal || a.test === b.test) return '';
+  const web = (t) => (t ? 'testovacího' : 'ostrého');
+  return 'Číslo nabídky ' + String(cnDealu).trim() + ' v dealu je z ' + web(a.test) + ' webu kalkulátoru — tento web je '
+    + (b.test ? 'testovací' : 'ostrý') + ' a kalkulace tu má číslo ' + String(cisloKalkulace).trim() + '. Nejde o jinou nabídku, '
+    + 'jen o totéž číslo dealu z jiného prostředí. Nic se nezměnilo — pro práci na tomto webu vymažte pole „Číslo nabídky (CN)“ '
+    + 'v dealu (nebo vraťte CN-' + a.deal + ') a změňte „Vygenerovat nabídku“ znovu.';
+}
+
 /* #850 (P3): CN dealu je „CN-<id>“ toho dealu, na který je zakázka navázaná. */
 export function pdWebhookCnVychozi(cnDealu, zak) {
   const f = globalThis.cdCnVychoziDealu;

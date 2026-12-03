@@ -137,6 +137,36 @@ function cdInvariantZmena(stara, zak) {
   return '';
 }
 
+/* KLP2 (#850 N1/N2, J. V. 3. 12. 2026): KDO SMÍ ČÍSLO Z DEALU ZALOŽIT přes
+ * ukládání zakázky (/api/zakazky). Číslo z dealu vzniká přes webhook
+ * „Vygenerovat nabídku“ (ten /api/zakazky nepoužívá) nebo při navázání na deal
+ * správcem vazby (administrátor, vedoucí — PD_VAZBA_ROLE_SPRAVCE, B284):
+ *   · kopie nebo přejmenování na číslo s příponou varianty / písmenem
+ *     („….N“, „….N.X“) jako NOVÉ číslo = odmítnuto pro všechny role — kopie
+ *     číslo z dealu nepřevezme (varianty a zákazníci jsou uvnitř kalkulace);
+ *   · základní tvar ŘADA-CN-n jako nové číslo jen správce vazby (invariant
+ *     pdDealId = n hlídá cdInvariantZmena zvlášť);
+ *   · uložená kalkulace, která číslo z dealu už nese, se ukládá dál
+ *     (kontroluje se jen číslo, které uložená verze nenesla — P1).
+ * `spravce` = relace je správce vazby. → '' | věta odmítnutí. */
+const CD_KOPIE_TEXT = (c) => 'Číslo nabídky „' + c + '“ je číslo z dealu Pipedrive s příponou varianty nebo zákazníka. '
+  + 'Kopie ani přejmenovaná kalkulace číslo z dealu nepřevezme — další variantu nebo zákazníka přidejte v téže kalkulaci; '
+  + 'pro jinou nabídku zvolte jiné číslo, nebo založte kalkulaci tlačítkem „Vygenerovat nabídku“ v dealu.';
+const CD_NESPRAVCE_TEXT = (c, d) => 'Číslo nabídky „' + c + '“ je číslo z dealu ' + d + ' v Pipedrive. Takové číslo dává kalkulaci '
+  + 'jen Pipedrive (tlačítko „Vygenerovat nabídku“ v dealu), nebo navázání na deal administrátorem či vedoucím obchodu. '
+  + 'Uložením kalkulace ho založit ani přejmenovat nejde — zvolte jiné číslo.';
+function cdVznikText(stara, zak, spravce) {
+  const pred = new Set(_cdCislaZakazky(stara).map(c => c.replace(/\s+/g, '').toUpperCase()));
+  for (const c of _cdCislaZakazky(zak)) {
+    if (pred.has(c.replace(/\s+/g, '').toUpperCase())) continue;
+    const r = cdRozloz(c);
+    if (!r) continue;
+    if (r.pripona || r.pismeno) return CD_KOPIE_TEXT(c.trim());
+    if (!spravce) return CD_NESPRAVCE_TEXT(c.trim(), r.deal);
+  }
+  return '';
+}
+
 /* Číslo z dealu, které zakázka nese (první nalezené) → rozklad nebo null. */
 function cdZakazkaRozklad(zak) {
   for (const c of _cdCislaZakazky(zak)) { const r = cdRozloz(c); if (r) return r; }
@@ -152,17 +182,27 @@ function _cdOdeslana(zak) {
 
 /* O9 (J. V. 1. 12. 2026): kalkulace s číslem z dealu n, která o deal n
  * přichází (zrušení vazby, odpojení, přepojení, ruční změna pdDealId):
- *   · neodeslaná → štítek „k odstranění“ (číslo se uvolní až smazáním),
+ *   · neodeslaná bez nového dealu → štítek „k odstranění“ (číslo se uvolní
+ *     až smazáním); neodeslaná na JINÝ deal → odmítnout (KLP2, NAV-B),
  *   · odeslaná → jen administrátor, s upozorněním (výjimka z NAV-B).
  * `novyDeal` = deal po akci ('' = bez dealu). Vrací
  *   { tyka: false } — kalkulace číslo z dealu n nenese nebo deal zůstává n,
- *   { tyka: true, odeslana, deal, kOdstraneni, jenAdmin, upozorneni }. */
+ *   { tyka: true, odeslana, deal, kOdstraneni, jenAdmin, odmitnout, upozorneni }. */
+/* KLP2 (NAV-B, J. V. 3. 12. 2026): PŘEPOJENÍ neodeslané kalkulace s číslem
+ * z dealu na JINÝ deal se odmítá (pro všechny role) s radou založit kalkulaci
+ * v novém dealu — žádný štítek „k odstranění“. Štítek zůstává jen pro ztrátu
+ * dealu bez náhrady (zrušení vazby, odpojení). Odeslanou přepojí dál jen
+ * administrátor (beze změny). `odmitnout` = věta odmítnutí, jinak ''. */
+const CD_PREPOJENI_TEXT = (d) => 'Kalkulace nese číslo dealu ' + d + '. Pro jiný deal založte kalkulaci tlačítkem '
+  + 'Vygenerovat nabídku v novém dealu.';
 function cdZtrataDealu(zak, novyDeal) {
   const r = cdZakazkaRozklad(zak);
   const n = _cdText(novyDeal).trim();
   if (!r || n === r.deal) return { tyka: false };
   const odeslana = _cdOdeslana(zak);
-  return { tyka: true, odeslana, deal: r.deal, kOdstraneni: !odeslana, jenAdmin: odeslana,
+  if (n && !odeslana) return { tyka: true, odeslana, deal: r.deal, kOdstraneni: false, jenAdmin: false,
+    odmitnout: CD_PREPOJENI_TEXT(r.deal), upozorneni: CD_PREPOJENI_TEXT(r.deal) };
+  return { tyka: true, odeslana, deal: r.deal, kOdstraneni: !odeslana, jenAdmin: odeslana, odmitnout: '',
     upozorneni: odeslana
       ? 'Kalkulace nese číslo z dealu ' + r.deal + ' a nabídka z ní už odešla. Přepojit ji smí jen administrátor; '
         + 'číslo na vytištěné nabídce zůstane (deal ' + r.deal + ').'
@@ -196,5 +236,5 @@ const CD_NEPRENESENO = null;
 if (typeof module !== 'undefined') module.exports = {
   CD_RADY, CD_TVAR, CD_BEZ_DEALU_TEXT, CD_NEPRENESENO,
   cdRada, cdCislo, cdRozloz, cdJeZDealu, cdSPismenem, cdKanon, cdSodCislo, cdObjCislo, cdCnVychoziDealu,
-  cdInvariantText, cdInvariantZmena, cdZakazkaRozklad, cdZtrataDealu, cdKOdstraneniDrzi, cdBezDealuUpozorneni,
+  cdInvariantText, cdInvariantZmena, cdVznikText, cdZakazkaRozklad, cdZtrataDealu, cdKOdstraneniDrzi, cdBezDealuUpozorneni,
 };

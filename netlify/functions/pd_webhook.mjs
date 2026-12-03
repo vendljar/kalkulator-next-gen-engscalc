@@ -56,7 +56,7 @@ import {
   pdWebhookCisloVariantaChybi, pdWebhookVariantaChybiText, pdWebhookCnZapis,
   pdWebhookOtisk, PD_WEBHOOK_POLE_ARES,
   PD_WEBHOOK_MAX, PD_WEBHOOK_TELO_MAX, PD_WEBHOOK_AUTOR, PD_WEBHOOK_AUTOR_JMENO, PD_WEBHOOK_ULOZISTE,
-  PD_WEBHOOK_KLIC_PROMENNA, pdWebhookLogRadek, pdWebhookAutor, PD_WEBHOOK_AUTOR_VAROVANI,
+  PD_WEBHOOK_KLIC_PROMENNA, pdWebhookLogRadek, pdWebhookAutor, PD_WEBHOOK_AUTOR_VAROVANI, pdWebhookJineProstredi,
 } from '../lib/pd_webhook.mjs';
 
 /* Mapa polí bez „Odkazu na kalkulaci“ se obnoví nejvýš jednou za 15 min
@@ -203,6 +203,9 @@ async function zpracuj(req, dealId, ULO, G) {
     /* #850: CN v dealu nese vlastní číslo, které žádná kalkulace nemá —
      * nová kalkulace dostane číslo jen z id dealu a do pole CN se nesmí
      * zapsat (mez B289), deal by zůstal s cizím číslem. Nic se nezakládá. */
+    /* KLP2 (#850 N3): totéž číslo dealu s předponou jiného prostředí — věta to řekne. */
+    const jineProstredi = !stara ? pdWebhookJineProstredi(cnZDealu, cisloNove) : '';
+    if (jineProstredi) return json({ ok: false, kod: 'jineProstredi', chyba: jineProstredi }, 409);
     if (!stara && vlastniCislo(cnDealu))
       return json({ ok: false, chyba: 'V dealu je číslo nabídky ' + cnZDealu + ', které žádná kalkulace nemá. Kalkulace se nezaložila: '
         + 'nová kalkulace dostane číslo z dealu (' + cisloNove + ') a pole „Číslo nabídky (CN)“ se přepisuje jen prázdné nebo „CN-'
@@ -238,6 +241,8 @@ async function zpracuj(req, dealId, ULO, G) {
     const h = pdWebhookHlavicka(JSON.parse(JSON.stringify(stara)), zadani.strana);
     const chybi = pdWebhookCisloVariantaChybi(h.cislo, cnDealu, stara);   // #832: „….7“ bez varianty .7
     if (chybi) return json({ ok: false, chyba: pdWebhookVariantaChybiText(cnDealu, chybi, h.cislo) }, 409);
+    if (!pdWebhookCisloSedi(h.cislo, cnDealu, stara) && pdWebhookJineProstredi(cnDealu, h.cislo))   // KLP2 (#850 N3)
+      return json({ ok: false, kod: 'jineProstredi', chyba: pdWebhookJineProstredi(cnDealu, h.cislo) }, 409);
     if (!pdWebhookCisloSedi(h.cislo, cnDealu, stara))   // VZ-E2: „…9940-B" sedí na „…9940" se zákazníkem B
       return json({ ok: false, chyba: 'Deal patří jiné nabídce: v Pipedrive je číslo nabídky ' + cnDealu
         + ', navázaná kalkulace má ' + String(h.cislo || '') + '. Nic se nezměnilo.' }, 409);

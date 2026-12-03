@@ -189,11 +189,14 @@ export function pdPrepojeniStavZakazky(zak, G = globalThis) {
  * → { rezim: 'navazani' } | { rezim: 'prepojeni', stary, stav } | { odmitnuti }. */
 /* #850 (O9, J. V. 1. 12. 2026): kalkulace s číslem z dealu n, která se
  * navazuje / přepojuje na jiný deal. Odeslanou přepojí jen administrátor
- * (výjimka z NAV-B: vedoucí ne), neodeslaná dostane štítek „k odstranění“.
+ * (výjimka z NAV-B: vedoucí ne); neodeslaná se odmítne s radou založit
+ * kalkulaci v novém dealu (KLP2, J. V. 3. 12. 2026 — dřív štítek „k odstranění“).
  * → null (netýká se) | { odmitnuti } | { ztrata } (cdZtrataDealu). */
 export function pdCisloZDealuPosud(zak, deal, relace, G = globalThis) {
   const z = typeof G.cdZtrataDealu === 'function' ? G.cdZtrataDealu(zak, deal) : { tyka: false };
   if (!z || !z.tyka) return null;
+  /* KLP2 (J. V. 3. 12. 2026): neodeslaná na jiný deal = odmítnout s radou, bez štítku „k odstranění“. */
+  if (z.odmitnout) return { odmitnuti: odmitni(409, z.odmitnout + ' Nic se nezměnilo.', 'cisloZDealu') };
   if (z.jenAdmin && !(relace && relace.role === 'Administrátor'))
     return { odmitnuti: odmitni(403, 'Kalkulace nese číslo z dealu ' + z.deal + ' a nabídka z ní už odešla — na jiný deal ji přepojí jen administrátor. Nic se nezměnilo.', 'cisloZDealu') };
   return { ztrata: z };

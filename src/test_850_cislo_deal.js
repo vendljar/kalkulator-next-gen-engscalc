@@ -88,8 +88,20 @@ test('P1: číslo beze změny (přepojená kalkulace) se neposuzuje',
   f('cdInvariantZmena')({ cislo: 'OPR-CN-444', pdDealId: '444' }, { cislo: 'OPR-CN-444', pdDealId: '555' }) === '');
 const cn = f('cnZmenaPosud')({ pred: '2026 - OPR - CN - 0001', po: 'OPR-CN-444', ulozena: true, pdDealId: '' });
 test('dialog čísla: ruční tvar z dealu = zamítnout', cn && cn.akce === 'zamitnout' && /deal 444/.test(cn.text), cn);
-const cn2 = f('cnZmenaPosud')({ pred: '', po: 'OPR-CN-444', ulozena: false, pdDealId: '444' });
-test('dialog čísla: navázaná na deal 444 smí', cn2 && cn2.akce === 'provest', cn2);
+const cn2 = f('cnZmenaPosud')({ pred: '', po: 'OPR-CN-444', ulozena: false, pdDealId: '444', spravce: true });
+test('dialog čísla: navázaná na deal 444, správce vazby smí', cn2 && cn2.akce === 'provest', cn2);
+// KLP2 (#850 N1/N2, J. V. 3. 12. 2026)
+const cn3 = f('cnZmenaPosud')({ pred: '', po: 'OPR-CN-444', ulozena: false, pdDealId: '444' });
+test('KLP2 N1 dialog: obchodník nové číslo z dealu nezaloží', cn3 && cn3.akce === 'zamitnout' && /Vygenerovat nabídku/.test(cn3.text), cn3);
+const cn4 = f('cnZmenaPosud')({ pred: 'OPR-CN-444', po: 'OPR-CN-444.2', ulozena: true, pdDealId: '444', spravce: true });
+test('KLP2 N2 dialog: přejmenování na „….2“ ani správce', cn4 && cn4.akce === 'zamitnout' && /nepřevezme/.test(cn4.text), cn4);
+const vz = f('cdVznikText');
+test('KLP2 cdVznikText: číslo, které uložená verze nese, se neposuzuje', vz({ cislo: 'OPR-CN-444' }, { cislo: 'OPR-CN-444', pdDealId: '444' }, false) === '');
+test('KLP2 cdVznikText: nové základní číslo — obchodník ne, správce ano',
+  /administrátorem či vedoucím/.test(vz(null, { cislo: 'OPR-CN-444' }, false)) && vz(null, { cislo: 'OPR-CN-444' }, true) === '');
+test('KLP2 cdVznikText: „….1.B“ a PROJ „….2“ ani správce',
+  /nepřevezme/.test(vz(null, { cislo: 'OPR-CN-444.1.B' }, true)) && /nepřevezme/.test(vz({ cislo: 'x' }, { cislo: 'x', projHlavicka: { cislo: 'OVP-CN-5.2' } }, true)));
+test('KLP2 cdVznikText: stará řada se nehlídá', vz(null, { cislo: '2026 - OPR - CN - 0444' }, false) === '');
 
 // 5. O9
 const z9 = { cislo: 'OPR-CN-444', pdDealId: '444', varianty: [{ id: 'a', data: {} }] };
@@ -98,6 +110,9 @@ test('O9: neodeslaná po odpojení → k odstranění', o1 && o1.tyka && o1.kOds
 const o2 = f('cdZtrataDealu')({ ...z9, varianty: [{ id: 'a', zamek: { zamceno: true } }] }, '555');
 test('O9: odeslaná po přepojení → jen administrátor', o2 && o2.tyka && o2.jenAdmin && !o2.kOdstraneni, o2);
 test('O9: deal zůstává → netýká se', f('cdZtrataDealu')(z9, '444').tyka === false);
+const o3 = f('cdZtrataDealu')(z9, '555');
+test('KLP2 NAV-B: neodeslaná na jiný deal → odmítnout s radou, bez štítku', o3 && o3.tyka && !o3.kOdstraneni && !o3.jenAdmin
+  && o3.odmitnout === 'Kalkulace nese číslo dealu 444. Pro jiný deal založte kalkulaci tlačítkem Vygenerovat nabídku v novém dealu.', o3);
 test('O9: stará řada → netýká se', f('cdZtrataDealu')({ cislo: '2026 - OPR - CN - 1', pdDealId: '444' }, '').tyka === false);
 test('štítek drží, dokud deal nesedí', f('cdKOdstraneniDrzi')({ cislo: 'OPR-CN-444', pdDealId: '' }) === true
   && f('cdKOdstraneniDrzi')(z9) === false);
