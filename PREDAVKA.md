@@ -33,6 +33,17 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
   porovnání SHODA 401/401 (bez --ocekavane). Kolo 3 našlo 3 nechycené mutace ([NAVBC] C, [VZ E2] ×2) → testy zpřísněny;
   test_mutace_mapa nedědí KNG_MUTACE_ZMENENE. Zpráva koordinaci odeslána; čeká revize Fable a sloučení.
 
+## Dávka PN1 #857 (`claude/pn1-nepreneseno` nad `claude/klp2` + integrace v3.12.3, 3. 12. 2026, verzi přidělí koordinace)
+
+- Hotovo (server a jádro podle návrhu § 9 PN1): `src/pd_neprenes.js` (jádro), `netlify/lib/pd_neprenes.mjs` (Drz, uložení,
+  události, zrcadla), `functions/pd_neprenes.mjs` (`/api/pd/neprenes` seznam + zrušení), spouštěče v pd_odeslani
+  (+ akce `odmitnout` = Nezapisovat), pd_prodej (+ kontakty), pd_org_vitez, pd_webhook (odkaz), pd_vazba (U4);
+  zrcadlo typu `pipedrive` v `src/pripominky.js` a `/api/pripominky` (`nepreneseno`, ne ke koordinaci); rejstřík `pn`.
+- U1: volba O5 MIMO zámek (`zakazka.pdNeprenesVolba`, jen u nového zámku). U2–U4 v jádru i testech.
+- UI (volba O5, okno, filtr, Dohrát) = PN2 #870 (869 obsadila větev nz-nabidka-zaruka).
+- Mez „PN1 — B???“ v BEZPECNOST_MEZE ke schválení J. V. Testy `netlify/test_pn_neprenes.mjs` 57, `src/test_pn_neprenes.js` 65
+  (pojistky v commitu). Mutace [PN] jádro 17, server 14. Kolo: viz zpráva koordinaci.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
