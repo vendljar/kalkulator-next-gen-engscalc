@@ -621,6 +621,10 @@ function podminkySnimek(firma, casti) {
    * se přeloží věta „je možné naši STUDII…“ (trPd3). Odeslaná bez značky se
    * dotiskne, jak odešla (věta česky). */
   out.pd3Tisk = 1;
+  /* NZ #869 (J. V. 3. 12. 2026): značka „odesláno po NZ“ — ruční položka v ceně
+   * šachty (samostatně jen na přání) a v řádku specifikace, kapitola VI. ZÁRUKA.
+   * Nabídka odeslaná bez značky se dotiskne beze změny (nabidkaNzTisk). */
+  out.nzTisk = 1;
   const lm = podmLhutyModul();
   if (out.nabidkaProj && lm) out.lhutyProj = lm.lhutyProjEf(firma && typeof firma === 'object' ? firma.lhutyProj : undefined);
   return out;

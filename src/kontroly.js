@@ -957,7 +957,14 @@ const KONTROLY = [
         r.sachty.forEach((x, i) => { pol = pol.concat(RPk.rucniPolozkyVysledku(x.vysl || r, (zad[i] || {}).zadani || ctx.zadani)); });
       } else pol = RPk.rucniPolozkyVysledku(r, ctx.zadani);
       if (!pol.length) return null;
-      const ch = RPk.rpChybiVeWordu(pol, s.symboly);
+      /* NZ #869: položka zapsaná do řádku specifikace, který šablona má, kotvu
+       * nepotřebuje; cenový řádek jen u položky „zobrazit samostatně s cenou". */
+      const symS = new Set(s.symboly);
+      const rs = (typeof rpRadekSymbol === 'function') ? rpRadekSymbol : require('./rucni_polozky.js').rpRadekSymbol;
+      const sym = p => (p.radekTs ? rs(p.sekceTs, p.radekTs) : null);
+      const chS = RPk.rpChybiVeWordu(pol.filter(p => !(sym(p) && symS.has(sym(p)))), s.symboly);
+      const chC = RPk.rpChybiVeWordu(pol.filter(p => p.cenaSamostatne), s.symboly);
+      const ch = { specifikace: chS.specifikace, cena: chC.cena };
       const cena = ch.cena && !(Array.isArray(r.sachty) && r.sachty.length);
       if (!ch.specifikace.length && !cena) return null;
       const sab = 'šablona nabídky OCK' + (s.nazev ? ' „' + s.nazev + '"' : '') + (s.verze ? ' (verze ' + s.verze + ')' : '');

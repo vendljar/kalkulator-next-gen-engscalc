@@ -178,7 +178,9 @@ test('build: porovnani_vyber.js je v jádru sestavení hned po zakazka.js',
 {
   const S = require('./slovnik.js');
   const ZAB = pr.PREKLAD_ZABUDOVANY || pr.PREKLAD;
-  const tehdy = Object.assign({}, ZAB); tx.forEach(k => { delete tehdy[k]; });
+  /* stav před FP = dnes bez FP i bez skupin přidaných po FP (NZ #869) */
+  const poFp = [].concat(...S.SLOVNIK_PRIDANA_HESLA.slice(S.SLOVNIK_PRIDANA_HESLA.findIndex(x => x.id === 'FP #854') + 1).map(x => x.hesla.map(h => h.klic)));
+  const tehdy = Object.assign({}, ZAB); tx.concat(poFp).forEach(k => { delete tehdy[k]; });
   const rT = S.slovnikRazitko(tehdy, 1);
   const g = S.SLOVNIK_PRIDANA_HESLA.find(x => x.id === 'FP #854');
   test('skupina FP #854 v přidaných heslech = tři texty tisku', !!g && JSON.stringify(g.hesla.map(h => h.klic)) === JSON.stringify(tx)

@@ -472,6 +472,9 @@ const SLOVNIK_PRIDANA_HESLA = [
     { klic: 'základ porovnání', kdyz: 'tiskPorovnani' },
     { klic: 'Rozdíl je počítán proti základu porovnání.', kdyz: 'tiskPorovnani' },
     { klic: 'Varianta je položkově shodná se základem porovnání.', kdyz: 'tiskPorovnani' }] },
+  { id: 'NZ #869', od: 'NZ (verzi přidělí koordinace)', hesla: [
+    { klic: 'VI. ZÁRUKA', kdyz: 'nzTisk' }, { klic: 'Záruka na dílo', kdyz: 'nzTisk' },
+    { klic: 'od předání a převzetí díla', kdyz: 'nzTisk' }] },
 ];
 /* Texty dat varianty (i víc šachet, krycí list, specifikace…) pro
  * podmíněná hesla: { texty: Set normalizovaných textů a jejich řádků,
@@ -500,6 +503,9 @@ function slovnikHesloNepouzite(h, dv) {
   /* FP #854: text jen tisku porovnání — zamykaný dokument ho nepoužije ani
    * bez dat; s daty se navíc nesmí rovnat žádnému jejich textu. */
   if (h.kdyz === 'tiskPorovnani') return !dv || !dv.texty.has(slovnikNorm(h.klic));
+  /* NZ #869: kapitola VI. ZÁRUKA jen v nabídce odeslané po NZ — dotisk starší
+   * nabídky ji nepoužije; s daty se nesmí rovnat žádnému jejich textu. */
+  if (h.kdyz === 'nzTisk') return !dv || !dv.texty.has(slovnikNorm(h.klic));
   if (!dv) return false;
   if (dv.texty.has(slovnikNorm(h.klic))) return false;
   if (h.kdyz === 'rucniJednotka') return true;

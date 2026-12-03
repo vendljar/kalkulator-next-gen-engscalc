@@ -119,7 +119,7 @@ const S = {
   platnost: "Platnost této nabídky je {{PODM_PLATNOST_NABIDKY}} od data uvedeného v záhlaví.",
   kapIV: "IV. POŽADAVKY PRO PROVEDENÍ REALIZACE:",
   kapV: "V. TERMÍNY REALIZACE:",
-  kapVI: "VI. PŘEDÁNÍ DÍLA:",
+  kapVI: "{{NAB_CISLO_PREDANI}} PŘEDÁNÍ DÍLA:", kapZaruka: "VI. ZÁRUKA:",
   predaniPozn: "Předávací protokol z bodů 1. a 2. lze nahradit oboustranně podepsaným zápisem do montážního deníku.",
   dolozky: "DOLOŽKY:",
   vypracoval: "Vypracoval:",
@@ -213,6 +213,11 @@ const BODY = ''
   + tbl(tr_(tc(S.splatnostNadpis)), tr_(tc(S.splatnost)), tr_(tc(S.platnost)))
   + p('{{KAP_IV_ZAC}}') + p(S.kapIV) + tbl(tr_(tc('{{FIRMA_NAB_POZADAVKY}}'))) + p('{{KAP_IV_KON}}')
   + p('{{KAP_V_ZAC}}') + p(S.kapV) + tbl(tr_(tc('{{NAB_KAP_TERMINY}}'))) + p('{{KAP_V_KON}}')
+  /* NZ #869 (3. 12. 2026): šablona CN v20 — blok v19 {{NAB_ZARUKA}} zůstává (dotisk nabídky
+   * odeslané po TX), nová kapitola VI. ZÁRUKA ({{NAB_ZARUKA_KAP}}) a číslo kapitoly Předání
+   * díla symbolem {{NAB_CISLO_PREDANI}} (VI. / VII.) — podle podklady/NAVOD_SABLONA_CN_NZ.md */
+  + p('{{NAB_ZARUKA_ZAC}}') + p('{{NAB_ZARUKA}}') + p('{{NAB_ZARUKA_KON}}')
+  + p('{{KAP_ZARUKA_ZAC}}') + p(S.kapZaruka) + tbl(tr_(tc('{{NAB_ZARUKA_KAP}}'))) + p('{{KAP_ZARUKA_KON}}')
   + p('{{KAP_VI_ZAC}}') + p(S.kapVI) + tbl(tr_(tc('{{FIRMA_NAB_PREDANI}}'))) + p(S.predaniPozn) + p('{{KAP_VI_KON}}')
   + p('{{KAP_DOLOZKY_ZAC}}') + p(S.dolozky) + tbl(tr_(tc('{{FIRMA_NAB_DOLOZKY}}'))) + p('{{KAP_DOLOZKY_KON}}')
   + p(S.vypracoval) + p('{{ZPRAC_JMENO}}') + p('{{ZPRAC_FUNKCE}}') + p(S.tel) + p(S.email)
@@ -407,7 +412,10 @@ const sleva = (zak, pct) => { const v = zak.varianty[0]; v.data.sleva = Object.a
     ['TS_LESENI_UVNITR', 'TS_LESENI_VNE', 'TS_ZABRANY_VSTUPY'].forEach(k => { d.placeholders[k] = ' -'; });
     const pol = await zipPrecti(new Uint8Array(await (await docxVyplnSablonu(await sablona(), d.placeholders, d.priplatky, {}, { radkyNavic: d.tsRadkyNavic, odstavceTextPryc: d.odstavceTextPryc || null })).arrayBuffer()));
     const w = nwTextZDocx(new TextDecoder().decode(pol.find(x => x.nazev === 'word/document.xml').data));
-    const n = nwTextZHtml(nwHtml(nwBloky(d, 'cz', {})));
+    /* NZ #869: online tisk staví data bez symbolů šablony (jako UI) — kapitola VI. ZÁRUKA */
+    const dn = nabidkaData(zak, v, J, 'cz');
+    ['TS_LESENI_UVNITR', 'TS_LESENI_VNE', 'TS_ZABRANY_VSTUPY'].forEach(k => { dn.placeholders[k] = ' -'; });
+    const n = nwTextZHtml(nwHtml(nwBloky(dn, 'cz', {})));
     const r = rozdil(v6Seznam(w, n), n);
     test('C sekce bez hodnot: náhled = Word a pruh STAVEBNÍ A PŘÍPRAVNÉ PRÁCE zmizí v obou', !r && !n.includes('STAVEBNÍ A PŘÍPRAVNÉ PRÁCE') && !w.includes('STAVEBNÍ A PŘÍPRAVNÉ PRÁCE'), r);
   }
@@ -524,10 +532,11 @@ const sleva = (zak, pct) => { const v = zak.varianty[0]; v.data.sleva = Object.a
    * na d655295 ruční řádky ve Wordu ani v náhledu nejsou → G selže. */
   {
     const RUCNI = () => ({
-      hrubaOck: [{ nazev: 'Výztuha navíc', mnozstvi: 2.5, cena: 1200, jednotka: 'bm' }],
-      oplasteni: [{ nazev: 'Oplechování atiky', mnozstvi: 3, cena: 900, jednotka: 'm²', dodatek: 'pozink lakovaný RAL 7016' }],
-      volitelne: [{ nazev: 'Nosná konstrukce s pochozím dnem prohlubně', mnozstvi: 1, cena: 56000, dodatek: 'Pochozí plech tl. 5 mm' }],
-      rezie: [{ nazev: 'Doprava jeřábem', mnozstvi: 1, cena: 8000, jednotka: 'kpl' }],
+      /* NZ #869: rozpis ceny jen se zapnutou volbou „zobrazit v nabídce samostatně s cenou" */
+      hrubaOck: [{ nazev: 'Výztuha navíc', mnozstvi: 2.5, cena: 1200, jednotka: 'bm', cenaSamostatne: true }],
+      oplasteni: [{ nazev: 'Oplechování atiky', mnozstvi: 3, cena: 900, jednotka: 'm²', dodatek: 'pozink lakovaný RAL 7016', cenaSamostatne: true }],
+      volitelne: [{ nazev: 'Nosná konstrukce s pochozím dnem prohlubně', mnozstvi: 1, cena: 56000, dodatek: 'Pochozí plech tl. 5 mm', cenaSamostatne: true }],
+      rezie: [{ nazev: 'Doprava jeřábem', mnozstvi: 1, cena: 8000, jednotka: 'kpl', cenaSamostatne: true }],
     });
     const sRucnimi = (zak, i) => { const z = i ? zak.varianty[0].data.ock.dalsi[i - 1].zadani : zak.varianty[0].data.ock.zadani;
       z.vlastniPolozky = Object.assign({}, z.vlastniPolozky, RUCNI()); return zak; };

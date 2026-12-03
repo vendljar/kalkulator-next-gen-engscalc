@@ -10,6 +10,16 @@
  * sekce (stavba, práce, co není součástí) jsou za zakázku a zapisují se
  * jako dosud do TS (v.data.techspec). Jedna šachta = obrazovka jako dnes. */
 let TS_SACHTA = 0;
+/* NZ #869: názvy ručních položek zadání `Zx`, které se zapisují do řádku `id`. */
+function tsRpDoRadku(Zx, id) {
+  const vp = (Zx && Zx.vlastniPolozky) || {};
+  const out = [];
+  Object.keys(vp).forEach(sek => (Array.isArray(vp[sek]) ? vp[sek] : []).forEach(p => {
+    if (p && !p.kid && p.radekTs === id && String(p.nazev || '').trim() && typeof RP_SEKCE_TS !== 'undefined'
+      && typeof rpRadekSymbol === 'function' && rpRadekSymbol(RP_SEKCE_TS[sek], id)) out.push(String(p.nazev).trim());
+  }));
+  return out;
+}
 function tsVsKontext() {
   if (typeof rezimViceSachet !== 'function' || typeof OCK === 'undefined' || !OCK || OCK.fixes === false || !rezimViceSachet(OCK)) return null;
   const sachty = sachtyZ(OCK);
@@ -362,8 +372,14 @@ function renderTechspec() {
     const chybi = tsChybi(pole, h.text);
     const varovani = chybi
       ? ` <span class="pill warn" title="povinná položka dokumentu – zatím nevyplněno">${esc(T('nevyplněno'))}</span>` : '';
+    /* NZ #869 bod 2: ruční položky kalkulace zapsané do tohoto řádku — u ručního
+     * textu upozornění (ruční text má přednost), jinak co se k řádku připíše. */
+    const rpSem = tsRpDoRadku(Zx, pole.id);
+    const rpPozn = !rpSem.length ? '' : `<div class="note noprint rp-do-radku" style="margin:2px 0 0${rucne ? ';color:#b45309' : ''}">${rucne
+      ? '⚠ Ruční text má přednost — ruční položka ' + esc(rpSem.join(', ')) + ' se do nabídky nevypíše (vymažte ruční text ↺, nebo u položky zvolte vlastní řádek).'
+      : 'V nabídce se k řádku připíše ruční položka: ' + esc(rpSem.join(', '))}</div>`;
     return `<div class="spec-row${chybi ? ' chybi' : ''}"><div class="lbl">${esc(pole.label)}</div>
-      <div>${control}</div>
+      <div>${control}${rpPozn}</div>
       <div>${badge}${varovani}${rucne && !jenCteni ? ` <button class="mini noprint" title="vrátit automatické plnění" onclick="tsReset('${escJs(pole.id)}')">↺</button>` : ''}</div>
     </div>`;
   };

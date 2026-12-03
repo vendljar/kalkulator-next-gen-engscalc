@@ -1406,6 +1406,12 @@ function uloZaporneVZadani(z, zp) {
       };
       text(p.jednotka, c + '.jednotka', ULO_RP_JEDNOTKA_MAX);
       text(p.dodatek, c + '.dodatek', ULO_RP_TEXT_MAX);
+      /* NZ #869: volby ruční položky v nabídce — cena samostatně (bool) a řádek
+       * specifikace (id pole technické specifikace). */
+      if (p.cenaSamostatne !== undefined && p.cenaSamostatne !== null && typeof p.cenaSamostatne !== 'boolean')
+        out.push({ kde: c + '.cenaSamostatne', duvod: 'typ' });
+      if (p.radekTs !== undefined && p.radekTs !== null && (typeof p.radekTs !== 'string' || !/^[A-Za-z0-9]{0,40}$/.test(p.radekTs)))
+        out.push({ kde: c + '.radekTs', duvod: 'typ' });
       if (p.jazyky !== undefined && p.jazyky !== null) {
         if (typeof p.jazyky !== 'object' || Array.isArray(p.jazyky)) out.push({ kde: c + '.jazyky', duvod: 'typ' });
         else Object.keys(p.jazyky).forEach(j => {
