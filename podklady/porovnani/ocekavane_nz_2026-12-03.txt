@@ -1,5 +1,4 @@
-# Očekávané rozdíly NZ #869 (ruční položky v ceně šachty a v řádku specifikace, kapitola VI. ZÁRUKA) × test (= integrace d606676, v3.12.2)
-#   — 3. 12. 2026, po revizi Fable 3 (R1–R5). Formát: <případ> <pole,pole>  # důvod
+# Očekávané rozdíly NZ #869 (ruční položky v ceně šachty a v řádku specifikace, kapitola VI. ZÁRUKA) × integrace 5886f56 (v3.12.6), dříve i × test d606676 — 3. 12. 2026, po revizi Fable 3 (R1–R5); stejný seznam platí pro obě. Formát: <případ> <pole,pole>  # důvod
 # Každý případ jmenovitě s přesným výčtem polí (revize Fable N3 u PD2). Vyrobeno z výpisu porovnej_sestaveni.sh --max 1000.
 # Cena celkem, výpočet, krycí list (BO i tech), SoD CZ/EN/DE, Pipedrive, controlling, zámek = SHODA.
 # Odeslané (zamčené fixtury, dotisk:*, vz:*, PROJ prodané) = SHODA (bez značky nzTisk beze změny).
