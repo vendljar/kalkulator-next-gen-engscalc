@@ -241,6 +241,21 @@ const NABIDKA_PROJ_DPZ_UVOD = {
   zaver: 'Dokumentace pro povolení záměru obsahuje tyto části:',
 };
 
+/* PŘEDÁNÍ DÍLA JEN V PDF (#862, J. V. 3. 12. 2026 na žádost obchodu — tištěné
+ * dokumenty se standardně už neposkytují). Věta pod cenou studie: nová (neodeslaná)
+ * nabídka a odeslaná po #862 (značka predaniPdfTisk ve snímku podmínek PROJ) tisknou
+ * `nove` — přeloženou slovníkem v EN/DE/FR. Nabídka odeslaná dřív se dotiskne, jak
+ * odešla: `stare` jako souvislá próza { cz } (česky i v EN/DE/FR). */
+const NABIDKA_PROJ_PREDANI = {
+  stare: 'Zhotovitel předá objednateli dílo v počtu 2 paré tištěné dokumentace včetně elektronické podoby v PDF.',
+  nove: 'Zhotovitel předá objednateli dílo v elektronické podobě ve formátu PDF. Tištěnou dokumentaci dodá na vyžádání objednatele.',
+};
+function nabidkaProjPredaniPdf(varianta) {
+  if (!(varianta && varianta.zamek && varianta.zamek.zamceno)) return true;   // rozpracovaná = nové znění
+  const kp = varianta.data && varianta.data.kryciProj;
+  return !!(kp && kp.zmrazenoPodminky && kp.zmrazenoPodminky.predaniPdfTisk === 1);
+}
+
 /* Definice dokumentu – pořadí i znění podle VZORu.
  * typ: 'nadpis' | 'proza' | 'rozsah' | 'cena' | 'seznam' | 'pary' | 'pozn' */
 const NABIDKA_PROJ_DEF = [
@@ -326,7 +341,9 @@ const NABIDKA_PROJ_DEF = [
     jednotka: '1 varianta', popis: 'Vypracování každé jedné další varianty řešení požadované Odborem památkové péče' },
   { typ: 'pozn', radky: [
     { cz: 'V případě, že se investor rozhodne pro zpracování STUDIE PROVEDITELNOSTI, navazující projekt pro POVOLENÍ ZÁMĚRU se zhotovuje rozšířením této studie do legislativně požadované úrovně. TATO SKUTEČNOST JE ZOHLEDNĚNA V CENĚ NAVAZUJÍCÍHO PROJEKTU.', sekce: 'studie' },
-    { cz: 'Zhotovitel předá objednateli dílo v počtu 2 paré tištěné dokumentace včetně elektronické podoby v PDF.' },
+    /* #862: nová nabídka předává dílo jen v PDF (predaniPdf); odeslaná bez značky
+     * predaniPdfTisk se dotiskne se starou větou (česky). */
+    { cz: NABIDKA_PROJ_PREDANI.stare, predaniPdf: NABIDKA_PROJ_PREDANI.nove },
     { cz: 'Dokumentace bude zaslána v elektronické podobě objednateli na e-mailovou adresu. Objednatel má po předání díla 5 pracovních dní na případnou kontrolu a připomínky. V případě, že v této lhůtě nebudou zaslány žádné připomínky, je dohodnuto, že je dílo převzato bez výhrad.' },
   ] },
 
@@ -708,6 +725,7 @@ function nabidkaProjData(zak, varianta, lang, moznosti) {
   const pd3 = !(varianta && varianta.zamek && varianta.zamek.zamceno)
     || !!(varianta.data && varianta.data.kryciProj && varianta.data.kryciProj.zmrazenoPodminky && varianta.data.kryciProj.zmrazenoPodminky.pd3Tisk === 1);
   const P3 = t => (L !== 'cz' && typeof trPd3 === 'function') ? trPd3(t, L, pd3) : P(t);
+  const predaniPdf = nabidkaProjPredaniPdf(varianta);   // #862
   const d = (varianta && varianta.data) || {};
   const pj = d.proj || {};
   /* Otisk / výpočet, měna, obchodní zaokrouhlení, sleva a ceny sekcí před
@@ -936,7 +954,8 @@ function nabidkaProjData(zak, varianta, lang, moznosti) {
     if (b.typ === 'platby') return platbyBloky;
     if (b.typ === 'nadpis') return { typ: 'nadpis', text: P(b.text) };
     if (b.typ === 'pozn') return { typ: 'pozn',
-      radky: b.radky.filter(x => !x.sekce || vRozsahu(x.sekce)).map(proza) };
+      radky: b.radky.filter(x => !x.sekce || vRozsahu(x.sekce))
+        .map(x => (x && typeof x === 'object' && x.predaniPdf && predaniPdf) ? P(x.predaniPdf) : proza(x)) };
     if (b.typ === 'proza') {
       const odst = b.odstavce.map(proza);
       if (b.klic === 'uvodNabidky') { odst.length = 0; uvodOdst.forEach(o => odst.push(o)); }
@@ -1318,6 +1337,16 @@ function nabidkaProjData(zak, varianta, lang, moznosti) {
        * — jen neodeslaná a odeslaná po TX (značka txTisk ve snímku podmínek PROJ). */
       ramecek: !(varianta && varianta.zamek && varianta.zamek.zamceno)
         || !!(varianta.data && varianta.data.kryciProj && varianta.data.kryciProj.zmrazenoPodminky && varianta.data.kryciProj.zmrazenoPodminky.txTisk === 1) }) : [],
+    /* RYCHLÁ #863 (L2): vyplněný popisek úvodní fotky PROJ nahradí nadpis nad fotkou
+     * (i „POHLED NA OBJEKT“ v rámečku šablony PROJ v9); nepřekládá se. Jen neodeslaná
+     * a odeslaná po L2 (značka l2Tisk ve snímku podmínek PROJ). */
+    ...((!(varianta && varianta.zamek && varianta.zamek.zamceno)
+      || !!(varianta.data && varianta.data.kryciProj && varianta.data.kryciProj.zmrazenoPodminky && varianta.data.kryciProj.zmrazenoPodminky.l2Tisk === 1))
+      && typeof docxNadpisFotkyNahrada === 'function' ? (() => {
+        const n = docxNadpisFotkyNahrada({ P, popisek: zak && zak.uvodniFotoProjPopis, ramecek: true,
+          foto: typeof uvodniFotoObrazky === 'function' && !!uvodniFotoObrazky(zak, 'proj').UVODNI_FOTO });
+        return n ? { odstavceTextNahrad: n } : {};
+      })() : {}),
     souhrn: { bezDph: celkemBezDph, bezDphPred: soucetSekci, zaokrKc: 0,
               soucetSekci, slevaPct: slevaPodilProj, slevaKc: slevaKcNum,
               dphPct: dphPct, dphKc: dphKc, sDph: celkemBezDph + dphKc } };
@@ -1343,4 +1372,4 @@ if (typeof dokumentRegistruj === 'function')
   });
 
 if (typeof module !== 'undefined')
-  module.exports = { nabidkaProjDatumIso, nabidkaProjNabizi, nabidkaProjDalsiUjednani, nabidkaProjStudieBezZamereni, nabidkaProjDpzBezZamereni, NABIDKA_PROJ_DPZ_STAVAJICI, NABIDKA_PROJ_STUDIE_CASTI, NABIDKA_PROJ_PUVODNI_STAV, nabidkaProjData, nabidkaProjNabiziAD, nabidkaProjCeny, nabidkaProjPlatby, NABIDKA_PROJ_PLATBY, nabidkaProjSlevaZvlast, nabidkaProjUvod, nabidkaProjUvodRucne, nabidkaProjUvodNesedi, NABIDKA_PROJ_CESTOVNE, NABIDKA_PROJ_CESTOVNE_KDE, NABIDKA_PROJ_UVOD, NABIDKA_PROJ_UVOD_ZAVER, NABIDKA_PROJ_DPZ_UVOD, NABIDKA_PROJ_DEF, NABIDKA_PROJ_SAZBY, NABIDKA_PROJ_SEKCE, NABIDKA_PROJ_CENA_SYMBOL };
+  module.exports = { nabidkaProjDatumIso, NABIDKA_PROJ_PREDANI, nabidkaProjPredaniPdf, nabidkaProjNabizi, nabidkaProjDalsiUjednani, nabidkaProjStudieBezZamereni, nabidkaProjDpzBezZamereni, NABIDKA_PROJ_DPZ_STAVAJICI, NABIDKA_PROJ_STUDIE_CASTI, NABIDKA_PROJ_PUVODNI_STAV, nabidkaProjData, nabidkaProjNabiziAD, nabidkaProjCeny, nabidkaProjPlatby, NABIDKA_PROJ_PLATBY, nabidkaProjSlevaZvlast, nabidkaProjUvod, nabidkaProjUvodRucne, nabidkaProjUvodNesedi, NABIDKA_PROJ_CESTOVNE, NABIDKA_PROJ_CESTOVNE_KDE, NABIDKA_PROJ_UVOD, NABIDKA_PROJ_UVOD_ZAVER, NABIDKA_PROJ_DPZ_UVOD, NABIDKA_PROJ_DEF, NABIDKA_PROJ_SAZBY, NABIDKA_PROJ_SEKCE, NABIDKA_PROJ_CENA_SYMBOL };

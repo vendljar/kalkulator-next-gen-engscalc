@@ -20,16 +20,6 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 #850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
-## Dávka KLP2 (`claude/klp2` nad d6066766 = v3.12.2, 3. 12. 2026, verzi přidělí koordinace)
-
-- Hotovo s pojistkami: #850 N1/N2 (`cdVznikText`; R4 kanonický tvar), NAV-B (+ R2 dvoukrok přes /api/zakazky),
-  #858 K73-N1 (+ R3 osoba bez organizace), #859 K73-N2 (varianta a; R1 režim DPH bez značky = sdílený),
-  PRAVIDLO TEST (J. V. 3. 12., nahrazuje N3): `cdDealTest` / `cdParTestText`, webhook, pd_vazba, /api/zakazky
-  (deal se čte jen při nové zakázce s dealem / změně pdDealId, u TEST i při změně čísla; 2,5 s, chyba 502).
-- Roadmapa #858, #859, #867 (850-doplněk) → koordinace; nové #866 (I1), #868 (TEST v přehledech).
-- Kolo 8 nad 16aa6964: sady 606/0, hodiny 497/0, jádro 161/161, server 365/367 → 2 nechycené doplněny testy
-  (TEST matice, mutace [KLP2] TEST 8/8), statické 15/15, porovnání SHODA 401/401. Čeká dorevize FABLE 3 (zadá koordinace).
-
 ## Dávka OP30 #853 (`claude/op30-oprava-tisku` nad `claude/klp2`, 3. 12. 2026, verzi přidělí koordinace)
 
 - Hotovo: oprava odeslané nabídky autorem do 30 min od PRVNÍHO tisku (čas serveru `zamek.prijato`, tisk lhůtu
@@ -65,7 +55,6 @@ Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.)
 | K40c N5: zakázka bez autora dostane autora z relace prvního ukládajícího (B73) | zvážit nedoplňovat autora u existující zakázky | na později |
 | Sazby skladebných můstků (K44-I1) | odložit s datem | sekce Můstky prázdná, cena se nekazí |
 | Pole DIČ v Pipedrive | odložit (správce Pipedrive) | oprava firmy DIČ přeskakuje |
-| DP #573 termín DPZ, dotazy obchodu D1–D8, T1 | rozhodnout | obsah v artefaktu dotazů |
 | GD #578 smlouva | odložit s datem | čeká na vzor smlouvy |
 | Zefektivnění programu | start po sloučení do main | `podklady/PROMPT_KOORDINACE_ZEFEKTIVNENI_PROGRAMU.md` |
 | Jmenovat kolegu s rolí administrátora | J. V. jmenuje | jen test |

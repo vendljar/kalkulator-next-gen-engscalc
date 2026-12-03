@@ -1403,7 +1403,7 @@ const MUTACE = [
   { nazev: "PD dorevize N1: zápis nabídne odemčení nepřipravené kalkulace [PD]", soubor: "../src/ui/common.js",
     hledej: "  if (cerstva) {\n    if (typeof hlaska === 'function') Promise.resolve(hlaska(cerstva)).then(hotovo, hotovo); else hotovo();\n    return true;\n  }\n",
     nahrad: "",
-    proc: "dialog „Pokračovat v rozpracované kalkulaci“ by nepřipravenou kalkulaci odemkl", sady: ["../src/test_pd_cerstva_ui.js"] },
+    proc: "dialog „Pokračovat v rozpracované zakázce“ by nepřipravenou kalkulaci odemkl", sady: ["../src/test_pd_cerstva_ui.js"] },
   { nazev: "PD dorevize N3: dopříprava i nad ceníkem ze sestavení [PD]", soubor: "../src/ui/online_ui.js",
     hledej: "  if (!((typeof progJede === 'function' && progJede()) || (pouzita && pouzita.verze === p.verze))) return 0;\n",
     nahrad: "",

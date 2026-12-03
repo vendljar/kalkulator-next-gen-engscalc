@@ -261,6 +261,13 @@ await page.waitForFunction(() => {
   const e = document.querySelector('#ukazkoveLista');
   return e && e.textContent.trim().length > 0;
 }, null, { timeout: 15000 }).catch(() => {});
+/* PS #558: dokud je vidět přihlašovací okno, lišta se nekreslí (okno je ta
+ * zpráva). Obchodník ji uvidí po přihlášení bez ceníku nebo po „Pokračovat
+ * bez přihlášení“ — pro snímek se vykreslí touž funkcí aplikace. */
+await page.evaluate(() => {
+  const e = document.getElementById('ukazkoveLista');
+  if (e && !e.textContent.trim() && ukazkoveStavAkt().jsou) e.innerHTML = ukazkoveLista();
+});
 await vezmi('k4-cervena-lista', '#ukazkoveLista');
 await vezmi('k1-prihlaseni', '#prihlaseni-box');
 /* Heslo na snímku je výplň, ne skutečné heslo — do příručky se hodnota
@@ -491,7 +498,10 @@ await page.evaluate(async () => {
 /* ---- 9103: ATYP — termín dodání v kapitole V. a kontrola před nabídkou ---- */
 krok('zakázka 9103 (ATYP)');
 await novaZakazka(ZAKAZKY.atyp, ZADANI_ZAKLAD);
-await page.evaluate(() => { atypPrepni(true); render(); });
+/* ATYP od ER (#757) předvyplní hodiny navíc, takže sám panel kontrol
+ * nerozsvítí. Šest nástupišť na 12 m zdvihu dá světlou výšku podlaží 2,2 m
+ * pod dveřním otvorem — panel se zeptá „Jde o výtah přes roh?“ (#855). */
+await page.evaluate(() => { atypPrepni(true); set('Z.nastupiste', 6); render(); });
 await uloz();
 await zalozka('spec');
 await vezmi('kontroly-pred-nabidkou', '#page-spec .kontroly-panel');
@@ -1060,7 +1070,9 @@ await dlgStub();
 krok('kap. 34: připomínky z aplikace');
 pamet.set('pripominky/nastaveni', JSON.stringify({ zapnuto: true, role: ['Obchodník', 'Vedoucí', 'Administrátor'],
   snimekVychozi: false, limitDen: 20, uchovatDni: 365 }));
-await page.evaluate(() => pripominkyPoPrihlaseni());
+/* NN #712: přihlášení nese `pripominky.zapnuto` a při VYP se tlačítko do
+ * stránky vůbec nevloží — údaj relace se proto přepne spolu s úložištěm. */
+await page.evaluate(() => { if (ONLINE_STAV.ja) ONLINE_STAV.ja.pripominky = { zapnuto: true }; return pripominkyPoPrihlaseni(); });
 await cekej(400);
 await vezmi('k34-pripominka-tlacitko', '#prip-fab', { uprav: "klon.style.position = 'static';" });
 await page.evaluate(() => { pripPanelOtevri('nova'); pripTyp('chyba');
@@ -1069,7 +1081,7 @@ await cekej(300);
 await vezmi('k34-pripominka-panel', '#prip-panel', { uprav: "klon.style.position = 'static'; klon.style.height = 'auto';" });
 await page.evaluate(() => pripPanelZavri());
 pamet.delete('pripominky/nastaveni');
-await page.evaluate(() => pripominkyPoPrihlaseni());
+await page.evaluate(() => { if (ONLINE_STAV.ja) ONLINE_STAV.ja.pripominky = { zapnuto: false }; return pripominkyPoPrihlaseni(); });
 await cekej(300);
 
 /* ---------- odevzdání ---------- */

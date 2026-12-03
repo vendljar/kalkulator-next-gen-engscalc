@@ -7,12 +7,79 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "b044a326",
-  "verze": "v2.12.5",
-  "datum": "2. 12. 2026"
+  "sha": "5886f566",
+  "verze": "v3.12.6",
+  "datum": "3. 12. 2026"
  },
- "test_navic_commitu": 0,
- "v_testu_ne_v_main": [],
+ "test_navic_commitu": 27,
+ "v_testu_ne_v_main": [
+  {
+   "id": "865",
+   "typ": "ukol",
+   "nazev": "Žlutá lišta rozpracované zakázky: Pokračovat v rozpracované zakázce / Založit novou zakázku / nové Načíst existující zakázku",
+   "alias": [
+    "ZL"
+   ],
+   "verze": "v3.12.5"
+  },
+  {
+   "id": "863",
+   "typ": "ukol",
+   "nazev": "Popisek úvodní fotky nahradí nadpis „Pohled na objekt z ulice:“ (OCK i PROJ, Word i online tisk)",
+   "alias": [
+    "L2"
+   ],
+   "verze": "v3.12.4"
+  },
+  {
+   "id": "862",
+   "typ": "ukol",
+   "nazev": "Nabídka PROJ: dílo se předává v PDF, tištěná dokumentace jen na vyžádání (místo „2 paré tištěné dokumentace“)",
+   "alias": [
+    "RYCHLA-PROJ-PDF"
+   ],
+   "verze": "v3.12.3"
+  },
+  {
+   "id": "861",
+   "typ": "ukol",
+   "nazev": "Aktualizace uživatelských příruček obchodníka a administrátora (v18.11.6 → v3.12.2) a samostatná kapitola Propojení s Pipedrive (platí po z…",
+   "alias": [
+    "MAN"
+   ],
+   "verze": "v3.12.6"
+  },
+  {
+   "id": "860",
+   "typ": "nalez",
+   "nazev": "Po KLP si odporují texty o kontaktech dealu vítěze: potvrzení prodeje (přepíše zápis prodeje) × blok po zápisu organizace a protokol (dopln…",
+   "alias": [
+    "MD4-N1"
+   ],
+   "verze": "v3.12.1"
+  },
+  {
+   "id": "856",
+   "typ": "ukol",
+   "nazev": "Kolo dávky tiše přeskočí testy v prohlížeči, když kontrola verze selže před sestavením (chybí dist/)",
+   "verze": "v3.12.1"
+  },
+  {
+   "id": "851",
+   "typ": "nalez",
+   "nazev": "Protokol zápisu prodeje u zakázky jen PROJ nese „varianta 2026 - OPR - CN - “ (předloha OCK) místo čísla PROJ",
+   "alias": [
+    "K72-N1"
+   ],
+   "verze": "v3.12.1"
+  },
+  {
+   "id": "850",
+   "typ": "ukol",
+   "nazev": "Číslo nabídky a SoD z čísla dealu Pipedrive (OPR-CN-444 / OVP-CN-445 / SOD-OPR-CN-444 / OBJ-OVP-CN-445)",
+   "verze": "v3.12.2"
+  }
+ ],
  "vady_ceny": [
   {
    "id": "614",
@@ -139,22 +206,13 @@
    "typ": "davka",
    "nazev": "Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md)",
    "cekaNa": "seznam polí pro #597 a uživatel tokenu (B1, B2)"
-  },
-  {
-   "id": "859",
-   "typ": "nalez",
-   "nazev": "Potvrzení prodeje vítězi hlásí jako prázdná pole, která krycí list vítěze ukazuje vyplněná",
-   "alias": [
-    "K73-N2"
-   ],
-   "cekaNa": "komu patří hodnoty SoD v KL při výměně řídícího zákazníka"
   }
  ],
  "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 31,
+  "J. V.": 30,
   "kolega": 4,
-  "koordinace": 7
+  "koordinace": 8
  },
  "nehotovych": 42
 }

@@ -10629,15 +10629,15 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
       "kolo": 73,
       "nazev": "Kontakty dealu se nepřepíší na vítěze, když organizace dealu už vítěz je („shoda“)",
       "proc": "Kolo 73 (2. 12.): pd_org_vitez vrátí „shoda“, pdKontaktyVitezRezim zapne přepis jen při „zapsano“ → kontakty poraženého zůstanou u organizace vítěze. Mělo být: přepis i při „shoda“, pokud kontakty patří jiné organizaci (aspoň upozornit v náhledu).",
-      "cekaNa": "koordinace: revize a sloučení KLP2",
-      "pozn": "KLP2 (claude/klp2, 3. 12. 2026): J. V. 3. 12. — přepis i při „shoda“, když osoby dealu patří jiné organizaci; pd_kontakty_vitez pdKontaktyVitezShoda, test test_klp_pd_kontakty F, mutace [KLP2]."
+      "pozn": "KLP2 (claude/klp2, 3. 12. 2026): J. V. 3. 12. — přepis i při „shoda“, když osoby dealu patří jiné organizaci; pd_kontakty_vitez pdKontaktyVitezShoda, test test_klp_pd_kontakty F, mutace [KLP2].",
+      "verze": "v3.12.7"
     },
     {
       "id": "859",
@@ -10646,15 +10646,15 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
       "kolo": 73,
       "nazev": "Potvrzení prodeje vítězi hlásí jako prázdná pole, která krycí list vítěze ukazuje vyplněná",
       "proc": "Kolo 73 (2. 12.): KL vyplněn, když byl řídící A; po výměně řídící B → potvrzení prodeje B hlásí „prázdné: Místo plnění, Pokuta…“, ale KL B je ukazuje a zápis do dealu pokutu zapsal. Jedno pravidlo pro vlastníka hodnot — rozhodne J. V.",
-      "cekaNa": "koordinace: revize a sloučení KLP2",
-      "pozn": "J. V. 3. 12. varianta a: smluvní podmínky sdílené, sodDphRezim pole zákazníka; potvrzení čte pole jako KL (vzKlSdilena). KLP2 claude/klp2, harness overit_klp2_ridici.mjs, test_klp_n1_prodej_cteni H, mutace [KLP2] #859."
+      "pozn": "J. V. 3. 12. varianta a: smluvní podmínky sdílené, sodDphRezim pole zákazníka; potvrzení čte pole jako KL (vzKlSdilena). KLP2 claude/klp2, harness overit_klp2_ridici.mjs, test_klp_n1_prodej_cteni H, mutace [KLP2] #859.",
+      "verze": "v3.12.7"
     },
     {
       "id": "860",
@@ -10677,20 +10677,90 @@
       "hotovoV": "v3.12.1"
     },
     {
+      "id": "862",
+      "alias": [
+        "RYCHLA-PROJ-PDF"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Nabídka PROJ: dílo se předává v PDF, tištěná dokumentace jen na vyžádání (místo „2 paré tištěné dokumentace“)",
+      "proc": "Rozhodnutí J. V. 3. 12. 2026 na žádost obchodu — tištěné dokumenty se standardně už neposkytují. Rychlá cesta (vada textu dokumentu).",
+      "kde": "src/nabidka_proj.js (NABIDKA_PROJ_PREDANI, nabidkaProjPredaniPdf), src/podminky.js (značka predaniPdfTisk), src/preklad.js (nové heslo EN/DE/FR), src/slovnik.js (SLOVNIK_PRIDANA_HESLA)",
+      "vetev": "claude/rychla-862",
+      "pozn": "Nová a po #862 odeslaná nabídka: nové znění (EN/DE/FR přeložené). Odeslaná dřív (snímek bez predaniPdfTisk): dotisk se starou větou česky jako při odeslání (vzor PD3 #828). Staré heslo šablony „2 paré“ zůstává. Word šablony nabídky PROJ a SoD PROJ mají větu napevno — nová šablona pod novým jménem souboru je na J. V. Test src/test_862_predani_pdf.js; mutace [862]. Verzi přidělí koordinace.",
+      "verze": "v3.12.3"
+    },
+    {
+      "id": "863",
+      "alias": [
+        "L2"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Popisek úvodní fotky nahradí nadpis „Pohled na objekt z ulice:“ (OCK i PROJ, Word i online tisk)",
+      "proc": "Podnět obchodníka 2. 12. (CN-0457): vyplněný popisek fotky se nevytiskl. Příčina: symbol {{UVODNI_FOTO_POPIS}} není v žádné šabloně (CN v19, PROJ v9), nadpis je pevný text; online tisk popisek také nepoužívá. Dotisk odeslaných nabídek beze změny (značka l2Tisk v zámku). J. V. 3. 12.: varianta A, popisek nejvýš 120 znaků, platí i pro PROJ, rychlá cesta.",
+      "kde": "claude/rychla-863 (oprava, test src/test_l2_popisek_fotky.js); návrh podklady/navrhy/NAVRH_L2_POPISEK_FOTKY_2026-12-03.md",
+      "verze": "v3.12.4"
+    },
+    {
+      "id": "865",
+      "alias": [
+        "ZL"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Žlutá lišta rozpracované zakázky: Pokračovat v rozpracované zakázce / Založit novou zakázku / nové Načíst existující zakázku",
+      "proc": "Zadání J. V. 3. 12. 2026: tlačítka lišty mluví o zakázce, ne o kalkulaci; napravo nové tlačítko otevře rovnou okno se seznamem zakázek (táž cesta jako 📂 Načíst zakázku). Text rozhraní a příručky, ne dokument ani cena.",
+      "kde": "src/ui/zamek_ui.js (listaZakazkyHtml, listaNactiTlacitko), src/ui/common.js (dialog Zakázka jen ke čtení, hlášky), manual/obsah.json",
+      "vetev": "claude/zl-zluta-lista",
+      "pozn": "Test src/test_zl865_lista_tlacitka.js (pojistka 4 OK / 14 FAIL před, 18 / 0 po); overit_zaloha_lista.mjs 11a (okno Zakázky online, záloha zůstane). Harnessy se starými texty upraveny. Snímek k8-rozpracovana-lista přefotit. Verzi přidělí koordinace.",
+      "verze": "v3.12.5"
+    },
+    {
+      "id": "861",
+      "alias": [
+        "MAN"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Aktualizace uživatelských příruček obchodníka a administrátora (v18.11.6 → v3.12.2) a samostatná kapitola Propojení s Pipedrive (platí po zapnutí)",
+      "proc": "J. V. 3. 12. 2026: příručky platily pro v18.11.6; od té doby filtr porovnání, hlavička, přes roh, bez opláštění, KLP, připomínky se snímkem, CN v19, Apps Script, NAV, FO, S2, #850. Pipedrive je na ostrém webu vypnutý — popis v kapitolách 36 a A17.",
+      "kde": "manual/obsah.json, manual/admin/obsah.json, manual/kompletni/provoz.json (řádek verze), manual/snimky_auto.mjs (snímky k4, k34, kontroly)",
+      "vetev": "claude/man-prirucky",
+      "pozn": "Číslo zvolila dávka — při souběhu přečísluje koordinace. Řádek verze v3.12.2 (sestav.sh hlídá verze.txt); při sloučení s novou verzí ho koordinace přepíše.",
+      "verze": "v3.12.6"
+    },
+    {
       "id": "867",
       "alias": [
         "850-doplněk"
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
       "nazev": "#850 doplněk: číslo z dealu jen webhookem / správcem vazby, kopie ho nepřevezme, přepojení neodeslané odmítnout, věta o jiném prostředí",
       "proc": "Revize Fable 2 (#850 N1–N3) a rozhodnutí J. V. 3. 12. 2026 (body 1–3 zadání KLP2).",
       "pozn": "KLP2 (claude/klp2): cdVznikText + zakazka_kontrola (N1/N2), cdZtrataDealu.odmitnout + pdCisloZDealuPosud (NAV-B), pdWebhookJineProstredi (N3); meze BEZPECNOST_MEZE oddíl KLP2; mutace [KLP2]. Revize FABLE 3: R2 (dvoukrok přes /api/zakazky) a R4 (kanonický tvar čísla) opraveny v KLP2. Pravidlo TEST (J. V. 3. 12.) nahradilo N3 (pdWebhookJineProstredi odstraněno); R3 v KLP2.",
-      "cekaNa": "koordinace: revize a sloučení KLP2"
+      "verze": "v3.12.7"
     },
     {
       "id": "866",
