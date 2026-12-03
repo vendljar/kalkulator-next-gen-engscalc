@@ -86,11 +86,11 @@ const cerstva = await spust({ zaloha: zaloha() });
 zkus('čerstvá záloha obnovu nabídne', cerstva.vidno);
 zkus('lišta pojmenuje, co se našlo', /0777|Nádraží/.test(cerstva.text));
 zkus('čerstvá záloha zůstává v úložišti', !!cerstva.zbylo);
-/* #404 (13. 10. 2026): jediná žlutá lišta „Rozpracovaná kalkulace" —
+/* #404 (13. 10. 2026): jediná žlutá lišta „Rozpracovaná zakázka" —
  * Pokračovat / Založit novou, Zahodit zálohu jako malý odkaz. */
 zkus('lišta nabízí Pokračovat, Založit novou i (odkazem) Zahodit zálohu',
-  /Rozpracovaná kalkulace/.test(cerstva.text) && /Pokračovat v rozpracované kalkulaci/.test(cerstva.text)
-  && /Založit novou kalkulaci/.test(cerstva.text) && /Zahodit zálohu/.test(cerstva.text));
+  /Rozpracovaná zakázka/.test(cerstva.text) && /Pokračovat v rozpracované zakázce/.test(cerstva.text)
+  && /Založit novou zakázku/.test(cerstva.text) && /Zahodit zálohu/.test(cerstva.text));
 zkus('tlačítko „Teď ne" v liště NENÍ (odstraněno 19. 8. 2026)', !/Teď ne/.test(cerstva.text));
 zkus('při startu se nic nesype do konzole', cerstva.chyby.length === 0);
 
@@ -257,10 +257,10 @@ const ADMIN = { email: 'spravce@priklad.cz', jmeno: 'Správce', role: 'Administr
 
 /* 11) bod 1: vlastní neodeslaná zakázka jen ke čtení */
 const b1 = await otevri({ ja: OBCH });
-zkus('11: neodeslaná zakázka jen ke čtení → žlutá lišta „Rozpracovaná kalkulace"',
-  b1.zluta && /Rozpracovaná kalkulace/.test(b1.zlutaText) && /0404/.test(b1.zlutaText));
-zkus('11: s Pokračovat a Založit novou kalkulaci',
-  /Pokračovat v rozpracované kalkulaci/.test(b1.zlutaText) && /Založit novou kalkulaci/.test(b1.zlutaText));
+zkus('11: neodeslaná zakázka jen ke čtení → žlutá lišta „Rozpracovaná zakázka"',
+  b1.zluta && /Rozpracovaná zakázka/.test(b1.zlutaText) && /0404/.test(b1.zlutaText));
+zkus('11: s Pokračovat a Založit novou zakázku',
+  /Pokračovat v rozpracované zakázce/.test(b1.zlutaText) && /Založit novou zakázku/.test(b1.zlutaText));
 zkus('11: bez zálohy se Zahodit zálohu nenabízí', !/Zahodit zálohu/.test(b1.zlutaText));
 zkus('11: modrá lišta „jen ke čtení" odpadla', !b1.modraStara);
 zkus('11: lišta odeslané nabídky prázdná', !b1.zamekText.trim());
@@ -275,12 +275,34 @@ zkus('11: a žlutá lišta zmizí', !b1po.zluta);
 /* 11a) bod 1: novější záloha téže zakázky — Pokračovat ji obnoví */
 const b1a = await otevri({ ja: OBCH, zaloha: 'Šachta #404 — rozdělaná práce' });
 zkus('11a: novější záloha téže zakázky: lišta nabízí Pokračovat a odkaz Zahodit zálohu',
-  b1a.zluta && /Pokračovat v rozpracované kalkulaci/.test(b1a.zlutaText) && /Zahodit zálohu/.test(b1a.zlutaText));
+  b1a.zluta && /Pokračovat v rozpracované zakázce/.test(b1a.zlutaText) && /Zahodit zálohu/.test(b1a.zlutaText));
 const b1aZapis = await p404.stranka.evaluate(() => {
   historieZalohaZapis();             // autosave zálohy v režimu čtení
   return JSON.parse(localStorage.getItem('kng_rozpracovano_v1') || '{}').nazevAkce;
 });
 zkus('11a: zakázka jen ke čtení zálohu v prohlížeči nepřepíše', b1aZapis === 'Šachta #404 — rozdělaná práce');
+/* ZL #865: „Načíst existující zakázku" otevře okno se seznamem zakázek
+ * (přihlášený → Zakázky online, táž cesta jako 📂 Načíst zakázku); kdo
+ * z okna nic nenačte, o zálohu nepřijde a lišta zůstane. */
+const b1aNacti = await p404.stranka.evaluate(([listySrc]) => {
+  const listy = eval('(' + listySrc + ')');
+  const tl = [...document.querySelectorAll('#obnovaLista button')].find(b => /Načíst existující zakázku/.test(b.textContent));
+  /* soubor z disku (file://) server nemá — seznam se nenačítá, jde o okno */
+  const rejstrik = window.onlineNactiRejstrik;
+  window.onlineNactiRejstrik = () => Promise.resolve();
+  if (tl) tl.click();
+  window.onlineNactiRejstrik = rejstrik;
+  const o = document.getElementById('online-overlay');
+  const okno = !!o && o.style.display === 'flex';
+  if (typeof zavriOnline === 'function') zavriOnline();
+  render();
+  return Object.assign(listy(), { tl: !!tl, okno,
+    zaloha: JSON.parse(localStorage.getItem('kng_rozpracovano_v1') || '{}').nazevAkce });
+}, [listy.toString()]);
+zkus('11a: ZL #865 — v liště je „Načíst existující zakázku"', b1aNacti.tl);
+zkus('11a: ZL #865 — klik otevře okno Zakázky online', b1aNacti.okno);
+zkus('11a: ZL #865 — po zavření okna bez načtení záloha i lišta zůstaly',
+  b1aNacti.zaloha === 'Šachta #404 — rozdělaná práce' && b1aNacti.zluta && /Pokračovat v rozpracované zakázce/.test(b1aNacti.zlutaText));
 const b1aPo = await p404.stranka.evaluate(([listySrc]) => {
   const listy = eval('(' + listySrc + ')');
   [...document.querySelectorAll('#obnovaLista button')].find(b => /Pokračovat/.test(b.textContent)).click();
@@ -291,8 +313,8 @@ zkus('11a: a odemkne zakázku', b1aPo.cteni === false && !b1aPo.zluta);
 
 /* 12) bod 4: cizí neodeslaná zakázka */
 const b4 = await otevri({ ja: OBCH, autor: 'kolega@priklad.cz', autorJmeno: 'Kolega Zkušební' });
-zkus('12: cizí zakázka → žlutá lišta se Založit novou kalkulaci',
-  b4.zluta && /Založit novou kalkulaci/.test(b4.zlutaText));
+zkus('12: cizí zakázka → žlutá lišta se Založit novou zakázku',
+  b4.zluta && /Založit novou zakázku/.test(b4.zlutaText));
 zkus('12: bez Pokračovat', !/Pokračovat/.test(b4.zlutaText));
 zkus('12: s větou, kdo ji založil', /Kolega Zkušební/.test(b4.zlutaText));
 zkus('12: zakázka zůstává jen ke čtení', b4.cteni === true);

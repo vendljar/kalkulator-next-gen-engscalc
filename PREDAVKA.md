@@ -49,6 +49,13 @@ Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.)
 | Jmenovat kolegu s rolí administrátora | J. V. jmenuje | jen test |
 | Netlify testengscalc: kontrola Deploys, když po pushi nenasadí | — | zaznamenáno 4. 11. |
 
+## Dávka ZL #865 (claude/zl-zluta-lista, nad d606676)
+
+Žlutá lišta: „Pokračovat v rozpracované zakázce“, „Založit novou zakázku“, nové „Načíst existující zakázku“ (zakNactiUI,
+táž cesta jako 📂 Načíst zakázku), nadpis „Rozpracovaná zakázka“; dialog „Zakázka jen ke čtení“ a hlášky v common.js;
+příručka obchodníka. Test `src/test_zl865_lista_tlacitka.js`, `overit_zaloha_lista.mjs` 11a. Přefotit `k8-rozpracovana-lista`.
+Stav: hotovo, čeká na revizi koordinace a sloučení; verzi přidělí koordinace.
+
 ## Trvalé pokyny mimo CLAUDE.md
 
 - Kokpit (J. V. 2. 12.): testovací a poradenská sezení NEzobrazovat; jedna položka „Co se právě testuje“ (co běží, fronta, zbývající čas). Pole „Zbývá“ = vždy délka (≈ 1 h 20 min) + konec, ne čas ani pomlčka (kp.py hlídá).

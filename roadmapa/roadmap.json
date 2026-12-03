@@ -10667,6 +10667,23 @@
       "pozn": "MD4 2. 12. 2026 (bod 4 od koordinace): obě věty „Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte ji ručně.“; potvrzení prodeje beze změny; test src/test_md4_n1_kontakt_veta.js; overit_vz_organizace.mjs; mutace [MD4] jádro 1, server 1. Číslo #858 zvolila dávka — při souběhu přečísluje koordinace.",
       "verze": "v3.12.1",
       "hotovoV": "v3.12.1"
+    },
+    {
+      "id": "865",
+      "alias": [
+        "ZL"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Žlutá lišta rozpracované zakázky: Pokračovat v rozpracované zakázce / Založit novou zakázku / nové Načíst existující zakázku",
+      "proc": "Zadání J. V. 3. 12. 2026: tlačítka lišty mluví o zakázce, ne o kalkulaci; napravo nové tlačítko otevře rovnou okno se seznamem zakázek (táž cesta jako 📂 Načíst zakázku). Text rozhraní a příručky, ne dokument ani cena.",
+      "kde": "src/ui/zamek_ui.js (listaZakazkyHtml, listaNactiTlacitko), src/ui/common.js (dialog Zakázka jen ke čtení, hlášky), manual/obsah.json",
+      "vetev": "claude/zl-zluta-lista",
+      "pozn": "Test src/test_zl865_lista_tlacitka.js (pojistka 4 OK / 14 FAIL před, 18 / 0 po); overit_zaloha_lista.mjs 11a (okno Zakázky online, záloha zůstane). Harnessy se starými texty upraveny. Snímek k8-rozpracovana-lista přefotit. Verzi přidělí koordinace."
     }
   ],
   "meta": {
