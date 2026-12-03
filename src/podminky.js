@@ -629,6 +629,10 @@ function podminkySnimek(firma, casti) {
    * cenou studie v nabídce PROJ jen v PDF (nabidkaProjPredaniPdf). Odeslaná bez
    * značky se dotiskne se starou větou (2 paré tištěné dokumentace). */
   out.predaniPdfTisk = 1;
+  /* NZ #869 (J. V. 3. 12. 2026): značka „odesláno po NZ“ — ruční položka v ceně
+   * šachty (samostatně jen na přání) a v řádku specifikace, kapitola VI. ZÁRUKA.
+   * Nabídka odeslaná bez značky se dotiskne beze změny (nabidkaNzTisk). */
+  out.nzTisk = 1;
   const lm = podmLhutyModul();
   if (out.nabidkaProj && lm) out.lhutyProj = lm.lhutyProjEf(firma && typeof firma === 'object' ? firma.lhutyProj : undefined);
   return out;

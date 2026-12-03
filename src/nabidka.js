@@ -29,6 +29,14 @@ function nabidkaRpTisk(varianta) {
   const sn = varianta.data && varianta.data.kryci && varianta.data.kryci.zmrazenoPodminky;
   return !!(sn && sn.rpTisk === 1);
 }
+/* NZ #869 (J. V. 3. 12. 2026): ruční položky v ceně šachty a v řádku
+ * specifikace, kapitola VI. ZÁRUKA — neodeslaná nabídka a odeslaná se značkou
+ * `nzTisk` ve snímku podmínek. Starší odeslaná se dotiskne beze změny. */
+function nabidkaNzTisk(varianta) {
+  if (!(varianta && varianta.zamek && varianta.zamek.zamceno)) return true;
+  const sn = varianta.data && varianta.data.kryci && varianta.data.kryci.zmrazenoPodminky;
+  return !!(sn && sn.nzTisk === 1);
+}
 /* #800 (K61-N1): symboly bloku OPLÁŠTĚNÍ ŠACHTY kromě typu — u šachty bez
  * opláštění prázdné. A je šachta bez opláštění? Všechny stěny (režim po
  * stěnách) jen „bez“ a výsledek bez plochy opláštění (jako K58-I2). */
@@ -150,12 +158,15 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
    * jinak by tisk hlásil chybějící heslo u textu, který je v pořádku. */
   /* VS-E4 (#570): totéž pro libovolnou šachtu — (specifikace, výsledek,
    * zadání) šachty. Šachta 1 = TSv, r, Zv jako dosud. */
-  const tsPro = (TSx, rx, Zx) => {
-    const tsX = id => {
+  const tsPro = (TSx, rx, Zx, rpMapa) => {
+    const tsZaklad = id => {
       if (!pole[id]) return P(' -');
       const h = tsHodnota(pole[id], TSx, rx, Zx, Cv, L);
       return h.prelozeno ? h.text : P(h.text);
     };
+    /* NZ #869 bod 2: ruční položky zapsané do řádku (rpRozdelDoRadku — jen
+     * řádek bez ručního textu); texty už v jazyce dokumentu */
+    const tsX = id => (rpMapa && rpMapa[id]) ? RP.rpHodnotaRadku(tsZaklad(id), rpMapa[id], L, P) : tsZaklad(id);
     /* Pole, které v téhle zakázce nic neříká („ -"), vrací prázdno — řádek
      * pak z dokumentu zmizí (docxgen i nabidkaNahledSekce). */
     const tsNeboPrazdnoX = id => {
@@ -164,7 +175,6 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
     };
     return { ts: tsX, tsNeboPrazdno: tsNeboPrazdnoX };
   };
-  const { ts, tsNeboPrazdno } = tsPro(TSv, r, Zv);
 
   /* Je položka u TÉHLE šachty vůbec na výběr? Katalog volitelných je už
    * profiltrovaný podle typu šachty (`dostupne`), takže co v něm není,
@@ -228,7 +238,9 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
    * (nabidkaVsData), cenový blok po šachtách beze změny. Bez ruční položky
    * `rozpisRucni` = null a všechny symboly ceny jsou jako dosud. */
   const RP = (typeof rucniPolozkyVysledku === 'function')
-    ? { rucniPolozkyVysledku, rpRozpisCeny, rpRadkyWord, rpRadekTs, RP_SEKCE_SACHTY } : require('./rucni_polozky.js');
+    ? { rucniPolozkyVysledku, rpRozpisCeny, rpRadkyWord, rpRadekTs, RP_SEKCE_SACHTY, rpRozdelDoRadku, rpHodnotaRadku,
+        rpRadkyNetisknute, rpOverDoRadku }
+    : require('./rucni_polozky.js');
   /* K70-I3 (J. V. 27. 11. 2026): odeslaná nabídka bez značky `rpTisk` ve
    * snímku podmínek (odešla před opravou K70-I3) se dotiskne BEZE ZMĚNY, jak
    * odešla — bez řádků ruční položky ve specifikaci i bez rozpisu ceny (text
@@ -236,9 +248,23 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
    * se nemění (ruční položka je v ceně šachty i bez rozpisu). */
   const rpTisk = nabidkaRpTisk(varianta);
   const viceSachetRp = !!(r && Array.isArray(r.sachty) && r.sachty.length);
-  const rucniPol = (viceSachetRp || !rpTisk) ? [] : RP.rucniPolozkyVysledku(r, Zv);
-  const rozpisRucni = (cn && !viceSachetRp)   // bez značky rucniPol = [] → rpRozpisCeny vrátí null
-    ? RP.rpRozpisCeny(rucniPol, cenaPredSlevou, mustkySk ? cenaMustkyNum : 0, mena.eur ? mena.na : null, L, P) : null;
+  const rucniVse = (viceSachetRp || !rpTisk) ? [] : RP.rucniPolozkyVysledku(r, Zv);
+  /* NZ #869 (J. V. 3. 12. 2026). Bod 1: v cenovém bloku jen položky se
+   * zaškrtnutým „zobrazit v nabídce samostatně s cenou"; ostatní zůstanou
+   * v řádku VÝTAHOVÁ ŠACHTA (položka Můstků v řádku MŮSTKY) — rpRozpisCeny
+   * je odečítá jen ze zobrazených, součet = cena před slevou dál sedí.
+   * Smlouva o dílo (`moznosti.zive`) ukazuje ruční položky s cenou dál
+   * všechny. Bod 2: položka se zvoleným řádkem specifikace se propíše do
+   * něj (vlastní řádek nevznikne); řádek s ručním textem má přednost. Jen
+   * neodeslaná nabídka a odeslaná se značkou nzTisk. */
+  const nzTisk = nabidkaNzTisk(varianta);
+  const rpRozdel = nzTisk ? RP.rpRozdelDoRadku(rucniVse, TSv && TSv.hodnoty, sablona && sablona.symboly, { mustkySekce: mustkySk,
+    netiskne: RP.rpRadkyNetisknute({ mustkySk, bezOpl: nabidkaBezOplasteni(r, Zv) }) })   // revize R1: netištěný řádek = vlastní řádek
+    : { doRadku: {}, prepsane: [], vlastni: rucniVse };
+  const rucniCena = (nzTisk && !(moznosti && moznosti.zive)) ? rucniVse.filter(p => p.cenaSamostatne) : rucniVse;
+  const rozpisRucni = (cn && !viceSachetRp)   // bez značky rucniVse = [] → rpRozpisCeny vrátí null
+    ? RP.rpRozpisCeny(rucniCena, cenaPredSlevou, mustkySk ? cenaMustkyNum : 0, mena.eur ? mena.na : null, L, P) : null;
+  const { ts, tsNeboPrazdno } = tsPro(TSv, r, Zv, rpRozdel.doRadku);
 
   /* SYMBOLY TECHNICKÉ ČÁSTI, KTERÉ POPISUJÍ ŠACHTU (VS-E4 #570): sekce
    * ZÁKLADNÍ PARAMETRY … MŮSTKY + sokl v doplňkových konstrukcích. Jedna
@@ -260,8 +286,8 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
   /* RYCHLÁ #863 (L2): popisek úvodní fotky místo nadpisu — jen neodeslaná a odeslaná
    * po L2 (značka l2Tisk ve snímku podmínek); dřív odeslaná se dotiskne, jak odešla. */
   const l2Tisk = !zamS || !!(snPod && snPod.l2Tisk === 1);
-  const tsSymbolySachty = (TSx, rx, Zx, mSk) => {
-    const out = tsSymbolySachtyZaklad(TSx, rx, Zx, mSk);
+  const tsSymbolySachty = (TSx, rx, Zx, mSk, rpMapa) => {
+    const out = tsSymbolySachtyZaklad(TSx, rx, Zx, mSk, rpMapa);
     if (pd2Tisk && nabidkaBezOplasteni(rx, Zx)) {
       TS_OPL_BLOK.forEach(k => { out[k] = ''; });
       out.TS_TYP_OPLASTENI = P('bez opláštění');
@@ -273,8 +299,8 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
     }
     return out;
   };
-  const tsSymbolySachtyZaklad = (TSx, rx, Zx, mSk) => {
-    const T = tsPro(TSx, rx, Zx);
+  const tsSymbolySachtyZaklad = (TSx, rx, Zx, mSk, rpMapa) => {
+    const T = tsPro(TSx, rx, Zx, rpMapa);
     // vnější rozměr: z ručního přepisu pole „ROZMĚR ŠACHTY – VNĚJŠÍ“, je-li ve tvaru „š × h“
     const vnejsi = [' -', ' -'];
     const mVnejsi = String((TSx.hodnoty || {}).rozmerVnejsi || '').match(/(\d[\d\s]*)\D+(\d[\d\s]*)/);
@@ -339,7 +365,7 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
   /* Pořadí klíčů zůstává jako před VS-E4 (smlouva o dílo symboly přebírá
    * v tomto pořadí a zlatá sada otiskuje i ji): část šachty do opláštění,
    * popis záměru, zbytek šachty, za zakázku, sokl. */
-  const tsS1 = tsSymbolySachty(TSv, r, Zv, mustkySk);
+  const tsS1 = tsSymbolySachty(TSv, r, Zv, mustkySk, rpRozdel.doRadku);
   const tsS1Klice = Object.keys(tsS1);
   const tsS1Cast = (od, po) => {
     const o = {};
@@ -370,7 +396,9 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
      * překlady přibudou po schválení. */
     POPIS_ZAMERU_OCK: nabidkaPopisZameru(zak, Zv, P),
     OPLASTENI_VETA: (() => {
-      const m = ts('materialOplasteni');
+      /* revize R2: věta ze ZÁKLADU řádku — text ruční položky zapsané do řádku
+       * MATERIÁL OPLÁŠTĚNÍ by v dokumentu byl dvakrát */
+      const m = tsPro(TSv, r, Zv).ts('materialOplasteni');
       /* Úvod věty se překládá tady, ne slovníkem: „Opláštění šachty" by se
        * ve slovníku srazilo s nadpisem sekce OPLÁŠTĚNÍ ŠACHTY (velká písmena). */
       const uvod = { cz: 'Opláštění šachty', en: 'Shaft cladding', de: 'Schachtverkleidung',
@@ -474,7 +502,7 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
    * nese šachty (obal vypocetZakazkyOck: Model 2 a víc šachet nebo ks > 1);
    * jedna šachta nedostane ani jeden nový symbol (zlatá sada VS-E0 — symboly
    * přebírá i smlouva o dílo). */
-  const vs = nabidkaVsData(d, r, sablona, { P, kc, cenaPredSlevou, cenaBezDphNum, tsSymbolySachty, L, RP: rpTisk ? RP : null });   // K70-I3: bez značky šachty bez ručních řádků
+  const vs = nabidkaVsData(d, r, sablona, { P, kc, cenaPredSlevou, cenaBezDphNum, tsSymbolySachty, L, RP: rpTisk ? RP : null, nz: nzTisk });   // K70-I3: bez značky šachty bez ručních řádků
   if (vs.sachty) Object.assign(placeholders, vs.placeholders);
 
   if (typeof zpracovatelPlaceholders === 'function')
@@ -570,6 +598,7 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
    * („Doba trvání záruky (měsíců)", výchozí 60) a větu „5 let záruka na celé
    * dílo." ve výchozím textu kapitoly V. z Firmy. Kapitola teď nese řádek
    * „Záruka: N měsíců" z krycího listu a větu o záruce z Firmy vynechá. */
+  let nzZaruka = null;
   {
     const termin = String(placeholders.PODM_TERMIN_DODANI == null ? '' : placeholders.PODM_TERMIN_DODANI).trim();
     const zaruka = nabidkaZarukaText(placeholders.PODM_ZARUKA_MESICU);
@@ -584,8 +613,24 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
      * Nabídka odeslaná před TX: NAB_ZARUKA prázdný (blok {{NAB_ZARUKA_ZAC}}…_KON}}
      * zmizí) a záruka zůstane v Termínech, jak odešla. */
     const zarukaRadek = zaruka ? P('Záruka') + ': ' + P(zaruka) : '';
-    const zarukaVlastni = txTisk && !!(sablona && sablona.symboly && sablona.symboly.has('NAB_ZARUKA'));
-    placeholders.NAB_ZARUKA = txTisk ? zarukaRadek : '';
+    /* NZ #869 bod 3 (J. V. 3. 12. 2026): záruka jako KAPITOLA „VI. ZÁRUKA"
+     * („Záruka na dílo: N měsíců od předání a převzetí díla."), Předání díla
+     * VII. Online tisk vždy (neodeslaná / odeslaná se značkou nzTisk); Word jen
+     * šablona v20 (symbol {{NAB_ZARUKA_KAP}} v bloku {{KAP_ZARUKA_ZAC}}…_KON}}).
+     * Šablona v19 ({{NAB_ZARUKA}}) a starší i nabídka odeslaná před NZ beze
+     * změny. Číslo kapitoly Předání díla nese {{NAB_CISLO_PREDANI}} (v20):
+     * bez záruky VI., jinak VII. */
+    const symZ = sablona && sablona.symboly;
+    const kapText = (nzTisk && zaruka) ? nabidkaZarukaKapText(zaruka, L, P) : '';
+    /* Symboly v20 jen šabloně, která je má (zlatá sada a porovnání sestavení
+     * ostatních beze změny). */
+    if (symZ && symZ.has('NAB_ZARUKA_KAP')) placeholders.NAB_ZARUKA_KAP = kapText;
+    if (symZ && symZ.has('NAB_CISLO_PREDANI')) placeholders.NAB_CISLO_PREDANI = kapText && symZ.has('NAB_ZARUKA_KAP') ? 'VII.' : 'VI.';
+    const zarukaKapWord = nzTisk && !!(symZ && symZ.has('NAB_ZARUKA_KAP'));   // šablona v20
+    const zarukaVlastni = zarukaKapWord || (txTisk && !!(symZ && symZ.has('NAB_ZARUKA')));
+    placeholders.NAB_ZARUKA = (txTisk && !zarukaKapWord) ? zarukaRadek : '';
+    /* online tisk (bez šablony): kapitola VI. ZÁRUKA, kapitola V. bez záruky */
+    if (kapText && !symZ) nzZaruka = { text: kapText, cislo: 'VII.', terminy: obsah.join('\n') };
     placeholders.NAB_KAP_TERMINY = obsah.concat(obsah.length && zaruka && !zarukaVlastni ? [zarukaRadek] : [])
       .join('\n');
   }
@@ -700,6 +745,9 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
    * společná sekce (PROJEKČNÍ…) s názvem šachty, ostatní nese smyčka šachet
    * (`vs.word.polozky[i].__radkyNavic`, docxSmyckaSachet). Texty už v jazyce
    * dokumentu (rpRadekTs). */
+  /* revize R1: po sestavení symbolů — položka, jejíž text v cílovém řádku není,
+   * dostane vlastní řádek (v dokumentu vždy právě jednou) */
+  const rucniPol = RP.rpOverDoRadku(rpRozdel, placeholders, L, P).vlastni;
   const rucniTsRadky = !vs.sachty ? rucniPol.map(p => RP.rpRadekTs(p, L, P))
     : [].concat(...vs.sachty.map(sa => (sa.rucni || []).filter(p => RP.RP_SEKCE_SACHTY.indexOf(p.sekceTs) < 0)
       .map(p => { const t = RP.rpRadekTs(p, L, P); return Object.assign(t, { nazev: t.nazev + ' (' + sa.nazev + ')' }); })));
@@ -746,6 +794,8 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
            })() : {}),
            /* TX #771 V6: online tisk dá poznámky k ceně jako seznam (nahled_word.js). */
            ...(txTisk ? { txTisk: true } : {}),
+           /* NZ #869: online tisk dá záruku jako kapitolu VI. (nahled_word.js, nabidkaNahledSekce) */
+           ...(nzZaruka && !(moznosti && moznosti.zive) ? { nzZaruka } : {}),
            nazevSouboru: nazevSouboru.replace(/[\\/:*?"<>|]+/g, '-') };
 }
 
@@ -789,7 +839,15 @@ function nabidkaVsData(d, r, sablona, o) {
      * #648: i uložený výchozí tvar „Šachta N" (+ přidat šachtu) — Shaft/Schacht/Gaine N. */
     const nazev = VS.vsNazevL(zs, i, o.L || 'cz');
     const ks = +s.ks || 1;
-    const tsI = o.tsSymbolySachty(tsSach(d, i), ri, Zi, mSk);
+    /* RP: ruční položky šachty; NZ #869 bod 2 — zápis do řádku jen v sekcích
+     * šachty (PROJEKČNÍ… je u víc šachet společná → vlastní řádek). */
+    const tsSi = tsSach(d, i);
+    const rucni = o.RP ? o.RP.rucniPolozkyVysledku(ri, Zi) : [];
+    const rozdel0 = (o.RP && o.nz) ? o.RP.rpRozdelDoRadku(rucni, tsSi && tsSi.hodnoty, sablona && sablona.symboly,
+      { sekce: o.RP.RP_SEKCE_SACHTY, mustkySekce: mSk, netiskne: o.RP.rpRadkyNetisknute({ mustkySk: mSk, bezOpl: nabidkaBezOplasteni(ri, Zi) }) })
+      : { doRadku: {}, prepsane: [], vlastni: rucni };
+    const tsI = o.tsSymbolySachty(tsSi, ri, Zi, mSk, rozdel0.doRadku);
+    const rozdel = o.RP ? o.RP.rpOverDoRadku(rozdel0, tsI, o.L, P) : rozdel0;   // revize R1
     if (sablona && sablona.symboly && !sablona.symboly.has('TS_USAZENI_LEVA')) tsI.TS_USAZENI_BOCNI = usazeniBocniSloucene(tsI, P);
     /* R14: šachta s můstky nese jejich cenu — dovětek „vč. můstků". */
     const nazevTisk = nazev + (mustky ? ', ' + P('vč. můstků') : '');
@@ -800,8 +858,7 @@ function nabidkaVsData(d, r, sablona, o) {
     }, tsI);
     /* RP: ruční položky šachty — sekce šachty u své šachty (Word: klon řádku
      * kotvy uvnitř smyčky, docxSmyckaSachet `__radkyNavic`; náhled: `rucniTs`). */
-    const rucni = o.RP ? o.RP.rucniPolozkyVysledku(ri, Zi) : [];
-    const rucniTs = rucni.filter(p => o.RP.RP_SEKCE_SACHTY.indexOf(p.sekceTs) >= 0).map(p => o.RP.rpRadekTs(p, o.L, P));
+    const rucniTs = rozdel.vlastni.filter(p => o.RP.RP_SEKCE_SACHTY.indexOf(p.sekceTs) >= 0).map(p => o.RP.rpRadekTs(p, o.L, P));
     return { id: s.id, nazev, nazevTisk, ks, mustky, cena: ph.SACHTA_CENA_BEZ_DPH, ph, rucni, rucniTs };
   });
   const celkemPopis = P('šachet celkem') + ': ' + celkem + ' ' + P('ks');
@@ -918,6 +975,13 @@ function nabidkaZarukaText(mesicu) {
   if (!/^\d+$/.test(t)) return t;
   const k = parseInt(t, 10);
   return k + ' ' + (k === 1 ? 'měsíc' : (k >= 2 && k <= 4 ? 'měsíce' : 'měsíců'));
+}
+/* NZ #869 bod 3: text kapitoly VI. ZÁRUKA v jazyce dokumentu. `zaruka` =
+ * nabidkaZarukaText (česky „60 měsíců"; slovník ji převede vzorem). */
+function nabidkaZarukaKapText(zaruka, L, P) {
+  const tr_ = typeof P === 'function' ? P : (t => t);
+  const dvojtecka = L === 'fr' ? ' : ' : ': ';
+  return tr_('Záruka na dílo') + dvojtecka + tr_(zaruka) + ' ' + tr_('od předání a převzetí díla') + '.';
 }
 /* Věta o záruce v textu kapitoly z Firmy (v jazyce nabídky nebo česky —
  * francouzská kapitola bez překladu je česká). */
@@ -1083,7 +1147,7 @@ function nabidkaNahledSekce(ph, lang, platby, extra, sachty, rucni, volby) {
    * jeden řádek = jedna odrážka. Jsou už v cílovém jazyce, takže se přes ně
    * NESMÍ pustit `tr()` podruhé — proto `{ hotovo: … }`. */
   const kapRadky = (sym) => {
-    const radky = String(ph[sym] || '').split('\n').map(r => r.trim()).filter(Boolean);
+    const radky = String((sym === 'NZ_ZARUKA_KAP' ? nzKap && nzKap.text : ph[sym]) || '').split('\n').map(r => r.trim()).filter(Boolean);
     /* PRÁZDNÁ KAPITOLA ZMIZÍ CELÁ. Upozornění na nedodaný překlad se přidá
      * jen k textu, který opravdu je — jinak by z nevyplněného pole zbyl
      * nadpis a pod ním varování, což vypadá jako chyba aplikace. */
@@ -1113,9 +1177,13 @@ function nabidkaNahledSekce(ph, lang, platby, extra, sachty, rucni, volby) {
     .filter(r => String(r[1] == null ? '' : r[1]).trim() !== '');
   if (platebni.length) sekce.push({ sekce: 'III. PLATEBNÍ PODMÍNKY', radky: platebni });
 
+  /* NZ #869 bod 3: záruka jako kapitola VI. ZÁRUKA (text NAB_ZARUKA_KAP už
+   * v jazyce dokumentu), Předání díla s číslem NAB_CISLO_PREDANI (VII.). */
+  const nzKap = (volby && volby.nzZaruka && String(volby.nzZaruka.text || '').trim()) ? volby.nzZaruka : null;
   [['IV. POŽADAVKY PRO PROVEDENÍ REALIZACE', 'FIRMA_NAB_POZADAVKY'],
    ['V. TERMÍNY REALIZACE', 'FIRMA_NAB_TERMINY'],
-   ['VI. PŘEDÁNÍ DÍLA', 'FIRMA_NAB_PREDANI'],
+   ...(nzKap ? [['VI. ZÁRUKA', 'NZ_ZARUKA_KAP']] : []),
+   [nzKap ? { hotovo: nzKap.cislo + ' ' + String(P('PŘEDÁNÍ DÍLA')).replace(/\s*:\s*$/, '') } : 'VI. PŘEDÁNÍ DÍLA', 'FIRMA_NAB_PREDANI'],   // R4: bez dvojtečky jako ostatní
    ['DOLOŽKY', 'FIRMA_NAB_DOLOZKY']].forEach(([nazev, sym]) => {
     let radky = kapRadky(sym);
     /* TERMÍN DODÁNÍ JAKO PRVNÍ ODRÁŽKA KAPITOLY V. (#330, nález TD1,
@@ -1138,7 +1206,7 @@ function nabidkaNahledSekce(ph, lang, platby, extra, sachty, rucni, volby) {
      * v preklad.js; nečíselný text z krycího listu projde beze změny. */
     if (sym === 'FIRMA_NAB_TERMINY') {
       radky = radky.filter(r => !(r[0] && typeof r[0] === 'object' && nabidkaJeVetaOZaruce(r[0].hotovo, L)));
-      const zaruka = nabidkaZarukaText(ph.PODM_ZARUKA_MESICU);
+      const zaruka = nzKap ? '' : nabidkaZarukaText(ph.PODM_ZARUKA_MESICU);
       if (zaruka && radky.some(r => !(r[0] && typeof r[0] === 'object' && /⚠/.test(r[0].hotovo || ''))))
         radky = radky.concat([['Záruka', P(zaruka)]]);
     }
@@ -1168,4 +1236,4 @@ if (typeof dokumentRegistruj === 'function')
     builder: (zak, varianta, jekly, lang, sablona) => nabidkaData(zak, varianta, jekly, lang, sablona),
   });
 
-if (typeof module !== 'undefined') module.exports = { nabidkaData, nabidkaPriplatkyVyberNovy, nabidkaRpTisk, nabidkaKapitolyFirma, usazeniBocniSloucene, nabidkaNahledSekce, nabidkaPopisZameru, nabidkaVsData };
+if (typeof module !== 'undefined') module.exports = { nabidkaData, nabidkaPriplatkyVyberNovy, nabidkaRpTisk, nabidkaNzTisk, nabidkaZarukaKapText, nabidkaKapitolyFirma, usazeniBocniSloucene, nabidkaNahledSekce, nabidkaPopisZameru, nabidkaVsData };

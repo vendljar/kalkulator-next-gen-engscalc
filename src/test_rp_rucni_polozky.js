@@ -75,6 +75,10 @@ function zakazka(o) {
   v.data.ock.fixes = true;
   Object.assign(v.data.ock.zadani, ZAD, o.mustky ? { mustky: [kop(MUSTEK)] } : {});
   if (o.rucni !== false) v.data.ock.zadani.vlastniPolozky = Object.assign({}, v.data.ock.zadani.vlastniPolozky, o.rucni || RUCNI());
+  /* NZ #869 (J. V. 3. 12. 2026): rozpis ceny jen u položky „zobrazit v nabídce samostatně
+   * s cenou" — sada RP ověřuje tvar se zapnutou volbou (= tvar RP); výchozí stav hlídá
+   * test_nz_nabidka.js. */
+  if (o.rucni !== false) Object.values(v.data.ock.zadani.vlastniPolozky).forEach(a => (Array.isArray(a) ? a : []).forEach(p => { p.cenaSamostatne = true; }));
   if (o.sleva) v.data.sleva = { procenta: o.sleva, stav: 'schváleno' };
   return { zak, v };
 }

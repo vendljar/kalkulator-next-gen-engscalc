@@ -1722,7 +1722,7 @@ function vlastniDoCeniku(sekce, i) {
 }
 /* Textové vlastnosti ruční položky (dávka RP: jednotka, dodatkový text) se
  * neberou jako číslo; jednotka jen ze seznamu RP_JEDNOTKY. */
-const RP_TEXT_POLE = ['nazev', 'jednotka', 'dodatek'];
+const RP_TEXT_POLE = ['nazev', 'jednotka', 'dodatek', 'radekTs'];
 function vlastniSet(sekce, i, k, v) {
   const p = vlastniPolozkyArr(sekce)[i];
   if (!p) return;
@@ -1732,6 +1732,8 @@ function vlastniSet(sekce, i, k, v) {
   const puvodni = p.nazev;
   p[k] = text ? String(v == null ? '' : v) : +v;
   if (k === 'dodatek' && !p.dodatek.trim()) delete p.dodatek;
+  /* NZ #869: řádek specifikace jen z řádků cílové sekce; prázdný = vlastní řádek */
+  if (k === 'radekTs' && (!p.radekTs || !rpRadekSymbol(RP_SEKCE_TS[sekce], p.radekTs))) delete p.radekTs;
   // přejmenování vlastní položky – přestěhuj ruční přepisy klíčované názvem (#4)
   if (k === 'nazev' && puvodni && puvodni !== p.nazev) prepisyPrejmenuj(Z, puvodni, p.nazev);
   aktivniVarianta(ZAK).upraveno = new Date().toISOString();
@@ -1762,6 +1764,50 @@ function rpJazykSet(sekce, i, jaz, pole, v) {
   aktivniVarianta(ZAK).upraveno = new Date().toISOString();
   render();
 }
+/* NZ #869 (J. V. 3. 12. 2026, bod 1): „zobrazit v nabídce samostatně s cenou"
+ * (výchozí ne — cena je v řádku VÝTAHOVÁ ŠACHTA). Ukládá se jen zapnutá. */
+function rpCenaSamostatneSet(sekce, i, v) {
+  const p = vlastniPolozkyArr(sekce)[i];
+  if (!p) return;
+  if (v) p.cenaSamostatne = true; else delete p.cenaSamostatne;
+  aktivniVarianta(ZAK).upraveno = new Date().toISOString();
+  render();
+}
+/* Ruční hodnoty technické specifikace zobrazené šachty (víc šachet: tsVsKontext). */
+function rpTsHodnotyAkt() {
+  try {
+    const vsK = typeof tsVsKontext === 'function' ? tsVsKontext() : null;
+    const ts = vsK ? tsSachtaTechspec(aktivniVarianta(ZAK).data, vsK.i) : TS;
+    return (ts && ts.hodnoty) || {};
+  } catch (e) { return {}; }
+}
+/* NZ #869 bod 2: výběr „zapsat do řádku specifikace" a upozornění, když má
+ * zvolený řádek ruční text (ten má přednost, text položky se netiskne). */
+function rpRadekVolba(r, p, sek, i, dis) {
+  const sekceTs = RP_SEKCE_TS[r.sekce];
+  const radky = (typeof RP_RADKY_TS !== 'undefined' && RP_RADKY_TS[sekceTs]) || [];
+  if (!radky.length) return '';
+  const pole = {};
+  (typeof TECHSPEC_DEF !== 'undefined' ? TECHSPEC_DEF : []).forEach(sk => sk.pole.forEach(x => { pole[x.id] = x.label; }));
+  const zvolen = p.radekTs && rpRadekSymbol(sekceTs, p.radekTs) ? p.radekTs : '';
+  /* revize Fable 3 R1: nabízet jen řádky, které se u téhle šachty tisknou (stejná
+   * pravidla jako nabídka: skladebné můstky, šachta bez opláštění, sekce šachty) */
+  const rS = RP_UI.rS || null;
+  const mSk = !!(rS && rS.mustky && rS.mustky.skladebny);
+  const netiskne = rpRadkyNetisknute({ mustkySk: mSk,
+    bezOpl: typeof nabidkaBezOplasteni === 'function' && !!rS && nabidkaBezOplasteni(rS, Z) });
+  const sekceNe = (sekceTs === 'MŮSTKY MEZI BUDOVOU A OCK' && !mSk) || (RP_UI.vs && RP_SEKCE_SACHTY.indexOf(sekceTs) < 0);
+  const tiskne = id => !sekceNe && netiskne.indexOf(id) < 0;
+  const sel = `<select class="rp-radek-ts"${dis} onchange="vlastniSet('${sek}', ${i}, 'radekTs', this.value)">`
+    + `<option value=""${zvolen ? '' : ' selected'}>— vlastní řádek —</option>`
+    + radky.filter(([id]) => tiskne(id) || id === zvolen)
+      .map(([id]) => `<option value="${esc(id)}"${id === zvolen ? ' selected' : ''}>${esc(pole[id] || id)}${tiskne(id) ? '' : ' (netiskne se)'}</option>`).join('') + '</select>';
+  const rucne = zvolen && rpTsHodnotyAkt()[zvolen] != null;
+  const pozn = (zvolen && !tiskne(zvolen))
+    ? `<span class="note rp-radek-netiskne" style="color:#b45309">⚠ Řádek „${esc(pole[zvolen] || zvolen)}" se u této šachty v nabídce netiskne — položka dostane vlastní řádek.</span>`
+    : rucne ? `<span class="note rp-radek-rucne" style="color:#b45309">⚠ Řádek „${esc(pole[zvolen] || zvolen)}" má ruční text v technické specifikaci — v nabídce se vytiskne ten, text této položky ne (ruční text má přednost).</span>` : '';
+  return `<label class="rp-radek">zapsat do řádku specifikace ${sel}</label>${pozn}`;
+}
 function rpPodRadek(r, NC) {
   if (!r || !r.vlastni || r.kid || !r.sekce || !RP_SEKCE_TS[r.sekce]) return '';
   const edit = jeAdmin() || smiZobrazit('kalk.pridatPolozku');
@@ -1785,6 +1831,8 @@ function rpPodRadek(r, NC) {
     <label class="rp-dodatek">Dodatkový text do cenové nabídky (nepovinné)
       <input type="text" class="rp-dodatek-in" maxlength="2000" value="${esc(p.dodatek || '')}"${dis} onchange="vlastniSet('${sek}', ${i}, 'dodatek', this.value)"></label>
     <span class="note rp-sekce" title="ruční položka se vytiskne vždy, do sekce technické specifikace podle sekce kalkulace">v nabídce: ${esc(RP_SEKCE_TS[r.sekce])}</span>
+    ${rpRadekVolba(r, p, sek, i, dis)}
+    <label class="rp-cena-samostatne" title="Bez zaškrtnutí je cena položky v řádku VÝTAHOVÁ ŠACHTA (položka Můstků v řádku MŮSTKY). Krycí list a smlouva ukazují ruční položky s cenou vždy."><input type="checkbox" class="rp-cena-samostatne-in"${p.cenaSamostatne === true ? ' checked' : ''}${dis} onchange="rpCenaSamostatneSet('${sek}', ${i}, this.checked)"> zobrazit v nabídce samostatně s cenou</label>
     <button class="mini rp-preklad" onclick="rpPrekladToggle('${escJs(klic)}')">překlad EN/DE/FR${pocet ? ' (' + pocet + ')' : ''} ${otevreno ? '▴' : '▾'}</button>
   </div>${jaz}</td></tr>`;
 }
@@ -2602,7 +2650,7 @@ function sirotciKarta(r) {
 function renderOutputs() {
   RC_UI.vykresleno = new Set();   // řádek ruční ceny (#561) jen pod prvním řádkem s danou cestou
   let r, rS;
-  try { r = vypocetAkt(); rS = (typeof vsKalkVysledek === 'function') ? vsKalkVysledek(r) : r; }
+  try { r = vypocetAkt(); rS = (typeof vsKalkVysledek === 'function') ? vsKalkVysledek(r) : r; RP_UI.rS = rS; RP_UI.vs = !!(r && Array.isArray(r.sachty) && r.sachty.length); }
   catch (e) {
     const elS = document.getElementById('kalk-souhrn'); if (elS) elS.innerHTML = '';
     document.getElementById('outputs').innerHTML = `<div class="card"><div class="body neg">Chyba výpočtu: ${esc(e.message)}</div></div>`; return; }

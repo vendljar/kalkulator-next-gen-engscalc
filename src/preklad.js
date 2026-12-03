@@ -48,6 +48,13 @@ const PREKLAD = {
   "V. TERMÍNY REALIZACE": ["V. INSTALLATION SCHEDULE", "V. INSTALLATIONSZEITPLAN", "V. CALENDRIER DE RÉALISATION"],
   "VI. PŘEDÁNÍ DÍLA": ["VI. HANDOVER OF COMPLETE INSTALLATION",
     "VI. ÜBERGABE DER KOMPLETTEN INSTALLATION", "VI. REMISE DE L’OUVRAGE"],
+  /* NZ #869 (J. V. 3. 12. 2026): kapitola VI. ZÁRUKA nabídky OCK — jen nabídka
+   * neodeslaná a odeslaná po NZ (značka nzTisk); v SLOVNIK_PRIDANA_HESLA, takže
+   * dotisk starší nabídky nehlásí změněný slovník. Znění reviduje poradce. */
+  "VI. ZÁRUKA": ["VI. WARRANTY", "VI. GEWÄHRLEISTUNG", "VI. GARANTIE"],
+  "Záruka na dílo": ["Warranty on the work", "Gewährleistung für das Werk", "Garantie de l’ouvrage"],
+  "od předání a převzetí díla": ["from the handover and acceptance of the work", "ab Übergabe und Abnahme des Werks",
+    "à compter de la remise et de la réception de l’ouvrage"],
   "DOLOŽKY": ["CLAUSES", "KLAUSELN", "CLAUSES"],
   /* Smlouva o dílo v cizím jazyce (#157, 17. 10. 2026) — hodnoty, které do
    * přeložené šablony SoD skládá aplikace: řádky seznamu splátek SoD

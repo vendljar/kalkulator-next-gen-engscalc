@@ -64,6 +64,97 @@ function rpKotva(sekceTs, symboly) {
   return k.find(s => symboly.has(s)) || null;
 }
 
+/* NZ #869 (J. V. 3. 12. 2026, bod 2): ŘÁDKY SPECIFIKACE, do kterých smí ruční
+ * položka zapsat svůj text („zapsat do řádku specifikace"). Jen řádky, které
+ * nabídka tiskne: id pole technické specifikace → symbol Wordu. Sekce MŮSTKY
+ * jen ve skladebném modelu, PROJEKČNÍ… jen u jedné šachty (rozhoduje
+ * rpRozdelDoRadku podle kontextu). */
+const RP_RADKY_TS = {
+  'KONSTRUKČNÍ ŘEŠENÍ ŠACHTY': [['typKonstrukce', 'TS_TYP_KONSTRUKCE'], ['svisleNosne', 'TS_SVISLE_NOSNE'],
+    ['profilSloupku', 'TS_PROFIL_SLOUPKU'], ['vodorovneNosne', 'TS_VODOROVNE_NOSNE'], ['roztecPricniku', 'TS_ROZTEC'],
+    ['profilPricniku', 'TS_PROFIL_PRICNIKU'], ['kotveniPoloha', 'TS_KOTVENI_POLOHA'], ['kotveniTyp', 'TS_KOTVENI_TYP'],
+    ['portalyProstor', 'TS_PORTALY_PROSTOR'], ['portalyCleneni', 'TS_PORTALY_CLENENI'], ['povrchovaUprava', 'TS_POVRCH_UPRAVA'],
+    ['haky', 'TS_HAKY'], ['strecha', 'TS_STRECHA'], ['pozarni', 'TS_POZARNI']],
+  'OPLÁŠTĚNÍ ŠACHTY': [['typOplasteni', 'TS_TYP_OPLASTENI'], ['materialOplasteni', 'TS_MATERIAL_OPLASTENI'],
+    ['povrchOplasteni', 'TS_POVRCH_OPLASTENI'], ['oplasteniCela', 'TS_OPLASTENI_CELA'], ['rozsahOplasteni', 'TS_ROZSAH_OPLASTENI'],
+    ['oplasteniNadsvetliku', 'TS_OPLASTENI_NADSVETLIKU'], ['umisteniOplasteni', 'TS_UMISTENI_OPLASTENI'],
+    ['kotveniOplasteni', 'TS_KOTVENI_OPLASTENI'], ['parametryKotvy', 'TS_PARAMETRY_KOTVY'], ['napojeniDveri', 'TS_NAPOJENI_DVERI']],
+  'DOPLŇKOVÉ KONSTRUKCE': [['montazniNosnik', 'TS_MONTAZNI_NOSNIK'], ['pripravaKotveni', 'TS_PRIPRAVA_KOTVENI'],
+    ['prosklenaPricka', 'TS_PROSKLENA_PRICKA'], ['odvetrani', 'TS_ODVETRANI'], ['prosklenaStriska', 'TS_PROSKLENA_STRISKA'],
+    ['podchoziOck', 'TS_PODCHOZI_OCK'], ['mustky', 'TS_MUSTKY'], ['prechodovePlechy', 'TS_PRECHODOVE_PLECHY']],
+  'MŮSTKY MEZI BUDOVOU A OCK': [['mustkyRozmer', 'TS_MUSTKY_ROZMER'], ['mustkyPodlaha', 'TS_MUSTKY_PODLAHA'],
+    ['mustkyZabradli', 'TS_MUSTKY_ZABRADLI'], ['mustkyKotveni', 'TS_MUSTKY_KOTVENI'], ['mustkySloupy', 'TS_MUSTKY_SLOUPY']],
+  'PROJEKČNÍ A PŘÍPRAVNÉ PRÁCE': [['sken3d', 'TS_SKEN3D'], ['vystupZamereni', 'TS_VYSTUP_ZAMERENI'],
+    ['dilenskaDok', 'TS_DILENSKA_DOK'], ['statika', 'TS_STATIKA']],
+};
+/* symbol Wordu řádku `id` cílové sekce (null = řádek do sekce nepatří) */
+function rpRadekSymbol(sekceTs, id) {
+  const x = (RP_RADKY_TS[sekceTs] || []).find(a => a[0] === id);
+  return x ? x[1] : null;
+}
+/* Text ruční položky do cizího řádku: „množství jednotka, dodatek" (vzor CN-0457). */
+function rpTextDoRadku(p, L, P) {
+  const tr_ = typeof P === 'function' ? P : (t => t);
+  const dod = p.dodatek ? rpText(p, 'dodatek', L, P) : '';
+  return rpCislo(p.mnozstvi) + ' ' + tr_(p.jednotka) + (dod ? ', ' + dod : '');
+}
+/* ROZDĚLENÍ RUČNÍCH POLOŽEK (NZ #869, bod 2) jedné šachty:
+ *   doRadku  { id: [položky] } — text se propíše do řádku specifikace;
+ *   prepsane [položky] — cílový řádek má RUČNÍ text ve specifikaci: ten má
+ *            přednost, text položky se netiskne a vlastní řádek nevznikne;
+ *   vlastni  [položky] — vlastní řádek jako dosud (bez volby, nebo řádek,
+ *            který šablona Wordu nemá / kontext nepovoluje).
+ * `hodnoty` = ruční hodnoty specifikace šachty (TS.hodnoty), `symboly` =
+ * symboly šablony Wordu (bez šablony = online, všechny řádky), `o.sekce` =
+ * povolené sekce (víc šachet: jen sekce šachty), `o.mustkySekce` = tiskne se
+ * sekce MŮSTKY (skladebný model). */
+/* Revize Fable 3 R1: ŘÁDKY, KTERÉ SE U ŠACHTY NETISKNOU — souhrnný řádek MŮSTKY
+ * v Doplňkových konstrukcích u skladebných můstků (má vlastní sekci) a celý blok
+ * OPLÁŠTĚNÍ ŠACHTY u šachty bez opláštění (#800: jen „bez opláštění“). Položka
+ * s takovým řádkem dostane vlastní řádek. `k` = { mustkySk, bezOpl }. */
+function rpRadkyNetisknute(k) {
+  k = k || {};
+  const out = [];
+  if (k.mustkySk) out.push('mustky');
+  if (k.bezOpl) (RP_RADKY_TS['OPLÁŠTĚNÍ ŠACHTY'] || []).forEach(a => out.push(a[0]));
+  return out;
+}
+/* Kontrola po sestavení symbolů (R1, pojistka): položka zapsaná do řádku, jehož
+ * hodnota v symbolech `ph` její text nenese (řádek se vyprázdnil nebo přepsal),
+ * se vrátí do `vlastni` — v dokumentu tak je vždy právě jednou. */
+function rpOverDoRadku(rozdel, ph, L, P) {
+  const out = { doRadku: {}, prepsane: rozdel.prepsane, vlastni: rozdel.vlastni.slice() };
+  Object.keys(rozdel.doRadku || {}).forEach(id => rozdel.doRadku[id].forEach(p => {
+    const sym = rpRadekSymbol(p.sekceTs, id);
+    if (sym && String((ph || {})[sym] == null ? '' : ph[sym]).indexOf(rpTextDoRadku(p, L, P)) >= 0)
+      (out.doRadku[id] = out.doRadku[id] || []).push(p);
+    else out.vlastni.push(p);
+  }));
+  return out;
+}
+function rpRozdelDoRadku(polozky, hodnoty, symboly, o) {
+  o = o || {};
+  const h = hodnoty || {};
+  const out = { doRadku: {}, prepsane: [], vlastni: [] };
+  const netiskne = Array.isArray(o.netiskne) ? o.netiskne : [];
+  (polozky || []).forEach(p => {
+    const sym = p.radekTs ? rpRadekSymbol(p.sekceTs, p.radekTs) : null;
+    const lze = !!sym && netiskne.indexOf(p.radekTs) < 0 && (!o.sekce || o.sekce.indexOf(p.sekceTs) >= 0)
+      && (p.sekceTs !== 'MŮSTKY MEZI BUDOVOU A OCK' || !!o.mustkySekce)
+      && (!symboly || !symboly.size || symboly.has(sym));
+    if (!lze) { out.vlastni.push(p); return; }
+    if (h[p.radekTs] != null) { out.prepsane.push(p); return; }
+    (out.doRadku[p.radekTs] = out.doRadku[p.radekTs] || []).push(p);
+  });
+  return out;
+}
+/* Hodnota řádku s propsanými položkami: předvyplnění (je-li) + „; " + texty. */
+function rpHodnotaRadku(zaklad, polozky, L, P) {
+  const t = (polozky || []).map(p => rpTextDoRadku(p, L, P)).join('; ');
+  const z = String(zaklad == null ? '' : zaklad);
+  return /^\s*[-–—]?\s*$/.test(z) ? t : z + '; ' + t;
+}
+
 function rpJednotka(p) { return (p && RP_JEDNOTKY.indexOf(p.jednotka) >= 0) ? p.jednotka : 'ks'; }
 
 /* zdrojový záznam ruční položky v zadání (starší soubory: volitelneVlastni) */
@@ -106,6 +197,10 @@ function rucniPolozkyVysledku(r, Z) {
       dodatek: String(src.dodatek == null ? '' : src.dodatek).trim(),
       jazyky: (src.jazyky && typeof src.jazyky === 'object' && !Array.isArray(src.jazyky)) ? src.jazyky : {},
       sMarzi: +sMarzi || 0,
+      /* NZ #869 (J. V. 3. 12. 2026): volby položky — cena samostatně v nabídce
+       * (výchozí ne) a řádek specifikace, do kterého se text propíše. */
+      cenaSamostatne: src.cenaSamostatne === true,
+      radekTs: (typeof src.radekTs === 'string' && rpRadekSymbol(RP_SEKCE_TS[sekce], src.radekTs)) ? src.radekTs : '',
     });
   };
   Object.keys(r.sekce).forEach(k => {
@@ -243,5 +338,5 @@ function rpCeskeVCiziNabidce(polozky, L, trStavFn) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { RP_RADEK_HRUBE, rpRadekHrube, rpPomerPrepsany, RP_JEDNOTKY, RP_SEKCE_TS, RP_SEKCE_KALK, RP_SEKCE_SACHTY, RP_KOTVY, rpKotva, rpJednotka, rpZdroj,
+  module.exports = { RP_RADKY_TS, rpRadekSymbol, rpRadkyNetisknute, rpOverDoRadku, rpTextDoRadku, rpRozdelDoRadku, rpHodnotaRadku, RP_RADEK_HRUBE, rpRadekHrube, rpPomerPrepsany, RP_JEDNOTKY, RP_SEKCE_TS, RP_SEKCE_KALK, RP_SEKCE_SACHTY, RP_KOTVY, rpKotva, rpJednotka, rpZdroj,
     rucniPolozkyVysledku, rpText, rpRadekTs, rpRadkyWord, rpRozpisCeny, rpKryciText, rpCeskeVCiziNabidce, rpChybiVeWordu };

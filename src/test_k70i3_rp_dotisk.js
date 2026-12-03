@@ -43,10 +43,12 @@ const J = JSON.parse(fs.readFileSync(path.join(__dirname, 'jekly.json'), 'utf8')
 const kop = x => JSON.parse(JSON.stringify(x));
 
 const ZAD = { prejezd: 3.3, zdvih: 12, prohluben: 1.2, sirka: 1.6, hloubka: 2.1, nastupiste: 4, typSachty: 'exteriérová' };
+/* NZ #869: rozpis ceny (tvar RP) jen u položky „zobrazit v nabídce samostatně s cenou" —
+ * sada K70-I3 ho ověřuje se zapnutou volbou. */
 const RUCNI = () => ({
-  oplasteni: [{ nazev: 'Oplechování atiky', mnozstvi: 3, cena: 900, jednotka: 'm²', dodatek: 'pozink lakovaný RAL 7016' }],
-  volitelne: [{ nazev: 'Stříška nad vstupem', mnozstvi: 1, cena: 56000 }],
-  rezie: [{ nazev: 'Doprava jeřábem', mnozstvi: 1, cena: 8000, jednotka: 'kpl' }],
+  oplasteni: [{ nazev: 'Oplechování atiky', mnozstvi: 3, cena: 900, jednotka: 'm²', dodatek: 'pozink lakovaný RAL 7016', cenaSamostatne: true }],
+  volitelne: [{ nazev: 'Stříška nad vstupem', mnozstvi: 1, cena: 56000, cenaSamostatne: true }],
+  rezie: [{ nazev: 'Doprava jeřábem', mnozstvi: 1, cena: 8000, jednotka: 'kpl', cenaSamostatne: true }],
 });
 const JMENA = /OPLECHOVÁNÍ ATIKY|STŘÍŠKA NAD VSTUPEM|DOPRAVA JEŘÁBEM|Oplechování atiky|Stříška nad vstupem|Doprava jeřábem/i;
 function zakazka(o) {
