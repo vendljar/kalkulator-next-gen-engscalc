@@ -8,8 +8,11 @@
 - Zastaralé řádky v PREDAVKA integrace (oddíl „Čeká na J. V.“: token na test, pole DIČ, #553 čeká na pole;
   „Trvalé pokyny“: odkaz na staré sezení integrace session_01HpevFD8dLfB4Keo5veExeG) — upozorněn J. V., opraví
   koordinace.
-- Čeká na J. V.: pokyn #850 + #857 do main, pak C3–C8; rozhodnutí KL-I1 a limit smluvních pokut (0 = bez limitu);
-  úklid TEST záznamů.
+- **Rozhodnutí J. V. 3. 12.:** KL-I1 — automatizace splátek / splatnosti při založení dealu je vypnutá (nic dalšího);
+  limit smluvních pokut zůstává 0 = bez limitu. Zpráva koordinaci (rozhodnutí + zastaralé řádky) je
+  v `podklady/ZPRAVA_KOORDINACI_2026-12-03.md`; poslat přímo nešlo (cloudové sezení nesmí doručovat jinému
+  sezení) — J. V. ji vloží do koordinace.
+- Čeká na J. V.: pokyn #850 + #857 do main, pak C3–C8; úklid TEST záznamů.
 
 ---
 
