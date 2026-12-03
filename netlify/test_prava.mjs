@@ -1627,6 +1627,26 @@ console.log('\n===== #341 (B71): MINIMÁLNÍ MARŽE U SLEVY HLÍDÁ SERVER =====
   test('revize SM8 R1: po poklesu pod mez změnou zadání sleva čeká a neplatí (dřív 200 a platila)',
     odpZO.status === 200 && slO.stav === 'čeká na schválení' && !globalThis.slevaPlati(slO) && slO.podMezi === true,
     odpZO.status + ' ' + JSON.stringify(slO));
+  /* Revize SM8 D1: neaktuální prohlížeč vytiskne nabídku se schválením, které
+   * pokles pod mez nekryje, a uloží nový zámek se „schváleno“ → 409, nic se
+   * neuloží (zámek na serveru není). Bez nového zámku tiché „čeká“ (viz výš). */
+  const d1Z = zakazkaCislo('2026 - OPR - CN - 0967');
+  d1Z.varianty[0].data.sleva = { ...auto(pR1), role: 'Obchodník', stav: 'čeká na schválení' };
+  await post(zakazky, 'http://x/api/zakazky', { zakazka: d1Z }, cObch);
+  const d1S = (await (await get(zakazky, 'http://x/api/zakazky?soubor=2026-OPR-CN-0967.json', cAdmin)).json()).zakazka;
+  Object.assign(d1S.varianty[0].data.sleva, { stav: 'schváleno', schvalenoProc: pR1, schvalil: 'já' });
+  await post(zakazky, 'http://x/api/zakazky', { zakazka: d1S }, UCTY['Vedoucí'].cookie);
+  const d1V = (await (await get(zakazky, 'http://x/api/zakazky?soubor=2026-OPR-CN-0967.json', cAdmin)).json()).zakazka;
+  d1V.varianty[0].data.ock.zadani.zdvih = zdR1;     // změna zadání pod mez, prohlížeč stav nepřepočítal
+  zamkniJakoAplikace(d1V, d1V.varianty[0], { typ: 'nabidka', kdy: new Date().toISOString(), kdo: 'Obchodník D1' });
+  const odpD1 = await post(zakazky, 'http://x/api/zakazky', { zakazka: d1V }, cObch);
+  const teloD1 = await odpD1.json();
+  const poD1 = (await (await get(zakazky, 'http://x/api/zakazky?soubor=2026-OPR-CN-0967.json', cAdmin)).json()).zakazka;
+  test('revize SM8 D1: tisk (nový zámek) se schválením, které pokles pod mez nekryje → 409 a věta o mezi',
+    odpD1.status === 409 && /klesla pod mez/.test(teloD1.chyba || ''), odpD1.status + ' ' + JSON.stringify(teloD1));
+  test('revize SM8 D1: po 409 zámek na serveru není a schválení i zadání zůstaly',
+    !(poD1.varianty[0].zamek && poD1.varianty[0].zamek.zamceno) && poD1.varianty[0].data.sleva.stav === 'schváleno'
+    && poD1.varianty[0].data.ock.zadani.zdvih !== zdR1, JSON.stringify([poD1.varianty[0].zamek, poD1.varianty[0].data.sleva.stav]));
   /* Zpět na nastavení sady B2 (minimum vypnuté, ukázkové stropy): další sady
    * ukládají slevu 6 % nad zkušebním ceníkem a prověřují jiné věci než marži. */
   await post(program, 'http://x/api/program',

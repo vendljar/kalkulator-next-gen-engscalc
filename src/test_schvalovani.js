@@ -686,6 +686,17 @@ console.log('\n--- SM8 #864: mez marže ---');
   schvalovaniServerKontrola(noA2, noA3, OBCH, NAST, pod);
   test('revize SM8 R1 server: auto, které už pod mezí bylo, obchodník uložením nezmění',
     noA3.varianty[0].data.sleva.stav === SCHV_AUTO, JSON.stringify(noA3.varianty[0].data.sleva));
+  /* D1: nový zámek (tisk) se slevou, kterou by server vrátil na „čeká“ → 409 */
+  const noNZ = JSON.parse(JSON.stringify(ulN)); noNZ.varianty[0].zamek = { zamceno: true };
+  r = schvalovaniServerKontrola(ulN, noNZ, OBCH, NAST, pod);
+  test('revize SM8 D1 server: tisk se schválením, které pokles nekryje → 409',
+    r.ok === false && r.status === 409 && /klesla pod mez/.test(r.chyba), JSON.stringify(r));
+  const noAZ = JSON.parse(JSON.stringify(ulA)); noAZ.varianty[0].zamek = { zamceno: true };
+  r = schvalovaniServerKontrola(ulA, noAZ, OBCH, NAST, pod);
+  test('revize SM8 D1 server: tisk s auto vedoucího spadlým pod mez → 409', r.ok === false && r.status === 409, JSON.stringify(r));
+  const noOb = JSON.parse(JSON.stringify(ulN)); noOb.varianty[0].zamek = { zamceno: true };
+  r = schvalovaniServerKontrola(ulN, noOb, OBCH, NAST, pod, { obnova: true });
+  test('revize SM8 D1 server: obnova ze zálohy se zámkem 409 nedostane (posuzuje se kopie)', r.ok === true, JSON.stringify(r));
   /* R3: příznaky razí server */
   const zr3 = zakSe({ ...slevaDefault(), procenta: NAD_STROP, stav: SCHV_CEKA });
   schvalovaniServerKontrola(null, zr3, OBCH, NAST, pod);

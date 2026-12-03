@@ -52,6 +52,11 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
     prohlížeč `overit_schvalovani` 71/0 (R2, R4). Mutace revize: +8 (chycené 8/8; kontrola před tiskem patří mutacím jádra).
   - Kolo po opravách (ef613c4) `--bez-mutaci --zmenene origin/test --proti origin/test`: ZELENÁ ČÁST — sady 604/0
     (prohlížeč 108/0), hodiny 496/0, mutace jádra 141/141, serveru 242/242, statické 15/15, porovnání SHODA 401/401.
+- **Dorevize Fable 3 — D1** (verdikt „sloučit po opravě D1“): uložení, které variantu právě zamyká (tisk nabídky),
+  se slevou, kterou by server vrátil na „čeká“ (schválení pokles pod mez nekryje, nebo auto spadlé pod mez), server
+  odmítne celé kódem 409 („Sleva od schválení klesla pod mez — obnovte stránku…“) a nic neuloží ani nezamkne. Tiché
+  přepnutí na „čeká“ zůstává jen pro uložení bez nového zámku; obnova ze zálohy 409 nedostane. Testy: `test_prava`
+  (tisk → 409, zámek na serveru není; pojistka: před opravou 200 a zámek uložen), `test_schvalovani` +3. Mutace D1 +3.
 
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 

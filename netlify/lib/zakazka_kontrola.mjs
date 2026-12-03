@@ -741,8 +741,9 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
   const cil = obnova ? JSON.parse(JSON.stringify(zak)) : zak;
   /* SM8 #864: pod mezí marže rozhoduje jen vedení — mez počítá server jádrem. */
   const podMez = (v, cast) => SCHV.schvalovaniMezCasti(v, JEKLY, cast, slevyNast);
-  const rozhodnuti = SCHV.schvalovaniServerKontrola(staraPorovnani, cil, relace, slevyNast, podMez);
-  if (!rozhodnuti.ok) return odmitni(403, veta(rozhodnuti.chyba));
+  const rozhodnuti = SCHV.schvalovaniServerKontrola(staraPorovnani, cil, relace, slevyNast, podMez, { obnova });
+  /* Revize SM8 D1: tisk (nový zámek) se slevou, kterou schválení už nekryje → 409, nic se neuloží. */
+  if (!rozhodnuti.ok) return odmitni(rozhodnuti.status || 403, veta(rozhodnuti.chyba));
   /* Minimální marže u platné slevy (#341, B71): strop role nestačí, marži
    * přepočítá server týmž jádrem jako prohlížeč. */
   const marze = SCHV.schvalovaniServerMarze(staraPorovnani, zak, JEKLY, slevyNast);

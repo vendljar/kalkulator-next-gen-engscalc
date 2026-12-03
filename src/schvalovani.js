@@ -545,8 +545,9 @@ function schvalovaniKdyBlizko(kdy, ted) {
 const SCHV_ROZHODNUTI_POLE = ['stav', 'schvalenoProc', 'schvalil', 'schvalilKdy', 'schvalilEmail', 'schvalilRole',
                               'schvalenoPodMezi', 'schvalenoZtrata',
                               'zamitnutoProc', 'zamitl', 'zamitlKdy', 'zamitlEmail', 'zamitnutoDuvod'];
-function schvalovaniServerKontrola(stara, nova, relace, nast, podMez) {
+function schvalovaniServerKontrola(stara, nova, relace, nast, podMez, opts) {
   relace = relace || {};
+  opts = opts || {};
   const role = relace.role || '';
   const jmeno = (relace.jmeno || relace.email || '') + (role ? ' (' + role + ')' : '');
   const stare = (stara && Array.isArray(stara.varianty)) ? stara.varianty : [];
@@ -562,6 +563,14 @@ function schvalovaniServerKontrola(stara, nova, relace, nast, podMez) {
     const sv = stare.find(x => x && x.id === v.id);
     /* Odeslaná (zamčená) varianta je doklad — mez se u ní nepřepočítává. */
     const zamcenaDriv = !!(sv && sv.zamek && sv.zamek.zamceno);
+    /* Revize SM8 D1: uložení, které variantu právě zamyká (tisk nabídky), se
+     * slevou, kterou by server vrátil na „čeká“, se odmítne celé (409) — jinak
+     * by odešla nabídka se slevou a v datech zůstala zamčená varianta se slevou,
+     * která neplatí. Tiché přepnutí na „čeká“ jen u uložení bez nového zámku.
+     * Obnova ze zálohy je doklad a posuzuje se jen kopie. */
+    const novyZamek = !zamcenaDriv && !!(v.zamek && v.zamek.zamceno) && !opts.obnova;
+    const D1_CHYBA = 'Sleva od schválení klesla pod mez — obnovte stránku (F5) a slevu nechte znovu posoudit; '
+      + 'nabídka se slevou se neuložila ani nezamkla.';
     /* Pod mezí marže (SM8 #864) — počítá se líně, jen když je potřeba;
      * `spocteno` = server marži opravdu spočítal (jinak jen bezpečný odhad). */
     const mezCache = {};
@@ -605,7 +614,10 @@ function schvalovaniServerKontrola(stara, nova, relace, nast, podMez) {
          * neplatí a žádost znovu čeká — i když prohlížeč poslal „schváleno". */
         if (sl.stav === SCHV_SCHVALENO && p > 0 && !zamcenaDriv && typeof podMez === 'function') {
           const m = mezInfo();
-          if (m.spocteno && !schvalovaniSchvaleniKryje(sl, m.pod, m.ztrata)) { sl.stav = SCHV_CEKA; smazRozhodnuti(); }
+          if (m.spocteno && !schvalovaniSchvaleniKryje(sl, m.pod, m.ztrata)) {
+            if (novyZamek) return { ok: false, status: 409, chyba: D1_CHYBA };
+            sl.stav = SCHV_CEKA; smazRozhodnuti();
+          }
         }
         continue;
       }
@@ -681,6 +693,7 @@ function schvalovaniServerKontrola(stara, nova, relace, nast, podMez) {
         const m = mezInfo();
         if (m.spocteno && ((m.ztrata && !ulozene.ztrata && !schvalovaniRoleZtrata(role))
             || (m.pod && !ulozene.podMezi && !schvalovaniRolePodMezi(role)))) {
+          if (novyZamek) return { ok: false, status: 409, chyba: D1_CHYBA };
           sl.stav = SCHV_CEKA; smazRozhodnuti();
           continue;
         }
