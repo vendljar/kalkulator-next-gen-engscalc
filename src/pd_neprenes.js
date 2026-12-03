@@ -139,7 +139,7 @@ function _pnKontejner(zak) {
   return c;
 }
 function _pnUloz(zak, c) {
-  if (!c.zaznamy.length && !c.stopy.length && !c.prepojeno && !c.n) delete zak[PN_POLE];
+  if (!c.zaznamy.length && !c.stopy.length && !c.prepojeno && !c.znacka && !c.n) delete zak[PN_POLE];
   else {
     const o = { n: c.n, zaznamy: c.zaznamy, stopy: c.stopy };
     if (c.prepojeno) o.prepojeno = c.prepojeno;
@@ -276,7 +276,9 @@ function pdNeprenesKandidati(zak, ted, ctx) {
   const od = Number.isFinite(+x.od) ? +x.od : Infinity;
   const deal = _pnDeal(zak.pdDealId);
   const c = _pnKontejner(zak);
-  const existuje = (klic) => c.zaznamy.some(z => pdNeprenesKlic(z) === klic);
+  /* Záznam téhož klíče (i uzavřený) odvozený spouštěč nezopakuje — ale jen pro
+   * TENTÝŽ deal (nebo záznam bez dealu): po přepojení (U4) platí nový deal. */
+  const existuje = (klic) => c.zaznamy.some(z => pdNeprenesKlic(z) === klic && (!z.deal || z.deal === deal));
   const prepojeno = c.prepojeno && c.prepojeno.deal === deal ? Date.parse(c.prepojeno.kdy) : NaN;
   const zaklad = (t) => (Number.isFinite(prepojeno) ? Math.max(t, prepojeno) : t);
   const posud = (t, udaj) => {
