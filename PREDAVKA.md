@@ -1,3 +1,18 @@
+# Předávka — 3. 12. 2026: stav integrace Pipedrive, větev `claude/eager-carson-1xznt2` (jen dokumentace)
+
+- Ostrý web engscalc v2.12.5 (main, nasazeno 3. 12.): kód Pipedrive včetně KLP (#844–#848, opravy KL-N1/N2) je
+  tam, ale `PIPEDRIVE_ZAPIS` vypnutý a `POST /api/pd/webhook` bez klíče → 503 (klíč na engscalc není) — ostrý
+  provoz neběží; zapnout s #850 a #857 (PREDAVKA integrace 3. 12.).
+- Test v3.12.2 = integrace s #850 (číslo nabídky a SoD z čísla dealu). #857 PN čeká na dávku PN1. #835 B/C v1.12.1.
+  #830 a #826 po main. `PIPEDRIVE_SPUSTENI.md` je stav k 25. 11. (neaktualizovaný: C1/C2 mezitím pokročily).
+- Zastaralé řádky v PREDAVKA integrace (oddíl „Čeká na J. V.“: token na test, pole DIČ, #553 čeká na pole;
+  „Trvalé pokyny“: odkaz na staré sezení integrace session_01HpevFD8dLfB4Keo5veExeG) — upozorněn J. V., opraví
+  koordinace.
+- Čeká na J. V.: pokyn #850 + #857 do main, pak C3–C8; rozhodnutí KL-I1 a limit smluvních pokut (0 = bez limitu);
+  úklid TEST záznamů.
+
+---
+
 # Předávka — 1. 12. 2026: výsledek testu KL → Pipedrive, větev `claude/eager-carson-1xznt2` (jen dokumentace)
 
 - Testovací sezení session_018mwHQJ3F2NkTiAFexsHgca dokončilo 30. 11. (`claude/testovani-kl-pipedrive`,
