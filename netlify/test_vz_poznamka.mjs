@@ -277,23 +277,22 @@ let Z2, ID2;
   test('6 bez dealu: nic', (await uloz(sVz(null))).pdPoznamkaZakaznici === undefined && pozadavkyNotes().length === req);
 }
 
-/* MD5 (3. 12. 2026): pravidlo TEST (KLP2) ověřuje při PRVNÍM uložení s dealem název
- * dealu v Pipedrive a při výpadku uložení odmítne (502, fail-closed). Oddíl 7 hlídá,
- * že selhání POZNÁMEK dealu uložení nezastaví — deal se proto uloží ještě před
- * výpadkem (bez dalších zákazníků a šachet = bez poznámek), zbytek až při výpadku. */
-async function sVzDealemPredVypadkem(dealId, volby = {}) {
-  const z = sVz(dealId, volby);
-  const z0 = kopie(z);
-  delete z0.dalsiZakaznici; delete z0.vzRidici; z0.varianty[0].data.ock.dalsi = [];
-  const t = await uloz(z0);
-  if (t.status !== 200 || t.pdPoznamka === 'zalozeno' || t.pdPoznamkaZakaznici === 'zalozeno') throw new Error('příprava s dealem ' + JSON.stringify(t));
-  z.uloRazitko = z0.uloRazitko;
-  return z;
+/* Pravidlo TEST (KLP2, koordinace 3. 12. 2026): uložení se ZMĚNOU dealu si přečte název dealu a při výpadku
+ * Pipedrive skončí 502. Zakázka se proto s dealem uloží před výpadkem a poznámky z toho uložení se odstraní
+ * (Pipedrive i zakázka) — výpadek pak potká první zápis poznámek jako dřív. */
+async function sDealemPredVypadkem(z, deal) {
+  const t = await uloz(z);
+  if (t.status !== 200) throw new Error('příprava ' + JSON.stringify(t));
+  const u = ulozeno(t.soubor);
+  delete u.pdPoznamkaSachty; delete u.pdPoznamkaZakaznici; pamet.set('zakazky/z/' + t.soubor, JSON.stringify(u));
+  const P = SIM.pdSimStav().data.poznamky || [];
+  for (let i = P.length - 1; i >= 0; i--) if (P[i].deal_id === deal) P.splice(i, 1);
 }
 
 /* 7) výpadek, strop, časový limit, společný rozpočet */
 {
-  const z = await sVzDealemPredVypadkem(dealy[8]);
+  const z = sVz(dealy[8]);
+  await sDealemPredVypadkem(z, dealy[8]);
   /* BZ (B235): první zápis do dealu nejdřív deal přečte (ověření vazby) —
    * počítají se všechny požadavky do Pipedrive: čtení organizace dealu (VZ T1)
    * a čtení dealu k ověření, každé jednou, bez opakování a bez zápisu. */
@@ -304,7 +303,7 @@ async function sVzDealemPredVypadkem(dealId, volby = {}) {
   SIM.pdSimNastav({ scenar: '' });
   test('7 výpadek: uloženo, stav chyba, varování, bez id, jediný požadavek', t.status === 200 && t.pdPoznamkaZakaznici === 'chyba'
     && /Seznam dalších zákazníků se do poznámky dealu v Pipedrive nezapsal/.test(t.varovani || '') && ulozeno(t.soubor).pdPoznamkaZakaznici === undefined
-    && kolik === 2 && !SIM.pdSimStav().pozadavky.slice(pred).some(x => !/^GET /.test(x)), { kolik, poz: SIM.pdSimStav().pozadavky.slice(pred) });
+    && kolik >= 1 && kolik <= 2 && !SIM.pdSimStav().pozadavky.slice(pred).some(x => !/^GET /.test(x)), { kolik, poz: SIM.pdSimStav().pozadavky.slice(pred) });   // organizace dealu známá z přípravy (pravidlo TEST) → jen ověření dealu
   z.nazevAkce = 'TEST VZ-E5 po výpadku';
   const t2 = await uloz(z);
   test('7 další uložení zápis zopakuje', t2.pdPoznamkaZakaznici === 'zalozeno' && notes().filter(x => x.deal_id === dealy[8]).length === 1, t2.pdPoznamkaZakaznici);
@@ -320,7 +319,8 @@ async function sVzDealemPredVypadkem(dealId, volby = {}) {
     && (await G.__TEST_ULOZISTE('pd_cache').cti('strop:poznamka:deal:' + dealy[8])) === null, s);
   /* visi: obě poznámky hlásí chybu a celé uložení se vejde do rozpočtu */
   await vypinac({ viceSachet: true });
-  const z2 = await sVzDealemPredVypadkem(dealy[9], { sachty: true });
+  const z2 = sVz(dealy[9], { sachty: true });
+  await sDealemPredVypadkem(z2, dealy[9]);
   SIM.pdSimNastav({ scenar: 'visi' });
   const t0 = Date.now();
   const t3 = await uloz(z2);

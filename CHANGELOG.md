@@ -18,15 +18,12 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   v hlavičce PROJ) nejsou pro ostatní role v Přehledu cenových nabídek, v okně Načíst zakázku / Zakázky online ani
   v nabídce zákazníků; přímý odkaz jim vrátí „Kalkulaci TEST (číslo TEST-…) otevře jen administrátor.“ (403).
   Testovací web je ukazuje všem.
-- **Testy pravidla TEST (KLP2):** doplněny dva chybějící případy (testovací web: ostrá kalkulace × ostrý deal → 409;
-  ruční deal TEST u uložené ostré kalkulace → 409) — dvě mutace [KLP2] je dřív nezachytily.
 - **Kolo s `--zmenene` (#870, svěřené MD5-1):** `KNG_MUTACE_ZMENENE` dostanou jen kroky mutací; testy mutačního
   nástroje v kroku sad už nepadají.
 - Testy: `netlify/test_868_test_jen_admin.mjs` (15), `test_nav_bc.mjs` +8, `test_kolo_zmenene.sh` +3; upravené
-  `test_mutace.mjs`, `test_nav_a_navazani.mjs`, `test_c5_test_sada.mjs`, `test_vsd_pd_poznamka.mjs`, `test_vz_poznamka.mjs`
-  (svěřené MD5-2). Mutace [MD5] server 6.
+  `test_mutace.mjs`, `test_nav_a_navazani.mjs`, `test_c5_test_sada.mjs`. Mutace [MD5] server 6.
 
-## KLP2 (verzi přidělí koordinace) — #850 N1–N3, NAV-B, K73-N1 (#858), K73-N2 (#859), větev claude/klp2
+## v3.12.7 — KLP2 — #850 N1–N3, NAV-B, K73-N1 (#858), K73-N2 (#859), větev claude/klp2
 
 - **Číslo z dealu jen webhookem nebo správcem vazby (#850 N1/N2, J. V. 3. 12.):** obchodník přes uložení zakázky
   nové číslo `ŘADA-CN-n` nezaloží ani nepřejmenuje (409 s větou), správce vazby (administrátor, vedoucí, B284) jen
@@ -60,7 +57,9 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   `src/test_klp_n1_prodej_cteni.js` +7 (R1); mutace [KLP2] jádro +5, server +3.
   Pravidlo TEST: testy `test_850_cislo_deal.mjs` (webhook, 7 — N3 nahrazeno), `test_nav_bc.mjs` (pd_vazba 7, /api/zakazky 6),
   `src/test_850_cislo_deal.js` +6; mutace [KLP2] TEST jádro 5, server 6 (N3 ×3 odebrány). Zobrazení TEST jen
-  administrátorovi → roadmapa #868.
+  administrátorovi → roadmapa #868. `/api/zakazky` čte název dealu při nové zakázce s dealem a při změně `pdDealId`
+  (jeden pokus, 2,5 s; výpadek = 502), běžné uložení Pipedrive nečte; `test_vsd_pd_poznamka` / `test_vz_poznamka`
+  ukládají deal před simulovaným výpadkem (+ test 502), `test_bz_pipedrive` smí jen GET dealu.
 - **R3 (J. V. 3. 12.):** osoba dealu bez organizace se při ověření „shoda“ jako cizí nepočítá (přepis kontaktů jen
   kvůli osobě jiné organizace). Test `test_klp_pd_kontakty.mjs` +5, mutace [KLP2] R3.
 - Kolo 3: testy pro nechycené mutace ([NAVBC] C, [VZ E2] ×2) a `test_mutace_mapa` nedědí `KNG_MUTACE_ZMENENE`.

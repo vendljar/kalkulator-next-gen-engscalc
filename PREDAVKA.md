@@ -20,27 +20,14 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 #850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
-## Dávka KLP2 (`claude/klp2` nad d6066766 = v3.12.2, 3. 12. 2026, verzi přidělí koordinace)
-
-- Hotovo s pojistkami: #850 N1/N2 (`cdVznikText`, zakazka_kontrola — číslo z dealu jen správce vazby, kopie `….N`
-  nikdo), NAV-B (neodeslaná s číslem z dealu na jiný deal = 409 s radou, bez štítku), N3 (věta webhooku o jiném
-  prostředí, kód `jineProstredi`), #858 K73-N1 (přepis kontaktů i při „shoda“, `pdKontaktyVitezShoda`).
-  Roadmapa #867 (850-doplněk), #858 → koordinace. Meze: BEZPECNOST_MEZE oddíl KLP2, revize B287.
-- #859 K73-N2 hotovo (J. V. varianta a): potvrzení čte pole jako KL (`vzKlSdilena`), `sodDphRezim` pole zákazníka.
-  Harness `overit_klp2_ridici.mjs`. Rozbor `podklady/navrhy/KLP2_ROZBOR_KL_POLE_2026-12-03.md`.
-- Kolo 4 nad 46cd72ee (`--bez-mutaci --zmenene origin/claude/integrace-16-10 --proti origin/test`): ZELENÁ ČÁST — sady 606/0,
-  hodiny 497/0, prohlížeč 109/0 (5 přeskočeno KNG_PODKLADY), mutace jádro 151/151, server 356/356, statické 15/15,
-  porovnání SHODA 401/401 (bez --ocekavane). Kolo 3 našlo 3 nechycené mutace ([NAVBC] C, [VZ E2] ×2) → testy zpřísněny;
-  test_mutace_mapa nedědí KNG_MUTACE_ZMENENE. Zpráva koordinaci odeslána; čeká revize Fable a sloučení.
-
-## Dávka MD5 (`claude/md5-drobnosti` nad `claude/klp2` + integrace v3.12.3, 3. 12. 2026, verzi přidělí koordinace)
+## Dávka MD5 (`claude/md5-drobnosti` nad `claude/klp2` + integrace v3.12.7, 3. 12. 2026, verzi přidělí koordinace)
 
 - **#870** (svěřené MD5-1): kolo předá `KNG_MUTACE_ZMENENE` jen krokům mutací; `test_mutace.mjs` ji vynuluje. `--zmenene` v kole dávky jde použít.
 - **#866** (alias I1 revize KLP2): `/api/zakazky` odmítne 409 `dealObsazeny` kalkulaci, která si nově nese deal držený jinou kalkulací (rejstřík deal → soubor) — přečíslování na nový soubor. Všechny role.
 - **#868**: kalkulace TEST (číslo `TEST-…`) v rejstříku a přímým odkazem jen administrátor na ostrém webu (403 `testJenAdmin`); testovací web vidí každý.
-- **Nález v KLP2:** pravidlo TEST odmítá první uložení s dealem při výpadku Pipedrive (502) — `test_vsd_pd_poznamka` (4 FAIL) a `test_vz_poznamka` (2 FAIL) na `claude/klp2` červené; MD5 testy upravila (deal uložen před výpadkem, svěřené MD5-2). Otázka pro koordinaci / J. V.
+- Nález v KLP2 (502 při výpadku Pipedrive u prvního uložení s dealem) vyřešila v3.12.7 (čte jen TEST / testovací web / změnu dealu); úpravy testů VSD/VZ z MD5 nahrazeny verzí z integrace, svěřené MD5-2 bezpředmětné.
 - Otázky: testovací web vidí kalkulace TEST všichni (doporučeno ano); ukládání TEST jinými rolemi na ostrém webu (doporučeno zatím nehlídat); přečíslování navázané kalkulace — 409 s radou „Zrušit vazbu“ (doporučeno ponechat).
-- Mutace [MD5]: #866 3/3, #868 3/3. Kolo (sady, porovnání SHODA 401/401) odhalilo 2 nechycené mutace [KLP2] (pd_vazba na testovacím webu, změna dealu uložené kalkulace) — doplněny 2 testy do `test_nav_bc.mjs` (146/146), obě chycené.
+- Mutace [MD5]: #866 3/3, #868 3/3. Kolo 1 (sady, porovnání SHODA 401/401) našlo 2 nechycené mutace [KLP2] — testy na ně přinesla v3.12.7 (MD5 své duplicitní doplňky po sloučení vypustila).
 
 ## Čeká na J. V.
 

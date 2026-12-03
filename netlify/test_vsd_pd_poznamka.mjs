@@ -263,22 +263,25 @@ let Z2, ID2;
   })());
 }
 
-/* MD5 (3. 12. 2026): pravidlo TEST (KLP2) ověřuje při PRVNÍM uložení s dealem název
- * dealu v Pipedrive a při výpadku uložení odmítne (502, fail-closed). Oddíly 7 a 9
- * hlídají, že selhání POZNÁMKY dealu uložení nezastaví — deal se proto uloží ještě
- * před výpadkem (jedna šachta = bez poznámky), šachty se přidají až při výpadku. */
-async function sDealemPredVypadkem(dealId) {
-  const z = nova(true, dealId);
-  const dalsi = z.varianty[0].data.ock.dalsi; z.varianty[0].data.ock.dalsi = [];
+/* Pravidlo TEST (KLP2, koordinace 3. 12. 2026): uložení se ZMĚNOU dealu si přečte název dealu a při výpadku
+ * Pipedrive skončí 502. Zakázka se proto s dealem uloží před výpadkem a poznámka z toho uložení se odstraní
+ * (Pipedrive i zakázka) — výpadek pak potká první zápis poznámky jako dřív. */
+async function sDealemPredVypadkem(z, deal) {
   const t = await uloz(z);
-  if (t.status !== 200 || t.pdPoznamka === 'zalozeno') throw new Error('příprava s dealem ' + JSON.stringify(t));
-  z.varianty[0].data.ock.dalsi = dalsi;
-  return z;
+  if (t.status !== 200) throw new Error('příprava ' + JSON.stringify(t));
+  const sb = soubor(t); const u = ulozeno(sb);
+  delete u.pdPoznamkaSachty; pamet.set('zakazky/z/' + sb, JSON.stringify(u));
+  const P = SIM.pdSimStav().data.poznamky || [];
+  for (let i = P.length - 1; i >= 0; i--) if (P[i].deal_id === deal) P.splice(i, 1);
 }
 
 /* 7) Pipedrive selže → uložení projde s varováním, zápis se zopakuje */
 {
-  const z = await sDealemPredVypadkem(dealy[9]);
+  const z = nova(true, dealy[9]);
+  await sDealemPredVypadkem(z, dealy[9]);
+  /* Změna dealu při výpadku = 502, nic se neuloží (pravidlo TEST). */
+  { const zn = nova(true, dealy[12]); SIM.pdSimNastav({ scenar: 'vypadek' }); const tn = await uloz(zn); SIM.pdSimNastav({ scenar: '' });
+    test('7 TEST: nová zakázka s dealem při výpadku → 502, nic se neuložilo', tn.status === 502 && !tn.soubor, tn); }
   /* BZ (B235): první zápis do dealu nejdřív deal přečte (ověření vazby,
    * pd_overeni.mjs) — při výpadku selže už to čtení. Počítají se proto všechny
    * požadavky do Pipedrive: pořád jediný, bez opakování. */
@@ -334,7 +337,8 @@ async function sDealemPredVypadkem(dealId) {
 
 /* 9) N2 — Pipedrive visí: časový limit, uložení projde s varováním */
 {
-  const z = await sDealemPredVypadkem(dealy[11]);
+  const z = nova(true, dealy[11]);
+  await sDealemPredVypadkem(z, dealy[11]);
   SIM.pdSimNastav({ scenar: 'visi' });
   const t0 = Date.now();
   const t = await uloz(z);

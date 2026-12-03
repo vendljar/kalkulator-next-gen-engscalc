@@ -890,16 +890,21 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
     test('TEST /api/zakazky ostrý web: ostrý deal × „TEST-OPR-CN-<id>“ → 409 parTest bez čísel', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
     const DT = volnyDeal('open'); DT.title = 'TEST ' + DT.title;
     r5 = await ulozNovou('OPR-CN-' + DT.id, DT.id, cV);
-    test('TEST /api/zakazky ostrý web: deal TEST × ostré „OPR-CN-<id>“ → 409 parTest', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
+    test('TEST /api/zakazky ostrý web: deal TEST × ostré „OPR-CN-<id>“ (nová zakázka) → 409 parTest', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
+    /* Uložená ostrá kalkulace s ostrým dealem — změna pdDealId na deal TEST → 409, deal zůstává (koordinace 3. 12.). */
+    const so = await novaZakazka('TEST pravidlo změna dealu', (z) => { z.pdDealId = String(volnyDeal('open').id); }, cA);
+    const DT4 = volnyDeal('open'); DT4.title = 'TEST ' + DT4.title;
+    const gz = zakazka(so); const az = kopie(gz); const dPred = gz.pdDealId; az.pdDealId = String(DT4.id);
+    r5 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: az, ocekavaneRazitko: gz.uloRazitko }, cA)).json();
+    test('TEST /api/zakazky ostrý web: uložená ostrá kalkulace, změna dealu na deal TEST → 409 parTest, deal beze změny', !r5.ok && r5.kod === 'parTest'
+      && zakazka(so).pdDealId === dPred, r5);
+    /* Deal beze změny, ale kalkulace dostane číslo TEST- (hlavička PROJ) → čte se deal (ostrý) → 409. */
+    const gp = zakazka(so); const ap = kopie(gp); ap.projHlavicka = Object.assign({}, ap.projHlavicka || {}, { cislo: 'TEST-2026-OVP-CN-0931' });
+    r5 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: ap, ocekavaneRazitko: gp.uloRazitko }, cA)).json();
+    test('TEST /api/zakazky ostrý web: ostrý deal beze změny, kalkulace dostane číslo TEST- → 409 parTest', !r5.ok && r5.kod === 'parTest'
+      && !/^TEST-/.test(String((zakazka(so).projHlavicka || {}).cislo || '')), r5);
     r5 = await ulozNovou('TEST-OPR-CN-' + DT.id, DT.id, cV);
     test('TEST /api/zakazky ostrý web: deal TEST × „TEST-OPR-CN-<id>“ → uloženo', r5.ok === true && zakazka('TEST-OPR-CN-' + DT.id + '.json').pdDealId === String(DT.id), r5);
-    /* MD5: dvojici hlídá i uložená kalkulace — ruční deal TEST u už uložené ostré kalkulace → 409 (ne jen u nové). */
-    const ru = await ulozNovou('2026 - OPR - CN - 0993', null, cV);
-    const DT4 = volnyDeal('open'); DT4.title = 'TEST ' + DT4.title;
-    const zu = kopie(zakazka(ru.soubor)); zu.pdDealId = String(DT4.id);
-    r5 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: zu, ocekavaneRazitko: zakazka(ru.soubor).uloRazitko }, cV)).json();
-    test('TEST /api/zakazky ostrý web: uložená ostrá kalkulace + ruční deal TEST → 409 parTest, deal nezapsán', ru.ok === true && !r5.ok && r5.kod === 'parTest'
-      && !zakazka(ru.soubor).pdDealId, r5);
     process.env.PROSTREDI = 'test';
     const cVt = await login('nav.ved@priklad.cz', 'Heslo12345x');   // relace testovacího webu se podepisuje jinak
     const DT2 = volnyDeal('open'); DT2.title = 'Test ' + DT2.title;
@@ -960,13 +965,12 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   test('TEST pd_vazba testovací web: kalkulace TEST × ostrý deal → 409 parTest', x.status === 409 && x.kod === 'parTest' && bezCisel(x) && nic(DO2), x);
   x = (await navazSOdpojenim(ostra2, DT2.id, cAt)).r;
   test('TEST pd_vazba testovací web: ostrá kalkulace × deal TEST → 409 parTest', x.status === 409 && x.kod === 'parTest' && nic(DT2), x);
+  const ostra3 = await novaZakazka('TEST pravidlo ostrá 3', null, cOt);
+  const DO3 = volnyDeal('open');
+  x = (await navazSOdpojenim(ostra3, DO3.id, cAt)).r;
+  test('TEST pd_vazba testovací web: ostrá kalkulace × ostrý deal → 409 parTest (testovací web jen deal TEST)', x.status === 409 && x.kod === 'parTest' && nic(DO3), x);
   x = (await navazSOdpojenim(testK2, DT2.id, cAt)).r;
   test('TEST pd_vazba testovací web: kalkulace TEST × deal TEST → 200', x.status === 200 && zakazka(testK2).pdDealId === String(DT2.id), x);
-  /* MD5: na testovacím webu ani ostrá kalkulace × ostrý deal (na ostrém webu 200). */
-  const DO3 = volnyDeal('open');
-  x = (await navazSOdpojenim(ostra2, DO3.id, cAt)).r;
-  test('TEST pd_vazba testovací web: ostrá kalkulace × ostrý deal → 409 parTest, deal beze změny', x.status === 409 && x.kod === 'parTest' && nic(DO3)
-    && !zakazka(ostra2).pdDealId, x);
   delete process.env.PROSTREDI;
 }
 
