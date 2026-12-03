@@ -30,7 +30,9 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
   R1 varianta „autor nesmí smazat“ (J. V. potvrdí); O2 v „co nehlídá“.
 - Testy `netlify/test_op30_oprava.mjs` 60/60 (pojistka: nad 12ad7b4 11× FAIL), `src/test_op30_zamek.js` 31/31;
   mutace [OP30] server 25/25, jádro 9/9; [PO] po nových kotvách 45/45.
-- Další krok: kolo `--bez-mutaci --proti origin/test`, SHA koordinaci, dorevize poradce.
+- Sloučena integrace v3.12.7 (s KLP2). Kolo `--bez-mutaci --proti origin/test`: VŠE ZELENÉ — sady 611/0, hodiny
+  502/0, prohlížeč 109/0 (5 přeskočeno KNG_PODKLADY), statické 15/15, porovnání SHODA 401/401.
+- Další krok: dorevize poradce, sloučení do integrace; B290 a R1 potvrdí J. V.
 
 ## Čeká na J. V.
 
