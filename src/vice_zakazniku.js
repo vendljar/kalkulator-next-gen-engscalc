@@ -795,7 +795,8 @@ function vzKlUklid(zak, ridici) {
        * značky vlastníka (= z1) mu nepatří. */
       const pole = String(ridici) !== VZ_RIDICI_ID ? vzKlPoleZakaznika(list) : null;
       if (pole && vzObj(kl.hodnoty)) Object.keys(kl.hodnoty).forEach(k => {
-        if (pole.has(k) && !(vzObj(kl.vzVlastnik) && kl.vzVlastnik[k])) delete kl.hodnoty[k];
+        /* KLP3 D5: sdílený režim DPH bez značky (stará data, R1 varianta a) zůstává. */
+        if (pole.has(k) && !(vzObj(kl.vzVlastnik) && kl.vzVlastnik[k]) && !vzKlSdileneBezZnacky(kl, k)) delete kl.hodnoty[k];
       });
       if (vzObj(kl.hodnoty) && vzObj(kl.vzVlastnik))
         Object.keys(kl.vzVlastnik).forEach(k => { if (String(kl.vzVlastnik[k]) !== String(ridici)) delete kl.hodnoty[k]; });
