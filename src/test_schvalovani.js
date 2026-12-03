@@ -476,7 +476,7 @@ console.log('\n--- SM8 #864: mez marže ---');
     && schvalovaniSmiRozhodnout('Vedoucí', ZTRATA, stropyVse, true, true) === false);
   /* schválení ztráty drží jen od administrátora */
   const sz = Object.assign(slevaDefault(), { procenta: ZTRATA, role: 'Obchodník', stav: SCHV_SCHVALENO,
-    schvalenoProc: ZTRATA, schvalil: 'A', schvalilRole: 'Administrátor' });
+    schvalenoProc: ZTRATA, schvalil: 'A', schvalilRole: 'Administrátor', schvalenoPodMezi: true, schvalenoZtrata: true });
   schvalovaniPrepocti(sz, slevaVyhodnot(ZAKLAD, NAKLAD, sz, NAST));
   test('SM8: schválení ztráty administrátorem přežije přepočet a platí',
     sz.stav === SCHV_SCHVALENO && slevaPlati(sz) && sz.ztrata === true, JSON.stringify(sz));
@@ -485,6 +485,26 @@ console.log('\n--- SM8 #864: mez marže ---');
   schvalovaniPrepocti(szv, slevaVyhodnot(ZAKLAD, NAKLAD, szv, NAST));
   test('SM8: schválení ztráty vedoucím (marže klesla) neplatí → zamítnuto výpočtem',
     szv.stav === SCHV_ZAMITNUTO && !slevaPlati(szv) && schvalovaniKategorie(szv) === 'ztrata', JSON.stringify(szv));
+  /* R1: schválení administrátora dané NAD mezí pozdější ztrátu nekryje */
+  const szn = Object.assign(slevaDefault(), { procenta: ZTRATA, role: 'Obchodník', stav: SCHV_SCHVALENO,
+    schvalenoProc: ZTRATA, schvalil: 'A', schvalilRole: 'Administrátor' });
+  schvalovaniPrepocti(szn, slevaVyhodnot(ZAKLAD, NAKLAD, szn, NAST), 'Obchodník');
+  test('revize SM8 R1: schválení administrátora dané nad mezí ztrátu po změně zadání nekryje',
+    szn.stav === SCHV_ZAMITNUTO && !slevaPlati(szn), JSON.stringify(szn));
+  const szp = Object.assign(slevaDefault(), { procenta: ZTRATA, role: 'Obchodník', stav: SCHV_SCHVALENO,
+    schvalenoProc: ZTRATA, schvalil: 'A', schvalilRole: 'Administrátor', schvalenoPodMezi: true });
+  schvalovaniPrepocti(szp, slevaVyhodnot(ZAKLAD, NAKLAD, szp, NAST), 'Obchodník');
+  test('revize SM8 R1: schválení administrátora dané pod mezí (ne ve ztrátě) ztrátu nekryje',
+    szp.stav === SCHV_ZAMITNUTO && !slevaPlati(szp), JSON.stringify(szp));
+  /* R2: ztrátová žádost obchodníka nese příznaky a administrátor ji schválí */
+  test('revize SM8 R2: zamítnutí výpočtem (ztráta) nese příznaky pro záložku',
+    szv.ztrata === true && szv.podMezi === true, JSON.stringify(szv));
+  const szr = Object.assign(slevaDefault(), { procenta: ZTRATA, role: 'Obchodník' });
+  schvalovaniPrepocti(szr, slevaVyhodnot(ZAKLAD, NAKLAD, szr, NAST), 'Obchodník');
+  schvalovaniSchval(szr, 'Admin', '2026-12-03T10:00:00.000Z', 'Administrátor');
+  schvalovaniPrepocti(szr, slevaVyhodnot(ZAKLAD, NAKLAD, szr, NAST), 'Obchodník');
+  test('revize SM8 R2: administrátor schválí ztrátovou žádost obchodníka a schválení drží',
+    szr.stav === SCHV_SCHVALENO && slevaPlati(szr) && szr.schvalenoZtrata === true, JSON.stringify(szr));
   const sza = Object.assign(slevaDefault(), { procenta: ZTRATA, role: 'Administrátor' });
   schvalovaniPrepocti(sza, slevaVyhodnot(ZAKLAD, NAKLAD, sza, admStrop));
   test('SM8: ztráta administrátora nad stropem čeká s příznaky ztráty (kategorie podMarzi)',
@@ -502,6 +522,30 @@ console.log('\n--- SM8 #864: mez marže ---');
   schvalovaniPrepocti(s2, slevaVyhodnot(ZAKLAD, NAKLAD, s2, NAST));
   test('SM8: schválení bez role vedení (marže mezitím klesla pod mez) → znovu čeká, kategorie podMarzi',
     s2.stav === SCHV_CEKA && !s2.schvalil && schvalovaniKategorie(s2) === 'podMarzi', JSON.stringify(s2));
+
+  /* R1: schválení vedoucího dané NAD mezí; změna zadání stáhne marži pod mez */
+  const nizsiNaklad = NAKLAD * 0.5;   // stejná sleva, levnější kalkulace → nad mezí
+  const s6 = Object.assign(slevaDefault(), { procenta: PM, role: 'Obchodník' });
+  schvalovaniPrepocti(s6, slevaVyhodnot(ZAKLAD, nizsiNaklad, s6, NAST), 'Obchodník');
+  schvalovaniSchval(s6, 'Vedoucí', '2026-12-03T10:00:00.000Z', 'Vedoucí');
+  const s6nad = s6.stav === SCHV_SCHVALENO && !s6.podMezi && !s6.schvalenoPodMezi;
+  schvalovaniPrepocti(s6, slevaVyhodnot(ZAKLAD, NAKLAD, s6, NAST), 'Obchodník');
+  test('revize SM8 R1: schválení vedoucího dané nad mezí pokles pod mez nekryje → čeká',
+    s6nad && s6.stav === SCHV_CEKA && !slevaPlati(s6) && schvalovaniKategorie(s6) === 'podMarzi', JSON.stringify(s6));
+  /* R1: „schváleno automaticky" od vedoucího, pokles pod mez změnou zadání */
+  const stropyVed = { ...NAST, stropy: { ...NAST.stropy, 'Vedoucí': 1 } };
+  const s7 = Object.assign(slevaDefault(), { procenta: PM, role: 'Vedoucí' });
+  schvalovaniPrepocti(s7, slevaVyhodnot(ZAKLAD, nizsiNaklad, s7, stropyVed), 'Vedoucí');
+  const s7b = JSON.parse(JSON.stringify(s7));
+  schvalovaniPrepocti(s7, slevaVyhodnot(ZAKLAD, NAKLAD, s7, stropyVed), 'Obchodník');
+  test('revize SM8 R1: automatické schválení vedoucího spadne pod mez změnou obchodníka → čeká',
+    s7b.stav === SCHV_AUTO && s7.stav === SCHV_CEKA && !slevaPlati(s7), JSON.stringify([s7b, s7]));
+  schvalovaniPrepocti(s7b, slevaVyhodnot(ZAKLAD, NAKLAD, s7b, stropyVed), 'Vedoucí');
+  test('revize SM8 R1: tentýž pokles uložený vedoucím automatické schválení drží',
+    s7b.stav === SCHV_AUTO && s7b.podMezi === true, JSON.stringify(s7b));
+  schvalovaniPrepocti(s7b, slevaVyhodnot(ZAKLAD, NAKLAD, s7b, stropyVed), 'Obchodník');
+  test('revize SM8 R1: auto, které už pod mezí bylo (rozhodl vedoucí), další přepočet nezmění',
+    s7b.stav === SCHV_AUTO, JSON.stringify(s7b));
 
   /* bod 5: dřív „zamítnuto pod marží" se samo neschválí */
   const s3 = Object.assign(slevaDefault(), { procenta: PM, role: 'Administrátor', stav: SCHV_ZAMITNUTO, zamitl: '' });
@@ -562,8 +606,11 @@ console.log('\n--- SM8 #864: mez marže ---');
   m = schvalovaniServerMarze(null, zakMarze(AUTO(PM, 'Vedoucí')), JEKLY, NAST);
   test('SM8 server: vedoucí pod mezí nad svým stropem „automaticky" neprojde', m.ok === false, JSON.stringify(m));
   m = schvalovaniServerMarze(null, zakMarze({ procenta: PM, role: 'Obchodník', stav: SCHV_SCHVALENO, schvalenoProc: PM,
-    schvalil: 'V', schvalilRole: 'Vedoucí' }), JEKLY, NAST);
+    schvalil: 'V', schvalilRole: 'Vedoucí', schvalenoPodMezi: true }), JEKLY, NAST);
   test('SM8 server: schválení vedoucím pod mezí projde', m.ok === true, JSON.stringify(m));
+  m = schvalovaniServerMarze(null, zakMarze({ procenta: PM, role: 'Obchodník', stav: SCHV_SCHVALENO, schvalenoProc: PM,
+    schvalil: 'V', schvalilRole: 'Vedoucí' }), JEKLY, NAST);
+  test('revize SM8 R1 server: schválení vedoucího dané nad mezí pod mezí neplatí', m.ok === false, JSON.stringify(m));
   m = schvalovaniServerMarze(null, zakMarze(AUTO(ZTRATA, 'Administrátor')), JEKLY, NAST);
   test('SM8 server: ztrátu „automaticky" administrátor ve stropu uloží', m.ok === true, JSON.stringify(m));
   m = schvalovaniServerMarze(null, zakMarze(AUTO(ZTRATA, 'Vedoucí')), JEKLY, stropyVse);
@@ -571,8 +618,11 @@ console.log('\n--- SM8 #864: mez marže ---');
   m = schvalovaniServerMarze(null, zakMarze(AUTO(ZTRATA, 'Obchodník')), JEKLY, stropyVse);
   test('SM8 server: ztrátu „automaticky" obchodník neuloží', m.ok === false && /náklady/.test(m.chyba), JSON.stringify(m));
   m = schvalovaniServerMarze(null, zakMarze({ procenta: ZTRATA, role: 'Obchodník', stav: SCHV_SCHVALENO, schvalenoProc: ZTRATA,
-    schvalil: 'A', schvalilRole: 'Administrátor' }), JEKLY, NAST);
+    schvalil: 'A', schvalilRole: 'Administrátor', schvalenoPodMezi: true, schvalenoZtrata: true }), JEKLY, NAST);
   test('SM8 server: ztráta schválená administrátorem projde', m.ok === true, JSON.stringify(m));
+  m = schvalovaniServerMarze(null, zakMarze({ procenta: ZTRATA, role: 'Obchodník', stav: SCHV_SCHVALENO, schvalenoProc: ZTRATA,
+    schvalil: 'A', schvalilRole: 'Administrátor', schvalenoPodMezi: true }), JEKLY, NAST);
+  test('revize SM8 R1 server: schválení administrátora dané mimo ztrátu ztrátu nekryje', m.ok === false, JSON.stringify(m));
   m = schvalovaniServerMarze(null, zakMarze({ procenta: ZTRATA, role: 'Obchodník', stav: SCHV_SCHVALENO, schvalenoProc: ZTRATA,
     schvalil: 'V', schvalilRole: 'Vedoucí' }), JEKLY, { ...NAST, minMarze: 0 });
   test('SM8 server: ztráta schválená vedoucím neprojde (i bez nastavené meze marže)', m.ok === false, JSON.stringify(m));
@@ -586,6 +636,65 @@ console.log('\n--- SM8 #864: mez marže ---');
   r = schvalovaniServerKontrola(null, zza, ADM, NAST, ztr);
   test('SM8 server: administrátor ztrátovou slevu schválí, role razítka z relace',
     r.ok === true && zza.varianty[0].data.sleva.schvalilRole === 'Administrátor', JSON.stringify(r));
+  /* revize SM8 R1/R3: razítko „co schválení kryje", přechod pod mez a příznaky ze serveru */
+  const zs = zakSe(podvrh(NAD_STROP));
+  schvalovaniServerKontrola(null, zs, VED, NAST, pod);
+  test('revize SM8 R1 server: schválení pod mezí dostane razítko schvalenoPodMezi',
+    zs.varianty[0].data.sleva.schvalenoPodMezi === true && !zs.varianty[0].data.sleva.schvalenoZtrata, JSON.stringify(zs.varianty[0].data.sleva));
+  const zsz = zakSe(podvrh(ZTRATA));
+  schvalovaniServerKontrola(null, zsz, ADM, NAST, ztr);
+  test('revize SM8 R1 server: schválení ve ztrátě dostane razítko schvalenoZtrata',
+    zsz.varianty[0].data.sleva.schvalenoZtrata === true, JSON.stringify(zsz.varianty[0].data.sleva));
+  const zp = zakSe(podvrh(NAD_STROP)); zp.varianty[0].data.sleva.schvalenoPodMezi = true;
+  schvalovaniServerKontrola(null, zp, VED, NAST, nad);
+  test('revize SM8 R1 server: razítko z prohlížeče se nepřevezme (nad mezí ho server smaže)',
+    !zp.varianty[0].data.sleva.schvalenoPodMezi, JSON.stringify(zp.varianty[0].data.sleva));
+  /* sonda z revize: vedoucí schválí nad mezí, obchodník pak změní zadání (marže 1,97 %) */
+  const ulN = zakSe(podvrh(NAD_STROP)); schvalovaniServerKontrola(null, ulN, VED, NAST, nad);
+  const noN = JSON.parse(JSON.stringify(ulN));
+  r = schvalovaniServerKontrola(ulN, noN, OBCH, NAST, pod);
+  test('revize SM8 R1 server: nezměněné schválení dané nad mezí po poklesu pod mez → čeká (uloží se, neplatí)',
+    r.ok === true && noN.varianty[0].data.sleva.stav === SCHV_CEKA && !noN.varianty[0].data.sleva.schvalil
+    && !slevaPlati(noN.varianty[0].data.sleva), JSON.stringify([r, noN.varianty[0].data.sleva]));
+  const ulP = zakSe(podvrh(NAD_STROP)); schvalovaniServerKontrola(null, ulP, VED, NAST, pod);
+  const noP = JSON.parse(JSON.stringify(ulP));
+  r = schvalovaniServerKontrola(ulP, noP, OBCH, NAST, pod);
+  test('revize SM8 R1 server: schválení dané pod mezí pod mezí drží',
+    r.ok === true && noP.varianty[0].data.sleva.stav === SCHV_SCHVALENO, JSON.stringify(noP.varianty[0].data.sleva));
+  const noZ = JSON.parse(JSON.stringify(ulP));
+  schvalovaniServerKontrola(ulP, noZ, OBCH, NAST, ztr);
+  test('revize SM8 R1 server: schválení vedoucího pod mezí ztrátu nekryje → čeká',
+    noZ.varianty[0].data.sleva.stav === SCHV_CEKA, JSON.stringify(noZ.varianty[0].data.sleva));
+  const ulZam = JSON.parse(JSON.stringify(ulN)); ulZam.varianty[0].zamek = { zamceno: true };
+  const noZam = JSON.parse(JSON.stringify(ulZam));
+  schvalovaniServerKontrola(ulZam, noZam, OBCH, NAST, pod);
+  test('revize SM8 R1 server: zamčená (odeslaná) varianta se nepřepočítává',
+    noZam.varianty[0].data.sleva.stav === SCHV_SCHVALENO, JSON.stringify(noZam.varianty[0].data.sleva));
+  /* auto: přechod nad mezí → pod mez */
+  const ulA = zakSe({ ...slevaDefault(), procenta: NAD_STROP, role: 'Vedoucí', stav: SCHV_AUTO });
+  schvalovaniServerKontrola(null, ulA, VED, NAST, nad);
+  const noA = JSON.parse(JSON.stringify(ulA));
+  r = schvalovaniServerKontrola(ulA, noA, OBCH, NAST, pod);
+  test('revize SM8 R1 server: auto vedoucího spadlé pod mez uložené obchodníkem → čeká',
+    r.ok === true && noA.varianty[0].data.sleva.stav === SCHV_CEKA, JSON.stringify(noA.varianty[0].data.sleva));
+  const noA2 = JSON.parse(JSON.stringify(ulA));
+  r = schvalovaniServerKontrola(ulA, noA2, VED, NAST, pod);
+  test('revize SM8 R1 server: tentýž přechod uložený vedoucím zůstane automaticky',
+    r.ok === true && noA2.varianty[0].data.sleva.stav === SCHV_AUTO && noA2.varianty[0].data.sleva.podMezi === true,
+    JSON.stringify(noA2.varianty[0].data.sleva));
+  const noA3 = JSON.parse(JSON.stringify(noA2));
+  schvalovaniServerKontrola(noA2, noA3, OBCH, NAST, pod);
+  test('revize SM8 R1 server: auto, které už pod mezí bylo, obchodník uložením nezmění',
+    noA3.varianty[0].data.sleva.stav === SCHV_AUTO, JSON.stringify(noA3.varianty[0].data.sleva));
+  /* R3: příznaky razí server */
+  const zr3 = zakSe({ ...slevaDefault(), procenta: NAD_STROP, stav: SCHV_CEKA });
+  schvalovaniServerKontrola(null, zr3, OBCH, NAST, pod);
+  test('revize SM8 R3 server: žádost pod mezí bez příznaku dostane podMezi od serveru',
+    zr3.varianty[0].data.sleva.podMezi === true, JSON.stringify(zr3.varianty[0].data.sleva));
+  const zr3b = zakSe({ ...slevaDefault(), procenta: NAD_STROP, stav: SCHV_CEKA, podMezi: true, ztrata: true });
+  schvalovaniServerKontrola(null, zr3b, OBCH, NAST, nad);
+  test('revize SM8 R3 server: podvržené příznaky nad mezí server smaže',
+    !zr3b.varianty[0].data.sleva.podMezi && !zr3b.varianty[0].data.sleva.ztrata, JSON.stringify(zr3b.varianty[0].data.sleva));
   const zm = zakMarze(AUTO(PM));
   test('SM8 server: schvalovaniPodMezi pozná slevu pod mezí',
     schvalovaniPodMezi(zm.varianty[0], JEKLY, 'ock', NAST) === true

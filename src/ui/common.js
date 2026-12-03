@@ -2396,6 +2396,15 @@ function slevaKarta(kontext) {
   const kat = schvalovaniKategorie(SLC);
   const pct = x => (Math.round(x * 10000) / 100).toLocaleString('cs-CZ') + ' %';
   const mezTxt = pct(v.minMarze);
+  /* Revize SM8 R4: skutečný limit bez schválení pro přihlášenou roli
+   * (procenta zadá ona) — menší ze stropu role a meze marže. */
+  const bezSchv = (() => {
+    const z = slevaZaklad(c.cast);
+    /* Procenta zadá přihlášený (slevaNastav); offline zůstává role slevy. */
+    const roleTed = slevaRolePrihlaseneho() || SLC.role
+      || ((typeof zobrazeniRole === 'function') ? zobrazeniRole() : '');
+    return z ? slevaMaxBezSchvaleni(z.zaklad, z.naklad, roleTed, NAST.slevy) : { max: 0, duvod: 'strop' };
+  })();
   const stavMap = {
     bez: ['mut', 'bez slevy'],
     auto: ['', '✓ schváleno automaticky (v mezích role)'],
@@ -2459,7 +2468,7 @@ function slevaKarta(kontext) {
       <div class="row"><label>Schéma slevy</label><select onchange="${c.fn}('schema', this.value)">${schemaOpts}</select></div>
       <div class="row"><label>Zadal (role)</label><span title="Role slevy se bere z přihlášeného uživatele, který zadal procenta; určuje strop, do kterého se sleva schválí sama.">${esc(SLC.role || '—')}</span></div>
       <div class="row"><label>Sleva</label><span class="pct-wrap"><input ${CISLO_POLE} step="0.5" min="0" value="${+SLC.procenta || 0}" onchange="${c.fn}('procenta', this.value)"> %</span>
-        ${v.cenaPoSleve + v.slevaKc > 0 ? `<span class="note sleva-mez">bez schválení vedoucího max. ${pct(v.pMez)} (marže ${mezTxt})</span>` : ''}</div>
+        ${v.cenaPoSleve + v.slevaKc > 0 ? `<span class="note sleva-mez">bez schválení max. ${pct(bezSchv.max)}${bezSchv.duvod === 'mez' ? ` (marže ${mezTxt})` : (bezSchv.duvod === 'ztrata' ? ' (cena nad náklady)' : '')}</span>` : ''}</div>
     </div>
     ${pas}
     <div class="row" style="max-width:100%"><label>Poznámka ke slevě</label>

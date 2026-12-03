@@ -1594,6 +1594,39 @@ console.log('\n===== #341 (B71): MINIMÁLNÍ MARŽE U SLEVY HLÍDÁ SERVER =====
   const poZA = (await (await get(zakazky, 'http://x/api/zakazky?soubor=2026-OPR-CN-0979.json', cAdmin)).json()).zakazka;
   test('SM8: ztrátovou žádost administrátor schválí a server zapíše jeho roli',
     odpZA.status === 200 && poZA.varianty[0].data.sleva.schvalilRole === 'Administrátor', odpZA.status + ' ' + JSON.stringify(poZA.varianty[0].data.sleva));
+  /* Revize SM8 R1 (sonda poradce): vedoucí schválí slevu NAD mezí, obchodník
+   * pak změní zdvih a marže po slevě spadne pod mez. Schválení pokles nekryje:
+   * uložení projde, ale sleva čeká a do ceny nejde. */
+  const zdvihZ = zakazkaCislo('2026 - OPR - CN - 0966');
+  const zd0 = zdvihZ.varianty[0].data.ock.zadani.zdvih;
+  const podMarziPri = (zd, p) => {
+    const kop = JSON.parse(JSON.stringify(zdvihZ.varianty[0])); kop.data.ock.zadani.zdvih = zd;
+    const zz = globalThis.schvalovaniZakladCasti(kop, JEK, 'ock');
+    return !!zz && globalThis.slevaVyhodnot(zz.zakladCena, zz.zakladNaklad, { procenta: p }, NAST_SL).podMarzi;
+  };
+  let pR1 = 0, zdR1 = 0;
+  for (const f of [0.5, 0.7, 1.3, 1.6, 2, 3]) {
+    for (let p = 1; p <= 95 && !pR1; p++)
+      if (!podMarziPri(zd0, p) && podMarziPri(+(zd0 * f).toFixed(3), p)) { pR1 = p; zdR1 = +(zd0 * f).toFixed(3); }
+    if (pR1) break;
+  }
+  test('revize SM8 R1: příprava — změna zdvihu stáhne marži pod mez', pR1 > 0, JSON.stringify([zd0, pR1, zdR1]));
+  zdvihZ.varianty[0].data.sleva = { ...auto(pR1), role: 'Obchodník', stav: 'čeká na schválení' };
+  await post(zakazky, 'http://x/api/zakazky', { zakazka: zdvihZ }, cObch);
+  const zdS = (await (await get(zakazky, 'http://x/api/zakazky?soubor=2026-OPR-CN-0966.json', cAdmin)).json()).zakazka;
+  Object.assign(zdS.varianty[0].data.sleva, { stav: 'schváleno', schvalenoProc: pR1, schvalil: 'já' });
+  const odpZS = await post(zakazky, 'http://x/api/zakazky', { zakazka: zdS }, UCTY['Vedoucí'].cookie);
+  const zdV = (await (await get(zakazky, 'http://x/api/zakazky?soubor=2026-OPR-CN-0966.json', cAdmin)).json()).zakazka;
+  test('revize SM8 R1: vedoucí schválí slevu nad mezí (razítko „pod mezí" nemá)',
+    odpZS.status === 200 && zdV.varianty[0].data.sleva.stav === 'schváleno' && !zdV.varianty[0].data.sleva.schvalenoPodMezi,
+    odpZS.status + ' ' + JSON.stringify(zdV.varianty[0].data.sleva));
+  zdV.varianty[0].data.ock.zadani.zdvih = zdR1;     // obchodník změní zadání, sleva beze změny
+  const odpZO = await post(zakazky, 'http://x/api/zakazky', { zakazka: zdV }, cObch);
+  const zdO = (await (await get(zakazky, 'http://x/api/zakazky?soubor=2026-OPR-CN-0966.json', cAdmin)).json()).zakazka;
+  const slO = zdO.varianty[0].data.sleva;
+  test('revize SM8 R1: po poklesu pod mez změnou zadání sleva čeká a neplatí (dřív 200 a platila)',
+    odpZO.status === 200 && slO.stav === 'čeká na schválení' && !globalThis.slevaPlati(slO) && slO.podMezi === true,
+    odpZO.status + ' ' + JSON.stringify(slO));
   /* Zpět na nastavení sady B2 (minimum vypnuté, ukázkové stropy): další sady
    * ukládají slevu 6 % nad zkušebním ceníkem a prověřují jiné věci než marži. */
   await post(program, 'http://x/api/program',
