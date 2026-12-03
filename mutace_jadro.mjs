@@ -6007,7 +6007,7 @@ const MUTACE = [
     nahrad: "  const nh = vzHlavickaZ(d.hlavicka);",
     proc: "výměna řídícího by nezafixovala vlastníka ručních hodnot KL (připadly by novému jedinému zákazníkovi)", sady: ["test_vz_prodej.js"] },
   { nazev: "VZ-E4: návrat k jednomu zákazníkovi ≠ z1 by ponechal hodnoty KL z1 bez značky [VZ E4]", soubor: "vice_zakazniku.js",
-    hledej: "if (pole.has(k) && !(vzObj(kl.vzVlastnik) && kl.vzVlastnik[k])) delete kl.hodnoty[k];",
+    hledej: "if (pole.has(k) && !(vzObj(kl.vzVlastnik) && kl.vzVlastnik[k]) && !vzKlSdileneBezZnacky(kl, k)) delete kl.hodnoty[k];",
     nahrad: "if (false) delete kl.hodnoty[k];",
     proc: "návrat k jednomu zákazníkovi ≠ z1 by ponechal hodnoty KL z1 bez značky", sady: ["test_vz_prodej.js"] },
   { nazev: "VZ-E4: tiskový pohled by nesl ruční hodnoty KL všech zákazníků (Z1) [VZ E4]", soubor: "vice_zakazniku.js",
