@@ -916,6 +916,12 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
     const DT3 = volnyDeal('open'); DT3.title = 'TEST ' + DT3.title;
     r5 = await ulozNovou('2026 - OPR - CN - 0991', DT3.id, cVt);
     test('TEST /api/zakazky testovací web: deal TEST × ostrá ruční řada → 409 parTest', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
+    /* KLP3 D3: na testovacím webu se při chybě čtení dealu neuloží ani ostrá kalkulace (502). */
+    const DV = volnyDeal('open');
+    SIM.pdSimNastav({ scenar: 'vypadek' });
+    try { r5 = await ulozNovou('2026 - OPR - CN - 0993', DV.id, cVt); } finally { SIM.pdSimNastav({ scenar: '' }); }
+    test('D3 /api/zakazky testovací web: ostrá kalkulace s dealem při výpadku Pipedrive → 502, nic se neuložilo', r5.ok === false
+      && /nepodařilo ověřit/.test(String(r5.chyba || '')) && !Array.from(pamet.keys()).some((k) => /0993/.test(k)), r5);
     delete process.env.PROSTREDI;
   }
   /* N2: přejmenování navázané kalkulace na „….2“ jako nový soubor — ani administrátor. */

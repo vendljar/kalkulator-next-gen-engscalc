@@ -183,14 +183,19 @@ function cdVznikText(stara, zak, spravce, test) {
 }
 
 /* PRAVIDLO TEST (J. V. 3. 12. 2026, KLP2): deal TEST = název dealu začíná
- * „TEST“ (velikost písmen nerozhoduje, po ořezání mezer); kalkulace TEST =
+ * SLOVEM „TEST“ (velikost písmen nerozhoduje, po ořezání mezer a po volitelné
+ * předponě automatizace „CN-<číslo> “ nebo „CN-<číslo>-“; KLP3 D2: skutečný deal
+ * TEST se jmenuje „CN-458 TEST …“; „Testcom“ TEST není); kalkulace TEST =
  * číslo „TEST-…“. Na OBOU webech platí jen dvojice deal TEST ↔ kalkulace TEST
  * a ostrý deal ↔ ostrá kalkulace (ta jen na ostrém webu); testovací web pracuje
  * jen s dealem TEST. Křížení = 409 s krátkou neutrální větou bez čísel, do dealu
  * se nic nezapíše. Hlídá webhook, pd_vazba i /api/zakazky na serveru. */
 const CD_PAR_TEST_TEXT = 'Deal a kalkulace k sobě nepatří: deal TEST jde jen s kalkulací TEST (číslo TEST-…), ostatní deal jen s kalkulací bez TEST. Nic se nezměnilo.';
-const CD_PAR_TEST_WEB_TEXT = 'Tady jde pracovat jen s dealem TEST (název začíná TEST) a kalkulací TEST (číslo TEST-…). Nic se nezměnilo.';
-function cdDealTest(nazev) { return /^TEST/i.test(_cdText(nazev).trim()); }
+const CD_PAR_TEST_WEB_TEXT = 'Tady jde pracovat jen s dealem TEST (v názvu na začátku slovo TEST) a kalkulací TEST (číslo TEST-…). Nic se nezměnilo.';
+function cdDealTest(nazev) {
+  const t = _cdText(nazev).trim().replace(/^CN-\d+(?:\s+|-)\s*/i, '');
+  return /^TEST(?![\p{L}\p{N}_])/iu.test(t);
+}
 function cdCisloTest(cislo) { return /^TEST-/i.test(_cdText(cislo).replace(/\s+/g, '')); }
 /* `dealNazev` = název dealu z Pipedrive, `zak` = kalkulace (čísla OCK i PROJ;
  * prázdné se nepočítají), `testWeb` = server běží jako testovací web. → '' | věta. */

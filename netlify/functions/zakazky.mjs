@@ -476,8 +476,16 @@ async function zakazkaParTest(stara, zak) {
     const d = await pdZavolej('/api/v2/deals/' + Number(id), { pokusu: 1, casLimitMs: ZAKAZKA_PAR_TEST_MS });
     nazev = String((d && d.title) || '');
   } catch (e) {
-    if (!(e instanceof PdChyba && e.stav === 404))
+    if (!(e instanceof PdChyba && e.stav === 404)) {
+      /* KLP3 D3 (dorevize FABLE 3): na ostrém webu se OSTRÁ kalkulace při chybě čtení
+       * uloží (křížení ostrá ↔ deal TEST nic nepoškodí — zápisy do dealu pravidlo hlídají
+       * samy, D1) a zapíše se stopa; odmítá se jen kalkulace TEST-… a testovací web. */
+      if (!testWeb && !druh(zak).includes('T')) {
+        try { console.log('zakazky: ' + JSON.stringify({ parTest: 'neovereno', dealId: String(id), stav: Number(e && e.stav) || 0, cislo: String((zak && zak.cislo) || '') })); } catch (_) { /* jen stopa */ }
+        return null;
+      }
       return { odpoved: json({ ok: false, chyba: 'Deal se v Pipedrive nepodařilo ověřit. Nic se neuložilo — zkuste to znovu.' }, 502) };
+    }
   }
   const t = G.cdParTestText(nazev, zak, testWeb);
   return t ? { odpoved: json({ ok: false, kod: 'parTest', chyba: t }, 409) } : null;

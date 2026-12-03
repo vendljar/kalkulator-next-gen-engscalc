@@ -279,9 +279,15 @@ async function sDealemPredVypadkem(z, deal) {
 {
   const z = nova(true, dealy[9]);
   await sDealemPredVypadkem(z, dealy[9]);
-  /* Změna dealu při výpadku = 502, nic se neuloží (pravidlo TEST). */
-  { const zn = nova(true, dealy[12]); SIM.pdSimNastav({ scenar: 'vypadek' }); const tn = await uloz(zn); SIM.pdSimNastav({ scenar: '' });
-    test('7 TEST: nová zakázka s dealem při výpadku → 502, nic se neuložilo', tn.status === 502 && !tn.soubor, tn); }
+  /* Změna dealu při výpadku (pravidlo TEST, KLP3 D3): ostrá kalkulace na ostrém webu se uloží a server
+   * zapíše stopu; kalkulace TEST-… skončí 502 a nic se neuloží. */
+  { const zn = nova(true, dealy[12]); zn.cislo = 'TEST-' + String(zn.cislo).replace(/^\d+\s*-\s*/, '');
+    SIM.pdSimNastav({ scenar: 'vypadek' }); const tn = await uloz(zn); SIM.pdSimNastav({ scenar: '' });
+    test('7 TEST: nová kalkulace TEST- s dealem při výpadku → 502, nic se neuložilo', tn.status === 502 && !tn.soubor, tn); }
+  { const zo = nova(true, dealy[21]); const log = []; const puv = console.log; console.log = (...a) => { log.push(a.join(' ')); };
+    SIM.pdSimNastav({ scenar: 'vypadek' }); let to; try { to = await uloz(zo); } finally { SIM.pdSimNastav({ scenar: '' }); console.log = puv; }
+    test('7 D3: nová OSTRÁ kalkulace s dealem při výpadku → uloží se, stopa „parTest neovereno“ v logu serveru', to.status === 200 && !!to.soubor
+      && log.some((l) => /"parTest":"neovereno"/.test(l) && l.includes('"dealId":"' + dealy[21] + '"')), [to, log.filter((l) => /zakazky:/.test(l))]); }
   /* BZ (B235): první zápis do dealu nejdřív deal přečte (ověření vazby,
    * pd_overeni.mjs) — při výpadku selže už to čtení. Počítají se proto všechny
    * požadavky do Pipedrive: pořád jediný, bez opakování. */
