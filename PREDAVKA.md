@@ -20,6 +20,16 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 #850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
+## Dávka KLP2 (`claude/klp2` nad d6066766 = v3.12.2, 3. 12. 2026, verzi přidělí koordinace)
+
+- Hotovo s pojistkami: #850 N1/N2 (`cdVznikText`, zakazka_kontrola — číslo z dealu jen správce vazby, kopie `….N`
+  nikdo), NAV-B (neodeslaná s číslem z dealu na jiný deal = 409 s radou, bez štítku), N3 (věta webhooku o jiném
+  prostředí, kód `jineProstredi`), #858 K73-N1 (přepis kontaktů i při „shoda“, `pdKontaktyVitezShoda`).
+  Roadmapa #861 (850-doplněk), #858 → koordinace. Meze: BEZPECNOST_MEZE oddíl KLP2, revize B287.
+- #859 K73-N2: rozbor poslán koordinaci 3. 12. (`podklady/navrhy/KLP2_ROZBOR_KL_POLE_2026-12-03.md`) — příčina
+  jen v potvrzení prodeje (`vzProdejSodPrazdna` čte sdílená pole jako zákaznická). Čeká na J. V.: varianta a
+  (doporučeno, + `sodDphRezim` zákaznické) / b. Pak kód + harness `overit_klp2_ridici.mjs` + kolo.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

@@ -8,6 +8,23 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## KLP2 (verzi přidělí koordinace) — #850 N1–N3, NAV-B, K73-N1 (#858), K73-N2 (#859), větev claude/klp2
+
+- **Číslo z dealu jen webhookem nebo správcem vazby (#850 N1/N2, J. V. 3. 12.):** obchodník přes uložení zakázky
+  nové číslo `ŘADA-CN-n` nezaloží ani nepřejmenuje (409 s větou), správce vazby (administrátor, vedoucí, B284) jen
+  základní tvar; kopie nebo přejmenování na `….N` / `….N.X` jako nový soubor = 409 pro všechny. Uložená kalkulace
+  s číslem z dealu se ukládá dál. Dialog čísla nabídky hlásí totéž dřív (`cdVznikText`).
+- **Přepojení neodeslané kalkulace s číslem z dealu na jiný deal = odmítnuto (NAV-B):** „Kalkulace nese číslo dealu N.
+  Pro jiný deal založte kalkulaci tlačítkem Vygenerovat nabídku v novém dealu.“ — bez štítku „k odstranění“ (dřív štítek).
+  Platí pro navázání / přepojení i ruční změnu `pdDealId`. Odeslanou dál jen administrátor.
+- **Webhook — číslo z jiného prostředí (#850 N3):** `TEST-OPR-CN-n` × `OPR-CN-n` v poli CN dealu → 409 s větou
+  o testovacím / ostrém webu (kód `jineProstredi`), ne „deal patří jiné nabídce“.
+- **K73-N1 (#858):** zápis prodeje přepíše kontakty dealu na vítěze i při „shoda“ (organizace dealu už vítěz byla),
+  když osoba dealu nebo pole kontaktů patří jiné organizaci; náhled to řekne větou.
+- Meze: `BEZPECNOST_MEZE.md` oddíl KLP2 (B289/B284 vznik čísla, mez přepojení, N3) a revize B287 (shoda).
+- Testy: `netlify/test_nav_bc.mjs` +11, `netlify/test_850_cislo_deal.mjs` +4, `src/test_850_cislo_deal.js` +7,
+  `netlify/test_klp_pd_kontakty.mjs` oddíl F (+11, C upraven). Mutace [KLP2] jádro 5, server 12.
+
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 
 - **Nové číslo nabídky z dealu** (J. V. 1. a 2. 12.): webhook „Vygenerovat nabídku“ zakládá kalkulaci `OPR-CN-<id dealu>`

@@ -1968,8 +1968,12 @@ Meze B220–B229 přidělila koordinace etapám VZ; E0 bere B220.
   `netlify/lib/pd_kontakty_vitez.mjs`), tedy jen po potvrzení náhledu „dnes /
   nově“ s otiskem (PATCH nese i `person_id`). Režim platí jen u víc zákazníků,
   když server sám zapsal organizaci vítěze (`pdOrgVitez` „zapsano“ pro tento
-  deal) a deal ji pořád má (`org_id`); prodej řídícímu („shoda“) a jeden
-  zákazník = beze změny (kontakty jen do prázdného, PD2). V režimu: Kontakt
+  deal) a deal ji pořád má (`org_id`); jeden zákazník = beze změny (kontakty
+  jen do prázdného, PD2). „Shoda“ (organizace dealu už vítěz byla) = přepis jen,
+  když kontaktní osoba dealu nebo některé pole režimu nese osobu JINÉ organizace
+  než vítěz (KLP2 #858 K73-N1, J. V. 3. 12. 2026; server čte osoby dealu
+  `GET /api/v2/persons/<id>`, smazaná osoba se nepočítá, chyba čtení = beze změny
+  s větou — `pdKontaktyVitezShoda`). V režimu: Kontakt
   smluvní / obchodní / technický (osoba podle e-mailu z KL vítěze) a Druhý
   podepisující + Zmocnitel (podle jména) se zapíší i do vyplněného pole, ale
   jen osoba ORGANIZACE VÍTĚZE (`organization.id` z odpovědi hledání);
@@ -2816,3 +2820,29 @@ Rozhodnutí J. V. 1. a 2. 12. 2026 (O1–O10, P1, P3; `podklady/ROZHODNUTI_LOG.m
   nezaloží a řekne proč. **Odeslanou přepojí, odpojí nebo jí změní deal jen administrátor** (výjimka z NAV-B: vedoucí
   obchodu ne), náhled upozorní. Kód `cdZtrataDealu` (`src/cislo_deal.js`), `pdCisloZDealuPosud` (`pd_navazani.mjs`),
   `pd_vazba.mjs`; test `netlify/test_nav_bc.mjs`.
+
+## KLP2 — číslo z dealu: kdo ho založí, přepojení, prostředí (dávka KLP2, 3. 12. 2026)
+
+Rozhodnutí J. V. 3. 12. 2026 po revizi #850 (Fable 2 N1–N3), `podklady/ROZHODNUTI_LOG.md`.
+
+- **B289 / B284 — číslo z dealu vzniká jen webhookem nebo u správce vazby.** Číslo `ŘADA-CN-n` vzniká přes webhook
+  „Vygenerovat nabídku“ (ten `/api/zakazky` nepoužívá) nebo při navázání na deal správcem vazby (role
+  `PD_VAZBA_ROLE_SPRAVCE`: Administrátor, Vedoucí — B284). Přes `/api/zakazky` (uložení, přečíslování, PROJ hlavička)
+  NOVÉ číslo z dealu v základním tvaru založí jen správce vazby (a invariant `pdDealId = n` platí dál); obchodník
+  dostane 409 `cisloZDealu` s větou. Nové číslo s příponou varianty nebo písmenem (`….N`, `….N.X`) — kopie nebo
+  přejmenování navázané kalkulace jako nový soubor — 409 pro všechny role: kopie číslo z dealu nepřevezme.
+  Uložená kalkulace, která číslo už nese, se ukládá dál (kontroluje se jen číslo, které uložená verze nenesla; obnova
+  ze zálohy se neposuzuje). Kód `cdVznikText` (`src/cislo_deal.js`), `zakazka_kontrola.mjs`, dialog čísla
+  (`cnZmenaPosud`); test `netlify/test_nav_bc.mjs` (KLP2 N1/N2), `src/test_850_cislo_deal.js`.
+  **Co nehlídá:** správce vazby smí přes `/api/zakazky` založit novou zakázku s číslem z dealu a `pdDealId` toho dealu
+  i bez webhooku (vědomě — odpovídá ručnímu navázání B284); obsazené číslo hlídá jméno souboru (kolize B10).
+- **Mez přepojení — neodeslaná kalkulace s číslem z dealu se na jiný deal nepřepojí (NAV-B, J. V. 3. 12.).**
+  Navázání / přepojení přes `pd_vazba` i ruční změna `pdDealId` na JINÝ deal = 409 `cisloZDealu` „Kalkulace nese
+  číslo dealu N. Pro jiný deal založte kalkulaci tlačítkem Vygenerovat nabídku v novém dealu.“ — pro všechny role,
+  bez štítku „k odstranění“, nic se nezmění (ani deal). Štítek „k odstranění“ zůstává jen pro ztrátu dealu bez
+  náhrady (zrušení vazby, odpojení, odebrání `pdDealId`). Odeslanou přepojí dál jen administrátor (O9 beze změny).
+  Kód `cdZtrataDealu` (`odmitnout`), `pdCisloZDealuPosud`, `zakazka_kontrola.mjs`; test `netlify/test_nav_bc.mjs`.
+- **B289 doplněk (N3) — číslo z jiného prostředí.** Nese-li pole CN dealu totéž číslo dealu s předponou jiného
+  prostředí (`TEST-OPR-CN-n` × `OPR-CN-n`), webhook dál odmítne (409, nic nezaloží ani nezapíše), ale kódem
+  `jineProstredi` a větou, že jde o číslo z testovacího / ostrého webu, ne o jinou nabídku (`pdWebhookJineProstredi`);
+  test `netlify/test_850_cislo_deal.mjs`.
