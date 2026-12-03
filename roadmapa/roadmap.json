@@ -10796,7 +10796,7 @@
       "dopadCena": "ne",
       "nazev": "PN2: rozhraní „Pipedrive – nepřeneseno“ — volba při tisku bez dealu, informační okno, filtr v připomínkách, značka v Přehledu, ruční „Dohrát do Pipedrive“",
       "proc": "Druhá polovina #857 podle návrhu claude/navrh-pn (§ 3, § 5, § 9 PN2); server a jádro dodala PN1.",
-      "pozn": "Klient posílá volbu O5 jako zakazka.pdNeprenesVolba { varianta, zamekKdy, volba: 'pozdeji'|'nikdy' } při uložení nového zámku (U1); „Nezapisovat“ = POST /api/pd/odeslani { akce: 'odmitnout' }; seznam a zrušení GET/POST /api/pd/neprenes; zrcadla v GET /api/pripominky → nepreneseno. Dohrát = dnešní náhled místa (pd_odeslani, pd_prodej, organizace) — uzavírá server po úspěchu (P5); u bez dealu nejdřív NAV-A (B284). onlineApi s časovým limitem pro zápisy.",
+      "pozn": "Klient posílá volbu O5 jako zakazka.pdNeprenesVolba { varianta, zamekKdy, volba: 'pozdeji'|'nikdy' } při uložení nového zámku (U1); „Nezapisovat“ = POST /api/pd/odeslani { akce: 'odmitnout' }; seznam a zrušení GET/POST /api/pd/neprenes; zrcadla v GET /api/pripominky → nepreneseno. Dohrát = dnešní náhled místa (pd_odeslani, pd_prodej, organizace) — uzavírá server po úspěchu (P5); u bez dealu nejdřív NAV-A (B284). onlineApi s časovým limitem pro zápisy. Z dorevize PN1 (FABLE 4): D1 — přepočet otevřených zrcadel na stropu 500 čte celý seznam připomínek (zvážit levnější přepočet, např. jednou denně mimo uložení); D2 — kontext PN nedoběhne v mezi (pn_od > 300 ms) = „tisk bez dealu“ u nového zámku nevznikne natrvalo (zvážit odvozený kandidát pro zámek bez dealu bez stopy volby).",
       "zavisi": [
         {
           "id": "857",

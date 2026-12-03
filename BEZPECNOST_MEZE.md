@@ -2933,3 +2933,11 @@ O1–O8 v `podklady/ROZHODNUTI_LOG.md`. **Mez ke schválení J. V. před zapnut�
   Zrušení vazby na deal u vytištěné nabídky zruší záznamy starého dealu s důvodem „vazba na deal byla zrušena“
   a nový záznam „bez dealu“ nezaloží (ten vzniká jen u nového zámku) — co zbylo nezapsané, pokryje až nové navázání
   a odvozené „nerozhodnuto“ (N7). Počítadlo otevřených zrcadel mimo strop může být nepřesné (přepočet jen na stropu).
+  **D1 (dorevize FABLE 4):** přepočet na stropu 500 čte celý seznam připomínek (`p/`) uvnitř výhradního úseku
+  zakládání — při velkém úložišti to jedno dorovnání zdrží a může přesáhnout mez 300 ms (zrcadlo se pak dorovná
+  při dalším zápisu; uložení se nezastaví).
+  **D2 (dorevize FABLE 4):** když kontext PN nedoběhne v mezi (čtení `pn_od` přes 300 ms, N4), je PN pro to volání
+  neaktivní — záznam „tisk bez dealu“ u NOVÉHO zámku pak nevznikne a později už ne (vzniká jen u nového zámku);
+  odvozené spouštěče se dorovnají při dalším uložení.
+  **N6:** Word, který se po zápisu údajů do dealu vůbec nezačal přikládat, se neeviduje — záznam odeslání uzavře
+  zápis údajů (J. V. potvrdí).
