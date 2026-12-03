@@ -144,3 +144,32 @@ menší a snesou PN2 nebo doplněk.
 1. **Mez PN1** doporučuji schválit po opravě N1 a N2; do „co nehlídá“ doplnit N6 a zrušení vazby (N7).
 2. **Word, který se nezačal přikládat** (N6): evidovat jako částečný zápis po 30 min, nebo ponechat mimo?
    Doporučuji evidovat jen `zahajeno`; nezačatý Word ponechat a zapsat do „co nehlídá“.
+
+---
+
+## DOREVIZE (3. 12. 2026 večer) — rozdíl `2256fead..9ce8cb8f`, commit ec317b8 „opravy revize FABLE 4 N1–N7“
+
+### Verdikt: SLOUČIT
+
+Revidoval jsem jen commit oprav (sloučenou integraci v3.12.7 ne). Sondy znovu proti simulátoru, testy
+`netlify/test_pn_neprenes.mjs` 70/70 a `src/test_pn_neprenes.js` 73/73.
+
+| nález | stav | ověření |
+|---|---|---|
+| N1 dorovnání zdržuje uložení | opraveno | Zakázka s 1 otevřeným + 19 uzavřenými záznamy, čtení 30 ms: první uložení 76 ms (1 čtení, 1 zápis indexu), další 45 ms a právě 1 čtení, žádná práce na pozadí. Dřív 309–311 ms a 22 čtení. |
+| N2 osiřelé zrcadlo | opraveno | Pád při prvním zápisu indexu, při zápisu připomínky, při druhém zápisu indexu a při zápisu počítadla: po dalším uložení vždy právě jedno zrcadlo, po zrušení záznamu žádné otevřené, žádné duplicitní. |
+| N3 počítadlo otevřených | opraveno | Po čtyřech pádech a zrušeních počítadlo 0, skutečnost 0; na stropu se přepočítá ze seznamu. |
+| N4 čtení `pn_od` bez meze | opraveno | Zaseknuté čtení: uložení 200 za 310 ms; po obnově úložiště záznam zase vzniká; hodnota se drží v paměti instance. |
+| N5 další zákazník | opraveno (z kódu) | Kandidát i spouštěč takový zámek vynechají; věta při zastavení je pevná, bez názvu a cizího čísla. |
+| N6 Word „zahájeno“ | opraveno (z kódu) | Odvozený kandidát `odeslani / castecne` po 30 min; nezačatý Word se neeviduje (zapsat do „co nehlídá“). |
+| N7 drobnosti | opraveno | Správce má zrcadla zvlášť v `nepreneseno`, mimo počty a nepřečtené; vlastní text při zrušení vazby. |
+
+### Zbylé poznámky (neblokují)
+
+- **D1 — NÍZKÁ:** na stropu 500 otevřených zrcadel se při každém uložení zakázky s nezaloženým zrcadlem přepočítává
+  celý seznam připomínek (čtení každé připomínky). Stav je výjimečný a mez 300 ms uložení chrání; stačí přepočítat
+  nejvýš jednou za čas (např. 10 min) a denní strop testovat dřív než přepočet.
+- **D2 — NÍZKÁ:** když je kontext PN pro jedno volání neaktivní (čtení `pn_od` nedoběhlo v mezi), záznam „tisk bez
+  dealu“ (O5) u právě ukládaného nového zámku nevznikne a později už ne — zakládá se jen při novém zámku.
+  V sondě: uložení 200, záznamů 0. Doplnit do „co nehlídá“, nebo spouštěč vázat na stopu `bezDealuPozdeji` místo
+  na nový zámek.
