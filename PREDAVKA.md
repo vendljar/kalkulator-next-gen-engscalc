@@ -42,7 +42,9 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 - U1: volba O5 MIMO zámek (`zakazka.pdNeprenesVolba`, jen u nového zámku). U2–U4 v jádru i testech.
 - UI (volba O5, okno, filtr, Dohrát) = PN2 #870 (869 obsadila větev nz-nabidka-zaruka).
 - Mez „PN1 — B???“ v BEZPECNOST_MEZE ke schválení J. V. Testy `netlify/test_pn_neprenes.mjs` 57, `src/test_pn_neprenes.js` 65
-  (pojistky v commitu). Mutace [PN] jádro 17, server 14. Kolo: viz zpráva koordinaci.
+  (pojistky v commitu). Mutace [PN] jádro 17/17, server 14/14. Kolo `--bez-mutaci --proti origin/test` VŠE ZELENÉ
+  (611/0, hodiny 502/0, prohlížeč 109/0, statické 15/15, SHODA 401/401). Sloučeno KLP2 1b6aa214 + integrace v3.12.6.
+- Další krok: revize poradce (doporučeno po 2 částech: jádro+připomínky+rejstřík / spouštěče+seznam), pak PN2 #870.
 
 ## Čeká na J. V.
 
