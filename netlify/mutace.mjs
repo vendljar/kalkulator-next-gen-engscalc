@@ -151,7 +151,7 @@ const SADY = process.env.KNG_MUTACE_SADY
      /* NAV-A #835 (30. 11. 2026): ruční navázání zakázky na deal (simulátor, rychlé sady). */
      'test_nav_a_navazani.mjs', '../src/test_nav_a_ui.js',
      /* NAV-B/C #835 (30. 11. 2026): přepojení na jiný deal a odpojení prázdné kalkulace (simulátor, rychlé sady). */
-     'test_nav_bc.mjs', '../src/test_nav_bc_ui.js',
+     'test_nav_bc.mjs', '../src/test_nav_bc_ui.js', 'test_868_test_jen_admin.mjs',
      /* PD3 #826 (30. 11. 2026): ověření fáze po zápisu prodeje (simulátor s automatizací, rychlá sada). */
      'test_pd3_826_faze.mjs', 'test_pd3_832_833.mjs', '../src/test_pd3_833_ui.js',
      /* FO #842 (1. 12. 2026): ověření fáze po zápisu odeslání (simulátor s automatizací, rychlé sady). */
