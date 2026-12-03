@@ -40,7 +40,7 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 - **#868**: kalkulace TEST (číslo `TEST-…`) v rejstříku a přímým odkazem jen administrátor na ostrém webu (403 `testJenAdmin`); testovací web vidí každý.
 - **Nález v KLP2:** pravidlo TEST odmítá první uložení s dealem při výpadku Pipedrive (502) — `test_vsd_pd_poznamka` (4 FAIL) a `test_vz_poznamka` (2 FAIL) na `claude/klp2` červené; MD5 testy upravila (deal uložen před výpadkem, svěřené MD5-2). Otázka pro koordinaci / J. V.
 - Otázky: testovací web vidí kalkulace TEST všichni (doporučeno ano); ukládání TEST jinými rolemi na ostrém webu (doporučeno zatím nehlídat); přečíslování navázané kalkulace — 409 s radou „Zrušit vazbu“ (doporučeno ponechat).
-- Mutace [MD5]: #866 3/3, #868 viz zpráva koordinaci. Kolo: viz zpráva koordinaci.
+- Mutace [MD5]: #866 3/3, #868 3/3. Kolo (sady, porovnání SHODA 401/401) odhalilo 2 nechycené mutace [KLP2] (pd_vazba na testovacím webu, změna dealu uložené kalkulace) — doplněny 2 testy do `test_nav_bc.mjs` (146/146), obě chycené.
 
 ## Čeká na J. V.
 

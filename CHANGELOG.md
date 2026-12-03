@@ -18,6 +18,8 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   v hlavičce PROJ) nejsou pro ostatní role v Přehledu cenových nabídek, v okně Načíst zakázku / Zakázky online ani
   v nabídce zákazníků; přímý odkaz jim vrátí „Kalkulaci TEST (číslo TEST-…) otevře jen administrátor.“ (403).
   Testovací web je ukazuje všem.
+- **Testy pravidla TEST (KLP2):** doplněny dva chybějící případy (testovací web: ostrá kalkulace × ostrý deal → 409;
+  ruční deal TEST u uložené ostré kalkulace → 409) — dvě mutace [KLP2] je dřív nezachytily.
 - **Kolo s `--zmenene` (#870, svěřené MD5-1):** `KNG_MUTACE_ZMENENE` dostanou jen kroky mutací; testy mutačního
   nástroje v kroku sad už nepadají.
 - Testy: `netlify/test_868_test_jen_admin.mjs` (15), `test_nav_bc.mjs` +8, `test_kolo_zmenene.sh` +3; upravené

@@ -893,6 +893,13 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
     test('TEST /api/zakazky ostrý web: deal TEST × ostré „OPR-CN-<id>“ → 409 parTest', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
     r5 = await ulozNovou('TEST-OPR-CN-' + DT.id, DT.id, cV);
     test('TEST /api/zakazky ostrý web: deal TEST × „TEST-OPR-CN-<id>“ → uloženo', r5.ok === true && zakazka('TEST-OPR-CN-' + DT.id + '.json').pdDealId === String(DT.id), r5);
+    /* MD5: dvojici hlídá i uložená kalkulace — ruční deal TEST u už uložené ostré kalkulace → 409 (ne jen u nové). */
+    const ru = await ulozNovou('2026 - OPR - CN - 0993', null, cV);
+    const DT4 = volnyDeal('open'); DT4.title = 'TEST ' + DT4.title;
+    const zu = kopie(zakazka(ru.soubor)); zu.pdDealId = String(DT4.id);
+    r5 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: zu, ocekavaneRazitko: zakazka(ru.soubor).uloRazitko }, cV)).json();
+    test('TEST /api/zakazky ostrý web: uložená ostrá kalkulace + ruční deal TEST → 409 parTest, deal nezapsán', ru.ok === true && !r5.ok && r5.kod === 'parTest'
+      && !zakazka(ru.soubor).pdDealId, r5);
     process.env.PROSTREDI = 'test';
     const cVt = await login('nav.ved@priklad.cz', 'Heslo12345x');   // relace testovacího webu se podepisuje jinak
     const DT2 = volnyDeal('open'); DT2.title = 'Test ' + DT2.title;
@@ -955,6 +962,11 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   test('TEST pd_vazba testovací web: ostrá kalkulace × deal TEST → 409 parTest', x.status === 409 && x.kod === 'parTest' && nic(DT2), x);
   x = (await navazSOdpojenim(testK2, DT2.id, cAt)).r;
   test('TEST pd_vazba testovací web: kalkulace TEST × deal TEST → 200', x.status === 200 && zakazka(testK2).pdDealId === String(DT2.id), x);
+  /* MD5: na testovacím webu ani ostrá kalkulace × ostrý deal (na ostrém webu 200). */
+  const DO3 = volnyDeal('open');
+  x = (await navazSOdpojenim(ostra2, DO3.id, cAt)).r;
+  test('TEST pd_vazba testovací web: ostrá kalkulace × ostrý deal → 409 parTest, deal beze změny', x.status === 409 && x.kod === 'parTest' && nic(DO3)
+    && !zakazka(ostra2).pdDealId, x);
   delete process.env.PROSTREDI;
 }
 
