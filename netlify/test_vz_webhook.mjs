@@ -300,8 +300,8 @@ const p8 = zakazkyKlice().length;
 r = await volej(D8.id);
 /* #850 (mez B289): dřív nová kalkulace s tímto číslem; teď 409 — cizí CN bez kalkulace. */
 test('#850: deal „….2-B" u zakázky bez zákazníka B → 409, nic nového, zakázka „…" nedotčená',
-  r.status === 409 && zakazkyKlice().length === p8
-  && pamet.get('zakazky/z/' + S8) === pred8, r);
+  r.status === 409 && /žádná kalkulace nemá/.test(r.chyba || '') && zakazkyKlice().length === p8
+  && pamet.get('zakazky/z/' + S8) === pred8, r);   // KLP2: věta „žádná kalkulace nemá“ = zakázku bez B webhook nevzal (mutace [VZ E2])
 /* c) zakázka s B, ale varianta .7 neexistuje → bezpečně nenaváže (jako dnes). */
 const S9 = ulozZakazku(cn(D9), ['B'], sVariantou);
 const pred9 = pamet.get('zakazky/z/' + S9);
@@ -310,8 +310,8 @@ const p9 = zakazkyKlice().length;
 r = await volej(D9.id);
 /* #850 (mez B289): dřív nová kalkulace s tímto číslem; teď 409 — cizí CN bez kalkulace. */
 test('#850: deal „….7-B" (varianta .7 v zakázce není) → 409, nic nového, zakázka „…" nedotčená',
-  r.status === 409 && zakazkyKlice().length === p9
-  && pamet.get('zakazky/z/' + S9) === pred9, r);
+  r.status === 409 && /žádná kalkulace nemá/.test(r.chyba || '') && zakazkyKlice().length === p9
+  && pamet.get('zakazky/z/' + S9) === pred9, r);   // KLP2: věta „žádná kalkulace nemá“ = zakázku bez .7 webhook nevzal (mutace [VZ E2])
 /* d) „….2" BEZ písmene u zakázky s B a variantou .2 → jako dřív (nová kalkulace „….2"). */
 const S10 = ulozZakazku(cn(D10), ['B'], sVariantou);
 const pred10 = pamet.get('zakazky/z/' + S10);

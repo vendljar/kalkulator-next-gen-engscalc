@@ -86,14 +86,14 @@ const cO = await login('nav.obch@priklad.cz', 'Heslo12345x');
 const cV = await login('nav.ved@priklad.cz', 'Heslo12345x');
 
 let n = 8450;
-async function novaZakazka(nazev, upravit) {
+async function novaZakazka(nazev, upravit, cookie = cO) {
   const z = zk.novaZakazka(); z.cislo = '2026 - OPR - CN - ' + (n++); z.nazevAkce = 'TEST ' + nazev;
   z.objednatel = 'TEST – TESTOVACÍ ODBĚRATEL s.r.o.';
   const v = z.varianty[0];
   Object.assign(v.data.ock.zadani, { sirka: 1.6, hloubka: 1.8, zdvih: 9, prejezd: 3.2, prohluben: 1.2, nastupiste: 4 });
   v.data.cenik = ZC.zkusebniCenik(); v.data.proj.cenik = ZC.zkusebniCenikProj();
   if (upravit) upravit(z);
-  const r = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: z }, cO)).json();
+  const r = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: z }, cookie)).json();
   if (!r.ok) throw new Error('uložení ' + JSON.stringify(r));
   return r.soubor;
 }
@@ -114,6 +114,7 @@ function realizace(d) {
 }
 const nastavCn = (d, cn) => { if (cn === null) delete d.custom_fields[HASH_CN]; else d.custom_fields[HASH_CN] = cn; };
 
+const KLP2_VETA = (d) => 'Kalkulace nese číslo dealu ' + d + '. Pro jiný deal založte kalkulaci tlačítkem Vygenerovat nabídku v novém dealu.';
 const ZAMEK = (z) => ({ zamceno: true, kdy: '2026-11-20T08:00:00.000Z', kdo: 'Obch NAV', cislo: z.cislo });
 /* Serverový zásah do uložené verze (zámek, prodej, tisk SoD píše server / tisk). */
 function uprav(soubor, fn) {
@@ -775,9 +776,9 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   await navazSOdpojenim(soubor, N.id, cA);
   const D = volnyDeal('open');
   const x = await navazSOdpojenim(E, D.id, cA);
-  /* #850 (O9): E nese číslo z dealu N — po navázání na jiný deal příznak zůstává (dřív zmizel). */
-  test('#850 O9: odpojená E s číslem z dealu jde navázat na jiný deal, příznak k odstranění zůstává', x.r.status === 200 && !!zakazka(E).kOdstraneni
-    && zakazka(E).pdDealId === String(D.id) && (x.nahled.varovani || []).some((v) => /k odstranění/.test(v)), x.r);
+  /* KLP2 (J. V. 3. 12. 2026): E nese číslo z dealu N — na jiný deal ji nenaváže nikdo (dřív 200 + štítek). */
+  test('KLP2: odpojená neodeslaná E s číslem z dealu → navázání na jiný deal 409 s radou, E beze změny', x.r.status === 409 && x.r.kod === 'cisloZDealu'
+    && x.r.chyba.startsWith(KLP2_VETA(N.id)) && !!zakazka(E).kOdstraneni && !zakazka(E).pdDealId, x.r);
 }
 {
   /* #850 (O9): zrušení vazby neodeslané kalkulace s číslem z dealu → „k odstranění“. */
@@ -789,6 +790,10 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   /* Číslo zůstává obsazené: webhook z téhož dealu kalkulaci nezaloží a řekne proč. */
   const w = await webhookNa(N.id);
   test('#850 O9: webhook z dealu s obsazeným číslem → 409 s jasnou větou', w.ok === false && /drží kalkulace/.test(w.chyba || '') && /smaže/.test(w.chyba || ''), w);
+  /* KLP2: na VLASTNÍ deal N jde E navázat zpět (číslo sedí, výslovně „přesto“) — NAV-C označení „k odstranění“ zruší. */
+  x = (await navazSOdpojenim(E, N.id, cA, { odmitnutyPresto: true })).r;
+  test('KLP2: kalkulace se zrušenou vazbou znovu navázaná na svůj deal → 200, označení „k odstranění“ zrušeno', x.status === 200
+    && zakazka(E).pdDealId === String(N.id) && !zakazka(E).kOdstraneni, [x, zakazka(E).kOdstraneni]);
 }
 {
   /* #850 (O9): odeslanou kalkulaci s číslem z dealu přepojí jen administrátor (vedoucí ne). */
@@ -820,6 +825,153 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   const g = zakazka(E); const a = kopie(g); delete a.pdDealId;
   const u = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a, ocekavaneRazitko: g.uloRazitko }, cA)).json();
   test('#850 O9: ruční odebrání dealu → „k odstranění“ (píše server)', u.ok && !!zakazka(E).kOdstraneni && zakazka(E).kOdstraneni.deal === String(N.id), [u, zakazka(E).kOdstraneni]);
+  /* R2 (revize FABLE 3 KLP2): druhý krok dvoukroku — uložení s JINÝM dealem u kalkulace,
+   * která svůj deal už nemá → 409 s radou; pdDealId zůstává prázdné. */
+  const D3 = volnyDeal('open');
+  const g2 = zakazka(E); const a2 = kopie(g2); a2.pdDealId = String(D3.id);
+  const u2 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a2, ocekavaneRazitko: g2.uloRazitko }, cA)).json();
+  test('R2: dvoukrok přes /api/zakazky (odebrat deal, pak jiný deal) → 409 s radou, pdDealId prázdné', !u2.ok && u2.kod === 'cisloZDealu'
+    && String(u2.chyba || '').includes(KLP2_VETA(N.id)) && !zakazka(E).pdDealId, [u2, zakazka(E).pdDealId]);
+  /* Návrat na VLASTNÍ deal N dál projde. */
+  const g3 = zakazka(E); const a3 = kopie(g3); a3.pdDealId = String(N.id);
+  const u3 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a3, ocekavaneRazitko: g3.uloRazitko }, cA)).json();
+  test('R2: návrat na vlastní deal přes /api/zakazky → uloženo', u3.ok && zakazka(E).pdDealId === String(N.id), u3);
+}
+
+{
+  /* KLP2 (NAV-B, J. V. 3. 12. 2026): přepojení NEODESLANÉ kalkulace s číslem z dealu
+   * na jiný deal = odmítnout s radou, žádný štítek „k odstranění“ — administrátor i vedoucí. */
+  const { N, E } = await dealSPrazdnou();
+  uprav(E, (z) => { delete z.pdCerstva; });
+  const D2 = volnyDeal('open');
+  for (const [kdo, c] of [['vedoucí', cV], ['administrátor', cA]]) {
+    const x = await prepoj(E, D2.id, c);
+    test('KLP2 NAV-B: neodeslaná s číslem z dealu → ' + kdo + ' 409 s radou, nic se nezměnilo', x.r.status === 409 && x.r.kod === 'cisloZDealu'
+      && x.r.chyba.startsWith(KLP2_VETA(N.id)) && zakazka(E).pdDealId === String(N.id) && !zakazka(E).kOdstraneni, x.r);
+  }
+  test('KLP2 NAV-B: deal D2 beze změny (odkaz ani CN)', !(D2.custom_fields || {})[HASH_ODKAZ]);
+  /* Ruční změna pdDealId na jiný deal (administrátor, /api/zakazky) → 409 s touž větou. */
+  uprav(E, (z) => { z.varianty[0].data.cenik = ZC.zkusebniCenik(); z.varianty[0].data.proj.cenik = ZC.zkusebniCenikProj(); });
+  const g = zakazka(E); const a = kopie(g); a.pdDealId = String(D2.id);
+  const u = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a, ocekavaneRazitko: g.uloRazitko }, cA)).json();
+  test('KLP2 NAV-B: ruční změna pdDealId na jiný deal → 409 s radou, bez štítku', !u.ok && u.kod === 'cisloZDealu' && u.chyba.includes(KLP2_VETA(N.id))
+    && zakazka(E).pdDealId === String(N.id) && !zakazka(E).kOdstraneni, u);
+  /* Zrušení vazby (bez nového dealu) dál dává štítek — viz #850 O9 výš. */
+}
+{
+  /* KLP2 (#850 N1/N2, J. V. 3. 12. 2026): číslo z dealu přes /api/zakazky založí jen
+   * správce vazby (B284) a jen v základním tvaru; kopie / přejmenování na „….N“ nikdo. */
+  const ulozNovou = async (cislo, deal, cookie) => {
+    const z = zk.novaZakazka(); z.cislo = cislo; z.nazevAkce = 'TEST KLP2'; z.objednatel = 'TEST – TESTOVACÍ ODBĚRATEL s.r.o.';
+    const v = z.varianty[0];
+    Object.assign(v.data.ock.zadani, { sirka: 1.6, hloubka: 1.8, zdvih: 9, prejezd: 3.2, prohluben: 1.2, nastupiste: 4 });
+    v.data.cenik = ZC.zkusebniCenik(); v.data.proj.cenik = ZC.zkusebniCenikProj();
+    if (deal) z.pdDealId = String(deal);
+    return (await post(zakazky, 'http://x/api/zakazky', { zakazka: z }, cookie)).json();
+  };
+  const D3 = volnyDeal('open');
+  let u = await ulozNovou('OPR-CN-' + D3.id, D3.id, cO);
+  test('KLP2 N1: obchodník — nová zakázka s číslem z dealu a pdDealId → 409 s jasnou větou', !u.ok && u.kod === 'cisloZDealu'
+    && /Vygenerovat nabídku/.test(u.chyba) && /administrátorem či vedoucím/.test(u.chyba) && !zakazka('OPR-CN-' + D3.id + '.json'), u);
+  u = await ulozNovou('OPR-CN-' + D3.id, D3.id, cV);
+  test('KLP2 N1: vedoucí (správce vazby) — nová zakázka s číslem z dealu a pdDealId projde', u.ok === true, u);
+  /* R4 (revize FABLE 3 KLP2): druhá kalkulace k témuž dealu jiným zápisem čísla
+   * (úvodní nula, malá písmena, TEST- na ostrém webu, jiná řada) → 409, nic nevznikne. */
+  for (const c of ['OPR-CN-0' + D3.id, 'opr-cn-' + D3.id, 'OVP-CN-' + D3.id]) {
+    const r4 = await ulozNovou(c, D3.id, cV);
+    test('R4: vedoucí — „' + c + '“ k dealu, který už má „OPR-CN-' + D3.id + '“ → 409 s kanonickým tvarem', !r4.ok && r4.kod === 'cisloZDealu'
+      && String(r4.chyba || '').includes('„OPR-CN-' + D3.id + '“'), r4);
+  }
+  /* PRAVIDLO TEST (J. V. 3. 12. 2026) — /api/zakazky: deal TEST ↔ kalkulace TEST-…, ostrý deal ↔
+   * ostrá kalkulace jen na ostrém webu; testovací web jen deal TEST. Křížení 409 parTest bez čísel. */
+  {
+    const bezCisel = (x) => !/\d/.test(String(x.chyba || ''));
+    let r5 = await ulozNovou('TEST-OPR-CN-' + D3.id, D3.id, cV);
+    test('TEST /api/zakazky ostrý web: ostrý deal × „TEST-OPR-CN-<id>“ → 409 parTest bez čísel', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
+    const DT = volnyDeal('open'); DT.title = 'TEST ' + DT.title;
+    r5 = await ulozNovou('OPR-CN-' + DT.id, DT.id, cV);
+    test('TEST /api/zakazky ostrý web: deal TEST × ostré „OPR-CN-<id>“ (nová zakázka) → 409 parTest', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
+    /* Uložená ostrá kalkulace s ostrým dealem — změna pdDealId na deal TEST → 409, deal zůstává (koordinace 3. 12.). */
+    const so = await novaZakazka('TEST pravidlo změna dealu', (z) => { z.pdDealId = String(volnyDeal('open').id); }, cA);
+    const DT4 = volnyDeal('open'); DT4.title = 'TEST ' + DT4.title;
+    const gz = zakazka(so); const az = kopie(gz); const dPred = gz.pdDealId; az.pdDealId = String(DT4.id);
+    r5 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: az, ocekavaneRazitko: gz.uloRazitko }, cA)).json();
+    test('TEST /api/zakazky ostrý web: uložená ostrá kalkulace, změna dealu na deal TEST → 409 parTest, deal beze změny', !r5.ok && r5.kod === 'parTest'
+      && zakazka(so).pdDealId === dPred, r5);
+    /* Deal beze změny, ale kalkulace dostane číslo TEST- (hlavička PROJ) → čte se deal (ostrý) → 409. */
+    const gp = zakazka(so); const ap = kopie(gp); ap.projHlavicka = Object.assign({}, ap.projHlavicka || {}, { cislo: 'TEST-2026-OVP-CN-0931' });
+    r5 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: ap, ocekavaneRazitko: gp.uloRazitko }, cA)).json();
+    test('TEST /api/zakazky ostrý web: ostrý deal beze změny, kalkulace dostane číslo TEST- → 409 parTest', !r5.ok && r5.kod === 'parTest'
+      && !/^TEST-/.test(String((zakazka(so).projHlavicka || {}).cislo || '')), r5);
+    r5 = await ulozNovou('TEST-OPR-CN-' + DT.id, DT.id, cV);
+    test('TEST /api/zakazky ostrý web: deal TEST × „TEST-OPR-CN-<id>“ → uloženo', r5.ok === true && zakazka('TEST-OPR-CN-' + DT.id + '.json').pdDealId === String(DT.id), r5);
+    process.env.PROSTREDI = 'test';
+    const cVt = await login('nav.ved@priklad.cz', 'Heslo12345x');   // relace testovacího webu se podepisuje jinak
+    const DT2 = volnyDeal('open'); DT2.title = 'Test ' + DT2.title;
+    r5 = await ulozNovou('TEST-OPR-CN-' + DT2.id, DT2.id, cVt);
+    test('TEST /api/zakazky testovací web: deal TEST × „TEST-OPR-CN-<id>“ → uloženo', r5.ok === true, r5);
+    const DO = volnyDeal('open');
+    r5 = await ulozNovou('TEST-OPR-CN-' + DO.id, DO.id, cVt);
+    test('TEST /api/zakazky testovací web: ostrý deal → 409 parTest', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
+    const DT3 = volnyDeal('open'); DT3.title = 'TEST ' + DT3.title;
+    r5 = await ulozNovou('2026 - OPR - CN - 0991', DT3.id, cVt);
+    test('TEST /api/zakazky testovací web: deal TEST × ostrá ruční řada → 409 parTest', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
+    delete process.env.PROSTREDI;
+  }
+  /* N2: přejmenování navázané kalkulace na „….2“ jako nový soubor — ani administrátor. */
+  const { N, E } = await dealSPrazdnou();
+  uprav(E, (z) => { delete z.pdCerstva; z.varianty[0].data.cenik = ZC.zkusebniCenik(); z.varianty[0].data.proj.cenik = ZC.zkusebniCenikProj(); });
+  for (const [kdo, c] of [['obchodník', cO], ['administrátor', cA]]) {
+    const a = kopie(zakazka(E)); a.cislo = 'OPR-CN-' + N.id + '.2'; delete a.uloRazitko; delete a.uloSoubor;
+    const r = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a }, c)).json();
+    test('KLP2 N2: přejmenování navázané kalkulace na „….2“ (nový soubor) → ' + kdo + ' 409, kopie číslo nepřevezme', !r.ok && r.kod === 'cisloZDealu'
+      && /nepřevezme/.test(r.chyba), r);
+  }
+  /* Kopie (zakazkaDuplikuj maže pdDealId) s číslem „….1.B“ → 409 (invariant i N2). */
+  const dup = zk.zakazkaDuplikuj(zk.importZakazka(kopie(zakazka(E))), 'OPR-CN-' + N.id + '.1.B');
+  const rd = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: dup }, cA)).json();
+  test('KLP2 N2: kopie s číslem z dealu „….1.B“ → 409', !rd.ok && rd.kod === 'cisloZDealu', rd);
+  /* Uložená kalkulace, která číslo z dealu už nese, se ukládá dál (i obchodníkem). */
+  const g = zakazka(E); const a = kopie(g); a.nazevAkce = 'TEST KLP2 dál ukládá';
+  const ro = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a, ocekavaneRazitko: g.uloRazitko }, cA)).json();
+  test('KLP2: uložená kalkulace s číslem z dealu se dál ukládá', ro.ok === true && zakazka(E).nazevAkce === 'TEST KLP2 dál ukládá', ro);
+}
+
+{
+  /* PRAVIDLO TEST (J. V. 3. 12. 2026) — pd_vazba (správce vazby): křížení 409 parTest, do dealu se nic nezapíše. */
+  const bezCisel = (x) => !/\d/.test(String(x.chyba || ''));
+  const nic = (d) => !(d.custom_fields || {})[HASH_ODKAZ];
+  const ostra = await novaZakazka('TEST pravidlo ostrá');
+  const testK = await novaZakazka('TEST pravidlo T', (z) => { z.cislo = 'TEST-2026-OPR-CN-0901'; });
+  const DT = volnyDeal('open'); DT.title = 'TEST ' + DT.title;
+  const DO = volnyDeal('open');
+  let x = (await navazSOdpojenim(ostra, DT.id, cA)).r;
+  test('TEST pd_vazba ostrý web: ostrá kalkulace × deal TEST → 409 parTest, deal beze změny', x.status === 409 && x.kod === 'parTest' && bezCisel(x)
+    && nic(DT) && !zakazka(ostra).pdDealId, x);
+  x = (await navazSOdpojenim(testK, DO.id, cA)).r;
+  test('TEST pd_vazba ostrý web: kalkulace TEST × ostrý deal → 409 parTest, deal beze změny', x.status === 409 && x.kod === 'parTest' && nic(DO), x);
+  x = (await navazSOdpojenim(testK, DT.id, cA)).r;
+  test('TEST pd_vazba ostrý web: kalkulace TEST × deal TEST → 200', x.status === 200 && zakazka(testK).pdDealId === String(DT.id), x);
+  x = (await navazSOdpojenim(ostra, DO.id, cA)).r;
+  test('TEST pd_vazba ostrý web: ostrá kalkulace × ostrý deal → 200', x.status === 200 && zakazka(ostra).pdDealId === String(DO.id), x);
+  process.env.PROSTREDI = 'test';
+  const cAt = await login(ADMIN_EMAIL, 'Docasne.Heslo.123');   // relace testovacího webu se podepisuje jinak
+  const cOt = await login('nav.obch@priklad.cz', 'Heslo12345x');
+  const testK2 = await novaZakazka('TEST pravidlo T2', (z) => { z.cislo = 'TEST-2026-OPR-CN-0902'; }, cOt);
+  const ostra2 = await novaZakazka('TEST pravidlo ostrá 2', null, cOt);
+  const DT2 = volnyDeal('open'); DT2.title = 'test ' + DT2.title;
+  const DO2 = volnyDeal('open');
+  x = (await navazSOdpojenim(testK2, DO2.id, cAt)).r;
+  test('TEST pd_vazba testovací web: kalkulace TEST × ostrý deal → 409 parTest', x.status === 409 && x.kod === 'parTest' && bezCisel(x) && nic(DO2), x);
+  x = (await navazSOdpojenim(ostra2, DT2.id, cAt)).r;
+  test('TEST pd_vazba testovací web: ostrá kalkulace × deal TEST → 409 parTest', x.status === 409 && x.kod === 'parTest' && nic(DT2), x);
+  const ostra3 = await novaZakazka('TEST pravidlo ostrá 3', null, cOt);
+  const DO3 = volnyDeal('open');
+  x = (await navazSOdpojenim(ostra3, DO3.id, cAt)).r;
+  test('TEST pd_vazba testovací web: ostrá kalkulace × ostrý deal → 409 parTest (testovací web jen deal TEST)', x.status === 409 && x.kod === 'parTest' && nic(DO3), x);
+  x = (await navazSOdpojenim(testK2, DT2.id, cAt)).r;
+  test('TEST pd_vazba testovací web: kalkulace TEST × deal TEST → 200', x.status === 200 && zakazka(testK2).pdDealId === String(DT2.id), x);
+  delete process.env.PROSTREDI;
 }
 
 puvodniLog('\nNAV-B/C přepojení a odpojení: ' + ok + ' OK, ' + fail + ' FAIL');

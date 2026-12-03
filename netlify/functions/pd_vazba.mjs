@@ -269,6 +269,10 @@ async function navazani(req, relace, telo, soubor, akce) {
     const d = await zavolej('/api/v2/deals/' + Number(deal));
     const kd = pdNavazaniKontrolaDealu(d, relace);
     if (kd) return { odmitnuti: kd };
+    /* PRAVIDLO TEST (J. V. 3. 12. 2026, KLP2): deal TEST ↔ kalkulace TEST-…, ostrý deal ↔
+     * ostrá kalkulace jen na ostrém webu; křížení 409 s neutrální větou, do dealu nic. */
+    const parTest = G.cdParTestText(d.title, zak, String(process.env.PROSTREDI || '').trim().toLowerCase() === 'test');
+    if (parTest) return { odmitnuti: { status: 409, chyba: parTest, kod: 'parTest' } };
     const cf = (d.custom_fields && typeof d.custom_fields === 'object') ? d.custom_fields : {};
     const odkazDealu = pdHodnota(cf[mapa.odkazKalkulace]).trim();
     const idx = await sw.cti('deal:' + deal);
@@ -479,14 +483,11 @@ async function navazani(req, relace, telo, soubor, akce) {
       const strana = typeof G.zakazkaVedouciStrana === 'function' && G.zakazkaVedouciStrana(cil) === 'proj' ? 'proj' : 'ock';
       cil.pdDealId = deal;
       delete cil.kOdstraneni;   // NAV-C: nové navázání označení „k odstranění“ ruší
-      /* #850 (O9): kalkulace s číslem z JINÉHO dealu — neodeslaná zůstane / bude „k odstranění“
-       * (číslo se uvolní smazáním); odeslanou sem pustil jen administrátor (pdPrepojeniPosud). */
+      /* #850 (O9) + KLP2 (J. V. 3. 12. 2026): kalkulace s číslem z JINÉHO dealu sem projde
+       * jen odeslaná a jen u administrátora (pdPrepojeniPosud); neodeslanou posudek odmítl. */
       const cdCil = typeof G.cdZtrataDealu === 'function' ? G.cdZtrataDealu(cil, deal) : { tyka: false };
-      if (cdCil.tyka && cdCil.kOdstraneni)
-        cil.kOdstraneni = { kdo: String(relace.email || ''), kdy: ted, deal: cdCil.deal, duvod: 'číslo z dealu ' + cdCil.deal + ', přepojeno na deal ' + deal };
-      if (cdCil.tyka) pdProtokol(cil, kdo, cdCil.kOdstraneni
-        ? 'Kalkulace nese číslo z dealu ' + cdCil.deal + ' — po přepojení na deal ' + deal + ' označena „k odstranění“ (číslo se uvolní smazáním)'
-        : 'Kalkulace nese číslo z dealu ' + cdCil.deal + ' a nabídka z ní odešla — přepojil administrátor na deal ' + deal + ' (číslo na papíře zůstává)');
+      if (cdCil.tyka) pdProtokol(cil, kdo, 'Kalkulace nese číslo z dealu ' + cdCil.deal
+        + ' a nabídka z ní odešla — přepojil administrátor na deal ' + deal + ' (číslo na papíře zůstává)');
       cil.pdVazbaWebhook = pdVazbaNorm({ deal, kdy: ted, cislo: cnPrepsano ? p.cn.cnNove : (p.cn.cnDnes || p.cn.cisloZak), strana,
         stav: 'potvrzeno', zdroj: 'rucne', aresRozdily: [], doplneno: [] });
       const odm = pdOdmitnuteNorm(cil.pdDealyOdmitnute).filter((x) => x !== deal).concat(p.stary ? [p.stary] : []);

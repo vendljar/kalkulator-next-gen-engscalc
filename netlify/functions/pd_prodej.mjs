@@ -51,7 +51,7 @@ import {
   pdProdejFazeCil, pdProdejFazeVerdikt, pdProdejFazeDalsi, PD_PRODEJ_FAZE_VRACENA, PD_PRODEJ_OVERENI_MS, PD_PRODEJ_OVERENI_PRVNI_MS,
   PD_PRODEJ_HODINY, pdProdejCisloVarianty,
 } from '../lib/pd_prodej.mjs';
-import { pdKontaktyVitezRezim, pdKontaktyVitezDefinice, pdKontaktyVitezOsoba } from '../lib/pd_kontakty_vitez.mjs';
+import { pdKontaktyVitezRezim, pdKontaktyVitezDefinice, pdKontaktyVitezOsoba, pdKontaktyVitezShoda } from '../lib/pd_kontakty_vitez.mjs';
 import { pdMenaZmena, pdMenaRadky, pdMenaPotvrzeno, pdMenaChyba, PD_MENA_KOD } from '../lib/pd_mena.mjs';
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
@@ -217,7 +217,11 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
    * při zápisu z dealu čteného ve výhradní sekci — ID jdou do PATCH a otisku). */
   /* KL-I2 (#847): po prodeji jinému zákazníkovi (organizace dealu = vítěz, zapsal
    * ji server) se kontakty přepíší na osoby vítěze — i vyplněná pole. */
-  const kontakty = pdKontaktyVitezRezim(ulozena, dealData, deal, G);
+  let kontakty = pdKontaktyVitezRezim(ulozena, dealData, deal, G);
+  /* K73-N1 (#858): „shoda“ — přepis, když osoby dealu patří jiné organizaci než vítěz. */
+  if (kontakty.overit) kontakty = await pdKontaktyVitezShoda(kontakty, dealData, (pole && pole.mapa) || {},
+    async (id) => { try { return await zavolej('/api/v2/persons/' + Number(id)); }
+      catch (e) { if (e instanceof PdChyba && e.stav === 404) return null; throw e; } });
   const definice = kontakty.aktivni ? pdKontaktyVitezDefinice(POLE_DEALU, kontakty.org) : POLE_DEALU;
   const dohl = await pdDohledej(definice, podklad.strany, pole, dealData, (c, o) => zavolej(c, o));
   const v = pdZamyslenyZapis(definice, podklad.strany, pole,
@@ -225,7 +229,7 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
     { faze: 'prodano', fazeSeznam, fazeKonfigurace: pdFazeKonfigurace() }, zdroje);
   const osobaRadek = pdKontaktyVitezOsoba(kontakty, dohl.dohledano, dealData, v.patch);
   if (osobaRadek) v.radky.push(osobaRadek);
-  else if (kontakty.duvod) v.radky.push({ klic: 'kontaktyVitez', nazev: 'Kontakty dealu (vítěz)', typ: 'info', strana: '', zdroj: 'Prodáno jinému zákazníkovi',
+  if ((!osobaRadek || kontakty.shoda) && kontakty.duvod) v.radky.push({ klic: 'kontaktyVitez', nazev: 'Kontakty dealu (vítěz)', typ: 'info', strana: '', zdroj: 'Prodáno jinému zákazníkovi',
     hodnotaKalkulace: '', hodnota: null, hodnotaText: '', stav: 'ponechano', duvod: kontakty.duvod, kolize: [], vCrm: '' });
   const zmeny = v.patch ? pdProdejZmeny(v.patch, dealData) : { patch: null, klice: [], hodnota: false, faze: false };
   if (zmeny.patch && zmeny.patch.status !== undefined) delete zmeny.patch.status;   // #545: stav nikdy (pojistka)

@@ -149,7 +149,13 @@ async function zpracuj(req, dealId, ULO, G) {
    * testovacím webu s předponou TEST-. Číslo z pole CN / názvu dealu
    * (zadani.cislo) slouží už jen k nalezení STARÉ kalkulace (nepřečíslovává se). */
   const testWeb = String(process.env.PROSTREDI || '').trim().toLowerCase() === 'test';
-  const cisloNove = G.cdCislo(dealId, zadani.strana, testWeb);
+  /* PRAVIDLO TEST (J. V. 3. 12. 2026, KLP2): deal TEST (název začíná „TEST“) ↔
+   * kalkulace TEST-…, ostrý deal ↔ ostrá kalkulace jen na ostrém webu; testovací
+   * web jen deal TEST. Křížení = 409 s neutrální větou, nic se nezapíše.
+   * Předpona TEST- nové kalkulace se řídí dealem, ne webem. */
+  const dealTest = G.cdDealTest(deal.title);
+  if (testWeb && !dealTest) return json({ ok: false, kod: 'parTest', chyba: G.CD_PAR_TEST_WEB_TEXT }, 409);
+  const cisloNove = G.cdCislo(dealId, zadani.strana, dealTest);
   const cnZDealu = zadani.cislo;
   const vlastniCislo = (x) => !!x && !G.cdCnVychoziDealu(x, dealId) && !(!!G.cdKanon(x) && G.cdKanon(x) === G.cdKanon(cisloNove));
   /* Staré číslo (pole CN, jinak název dealu) → nejdřív hledat starou kalkulaci. */
@@ -226,6 +232,11 @@ async function zpracuj(req, dealId, ULO, G) {
       stara = z;
     }
     zadani.cislo = cisloNove;
+  }
+  /* PRAVIDLO TEST: nalezená kalkulace musí k dealu patřit (TEST ↔ TEST). Před zápisem. */
+  if (stara) {
+    const par = G.cdParTestText(deal.title, stara, testWeb);
+    if (par) return json({ ok: false, kod: 'parTest', chyba: par }, 409);
   }
   /* ODMÍTNUTÝ DEAL (K40c #581): vazbu na tento deal autor nebo administrátor
    * u kalkulace zrušil (překlep v čísle nabídky) — PŘED jakýmkoli zápisem

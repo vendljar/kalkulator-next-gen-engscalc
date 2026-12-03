@@ -73,7 +73,7 @@ export function zakazkaVelikostHlaska(zak, bajtu) {
   return 'Zakázka je příliš velká (' + kB(celkem) + ', strop ' + kB(ZAKAZKA_MAX_B) + '): přílohy a fotky ' + kB(prilohy)
     + ', zmrazené údaje ' + zamcenych + ' odeslaných variant ' + kB(zmrazene) + ', ostatní ' + kB(ostatni) + '. ' + rada;
 }
-import { pdVazbaDrz } from './pd_vazba.mjs';
+import { pdVazbaDrz, PD_VAZBA_ROLE_SPRAVCE } from './pd_vazba.mjs';
 import { pdOrgVitezDrz, pdOrgDealuDrz } from './pd_org_vitez.mjs';
 import { pdOdeslaniDrz } from './pd_odeslani.mjs';
 import { razitkoKdo } from './sdilene.mjs';
@@ -472,6 +472,14 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
     const inv = globalThis.cdInvariantZmena(stara, zak);
     if (inv) return odmitni(409, veta(inv), 'cisloZDealu');
   }
+  /* KLP2 (#850 N1/N2, J. V. 3. 12. 2026): číslo z dealu uložením zakázky
+   * založí / přejmenuje jen správce vazby (B284) a jen v základním tvaru;
+   * kopie / přejmenování na „….N“ nebo „….N.X“ nikdo. Webhook tudy nejde. */
+  if (!obnova && typeof globalThis.cdVznikText === 'function') {
+    const vz = globalThis.cdVznikText(stara, zak, PD_VAZBA_ROLE_SPRAVCE.includes(relace.role),
+      String(process.env.PROSTREDI || '').trim().toLowerCase() === 'test');   // R4: kanonický tvar pro prostředí serveru
+    if (vz) return odmitni(409, veta(vz), 'cisloZDealu');
+  }
   /* #850 (O9): ruční změna pdDealId u kalkulace s číslem z dealu n, která
    * na deal n navázaná byla — odeslanou jen administrátor, neodeslaná
    * dostane štítek „k odstranění“ (píše server, číslo se uvolní smazáním). */
@@ -480,10 +488,20 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
     const r = typeof globalThis.cdZakazkaRozklad === 'function' ? globalThis.cdZakazkaRozklad(stara) : null;
     if (r && n(stara.pdDealId) === r.deal && n(zak.pdDealId) !== r.deal) {
       const z = globalThis.cdZtrataDealu(stara, n(zak.pdDealId));
+      /* KLP2 (NAV-B): neodeslaná na jiný deal = odmítnout s radou, bez štítku. */
+      if (z.tyka && z.odmitnout) return odmitni(409, veta(z.odmitnout), 'cisloZDealu');
       if (z.tyka && z.jenAdmin && relace.role !== 'Administrátor')
         return odmitni(403, veta('Kalkulace nese číslo z dealu ' + r.deal + ' a nabídka z ní už odešla — deal jí změní jen administrátor'));
       if (z.tyka && z.kOdstraneni)
         zak.kOdstraneni = { kdo: String(relace.email || ''), kdy: new Date().toISOString(), deal: r.deal, duvod: 'číslo z dealu ' + r.deal + ', deal změněn ručně' };
+    } else if (r && n(zak.pdDealId) && n(zak.pdDealId) !== n(stara.pdDealId) && n(zak.pdDealId) !== r.deal) {
+      /* R2 (revize FABLE 3 KLP2): každá změna pdDealId na JINÝ deal, než nese
+       * číslo, se posuzuje i u kalkulace, která svůj deal už nemá (dvoukrok
+       * „odebrat deal, pak nastavit jiný“). Návrat na vlastní deal projde. */
+      const z = globalThis.cdZtrataDealu(stara, n(zak.pdDealId));
+      if (z.tyka && z.odmitnout) return odmitni(409, veta(z.odmitnout), 'cisloZDealu');
+      if (z.tyka && z.jenAdmin && relace.role !== 'Administrátor')
+        return odmitni(403, veta('Kalkulace nese číslo z dealu ' + r.deal + ' a nabídka z ní už odešla — deal jí změní jen administrátor'));
     }
   }
   /* Organizace dealu = vítěz (VZ-E5b #605): `pdOrgVitez` píše jen akce
