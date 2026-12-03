@@ -206,8 +206,8 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   const selhani = async (status, klic, text, podrobnost = '', extra = {}) => {
     const razitko = await zaznamenej((rec, e) => { e[klic] = pdOdeslaniKrok('chyba', text); },
       'Zápis odeslání nabídky do dealu ' + deal + ' se nepovedl (' + ({ pole: 'údaje dealu', soubor: 'soubor' }[klic]) + '): ' + text,
-      { status, pole: extra.pnPole });
-    delete extra.pnPole;
+      { status, pole: extra.pnPole, jinyZakaznik: extra.pnJiny === true, veta: extra.pnVeta });
+    delete extra.pnPole; delete extra.pnJiny; delete extra.pnVeta;
     return json({ ok: false, stav: 'chyba', chyba: text, ...(podrobnost && podrobnost !== text ? { podrobnost } : {}), razitko, ...extra }, status);
   };
 
@@ -239,7 +239,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   const recTento = rec ? pdOdeslaniVariantaStav(rec, varId, zamekKdy) : null;
 
   if (akce === 'soubor') {
-    if (zastaveno) return selhani(409, 'soubor', zastaveno, '', { kod: 'zastaveno' });
+    if (zastaveno) return selhani(409, 'soubor', zastaveno, '', { kod: 'zastaveno', pnJiny: !!jinyZakaznik, pnVeta: PN_VETA_ZASTAVENO });
     /* R5: Word jde k dealu až po potvrzeném a zapsaném náhledu (údaje dealu). */
     if (!(recTento && recTento.pole && recTento.pole.stav === 'zapsano'))
       return json({ ok: false, kod: 'nejdrivZapis', chyba: 'Word se k dealu přikládá až po potvrzení a zápisu odeslání do Pipedrive.' }, 409);
@@ -316,7 +316,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   }
 
   /* ---------- ZÁPIS (pole + hodnota + fáze, pak poznámka) ---------- */
-  if (zastaveno) return selhani(409, 'pole', zastaveno, '', { kod: 'zastaveno' });
+  if (zastaveno) return selhani(409, 'pole', zastaveno, '', { kod: 'zastaveno', pnJiny: !!jinyZakaznik, pnVeta: PN_VETA_ZASTAVENO });
   if (otiskKlienta !== otisk)
     return json({ ok: false, kod: 'zmeneno', chyba: 'Deal v Pipedrive nebo podklad zápisu se od náhledu změnil — nic se nezapsalo. '
       + 'Zobrazte náhled znovu a potvrďte nové hodnoty.' }, 409);
@@ -428,17 +428,21 @@ async function overFazi({ relace, s, soubor, varId, zamekKdy, ulozena, deal, kdo
  *   · jinak (vše, co se zapisovalo, je zapsané) → uzavře otevřený záznam odeslání
  *     téže varianty × zámku (P5: rozhoduje server, klient nic neposílá).
  * Vypnutý zápis (O2) záznam nezaloží — kontext PN je pak neaktivní. */
+/* N5: věta záznamu při zastavení serverem — pevná, bez názvu zákazníka a cizího čísla. */
+export const PN_VETA_ZASTAVENO = 'Server zápis zastavil (ztracený nebo smazaný deal, cizí číslo nabídky v dealu nebo chybějící varianta).';
 export function pdNeprenesOdeslaniUdalost(rec, e, varId, zamekKdy, deal, info = {}) {
+  /* N5: nabídka jen pro dalšího zákazníka — deal vede řídící, záznam nevzniká. */
+  if (info.jinyZakaznik) return {};
   const zaklad = { druh: 'odeslani', varianta: varId, zamekKdy, deal: String(deal || '') };
   if (e && e.pole && e.pole.stav === 'chyba')
-    return { zaloz: Object.assign({}, zaklad, { duvod: NP.pdNeprenesDuvodZeStavu(info.status), veta: e.pole.duvod || '',
+    return { zaloz: Object.assign({}, zaklad, { duvod: NP.pdNeprenesDuvodZeStavu(info.status), veta: info.veta || e.pole.duvod || '',
       pole: Array.isArray(info.pole) ? info.pole : [] }) };
   if (e && e.pole && e.pole.stav === 'zapsano') {
     const nota = rec && rec.poznamka && rec.poznamka.stav === 'chyba' ? rec.poznamka : null;
     const word = e.soubor && (e.soubor.stav === 'chyba' || e.soubor.stav === 'zahajeno') ? e.soubor : null;
     if (nota || word) return { zaloz: Object.assign({}, zaklad, { duvod: 'castecne',
       veta: nota ? 'Údaje dealu jsou zapsané, poznámka k dealu ne: ' + (nota.duvod || 'zápis se nepovedl')
-        : 'Údaje dealu jsou zapsané, Word se k dealu nepřiložil' + (word.duvod ? ': ' + word.duvod : '.') }) };
+        : 'Údaje dealu jsou zapsané, Word se k dealu nepřiložil' + (info.veta ? ': ' + info.veta : word.duvod ? ': ' + word.duvod : '.') }) };
     return { uzavri: [{ druh: 'odeslani', varianta: varId, zamekKdy }] };
   }
   return {};

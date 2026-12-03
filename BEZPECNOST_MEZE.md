@@ -2889,7 +2889,10 @@ O1–O8 v `podklady/ROZHODNUTI_LOG.md`. **Mez ke schválení J. V. před zapnut�
   `pipedrive` jen s autorem `system`.
   · **Nikdy nebrzdí (P1):** výjimka v PN vrátí záznam do stavu před pokusem a zapíše větu do protokolu zakázky;
     uložení, tisk, prodej ani zápis do Pipedrive se nezastaví. Zrcadlo má pevnou mez 300 ms; chyba nebo překročení
-    = řádek v logu funkce a dorovnání při dalším zápisu zakázky.
+    = řádek v logu funkce a dorovnání při dalším zápisu zakázky. Dorovnání čte jeden indexový dokument na zakázku
+    (`pn/<soubor>` v úložišti připomínek) a připomínku jen u záznamu, jehož otisk se liší — uložení beze změny PN
+    = 1 čtení (N1). Index se zapisuje PŘED připomínkou, pád mezi zápisy nezaloží osiřelé ani druhé zrcadlo (N2).
+    Čas nasazení `pn_od` drží paměť instance, první čtení má mez 300 ms, po ní je PN pro to volání neaktivní (N4).
   · **Čtení nic nezapisuje (P2):** `GET /api/pd/neprenes` a otevření zakázky odvozené stavy jen spočítají; trvalým
     záznamem se stanou až při uložení zakázky (nebo jiném zápisu serverem).
   · **Klient záznam nevybírá (P5):** zakládá a uzavírá server po skutečném výsledku kroku (zakázka × druh ×
@@ -2910,7 +2913,10 @@ O1–O8 v `podklady/ROZHODNUTI_LOG.md`. **Mez ke schválení J. V. před zapnut�
     číslo nabídky, zakázka, číslo dealu, důvod) a ke koordinaci nikdy nejde (B257: GET i PATCH klíčem ho nevidí).
     Správce stav zrcadla ručně nemění (409); retence maže jen uzavřená zrcadla.
   · Stropy: 20 záznamů na zakázku (uzavřené vypadávají od nejstaršího, 21. otevřený se nezaloží — věta
-    v protokolu); 200 nových zrcadel za den a 500 otevřených — nad stropem platí jen záznam a značka.
+    v protokolu); 200 nových zrcadel za den a 500 otevřených — nad stropem platí jen záznam a značka; na stropu
+    se počet otevřených přepočítá ze seznamu připomínek (N3).
+  · Nabídka jen pro dalšího zákazníka (první tisk jinému než řídícímu) záznam nezakládá ani odvozeně, ani při
+    zastavení zápisu; věta záznamu při zastavení serverem je pevná, bez názvu zákazníka a cizího čísla (N5).
   · Stopa: protokol zakázky (založení, dohrání, zrušení, automatické zrušení), průběh zrcadla, log funkce (bez
     osobních údajů). Kód `src/pd_neprenes.js`, `netlify/lib/pd_neprenes.mjs`, `netlify/functions/pd_neprenes.mjs`,
     spouštěče v `pd_odeslani`, `pd_prodej`, `pd_org_vitez`, `pd_webhook`, `pd_vazba`; testy
@@ -2922,4 +2928,8 @@ O1–O8 v `podklady/ROZHODNUTI_LOG.md`. **Mez ke schválení J. V. před zapnut�
   zakázky jen do příštího uložení ze starší kopie v prohlížeči — trvalou stopu nese záznam sám (`kdy`, `uzavrel`).
   Vypnutý zápis a neověřená vazba při zápisu prodeje se jako záznam neberou (jen odpověď, PV N4) — pokryje je
   odvozené „nerozhodnuto“ po 30 min. Bez práva `crm.pipedrive` tiskař zápis nespustí — pokryje to taky „nerozhodnuto“
-  (samostatný důvod `bezPrava` PN1 nezakládá).
+  (samostatný důvod `bezPrava` PN1 nezakládá). Word, který se po zápisu údajů vůbec nezačal přikládat, se
+  neeviduje (zápis údajů záznam uzavře); Word „zahájený“ déle než 30 min ano (N6, doporučení revize — J. V. potvrdí).
+  Zrušení vazby na deal u vytištěné nabídky zruší záznamy starého dealu s důvodem „vazba na deal byla zrušena“
+  a nový záznam „bez dealu“ nezaloží (ten vzniká jen u nového zámku) — co zbylo nezapsané, pokryje až nové navázání
+  a odvozené „nerozhodnuto“ (N7). Počítadlo otevřených zrcadel mimo strop může být nepřesné (přepočet jen na stropu).

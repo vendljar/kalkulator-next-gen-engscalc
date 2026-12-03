@@ -71,12 +71,16 @@ export default async (req) => {
     const smazane = [];
     const sp = await uloziste('pripominky');
     for (const k of (await sp.seznam(PN_INDEX)).slice(0, 2000)) {
-      const m = /^pn\/(.+)\/(PN-\d{1,6})$/.exec(k);
-      if (!m || soubory.has(m[1])) continue;
+      const soub = k.slice(PN_INDEX.length);
+      if (!soub || soub.includes('/') || soubory.has(soub)) continue;
       const idx = await sp.cti(k);
-      const p = idx && P.pripominkaIdPlatne(idx.id) ? await sp.cti('p/' + idx.id) : null;
-      if (!p || !P.pripominkaJePipedrive(p) || p.stav !== 'nova' || !P.pripominkaPnVidi(p, relace)) continue;
-      smazane.push({ soubor: m[1], id: m[2], pripominka: p.id, cisloZakazky: (p.pn && p.pn.cisloZakazky) || '' });
+      const zaz = idx && idx.zaznamy && typeof idx.zaznamy === 'object' ? idx.zaznamy : {};
+      for (const pnId of Object.keys(zaz).filter((x) => NP.PN_ID_TVAR.test(x))) {
+        const pid = zaz[pnId] && zaz[pnId].id;
+        const p = P.pripominkaIdPlatne(pid) ? await sp.cti('p/' + pid) : null;
+        if (!p || !P.pripominkaJePipedrive(p) || p.stav !== 'nova' || !P.pripominkaPnVidi(p, relace)) continue;
+        smazane.push({ soubor: soub, id: pnId, pripominka: p.id, cisloZakazky: (p.pn && p.pn.cisloZakazky) || '' });
+      }
     }
     const otevrenych = (((await (await uloziste('pripominky_limit')).cti(PN_LIMIT_OTEVRENE)) || {}).n) || 0;
     return json({ ok: true, ted: new Date(ted).toISOString(), aktivni: !!pn.aktivni, polozky, smazane,

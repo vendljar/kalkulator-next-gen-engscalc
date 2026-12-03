@@ -202,6 +202,34 @@ zkus('zastaralé', () => {
   test('prodej odemčen = záznam prodeje zrušen', f('pdNeprenesSrovnej')(p, T0, { aktivni: false }).zrusene[0].uzavrel.pozn === N.PN_ZRUSENO_PRODEJ);
 });
 
+/* 6b. revize FABLE 4: N5 další zákazník, N6 Word zahájený, N7 zrušení vazby */
+zkus('revize N5–N7', () => {
+  global.vzRidiciId = (z) => (z && z.vzRidici && z.vzRidici.id) || '';
+  const z = zakazka({ vzRidici: { id: 'z1' }, varianty: [Object.assign({}, zakazka().varianty[0])] });
+  z.varianty[0].zamek = Object.assign({}, z.varianty[0].zamek, { tisky: [{ typ: 'nabidka', zakaznik: { id: 'z2', cislo: 'B' } }] });
+  test('N5: první tisk dalšímu zákazníkovi = žádný odvozený záznam', f('pdNeprenesKandidati')(z, T0 + 31 * MIN, CTX).kandidati.length === 0);
+  z.varianty[0].zamek.tisky[0].zakaznik.id = 'z1';
+  test('N5: první tisk řídícímu = odvozený záznam ano', f('pdNeprenesKandidati')(z, T0 + 31 * MIN, CTX).kandidati.length === 1);
+  delete global.vzRidiciId;
+  const w = zakazka({ pdOdeslani: { deal: '501', varianty: { v1: { zamekKdy: iso(T0), pole: { stav: 'zapsano', kdy: iso(T0 + MIN) },
+    soubor: { stav: 'zahajeno', kdy: iso(T0 + 2 * MIN) } } } } });
+  f('pdNeprenesZaloz')(w, { druh: 'odeslani', duvod: 'spojeni', varianta: 'v1', zamekKdy: iso(T0), deal: '501' }, T0);
+  f('pdNeprenesUzavri')(w, { id: 'PN-1' }, 'dohran', {}, T0 + MIN);
+  test('N6: Word zahájený 29 min = nic', f('pdNeprenesKandidati')(w, T0 + 31 * MIN, CTX).kandidati.length === 0);
+  const kw = f('pdNeprenesKandidati')(w, T0 + 33 * MIN, CTX).kandidati;
+  test('N6: Word zahájený 31 min = odeslani/castecne (dohraný záznam z dřívějška nevadí)', kw.length === 1 && kw[0].duvod === 'castecne', kw);
+  w.pdOdeslani.varianty.v1.soubor = { stav: 'zapsano', kdy: iso(T0 + 3 * MIN) };
+  test('N6: Word dokončený = nic', f('pdNeprenesKandidati')(w, T0 + 60 * MIN, CTX).kandidati.length === 0);
+  delete w.pdOdeslani.varianty.v1.soubor;
+  test('N6: Word nezačatý se neeviduje', f('pdNeprenesKandidati')(w, T0 + 60 * MIN, CTX).kandidati.length === 0);
+  const b = zakazka();
+  f('pdNeprenesZaloz')(b, { druh: 'odeslani', duvod: 'spojeni', varianta: 'v1', zamekKdy: iso(T0), deal: '501' }, T0);
+  b.pdDealId = '';
+  const sb = f('pdNeprenesSrovnej')(b, T0 + MIN, CTX);
+  test('N7: zrušení vazby = důvod „vazba zrušena“, ne „přepojená“', sb.zrusene.length === 1 && sb.zrusene[0].uzavrel.pozn === N.PN_ZRUSENO_BEZ_DEALU
+    && !(b.pdNeprenes && b.pdNeprenes.prepojeno));
+});
+
 /* 7. značka rejstříku */
 zkus('rejstřík', () => {
   const bez = ULO.uloRejstrikZaznam(zakazka(), { soubor: 'A' });

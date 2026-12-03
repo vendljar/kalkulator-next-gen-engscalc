@@ -31,9 +31,13 @@ process.env.PIPEDRIVE_WEBHOOK_KLIC = KLIC;
 
 const pamet = new Map();
 let pripominkyRozbite = false;
+let ctiPripominek = 0;          // N1: počet čtení úložiště připomínek
+let padPriZapisuP = false;      // N2: pád mezi zápisem indexu a připomínky
+let pnOdVisi = false;           // N4: čtení program/pn_od neodpovídá
 globalThis.__TEST_ULOZISTE = (nazev) => ({
-  async cti(k) { if (pripominkyRozbite && nazev === 'pripominky') throw new Error('úložiště připomínek nedostupné'); return pamet.has(nazev + '/' + k) ? JSON.parse(pamet.get(nazev + '/' + k)) : null; },
-  async zapis(k, v) { if (pripominkyRozbite && nazev === 'pripominky') throw new Error('úložiště připomínek nedostupné'); pamet.set(nazev + '/' + k, JSON.stringify(v)); },
+  async cti(k) { if (pnOdVisi && nazev === 'program' && k === 'pn_od') return new Promise(() => {}); if (nazev === 'pripominky') ctiPripominek++; if (pripominkyRozbite && nazev === 'pripominky') throw new Error('úložiště připomínek nedostupné'); return pamet.has(nazev + '/' + k) ? JSON.parse(pamet.get(nazev + '/' + k)) : null; },
+  async zapis(k, v) { if (pripominkyRozbite && nazev === 'pripominky') throw new Error('úložiště připomínek nedostupné');
+    if (padPriZapisuP && nazev === 'pripominky' && k.startsWith('p/')) { padPriZapisuP = false; throw new Error('pád funkce mezi zápisy'); } pamet.set(nazev + '/' + k, JSON.stringify(v)); },
   async seznam(prefix) { return [...pamet.keys()].filter(x => x.startsWith(nazev + '/' + (prefix || ''))).map(x => x.slice(nazev.length + 1)); },
   async smaz(k) { pamet.delete(nazev + '/' + k); },
 });
@@ -75,10 +79,12 @@ const post = (fn, url, telo, cookie) => fn(new Request(url, { method: 'POST', he
 const get = (fn, url, cookie, hlavicky = {}) => fn(new Request(url, { headers: Object.assign(cookie ? { cookie } : {}, hlavicky) }));
 const login = async (e, h) => ((await post(prihlaseni, 'http://x/api/prihlaseni', { email: e, heslo: h })).headers.get('set-cookie') || '').split(';')[0];
 const zakazka = (soubor) => JSON.parse(pamet.get('zakazky/z/' + soubor) || 'null');
+const zapisZakazku = (soubor, z) => pamet.set('zakazky/z/' + soubor, JSON.stringify(z));
 const pnZak = (soubor) => (zakazka(soubor) || {}).pdNeprenes || null;
 const zaznamy = (soubor) => ((pnZak(soubor) || {}).zaznamy || []);
 const zrcadla = () => [...pamet.keys()].filter((k) => k.startsWith('pripominky/p/')).map((k) => JSON.parse(pamet.get(k))).filter((p) => p.typ === 'pipedrive');
-const zrcadloZaznamu = (soubor, id) => { const i = pamet.get('pripominky/pn/' + soubor + '/' + id); return i ? JSON.parse(pamet.get('pripominky/p/' + JSON.parse(i).id) || 'null') : null; };
+const zrcadloZaznamu = (soubor, id) => { const i = pamet.get('pripominky/pn/' + soubor); const e = i ? (JSON.parse(i).zaznamy || {})[id] : null;
+  return e && e.id ? JSON.parse(pamet.get('pripominky/p/' + e.id) || 'null') : null; };
 async function odesl(telo, cookie) { const r = await post(odeslaniFn, 'http://x/api/pd/odeslani', telo, cookie); return { status: r.status, ...(await r.json()) }; }
 async function prodej(telo, cookie) { const r = await post(prodejFn, 'http://x/api/pd/prodej', telo, cookie); return { status: r.status, ...(await r.json()) }; }
 async function seznam(cookie) { const r = await get(neprenesFn, 'http://x/api/pd/neprenes', cookie); return { status: r.status, ...(await r.json()) }; }
@@ -267,10 +273,26 @@ test('P1: rozbité úložiště připomínek → uložení 200, záznam u zakáz
 test('P1: …zrcadlo chybí (jen log funkce)', !zrcadloZaznamu(E1.soubor, 'PN-1') && logy.some((l) => /pd_neprenes: zrcadlo/.test(l)));
 r = await ulozZnovu(E1.soubor, cP);
 test('P1: další uložení zrcadlo dorovná', r.ok && !!zrcadloZaznamu(E1.soubor, 'PN-1'));
+/* N3: počítadlo rozešlé se skutečností (500, skutečně otevřených pár) se na stropu přepočítá. */
 pamet.set('pripominky_limit/pn/otevrenych', JSON.stringify({ n: PN.PN_ZRCADEL_OTEVRENYCH }));
-const E2 = await bezDealuNova(null);
-test('strop 500 otevřených zrcadel → záznam a značka ano, zrcadlo ne', E2.r.ok && zaznamy(E2.soubor).length === 1 && !zrcadloZaznamu(E2.soubor, 'PN-1'));
-pamet.set('pripominky_limit/pn/otevrenych', JSON.stringify({ n: 3 }));
+const E2a = await bezDealuNova(null);
+const skutecne = () => zrcadla().filter((p) => p.stav === 'nova').length;
+test('N3: počítadlo 500 při pár otevřených → přepočet, zrcadlo vznikne a počítadlo sedí', E2a.r.ok && !!zrcadloZaznamu(E2a.soubor, 'PN-1')
+  && JSON.parse(pamet.get('pripominky_limit/pn/otevrenych')).n === skutecne(), [JSON.parse(pamet.get('pripominky_limit/pn/otevrenych')), skutecne()]);
+/* Skutečný strop: 500 opravdu otevřených zrcadel → záznam a značka ano, zrcadlo ne. */
+const umele = [];
+for (let i = 0; skutecne() < PN.PN_ZRCADEL_OTEVRENYCH; i++) {
+  const k = 'pripominky/p/P-9' + String(i).padStart(4, '0');
+  umele.push(k);
+  pamet.set(k, JSON.stringify({ id: 'P-9' + String(i).padStart(4, '0'), typ: 'pipedrive', autor: 'system', stav: 'nova', pn: {} }));
+}
+pamet.set('pripominky_limit/pn/otevrenych', JSON.stringify({ n: 0 }));
+let E2b = null;
+pamet.set('pripominky_limit/pn/otevrenych', JSON.stringify({ n: PN.PN_ZRCADEL_OTEVRENYCH }));
+E2b = await bezDealuNova(null);
+test('strop 500 skutečně otevřených zrcadel → záznam a značka ano, zrcadlo ne', E2b.r.ok && zaznamy(E2b.soubor).length === 1 && !zrcadloZaznamu(E2b.soubor, 'PN-1'));
+for (const k of umele) pamet.delete(k);
+pamet.set('pripominky_limit/pn/otevrenych', JSON.stringify({ n: skutecne() }));
 const vyjimka = G.pdNeprenesSrovnej;
 G.pdNeprenesSrovnej = () => { throw new Error('vnitřní chyba PN'); };
 const NPmod = require('./lib/pd_neprenes_modul.cjs');
@@ -280,6 +302,66 @@ const E3 = await bezDealuNova(null);
 NPmod.pdNeprenesSrovnej = puvodniSrovnej; G.pdNeprenesSrovnej = vyjimka;
 test('P1: výjimka v PN → uložení 200, záznam jako před pokusem, věta v protokolu', E3.r.ok === true && zaznamy(E3.soubor).length === 0
   && (zakazka(E3.soubor).protokol || []).some((p) => /Pipedrive – nepřeneseno: záznam se nezaložil/.test(p.co)), E3.r);
+
+/* ================= N1, N2 (revize FABLE 4) ================= */
+{
+  /* N1: zakázka s 1 otevřeným a 19 uzavřenými záznamy — uložení beze změny PN čte úložiště připomínek nejvýš jednou. */
+  const N1 = await bezDealuNova(null);
+  const z = zakazka(N1.soubor);
+  const t0 = Date.parse(z.pdNeprenes.zaznamy[0].kdy);
+  for (let i = 0; i < 19; i++) z.pdNeprenes.zaznamy.push({ id: 'PN-' + (i + 2), druh: 'odeslani', duvod: 'spojeni', varianta: 'x' + i,
+    zamekKdy: new Date(t0).toISOString(), cislo: 'X', deal: '', kdo: { email: '', jmeno: '' }, kdy: new Date(t0).toISOString(), pocet: 1,
+    posledni: { kdy: new Date(t0).toISOString(), veta: 'x' }, pole: [], stav: 'dohran', uzavrel: { kdo: { email: '', jmeno: '' }, kdy: new Date(t0).toISOString(), pozn: '' } });
+  z.pdNeprenes.n = 20;
+  zapisZakazku(N1.soubor, z);
+  await ulozZnovu(N1.soubor, cP);   // první dorovnání (uzavřené dostanou řádek indexu)
+  ctiPripominek = 0;
+  const t = Date.now();
+  r = await ulozZnovu(N1.soubor, cP);
+  const ms = Date.now() - t;
+  test('N1: uložení beze změny PN čte úložiště připomínek nejvýš 1× (20 záznamů)', r.ok && ctiPripominek <= 1, ctiPripominek);
+  test('N1: …a nenarazí na mez 300 ms', ms < PN.PN_ZRCADLO_MS, ms);
+  /* N2: pád mezi zápisem indexu a připomínky → další uložení založí zrcadlo pod týmž číslem, žádné osiřelé. */
+  const pred = zrcadla().length;
+  padPriZapisuP = true;
+  const N2 = await bezDealuNova(null);
+  const idx1 = JSON.parse(pamet.get('pripominky/pn/' + N2.soubor) || '{}');
+  const rez = idx1.zaznamy && idx1.zaznamy['PN-1'] && idx1.zaznamy['PN-1'].id;
+  test('N2: pád — uložení 200, index nese rezervované číslo, připomínka chybí', N2.r.ok && !!rez && !pamet.has('pripominky/p/' + rez) && zrcadla().length === pred, [rez, idx1]);
+  await ulozZnovu(N2.soubor, cP);
+  test('N2: další uložení založí právě jedno zrcadlo pod týmž číslem', zrcadla().length === pred + 1 && !!pamet.get('pripominky/p/' + rez)
+    && zrcadloZaznamu(N2.soubor, 'PN-1').id === rez, [zrcadla().length, pred]);
+  const rz2 = await zrusit({ soubor: N2.soubor, id: 'PN-1', duvod: 'Test pádu mezi zápisy — zrušeno.' }, cV);
+  test('N2: po zrušení záznamu žádné otevřené zrcadlo téhož záznamu', rz2.ok && zrcadla().filter((p) => p.pn && p.pn.soubor === N2.soubor && p.stav === 'nova').length === 0);
+}
+
+/* ================= N4 (revize FABLE 4) ================= */
+{
+  const t0 = Date.now(); const k1 = await PN.pdNeprenesKontext(); const ms1 = Date.now() - t0;
+  pnOdVisi = true;
+  const t1 = Date.now(); const k2 = await PN.pdNeprenesKontext(); const ms2 = Date.now() - t1;
+  test('N4: čas nasazení drží paměť instance — visící úložiště nevadí', k1.aktivni && k2.aktivni && k2.od === k1.od && ms2 < 50, [ms1, ms2]);
+  PN.pdNeprenesOdZapomen();
+  const t2 = Date.now(); const k3 = await PN.pdNeprenesKontext(); const ms3 = Date.now() - t2;
+  test('N4: první čtení visí → po mezi PN neaktivní, nečeká se', k3.aktivni === false && ms3 < PN.PN_OD_MEZ_MS + 200, [k3, ms3]);
+  const t3 = Date.now(); const N4 = await bezDealuNova(null); const ms4 = Date.now() - t3;
+  test('N4: uložení s visícím čtením projde (PN neaktivní, žádný záznam)', N4.r.ok && zaznamy(N4.soubor).length === 0 && ms4 < 3000, [N4.r.ok, ms4]);
+  pnOdVisi = false;
+  PN.pdNeprenesOdZapomen();
+  test('N4: po obnovení úložiště PN zase aktivní', (await PN.pdNeprenesKontext()).aktivni === true);
+}
+
+/* ================= N5, N7 (revize FABLE 4) ================= */
+{
+  const OD = await import('./functions/pd_odeslani.mjs');
+  const e = { pole: { stav: 'chyba', duvod: 'Nabídka odešla dalšímu zákazníkovi (Jan Novák) — deal vede řídící zákazník' } };
+  test('N5: zastavení kvůli dalšímu zákazníkovi záznam nezaloží', JSON.stringify(OD.pdNeprenesOdeslaniUdalost({}, e, 'v1', 'k', '5', { status: 409, jinyZakaznik: true })) === '{}');
+  const u = OD.pdNeprenesOdeslaniUdalost({}, e, 'v1', 'k', '5', { status: 409, veta: OD.PN_VETA_ZASTAVENO });
+  test('N5: věta záznamu při zastavení je pevná, bez názvu zákazníka', u.zaloz && u.zaloz.veta === OD.PN_VETA_ZASTAVENO && !/Novák/.test(JSON.stringify(u)) && u.zaloz.duvod === 'odmitnuto', u);
+  const pa = await (await get(pripominkyFn, 'http://x/api/pripominky', cA)).json();
+  test('N7: správce má zrcadla zvlášť (nepreneseno), ne v připomínkách ani počtech', pa.ok && pa.nepreneseno.length === zrcadla().length
+    && !pa.pripominky.some((p) => p.typ === 'pipedrive'), [pa.nepreneseno && pa.nepreneseno.length, zrcadla().length]);
+}
 
 /* ================= F. role a viditelnost (P6) ================= */
 s = await seznam(cP);

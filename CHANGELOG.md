@@ -30,10 +30,15 @@ Cena ani dokument se nemění (porovnání sestavení SHODA). Platí jen se zapn
   i zrcadla smazaných zakázek) a zrušení (vedoucí / administrátor, důvod 10–300 znaků).
 - **Nic z toho nebrzdí uložení, tisk ani zápis (P1):** chyba PN = věta v protokolu, zrcadlo s mezí 300 ms se dorovná
   při dalším zápisu. Rejstřík nese značku `pn { otevrene, kandidat }` jen u zakázky se záznamem.
+- **Opravy po revizi FABLE 4 (N1–N7):** jeden indexový dokument zrcadel na zakázku — uložení beze změny PN čte úložiště
+  připomínek jednou (N1); index před připomínkou, pád mezi zápisy nezaloží osiřelé zrcadlo (N2); počítadlo otevřených
+  se na stropu přepočítá (N3); `pn_od` v paměti instance, první čtení s mezí 300 ms (N4); nabídka jen pro dalšího
+  zákazníka nezakládá záznam, věta zastavení pevná (N5); Word „zahájený“ po 30 min = částečný zápis (N6); zrušení
+  vazby s vlastním důvodem, správce má zrcadla zvlášť (`nepreneseno`) a nezvyšují mu počty (N7).
 - Rozhraní (volba O5 při tisku, informační okno, filtr v připomínkách, „Dohrát do Pipedrive“) je **PN2** (#870).
 - Mez „B???“ (PN1) v `BEZPECNOST_MEZE.md` — **ke schválení J. V.** před zapnutím Pipedrive na main.
-- Testy: `netlify/test_pn_neprenes.mjs` (57), `src/test_pn_neprenes.js` (66); `test_prava.mjs` (+2 řádky matice), `test_zalohy.mjs`
-  (pn_od výjimka k vědomí J. V.), příručka (API, úložiště). Mutace [PN] jádro 17/17, server 14/14.
+- Testy: `netlify/test_pn_neprenes.mjs` (70), `src/test_pn_neprenes.js` (73); `test_prava.mjs` (+2 řádky matice), `test_zalohy.mjs`
+  (pn_od výjimka k vědomí J. V.), příručka (API, úložiště). Mutace [PN] jádro 21, server 22 (výsledek níž).
 - Kolo `--bez-mutaci --proti origin/test`: VŠE ZELENÉ — sady 611/0, hodiny 502/0, prohlížeč 109/0 (5 bez KNG_PODKLADY),
   statické 15/15, porovnání SHODA 401/401.
   Upravené mutace kvůli posunu kódu: [PO] výhradní úsek, [VZ E0] vypínač, [PR] koordinace, [PD3] #826.

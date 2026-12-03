@@ -55,6 +55,7 @@ const PN_ZRUSENO_ZASTARALE = 'zastaralý — zámek varianty se změnil';
 const PN_ZRUSENO_VARIANTA = 'zastaralý — varianta už v zakázce není';
 const PN_ZRUSENO_PREPOJENO = 'zastaralý — zakázka je přepojená na jiný deal';
 const PN_ZRUSENO_PRODEJ = 'zastaralý — prodej varianty byl odemčen';
+const PN_ZRUSENO_BEZ_DEALU = 'zastaralý — vazba na deal byla zrušena';   // N7: zrušení vazby (ne přepojení)
 
 const PN_DRUH_TEXT = {
   odeslani: 'odeslání nabídky', prodej: 'zápis prodeje', organizace: 'organizace vítěze', kontakty: 'kontakty vítěze',
@@ -251,6 +252,16 @@ function pdNeprenesCisloVarianty(zak, v) {
     || (typeof variantaCislo === 'function' ? variantaCislo(zak, v) : '') || '';
   return _pnTxt(c, 120);
 }
+/* N5 (revize FABLE 4): první tisk šel DALŠÍMU zákazníkovi (VZ-E3 razítko „komu“
+ * v zamek.tisky[0]) — deal vede řídící, odeslání se do Pipedrive nezapisuje,
+ * záznam nevzniká (návrh § 2). Stejné pravidlo jako pdOdeslaniJinyZakaznik. */
+function pdNeprenesJenDalsiZakaznik(zak, v) {
+  const t = v && v.zamek && Array.isArray(v.zamek.tisky) ? v.zamek.tisky[0] : null;
+  const k = t && t.zakaznik && typeof t.zakaznik === 'object' ? t.zakaznik : null;
+  if (!k || !k.id) return false;
+  const rid = typeof vzRidiciId === 'function' ? vzRidiciId(zak) : '';
+  return !(rid && String(k.id) === String(rid));
+}
 function _pnKdoZamku(z) {
   const zp = z && z.zpracovatel && typeof z.zpracovatel === 'object' ? z.zpracovatel : null;
   if (zp && zp.email) return _pnKdo({ email: zp.email, jmeno: zp.jmeno });
@@ -278,12 +289,15 @@ function pdNeprenesKandidati(zak, ted, ctx) {
   const c = _pnKontejner(zak);
   /* Záznam téhož klíče (i uzavřený) odvozený spouštěč nezopakuje — ale jen pro
    * TENTÝŽ deal (nebo záznam bez dealu): po přepojení (U4) platí nový deal. */
-  const existuje = (klic) => c.zaznamy.some(z => pdNeprenesKlic(z) === klic && (!z.deal || z.deal === deal));
+  /* N6: záznam uzavřený DŘÍV, než vznikl základ kandidáta (např. odeslání dohrané zápisem
+   * údajů, Word zahájený až potom), kandidáta nezastaví. */
+  const existuje = (klic, t) => c.zaznamy.some(z => pdNeprenesKlic(z) === klic && (!z.deal || z.deal === deal)
+    && !(z.stav !== 'otevreny' && z.uzavrel && Date.parse(z.uzavrel.kdy) < t));
   const prepojeno = c.prepojeno && c.prepojeno.deal === deal ? Date.parse(c.prepojeno.kdy) : NaN;
   const zaklad = (t) => (Number.isFinite(prepojeno) ? Math.max(t, prepojeno) : t);
   const posud = (t, udaj) => {
     if (!Number.isFinite(t) || t < od) return;
-    if (existuje(pdNeprenesKlic(udaj))) return;
+    if (existuje(pdNeprenesKlic(udaj), t)) return;
     if (ted - t >= PN_LHUTA_MS) out.kandidati.push(udaj); else out.cekaji.push(t);
   };
   const rec = zak.pdOdeslani && typeof zak.pdOdeslani === 'object' && zak.pdOdeslani.deal === deal ? zak.pdOdeslani : null;
@@ -298,9 +312,14 @@ function pdNeprenesKandidati(zak, ted, ctx) {
     /* O1: zámek CN s dealem bez kroku zápisu a bez „Nezapisovat“ (O4).
      * „Jen poznámka“ (ne-řídící varianta, prodaná zakázka) záznam nezakládá. */
     if (deal && !(e && e.pole) && !pdNeprenesMaStopu(zak, 'nezapisovat', v.id, z.kdy)
-      && !prod && (!ridici || ridici.id === v.id))
+      && !prod && (!ridici || ridici.id === v.id) && !pdNeprenesJenDalsiZakaznik(zak, v))
       posud(zaklad(tZ), { druh: 'odeslani', duvod: 'nerozhodnuto', varianta: v.id, zamekKdy, deal,
         cislo: pdNeprenesCisloVarianty(zak, v), kdo: _pnKdoZamku(z), veta: PN_DUVOD_TEXT.nerozhodnuto });
+    /* N6 (revize FABLE 4, P3): Word se začal přikládat a do 30 min nedoběhl (pád funkce
+     * při nahrávání) = částečný zápis. Word, který se přikládat nezačal, se neeviduje. */
+    if (deal && e && e.pole && e.pole.stav === 'zapsano' && e.soubor && e.soubor.stav === 'zahajeno')
+      posud(Date.parse(e.soubor.kdy), { druh: 'odeslani', duvod: 'castecne', varianta: v.id, zamekKdy, deal,
+        cislo: pdNeprenesCisloVarianty(zak, v), kdo: _pnKdoZamku(z), veta: 'Údaje dealu jsou zapsané, Word se k dealu začal přikládat a nedokončil.' });
     /* P3: ověření fáze po zápisu odeslání nedoběhlo do 30 min. */
     if (deal && e && e.pole && e.pole.stav === 'zapsano' && e.faze && e.faze.stav === 'overuje' && e.faze.deal === deal)
       posud(Date.parse(e.pole.kdy), { druh: 'faze', duvod: 'neovereno', varianta: v.id, zamekKdy, deal,
@@ -333,7 +352,7 @@ function pdNeprenesZastarale(zak) {
   const out = [];
   for (const z of c.zaznamy) {
     if (z.stav !== 'otevreny') continue;
-    if (z.deal && z.deal !== deal) { out.push({ id: z.id, pozn: PN_ZRUSENO_PREPOJENO }); continue; }
+    if (z.deal && z.deal !== deal) { out.push({ id: z.id, pozn: deal ? PN_ZRUSENO_PREPOJENO : PN_ZRUSENO_BEZ_DEALU }); continue; }
     if (!z.varianta) continue;
     const v = (Array.isArray(zak.varianty) ? zak.varianty : []).find(x => x && x.id === z.varianta);
     if (!v) { out.push({ id: z.id, pozn: PN_ZRUSENO_VARIANTA }); continue; }
@@ -420,9 +439,9 @@ function pdNeprenesPripominkaText(z, cisloZakazky) {
 
 if (typeof module !== 'undefined') module.exports = {
   PN_POLE, PN_LHUTA_MS, PN_MAX_ZAKAZKA, PN_STOPY_MAX, PN_VETA_MAX, PN_DRUHY, PN_DUVODY, PN_STAVY, PN_STOPY, PN_ODESLANI_TYPY,
-  PN_ZRUSENO_ZASTARALE, PN_ZRUSENO_VARIANTA, PN_ZRUSENO_PREPOJENO, PN_ZRUSENO_PRODEJ, PN_ID_TVAR,
+  PN_ZRUSENO_ZASTARALE, PN_ZRUSENO_VARIANTA, PN_ZRUSENO_PREPOJENO, PN_ZRUSENO_PRODEJ, PN_ZRUSENO_BEZ_DEALU, PN_ID_TVAR,
   pdNeprenesKlic, pdNeprenesZaznamNorm, pdNeprenesStopaNorm, pdNeprenesNorm, pdNeprenesZaloz, pdNeprenesUzavri,
-  pdNeprenesStopa, pdNeprenesMaStopu, pdNeprenesCisloVarianty, pdNeprenesKandidati, pdNeprenesZastarale,
+  pdNeprenesStopa, pdNeprenesMaStopu, pdNeprenesCisloVarianty, pdNeprenesJenDalsiZakaznik, pdNeprenesKandidati, pdNeprenesZastarale,
   pdNeprenesSrovnej, pdNeprenesZnackaNastav, pdNeprenesRejstrik, pdNeprenesKandidatPoLhute,
   pdNeprenesDuvodText, pdNeprenesDruhText, pdNeprenesDuvodZeStavu, pdNeprenesPripominkaText,
 };

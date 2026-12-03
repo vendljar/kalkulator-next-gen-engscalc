@@ -257,8 +257,12 @@ export default async (req) => {
         for (const id of smaz) { await s.smaz('p/' + id); if (typeof sn.smaz === 'function') await sn.smaz(id); }
         vse = vse.filter(p => !smaz.includes(p.id));
       }
-      return json({ ok: true, zdroj: zdrojWebu(), pripominky: vse, pocty: P.pripominkyPocty(vse, 'oba'),
-        neprectenych: P.pripominkyNeprectenych(vse), smazano: smaz.length });
+      /* #857 PN1 (N7 revize FABLE 4): zrcadla „Pipedrive – nepřeneseno“ i správci zvlášť —
+       * nezvyšují počty ani nepřečtené, stav jim správce nemění. */
+      const bezPn = vse.filter(p => p.typ !== 'pipedrive');
+      return json({ ok: true, zdroj: zdrojWebu(), pripominky: bezPn, pocty: P.pripominkyPocty(bezPn, 'oba'),
+        neprectenych: P.pripominkyNeprectenych(bezPn), smazano: smaz.length,
+        nepreneseno: vse.filter(p => P.pripominkaJePipedrive(p)).sort((a, b) => String(b.kdy).localeCompare(String(a.kdy))).map(P.pripominkaPnPohled) });
     }
     const moje = vse.filter(p => p.autor === relace.email).sort((a, b) => String(b.kdy).localeCompare(String(a.kdy)));
     /* #857 PN1 (návrh § 4, P6): zrcadla „Pipedrive – nepřeneseno“ — obchodník svoje

@@ -42,8 +42,14 @@ const kdoText = (relace) => String((relace && (relace.jmeno || relace.email)) ||
 
 /* O3: PN platí jen od nasazení. Čas prvního zápisu se zapnutým PN se uloží
  * (program/pn_od) — zámky a prodeje před ním odvozený záznam nezaloží.
- * Čte se jen na cestě ZÁPISU (P2); `zapsat` false = jen čtení (seznam). */
-export async function pdNeprenesOd(zapsat = true) {
+ * Čte se jen na cestě ZÁPISU (P2); `zapsat` false = jen čtení (seznam).
+ * N4 (revize FABLE 4): hodnota se po prvním zápisu nemění — drží se v paměti
+ * instance; čtení z úložiště závodí s mezí PN_OD_MEZ_MS, po vypršení je PN
+ * pro toto volání neaktivní (uložení kvůli tomu nečeká). */
+export const PN_OD_MEZ_MS = 300;
+let PN_OD_PAMET = null;   // ms, jen platná hodnota z úložiště nebo vlastního zápisu
+export function pdNeprenesOdZapomen() { PN_OD_PAMET = null; }   // pro testy (obnova úložiště)
+async function pdNeprenesOdCti(zapsat) {
   const s = await uloziste('program');
   let z = await s.cti(PN_OD_KLIC);
   if (z && Number.isFinite(Date.parse(z.kdy))) return Date.parse(z.kdy);
@@ -56,12 +62,25 @@ export async function pdNeprenesOd(zapsat = true) {
     return Date.parse(kdy);
   });
 }
+export async function pdNeprenesOd(zapsat = true, mezMs = PN_OD_MEZ_MS) {
+  if (PN_OD_PAMET !== null) return PN_OD_PAMET;
+  let casovac;
+  const prace = pdNeprenesOdCti(zapsat).catch(() => null);
+  const v = await Promise.race([prace, new Promise((r) => { casovac = setTimeout(() => r('cas'), mezMs); })]);
+  clearTimeout(casovac);
+  if (v === 'cas') { console.log('pd_neprenes: čas nasazení PN se nenačetl v mezi — PN pro toto volání neaktivní'); return null; }
+  if (v === null) return null;
+  if (Number.isFinite(v)) PN_OD_PAMET = v;
+  return v;
+}
 /* Kontext PN pro zápis: O2 (zápis zapnutý a napojení nastavené), O3, čas serveru.
- * Chyba čtení = PN neaktivní (P1 — uložení kvůli tomu nespadne). */
+ * Chyba nebo vypršení čtení = PN neaktivní (P1 — uložení kvůli tomu nespadne ani nečeká). */
 export async function pdNeprenesKontext({ zapsat = true } = {}) {
   try {
     const aktivni = pdNastaveno() && pdZapisPovolen();
-    return { aktivni, od: aktivni ? await pdNeprenesOd(zapsat) : Infinity, ted: PN_HODINY.ted() };
+    const od = aktivni ? await pdNeprenesOd(zapsat) : Infinity;
+    if (od === null) return { aktivni: false, od: Infinity, ted: PN_HODINY.ted() };
+    return { aktivni, od, ted: PN_HODINY.ted() };
   } catch (e) {
     console.log('pd_neprenes: kontext se nenačetl — ' + String(e && e.message || e).slice(0, 120));
     return { aktivni: false, od: Infinity, ted: PN_HODINY.ted() };
@@ -184,18 +203,42 @@ export function pdNeprenesUdalost(zak, u, pn, relace, G = globalThis) {
 }
 
 /* ---------- zrcadla v připomínkách (P1, P7, P8) ----------
- * Index `pn/<soubor>/<PN-n>` → { id: 'P-…' } v úložišti připomínek: zrcadlo se
- * dá kdykoli znovu najít a dorovnat, zakázka si číslo připomínky nepamatuje
- * (žádný další zápis zakázky). Stropy: PN_ZRCADEL_DEN nových za den,
- * PN_ZRCADEL_OTEVRENYCH otevřených — nad stropem platí jen záznam a značka. */
+ * JEDEN INDEXOVÝ DOKUMENT NA ZAKÁZKU (N1, revize FABLE 4): `pn/<soubor>` →
+ * { zaznamy: { 'PN-n': { id: 'P-…' | '', o: otisk } } } v úložišti připomínek.
+ * `o` je otisk toho, co zrcadlo má nést (stav, počet, důvod, deal, čísla,
+ * vlastník). Dorovnání přečte jen index; připomínku čte a píše JEN u záznamu,
+ * jehož otisk se od indexu liší. Běžné uložení beze změny PN = 1 čtení.
+ * N2: při zakládání se index (rezervace čísla připomínky) zapíše DŘÍV než
+ * připomínka — pád mezi zápisy nechá index ukazovat na chybějící připomínku
+ * a další dorovnání ji založí POD TÝMŽ číslem. Osiřelé zrcadlo (připomínka bez
+ * indexu) tak vzniknout nemůže; druhé zrcadlo téhož záznamu taky ne.
+ * N3: počítadlo otevřených se mění v témž výhradním úseku jako zrcadlo a na
+ * stropu se přepočítá ze seznamu připomínek (rozchod se tím srovná).
+ * Stropy: PN_ZRCADEL_DEN nových za den, PN_ZRCADEL_OTEVRENYCH otevřených —
+ * nad stropem platí jen záznam a značka. */
 const cilStav = (z) => P.PRIPOMINKA_PN_STAV[z.stav];
 function udajZrcadla(soubor, zak, z) {
   const cisloZak = String((zak && zak.cislo) || soubor);
   return { pn: { id: z.id, soubor, cisloZakazky: cisloZak, druh: z.druh, duvod: z.duvod, varianta: z.varianta, cislo: z.cislo,
     deal: z.deal, pocet: z.pocet, kdy: z.kdy }, text: NP.pdNeprenesPripominkaText(z, cisloZak), vlastnik: String((zak && zak.autor) || '') };
 }
-async function limitStav(sl, den) {
-  return { den: ((await sl.cti(PN_LIMIT_DEN + den)) || {}).n || 0, otevrenych: ((await sl.cti(PN_LIMIT_OTEVRENE)) || {}).n || 0 };
+const otiskZrcadla = (z, u) => [cilStav(z), u.pn.pocet, u.pn.duvod, u.pn.deal, u.pn.cislo, u.pn.cisloZakazky, u.vlastnik.toLowerCase(), u.text].join('|');
+export const pnIndexKlic = (soubor) => PN_INDEX + soubor;
+function indexNorm(x) {
+  const o = { zaznamy: {} };
+  const z = x && typeof x === 'object' && x.zaznamy && typeof x.zaznamy === 'object' ? x.zaznamy : {};
+  for (const k of Object.keys(z)) {
+    if (!NP.PN_ID_TVAR.test(k) || !z[k] || typeof z[k] !== 'object') continue;
+    o.zaznamy[k] = { id: P.pripominkaIdPlatne(z[k].id) ? z[k].id : '', o: typeof z[k].o === 'string' ? z[k].o : '' };
+  }
+  return o;
+}
+/* N3: skutečný počet otevřených zrcadel ze seznamu připomínek (jen na stropu). */
+export async function pdNeprenesOtevrenychPrepocti(s, sl) {
+  let n = 0;
+  for (const k of await s.seznam('p/')) { const p = await s.cti(k); if (p && P.pripominkaJePipedrive(p) && p.stav === 'nova') n++; }
+  await sl.zapis(PN_LIMIT_OTEVRENE, { n });
+  return n;
 }
 async function otevrenychPosun(sl, o) {
   await vyhradne('pripominky-pn-otevrenych', async () => {
@@ -205,48 +248,72 @@ async function otevrenychPosun(sl, o) {
 }
 export async function pdNeprenesZrcadlaSrovnej(soubor, zak) {
   const c = NP.pdNeprenesNorm(zak && zak[NP.PN_POLE]);
-  if (!c || !c.zaznamy.length) return { zalozeno: 0, zmeneno: 0, nadStropem: 0 };
+  const vysl = { zalozeno: 0, zmeneno: 0, nadStropem: 0, cteni: 0 };
+  if (!c || !c.zaznamy.length) return vysl;
   const s = await uloziste('pripominky');
-  const sl = await uloziste('pripominky_limit');
-  const vysl = { zalozeno: 0, zmeneno: 0, nadStropem: 0 };
-  for (const z of c.zaznamy) {
-    const ik = PN_INDEX + soubor + '/' + z.id;
-    const idx = await s.cti(ik);
-    const p = idx && P.pripominkaIdPlatne(idx.id) ? await s.cti('p/' + idx.id) : null;
-    const udaj = udajZrcadla(soubor, zak, z);
-    if (!p) {
-      if (z.stav !== 'otevreny') continue;
-      const den = new Date(PN_HODINY.ted()).toISOString().slice(0, 10);
-      const zal = await vyhradne('pripominky-nova', async () => {
-        const znovu = await s.cti(ik);
-        if (znovu && P.pripominkaIdPlatne(znovu.id) && await s.cti('p/' + znovu.id)) return 'uz';
-        const lim = await limitStav(sl, den);
-        if (lim.den >= PN_ZRCADEL_DEN || lim.otevrenych >= PN_ZRCADEL_OTEVRENYCH) return 'strop';
-        let cislo = (((await s.cti('citac')) || {}).n || 0) + 1;
-        while (await s.cti('p/' + P.pripominkaCislo(cislo))) cislo++;
-        const r = P.pripominkaSystemova(udaj, new Date(PN_HODINY.ted()).toISOString(), zdrojWebu(), cislo);
-        if (!r.ok) return 'tvar';
-        await s.zapis('citac', { n: cislo });
-        await s.zapis('p/' + r.pripominka.id, r.pripominka);
-        await s.zapis(ik, { id: r.pripominka.id });
-        await sl.zapis(PN_LIMIT_DEN + den, { n: lim.den + 1 });
-        return 'ok';
+  const ik = pnIndexKlic(soubor);
+  return vyhradne('pripominky-pn/' + soubor, async () => {
+    const idx = indexNorm(await s.cti(ik));
+    vysl.cteni++;
+    const prace = c.zaznamy.map((z) => { const u = udajZrcadla(soubor, zak, z); return { z, u, o: otiskZrcadla(z, u) }; })
+      .filter((x) => { const e = idx.zaznamy[x.z.id]; return !e || e.o !== x.o; });
+    if (!prace.length) return vysl;   // N1: nic se neliší — žádné další čtení ani zápis
+    const sl = await uloziste('pripominky_limit');
+    const ted = () => new Date(PN_HODINY.ted()).toISOString();
+    let indexZmenen = false;
+    for (const x of prace) {
+      const e = idx.zaznamy[x.z.id];
+      if (!e || !e.id) {
+        if (x.z.stav !== 'otevreny') { idx.zaznamy[x.z.id] = { id: '', o: x.o }; indexZmenen = true; continue; }   // uzavřený bez zrcadla: nic nezakládat
+        const den = ted().slice(0, 10);
+        const zal = await vyhradne('pripominky-nova', async () => {
+          const lim = { den: ((await sl.cti(PN_LIMIT_DEN + den)) || {}).n || 0, otevrenych: ((await sl.cti(PN_LIMIT_OTEVRENE)) || {}).n || 0 };
+          if (lim.otevrenych >= PN_ZRCADEL_OTEVRENYCH) lim.otevrenych = await pdNeprenesOtevrenychPrepocti(s, sl);   // N3
+          if (lim.den >= PN_ZRCADEL_DEN || lim.otevrenych >= PN_ZRCADEL_OTEVRENYCH) return 'strop';
+          let cislo = (((await s.cti('citac')) || {}).n || 0) + 1;
+          while (await s.cti('p/' + P.pripominkaCislo(cislo))) cislo++;
+          const r = P.pripominkaSystemova(x.u, ted(), zdrojWebu(), cislo);
+          if (!r.ok) return 'tvar';
+          await s.zapis('citac', { n: cislo });
+          /* N2: index (rezervace čísla) PŘED připomínkou. */
+          idx.zaznamy[x.z.id] = { id: r.pripominka.id, o: '' };
+          await s.zapis(ik, idx);
+          await s.zapis('p/' + r.pripominka.id, r.pripominka);
+          idx.zaznamy[x.z.id].o = x.o;
+          indexZmenen = true;
+          await sl.zapis(PN_LIMIT_DEN + den, { n: lim.den + 1 });
+          await sl.zapis(PN_LIMIT_OTEVRENE, { n: lim.otevrenych + 1 });
+          return 'ok';
+        });
+        if (zal === 'ok') vysl.zalozeno++;
+        if (zal === 'strop') vysl.nadStropem++;
+        continue;
+      }
+      const zmena = await vyhradne('pripominka-' + e.id, async () => {
+        const p = await s.cti('p/' + e.id);
+        vysl.cteni++;
+        if (!p) {
+          /* Index ukazuje na chybějící připomínku (pád mezi zápisy, N2): založit pod TÝMŽ číslem. */
+          if (x.z.stav !== 'otevreny') { e.o = x.o; return 0; }
+          const r = P.pripominkaSystemova(x.u, ted(), zdrojWebu(), +e.id.slice(2));
+          if (!r.ok) return 0;
+          await s.zapis('p/' + e.id, r.pripominka);
+          e.o = x.o;
+          return 1;
+        }
+        if (!P.pripominkaJePipedrive(p)) { e.o = x.o; return 0; }   // index ukazuje na cizí připomínku — nesahat
+        const n = P.pripominkaSystemovaSrovnej(p, x.z.stav, x.u, ted());
+        e.o = x.o;
+        if (!n) return 0;
+        await s.zapis('p/' + e.id, n);
+        return p.stav === 'nova' && n.stav !== 'nova' ? -1 : (p.stav !== 'nova' && n.stav === 'nova' ? 1 : 2);
       });
-      if (zal === 'ok') { vysl.zalozeno++; await otevrenychPosun(sl, 1); }
-      if (zal === 'strop') vysl.nadStropem++;
-      continue;
+      indexZmenen = true;
+      if (zmena) { vysl.zmeneno++; if (zmena === -1 || zmena === 1) await otevrenychPosun(sl, zmena); }
     }
-    if (!P.pripominkaJePipedrive(p)) continue;   // index ukazuje na cizí připomínku — nesahat
-    const zmena = await vyhradne('pripominka-' + p.id, async () => {
-      const ted = await s.cti('p/' + p.id);
-      const n = P.pripominkaSystemovaSrovnej(ted, z.stav, udaj, new Date(PN_HODINY.ted()).toISOString());
-      if (!n) return 0;
-      await s.zapis('p/' + p.id, n);
-      return ted.stav === 'nova' && n.stav !== 'nova' ? -1 : (ted.stav !== 'nova' && n.stav === 'nova' ? 1 : 2);
-    });
-    if (zmena) { vysl.zmeneno++; if (zmena === -1 || zmena === 1) await otevrenychPosun(sl, zmena); }
-  }
-  return vysl;
+    if (indexZmenen) await s.zapis(ik, idx);
+    return vysl;
+  });
 }
 /* P1: pevná časová mez; po ní se zrcadlo dorovná při dalším zápisu zakázky.
  * Nikdy nehází. Vrací výsledek, 'cas' nebo 'chyba'. */
