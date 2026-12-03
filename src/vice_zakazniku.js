@@ -718,8 +718,16 @@ function vzKlRucni(kl, id, pole) {
   const m = vzObj(kl.hodnotyZakaznika) && vzObj(kl.hodnotyZakaznika[sid]) ? kl.hodnotyZakaznika[sid][pole] : undefined;
   if (m !== undefined && m !== '') return m;
   const h = vzObj(kl.hodnoty) ? kl.hodnoty[pole] : undefined;
+  /* KLP2 R1 (J. V. 3. 12. 2026, varianta a): režim DPH BEZ značky vlastníka
+   * (stará data) platí dál jako sdílený pro všechny zákazníky varianty. */
+  if (h !== undefined && h !== '' && vzKlSdileneBezZnacky(kl, pole)) return h;
   const vl = vzObj(kl.vzVlastnik) && kl.vzVlastnik[pole] ? String(kl.vzVlastnik[pole]) : VZ_RIDICI_ID;
   return (h !== undefined && h !== '' && vl === sid) ? h : undefined;
+}
+/* Pole navíc (VZ_KL_POLE_ZAKAZNIKA_NAVIC) bez značky vlastníka = sdílená hodnota
+ * (data před KLP2). Po zákaznících se čte jen hodnota se značkou. */
+function vzKlSdileneBezZnacky(kl, pole) {
+  return VZ_KL_POLE_ZAKAZNIKA_NAVIC.indexOf(pole) >= 0 && !(vzObj(kl.vzVlastnik) && kl.vzVlastnik[pole]);
 }
 /* Zápis ruční hodnoty pole zákazníka `pole` za zákazníka `id` (v '' = smazat).
  * Do `kl.hodnoty` jen když pole nemá hodnotu jiného zákazníka; jinak
@@ -1442,7 +1450,8 @@ function vzKlJenZakaznika(kl, list, id) {
   const pole = vzKlPoleZakaznika(list);
   const vl = k => (vzObj(kl.vzVlastnik) && kl.vzVlastnik[k] ? String(kl.vzVlastnik[k]) : VZ_RIDICI_ID);
   const ciziH = vzObj(kl.hodnoty) ? Object.keys(kl.hodnoty).filter(k =>
-    (vzObj(kl.vzVlastnik) && kl.vzVlastnik[k] && String(kl.vzVlastnik[k]) !== sid) || (pole && pole.has(k) && vl(k) !== sid)) : [];
+    (vzObj(kl.vzVlastnik) && kl.vzVlastnik[k] && String(kl.vzVlastnik[k]) !== sid)
+    || (pole && pole.has(k) && vl(k) !== sid && !vzKlSdileneBezZnacky(kl, k))) : [];   // KLP2 R1: sdílená bez značky zůstává
   const ciziHz = vzObj(kl.hodnotyZakaznika) ? Object.keys(kl.hodnotyZakaznika).filter(k => k !== sid) : [];
   const ciziVl = vzObj(kl.vzVlastnik) ? Object.keys(kl.vzVlastnik).filter(k => String(kl.vzVlastnik[k]) !== sid) : [];
   const zmrOwner = kl.vzZmrazeno ? String(kl.vzZmrazeno) : VZ_RIDICI_ID;
@@ -1957,7 +1966,7 @@ if (typeof module !== 'undefined' && module.exports)
     vzOdeslanoKomu, vzCenaZamku, vzPlatna, vzStavNabidky, vzRazitkoDotisku, vzCisloDokladu, vzOdstranDuvod,
     vzZakaznikPoleZmrazeno, vzServerZakaznici, vzZalozenDrz, vzServerRazitka, vzPlatnaPrepocti, vzVariantaBezCizichRazitek,
     vzKlVlastni, vzKlZapis, vzKlZmrazeno, vzKlOznacPole, vzKlRucni, vzKlZapisRucni, vzKlOdstranZakaznika, vzKlUklid,
-    vzTiskyHistorie, vzOdeslanoKdykoli, vzNecoOdeslano, vzOdstranKolapsDuvod, vzKlPoleZakaznika, vzKlSdilena, VZ_KL_POLE_ZAKAZNIKA_NAVIC, vzKlZafixuj, vzKlJenZakaznika,
+    vzTiskyHistorie, vzOdeslanoKdykoli, vzNecoOdeslano, vzOdstranKolapsDuvod, vzKlPoleZakaznika, vzKlSdilena, vzKlSdileneBezZnacky, VZ_KL_POLE_ZAKAZNIKA_NAVIC, vzKlZafixuj, vzKlJenZakaznika,
     vzVariantaBezCizichKl, vzRidiciSmiMenit, vzProdanaVarianta, vzProdanoKomu, vzRidiciZamceno, vzVariantaOdeslanaKomu, vzProdejNelze,
     vzProdej, vzObnov, vzServerKlHodnoty, vzProdejPredPo, vzProdejSodPrazdna, VZ_PRODEJ_SOD_KONTROLA, vzProdejServer, vzServerRidici, vzServerKolaps, vzTypSmluvni, vzTiskKomuDokumentu, vzKlSdilenaText,
     VZ_T1_DRUHY, vzVariantaKomu, vzVariantaDruh, vzT1Stitek, vzT1PopisVarianty, vzT1Kandidati, vzT1Nastav, vzIcoNorm,

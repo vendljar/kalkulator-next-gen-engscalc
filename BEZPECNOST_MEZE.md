@@ -1972,7 +1972,8 @@ Meze B220–B229 přidělila koordinace etapám VZ; E0 bere B220.
   jen do prázdného, PD2). „Shoda“ (organizace dealu už vítěz byla) = přepis jen,
   když kontaktní osoba dealu nebo některé pole režimu nese osobu JINÉ organizace
   než vítěz (KLP2 #858 K73-N1, J. V. 3. 12. 2026; server čte osoby dealu
-  `GET /api/v2/persons/<id>`, smazaná osoba se nepočítá, chyba čtení = beze změny
+  `GET /api/v2/persons/<id>`, smazaná osoba ani osoba BEZ organizace (org_id
+  prázdné / 0; R3, J. V. 3. 12.) se nepočítá, chyba čtení = beze změny
   s větou — `pdKontaktyVitezShoda`). V režimu: Kontakt
   smluvní / obchodní / technický (osoba podle e-mailu z KL vítěze) a Druhý
   podepisující + Zmocnitel (podle jména) se zapíší i do vyplněného pole, ale
@@ -2834,15 +2835,41 @@ Rozhodnutí J. V. 3. 12. 2026 po revizi #850 (Fable 2 N1–N3), `podklady/ROZHOD
   Uložená kalkulace, která číslo už nese, se ukládá dál (kontroluje se jen číslo, které uložená verze nenesla; obnova
   ze zálohy se neposuzuje). Kód `cdVznikText` (`src/cislo_deal.js`), `zakazka_kontrola.mjs`, dialog čísla
   (`cnZmenaPosud`); test `netlify/test_nav_bc.mjs` (KLP2 N1/N2), `src/test_850_cislo_deal.js`.
-  **Co nehlídá:** správce vazby smí přes `/api/zakazky` založit novou zakázku s číslem z dealu a `pdDealId` toho dealu
-  i bez webhooku (vědomě — odpovídá ručnímu navázání B284); obsazené číslo hlídá jméno souboru (kolize B10).
+  Správce založí číslo jen v KANONICKÉM tvaru (revize FABLE 3 R4): velká písmena, bez mezer a úvodních nul, řada podle
+  hlavičky (OCK → `OPR`, PROJ → `OVP`), předpona `TEST-` jen na testovacím webu (`PROSTREDI=test`); jiný zápis
+  (`OPR-CN-0n`, `opr-cn-n`, `TEST-…` na ostrém, `OVP-CN-n` v hlavičce OCK) = 409 s kanonickým tvarem ve větě.
+  Prohlížeč (dialog čísla) prostředí nezná — hlídá jen zápis, řadu a `TEST-` hlídá server.
+  **Co nehlídá:** správce vazby smí přes `/api/zakazky` založit novou zakázku s kanonickým číslem z dealu a `pdDealId`
+  toho dealu i bez webhooku (vědomě — odpovídá ručnímu navázání B284); obsazené kanonické číslo hlídá jméno souboru
+  (kolize B10). Přečíslování kalkulace z webhooku na starou ruční řadu s `pdDealId` téhož dealu (dvě kalkulace na
+  jeden deal) KLP2 neřeší — roadmapa (I1 revize FABLE 3).
 - **Mez přepojení — neodeslaná kalkulace s číslem z dealu se na jiný deal nepřepojí (NAV-B, J. V. 3. 12.).**
   Navázání / přepojení přes `pd_vazba` i ruční změna `pdDealId` na JINÝ deal = 409 `cisloZDealu` „Kalkulace nese
   číslo dealu N. Pro jiný deal založte kalkulaci tlačítkem Vygenerovat nabídku v novém dealu.“ — pro všechny role,
   bez štítku „k odstranění“, nic se nezmění (ani deal). Štítek „k odstranění“ zůstává jen pro ztrátu dealu bez
   náhrady (zrušení vazby, odpojení, odebrání `pdDealId`). Odeslanou přepojí dál jen administrátor (O9 beze změny).
+  Posuzuje se KAŽDÁ změna `pdDealId` na neprázdný deal jiný než deal z čísla, i u kalkulace, která svůj deal už nemá
+  (dvoukrok „odebrat deal, pak uložit s jiným“ přes `/api/zakazky` = 409; revize FABLE 3 R2). Návrat na vlastní deal
+  projde.
   Kód `cdZtrataDealu` (`odmitnout`), `pdCisloZDealuPosud`, `zakazka_kontrola.mjs`; test `netlify/test_nav_bc.mjs`.
-- **B289 doplněk (N3) — číslo z jiného prostředí.** Nese-li pole CN dealu totéž číslo dealu s předponou jiného
-  prostředí (`TEST-OPR-CN-n` × `OPR-CN-n`), webhook dál odmítne (409, nic nezaloží ani nezapíše), ale kódem
-  `jineProstredi` a větou, že jde o číslo z testovacího / ostrého webu, ne o jinou nabídku (`pdWebhookJineProstredi`);
-  test `netlify/test_850_cislo_deal.mjs`.
+- **Pravidlo TEST — deal TEST ↔ kalkulace TEST (J. V. 3. 12. 2026, nahrazuje N3).** Deal TEST = název dealu začíná
+  „TEST“ (velikost písmen nerozhoduje, po ořezání mezer); kalkulace TEST = číslo `TEST-…` (počítá se číslo OCK i PROJ,
+  prázdné a nevyplněná předloha ne). Na obou webech jen dvojice deal TEST ↔ kalkulace TEST a ostrý deal ↔ ostrá
+  kalkulace (ta jen na ostrém webu); testovací web (`PROSTREDI=test`) pracuje jen s dealem TEST. Křížení = 409 `parTest`
+  s krátkou neutrální větou bez čísel a bez zmínky o jiném prostředí; do dealu se nic nezapíše. Hlídá webhook (nová
+  kalkulace dostane předponu `TEST-` podle dealu, ne podle webu; nalezená kalkulace se páruje před zápisem), `pd_vazba`
+  (příprava navázání i přepojení) a `/api/zakazky` (název dealu se čte z Pipedrive při nové zakázce s dealem nebo
+  změně `pdDealId` na novou neprázdnou hodnotu, u kalkulace TEST a na testovacím webu i při změně TEST / ostrého
+  čísla; běžné uložení bez změny dealu Pipedrive nečte; jeden pokus s limitem 2,5 s; deal, který Pipedrive nezná, je
+  ostrý; chyba čtení = 502, nic se neuloží; bez nastaveného Pipedrive se nekontroluje). R4: na ostrém webu smí správce založit `TEST-…` (dvojici pak
+  hlídá toto pravidlo), na testovacím jen `TEST-…`. Kód `cdDealTest`, `cdParTestText` (`src/cislo_deal.js`),
+  `pd_webhook.mjs`, `pd_vazba.mjs`, `zakazky.mjs` (`zakazkaParTest`); testy `netlify/test_850_cislo_deal.mjs`
+  (webhook), `netlify/test_nav_bc.mjs` (pd_vazba, /api/zakazky), `src/test_850_cislo_deal.js`.
+  **Co nehlídá:** kalkulaci bez dealu (číslo TEST- i ostré se ukládá volně); zobrazení kalkulací TEST v přehledech
+  (#868); obnovu ze zálohy (jen administrátor, jiná cesta).
+- **#859 R1 — režim DPH ve smlouvě a stará data (J. V. 3. 12., varianta a).** `sodDphRezim` je pole zákazníka, ale
+  hodnota BEZ značky vlastníka (`kl.vzVlastnik`) platí jako sdílená pro všechny zákazníky varianty — dotisk SoD
+  prodané zakázky (vítěz ≠ z1) dá touž větu o DPH jako před KLP2 a zápis prodeje do dealu touž sazbu. Po zákaznících
+  se čte jen hodnota se značkou; nový zápis ji dostane (`vzKlZapisRucni`), `vzKlZafixuj` ji při výměně řídícího
+  připíše z1 jen u NEZAMČENÉ varianty. Kód `vzKlSdileneBezZnacky`, `vzKlRucni`, `vzKlJenZakaznika`
+  (`src/vice_zakazniku.js`); test `src/test_klp_n1_prodej_cteni.js` (H, H2).

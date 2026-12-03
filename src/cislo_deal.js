@@ -155,14 +155,53 @@ const CD_KOPIE_TEXT = (c) => 'Číslo nabídky „' + c + '“ je číslo z deal
 const CD_NESPRAVCE_TEXT = (c, d) => 'Číslo nabídky „' + c + '“ je číslo z dealu ' + d + ' v Pipedrive. Takové číslo dává kalkulaci '
   + 'jen Pipedrive (tlačítko „Vygenerovat nabídku“ v dealu), nebo navázání na deal administrátorem či vedoucím obchodu. '
   + 'Uložením kalkulace ho založit ani přejmenovat nejde — zvolte jiné číslo.';
-function cdVznikText(stara, zak, spravce) {
+/* R4 (revize FABLE 3 KLP2): i správce založí číslo z dealu jen v KANONICKÉM
+ * tvaru — velká písmena, bez mezer a úvodních nul, řada podle hlavičky
+ * (OCK → OPR, PROJ → OVP) a předpona TEST- jen na testovacím webu. Jinak by
+ * k témuž dealu vznikla druhá kalkulace pod jiným jménem souboru (kolize B10
+ * ji nechytí). `test` = prostředí serveru: true (testovací web) → vždy TEST-;
+ * false (ostrý web) → TEST- smí, jen k dealu TEST (to hlídá pravidlo TEST,
+ * cdParTestText — J. V. 3. 12. 2026); neznámé (undefined, prohlížeč) → jen
+ * zápis (písmena, mezery, nuly), řadu a předponu hlídá server. */
+const CD_KANON_TEXT = (c, k) => 'Číslo nabídky „' + c + '“ je číslo z dealu Pipedrive v jiném zápisu, než jaký dává Pipedrive („'
+  + k + '“). K jednomu dealu patří jedna kalkulace s jedním zápisem čísla — použijte „' + k + '“, nebo zvolte jiné číslo.';
+function cdVznikText(stara, zak, spravce, test) {
   const pred = new Set(_cdCislaZakazky(stara).map(c => c.replace(/\s+/g, '').toUpperCase()));
-  for (const c of _cdCislaZakazky(zak)) {
+  const pole = _cdCislaZakazky(zak);
+  for (let i = 0; i < pole.length; i++) {
+    const c = pole[i];
     if (pred.has(c.replace(/\s+/g, '').toUpperCase())) continue;
     const r = cdRozloz(c);
     if (!r) continue;
     if (r.pripona || r.pismeno) return CD_KOPIE_TEXT(c.trim());
     if (!spravce) return CD_NESPRAVCE_TEXT(c.trim(), r.deal);
+    const strana = (zak && typeof zak.cislo === 'string' && i === 0) ? 'ock' : 'proj';
+    const k = typeof test === 'boolean' ? cdCislo(r.deal, strana, test || r.test) : r.zaklad;
+    if (c !== k) return CD_KANON_TEXT(c.trim(), k);
+  }
+  return '';
+}
+
+/* PRAVIDLO TEST (J. V. 3. 12. 2026, KLP2): deal TEST = název dealu začíná
+ * „TEST“ (velikost písmen nerozhoduje, po ořezání mezer); kalkulace TEST =
+ * číslo „TEST-…“. Na OBOU webech platí jen dvojice deal TEST ↔ kalkulace TEST
+ * a ostrý deal ↔ ostrá kalkulace (ta jen na ostrém webu); testovací web pracuje
+ * jen s dealem TEST. Křížení = 409 s krátkou neutrální větou bez čísel, do dealu
+ * se nic nezapíše. Hlídá webhook, pd_vazba i /api/zakazky na serveru. */
+const CD_PAR_TEST_TEXT = 'Deal a kalkulace k sobě nepatří: deal TEST jde jen s kalkulací TEST (číslo TEST-…), ostatní deal jen s kalkulací bez TEST. Nic se nezměnilo.';
+const CD_PAR_TEST_WEB_TEXT = 'Tady jde pracovat jen s dealem TEST (název začíná TEST) a kalkulací TEST (číslo TEST-…). Nic se nezměnilo.';
+function cdDealTest(nazev) { return /^TEST/i.test(_cdText(nazev).trim()); }
+function cdCisloTest(cislo) { return /^TEST-/i.test(_cdText(cislo).replace(/\s+/g, '')); }
+/* `dealNazev` = název dealu z Pipedrive, `zak` = kalkulace (čísla OCK i PROJ;
+ * prázdné se nepočítají), `testWeb` = server běží jako testovací web. → '' | věta. */
+function cdParTestText(dealNazev, zak, testWeb) {
+  const dt = cdDealTest(dealNazev);
+  if (testWeb && !dt) return CD_PAR_TEST_WEB_TEXT;
+  const G = (typeof globalThis !== 'undefined') ? globalThis : {};
+  for (const c of _cdCislaZakazky(zak)) {
+    /* Prázdné a nevyplněná předloha („2026 - OPR - CN - “) se nepočítají. */
+    if (!_cdText(c).trim() || (typeof G.hlavickaVyplneno === 'function' && !G.hlavickaVyplneno(c))) continue;
+    if (cdCisloTest(c) !== dt) return testWeb ? CD_PAR_TEST_WEB_TEXT : CD_PAR_TEST_TEXT;
   }
   return '';
 }
@@ -236,5 +275,6 @@ const CD_NEPRENESENO = null;
 if (typeof module !== 'undefined') module.exports = {
   CD_RADY, CD_TVAR, CD_BEZ_DEALU_TEXT, CD_NEPRENESENO,
   cdRada, cdCislo, cdRozloz, cdJeZDealu, cdSPismenem, cdKanon, cdSodCislo, cdObjCislo, cdCnVychoziDealu,
+  CD_PAR_TEST_TEXT, CD_PAR_TEST_WEB_TEXT, cdDealTest, cdCisloTest, cdParTestText,
   cdInvariantText, cdInvariantZmena, cdVznikText, cdZakazkaRozklad, cdZtrataDealu, cdKOdstraneniDrzi, cdBezDealuUpozorneni,
 };

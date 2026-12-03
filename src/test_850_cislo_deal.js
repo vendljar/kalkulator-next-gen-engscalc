@@ -102,6 +102,33 @@ test('KLP2 cdVznikText: nové základní číslo — obchodník ne, správce ano
 test('KLP2 cdVznikText: „….1.B“ a PROJ „….2“ ani správce',
   /nepřevezme/.test(vz(null, { cislo: 'OPR-CN-444.1.B' }, true)) && /nepřevezme/.test(vz({ cislo: 'x' }, { cislo: 'x', projHlavicka: { cislo: 'OVP-CN-5.2' } }, true)));
 test('KLP2 cdVznikText: stará řada se nehlídá', vz(null, { cislo: '2026 - OPR - CN - 0444' }, false) === '');
+/* R4 (revize FABLE 3 KLP2): správce jen v kanonickém tvaru. */
+test('R4 cdVznikText: server ostrý — „OPR-CN-0444“, „opr-cn-444“, „OPR - CN - 444“, OVP v hlavičce OCK → věta s „OPR-CN-444“',
+  ['OPR-CN-0444', 'opr-cn-444', 'OPR - CN - 444', 'OVP-CN-444'].every((c) => /„OPR-CN-444“/.test(vz(null, { cislo: c }, true, false))));
+/* Pravidlo TEST (J. V. 3. 12.): na ostrém webu smí TEST- (k dealu TEST — dvojici hlídá cdParTestText). */
+test('TEST cdVznikText: server ostrý — „TEST-OPR-CN-444“ projde, „test-opr-cn-0444“ → věta s „TEST-OPR-CN-444“',
+  vz(null, { cislo: 'TEST-OPR-CN-444' }, true, false) === '' && /„TEST-OPR-CN-444“/.test(vz(null, { cislo: 'test-opr-cn-0444' }, true, false)));
+const par = f('cdParTestText');
+test('TEST cdDealTest: název začíná „TEST“ (malá i velká, po ořezání) → true; „Akce TEST“, „TESTY…“? → jen začátek',
+  f('cdDealTest')(' test budova') && f('cdDealTest')('TESTOVACÍ') && !f('cdDealTest')('Akce TEST') && !f('cdDealTest')(''));
+test('TEST cdParTestText ostrý web: TEST↔TEST a ostrý↔ostrá projdou, křížení věta bez čísel',
+  par('TEST x', { cislo: 'TEST-OPR-CN-5' }, false) === '' && par('Akce', { cislo: 'OPR-CN-5' }, false) === ''
+  && par('Akce', { cislo: '2026 - OPR - CN - 0444' }, false) === ''
+  && par('TEST x', { cislo: 'OPR-CN-5' }, false) === CD.CD_PAR_TEST_TEXT && par('Akce', { cislo: 'TEST-OPR-CN-5' }, false) === CD.CD_PAR_TEST_TEXT
+  && !/\d/.test(CD.CD_PAR_TEST_TEXT));
+test('TEST cdParTestText testovací web: jen deal TEST × kalkulace TEST',
+  par('TEST x', { cislo: 'TEST-OPR-CN-5' }, true) === '' && par('Akce', { cislo: 'TEST-OPR-CN-5' }, true) === CD.CD_PAR_TEST_WEB_TEXT
+  && par('TEST x', { cislo: 'OPR-CN-5' }, true) === CD.CD_PAR_TEST_WEB_TEXT && par('Akce', {}, true) === CD.CD_PAR_TEST_WEB_TEXT && !/\d/.test(CD.CD_PAR_TEST_WEB_TEXT));
+test('TEST cdParTestText: PROJ číslo se počítá taky, prázdné ne', par('TEST x', { cislo: 'TEST-OPR-CN-5', projHlavicka: { cislo: 'OVP-CN-6' } }, false) !== ''
+  && par('TEST x', { cislo: '', projHlavicka: { cislo: 'TEST-OVP-CN-6' } }, false) === ''
+  && par('TEST x', { cislo: 'TEST-OPR-CN-5', projHlavicka: { cislo: '2026 - OPR - CN - ' } }, false) === '');
+test('R4 cdVznikText: server ostrý — „OPR-CN-444“ a PROJ „OVP-CN-445“ projdou; OPR v hlavičce PROJ ne',
+  vz(null, { cislo: 'OPR-CN-444' }, true, false) === '' && vz({ cislo: 'x' }, { cislo: 'x', projHlavicka: { cislo: 'OVP-CN-445' } }, true, false) === ''
+  && /„OVP-CN-445“/.test(vz({ cislo: 'x' }, { cislo: 'x', projHlavicka: { cislo: 'OPR-CN-445' } }, true, false)));
+test('R4 cdVznikText: server testovací — „TEST-OPR-CN-444“ projde, „OPR-CN-444“ → věta s „TEST-OPR-CN-444“',
+  vz(null, { cislo: 'TEST-OPR-CN-444' }, true, true) === '' && /„TEST-OPR-CN-444“/.test(vz(null, { cislo: 'OPR-CN-444' }, true, true)));
+test('R4 cdVznikText: prohlížeč (prostředí neznámé) — hlídá jen zápis, řadu a TEST- nechá serveru',
+  vz(null, { cislo: 'OVP-CN-444' }, true) === '' && vz(null, { cislo: 'TEST-OPR-CN-444' }, true) === '' && /„OPR-CN-444“/.test(vz(null, { cislo: 'opr-cn-0444' }, true)));
 
 // 5. O9
 const z9 = { cislo: 'OPR-CN-444', pdDealId: '444', varianty: [{ id: 'a', data: {} }] };

@@ -253,9 +253,43 @@ const nic = (s) => s.klon === 0 && s.cteniStop === 0;
     const pole = (id) => KRYCI_SEKCE.reduce((a, s) => a || s.pole.find(x => x && x.id === id), null);
     test('KLP2 sodDphRezim je pole zákazníka; místo plnění, pokuta a splatnost ne', pole('sodDphRezim').zakaznikPole === true
       && !pole('sodMistoPlneni').zakaznikPole && !pole('sodPokutaDenni').zakaznikPole && !pole('splatnostDni').zakaznikPole);
+    /* KLP2 R1 (J. V. 3. 12. 2026, varianta a): režim DPH BEZ značky vlastníka (stará data) platí
+     * jako sdílený pro všechny zákazníky; po zákaznících se čte jen hodnota se značkou. */
     const kd = { hodnoty: { sodDphRezim: 'česká DPH v zákonné sazbě' } };
-    test('KLP2 ruční režim DPH bez vlastníka patří původnímu zákazníkovi (z1), ne B', vzKlRucni(kd, 'z1', 'sodDphRezim') === 'česká DPH v zákonné sazbě'
-      && vzKlRucni(kd, 'z2', 'sodDphRezim') === undefined);
+    test('KLP2 R1 ruční režim DPH bez značky vlastníka platí pro A i B (sdílený, stará data)', vzKlRucni(kd, 'z1', 'sodDphRezim') === 'česká DPH v zákonné sazbě'
+      && vzKlRucni(kd, 'z2', 'sodDphRezim') === 'česká DPH v zákonné sazbě');
+    const kz = { hodnoty: { sodDphRezim: 'česká DPH v zákonné sazbě' }, vzVlastnik: { sodDphRezim: 'z1' } };
+    test('KLP2 R1 se značkou z1 patří jen A', vzKlRucni(kz, 'z1', 'sodDphRezim') === 'česká DPH v zákonné sazbě' && vzKlRucni(kz, 'z2', 'sodDphRezim') === undefined);
+    test('KLP2 R1 tiskový pohled B sdílenou hodnotu bez značky nesmaže, hodnotu se značkou z1 ano',
+      vzKlJenZakaznika(kd, 'kryci', 'z2').hodnoty.sodDphRezim === 'česká DPH v zákonné sazbě'
+      && (vzKlJenZakaznika(kz, 'kryci', 'z2').hodnoty || {}).sodDphRezim === undefined);
+  }
+  /* ---------- H2) KLP2 R1 scénář revize FABLE 3: prodáno B, stará hodnota bez vlastníka ---------- */
+  {
+    const z = otevri(false);
+    vzProdejOtevri('z2');
+    await vzProdejPotvrd(true);
+    const v = z.varianty.find(x => x && x.prodano && x.prodano.zakaznik === 'z2');
+    test('H2 příprava: prodáno B, řídící B, varianta zamčená', !!v && vzRidiciId(z) === 'z2' && variantaUzamcena(v), v && v.prodano);
+    const ceska = KRYCI_DPH_REZIMY.find(x => /česk/i.test(x));
+    /* Data jako ze sestavení před KLP2: volba vítěze B po prodeji uložená bez značky vlastníka. */
+    v.data.kryci = v.data.kryci || { hodnoty: {} };
+    v.data.kryci.hodnoty = v.data.kryci.hodnoty || {};
+    v.data.kryci.hodnoty.sodDphRezim = ceska;
+    if (v.data.kryci.vzVlastnik) delete v.data.kryci.vzVlastnik.sodDphRezim;
+    if (v.data.kryci.zmrazeno) delete v.data.kryci.zmrazeno.sodDphRezim;
+    const pohledB = vzTiskPohled(z, 'z2', v);
+    const rezimB = kryciPoleHodnota(pohledB, v, 'sodDphRezim');
+    const ph = sodDphSymboly({}, rezimB, '', 'cz');
+    test('H2 dotisk SoD B: režim DPH = česká DPH (jako před KLP2), věta o české DPH', rezimB === ceska
+      && ph.SOD_DPH_REZIM === SOD_DPH_VETY.ceska, [rezimB, ph.SOD_DPH_REZIM]);
+    test('H2 dotisk SoD B nehází „není zvolený režim DPH“', sodDphZabrana(pohledB, v) === '', sodDphZabrana(pohledB, v));
+    /* vzKlZafixuj: zamčená varianta zůstává beze značky (doklad), nezamčená dostane značku z1. */
+    vzKlZafixuj(z);
+    test('H2 vzKlZafixuj zamčenou variantu nemění (hodnota dál sdílená)', !(v.data.kryci.vzVlastnik && v.data.kryci.vzVlastnik.sodDphRezim));
+    const zn = { varianty: [{ id: 'vx', data: { kryci: { hodnoty: { sodDphRezim: ceska } } } }] };
+    vzKlZafixuj(zn);
+    test('H2 vzKlZafixuj nezamčené variantě připíše značku z1', zn.varianty[0].data.kryci.vzVlastnik && zn.varianty[0].data.kryci.vzVlastnik.sodDphRezim === 'z1', zn.varianty[0].data.kryci);
   }
   /* ---------- I) N1 revize Fable: ruční hodnoty KL jen existujících zákazníků (server) ---------- */
   {

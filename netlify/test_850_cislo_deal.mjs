@@ -151,6 +151,7 @@ test('projekce → OVP-CN-<id> v hlavičce PROJ, CN zapsané', r.status === 200 
 
 process.env.PROSTREDI = 'test';
 const DT = realizace(volny((d) => /^CN-\d+ /.test(d.title)));
+DT.title = 'TEST ' + DT.title;   // pravidlo TEST (J. V. 3. 12.): testovací web jen deal TEST
 nastavCn(DT, 'CN - ' + DT.id);
 r = await volej({ dealId: DT.id });
 delete process.env.PROSTREDI;
@@ -163,31 +164,50 @@ r = await volej({ dealId: DX.id });
 test('CN cizího dealu („CN-<jiné id>“) bez kalkulace → 409, nic se nezaloží, pole beze změny', r.status === 409 && zakazkyKlice().length === pk
   && cn(DX) === 'CN-' + (DX.id + 1) && /žádná kalkulace nemá/.test(r.chyba || ''), r);
 
-/* KLP2 (#850 N3, J. V. 3. 12. 2026): totéž číslo dealu s předponou jiného prostředí. */
-console.log('\n===== KLP2 N3: ČÍSLO Z JINÉHO PROSTŘEDÍ =====\n');
+/* PRAVIDLO TEST (J. V. 3. 12. 2026, KLP2): deal TEST (název začíná „TEST“) ↔ kalkulace TEST-…,
+ * ostrý deal ↔ ostrá kalkulace jen na ostrém webu; testovací web jen deal TEST. Křížení = 409
+ * „parTest“ s neutrální větou bez čísel, nic se nezaloží ani nezapíše. Nahrazuje N3. */
+console.log('\n===== PRAVIDLO TEST: WEBHOOK (deal × kalkulace × web) =====\n');
 {
+  const bezCisel = (q) => !/\d/.test(String(q.chyba || ''));
+  const zmena = () => ({ n: zakazkyKlice().length });
+  /* a) ostrý web, deal TEST, nová kalkulace → TEST-OPR-CN-<id>. */
+  const DA = realizace(volny((d) => /^CN-\d+ /.test(d.title)));
+  DA.title = 'test ' + DA.title;
+  nastavCn(DA, 'CN-' + DA.id);
+  let q = await volej({ dealId: DA.id });
+  test('TEST a) ostrý web, deal TEST (malými) → 200, kalkulace TEST-OPR-CN-<id>, CN zapsané', q.status === 200
+    && zakazka(q.soubor).cislo === 'TEST-OPR-CN-' + DA.id && cn(DA) === 'TEST-OPR-CN-' + DA.id, q);
+  /* b) ostrý web, deal TEST, navázaná OSTRÁ kalkulace (deal D1 přejmenovaný na TEST) → 409. */
+  const t1 = D1.title, cn1 = cn(D1), z1 = zakazkyKlice().length;
+  D1.title = 'TEST ' + t1;
+  q = await volej({ dealId: D1.id });
+  test('TEST b) ostrý web, deal TEST × ostrá kalkulace → 409 parTest, věta bez čísel, nic se nezměnilo', q.status === 409 && q.kod === 'parTest'
+    && bezCisel(q) && cn(D1) === cn1 && zakazkyKlice().length === z1, q);
+  /* c) ostrý web, ostrý deal × kalkulace TEST (deal DA přejmenovaný zpět) → 409. */
+  const ta = DA.title; DA.title = ta.replace(/^test /, '');
+  q = await volej({ dealId: DA.id });
+  test('TEST c) ostrý web, ostrý deal × kalkulace TEST → 409 parTest, CN beze změny', q.status === 409 && q.kod === 'parTest' && bezCisel(q)
+    && cn(DA) === 'TEST-OPR-CN-' + DA.id, q);
+  DA.title = ta;
   process.env.PROSTREDI = 'test';
+  /* d) testovací web, ostrý deal (nová kalkulace) → 409, nic se nezaloží. */
   const DE = realizace(volny((d) => /^CN-\d+ /.test(d.title)));
-  nastavCn(DE, 'OPR-CN-' + DE.id);
-  const pk2 = zakazkyKlice().length;
-  let q = await volej({ dealId: DE.id });
-  test('KLP2 N3: testovací web, CN „OPR-CN-<id>“ z ostrého → 409 s větou o jiném prostředí, nic se nezaloží', q.status === 409 && q.kod === 'jineProstredi'
-    && /z ostrého webu/.test(q.chyba || '') && /Nejde o jinou nabídku/.test(q.chyba || '') && !/žádná kalkulace nemá|patří jiné nabídce/.test(q.chyba || '')
-    && zakazkyKlice().length === pk2 && cn(DE) === 'OPR-CN-' + DE.id, q);
-  /* Navázaná kalkulace na testu (TEST-OPR-CN-<id>), v dealu mezitím číslo z ostrého webu. */
-  nastavCn(DT, 'OPR-CN-' + DT.id);
-  q = await volej({ dealId: DT.id });
-  test('KLP2 N3: navázaná TEST- kalkulace, CN z ostrého → 409 „jiné prostředí“, ne „deal patří jiné nabídce“', q.status === 409 && q.kod === 'jineProstredi'
-    && /tento web je testovací/.test(q.chyba || '') && !/patří jiné nabídce/.test(q.chyba || ''), q);
+  nastavCn(DE, 'CN-' + DE.id);
+  const pk2 = zmena().n;
+  q = await volej({ dealId: DE.id });
+  test('TEST d) testovací web, ostrý deal → 409 parTest, nic se nezaloží, CN beze změny', q.status === 409 && q.kod === 'parTest' && bezCisel(q)
+    && zakazkyKlice().length === pk2 && cn(DE) === 'CN-' + DE.id, q);
+  /* e) testovací web, deal TEST × ostrá kalkulace (D1) → 409. */
+  q = await volej({ dealId: D1.id });
+  test('TEST e) testovací web, deal TEST × ostrá kalkulace → 409 parTest', q.status === 409 && q.kod === 'parTest' && bezCisel(q) && cn(D1) === cn1, q);
+  /* f) testovací web, deal TEST × kalkulace TEST (DA) → 200. */
+  q = await volej({ dealId: DA.id });
+  test('TEST f) testovací web, deal TEST × kalkulace TEST → 200', q.status === 200 && q.soubor === 'TEST-OPR-CN-' + DA.id + '.json', q);
   delete process.env.PROSTREDI;
-  const DO = realizace(volny((d) => /^CN-\d+ /.test(d.title)));
-  nastavCn(DO, 'TEST-OPR-CN-' + DO.id);
-  q = await volej({ dealId: DO.id });
-  test('KLP2 N3: ostrý web, CN „TEST-OPR-CN-<id>“ → 409 „z testovacího webu“', q.status === 409 && q.kod === 'jineProstredi'
-    && /z testovacího webu/.test(q.chyba || '') && /tento web je ostrý/.test(q.chyba || ''), q);
-  test('KLP2 N3: jiný deal / jiná řada / stejné prostředí → bez věty', W.pdWebhookJineProstredi('OPR-CN-5', 'TEST-OPR-CN-6') === ''
-    && W.pdWebhookJineProstredi('OVP-CN-5', 'TEST-OPR-CN-5') === '' && W.pdWebhookJineProstredi('OPR-CN-5.2', 'OPR-CN-5') === ''
-    && W.pdWebhookJineProstredi('OPR-CN-5.2', 'TEST-OPR-CN-5') !== '');
+  D1.title = t1;
+  q = await volej({ dealId: D1.id });
+  test('TEST g) ostrý web, ostrý deal × ostrá kalkulace → 200', q.status === 200, q);
 }
 
 /* ---------- 3. STARÁ KALKULACE ---------- */

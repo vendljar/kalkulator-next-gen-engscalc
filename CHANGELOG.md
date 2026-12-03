@@ -17,8 +17,10 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - **Přepojení neodeslané kalkulace s číslem z dealu na jiný deal = odmítnuto (NAV-B):** „Kalkulace nese číslo dealu N.
   Pro jiný deal založte kalkulaci tlačítkem Vygenerovat nabídku v novém dealu.“ — bez štítku „k odstranění“ (dřív štítek).
   Platí pro navázání / přepojení i ruční změnu `pdDealId`. Odeslanou dál jen administrátor.
-- **Webhook — číslo z jiného prostředí (#850 N3):** `TEST-OPR-CN-n` × `OPR-CN-n` v poli CN dealu → 409 s větou
-  o testovacím / ostrém webu (kód `jineProstredi`), ne „deal patří jiné nabídce“.
+- **Pravidlo TEST (J. V. 3. 12., nahrazuje N3):** deal TEST (název začíná „TEST“) jde jen s kalkulací TEST (číslo
+  `TEST-…`), ostrý deal jen s ostrou kalkulací a jen na ostrém webu; testovací web pracuje jen s dealem TEST. Křížení =
+  409 `parTest` s krátkou neutrální větou, do dealu se nic nezapíše — webhook, navázání (`pd_vazba`) i uložení
+  (`/api/zakazky`). Na ostrém webu z dealu TEST vznikne kalkulace `TEST-OPR-CN-<id>` / `TEST-OVP-CN-<id>`.
 - **K73-N1 (#858):** zápis prodeje přepíše kontakty dealu na vítěze i při „shoda“ (organizace dealu už vítěz byla),
   když osoba dealu nebo pole kontaktů patří jiné organizaci; náhled to řekne větou.
 - **K73-N2 (#859), J. V. 3. 12. varianta a:** potvrzení „Prodáno zákazníkovi“ čte pole krycího listu stejně jako
@@ -30,6 +32,22 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - Testy: `netlify/test_nav_bc.mjs` +11, `netlify/test_850_cislo_deal.mjs` +4, `src/test_850_cislo_deal.js` +7,
   `netlify/test_klp_pd_kontakty.mjs` oddíl F (+11, C upraven), `src/test_klp_n1_prodej_cteni.js` +5,
   `overit_klp2_ridici.mjs` (13, prohlížeč). Mutace [KLP2] jádro 9, server 12.
+- **Opravy po revizi FABLE 3:** R2 — zákaz přepojení neodeslané kalkulace s číslem z dealu nejde obejít dvěma
+  uloženími (odebrat deal, pak jiný deal) přes `/api/zakazky`; návrat na vlastní deal projde. R4 — správce vazby
+  založí číslo z dealu jen v kanonickém tvaru (velká písmena, bez úvodních nul, řada podle hlavičky, `TEST-` jen na
+  testovacím webu), druhá kalkulace k témuž dealu jiným zápisem čísla = 409. I1 → roadmapa #866.
+  R1 (J. V. 3. 12., varianta a) — režim DPH ve smlouvě bez značky vlastníka (data před KLP2) platí dál pro všechny
+  zákazníky varianty; dotisk SoD prodané zakázky dá stejnou větu o DPH jako dřív; po zákaznících jen hodnota se značkou.
+  Testy `test_nav_bc.mjs` +6, `test_k40c_webhook.mjs` (R2: 409 + návrat), `src/test_850_cislo_deal.js` +4,
+  `src/test_klp_n1_prodej_cteni.js` +7 (R1); mutace [KLP2] jádro +5, server +3.
+  Pravidlo TEST: testy `test_850_cislo_deal.mjs` (webhook, 7 — N3 nahrazeno), `test_nav_bc.mjs` (pd_vazba 7, /api/zakazky 6),
+  `src/test_850_cislo_deal.js` +6; mutace [KLP2] TEST jádro 5, server 6 (N3 ×3 odebrány). Zobrazení TEST jen
+  administrátorovi → roadmapa #868. `/api/zakazky` čte název dealu při nové zakázce s dealem a při změně `pdDealId`
+  (jeden pokus, 2,5 s; výpadek = 502), běžné uložení Pipedrive nečte; `test_vsd_pd_poznamka` / `test_vz_poznamka`
+  ukládají deal před simulovaným výpadkem (+ test 502), `test_bz_pipedrive` smí jen GET dealu.
+- **R3 (J. V. 3. 12.):** osoba dealu bez organizace se při ověření „shoda“ jako cizí nepočítá (přepis kontaktů jen
+  kvůli osobě jiné organizace). Test `test_klp_pd_kontakty.mjs` +5, mutace [KLP2] R3.
+- Kolo 3: testy pro nechycené mutace ([NAVBC] C, [VZ E2] ×2) a `test_mutace_mapa` nedědí `KNG_MUTACE_ZMENENE`.
 
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 

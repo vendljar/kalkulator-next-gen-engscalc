@@ -10671,7 +10671,7 @@
       "hotovoV": "v3.12.1"
     },
     {
-      "id": "861",
+      "id": "867",
       "alias": [
         "850-doplněk"
       ],
@@ -10683,8 +10683,34 @@
       "dopadCena": "ne",
       "nazev": "#850 doplněk: číslo z dealu jen webhookem / správcem vazby, kopie ho nepřevezme, přepojení neodeslané odmítnout, věta o jiném prostředí",
       "proc": "Revize Fable 2 (#850 N1–N3) a rozhodnutí J. V. 3. 12. 2026 (body 1–3 zadání KLP2).",
-      "pozn": "KLP2 (claude/klp2): cdVznikText + zakazka_kontrola (N1/N2), cdZtrataDealu.odmitnout + pdCisloZDealuPosud (NAV-B), pdWebhookJineProstredi (N3); meze BEZPECNOST_MEZE oddíl KLP2; mutace [KLP2].",
+      "pozn": "KLP2 (claude/klp2): cdVznikText + zakazka_kontrola (N1/N2), cdZtrataDealu.odmitnout + pdCisloZDealuPosud (NAV-B), pdWebhookJineProstredi (N3); meze BEZPECNOST_MEZE oddíl KLP2; mutace [KLP2]. Revize FABLE 3: R2 (dvoukrok přes /api/zakazky) a R4 (kanonický tvar čísla) opraveny v KLP2. Pravidlo TEST (J. V. 3. 12.) nahradilo N3 (pdWebhookJineProstredi odstraněno); R3 v KLP2.",
       "cekaNa": "koordinace: revize a sloučení KLP2"
+    },
+    {
+      "id": "866",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Dvě kalkulace na jeden deal: přečíslování kalkulace z webhooku na ruční řadu jako nový soubor si nese pdDealId téhož dealu",
+      "proc": "Revize FABLE 3 KLP2, poznámka I1 (sonda S7, stav před KLP2): obchodník přečísluje kalkulaci z webhooku na starou ruční řadu jako nový soubor a ten si nese pdDealId téhož dealu.",
+      "pozn": "Návrh revize: při novém souboru pdDealId nepřebírat, nebo hlídat rejstřík deal → soubor. Není to číslo z dealu, KLP2 to nemění.",
+      "cekaNa": "koordinace: zařadit do dávky"
+    },
+    {
+      "id": "868",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Kalkulace TEST v přehledech (rejstřík, controlling, analytika) vidí jen administrátor",
+      "proc": "Pravidlo TEST (J. V. 3. 12. 2026, KLP2): na ostrém webu smí z dealu TEST vzniknout kalkulace TEST-…; ostatní role je v přehledech vidět nemají.",
+      "pozn": "Mimo KLP2 (zadání koordinace 3. 12.). Kalkulace TEST = číslo „TEST-…“ (cdCisloTest v src/cislo_deal.js).",
+      "cekaNa": "koordinace: zařadit do dávky"
     }
   ],
   "meta": {
