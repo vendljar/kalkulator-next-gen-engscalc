@@ -36,6 +36,20 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   `KNG_MUTACE_ZMENENE` (pojistka: před 10 FAIL, po 45/0).
 - Kolo (cef3220) `--bez-mutaci --zmenene origin/test --proti origin/test`: ZELENÁ ČÁST — sady 604/0 (prohlížeč 108/0),
   hodiny 496/0, mutace jádra 141/141, serveru 234/234, statické 15/15, porovnání SHODA 401/401.
+- **Opravy po revizi Fable 3** (`podklady/revize/REVIZE_SM8.md`, verdikt „sloučit po opravách“):
+  - R1 (varianta a, potvrdí J. V.): rozhodnutí kryje jen to, o čem se rozhodovalo. Server razí `schvalenoPodMezi`
+    a `schvalenoZtrata` z vlastního výpočtu; pozdější pokles pod mez (do ztráty) změnou zadání drží jen schválení dané
+    už pod mezí (ve ztrátě, administrátorem), jinak sleva čeká — prohlížeč, server (i u nezměněného „schváleno“)
+    i kontrola před tiskem (zábrana). Automatické schválení, které změna zadání stáhne pod mez, nechá platit jen role,
+    která o něm smí rozhodnout. Zamčené varianty se nepřepočítávají. Sonda z revize (zdvih → 1,97 %) v `test_prava`.
+  - R2: administrátor schválí ztrátovou žádost obchodníka v záložce Schvalování (tlačítko „Schválit“).
+  - R3: příznaky `podMezi` a `ztrata` razí server ze `schvalovaniMezCasti`.
+  - R4: u pole „bez schválení max. X %“ = menší ze stropu role a meze marže (`slevaMaxBezSchvaleni`); dovětek
+    „(marže 8 %)“ jen když rozhoduje mez.
+  - R5: zápis do `podklady/ROZHODNUTI_LOG.md` a `BEZPECNOST_MEZE.md` (SM8 mění #341 / B71). R6 otevřená otázka J. V.
+  - Testy (pojistka proti cef3220: `test_schvalovani` 17 FAIL, `test_kontroly` 2 FAIL, `test_sleva` pád, `test_prava`
+    1 FAIL; po opravě zelené): `test_schvalovani` 146/0, `test_kontroly` 176/0, `test_prava` 1080/0, `test_sleva` +5,
+    prohlížeč `overit_schvalovani` 71/0 (R2, R4). Mutace revize: +9.
 
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 

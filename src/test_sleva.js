@@ -90,6 +90,19 @@ test('40 % → ztráta → zamítnuto', vBig.stav === 'zamítnuto' && vBig.podMa
     && sl.slevaVyhodnot(zaklad, naklad, { procenta: zt, role: 'Vedoucí' }, nastVed).stav === 'zamítnuto'
     && sl.slevaVyhodnot(zaklad, naklad, { procenta: zt, role: 'Administrátor' }, nastVed).stav === 'schváleno automaticky');
   test('SM8: výsledek nese pMez a pZtrata', Math.abs(vO.pMez - pMez) < 1e-12 && vO.pZtrata > vO.pMez, JSON.stringify(vO));
+  /* Revize SM8 R4: limit bez schválení = menší ze stropu role a meze marže. */
+  const stropy = { minMarze: 0.10, stropy: { 'Obchodník': 0.02, 'Vedoucí': 1, 'Administrátor': 0.5 } };
+  const lO = sl.slevaMaxBezSchvaleni(zaklad, naklad, 'Obchodník', stropy);
+  test('revize SM8 R4: obchodník s nízkým stropem — limit je strop', lO.max === 0.02 && lO.duvod === 'strop', JSON.stringify(lO));
+  const lO2 = sl.slevaMaxBezSchvaleni(zaklad, naklad, 'Obchodník', { ...stropy, stropy: { 'Obchodník': 1 } });
+  test('revize SM8 R4: obchodník s vysokým stropem — limit je mez marže',
+    Math.abs(lO2.max - pMez) < 1e-12 && lO2.duvod === 'mez', JSON.stringify(lO2));
+  const lV = sl.slevaMaxBezSchvaleni(zaklad, naklad, 'Vedoucí', stropy);
+  test('revize SM8 R4: vedoucí — mez ho neváže, limit je hranice ztráty',
+    Math.abs(lV.max - sl.slevaMaxProMarzi(zaklad, naklad, 0)) < 1e-12 && lV.duvod === 'ztrata', JSON.stringify(lV));
+  const lA = sl.slevaMaxBezSchvaleni(zaklad, naklad, 'Administrátor', stropy);
+  test('revize SM8 R4: administrátor — jen jeho strop', lA.max === 0.5 && lA.duvod === 'strop', JSON.stringify(lA));
+  test('revize SM8 R4: bez ceny 0 % (obchodník)', sl.slevaMaxBezSchvaleni(0, 0, 'Obchodník', { ...stropy, stropy: { 'Obchodník': 1 } }).max === 0);
 }
 
 // 5) slevaPodil aplikuje jen schválené

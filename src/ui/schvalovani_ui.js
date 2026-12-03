@@ -106,8 +106,12 @@ function schvRozhodni(id, co, cast) {
   const pct = +sl.procenta || 0;
   const role = (typeof zobrazeniRole === 'function') ? zobrazeniRole() : 'Obchodník';
   /* SM8 #864: pod mezí marže rozhoduje jen vedení (server to hlídá také). */
-  const podMez = schvalovaniKategorie(sl) === 'podMarzi';
-  const ztr = podMez && !!sl.ztrata;          // ztráta: jen administrátor
+  /* Ztrátu zamítnutou výpočtem (kategorie `ztrata`) smí schválit administrátor
+   * (revize SM8 R2) — rozhoduje se o ní jako o žádosti ve ztrátě. */
+  const katZtrata = schvalovaniKategorie(sl) === 'ztrata';
+  const podMez = schvalovaniKategorie(sl) === 'podMarzi' || katZtrata;
+  const ztr = katZtrata || (podMez && !!sl.ztrata);   // ztráta: jen administrátor
+  if (katZtrata && co !== 'schvalit') return;
   if (co !== 'vratit' && podMez && !schvalovaniSmiRozhodnout(role, pct, NAST.slevy, true, ztr)
       && schvalovaniSmiRozhodnout(role, pct, NAST.slevy)) {
     hlaska(ztr ? `Sleva ${pct} % by srazila cenu pod náklady – rozhodne jen administrátor.`
@@ -158,16 +162,18 @@ function schvPct(x) { return (Math.round(x * 10000) / 100).toLocaleString('cs-CZ
  * obchodníka jsou to hlavní, o čem se rozhoduje, a schovávat je za najetí
  * myší by znamenalo, že je nikdo nepřečte. */
 function schvRadek(z, muzeVidetMarzi) {
-  const podMez = z.kategorie === 'podMarzi';
-  const ztr = podMez && !!z.ztrata;
-  const [pillCls, pillTxt] = SCHV_PILL[ztr ? 'podMarziZtrata' : z.kategorie] || ['mut', z.kategorie];
+  const katZtrata = z.kategorie === 'ztrata';
+  const podMez = z.kategorie === 'podMarzi' || katZtrata;
+  const ztr = katZtrata || (podMez && !!z.ztrata);
+  const [pillCls, pillTxt] = SCHV_PILL[ztr && !katZtrata ? 'podMarziZtrata' : z.kategorie] || ['mut', z.kategorie];
   const role = (typeof zobrazeniRole === 'function') ? zobrazeniRole() : 'Obchodník';
-  const smiTeď = schvSmiRozhodovat() && !z.zamceno && z.kategorie !== 'ztrata'
+  /* Revize SM8 R2: ztrátovou žádost (zamítnutou výpočtem) schválí administrátor. */
+  const smiTeď = schvSmiRozhodovat() && !z.zamceno
     && schvalovaniSmiRozhodnout(role, z.procenta, NAST.slevy, podMez, ztr);
 
   const tlacitka = [];
   if (smiTeď) {
-    if (z.kategorie === 'ceka' || z.kategorie === 'podMarzi' || z.kategorie === 'zamitnuto')
+    if (z.kategorie === 'ceka' || z.kategorie === 'podMarzi' || z.kategorie === 'zamitnuto' || katZtrata)
       tlacitka.push(`<button class="primary mini" onclick="schvRozhodni('${escJs(z.id)}','schvalit','${escJs(z.cast || 'ock')}')">Schválit</button>`);
     if (z.kategorie === 'ceka' || z.kategorie === 'podMarzi' || z.kategorie === 'schvaleno' || z.kategorie === 'auto')
       tlacitka.push(`<button class="mini" onclick="schvRozhodni('${escJs(z.id)}','zamitnout','${escJs(z.cast || 'ock')}')">Zamítnout</button>`);

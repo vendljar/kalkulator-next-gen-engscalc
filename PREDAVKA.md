@@ -26,10 +26,12 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
   `podklady/navrhy/NAVRH_SM8_2026-12-03.md`. Hotovo: jádro (`sleva.js` p8, ztráta), `schvalovani.js` (role vedení,
   `schvalilRole`, bod 5), server (`zakazka_kontrola.mjs` podMez, rejstřík `podMezi`), UI karty, Schvalování, kontroly,
   Nastavení, příručky, testy s pojistkou, mutace SM8 (12).
-- Stav: kolo na cef3220 ZELENÁ ČÁST, porovnání SHODA 401/401; čeká revize Fable a sloučení koordinací.
-- Ztráta podle upřesnění J. V. 3. 12. (koordinace): obchodník/vedoucí zamítnuto, administrátor smí zadat i schválit.
-- Další krok: revize poradce Fable (cenová oblast) → koordinace sloučí. Otázka J. V.: pod mezí smí vedoucí schválit
-  jen do svého stropu (doporučeno ANO, tak je to udělané).
+- Revize Fable 3 (SLOUČIT PO OPRAVÁCH): R1 (varianta a) až R5 zapracované, R6 otevřená otázka J. V. Kolo po opravách
+  a SHA ve zprávě koordinaci; další krok dorevize poradce → sloučení.
+- Otázky J. V.: R1 varianta a (rozhodnutí kryje jen to, o čem se rozhodovalo — zapracováno); pod mezí vedoucí jen do
+  svého stropu (doporučeno ANO, zapracováno).
+- **Úkol před main (revize I1):** ověřit, že na ostrém webu je `minMarze` nastavená. Kontrola ztráty běží i při 0 —
+  neodeslaná varianta se starou platnou ztrátovou slevou se po nasazení neuloží (403), dokud ji někdo neupraví.
 
 ## Čeká na J. V.
 

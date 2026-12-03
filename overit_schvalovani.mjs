@@ -270,9 +270,31 @@ test('SM8: pod mezí marže – pilulka „jen vedoucí nebo administrátor“ a
 await page.evaluate(() => { zobrNahled(''); prepniTab('kalk'); });
 await page.waitForTimeout(200);
 const kartaSl = await page.locator('#ock-sleva').innerText();
+/* Revize SM8 R4: u pole skutečný limit bez schválení pro roli, která procenta
+ * zadá (offline role slevy = obchodník): menší ze stropu a meze marže. */
+const r4 = await page.evaluate(() => {
+  const z = slevaZaklad('ock'); const lim = slevaMaxBezSchvaleni(z.zaklad, z.naklad, SL.role, NAST.slevy);
+  return { role: SL.role, txt: (Math.round(lim.max * 10000) / 100).toLocaleString('cs-CZ') + ' %', duvod: lim.duvod };
+});
 test('SM8: karta slevy ukáže mez u pole, řádek dopadu a pás zón',
-  /bez schválení vedoucího max\. [\d,]+ % \(marže 2 %\)/.test(kartaSl) && /Sleva, při které marže klesne na 2 %/.test(kartaSl)
-  && /jen vedoucí nebo administrátor/.test(kartaSl), kartaSl.slice(0, 600));
+  new RegExp('bez schválení max\\. ' + r4.txt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    + (r4.duvod === 'mez' ? ' \\(marže 2 %\\)' : '')).test(kartaSl)
+  && /Sleva, při které marže klesne na 2 %/.test(kartaSl)
+  && /jen vedoucí nebo administrátor/.test(kartaSl), JSON.stringify(r4) + ' ' + kartaSl.slice(0, 600));
+
+/* Revize SM8 R2: ztrátovou žádost obchodníka (20 % = ztráta) schválí
+ * administrátor přímo v záložce Schvalování. */
+await page.evaluate(() => { zobrNahled(''); prepniTab('kalk'); slevaSet('procenta', 20); });
+await page.waitForTimeout(250);
+s = await stav();
+const r2pred = s.kategorie;
+t = await textZalozky();
+const r2tl = await tlacitko('Schválit').count();
+if (r2tl) { await tlacitko('Schválit').first().click(); await page.waitForTimeout(250); }
+s = await stav();
+test('revize SM8 R2: administrátor ztrátovou žádost obchodníka v záložce schválí',
+  r2pred === 'ztrata' && r2tl === 1 && s.kategorie === 'schvaleno' && s.stav === 'schváleno',
+  JSON.stringify([r2pred, r2tl, s]) + ' ' + t.slice(0, 300));
 
 await page.evaluate(() => { zobrNahled(''); prepniTab('kalk'); slevaSet('procenta', 10); });
 await page.waitForTimeout(250);

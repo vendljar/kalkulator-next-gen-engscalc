@@ -76,6 +76,25 @@ function slevaVyhodnot(zaklad, naklad, sleva, nast) {
            ztrata, smiPodMez, smiZtratu, pMez, pZtrata, stav };
 }
 
+/* Kolik smí `role` zadat bez schválení (revize SM8 R4): menší ze stropu
+ * role a slevy, při které marže klesne na mez (u vedení na hranici ztráty,
+ * u administrátora jen strop). `duvod` říká, co limit určuje:
+ * 'strop' | 'mez' | 'ztrata'. */
+function slevaMaxBezSchvaleni(zaklad, naklad, role, nast) {
+  nast = nast || {};
+  const strop = (nast.stropy && nast.stropy[role] != null) ? +nast.stropy[role] || 0 : 0;
+  let max = strop, duvod = 'strop';
+  if (!slevaRolePodMezi(role)) {
+    const m = slevaMaxProMarzi(zaklad, naklad, nast.minMarze || 0);
+    if (m < max - 1e-9) { max = m; duvod = 'mez'; }
+  }
+  if (!slevaRoleZtrata(role)) {
+    const z = slevaMaxProMarzi(zaklad, naklad, SLEVA_MEZ_ZTRATY);
+    if (z < max - 1e-9) { max = z; duvod = 'ztrata'; }
+  }
+  return { max: Math.max(0, max), duvod };
+}
+
 /* Je sleva k propsání do nabídky (tj. schválená)? */
 function slevaPlati(sleva) {
   return !!sleva && +sleva.procenta > 0 && (sleva.stav === 'schváleno automaticky' || sleva.stav === 'schváleno');
@@ -121,6 +140,6 @@ function stropyMigruj(stropy) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { slevaDefault, slevaVyhodnot, slevaMaxProMarzi, slevaRolePodMezi,
+  module.exports = { slevaDefault, slevaVyhodnot, slevaMaxProMarzi, slevaMaxBezSchvaleni, slevaRolePodMezi,
                    SLEVA_ROLE_POD_MEZI, SLEVA_MEZ_ZTRATY, SLEVA_ROLE_ZTRATA, slevaRoleZtrata, slevaPlati, slevaPodil,
                    ROLE_VYCHOZI, ROLE_MIGRACE, roleMigruj, roleMigrujSeznam, stropyMigruj };
