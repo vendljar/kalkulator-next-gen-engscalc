@@ -65,7 +65,6 @@ Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.)
 | K40c N5: zakázka bez autora dostane autora z relace prvního ukládajícího (B73) | zvážit nedoplňovat autora u existující zakázky | na později |
 | Sazby skladebných můstků (K44-I1) | odložit s datem | sekce Můstky prázdná, cena se nekazí |
 | Pole DIČ v Pipedrive | odložit (správce Pipedrive) | oprava firmy DIČ přeskakuje |
-| DP #573 termín DPZ, dotazy obchodu D1–D8, T1 | rozhodnout | obsah v artefaktu dotazů |
 | GD #578 smlouva | odložit s datem | čeká na vzor smlouvy |
 | Zefektivnění programu | start po sloučení do main | `podklady/PROMPT_KOORDINACE_ZEFEKTIVNENI_PROGRAMU.md` |
 | Jmenovat kolegu s rolí administrátora | J. V. jmenuje | jen test |

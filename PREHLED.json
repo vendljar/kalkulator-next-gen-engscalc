@@ -7,12 +7,21 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "d6066766",
-  "verze": "v3.12.2",
+  "sha": "5e55dd4d",
+  "verze": "v3.12.3",
   "datum": "3. 12. 2026"
  },
- "test_navic_commitu": 11,
+ "test_navic_commitu": 15,
  "v_testu_ne_v_main": [
+  {
+   "id": "862",
+   "typ": "ukol",
+   "nazev": "Nabídka PROJ: dílo se předává v PDF, tištěná dokumentace jen na vyžádání (místo „2 paré tištěné dokumentace“)",
+   "alias": [
+    "RYCHLA-PROJ-PDF"
+   ],
+   "verze": "v3.12.3"
+  },
   {
    "id": "860",
    "typ": "nalez",

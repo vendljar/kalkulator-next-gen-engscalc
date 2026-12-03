@@ -1569,9 +1569,9 @@ function zamekCteniDuvod(zak, ja) {
  * odeslaná varianta (s dlouhým textem a „Odemknout…") a modrá „jen ke čtení"
  * s „Odemknout k úpravám". J. V.: „Aktuálně je v tom chaos." Odsouhlasený
  * návrh (#404):
- *   1. neodeslaná zakázka → JEDINÁ žlutá lišta „Rozpracovaná kalkulace …"
- *      s „Pokračovat v rozpracované kalkulaci" (obnoví novější zálohu
- *      z prohlížeče a odemkne režim jen ke čtení) a „Založit novou kalkulaci";
+ *   1. neodeslaná zakázka → JEDINÁ žlutá lišta „Rozpracovaná zakázka …"
+ *      s „Pokračovat v rozpracované zakázce" (obnoví novější zálohu
+ *      z prohlížeče a odemkne režim jen ke čtení) a „Založit novou zakázku";
  *      „Zahodit zálohu" je malý odkaz;
  *   2. odeslaná zakázka → žádná žlutá lišta ani nabídka zálohy (záloha téže
  *      zakázky se tiše zahodí), jen jednořádková informace s Klonovat /

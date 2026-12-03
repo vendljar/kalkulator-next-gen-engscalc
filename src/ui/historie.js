@@ -45,7 +45,7 @@ const HIST = {
   autoStav: '',       // text pod tlačítky (kdy se naposledy zazálohovalo)
   /* Záloha, kterou model dovolil nabídnout (#404, 13. 10. 2026). Kterou
    * lištu z ní ukázat, rozhoduje listaZakazkyRozhodni v zamek.js — žlutá
-   * „Rozpracovaná kalkulace" je od #404 jediná a kreslí ji
+   * „Rozpracovaná zakázka" je od #404 jediná a kreslí ji
    * renderListaZakazky() v zamek_ui.js. null = nic nenabízet. */
   nabidka: null,
 };
@@ -238,7 +238,7 @@ function historieNabidniObnovu() {
   }
   /* Lištu od #404 kreslí renderListaZakazky (zamek_ui.js) — tady se jen
    * rozhodne, JESTLI je co nabídnout. Text a tlačítka („Pokračovat
-   * v rozpracované kalkulaci / Založit novou kalkulaci", malé „Zahodit
+   * v rozpracované kalkulaci / Založit novou zakázku", malé „Zahodit
    * zálohu") jsou společné se zakázkou otevřenou jen ke čtení. */
   HIST.nabidka = (rozhodnuti.nabidnout && z && el) ? z : null;
   historieListaPrekresli();

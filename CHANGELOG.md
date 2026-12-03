@@ -63,6 +63,61 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   kvůli osobě jiné organizace). Test `test_klp_pd_kontakty.mjs` +5, mutace [KLP2] R3.
 - Kolo 3: testy pro nechycené mutace ([NAVBC] C, [VZ E2] ×2) a `test_mutace_mapa` nedědí `KNG_MUTACE_ZMENENE`.
 
+## v3.12.6 — MAN — #861 aktualizace uživatelských příruček, větev claude/man-prirucky
+
+- **Příručky obchodníka a administrátora pro v3.12.2** (J. V. 3. 12.: příručky aktualizovat): řádek verze „Platí pro
+  aplikaci v3.12.2 · sestaveno 3. 12. 2026“ v `manual/obsah.json`, `manual/admin/obsah.json` i `manual/kompletni/provoz.json`
+  (sestav.sh / sestav.js hlídají `verze.txt`, proto ne v2.12.5 ze zadání). Kód aplikace ani texty dokumentů beze změny.
+- **Nové kapitoly:** 36 „Propojení s Pipedrive (platí po zapnutí)“ (Vygenerovat nabídku, číslo z dealu `OPR-CN-445`, `.2`,
+  `.1.B`, `SOD-OPR-CN-…`, stará ruční řada natrvalo, číslo z dealu nejde vepsat ručně — KLP2 podle J. V. 3. 12., Stav
+  Pipedrive, Povinný kontakt v5 a Ověřit fázi, zápis odeslání a prodeje s náhledem, kontakty vítěze, vazba a přepojení)
+  a A17 „Propojení s Pipedrive (platí po zapnutí)“ pro administrátora / vedoucího (navázání, přepojení, k odstranění,
+  pole, fáze, proměnné, právo). Texty o Pipedrive z kapitol 5, 24, 25, 26, 30, A4, A12 přesunuté nebo označené „po zapnutí“.
+- **Změněné kapitoly obchodníka:** 2 role (vedoucí), 5 hlavička (#841) a ruční řada, 8 filtr porovnání variant (#854),
+  13 šachta bez opláštění (BO #837), 23 „Jde o výtah přes roh?“ (#855), dotisk staré nabídky beze změny a CN v19,
+  24 po prodeji co jde doplnit (KLP: SoD pole, zástupci, kontakt; ceny a plán plateb zamčené), 25 kontrola šachet na
+  serveru (S2 #838), 26 Řídící varianta / zákazník v hlavičce a Prodáno i jen ke čtení, 34 připomínky se značkami
+  na snímku (PP), zmínky o testovacím webu v kap. 32 odstraněné (overit.js).
+- **Změněné kapitoly administrátora:** A1 (A1–A17, část B 1–36), A2 vedoucí, A3 Naposledy aktivní, A4 Pipedrive po zapnutí,
+  A5 šablony (nový soubor s vyšším číslem, CN v19, Nahrát přeložený soubor místo zrušeného Vyrobit z češtiny),
+  A8 a A9 noční kopie na Disk skriptem Apps Script a tlačítko kopie, A10 `PIPEDRIVE_ZAPIS` a `PIPEDRIVE_WEBHOOK_KLIC`,
+  A12 stav zápisu, A16 zvětšení snímku připomínky.
+- **Snímky (`manual/snimky_auto.mjs`):** k34 — relace nese `pripominky.zapnuto` (NN #712), bez něj tlačítko nevzniklo
+  a skript padal; kontroly před nabídkou — ATYP od ER #757 panel nerozsvítí, snímek ukazuje dotaz přes roh (#855);
+  k4 červená lišta — od PS #558 se při přihlašovacím okně nekreslí, pro snímek se vykreslí funkcí aplikace. Snímky
+  ani hotové příručky do repozitáře nejdou (.gitignore, sestav.sh odmítne výstup v repu).
+- Ověření: `manual/overit.js` 25/0, `manual/admin/overit.js` 47/0, `manual/kompletni/sestav.sh` (87 kapitol, 213 stran);
+  `src/test_dokumentace_kompletni.js` 95/0, `test_prirucka_admin.js` 101/0, `test_prirucka_postupy.js` 22/0,
+  `test_manual_fakta.js` 14/0.
+
+## v3.12.5 — ZL #865 — žlutá lišta rozpracované zakázky, větev claude/zl-zluta-lista
+
+- **Tlačítka žluté lišty** (J. V. 3. 12.): „Pokračovat v rozpracované kalkulaci“ → **„Pokračovat v rozpracované zakázce“**,
+  „Založit novou kalkulaci“ → **„Založit novou zakázku“**; nadpis lišty „Rozpracovaná kalkulace“ → **„Rozpracovaná zakázka“**.
+- **Nové tlačítko „Načíst existující zakázku“** napravo od nich: otevře rovnou okno se seznamem zakázek touž cestou jako
+  📂 Načíst zakázku (přihlášený → Zakázky online, složka _DB → úložiště, jinak výběr souboru). Žádné nové právo — ukazuje se
+  tam, kde dnešní tlačítko (zakNactiUI v sestavení). Otevření okna na zálohu v prohlížeči nesahá.
+- Navazující texty: dialog „Zakázka jen ke čtení“ (dřív „Kalkulace jen ke čtení“), hláška bez práva odemknout odkazuje na
+  Založit novou zakázku i Načíst existující zakázku, zpráva „Pokračujete v rozpracované zakázce“; příručka obchodníka
+  (kap. 8, kap. 31, slovníček), BEZPECNOST_MEZE B90 (jen jméno tlačítka). Admin příručka texty lišty nemá.
+- Přefotit snímek příručky `k8-rozpracovana-lista` (ukazuje staré texty a nemá nové tlačítko).
+- Testy: `src/test_zl865_lista_tlacitka.js` (18; pojistka na d606676 4 OK / 14 FAIL), `overit_zaloha_lista.mjs` 11a +3
+  (okno Zakázky online, záloha i lišta zůstanou); staré texty upraveny v `overit_zaloha_lista`, `overit_v23`,
+  `overit_online`, `overit_manual`. Cena ani dokument se nemění.
+
+## v3.12.4 — RYCHLÁ #863 — popisek úvodní fotky místo nadpisu (L2), větev claude/rychla-863
+
+- **Vada textu dokumentu** (podnět CN-0457, 2. 12.): vyplněný popisek úvodní fotky se nevytiskl nikde — šablony CN v19
+  a PROJ v9 symbol `{{UVODNI_FOTO_POPIS}}` nemají, nadpis nad fotkou je pevný text.
+- **Oprava (J. V. 3. 12., varianta A):** vyplněný popisek nahradí nadpis „Pohled na objekt z ulice:“ (u PROJ i „POHLED NA
+  OBJEKT“ v rámečku šablony v9) ve Wordu i v online tisku, OCK i PROJ, CZ/EN/DE/FR; popisek se nepřekládá. Prázdný popisek =
+  dosavadní přeložený nadpis, bez fotky bez nadpisu (PD2 #771 V1). Šablony beze změny (generátor `nahradOdstavceSTextem`,
+  `docxNadpisFotkyNahrada`, volba `odstavceTextNahrad`).
+- **Nejvýš 120 znaků:** pole popisku v kartě nabídky (maxlength, uložení zkrácené); starší delší popisek se ořízne jen v tisku.
+- **Dotisky beze změny:** nová značka `l2Tisk` ve snímku podmínek při zamčení; zamčená nabídka bez ní se dotiskne s pevným nadpisem.
+- Příručka obchodníka: odstavec „Úvodní fotka a její popisek“.
+- Testy: `src/test_l2_popisek_fotky.js` (25; pojistka: před opravou 0 OK / 2 FAIL).
+
 ## v3.12.3 — RYCHLÁ #862 — nabídka PROJ: předání díla v PDF, větev claude/rychla-862
 
 - **Věta pod cenou studie proveditelnosti** (J. V. 3. 12., na žádost obchodu — tištěné dokumenty se standardně už

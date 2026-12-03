@@ -178,14 +178,14 @@ const zamek = await p.evaluate(() => {
   prepniTab('kalk'); render();
   const html = document.getElementById('obnovaLista').innerHTML;
   return {
-    lista: /Rozpracovaná kalkulace/.test(html) && document.getElementById('obnovaLista').classList.contains('zobraz'),
+    lista: /Rozpracovaná zakázka/.test(html) && document.getElementById('obnovaLista').classList.contains('zobraz'),
     tlacitko: /listaPokracujUI\(\)/.test(html),
     trida: !!document.querySelector('#inputs.cteni-zamceno'),
     hlavickaTrida: !!document.querySelector('.zak-bar.cteni-zamceno'),
   };
 });
-zkus('po otevření svítí žlutá lišta „Rozpracovaná kalkulace" (#404)', zamek.lista);
-zkus('a je v ní tlačítko Pokračovat v rozpracované kalkulaci', zamek.tlacitko);
+zkus('po otevření svítí žlutá lišta „Rozpracovaná zakázka" (#404)', zamek.lista);
+zkus('a je v ní tlačítko Pokračovat v rozpracované zakázce', zamek.tlacitko);
 zkus('data kalkulace jsou ztlumená a needitovatelná', zamek.trida);
 zkus('hlavička zakázky taky (jinak by se do ní psalo nadarmo)', zamek.hlavickaTrida);
 
@@ -204,7 +204,7 @@ const zapisZamceno = await p.evaluate(() => {
 });
 zkus('v zamčené nabídce se do zadání nezapíše', zapisZamceno.zmenaZadani === false);
 zkus('ani do hlavičky', zapisZamceno.zmenaHlavicky === false);
-zkus('a aplikace řekne, jak dál', /Pokračovat v rozpracované kalkulaci/.test(zapisZamceno.hlaska),
+zkus('a aplikace řekne, jak dál', /Pokračovat v rozpracované zakázce/.test(zapisZamceno.hlaska),
   zapisZamceno.hlaska.slice(0, 60));
 
 const branaZamek = await p.evaluate(() => {

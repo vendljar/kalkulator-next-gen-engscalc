@@ -85,7 +85,7 @@ Hloubkový test 24. 9. 2026 (v24.9.2) vedl sedm informativních nálezů, audit
 
 **Cesta zneužití:** kdo se po odhlášení posadí k témuž prohlížeči (sdílený
 počítač pod jedním účtem operačního systému), otevře aplikaci a ve žluté
-liště „Pokračovat v rozpracované kalkulaci" dostane poslední rozpracovanou
+liště „Pokračovat v rozpracované zakázce" dostane poslední rozpracovanou
 zakázku — i s ceníkem zakázky, tedy s nákladovými sazbami (B88). Záloha
 leží v `localStorage` (`kng_rozpracovano_v1`) nejdéle týden, pak se uklidí.
 
