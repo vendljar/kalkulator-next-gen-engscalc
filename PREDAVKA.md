@@ -20,6 +20,16 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 #850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
+### Dávka SM8 #864 (`claude/sm8-sleva-marze` nad d6066766, verzi nezvyšuje)
+
+- Úkol: mez marže (`NAST.slevy.minMarze`) jako hranice schvalování (J. V. 3. 12.). Návrh
+  `podklady/navrhy/NAVRH_SM8_2026-12-03.md`. Hotovo: jádro (`sleva.js` p8, ztráta), `schvalovani.js` (role vedení,
+  `schvalilRole`, bod 5), server (`zakazka_kontrola.mjs` podMez, rejstřík `podMezi`), UI karty, Schvalování, kontroly,
+  Nastavení, příručky, testy s pojistkou, mutace SM8 (12).
+- Stav: kolo `--bez-mutaci --zmenene origin/test --proti origin/test` (výsledek v CHANGELOG a zprávě koordinaci).
+- Další krok: revize poradce Fable (cenová oblast) → koordinace sloučí. J. V. potvrdí pojistku ztráty 0 %
+  (`SLEVA_MEZ_ZTRATY`) a otázku: pod mezí smí vedoucí schválit jen do svého stropu (doporučeno ANO, tak je to udělané).
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
