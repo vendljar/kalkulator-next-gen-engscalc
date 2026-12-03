@@ -10667,6 +10667,24 @@
       "pozn": "MD4 2. 12. 2026 (bod 4 od koordinace): obě věty „Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte ji ručně.“; potvrzení prodeje beze změny; test src/test_md4_n1_kontakt_veta.js; overit_vz_organizace.mjs; mutace [MD4] jádro 1, server 1. Číslo #858 zvolila dávka — při souběhu přečísluje koordinace.",
       "verze": "v3.12.1",
       "hotovoV": "v3.12.1"
+    },
+    {
+      "id": "861",
+      "alias": [
+        "MAN"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Aktualizace uživatelských příruček obchodníka a administrátora (v18.11.6 → v3.12.2) a samostatná kapitola Propojení s Pipedrive (platí po zapnutí)",
+      "proc": "J. V. 3. 12. 2026: příručky platily pro v18.11.6; od té doby filtr porovnání, hlavička, přes roh, bez opláštění, KLP, připomínky se snímkem, CN v19, Apps Script, NAV, FO, S2, #850. Pipedrive je na ostrém webu vypnutý — popis v kapitolách 36 a A17.",
+      "kde": "manual/obsah.json, manual/admin/obsah.json, manual/kompletni/provoz.json (řádek verze), manual/snimky_auto.mjs (snímky k4, k34, kontroly)",
+      "vetev": "claude/man-prirucky",
+      "pozn": "Číslo zvolila dávka — při souběhu přečísluje koordinace. Řádek verze v3.12.2 (sestav.sh hlídá verze.txt); při sloučení s novou verzí ho koordinace přepíše.",
+      "cekaNa": "koordinace: revize a sloučení MAN"
     }
   ],
   "meta": {

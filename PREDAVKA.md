@@ -20,6 +20,18 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 #850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
+## Dávka MAN — příručky (#861, větev `claude/man-prirucky` nad d6066766)
+
+- Stav: hotovo, čeká na revizi a sloučení koordinací. Verze nezvýšena; řádek verze příruček v3.12.2 (hlídá `verze.txt`).
+- Obsah: `manual/obsah.json` (nová kap. 36 Pipedrive po zapnutí, změny kap. 2, 5, 8, 13, 23–26, 30, 32, 34),
+  `manual/admin/obsah.json` (nová A17, změny A1–A5, A8–A10, A12, A16), `manual/kompletni/provoz.json` (řádek verze),
+  `manual/snimky_auto.mjs` (3 opravy snímků: k34, kontroly, k4).
+- Při sloučení s novou verzí: přepsat řádek „Platí pro aplikaci v… · sestaveno …“ ve třech souborech a přefotit
+  (`bash manual/kompletni/sestav.sh <složka mimo repo>`).
+- Po sloučení KLP2 (#858, N1–N3) kap. 36 a A17 sedí (psané podle rozhodnutí J. V. 3. 12.); po #857 doplnit záznam
+  „Pipedrive – nepřeneseno“ do kap. 36.
+- Hotová PDF a snímky jen v kontejneru sezení (scratchpad), do repa ne.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
