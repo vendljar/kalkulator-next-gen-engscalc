@@ -49,7 +49,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   - R5: zápis do `podklady/ROZHODNUTI_LOG.md` a `BEZPECNOST_MEZE.md` (SM8 mění #341 / B71). R6 otevřená otázka J. V.
   - Testy (pojistka proti cef3220: `test_schvalovani` 17 FAIL, `test_kontroly` 2 FAIL, `test_sleva` pád, `test_prava`
     1 FAIL; po opravě zelené): `test_schvalovani` 146/0, `test_kontroly` 176/0, `test_prava` 1080/0, `test_sleva` +5,
-    prohlížeč `overit_schvalovani` 71/0 (R2, R4). Mutace revize: +9.
+    prohlížeč `overit_schvalovani` 71/0 (R2, R4). Mutace revize: +8 (chycené 8/8; kontrola před tiskem patří mutacím jádra).
 
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 

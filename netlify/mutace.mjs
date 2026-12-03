@@ -5000,10 +5000,6 @@ const MUTACE = [
     hledej: "      if (m.pod || m.ztrata) sl.podMezi = true; else delete sl.podMezi;",
     nahrad: "      ;",
     proc: 'žádost pod mezí bez příznaku by v rejstříku nabídla tlačítka komukoli se stropem' },
-  { nazev: 'revize SM8 R1: kontrola před tiskem nehlídá nekryté schválení', soubor: '../src/kontroly.js',
-    hledej: "      if (v.podMarzi && s.stav === 'schváleno' && !kryje(true, false))\n        return { uroven: KONTROLY_UROVEN_ZABRANA, text: 'Sleva je označená",
-    nahrad: "      if (false)\n        return { uroven: KONTROLY_UROVEN_ZABRANA, text: 'Sleva je označená",
-    proc: 'nabídka se slevou pod mezí bez platného schválení by šla vytisknout', sady: ['../src/test_kontroly.js'] },
 
   /* ---------- #340 (P1): typy polí zakázky ---------- */
   { nazev: '#340: typy polí zakázky se na serveru nekontrolují', soubor: 'lib/zakazka_kontrola.mjs',
