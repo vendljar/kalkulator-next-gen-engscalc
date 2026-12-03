@@ -255,14 +255,24 @@ await page.waitForTimeout(200);
 test('administrátor smí právo schvalování přidělit vedoucímu',
   await page.evaluate(() => zobrazeniSmi('Vedoucí', 'sleva.schvalovani', NAST.zobrazeni) === true));
 
-await page.evaluate(() => { prepniTab('kalk'); slevaSet('procenta', 20); });
+/* 16 %: nad stropem vedoucího (15 %), pod mezí marže, ale ještě ne ztráta
+ * (SM8 #864: 20 % by u zkušebního ceníku byla ztráta → zamítnuto výpočtem). */
+await page.evaluate(() => { prepniTab('kalk'); slevaSet('procenta', 16); });
 await page.waitForTimeout(250);
 await page.evaluate(() => zobrNahled('Vedoucí'));
 await page.waitForTimeout(300);
 t = await textZalozky();
-test('sleva 20 % je nad stropem vedoucího (15 %) – tlačítko Schválit nemá',
+test('sleva 16 % je nad stropem vedoucího (15 %) – tlačítko Schválit nemá',
   await tlacitko('Schválit').count() === 0);
 test('a seznam napíše, kdo o ní rozhodne', /přesahuje strop role/.test(t), t.slice(0, 400));
+test('SM8: pod mezí marže – pilulka „jen vedoucí nebo administrátor“ a rozhodne administrátor',
+  /pod mezí marže – jen vedoucí nebo administrátor/.test(t) && /rozhodne Administrátor/.test(t), t.slice(0, 600));
+await page.evaluate(() => { zobrNahled(''); prepniTab('kalk'); });
+await page.waitForTimeout(200);
+const kartaSl = await page.locator('#ock-sleva').innerText();
+test('SM8: karta slevy ukáže mez u pole, řádek dopadu a pás zón',
+  /bez schválení vedoucího max\. [\d,]+ % \(marže 2 %\)/.test(kartaSl) && /Sleva, při které marže klesne na 2 %/.test(kartaSl)
+  && /jen vedoucí nebo administrátor/.test(kartaSl), kartaSl.slice(0, 600));
 
 await page.evaluate(() => { zobrNahled(''); prepniTab('kalk'); slevaSet('procenta', 10); });
 await page.waitForTimeout(250);

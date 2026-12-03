@@ -2355,17 +2355,17 @@ function slevaPasZon(v) {
     const posl = useky[useky.length - 1];
     if (posl && posl.z === z) posl.do = hr[i + 1]; else useky.push({ z, od: hr[i], do: hr[i + 1] });
   }
-  const span = useky.map(u => `<span title="${SLEVA_ZONY[u.z][1]}" style="display:inline-block;height:100%;`
-    + `width:${((u.do - u.od) / osa * 100).toFixed(2)}%;background:${SLEVA_ZONY[u.z][0]};opacity:.55"></span>`).join('');
+  const span = useky.map(u => `<span title="${esc(SLEVA_ZONY[u.z][1])}" style="display:inline-block;height:100%;`
+    + `width:${((u.do - u.od) / osa * 100).toFixed(2)}%;background:${esc(SLEVA_ZONY[u.z][0])};opacity:.55"></span>`).join('');
   const jezdec = `<span style="position:absolute;top:-3px;left:${(Math.min(v.procenta, osa) / osa * 100).toFixed(2)}%;`
     + 'width:3px;height:16px;background:#111827;border-radius:2px;transform:translateX(-1px)"></span>';
-  const popis = Object.keys(SLEVA_ZONY).filter(k => useky.some(u => u.z === k))
+  const popisHtml = Object.keys(SLEVA_ZONY).filter(k => useky.some(u => u.z === k))
     .map(k => `<span style="margin-right:12px"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;`
-      + `background:${SLEVA_ZONY[k][0]};opacity:.55;margin-right:4px;vertical-align:-1px"></i>${SLEVA_ZONY[k][1]}</span>`).join('');
+      + `background:${esc(SLEVA_ZONY[k][0])};opacity:.55;margin-right:4px;vertical-align:-1px"></i>${esc(SLEVA_ZONY[k][1])}</span>`).join('');
   return `<div class="sleva-pas" style="max-width:520px;margin:6px 0">
       <div style="position:relative;height:10px">
         <div style="position:absolute;inset:0;border-radius:5px;overflow:hidden;display:flex">${span}</div>${jezdec}</div>
-      <div class="note" style="margin-top:4px">${popis}</div></div>`;
+      <div class="note" style="margin-top:4px">${popisHtml}</div></div>`;
 }
 
 /* Karta stojí pod výpočtem OCK i pod výpočtem PROJ (zadání 1. 8. 2026:
