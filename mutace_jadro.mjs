@@ -49,7 +49,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, utimesSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { dirname, resolve, basename } from 'node:path';
+import { dirname, resolve, basename, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const KOREN = dirname(fileURLToPath(import.meta.url));
@@ -350,6 +350,12 @@ function najdiSady() {
  *   proc   … co by se v praxi pokazilo, kdyby tuhle chybu někdo udělal doopravdy
  * ============================================================ */
 const MUTACE = [
+  /* MD4 N1 (2. 12. 2026): věta po zápisu organizace vítěze sjednocená s potvrzením
+   * prodeje a protokolem (src/test_md4_n1_kontakt_veta.js). [MD4] */
+  { nazev: "[MD4] N1: blok po zápisu organizace zase žádá osobu před Vyhráno", soubor: "ui/vice_zakazniku_ui.js",
+    hledej: "const VZ_ORG_KONTAKT = 'Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte ji ručně.';",
+    nahrad: "const VZ_ORG_KONTAKT = 'Doplňte v Pipedrive kontaktní osobu vítězného zákazníka před posunem dealu na Vyhráno.';",
+    proc: "obrazovka by odporovala potvrzení prodeje (kontakty přepíše zápis prodeje)", sady: ["test_md4_n1_kontakt_veta.js"] },
   /* FP #854 (2. 12. 2026): filtr porovnání variant. Prohlížeč: overit_fp_filtr.mjs. */
   { nazev: "[FP] heslo tisku porovnání se bere jako použité", soubor: "slovnik.js",
     hledej: "  if (h.kdyz === 'tiskPorovnani') return !dv || !dv.texty.has(slovnikNorm(h.klic));",
@@ -7450,9 +7456,21 @@ if (JEN_KONTROLA) {
 
 /* Výběr části běhu se ověří PŘED výchozím během sad — neplatný zápis
  * (0/4, 5/4, abc) skončí hned a nikdy nespustí celý běh. */
+/* Z1d (MD4): `--zmenene <ref>` / KNG_MUTACE_ZMENENE — jen mutace v souborech
+ * změněných proti <ref> (soubor mutace je od src/). */
+const { zmeneneSoubory } = await import('./nastroje/mutace_cast.mjs');
+const ZMENENE = zmeneneSoubory(KOREN, process.argv.slice(2), process.env);
 const vyber = mutaceCast(MUTACE, process.argv.slice(2), process.env, (m) => !filtr
-  || m.nazev.toLowerCase().includes(filtr) || m.soubor.toLowerCase().includes(filtr));
+  || m.nazev.toLowerCase().includes(filtr) || m.soubor.toLowerCase().includes(filtr),
+  { zmenene: ZMENENE, cesta: (m) => relative(KOREN, resolve(SRC, m.soubor)).split(sep).join('/') });
 if (vyber.chyba) { console.log('CHYBA VOLBY: ' + vyber.chyba); process.exit(2); }
+if (vyber.zmenenePrazdne) {   // Z1d: prázdná změna = 0 a jasná hláška, bez výchozího běhu sad
+  console.log('MUTAČNÍ TESTOVÁNÍ VÝPOČETNÍHO JÁDRA');
+  console.log(vyber.hlaska);
+  console.log('Chycených 0 z 0');
+  console.log('Pokryto: ' + vyber.popis + ' — NE celý běh.');
+  process.exit(0);
+}
 { const { navazaniChyba } = await import('./nastroje/mutace_cast.mjs');   // K8-W9
   const ch = navazaniChyba(dirname(fileURLToPath(import.meta.url)), vyber, process.env);
   if (ch) { console.log('CHYBA VOLBY: ' + ch); process.exit(2); } }

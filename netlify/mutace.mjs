@@ -27,7 +27,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFile } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
+import { dirname, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const KOREN = dirname(fileURLToPath(import.meta.url));
@@ -115,7 +115,7 @@ const SADY = process.env.KNG_MUTACE_SADY
      /* VZ-E5: suchý běh — řádek „Poznámka dealu — další zákazníci“ (rychlá sada). */
      'test_vz_nanecisto.mjs',
      /* VZ-E5b (#605, 16. 11. 2026): organizace dealu = vítězný zákazník (simulátor, rychlá sada). */
-     'test_vz_organizace.mjs',
+     'test_vz_organizace.mjs', /* MD4 N1 */ '../src/test_md4_n1_kontakt_veta.js',
      /* VZ-E6 (#606, 17. 11. 2026): zákazníci v rejstříku, štítek a hledání v Přehledu, controlling (rychlá sada). */
      'test_vz_rejstrik.mjs',
      /* VZ-E6 (#606): společný harness víc šachet × víc zákazníků (R6, simulátor, rychlá sada). */
@@ -323,6 +323,26 @@ const filtr = filtrZArgv(process.argv.slice(2));
  * čím se nahradí, a proč nás zajímá — co by se v praxi stalo, kdyby tuhle
  * chybu někdo udělal doopravdy. */
 const MUTACE = [
+  /* MD4 (2. 12. 2026): #851 K72-N1 protokol zápisu prodeje u zakázky jen PROJ
+   * nese číslo PROJ (test_pde_830_eur.mjs, oddíl 5a). [MD4] */
+  { nazev: 'MD4 N1: věta protokolu organizace vítěze zase stará [MD4]', soubor: 'lib/pd_org_vitez.mjs',
+    hledej: "export const PD_VITEZ_KONTAKT_VETA = 'Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte ji ručně.';",
+    nahrad: "export const PD_VITEZ_KONTAKT_VETA = 'Doplňte v Pipedrive kontaktní osobu vítězného zákazníka před posunem dealu na Vyhráno.';",
+    proc: 'protokol zakázky by po zápisu organizace žádal osobu před Vyhráno — v rozporu s obrazovkou a zápisem prodeje',
+    sady: ['../src/test_md4_n1_kontakt_veta.js'] },
+  { nazev: 'MD4 #851: věta protokolu zase z variantaCislo [MD4]', soubor: 'functions/pd_prodej.mjs',
+    hledej: "(pdProdejCisloVarianty(ulozena, prod.v, G) || String(variantaId || ''))",
+    nahrad: "String((typeof G.variantaCislo === 'function' ? G.variantaCislo(ulozena, prod.v) : variantaId) || '')",
+    proc: 'protokol zápisu prodeje u zakázky jen PROJ by zase nesl předlohu „2026 - OPR - CN - “ místo čísla PROJ',
+    sady: ['test_pde_830_eur.mjs'] },
+  { nazev: 'MD4 #851: číslo protokolu bez zámku (vždy variantaCislo) [MD4]', soubor: 'lib/pd_prodej.mjs',
+    hledej: "const p = (typ && typeof G.zamekCisloPapir === 'function') ? G.zamekCisloPapir(zak, v, typ) : '';",
+    nahrad: "const p = '';",
+    proc: 'zámek PROJ by se neuplatnil — protokol by nesl číslo OCK (předlohu)', sady: ['test_pde_830_eur.mjs'] },
+  { nazev: 'MD4 #851: číslo protokolu vždy podle dokumentu OCK [MD4]', soubor: 'lib/pd_prodej.mjs',
+    hledej: "G.zamekCisloPapir(zak, v, typ) : ''",
+    nahrad: "G.zamekCisloPapir(zak, v, 'nabidka') : ''",
+    proc: 'typ zámku by se ignoroval — zakázka jen PROJ by v protokolu měla číslo OCK', sady: ['test_pde_830_eur.mjs'] },
   /* MD3 (2. 12. 2026): #852 K72-I1 protokol odpojení „prázdná“ jen u nedotčené
    * kalkulace (test_nav_bc.mjs). #855 PRES-ROH je v mutace_jadro.mjs. [MD3] */
   { nazev: 'MD3 #852: protokol vždy „prázdná“ [MD3]', soubor: 'lib/pd_navazani.mjs',
@@ -10202,8 +10222,13 @@ async function spustSady(poradi = SADY) {
   return { chycena: false };
 }
 
+/* Z1d (MD4): `--zmenene <ref>` / KNG_MUTACE_ZMENENE — jen mutace v souborech
+ * změněných proti <ref>; cesta mutace od kořene repa (soubor je od netlify/). */
+const { zmeneneSoubory } = await import('../nastroje/mutace_cast.mjs');
+const ZMENENE = zmeneneSoubory(resolve(KOREN, '..'), process.argv.slice(2), process.env);
 const vyber = mutaceCast(MUTACE, process.argv.slice(2), process.env, (m) => !filtr
-  || m.nazev.toLowerCase().includes(filtr) || m.soubor.toLowerCase().includes(filtr));
+  || m.nazev.toLowerCase().includes(filtr) || m.soubor.toLowerCase().includes(filtr),
+  { zmenene: ZMENENE, cesta: (m) => relative(resolve(KOREN, '..'), resolve(KOREN, m.soubor)).split(sep).join('/') });
 /* KNG_MUTACE_JEN_VYCHOZI=1: jen výchozí běh sad pod zámkem, žádná mutace
  * (test zámku netlify/test_mutace_zamek.mjs) — jediný případ, kdy prázdný
  * výběr není chyba (K8-W2, #514). */
@@ -10251,6 +10276,13 @@ if (process.argv.includes('--kontrola')) {
  * dřív než překlep. Neznámá volba (K8-W3), prázdný výběr (K8-W2) i navázání
  * nad zbytkem mutace (K8-W9) = kód 2. */
 if (vyber.chyba && !(JEN_VYCHOZI && vyber.prazdny)) { console.log('CHYBA VOLBY: ' + vyber.chyba); process.exit(2); }
+if (vyber.zmenenePrazdne && !JEN_VYCHOZI) {   // Z1d: prázdná změna = 0 a jasná hláška
+  console.log('MUTAČNÍ TESTOVÁNÍ SERVEROVÉ VRSTVY');
+  console.log(vyber.hlaska);
+  console.log('Chycených 0 z 0');
+  console.log('Pokryto: ' + vyber.popis + ' — NE celý běh.');
+  process.exit(0);
+}
 { const { navazaniChyba } = await import('../nastroje/mutace_cast.mjs');
   const ch = navazaniChyba(resolve(KOREN, '..'), vyber, process.env);
   if (ch) { console.log('CHYBA VOLBY: ' + ch); process.exit(2); } }

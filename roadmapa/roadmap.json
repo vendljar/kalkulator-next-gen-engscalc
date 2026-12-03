@@ -6536,7 +6536,7 @@
       "nazev": "Zefektivnění programu",
       "cekaNa": "koordinace: dávka Z1d (mutace jen změněných souborů, po ověření Z1a v Actions) + Z4a po příštím main; Z1b, Z1c, Z2, Z3 odloženo J. V. 1. 12.",
       "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
-      "pozn": "Z1a v1.12.3 (1. 12.): mapa chycení mutací (17–24× rychlejší), joby CI souběžně, části server 8 / jádro 2. Doplněk Fable 2: N1 statická kontrola mutací bez mapy i sad; N2 zapsat časy částí z prvního běhu Actions. Z1a-doplněk N1 v1.12.5."
+      "pozn": "Z1a v1.12.3 (1. 12.): mapa chycení mutací (17–24× rychlejší), joby CI souběžně, části server 8 / jádro 2. Doplněk Fable 2: N1 statická kontrola mutací bez mapy i sad; N2 zapsat časy částí z prvního běhu Actions. Z1a-doplněk N1 v1.12.5. Z1d (mutace jen změněných souborů, --zmenene) hotovo v3.12.1 (MD4)."
     },
     {
       "id": "629",
@@ -10504,14 +10504,15 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "S",
       "dopadCena": "ne",
       "kolo": 72,
       "nazev": "Protokol zápisu prodeje u zakázky jen PROJ nese „varianta 2026 - OPR - CN - “ (předloha OCK) místo čísla PROJ",
       "proc": "Kolo 72 (TESTOVÁNÍ 5, 1. 12.); rodina #772/#825/#839, netlify/lib pd_prodej.",
-      "cekaNa": "koordinace: zařadit do malé dávky"
+      "verze": "v3.12.1",
+      "hotovoV": "v3.12.1"
     },
     {
       "id": "852",
@@ -10582,13 +10583,14 @@
       "id": "856",
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
       "nazev": "Kolo dávky tiše přeskočí testy v prohlížeči, když kontrola verze selže před sestavením (chybí dist/)",
       "proc": "2. 12. 2026: KLP hlásila zelené kolo s 487 sadami místo ~600 — kontrola verze (verzi dávka nezvyšuje) spadla před buildem a spust_testy --smoke harnessy přeskočil („chybí dist“). V integraci pak 3 harnessy selhaly. Oprava: sestavit i při chybě kontroly verze, nebo přeskočení harnessů hlásit jako chybu kola.",
-      "cekaNa": "koordinace: zařadit do dávky nástrojů kola (svěřené rozhodnutí)"
+      "verze": "v3.12.1",
+      "hotovoV": "v3.12.1"
     },
     {
       "id": "857",
@@ -10643,6 +10645,26 @@
       "nazev": "Potvrzení prodeje vítězi hlásí jako prázdná pole, která krycí list vítěze ukazuje vyplněná",
       "proc": "Kolo 73 (2. 12.): KL vyplněn, když byl řídící A; po výměně řídící B → potvrzení prodeje B hlásí „prázdné: Místo plnění, Pokuta…“, ale KL B je ukazuje a zápis do dealu pokutu zapsal. Jedno pravidlo pro vlastníka hodnot — rozhodne J. V.",
       "cekaNa": "J. V.: komu patří hodnoty SoD v KL při výměně řídícího zákazníka"
+    },
+    {
+      "id": "860",
+      "alias": [
+        "MD4-N1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "kolo": 72,
+      "nazev": "Po KLP si odporují texty o kontaktech dealu vítěze: potvrzení prodeje (přepíše zápis prodeje) × blok po zápisu organizace a protokol (doplnit ručně před Vyhráno)",
+      "proc": "Nález N1 poradce Fable 2 po KLP (2. 12. 2026). Text rozhraní a protokolu, ne dokument.",
+      "kde": "src/ui/vice_zakazniku_ui.js (VZ_ORG_KONTAKT), netlify/lib/pd_org_vitez.mjs (PD_VITEZ_KONTAKT_VETA)",
+      "vetev": "claude/md4-nastroje",
+      "pozn": "MD4 2. 12. 2026 (bod 4 od koordinace): obě věty „Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte ji ručně.“; potvrzení prodeje beze změny; test src/test_md4_n1_kontakt_veta.js; overit_vz_organizace.mjs; mutace [MD4] jádro 1, server 1. Číslo #858 zvolila dávka — při souběhu přečísluje koordinace.",
+      "verze": "v3.12.1",
+      "hotovoV": "v3.12.1"
     }
   ],
   "meta": {

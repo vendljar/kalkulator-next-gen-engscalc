@@ -21,8 +21,8 @@
  * neznámá volba (`--help`, `--cast2/4`) tiše ignorovala a spustila CELÝ
  * běh — hodiny přepisování zdrojáků v pracovní kopii; `--cats 2/4` se stal
  * filtrem „2/4". Teď je jiná volba než tyto chyba (nápověda, kód 2). */
-export const MUTACE_VOLBY = ['--cast', '--od', '--kontrola'];
-export const MUTACE_NAPOVEDA = 'Použití: [filtr podle názvu] [--cast K/N] [--od N] [--kontrola]';
+export const MUTACE_VOLBY = ['--cast', '--od', '--kontrola', '--zmenene'];
+export const MUTACE_NAPOVEDA = 'Použití: [filtr podle názvu] [--cast K/N] [--od N] [--zmenene <ref>] [--kontrola]';
 
 import { spawnSync } from 'node:child_process';
 
@@ -43,7 +43,7 @@ function volba(argv, jmeno) {
 export function filtrZArgv(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--cast' || a === '--od') { i++; continue; }
+    if (a === '--cast' || a === '--od' || a === '--zmenene') { i++; continue; }
     if (a.startsWith('--')) continue;
     return a.toLowerCase();
   }
@@ -54,7 +54,7 @@ export function filtrZArgv(argv) {
  *   popis — „část 2/4: 220 z 880 mutací", „od 529.: 352 z 880 mutací", nebo ''
  *   cely  — true jen tehdy, když běh pokrývá VŠECHNY mutace (bez části,
  *           bez --od > 1, bez filtru); souhrn podle toho nesmí tvrdit víc. */
-export function mutaceCast(mutace, argv = [], env = {}, filtr = null) {
+export function mutaceCast(mutace, argv = [], env = {}, filtr = null, opts = {}) {
   const celkem = mutace.length;
   const nic = (chyba) => ({ vybrane: [], popis: '', cely: false, chyba });
   const prazdny = (chyba) => ({ ...nic(chyba), prazdny: true });
@@ -78,16 +78,32 @@ export function mutaceCast(mutace, argv = [], env = {}, filtr = null) {
     if (od > celkem) return nic('--od ' + od + ' je za koncem — mutací je ' + celkem + '.');
   }
 
+  /* Z1d: jen mutace v souborech změněných proti <ref> (opts.zmenene =
+   * výsledek zmeneneSoubory, opts.cesta = cesta mutace od kořene repa). */
+  const zm = opts.zmenene || null;
+  if (zm && zm.chyba) return nic(zm.chyba);
+  const vZmenenych = (m) => !zm || zm.soubory.has(String(opts.cesta ? opts.cesta(m) : m.soubor));
+
   const vybrane = [];
   mutace.forEach((m, i) => {
     const poradi = i + 1;
     if (poradi < od || (poradi - K) % N !== 0) return;
     if (filtr && !filtr(m)) return;
+    if (!vZmenenych(m)) return;
     vybrane.push({ m, poradi });
   });
   const casti = [];
   if (N > 1) casti.push('část ' + K + '/' + N);
   if (od > 1) casti.push('od ' + od + '.');
+  if (zm) casti.push('změněné proti ' + zm.ref);
+  /* Prázdná změna NENÍ chyba (Z1d): dávka, která nesáhla do souboru
+   * s mutacemi, nemá co mutovat. Skript vypíše jasnou hlášku a skončí 0;
+   * souhrn kola pak zní „ZELENÁ ČÁST", nikdy „VŠE ZELENÉ". */
+  if (zm && !vybrane.length)
+    return { vybrane: [], popis: casti.join(', ') + ': 0 z ' + celkem + ' mutací', cely: false, od,
+      chyba: null, prazdny: true, zmenenePrazdne: true,
+      hlaska: 'Žádná mutace v souborech změněných proti ' + zm.ref + ' (změněných souborů: '
+        + zm.soubory.size + ') — mutace se nepouštějí, nic k ověření.' };
   /* Prázdný výběr je chyba (K8-W2, #514): „Chycených 0 z 0" s kódem 0
    * a „ZELENÁ ČÁST" by tvrdily ověření, které neproběhlo. */
   if (!vybrane.length)
@@ -121,4 +137,41 @@ export function navazaniChyba(koren, vyber, env = {}, spust = null) {
     return 'Navázání --od na pracovní kopii se změnami v src/ nebo netlify/ — může to být zbytek přerušené '
       + 'mutace. Zkontrolujte `git status` a vraťte ho (`git checkout -- <soubor>`); vědomě: KNG_MUTACE_SPINAVE=1.';
   return '';
+}
+
+/* ZMĚNĚNÉ SOUBORY (Z1d, MD4 2. 12. 2026; J. V. 1. 12.: „ano po Z1a")
+ *
+ * Kolo dávky nemusí pouštět celé mutace (server ~5 h): stačí mutace
+ * v souborech, které dávka změnila. Celé mutace dál běží v Actions před
+ * test → main (matrix beze změny).
+ *
+ *   --zmenene <ref>  (nebo KNG_MUTACE_ZMENENE=<ref>, testovaci_kolo.sh --zmenene)
+ *
+ * Změněné = rozdíl pracovní kopie proti `git merge-base <ref> HEAD` (jen
+ * změny větve, ne to, co mezitím přibylo v <ref>) + nesledované soubory.
+ * Cesty od kořene repozitáře (src/…, netlify/…).
+ * → null (volba není) | { ref, soubory: Set } | { chyba } (neznámý ref,
+ *   chybí hodnota, git nejde) — chyba = kód 2 ve skriptu mutací. */
+export function zmeneneRef(argv = [], env = {}) {
+  const v = volba(argv, '--zmenene');
+  if (v !== undefined) return v;
+  return env.KNG_MUTACE_ZMENENE ? String(env.KNG_MUTACE_ZMENENE) : undefined;
+}
+export function zmeneneSoubory(koren, argv = [], env = {}, spust = null) {
+  const ref = zmeneneRef(argv, env);
+  if (ref === undefined) return null;
+  if (!ref) return { chyba: '--zmenene chce referenci gitu (např. --zmenene origin/test). ' + MUTACE_NAPOVEDA };
+  const run = spust || ((args) => {
+    const r = spawnSync('git', args, { cwd: koren, encoding: 'utf8' });
+    return { kod: r.status === null ? 2 : r.status, out: String(r.stdout || '') };
+  });
+  const over = run(['rev-parse', '--verify', '--quiet', ref + '^{commit}']);
+  if (over.kod !== 0) return { chyba: 'Neznámá reference „' + ref + '" pro --zmenene (git ji nezná; stáhnout: git fetch origin <větev>).' };
+  const mb = run(['merge-base', ref, 'HEAD']);
+  if (mb.kod !== 0 || !mb.out.trim()) return { chyba: 'Reference „' + ref + '" nemá společného předka s HEAD — --zmenene nejde určit.' };
+  const diff = run(['diff', '--name-only', mb.out.trim(), '--']);
+  const nove = run(['ls-files', '--others', '--exclude-standard']);
+  if (diff.kod !== 0 || nove.kod !== 0) return { chyba: 'git diff proti „' + ref + '" selhal — změněné soubory nejde určit.' };
+  const soubory = new Set((diff.out + '\n' + nove.out).split('\n').map(x => x.trim()).filter(Boolean));
+  return { ref, soubory };
 }

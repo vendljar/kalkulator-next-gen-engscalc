@@ -898,7 +898,10 @@ function vzPoOtevreni(zak) {
  * Jen se zapnutou funkcí a u zakázky s vzRidici a 2+ zákazníky; jinak ''
  * (VYP / jeden zákazník = stránka beze změny o znak). Všechny texty z dat
  * přes esc() — názvy organizací z Pipedrive mohou nést HTML. */
-const VZ_ORG_KONTAKT = 'Doplňte v Pipedrive kontaktní osobu vítězného zákazníka před posunem dealu na Vyhráno.';
+/* MD4 N1 (Fable 2 po KLP, 2. 12. 2026): sjednoceno s potvrzením prodeje a KL-I2 —
+ * kontakty dealu přepíše zápis prodeje; tutéž větu píše server do protokolu
+ * (PD_VITEZ_KONTAKT_VETA, netlify/lib/pd_org_vitez.mjs; hlídá src/test_md4_n1_kontakt_veta.js). */
+const VZ_ORG_KONTAKT = 'Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte ji ručně.';
 const VZ_ORG_DUVOD = {
   'bez-ico': 'vítězný zákazník nemá platné IČO — doplňte ho, nebo změňte organizaci ručně v Pipedrive',
   vice: 'v Pipedrive je víc organizací s tímto IČO — sjednoťte je a zápis zopakujte',

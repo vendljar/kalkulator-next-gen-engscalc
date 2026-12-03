@@ -167,6 +167,11 @@ Cloudové sezení může spadnout a s ním zmizí vše, co není na GitHubu. Pro
   a prázdný výběr skončí chybou s kódem 2; `--od` navazuje jen na pracovní
   kopii bez zbytku mutace. `KNG_MUTACE_OD` patří k jednomu kroku kola
   (číslování jádra a serveru se liší).
+  **Kolo dávky (Z1d, J. V. 1. 12.):** mutace jen ve změněných souborech —
+  `testovaci_kolo.sh --bez-mutaci --zmenene origin/test` (bez změny = 0 mutací
+  a hláška, neznámý ref = kód 2, výsledek „ZELENÁ ČÁST“); celé mutace dál
+  v Actions před test → main. Souhrn sad ukazuje počet harnessů v prohlížeči;
+  `--smoke` bez `dist/` = chyba (#856).
   **Po restartu kontejneru** nejdřív `git status`: změněný soubor v `src/`
   nebo `netlify/` bez běžícího mutačního procesu je zbytek mutace →
   `git checkout -- <soubor>`.

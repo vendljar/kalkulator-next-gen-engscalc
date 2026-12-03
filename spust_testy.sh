@@ -195,6 +195,8 @@ spust_prohlizec() {
      && grep -q "'playwright'" /tmp/kng_prohlizec_out.txt; then
     kod=2
   fi
+  pr_celkem=$((pr_celkem + 1))
+  case "$kod" in 0) pr_proslo=$((pr_proslo + 1)) ;; 2|4) pr_presk=$((pr_presk + 1)) ;; *) pr_selhalo=$((pr_selhalo + 1)) ;; esac
   if [ "$kod" -eq 0 ]; then
     proslo=$((proslo + 1)); printf '  ✓ %s\n' "$f"
     preskoceni_casti "$f" /tmp/kng_prohlizec_out.txt
@@ -210,10 +212,19 @@ spust_prohlizec() {
   fi
 }
 
+# Počty harnessů v prohlížeči do souhrnu (#856, MD4 2. 12. 2026): kolo musí
+# jasně ukázat, kolik harnessů běželo — „Souhrn: 487 prošlo" bez prohlížeče
+# vypadá stejně zeleně jako 600 s prohlížečem.
+pr_celkem=0; pr_proslo=0; pr_selhalo=0; pr_presk=0
 if [ "${1:-}" = "--smoke" ]; then
   echo "Sady v prohlížeči:"
   if [ ! -f ../dist/kalkulacka.html ]; then
-    echo "  – přeskočeno: chybí dist/kalkulacka.html (spusťte python3 build.py)"
+    # #856: s --smoke je chybějící dist/ CHYBA, ne přeskočení. Do MD4 se
+    # harnessy tiše vynechaly a kolo hlásilo zelené sady bez prohlížeče
+    # (sestavení spadlo na kontrole verze). Kdo prohlížeč nechce, pustí
+    # spust_testy.sh bez --smoke.
+    selhalo=$((selhalo + 1)); seznam_selhani+=("sady v prohlížeči (chybí dist/kalkulacka.html)")
+    echo "  ✗ chybí dist/kalkulacka.html — harnessy v prohlížeči NEBĚŽELY (spusťte python3 build.py)"
   else
     # VŠECHNY HARNESSY, ŽÁDNÝ RUČNÍ SEZNAM (N16, 22. 9. 2026).
     #
@@ -243,6 +254,11 @@ if [ "${1:-}" = "--smoke" ]; then
 fi
 
 echo
+if [ "${1:-}" = "--smoke" ]; then
+  echo "Harnessy v prohlížeči: $pr_celkem celkem (prošlo $pr_proslo, selhalo $pr_selhalo, přeskočeno $pr_presk)."
+else
+  echo "Harnessy v prohlížeči: neběžely (bez --smoke)."
+fi
 echo "Souhrn: $proslo prošlo, $selhalo selhalo, $preskoceno přeskočeno (celkem $((proslo + selhalo + preskoceno)) sad)."
 [ "$castecne" -gt 0 ] && echo "Částečně přeskočeno: $castecne (sada prošla, část kontrol neběžela — viz seznam)."
 if [ "${#seznam_preskocenych[@]}" -gt 0 ]; then

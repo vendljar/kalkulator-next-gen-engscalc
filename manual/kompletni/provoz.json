@@ -999,6 +999,10 @@
        "vyklad": "Celé mutace trvají hodiny, pouštějí se po částech: `KNG_MUTACE_CAST=K/N bash nastroje/testovaci_kolo.sh --jen mutace-server`. Kolo s částí hlásí „ZELENÁ ČÁST“, nikdy „VŠE ZELENÉ“. Přerušený mutační běh může nechat mutaci ve zdrojáku — po restartu nejdřív `git status` a změněný soubor v `src/` nebo `netlify/` vrátit (`git checkout -- <soubor>`)."
       },
       {
+       "pojem": "Mutace v kole dávky",
+       "vyklad": "Kolo dávky pouští jen mutace v souborech, které dávka změnila: `bash nastroje/testovaci_kolo.sh --bez-mutaci --zmenene origin/test` (změny větve proti společnému předku s `origin/test` plus pracovní kopie). Dávka bez změny v souborech s mutacemi dostane 0 mutací s jasnou hláškou; neznámá reference skončí hned kódem 2. Výsledek zní „ZELENÁ ČÁST“, nikdy „VŠE ZELENÉ“ — celé mutace dál běží v Actions před sloučením test → main."
+      },
+      {
        "pojem": "Actions — Testy",
        "vyklad": "Workflow `testy.yml` běží **automaticky při pushi do `main`** a ručně nad libovolnou větví (Actions → Testy → *Run workflow*). Joby: testy (sestavení a sady), hodiny +400 dní a statické kontroly jako samostatné joby souběžně, mutace serveru v 8 částech (limit 90 min), mutace jádra v 2 částech (limit 60 min). Mutace pouštějí nejdřív sadu, která je minule chytila (mapa chycení `nastroje/mutace_mapa.json`) — mění se jen pořadí sad, ne výsledek. Celé kolo = všechny joby zelené. Workflow má jen právo čtení repozitáře a akce připnuté na SHA."
       },

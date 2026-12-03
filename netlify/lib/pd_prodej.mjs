@@ -146,6 +146,19 @@ export function pdProdejCnSedi(cisloZakazky, cnDealu, zak) {
   return v.pripona > 0 && pdWebhookVariantaPripona(zak, v.pripona) && pdWebhookCisloSedi(cisloZakazky, v.zaklad, zak);
 }
 
+/* ČÍSLO VARIANTY V PROTOKOLU ZÁPISU PRODEJE (#851, K72-N1; MD4 2. 12. 2026).
+ * Rodina K58-N1 / #772, #825, #839: věta protokolu brala variantaCislo (číslo
+ * OCK) — u zakázky jen PROJ tak nesla předlohu „2026 - OPR - CN - “. Číslo
+ * se bere jako v historii prodeje (#839): z papíru podle dokumentu zámku
+ * (zamekCisloPapir: zámek PROJ = číslo PROJ, projCisloNabidky s příponou),
+ * bez zámku variantaCislo. Kombinovaná zakázka s číslem OCK vyjde beze změny. */
+export function pdProdejCisloVarianty(zak, v, G = globalThis) {
+  const typ = v && v.zamek && v.zamek.zamceno ? v.zamek.typ : '';
+  const p = (typ && typeof G.zamekCisloPapir === 'function') ? G.zamekCisloPapir(zak, v, typ) : '';
+  if (p) return String(p);
+  return typeof G.variantaCislo === 'function' ? String(G.variantaCislo(zak, v) || '') : '';
+}
+
 /* KL-N2 (#845): otisk podkladu zápisu prodeje (strany krycího listu, hodnota,
  * kalendář) — jen 16 hex, bez hodnot. Do záznamu prodeje při „zapsano“. */
 export function pdProdejPodkladOtisk(strany) {

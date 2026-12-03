@@ -8,6 +8,25 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v3.12.1 — MD4 — #856 kolo bez tichého přeskočení prohlížeče, Z1d mutace změněných souborů, #851 K72-N1, větev claude/md4-nastroje
+
+- **#856 — kolo nepřeskočí testy v prohlížeči tiše:** krok `build` kola sestaví `dist/` i při chybě kontroly verze
+  (krok zůstane červený); `spust_testy.sh --smoke` bez `dist/kalkulacka.html` = chyba (dřív „přeskočeno“, kolo hlásilo
+  ~487 sad místo ~600). Souhrn sad i řádek kola nesou „Harnessy v prohlížeči: N celkem (prošlo, selhalo, přeskočeno)“.
+  Test `nastroje/test_kolo_verze_dist.sh` (9, statické kontroly kola).
+- **Z1d (#628) — mutace v kole dávky jen pro změněné soubory:** `testovaci_kolo.sh --zmenene <ref>` (mutační skripty
+  `--zmenene <ref>` / `KNG_MUTACE_ZMENENE`): jen mutace v souborech změněných proti `git merge-base <ref> HEAD`
+  + pracovní kopie; sady každé mutace nejdřív z mapy chycení / `sady`. Bez změny = 0 mutací, hláška, kód 0; neznámý ref
+  = kód 2; výsledek „ZELENÁ ČÁST“. Celé mutace v Actions beze změny (matrix). Testy `netlify/test_mutace_cast.mjs` +12,
+  `nastroje/test_kolo_zmenene.sh` (9), `src/test_dokumentace_kompletni.js` +1; CLAUDE.md, příručka provozu.
+- **#851 K72-N1 — protokol zápisu prodeje u zakázky jen PROJ** nese číslo PROJ (číslo z papíru podle zámku,
+  `pdProdejCisloVarianty` jako historie prodeje #839) místo předlohy „2026 - OPR - CN - “. Jen text protokolu;
+  Pipedrive, cena ani dokumenty beze změny. Test `netlify/test_pde_830_eur.mjs` oddíl 5a (+2), mutace [MD4] 3.
+- **#860 MD4-N1 (Fable 2 po KLP) — texty o kontaktech dealu vítěze sjednocené:** blok po zápisu organizace vítěze
+  i věta protokolu zakázky zní „Kontakty dealu přepíše zápis prodeje na osoby vítěze; chybí-li osoba v Pipedrive, doplňte
+  ji ručně.“ (dřív „Doplňte … před posunem dealu na Vyhráno“, v rozporu s potvrzením prodeje). Jen text obrazovky
+  a protokolu. Test `src/test_md4_n1_kontakt_veta.js` (6), `overit_vz_organizace.mjs`, mutace [MD4] jádro 1, server 1.
+
 ## v2.12.5 — KLP-doplněk — testy v prohlížeči na nové chování po prodeji (#844–#848), větev claude/kl-pipedrive-opravy
 
 - **Prohlížečové harnessy na nové chování KLP:** `overit_controlling.mjs` a `overit_prodano_zamek.mjs` — kontakt zákazníka

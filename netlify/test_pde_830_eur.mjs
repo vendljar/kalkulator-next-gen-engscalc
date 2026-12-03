@@ -116,7 +116,7 @@ const zapisyOd = (od) => pozadavky().slice(od).filter((x) => !/^GET /.test(x));
  * v jazyce `jazyk` (první zámek = odeslání) → uloží. `upravit(z, v, zamek)`
  * smí zámek před uložením podvrhnout. `hodnota` = hodnota dealu v CZK (0 = bez). */
 const pouzite = [];
-async function odeslanaZakazka({ jazyk, typ = 'nabidka', proj = false, hodnota, upravit } = {}) {
+async function odeslanaZakazka({ jazyk, typ = 'nabidka', proj = false, hodnota, upravit, predZamkem } = {}) {
   pamet.delete('pd_cache/strop:odeslani:' + PETRA.toLowerCase());
   const deal = D().dealy.find((d) => d.status === 'open' && d.org_id && d.person_id && d.pipeline_id === 1
     && d.owner_id === U[1].id && /^CN-\d+ /.test(d.title) && !pouzite.includes(d.id))
@@ -142,6 +142,7 @@ async function odeslanaZakazka({ jazyk, typ = 'nabidka', proj = false, hodnota, 
   /* Jako zamekPoTisku: podmínky krycích listů (i plán plateb PROJ) zamrznou s nabídkou. */
   try { G.kryciZmrazPodminky(z, v, JEKLY); } catch (e) { /* bez podmínek */ }
   try { G.kryciProjZmrazPodminky(z, v); } catch (e) { /* bez podmínek */ }
+  if (predZamkem) predZamkem(z, v);   // MD4 #851: úprava zakázky před zámkem (číslo zámku z ní)
   const info = { typ, kdy: new Date().toISOString(), kdo: 'Test PDE', cislo: zam.zamekCisloPapir(z, v, typ),
     vysledek: zam.zamekVysledekSpocti(v, JEKLY, 'v-pde830'), snimek: zam.zamekSnimekSpocti(v), datumNabidky: DEN };
   if (jazyk !== undefined) info.jazyk = jazyk;
@@ -253,6 +254,35 @@ t = JSON.parse((SIM.pdSimStav().tela.filter((x) => x.pozadavek === 'PATCH /api/v
 const cf = Object.values(t.custom_fields || {}).filter((x) => x && typeof x === 'object' && 'currency' in x);
 test('PROJ prodej s potvrzením: PATCH hodnota + Platby v EUR', r.status === 200 && t.currency === 'EUR' && t.value === papir.souhrn.bezDph
   && cf.length === platby.length && cf.every((x) => x.currency === 'EUR'), [r.status, r.chyba, t]);
+
+/* ---------- 5a. #851 PROTOKOL ZÁPISU PRODEJE JEN PROJ (MD4, K72-N1) ---------- */
+puvodniLog('\n===== 5a. #851: PROTOKOL ZÁPISU PRODEJE U ZAKÁZKY JEN PROJ =====\n');
+{
+  /* Jako kolo 72: kalkulace PROJ z webhooku, OCK jen předloha „2026 - OPR - CN - “,
+   * číslo PROJ v hlavičce PROJ. Věta protokolu má nést číslo PROJ (číslo z papíru
+   * podle zámku, zamekCisloPapir), ne předlohu OCK (variantaCislo). */
+  let cisloDealu = '';
+  const Q = await odeslanaZakazka({ typ: 'nabidkaProj', proj: true, predZamkem: (z) => {
+    /* Číslo z dealu přejde do hlavičky PROJ (soubor i vazba na deal zůstanou). */
+    cisloDealu = z.cislo;
+    z.projHlavicka = Object.assign(z.projHlavicka || {}, { cislo: z.cislo });
+    z.cislo = '2026 - OPR - CN - '; z.projCisloNabidky = ''; } });
+  const g = zakazka(Q.soubor);
+  const a = zk.importZakazka(kopie(g));
+  if (OBJ.prodNastav(a, a.varianty[0], OBJ.objDnes(), { kdo: PETRA })) throw new Error('prodNastav');
+  const rr = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: a, ocekavaneRazitko: g.uloRazitko }, cP)).json();
+  if (!rr.ok) throw new Error('prodej ' + JSON.stringify(rr));
+  const nq = await prodej({ soubor: Q.soubor, akce: 'nahled' }, cP);
+  let rq = await prodej({ soubor: Q.soubor, akce: 'zapis', otisk: nq.otisk }, cP);
+  if (rq.status === 409 && rq.kod === MENA.PD_MENA_KOD) rq = await prodej({ soubor: Q.soubor, akce: 'zapis', otisk: nq.otisk, potvrzeniMeny: 'CZK' }, cP);
+  const zq = zakazka(Q.soubor), vq = zq.varianty[0];
+  const veta = ((zq.protokol || []).filter((x) => /Zápis prodeje do dealu/.test(x.co)).pop() || {}).co || '';
+  const cProj = zam.zamekCisloPapir(zq, vq, 'nabidkaProj'), cOck = zam.variantaCislo(zq, vq);
+  test('(příprava #851: zápis prošel, číslo PROJ ≠ předloha OCK)', rq.status === 200 && !!cisloDealu && cProj.startsWith(cisloDealu) && cProj !== cOck,
+    [rq.status, rq.chyba, cProj, cOck]);
+  test('#851: protokol zápisu prodeje jen PROJ nese číslo PROJ, ne předlohu OCK',
+    veta.includes('(varianta ' + cProj + ')') && !veta.includes('(varianta ' + cOck + ')'), [veta.slice(0, 120), cProj, cOck]);
+}
 
 /* ---------- 5b. DE OCK PRODEJ: SoD v Kč / v EUR (revize Fable N2) ---------- */
 puvodniLog('\n===== 5b. DE OCK PRODEJ A TISK SoD =====\n');
