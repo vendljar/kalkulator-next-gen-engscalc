@@ -114,3 +114,50 @@ je správně, nechat kód. Hesla ve skupině `SLOVNIK_PRIDANA_HESLA` nezpůsobí
 
 `test_nz_nabidka.js` má pojistku (na d606676 selže), kontroluje součty na haléř, výskyt textu „právě jednou“,
 tři verze šablony a dotisk. Chybí scénáře R1 (netištěný řádek) a R2 (věta o opláštění).
+
+---
+
+# DOREVIZE NZ #869 (3. 12. 2026 večer)
+
+Rozsah: `ff8f1fc..92c4fcd79dde68d3a6a4350fe6ebc326577a074b` (opravy R1–R5).
+
+## Verdikt: SLOUČIT
+
+| nález | stav | jak ověřeno |
+|---|---|---|
+| R1 netištěný řádek | opraveno | Všech 41 řádků `RP_RADKY_TS` se skladebnými můstky: text položky v dokumentu právě jednou (Word i oba online tisky). Řádek „Můstky“ u skladebných můstků a tři řádky opláštění u šachty bez opláštění → vlastní řádek, 1×. UI takový řádek nenabízí a u dříve zvoleného upozorní. |
+| R2 věta o opláštění | opraveno | Řádek MATERIÁL OPLÁŠTĚNÍ: text 1× (dřív 2×). |
+| R3 kontrola před tiskem | opraveno čtením | Kontrola bere `vlastni` z téhož rozdělení jako tisk. Sondou nezkoušeno. |
+| R4 dvojtečky | opraveno čtením | EN/DE/FR nadpisy VI. a VII. bez dvojtečky jako ostatní; česky s dvojtečkou. |
+| R5 nástroj porovnání | opraveno | `nahled-cz/en` dostává volby tisku; zápis NZ-1 v `podklady/SVERENA_ROZHODNUTI.md`. |
+
+- `src/test_nz_nabidka.js` 67/0.
+- Cena: 96 kombinací proti d606676 znovu — součty (cena před slevou, sleva, bez DPH, DPH, s DPH) bez jediné neshody,
+  krycí list a data SoD shodné.
+- Dotisk nabídek odeslaných před NZ: 16 kombinací (před TX / po TX × CZ/EN × bez šablony, v18, v19, v20) totožných se
+  základem; u v20 jen dva nové symboly.
+- Porovnání `origin/test` × 92c4fcd se seznamem očekávaných: 390 očekávaných, 0 neočekávaných.
+- Poznámka k seznamu: pole `nahled-cz` / `nahled-en` je teď očekávané celé u všech 390 případů (tisk má novou
+  kapitolu). Je to hrubší než u `nahled-np-*` po blocích — jiná změna v tomto tisku by se v seznamu schovala.
+  Sondy jinou změnu nenašly; do budoucna stojí za to dělit i tohle pole na bloky.
+- Celé kolo a mutace jsem nepouštěl.
+
+## Zjištění dávky mimo NZ: ruční položka sekce Můstky bez skladebných můstků
+
+Potvrzuji, stav je stejný už na d606676. `src/engine.js:2325–2348` a `:2666`: sekce `mustky` ve výsledku vzniká jen ve
+skladebném modelu a ruční položky Můstků (`vlastniProSekci('mustky')`) se čtou jen uvnitř ní. Bez skladebných můstků
+položka v datech zůstane, ale nepočítá se a netiskne.
+
+Může to nastat v reálných datech? Ano, ale ne přímým zadáním:
+- UI přidání nedovolí — tabulka sekce Můstky i s tlačítkem pro přidání se kreslí jen, když sekce ve výsledku je
+  (`src/ui/kalk_ock.js:2727`).
+- Vznikne to, když obchodník položku přidá u skladebných můstků a potom můstky odebere (počet 0) nebo se změní model
+  či ceník na neskladebný; dále klonem varianty a importem souboru.
+
+Je to vada ceny? Podle mě ne. Cena na obrazovce, v nabídce, krycím listu i v dealu je stejná — položka není nikde.
+Zmizí spolu s celou sekcí Můstky, kterou obchodník sám odebral. Rizika jsou dvě: obchodník může čekat, že ruční
+položka („stříška“, „lávka“) v ceně zůstane i bez můstků, a položka se bez upozornění vrátí do ceny, když můstky
+znovu zadá. Aplikace osiřelou položku nikde neukazuje (karta nepoužitých přepisů ruční položky neobsahuje).
+
+Závažnost: **nízká**, neblokuje NZ. Doporučuji položku do roadmapy: kontrola před tiskem nebo poznámka v kalkulaci
+„Ruční položka X sekce Můstky se nepočítá — zakázka nemá skladebné můstky“.
