@@ -27,7 +27,7 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
   `schvalilRole`, bod 5), server (`zakazka_kontrola.mjs` podMez, rejstřík `podMezi`), UI karty, Schvalování, kontroly,
   Nastavení, příručky, testy s pojistkou, mutace SM8 (12).
 - Revize Fable 3 (SLOUČIT PO OPRAVÁCH): R1 (varianta a) až R5 zapracované, R6 otevřená otázka J. V. Kolo po opravách
-  a SHA ve zprávě koordinaci; další krok dorevize poradce → sloučení.
+  (ef613c4) ZELENÁ ČÁST, SHODA 401/401; další krok dorevize poradce → sloučení.
 - Otázky J. V.: R1 varianta a (rozhodnutí kryje jen to, o čem se rozhodovalo — zapracováno); pod mezí vedoucí jen do
   svého stropu (doporučeno ANO, zapracováno).
 - **Úkol před main (revize I1):** ověřit, že na ostrém webu je `minMarze` nastavená. Kontrola ztráty běží i při 0 —
