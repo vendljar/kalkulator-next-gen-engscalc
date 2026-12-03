@@ -99,6 +99,13 @@ zkus('strop', () => {
     && !z.pdNeprenes.zaznamy.some((x) => x.id === 'PN-1') && z.pdNeprenes.zaznamy.some((x) => x.id === 'PN-2')
     && z.pdNeprenes.zaznamy.filter((x) => x.stav === 'otevreny').length === 19, z.pdNeprenes.zaznamy.map((x) => x.id + x.stav));
   test('čísla PN pokračují (n se nevrací)', r2.zaznam.id === 'PN-21');
+  /* Nejstarší je OTEVŘENÝ, uzavřený až za ním — vypadnout smí jen uzavřený. */
+  const y = zakazka();
+  for (let i = 0; i < 20; i++) f('pdNeprenesZaloz')(y, { druh: 'odeslani', duvod: 'spojeni', varianta: 'y' + i, zamekKdy: iso(T0) }, T0);
+  f('pdNeprenesUzavri')(y, { varianta: 'y5' }, 'dohran', {}, T0);
+  f('pdNeprenesZaloz')(y, { druh: 'odeslani', duvod: 'spojeni', varianta: 'y99', zamekKdy: iso(T0) }, T0);
+  test('strop: nejstarší otevřený zůstane, vypadne uzavřený PN-6', y.pdNeprenes.zaznamy.some((x) => x.id === 'PN-1')
+    && !y.pdNeprenes.zaznamy.some((x) => x.id === 'PN-6') && y.pdNeprenes.zaznamy.length === 20, y.pdNeprenes.zaznamy.map((x) => x.id));
 });
 
 /* 4. uzavření jen svého (P5) */
