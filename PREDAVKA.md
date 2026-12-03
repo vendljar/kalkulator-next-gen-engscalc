@@ -28,6 +28,7 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
   (deal se čte jen při nové zakázce s dealem / změně pdDealId, u TEST i při změně čísla; 2,5 s, chyba 502).
 - Roadmapa #858, #859, #867 (850-doplněk) → koordinace; nové #866 (I1), #868 (TEST v přehledech).
 - Kolo 8 nad 16aa6964: sady 606/0, hodiny 497/0, jádro 161/161, server 365/367 → 2 nechycené doplněny testy
+- Kolo 9 nad d6364768: ZELENÁ ČÁST — sady 606/0 (prohlížeč 109/0), hodiny 497/0, jádro 161/161, server 367/367, statické 15/15, porovnání SHODA 401/401. Čeká dorevize Fable 3 (zadá koordinace).
   (TEST matice, mutace [KLP2] TEST 8/8), statické 15/15, porovnání SHODA 401/401. Čeká dorevize FABLE 3 (zadá koordinace).
 
 ## Čeká na J. V.
