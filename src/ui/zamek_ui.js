@@ -297,6 +297,47 @@ async function zamekOdemkniUI(id) {
   render();
 }
 
+/* ---------- OPRAVA V LHŮTĚ 30 MIN (OP30 #853, J. V. 1. 12. 2026) ----------
+ * Autor zakázky smí odeslanou variantu sám odemknout do 30 min od PRVNÍHO
+ * tisku (čas serveru — `zamek.prijato`; obrazovka jen ukazuje zbývající čas,
+ * rozhoduje server). Odemčení se hned uloží; když ho server odmítne (lhůta
+ * uplynula, prodej, SoD…), vrátí se zámek v prohlížeči zpět. Číslo zůstává. */
+function zamekOp30Posud(v) {
+  const ja = (typeof ONLINE_STAV !== 'undefined') ? ONLINE_STAV.ja : null;
+  if (!ja || typeof op30Posud !== 'function') return { smi: false, duvod: 'oprava v lhůtě jde jen online a přihlášeně', zbyvaMs: 0 };
+  return op30Posud(ZAK, v, ja, Date.now());
+}
+let ZAMEK_OP30_CASOVAC = null;
+function zamekOp30Planuj() {
+  if (ZAMEK_OP30_CASOVAC || typeof setTimeout !== 'function') return;
+  ZAMEK_OP30_CASOVAC = setTimeout(() => { ZAMEK_OP30_CASOVAC = null; try { renderZamekLista(); } catch (e) { /* stránka bez lišty */ } }, 30000);
+}
+async function zamekOpravUI(id) {
+  const v = ZAK.varianty.find(x => x.id === id);
+  if (!v || !variantaUzamcena(v)) return;
+  const p = zamekOp30Posud(v);
+  if (!p.smi) { hlaska('Opravu odeslané nabídky nelze použít: ' + p.duvod + '.'); return; }
+  if (typeof nahledStop === 'function' && nahledStop('oprava odeslané nabídky')) return;
+  const duvod = await dotaz('Oprava odeslané nabídky ' + variantaCisloDialog(ZAK, v) + ' — zbývá asi '
+    + op30ZbyvaText(p.zbyvaMs) + ' z lhůty 30 minut od prvního tisku.\n\n' + OP30_VAROVANI
+    + '\n\nNabídka se odemkne se STEJNÝM číslem. Po opravě ji vytiskněte znovu — do Pipedrive se pak nabídne nový zápis '
+    + 'a nový Word (starý Word, který přiložil kalkulátor, se smaže, pokud ho v Pipedrive nikdo nezměnil).\n\nUveďte důvod opravy (uloží se do zakázky):', '');
+  if (duvod === null) return;
+  if (!String(duvod).trim()) { hlaska('Bez uvedení důvodu se nabídka neodemkne.'); return; }
+  const r = odemkniVariantu(v, { op30: true, duvod, kdo: zamekKdo() });
+  if (!r.ok) { hlaska('Odemknutí neproběhlo: ' + r.duvod); return; }
+  if (typeof zamekCteniJe === 'function' && zamekCteniJe()) zamekCteniVypni();
+  render();
+  const ok = typeof onlineUloz === 'function' ? await onlineUloz({}) : false;
+  if (!ok) {
+    /* Server odemčení nepřijal (nebo nešlo uložit) — zámek v prohlížeči zpět. */
+    const o = Array.isArray(v.odemceni) ? v.odemceni[v.odemceni.length - 1] : null;
+    if (o && o.op30 && !variantaUzamcena(v)) { v.odemceni.pop(); v.zamek = o.zamek; if (!v.odemceni.length) delete v.odemceni; }
+    render();
+    hlaska('Nabídka zůstala odeslaná (zamčená) — server opravu nepřijal. Důvod je v liště uložení; pokračujte novou variantou (Klonovat a pokračovat).');
+  }
+}
+
 function zamekKdo() {
   return (typeof NAST !== 'undefined' && NAST.uzivatel) ? String(NAST.uzivatel) : '';
 }
@@ -580,6 +621,9 @@ function zamekLista() {
    * nesou varování, ne návod. Odemknutí správcem má vlastní modrý pruh. */
   const st = listaZakazkyStav();
   const modra = st.lista === 'odeslana' && st.modra;
+  /* OP30 #853: autor v lhůtě 30 min od prvního tisku — pruh se zbývajícím časem. */
+  const op30 = zamekOp30Posud(v);
+  if (op30.smi) zamekOp30Planuj();
   return `<div class="zamek-lista">
     <span class="ikona">🔒</span>
     <span><b>Odeslaná nabídka ${esc(v.nazev)} (${esc((typeof vzCisloDokladu === 'function' && vzCisloDokladu(ZAK, v)) || (typeof zamekCisloPapir === 'function' && zamekCisloPapir(ZAK, v, v.zamek && v.zamek.typ)) || variantaCislo(ZAK, v))})</b>
@@ -600,6 +644,13 @@ function zamekLista() {
     <span class="sp"><b>Odeslanou nabídku můžete odemknout k úpravám.</b>
       Odemčení se zapíše do zakázky i s důvodem; obchodník tuhle možnost nemá.</span>
     <button class="primary cteni-ok" onclick="zamekOdemkniUI('${escJs(v.id)}')">Odemknout k úpravám</button>
+  </div>` : ''}${op30.smi ? `
+  <div class="zamek-lista zamek-cteni zamek-op30" id="zamekOp30">
+    <span class="ikona">🕒</span>
+    <span class="sp"><b>Opravit nabídku — zbývá ${esc(op30ZbyvaText(op30.zbyvaMs))}</b> z lhůty 30 minut od prvního tisku
+      (čas určuje server). ${esc(OP30_VAROVANI)}</span>
+    <button class="cteni-ok" onclick="zamekOpravUI('${escJs(v.id)}')"
+      title="odemknout odeslanou nabídku k opravě se stejným číslem — jen autor, jen do 30 minut od prvního tisku">Opravit nabídku</button>
   </div>` : ''}`;
 }
 

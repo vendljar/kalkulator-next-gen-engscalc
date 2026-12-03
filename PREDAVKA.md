@@ -1,4 +1,4 @@
-# PREDAVKA — živý stav (3. 12. 2026 dopoledne)
+# PREDAVKA — živý stav (4. 12. 2026 00:40)
 
 Jen živý stav: větve a verze, běžící dávky, co čeká na J. V., další krok. Nejvýš 15 kB (krok `staticke`).
 Předávky dávek: `podklady/predavky/RRRR-MM.md` (nejnovější nahoře). Rozhodnutí J. V.: `podklady/ROZHODNUTI_LOG.md`.
@@ -8,17 +8,19 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 
 | větev | commit | verze | poznámka |
 |---|---|---|---|
-| `main` | b044a32 | v2.12.5 | ostrý web, nasazeno 3. 12. (J. V. „slouč do main“), engscalc /api/zdravi 2.12.5 ověřeno; PIPEDRIVE_ZAPIS na main vypnutý (zapnout s #850 a #857); tag v2.12.5 vydá J. V. |
-| `test` | b044a32 | v2.12.5 | = main; kolo 74 plné kolo nabídek ZELENÉ (0 rozdílů cen/dokumentů), kolo 73 KLP ZELENÉ s výhradami K73-N1 #858, K73-N2 #859 |
-| `claude/integrace-16-10` (integrace) | test+ | v3.12.2 | + MD4 (#856, Z1d, #851, #860) v3.12.1, #850 číslo z dealu v3.12.2 (Fable 2 SLOUČIT; N1/N2 oprava podle J. V.); `main` je předkem |
-| `claude/navrh-pn` | a451ead | — | návrh #857 PN, Fable 2 PLÁN OK (U1–U4 do zadání PN1) |
+| `main` | b044a32 | v2.12.5 | ostrý web; PIPEDRIVE_ZAPIS vypnutý; tag a release vydány |
+| `test` | 5886f56 | v3.12.6 | #862 předání PROJ v PDF, #863 popisek fotky, ZL #865, MAN #861; šablony PROJ …_v10 a SoD PROJ …_v5 zveřejněny na testu |
+| `claude/integrace-16-10` | (tento commit) | v4.12.1 | + KLP2 v3.12.7, PN1 v3.12.8, NZ v3.12.9, KLP3 v3.12.10, OP30 v4.12.1; `main` je předkem |
 
-Poradce: PORADCE FABLE 2 (session_018mwHQJmUWfLNgwYATATc51), kontext ~74 % — pro další revize nový poradce. Kokpit: testovací a poradenská sezení se nezobrazují.
-Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_odkaz.py --chybejici`.
+Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
+Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
 
 ## Běžící dávky
 
-#850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
+- SM8 #864 (claude/sm8-sleva-marze): oprava D1 z dorevize Fable 3 + sloučení integrace → v4.12.x.
+- MD5 (claude/md5-drobnosti): #868, #866, nástroj kola (--zmenene) → revize.
+- Plné kolo před main (TESTOVÁNÍ 4) po SM8 v test.
+- Známá vada testů: test_rozhodnuti_sod.js a overit_sod.mjs padají mezi 0:00 a 1:00 SEČ v kontejneru s TZ=UTC (i na test v3.12.6) — kolo pouštět mimo tuto hodinu; úkol pro nástroje.
 
 ### Čeká na J. V.
 

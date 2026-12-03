@@ -599,6 +599,17 @@ async function pdSimFetchVnitrni(url, init = {}) {
     s.tela.push({ pozadavek: 'POST /api/v1/files', telo: JSON.stringify({ deal_id: dealId, name: z.name, size: z.file_size, type: z.file_type }) });
     return data(kopie(z));
   }
+  /* OP30 #853: detail souboru (GET /api/v1/files/{id}: deal_id, name, file_size,
+   * active_flag) a smazání (DELETE /api/v1/files/{id} → { id }; smazaný soubor
+   * má active_flag false, ze seznamu dealu zmizí, detail vrací 404 jako API). */
+  if ((m = /^\/api\/v1\/files\/(\d+)$/.exec(cesta)) && (metoda === 'GET' || metoda === 'DELETE')) {
+    const f = D.soubory.find((x) => x.id === +m[1] && x.active_flag !== false);
+    if (!f) return chyba(404, 'File not found');
+    if (metoda === 'GET') return data(kopie(f));
+    f.active_flag = false;
+    s.tela.push({ pozadavek: 'DELETE /api/v1/files/' + f.id, telo: '' });
+    return data({ id: f.id });
+  }
   if (metoda === 'GET' && (m = /^\/api\/v1\/deals\/(\d+)\/files$/.exec(cesta))) {
     if (!D.dealy.some((d) => d.id === +m[1] && d.status !== 'deleted')) return chyba(404, 'Deal not found');
     return data(kopie(D.soubory.filter((x) => x.deal_id === +m[1] && x.active_flag !== false).slice().reverse()));
