@@ -329,6 +329,18 @@ const filtr = filtrZArgv(process.argv.slice(2));
 const MUTACE = [
   /* OP30 #853 (3. 12. 2026): oprava odeslané nabídky autorem do 30 min, Pipedrive po novém tisku
    * (netlify/test_op30_oprava.mjs). [OP30] */
+  { nazev: 'OP30 D1: nový zámek s číslem jiné varianty projde [OP30]', soubor: 'lib/zakazka_kontrola.mjs',
+    hledej: '      if (jinaNese)\n        return odmitni(403, \'Neuloženo: číslo nabídky \'',
+    nahrad: '      if (false)\n        return odmitni(403, \'Neuloženo: číslo nabídky \'',
+    proc: 'druhá varianta se stejným číslem by obnovila lhůtu', sady: ['test_op30_oprava.mjs'] },
+  { nazev: 'OP30 D1: číslo ze záznamu op30 se nehlídá [OP30]', soubor: 'lib/zakazka_kontrola.mjs',
+    hledej: '          || (Array.isArray(w.odemceni) && w.odemceni.some(o => o && o.op30 === true && o.zamek && String(o.zamek.cislo || \'\') === cisloNove))));',
+    nahrad: '          || false));',
+    proc: 'varianta s číslem odemčené nabídky by šla zamknout znovu s novou lhůtou', sady: ['test_op30_oprava.mjs'] },
+  { nazev: 'OP30 D2: záznam o opravě z těla požadavku se přebere [OP30]', soubor: 'lib/zakazka_kontrola.mjs',
+    hledej: '    zak.protokol = zak.protokol.filter(x => !(x && typeof x === \'object\' && x.kde === OP30_PROTOKOL_KDE));',
+    nahrad: '    zak.protokol = zak.protokol.slice();',
+    proc: 'klient by záznam o opravě přepsal nebo podvrhl', sady: ['test_op30_oprava.mjs'] },
   { nazev: 'OP30 R1: odemčenou variantu smí obchodník smazat [OP30]', soubor: 'lib/zakazka_kontrola.mjs',
     hledej: '          if ((zak.varianty || []).some(v => v && v.id === sv.id)) continue;\n          return odmitni(403, \'Neuloženo: variantu \'',
     nahrad: '          continue;\n          return odmitni(403, \'Neuloženo: variantu \'',

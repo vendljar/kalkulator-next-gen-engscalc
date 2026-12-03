@@ -645,6 +645,11 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
     return odmitni(409, 'odemčení odeslané nabídky, které v databázi není, se ze souboru neobnovuje '
       + '(soubor zálohy jde upravit, razítko odemčení z něj není doklad) — obnovte zakázku ze serverového otisku');
 
+  /* Dorevize OP30 D2: záznamy protokolu o opravě v lhůtě píše jen server — z těla
+   * požadavku se zahodí (podvržené i přepsané) a vrací se z uložené verze (níž). */
+  if (!obnova && zak && Array.isArray(zak.protokol))
+    zak.protokol = zak.protokol.filter(x => !(x && typeof x === 'object' && x.kde === OP30_PROTOKOL_KDE));
+
   if (stara) {
     /* Odemčení odeslané nabídky smí jen administrátor (B3); razítko kdo/kdy
      * píše server z relace — v obnově z otisku zůstává razítko ze zálohy
@@ -973,6 +978,16 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
     if (relace.role !== 'Administrátor' && typeof globalThis.op30CisloZmena === 'function') {
       const d30 = globalThis.op30CisloZmena(zak, Object.assign({}, v, { zamek: null }));
       if (d30) return odmitni(403, 'Neuloženo: ' + d30 + '. Číslo smí změnit jen administrátor.');
+      /* Dorevize OP30 D1: nový zámek nesmí nést číslo, které už nese jiná varianta téže
+       * zakázky — její aktuální zámek nebo zámek v záznamu opravy (op30). Jinak by druhá
+       * varianta s toutéž příponou, rovnou zamčená, obnovila lhůtu. */
+      const cisloNove = String(v.zamek.cislo || '');
+      const jinaNese = cisloNove && [].concat((stara && stara.varianty) || [], zak.varianty || []).some(w => w && w.id !== v.id
+        && ((w.zamek && w.zamek.zamceno && String(w.zamek.cislo || '') === cisloNove)
+          || (Array.isArray(w.odemceni) && w.odemceni.some(o => o && o.op30 === true && o.zamek && String(o.zamek.cislo || '') === cisloNove))));
+      if (jinaNese)
+        return odmitni(403, 'Neuloženo: číslo nabídky ' + cisloNove + ' už nese jiná varianta této zakázky (odeslaná nebo opravená v lhůtě) — '
+          + 'nová odeslaná nabídka musí mít vlastní číslo. Pokračujte klonem varianty.');
     }
     if (v.zamek.cisloPapir !== true || !globalThis.zamekCisloSedi(zak, v))
       return odmitni(409, 'Neuloženo: nová odeslaná (uzamčená) nabídka nese jiné číslo ('

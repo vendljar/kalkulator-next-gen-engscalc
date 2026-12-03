@@ -442,6 +442,40 @@ puvodniLog('\n===== 7. REVIZE R1–R5 =====\n');
   test('R5: náhled po „ponechano“ smazání neslibuje', n.status === 200 && !(n.op30 && n.op30.smazatWord.length), n.op30);
 }
 
+/* ---------- 8. DOREVIZE FABLE 4 (D1, D2) ---------- */
+puvodniLog('\n===== 8. DOREVIZE D1, D2 =====\n');
+{ /* D1: druhá varianta s toutéž příponou jako odemčená (op30), rovnou zamčená → 403. */
+  const X = await odeslanaZakazka();
+  await oprav(X.soubor, cP);
+  const z = klient(X.soubor); const a = z.varianty[0];
+  const w = zam.klonujVariantu(z, a.id);
+  w.pripona = a.pripona;
+  zamkni(z, w);
+  r = await uloz(X.soubor, z, cP);
+  test('D1: druhá varianta s číslem odemčené (op30) nabídky, rovnou zamčená → 403', r.status === 403 && /už nese jiná varianta/.test(r.chyba)
+    && !zakazka(X.soubor).varianty.some((x) => x.zamek && x.zamek.zamceno), r);
+  const Y = await odeslanaZakazka();
+  const zy = klient(Y.soubor); const ay = zy.varianty[0];
+  const wy = zam.klonujVariantu(zy, ay.id); wy.pripona = ay.pripona; zamkni(zy, wy);
+  r = await uloz(Y.soubor, zy, cP);
+  test('D1: nová varianta s číslem jiné ODESLANÉ (zamčené) varianty → 403', r.status === 403 && /už nese jiná varianta/.test(r.chyba), r);
+  const zk2 = klient(Y.soubor); const wk = zam.klonujVariantu(zk2, zk2.varianty[0].id); zamkni(zk2, wk);
+  r = await uloz(Y.soubor, zk2, cP);
+  test('D1: klon s vlastním číslem se zamknout smí → 200', r.status === 200 && zakazka(Y.soubor).varianty.filter((x) => x.zamek && x.zamek.zamceno).length === 2, r);
+}
+{ /* D2: záznamy protokolu o opravě z těla požadavku se zahodí, platí uložené. */
+  const X = await odeslanaZakazka();
+  await oprav(X.soubor, cP);
+  const puvodni = (zakazka(X.soubor).protokol || []).filter((p) => p.kde === 'Oprava v lhůtě 30 min');
+  const z = klient(X.soubor);
+  z.protokol = (z.protokol || []).map((p) => (p.kde === 'Oprava v lhůtě 30 min' ? Object.assign({}, p, { co: 'Přepsáno klientem' }) : p))
+    .concat([{ id: 'zpodvrh1', kdy: new Date().toISOString(), kdo: 'Podvrh', kde: 'Oprava v lhůtě 30 min', co: 'Odemčeno k opravě v lhůtě 30 min: podvrh' }]);
+  r = await uloz(X.soubor, z, cP);
+  const ted = (zakazka(X.soubor).protokol || []).filter((p) => p.kde === 'Oprava v lhůtě 30 min');
+  test('D2: přepsaný a podvržený záznam o opravě se zahodí, zůstane uložený', r.status === 200 && ted.length === 1 && puvodni.length === 1
+    && JSON.stringify(ted[0]) === JSON.stringify(puvodni[0]), ted);
+}
+
 test('do sítě za celý běh nic', venku.length === 0, venku);
 puvodniLog('\n' + ok + ' OK, ' + fail + ' FAIL' + (fail ? '\nSelhalo:\n  ' + selhalo.join('\n  ') : ''));
 process.exit(fail ? 1 : 0);
