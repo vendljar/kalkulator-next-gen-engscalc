@@ -118,3 +118,49 @@ R4–R7 jsou drobné, R6 je úkol při slučování. Mez B290 doporučuji J. V. 
    neopraví nikdo kromě administrátora. Doporučuji ponechat a zapsat do „co nehlídá“.
 3. **B290:** doporučuji schválit po opravě R1–R3. Skutečné chování `DELETE /api/v1/files/{id}` (koš, 404 nebo
    `active_flag: false` po smazání) je ověřené jen na simulátoru; první ostrý zápis zkusit na dealu TEST.
+
+---
+
+## DOREVIZE (3. 12. 2026 večer) — opravy R1–R7
+
+Revidován stav větve `claude/op30-oprava-tisku` na commitu **2503f3b** (commity oprav fc1a8d1, c62214a, 8d014df).
+Commit `6a58ea6c…` ze zadání na vzdáleném repu není (`not our ref`); beru hlavu větve. Sloučenou integraci v3.12.7
+a KLP2 jsem nerevidoval. Sondy proti simulátoru; testy `netlify/test_op30_oprava.mjs` 60/60, `src/test_op30_zamek.js` 31/31.
+
+### Verdikt: SLOUČIT PO OPRAVÁCH (zbývají D1 a D2, obě malé)
+
+| nález | stav | ověření sondou |
+|---|---|---|
+| R1 smazání / nové id | opraveno zčásti — viz D1, D2 | nové id bez historie + tisk → 403; smazání a náhrada jinou variantou → 403; administrátor smí; odemčení se zapisuje do protokolu a záznam nejde vymazat |
+| R2 číslo se zámkem | opraveno | přípona + zámek v jednom uložení → 403 „číslo nabídky zůstává stejné“; tisk se stejným číslem 200; administrátor smí |
+| R3 převzatý Word | opraveno | převzatý Word jde do `predchozi[]` jako `cizi`; nový Word stejné velikosti se nahraje (1× POST), převzatý zůstane, nic se nemaže |
+| R4 opakování mazání | opraveno | DELETE selže → `chyba`, nový Word zapsán; další krok „soubor“ nenahrává, jen smaže (1× DELETE, stav `smazano`); třetí volání nic |
+| R5 náhled | opraveno | po `ponechano` náhled smazání neslibuje; po `chyba` ano |
+| R6, R7 | hotovo | větev má aktuální KLP2 a integraci; nepoužitá konstanta pryč, text dotazu doplněn |
+
+### D1 — STŘEDNÍ — lhůtu jde dál obnovit druhou variantou se stejným číslem
+
+- **Místo:** `netlify/lib/zakazka_kontrola.mjs` (kontrola nového zámku; oprava R1 hlídá jen smazání a změnu id).
+- **Scénář (ověřeno, 200):** autor odemkne opravou (první tisk před 25 min). Odemčenou variantu nechá být a
+  v témž uložení přidá druhou variantu s TOUŽ příponou, tedy týmž číslem `OPR-CN-1034`, rovnou zamčenou. Server ji
+  přijme jako nový první tisk; `op30Posud` jí dává celých 30 minut. Postup jde opakovat. Stopa první nabídky tentokrát
+  zůstává (odemčená varianta i protokol), ale pravidlo J. V. „tisk lhůtu neprodlužuje“ takto neplatí a zakázka má
+  dvě varianty s jedním číslem nabídky.
+- Tuhle cestu jsem v první revizi nezkoušel (zkoušel jsem jen změnu id a smazání); patří k R1.
+- **Návrh opravy:** ne-administrátor nesmí zamknout variantu s číslem, které nese zámek v záznamu `op30` JINÉ
+  varianty téže zakázky (403: „vytiskněte opravenou variantu“). Obecněji: dvě varianty téže zakázky se stejným
+  číslem z papíru při novém zámku odmítnout. Test: scénář výše → 403.
+
+### D2 — NÍZKÁ — záznam protokolu o opravě nejde smazat, ale jde přepsat
+
+- **Místo:** `zakazka_kontrola.mjs` (`protokolDopln(zak, op30Zaznamy)`).
+- **Scénář (ověřeno):** klient pošle protokol, ve kterém záznamu „Oprava v lhůtě 30 min“ změní `kdo` a `co`.
+  Uloží se 200 a v zakázce je „Nikdo / přepsáno“. Doplnění vrací jen chybějící záznamy, změněný nechá.
+  Doklad v `odemceni[]` drží (ten klient nepřepíše), takže stopa úplně nemizí.
+- **Návrh opravy:** záznamy s `kde` = „Oprava v lhůtě 30 min“ z těla požadavku zahodit a vzít je vždy z uložené
+  verze (plus nový od serveru). Test: přepsaný i podvržený záznam → v uložené verzi původní text.
+
+### Pro J. V.
+
+Otázka 1 z první revize (smí autor smazat variantu odemčenou opravou?) je v kódu vyřešena doporučenou variantou
+„nesmí, jen administrátor“ — čeká na potvrzení. Mez B290 doporučuji schválit po opravě D1.
