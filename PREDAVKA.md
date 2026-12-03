@@ -33,19 +33,14 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 ## Dávka OP30 #853 (`claude/op30-oprava-tisku` nad `claude/klp2`, 3. 12. 2026, verzi přidělí koordinace)
 
 - Hotovo: oprava odeslané nabídky autorem do 30 min od PRVNÍHO tisku (čas serveru `zamek.prijato`, tisk lhůtu
-  neprodlouží; ne prodaná, ne po SoD; jedno odemčení s důvodem; číslo zůstává). Stopa `odemceni[]` (op30, lhutaOd,
-  kopie zámku) píše server. Pruh „Opravit nabídku — zbývá N min“ + varování J. V. Pipedrive: náhled a Word znovu,
-  poznámka „Opraveno v lhůtě 30 min“, smaže se jen Word nahraný kalkulátorem (mez **B290 ke schválení J. V.**).
-- Návrh `podklady/navrhy/NAVRH_OP30_2026-12-03.md` (otázky O1–O3). Testy `netlify/test_op30_oprava.mjs` 45/45,
-  `src/test_op30_zamek.js` 31/31 (pojistka: nad klp2 selžou); mutace [OP30] server 17/17, jádro 9/9.
-- Nález mimo OP30: `netlify/test_vsd_pd_poznamka.mjs` padá 4× už na `claude/klp2` (pravidlo TEST čte deal při
-  uložení → výpadek Pipedrive = 502 místo uložení s varováním). Hlášeno koordinaci.
-- Kolo `--bez-mutaci --proti origin/test` (bez integrace, KLP2 v ní ještě není): sady 606/2 (2 = předem padající
-  `test_vsd_pd_poznamka`, `test_vz_poznamka`, stejně na čisté klp2), hodiny 497/2 (tytéž), prohlížeč 109/0
-  (5 přeskočeno KNG_PODKLADY), statické 15/15; porovnání proti test 390 rozdílů jen `sod-proj` (= #862 v testu,
-  větev ho nemá); **proti `origin/claude/klp2` SHODA 401/401**. Zkušební sloučení integrace: konflikty jen
-  CHANGELOG, manual/obsah.json, roadmap.json.
-- Další krok: revize poradce; po KLP2 v integraci sloučit integraci a zopakovat kolo `--proti origin/test`.
+  neprodlouží; ne prodaná, ne po SoD; jedno odemčení s důvodem; číslo zůstává). Stopa `odemceni[]` a protokol
+  zakázky píše server. Pruh „Opravit nabídku — zbývá N min“. Pipedrive: náhled a Word znovu, poznámka „Opraveno
+  v lhůtě 30 min“, smaže se jen Word nahraný kalkulátorem (mez **B290 ke schválení J. V.**).
+- Revize FABLE 4 (SLOUČIT PO OPRAVÁCH, `claude/revize-op30`): R1–R5, R7 opraveny, R6 = sloučena aktuální klp2.
+  R1 varianta „autor nesmí smazat“ (J. V. potvrdí); O2 v „co nehlídá“.
+- Testy `netlify/test_op30_oprava.mjs` 60/60 (pojistka: nad 12ad7b4 11× FAIL), `src/test_op30_zamek.js` 31/31;
+  mutace [OP30] server 25/25, jádro 9/9; [PO] po nových kotvách 45/45.
+- Další krok: kolo `--bez-mutaci --proti origin/test`, SHA koordinaci, dorevize poradce.
 
 ## Čeká na J. V.
 

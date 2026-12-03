@@ -430,7 +430,7 @@ puvodniLog('\n===== 7. REVIZE R1–R5 =====\n');
   await zapisAWord(X);
   const w = aktivni(X.deal.id)[0];
   await oprav(X.soubor, cP); await znovuVytiskni(X.soubor);
-  SIM.pdSimNastav({ poPozadavku: (x) => { if (x === 'GET /api/v1/files/' + w.id) D().soubory.find((f) => f.id === w.id).active_flag = false; } });
+  SIM.pdSimNastav({ poPozadavku: (x) => { if (x === 'DELETE /api/v1/files/' + w.id) D().soubory.find((f) => f.id === w.id).active_flag = false; } });
   k = await zapisAWord(X, 13);
   SIM.pdSimNastav({ poPozadavku: null });
   const pr = zakazka(X.soubor).pdOdeslani.varianty[zakazka(X.soubor).varianty[0].id].predchozi[0];
