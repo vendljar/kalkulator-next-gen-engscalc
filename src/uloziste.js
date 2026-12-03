@@ -409,6 +409,10 @@ function uloRejstrikZaznam(zak, opts) {
      * ji vidí v Přehledu cenových nabídek. Klíč jen u nahlášené živé vazby. */
     ...((zak && zak.pdVazbaWebhook && typeof zak.pdVazbaWebhook === 'object' && zak.pdVazbaWebhook.nahlaseno
       && zak.pdVazbaWebhook.stav !== 'zruseno') ? { pdNahlaseno: true } : {}),
+    /* #857 PN1: „Pipedrive – nepřeneseno“ — počet otevřených záznamů a čas
+     * čekajícího odvozeného spouštěče (píše jen server). Klíč jen u zakázky,
+     * která ho má — jinak je rejstřík beze změny. */
+    ...((typeof pdNeprenesRejstrik === 'function') ? pdNeprenesRejstrik(zak) : {}),
     /* NAV-C #835: odpojená prázdná kalkulace označená k odstranění (příznak píše jen server). */
     ...((zak && zak.kOdstraneni && typeof zak.kOdstraneni === 'object' && !Array.isArray(zak.kOdstraneni)) ? { kOdstraneni: true } : {}),
     variant: varianty.length,
@@ -514,6 +518,15 @@ function uloRejstrikCtrlDny(x) {
     prodej: x.prodej ? { den: x.prodej.den, rada: rada(x.prodej.rada) } : null };
 }
 
+/* #857 PN1: značka „Pipedrive – nepřeneseno“ v rejstříku { otevrene, kandidat? }. */
+function uloRejstrikPnTvar(x) {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return undefined;
+  const otevrene = (typeof x.otevrene === 'number' && isFinite(x.otevrene)) ? Math.max(0, Math.min(20, Math.floor(x.otevrene))) : 0;
+  const t = typeof x.kandidat === 'string' ? Date.parse(x.kandidat) : NaN;
+  if (!otevrene && !Number.isFinite(t)) return undefined;
+  return Object.assign({ otevrene }, Number.isFinite(t) ? { kandidat: new Date(t).toISOString() } : {});
+}
+
 /* Rejstřík je soubor na sdíleném disku – může být poškozený, prázdný,
  * ručně upravený nebo v tvaru z jiné verze. Nikde jinde se proto nesmí
  * předpokládat, že má správný tvar; všechno prochází tudy. */
@@ -543,6 +556,7 @@ function uloRejstrikNormalizuj(x) {
       ...(uloRejstrikZakazniciTvar(z.zakaznici) ? { zakaznici: uloRejstrikZakazniciTvar(z.zakaznici) } : {}),
       ...(z.pdNahlaseno === true ? { pdNahlaseno: true } : {}),   // K40c #581
       ...(z.kOdstraneni === true ? { kOdstraneni: true } : {}),   // NAV-C #835
+      ...(uloRejstrikPnTvar(z.pn) ? { pn: uloRejstrikPnTvar(z.pn) } : {}),   // #857 PN1
       variant: cislo(z.variant),
       odeslane: cislo(z.odeslane),
       upraveno: uloRejstrikText(z.upraveno),

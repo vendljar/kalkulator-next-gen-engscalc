@@ -58,6 +58,7 @@ import {
   PD_WEBHOOK_MAX, PD_WEBHOOK_TELO_MAX, PD_WEBHOOK_AUTOR, PD_WEBHOOK_AUTOR_JMENO, PD_WEBHOOK_ULOZISTE,
   PD_WEBHOOK_KLIC_PROMENNA, pdWebhookLogRadek, pdWebhookAutor, PD_WEBHOOK_AUTOR_VAROVANI,
 } from '../lib/pd_webhook.mjs';
+import { pdNeprenesZapisUdalosti } from '../lib/pd_neprenes.mjs';   // #857 PN1 (O6)
 
 /* Mapa polí bez „Odkazu na kalkulaci“ se obnoví nejvýš jednou za 15 min
  * (pole mohl integrátor právě založit; obnova stojí 20 tokenů). */
@@ -436,6 +437,14 @@ async function zpracuj(req, dealId, ULO, G) {
       }
     }
   }
+  /* #857 PN1 (O6): odkaz na kalkulaci se do dealu nezapsal = záznam „odkaz“ u zakázky;
+   * zapsaný / beze změny uzavře otevřený. Nikdy nezastaví odpověď webhooku (P1). */
+  await pdNeprenesZapisUdalosti({ s, ULO, soubor: jmeno, relace: { email: '', jmeno: PD_WEBHOOK_AUTOR },
+    rejstrik: (zak, razitko) => rejstrikZapis(s, ULO, zak, jmeno, razitko) }, (zak) => (odkazDoDealu === 'nezapsano'
+    ? { zaloz: { druh: 'odkaz', duvod: hash ? 'spojeni' : 'pipedrive', varianta: '', zamekKdy: '', deal: String(dealId),
+      veta: hash ? 'Odkaz na kalkulaci se do dealu nezapsal (Pipedrive neodpověděl nebo zápis odmítl).' : 'V Pipedrive chybí pole „Odkaz na kalkulaci“ — odkaz se nezapsal.' } }
+    : ((zak.pdNeprenes && (zak.pdNeprenes.zaznamy || []).some((x) => x && x.druh === 'odkaz' && x.stav === 'otevreny'))
+      ? { uzavri: [{ druh: 'odkaz', varianta: '', zamekKdy: '' }] } : null)));
   /* RA (J. V. 23. 11. 2026): jeden řádek do logu funkce — proč se odkaz (ne)zapsal. */
   const autorStav = vysledek.akce === 'zalozeno' && autorVysledek ? autorVysledek.stav : '';
   console.log(pdWebhookLogRadek(dealId, vysledek.akce, odkazDoDealu, varovani, autorStav));

@@ -78,6 +78,7 @@ export function zakazkaVelikostHlaska(zak, bajtu) {
 import { pdVazbaDrz, PD_VAZBA_ROLE_SPRAVCE } from './pd_vazba.mjs';
 import { pdOrgVitezDrz, pdOrgDealuDrz } from './pd_org_vitez.mjs';
 import { pdOdeslaniDrz } from './pd_odeslani.mjs';
+import { pdNeprenesDrz, pdNeprenesPriUlozeni } from './pd_neprenes.mjs';
 import { razitkoKdo } from './sdilene.mjs';
 
 export const CISLO_MAX = 60;
@@ -513,6 +514,9 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
   pdOrgDealuDrz(stara, zak, { obnova, zeSouboru });
   /* PO #116: stav zápisu odeslání nabídky do dealu `pdOdeslani` — jen server, z uložené verze. */
   pdOdeslaniDrz(stara, zak, { obnova, zeSouboru });
+  /* #857 PN1: „Pipedrive – nepřeneseno“ `pdNeprenes` — jen server, z uložené verze
+   * (obnova z otisku ano, ze souboru ne); volba O5 z těla jen u nového zámku (U1). */
+  const pnVolba = pdNeprenesDrz(stara, zak, { obnova, zeSouboru });
   /* Stav dealu Pipedrive (P1, 22. 10. 2026): jen tvar { status, nacteno }
    * z whitelistu — objekt jiného tvaru nebo cizí typ → 400, ne 500.
    * Obsah při uložení dosazuje server (lib/pd_stav.mjs), obnova ho bere ze zálohy. */
@@ -1069,6 +1073,10 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
       if (stara.autorJmeno) zak.autorJmeno = stara.autorJmeno; else delete zak.autorJmeno;
     } else if (relace.role !== 'Administrátor') delete zak.autorJmeno;
   }
+
+  /* #857 PN1: spouštěče při uložení (tisk / prodej bez dealu, odvozené po 30 min,
+   * zastaralé) — až po všech kontrolách, nad hotovou zakázkou. Nikdy nebrzdí (P1). */
+  if (!obnova && ctx.pn) pdNeprenesPriUlozeni(stara, zak, relace, ctx.pn, pnVolba);
 
   return { ok: true, zak, sporne };
 }

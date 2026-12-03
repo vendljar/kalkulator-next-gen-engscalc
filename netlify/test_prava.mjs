@@ -79,6 +79,7 @@ import pdVazbaFn from './functions/pd_vazba.mjs';
 import pdOrganizaceFn from './functions/pd_organizace.mjs';
 import pdProdejFn from './functions/pd_prodej.mjs';
 import pdOdeslaniFn from './functions/pd_odeslani.mjs';
+import pdNeprenesFn from './functions/pd_neprenes.mjs';
 import zalohaDiskFn from './functions/zaloha_disk.mjs';
 import pdStavFn from './functions/pd_stav.mjs';
 import pripominkyFn from './functions/pripominky.mjs';
@@ -638,6 +639,18 @@ const MATICE = [
     metoda: 'POST', url: 'http://x/api/pd/odeslani', telo: () => ({ soubor: ulozena.soubor, varianta: 'neni', zamekKdy: 'x', akce: 'nahled' }),
     proc: 'po prvním tisku cenové nabídky a potvrzení obchodníkem zapíše krycí list, hodnotu, fázi, poznámku a Word k dealu — s právem Pipedrive',
     prava: { 'nepřihlášený': 401, 'Obchodník': 404, 'Vedoucí': 404, 'Administrátor': 404 } },
+
+  /* #857 PN1: „Pipedrive – nepřeneseno“ — seznam čte každý přihlášený (obchodník jen své
+   * zakázky), zrušit smí vedoucí a administrátor. Tady záznam neexistuje → 404 správcům,
+   * 403 obchodníkovi. Podrobnosti netlify/test_pn_neprenes.mjs. */
+  { fn: pdNeprenesFn, soubor: 'pd_neprenes.mjs', nazev: 'Pipedrive – nepřeneseno — seznam (GET /api/pd/neprenes)',
+    metoda: 'GET', url: 'http://x/api/pd/neprenes',
+    proc: 'seznam nepřenesených zápisů — obchodník vidí své zakázky, vedoucí a administrátor všechny',
+    prava: PRIHLASENY_OK },
+  { fn: pdNeprenesFn, nazev: 'Pipedrive – nepřeneseno — zrušení (POST akce=zrusit)',
+    metoda: 'POST', url: 'http://x/api/pd/neprenes', telo: () => ({ akce: 'zrusit', soubor: ulozena.soubor, id: 'PN-99', duvod: 'zrušení v testu práv' }),
+    proc: 'zrušit záznam smí jen vedoucí nebo administrátor (s důvodem)',
+    prava: { 'nepřihlášený': 401, 'Obchodník': 403, 'Vedoucí': 404, 'Administrátor': 404 } },
 
   /* Noční kopie na Disk skriptem Apps Script (#577 AS, 10. 11. 2026): volá ji
    * skript v Google účtu správce s tokenem KNG_DISK_TOKEN v hlavičce

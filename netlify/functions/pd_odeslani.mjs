@@ -4,6 +4,8 @@
  *   → 200 { ok, rezim, deal, radky, poznamka, soubor, stav, otisk, zapisPovolen, nicKZapisu, zastaveno, varovani }
  * POST … { akce: 'zapis', otisk }            → 200 { ok, stav: 'zapsano', zapsano, poznamka, razitko, varovani }
  * POST … { akce: 'soubor', obsah: base64 }   → 200 { ok, stav: 'zapsano', nazev, uz?, razitko }
+ * POST … { akce: 'odmitnout' } (#857 PN1, O4) → 200 { ok, stav: 'odmitnuto', razitko } — „Nezapisovat“:
+ *   jen stopa kdo/kdy v zak.pdNeprenes (záznam nevznikne, odvozený spouštěč „nerozhodnuto“ taky ne).
  * POST … { akce: 'overeni' }   (FO #842, vzor #826) → 200 { ok, faze: 'overuje', dalsiZaMs }
  *   | { ok, faze: 'overena' | 'vracena', upozorneni?, razitko }; 409 zápis fázi neposouval,
  *   409 kod 'jinyDeal' vazba se od zápisu změnila; jen čtení dealu, nic do Pipedrive.
@@ -52,6 +54,8 @@ import {
   pdOdeslaniZastaveni, pdOdeslaniJinyZakaznik, pdOdeslaniNorm, pdOdeslaniFazeOciste,
   pdOdeslaniPredchoziOciste, pdOdeslaniPredchoziPosud, pdOdeslaniOp30Odemcen, pdOdeslaniPredchoziKSmazani,
 } from '../lib/pd_odeslani.mjs';
+import { pdNeprenesKontext, pdNeprenesUdalost, pdNeprenesZrcadla } from '../lib/pd_neprenes.mjs';   // #857 PN1
+import NP from '../lib/pd_neprenes_modul.cjs';
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
 const VARIANTA_TVAR = /^[A-Za-z0-9._:-]{1,80}$/;
@@ -102,7 +106,7 @@ export default async (req) => {
   const soubor = typeof telo.soubor === 'string' ? telo.soubor : '';
   const varId = typeof telo.varianta === 'string' ? telo.varianta : '';
   const zamekKdy = typeof telo.zamekKdy === 'string' ? telo.zamekKdy.slice(0, 40) : '';
-  const akce = ['nahled', 'zapis', 'soubor', 'overeni'].includes(telo.akce) ? telo.akce : '';
+  const akce = ['nahled', 'zapis', 'soubor', 'overeni', 'odmitnout'].includes(telo.akce) ? telo.akce : '';
   if (!SOUBOR_TVAR.test(soubor) || !VARIANTA_TVAR.test(varId) || !zamekKdy || !akce)
     return json({ ok: false, chyba: 'Chybí zakázka, varianta, zámek nebo akce.' }, 400);
   if (telo.stav !== undefined || telo.status !== undefined)
@@ -127,7 +131,7 @@ export default async (req) => {
   const potvrzeniMeny = typeof telo.potvrzeniMeny === 'string' ? telo.potvrzeniMeny.slice(0, 3) : '';
   const ctx = { req, relace, s, soubor, varId, zamekKdy, akce, otiskKlienta, obsah, zdroje, ULO, JEKLY, G, potvrzeniMeny };
   /* Zápis do téhož dealu jeden po druhém (vzor PV S2); ověření fáze jen čte (vzor #826). */
-  if (akce !== 'nahled' && akce !== 'overeni' && dealPredem) return vyhradne('pd_odeslani/deal:' + dealPredem, () => zpracuj(ctx));
+  if (akce !== 'nahled' && akce !== 'overeni' && akce !== 'odmitnout' && dealPredem) return vyhradne('pd_odeslani/deal:' + dealPredem, () => zpracuj(ctx));
   return zpracuj(ctx);
 };
 
@@ -140,6 +144,8 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   if (!pdOdeslaniSmi(ulozena, v, relace))
     return json({ ok: false, chyba: 'Odeslání nabídky do Pipedrive zapisuje autor zakázky, kdo nabídku odeslal, vedoucí nebo administrátor.' }, 403);
   const deal = G.ctrlPdDealIdNorm(ulozena.pdDealId) || '';
+  /* #857 PN1 (O4): „Nezapisovat“ — jen stopa kdo/kdy, do Pipedrive nic, záznam nevznikne. */
+  if (akce === 'odmitnout') return odmitniZapis({ relace, s, soubor, varId, zamekKdy, v, ULO, G });
   if (!deal) return json({ ok: false, kod: 'bezDealu', chyba: 'Zakázka není navázaná na deal v Pipedrive — do Pipedrive se nic nezapsalo (nabídka platí).' }, 409);
   if (!pdNastaveno()) return json({ ok: false, chyba: 'Napojení na Pipedrive není nastavené — zápis nejde připravit.' }, 503);
   const kdo = String(relace.jmeno || relace.email || '');
@@ -149,21 +155,29 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
 
   /* Výsledek kroku do zak.pdOdeslani (po variantách, R2) a protokolu.
    * Vrací nové razítko, nebo '' = nic se nezapsalo (zámek mezitím odemčen). */
-  const zaznamenej = async (zmena, veta) => {
+  /* #857 PN1: kontext záznamu „Pipedrive – nepřeneseno“ (O2, O3, čas serveru). */
+  const pn = akce === 'nahled' ? null : await pdNeprenesKontext();
+  /* `pnInfo` (#857 PN1): { status, pole } u selhání, {} u úspěchu, false = PN se
+   * nevyhodnocuje (rozpracovaný krok). Záznam se zakládá / uzavírá podle stavu
+   * kroků PO zápisu — v témž výhradním úseku nad čerstvou kopií (P5, P6). */
+  const zaznamenej = async (zmena, veta, pnInfo = {}) => {
     const r = await vyhradne('zakazky/z/' + soubor, async () => {
       const zak = await s.cti('z/' + soubor);
       const x = zak && (zak.varianty || []).find((y) => y && y.id === varId);
       if (!x || !x.zamek || x.zamek.kdy !== zamekKdy) return {};   // zámek mezitím odemčen — nic se nepřipisuje
       const rec = pdOdeslaniZaznam(zak[PD_ODESLANI_POLE], deal);
-      zmena(rec, pdOdeslaniVariantaStav(rec, varId, zamekKdy, true));
+      const e = pdOdeslaniVariantaStav(rec, varId, zamekKdy, true);
+      zmena(rec, e);
       zak[PD_ODESLANI_POLE] = rec;
       if (veta) pdProtokol(zak, kdo, veta);
+      if (pnInfo && pn) pdNeprenesUdalost(zak, pdNeprenesOdeslaniUdalost(rec, e, varId, zamekKdy, deal, pnInfo), pn, relace);
       const razitko = ULO.uloRazitkoNove();
       zak.uloRazitko = razitko;
       await s.zapis('z/' + soubor, zak);
       return { zak, razitko };
     });
     if (r.zak) await pdRejstrikZapis(s, ULO, vyhradne, r.zak, soubor, r.razitko, String(relace.email || ''));
+    if (r.zak) await pdNeprenesZrcadla(soubor, r.zak);   // #857 PN1 (P1: nikdy nehází)
     return r.razitko || '';
   };
   const krokKlic = akce === 'soubor' ? 'soubor' : 'pole';
@@ -192,7 +206,9 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   if (pdRezim() === 'simulator') varovani.push('Odpovídá SIMULÁTOR Pipedrive se smyšlenými daty — nic z toho není skutečné CRM.');
   const selhani = async (status, klic, text, podrobnost = '', extra = {}) => {
     const razitko = await zaznamenej((rec, e) => { e[klic] = pdOdeslaniKrok('chyba', text); },
-      'Zápis odeslání nabídky do dealu ' + deal + ' se nepovedl (' + ({ pole: 'údaje dealu', soubor: 'soubor' }[klic]) + '): ' + text);
+      'Zápis odeslání nabídky do dealu ' + deal + ' se nepovedl (' + ({ pole: 'údaje dealu', soubor: 'soubor' }[klic]) + '): ' + text,
+      { status, pole: extra.pnPole, jinyZakaznik: extra.pnJiny === true, veta: extra.pnVeta });
+    delete extra.pnPole; delete extra.pnJiny; delete extra.pnVeta;
     return json({ ok: false, stav: 'chyba', chyba: text, ...(podrobnost && podrobnost !== text ? { podrobnost } : {}), razitko, ...extra }, status);
   };
 
@@ -224,7 +240,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   const recTento = rec ? pdOdeslaniVariantaStav(rec, varId, zamekKdy) : null;
 
   if (akce === 'soubor') {
-    if (zastaveno) return selhani(409, 'soubor', zastaveno, '', { kod: 'zastaveno' });
+    if (zastaveno) return selhani(409, 'soubor', zastaveno, '', { kod: 'zastaveno', pnJiny: !!jinyZakaznik, pnVeta: PN_VETA_ZASTAVENO });
     /* R5: Word jde k dealu až po potvrzeném a zapsaném náhledu (údaje dealu). */
     if (!(recTento && recTento.pole && recTento.pole.stav === 'zapsano'))
       return json({ ok: false, kod: 'nejdrivZapis', chyba: 'Word se k dealu přikládá až po potvrzení a zápisu odeslání do Pipedrive.' }, 409);
@@ -308,7 +324,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   }
 
   /* ---------- ZÁPIS (pole + hodnota + fáze, pak poznámka) ---------- */
-  if (zastaveno) return selhani(409, 'pole', zastaveno, '', { kod: 'zastaveno' });
+  if (zastaveno) return selhani(409, 'pole', zastaveno, '', { kod: 'zastaveno', pnJiny: !!jinyZakaznik, pnVeta: PN_VETA_ZASTAVENO });
   if (otiskKlienta !== otisk)
     return json({ ok: false, kod: 'zmeneno', chyba: 'Deal v Pipedrive nebo podklad zápisu se od náhledu změnil — nic se nezapsalo. '
       + 'Zobrazte náhled znovu a potvrďte nové hodnoty.' }, 409);
@@ -317,7 +333,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   try {
     if (zmeny.patch) await zavolej('/api/v2/deals/' + Number(deal), { metoda: 'PATCH', telo: zmeny.patch });
   } catch (e) {
-    if (e instanceof PdChyba) return selhani(e.stav === 504 ? 504 : 502, 'pole', pdProdejChybaVeta(e), e.message);
+    if (e instanceof PdChyba) return selhani(e.stav === 504 ? 504 : 502, 'pole', pdProdejChybaVeta(e), e.message, { pnPole: zmeny.klice });
     throw e;
   }
   try { await (await uloziste(PD_CACHE_ULOZISTE)).smaz('deal:' + deal); } catch (e) { /* cache detailu jen zestárne */ }
@@ -363,6 +379,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
  * Změna verdiktu jde do stavu varianty (zak.pdOdeslani) a protokolu; stejný
  * verdikt podruhé se nepíše. */
 async function overFazi({ relace, s, soubor, varId, zamekKdy, ulozena, deal, kdo, cisloPapir, ULO }) {
+  const pn = await pdNeprenesKontext();   // #857 PN1
   const rec = pdOdeslaniNorm(ulozena[PD_ODESLANI_POLE]);
   const e = rec ? pdOdeslaniVariantaStav(rec, varId, zamekKdy) : null;
   /* faze drží očista (pdOdeslaniNorm) jen u zapsaných údajů dealu — chyba zápisu ji zahodí. */
@@ -398,13 +415,69 @@ async function overFazi({ relace, s, soubor, varId, zamekKdy, ulozena, deal, kdo
     e2.faze = Object.assign(pdOdeslaniFazeOciste(e2.faze) || fz, { stav: verdikt, kdy: new Date(PD_PRODEJ_HODINY.ted()).toISOString() });
     zak[PD_ODESLANI_POLE] = rec2;
     pdProtokol(zak, kdo, veta);
+    /* #857 PN1 (P3): fáze vrácená = záznam „faze / vracena“; ověřená uzavře záznam fáze. */
+    pdNeprenesUdalost(zak, verdikt === 'vracena'
+      ? { zaloz: { druh: 'faze', duvod: 'vracena', varianta: varId, zamekKdy, deal: String(deal), veta: PD_PRODEJ_FAZE_VRACENA } }
+      : { uzavri: [{ druh: 'faze', varianta: varId, zamekKdy }] }, pn, relace);
     const razitko = ULO.uloRazitkoNove();
     zak.uloRazitko = razitko;
     await s.zapis('z/' + soubor, zak);
     return { zak, razitko };
   });
   if (r.zak) await pdRejstrikZapis(s, ULO, vyhradne, r.zak, soubor, r.razitko, String(relace.email || ''));
+  if (r.zak) await pdNeprenesZrcadla(soubor, r.zak);   // #857 PN1
   return odpoved(r.razitko);
+}
+
+/* #857 PN1: záznam „Pipedrive – nepřeneseno“ podle stavu kroků odeslání PO zápisu.
+ *   · údaje dealu „chyba“ → záznam (důvod podle HTTP stavu: 502 spojení, 504 časový
+ *     limit, 409 odmítnuto serverem — zastaveno, neověřená vazba);
+ *   · údaje dealu „zapsano“, ale poznámka nebo Word „chyba“ / „zahajeno“ → „castecne“ (P3);
+ *   · jinak (vše, co se zapisovalo, je zapsané) → uzavře otevřený záznam odeslání
+ *     téže varianty × zámku (P5: rozhoduje server, klient nic neposílá).
+ * Vypnutý zápis (O2) záznam nezaloží — kontext PN je pak neaktivní. */
+/* N5: věta záznamu při zastavení serverem — pevná, bez názvu zákazníka a cizího čísla. */
+export const PN_VETA_ZASTAVENO = 'Server zápis zastavil (ztracený nebo smazaný deal, cizí číslo nabídky v dealu nebo chybějící varianta).';
+export function pdNeprenesOdeslaniUdalost(rec, e, varId, zamekKdy, deal, info = {}) {
+  /* N5: nabídka jen pro dalšího zákazníka — deal vede řídící, záznam nevzniká. */
+  if (info.jinyZakaznik) return {};
+  const zaklad = { druh: 'odeslani', varianta: varId, zamekKdy, deal: String(deal || '') };
+  if (e && e.pole && e.pole.stav === 'chyba')
+    return { zaloz: Object.assign({}, zaklad, { duvod: NP.pdNeprenesDuvodZeStavu(info.status), veta: info.veta || e.pole.duvod || '',
+      pole: Array.isArray(info.pole) ? info.pole : [] }) };
+  if (e && e.pole && e.pole.stav === 'zapsano') {
+    const nota = rec && rec.poznamka && rec.poznamka.stav === 'chyba' ? rec.poznamka : null;
+    const word = e.soubor && (e.soubor.stav === 'chyba' || e.soubor.stav === 'zahajeno') ? e.soubor : null;
+    if (nota || word) return { zaloz: Object.assign({}, zaklad, { duvod: 'castecne',
+      veta: nota ? 'Údaje dealu jsou zapsané, poznámka k dealu ne: ' + (nota.duvod || 'zápis se nepovedl')
+        : 'Údaje dealu jsou zapsané, Word se k dealu nepřiložil' + (info.veta ? ': ' + info.veta : word.duvod ? ': ' + word.duvod : '.') }) };
+    return { uzavri: [{ druh: 'odeslani', varianta: varId, zamekKdy }] };
+  }
+  return {};
+}
+
+/* #857 PN1 (O4): „Nezapisovat“ — stopa kdo/kdy u zakázky a věta do protokolu.
+ * Do Pipedrive nic, záznam nevznikne; odvozený spouštěč „nerozhodnuto“ se pak
+ * pro tento zámek nepočítá. Smí, kdo smí zapsat odeslání. */
+async function odmitniZapis({ relace, s, soubor, varId, zamekKdy, v, ULO, G }) {
+  const kdo = String(relace.jmeno || relace.email || '');
+  const pn = await pdNeprenesKontext();
+  const cislo = String((typeof G.zamekCisloZobraz === 'function' ? G.zamekCisloZobraz({ varianty: [v] }, v) : v.zamek.cislo) || '');
+  const r = await vyhradne('zakazky/z/' + soubor, async () => {
+    const zak = await s.cti('z/' + soubor);
+    const x = zak && (zak.varianty || []).find((y) => y && y.id === varId);
+    if (!x || !x.zamek || x.zamek.kdy !== zamekKdy) return {};
+    pdNeprenesUdalost(zak, { stopa: { druh: 'nezapisovat', varianta: varId, zamekKdy } }, pn, relace);
+    pdProtokol(zak, kdo, 'Odeslání nabídky ' + (cislo || '') + ' se do Pipedrive nezapisuje — zvoleno „Nezapisovat“.');
+    const razitko = ULO.uloRazitkoNove();
+    zak.uloRazitko = razitko;
+    await s.zapis('z/' + soubor, zak);
+    return { zak, razitko };
+  });
+  if (!r.zak) return json({ ok: false, kod: 'zamekNeulozen', chyba: 'Odeslaná nabídka se mezitím změnila (odemčení) — nic se nezapsalo.' }, 409);
+  await pdRejstrikZapis(s, ULO, vyhradne, r.zak, soubor, r.razitko, String(relace.email || ''));
+  await pdNeprenesZrcadla(soubor, r.zak);
+  return json({ ok: true, stav: 'odmitnuto', razitko: r.razitko });
 }
 
 /* #833: řídící varianta uložené zakázky (ridiciVarianta z jádra) a číslo varianty
@@ -451,7 +524,7 @@ async function souborKrok({ ulozena, v, deal, cisloPapir, docx, zavolej, zazname
     throw e;
   }
   /* R9: bez zapsaného stavu „zahájeno“ se nenahrává (zámek mezitím odemčen). */
-  const zahajeno = await zaznamenej((r, e) => { e.soubor = pdOdeslaniKrok('zahajeno', '', { nazev, velikost }); }, '');
+  const zahajeno = await zaznamenej((r, e) => { e.soubor = pdOdeslaniKrok('zahajeno', '', { nazev, velikost }); }, '', false);
   if (!zahajeno) return json({ ok: false, kod: 'zamekNeulozen', chyba: 'Odeslaná nabídka se mezitím změnila (odemčení) — Word se nepřiložil.' }, 409);
   let vysl;
   try {

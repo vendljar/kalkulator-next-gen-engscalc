@@ -14,6 +14,9 @@
  *   POST  { akce:'klic' | 'klicZrusit', hesloSpravce } → JEN správce s vlastním heslem;
  *                                            nový klíč se vrátí JEDNOU, server drží jen SHA-256
  *   PATCH { id, akce, stav, odpoved, roadmapa, duplicitniS } → JEN správce
+ *   #857 PN1: zrcadla typu `pipedrive` (autor 'system') zakládá jen server; GET pro
+ *   ne-správce je vrací v `nepreneseno` (obchodník svoje, vedoucí všechna), PATCH
+ *   správce na ně → 409, ke koordinaci nejdou.
  *   PATCH { akce:'precteno', ids, jako:'autor'|'spravce' } → autor svoje (nové odpovědi
  *                                            přečteny) / správce (nepřečtené přečteny)
  *
@@ -188,7 +191,8 @@ export default async (req) => {
       const stavy = (q.get('stav') || '').split(',').map(x => x.trim()).filter(Boolean);
       if (stavy.some(x => !P.PRIPOMINKA_STAVY_KOORDINACE.concat(['duplicitni']).includes(x)))
         return json({ ok: false, chyba: 'Neznámý stav ve filtru.' }, 400);
-      const seznam = (await cteniVse(s)).filter(p => p.stav !== 'nova'
+      /* #857 PN1: zrcadla „Pipedrive – nepřeneseno“ ke koordinaci NIKDY (nesou zakázku). */
+      const seznam = (await cteniVse(s)).filter(p => p.typ !== 'pipedrive' && p.stav !== 'nova'
         && (!odMs || Date.parse(p.zmeneno || p.kdy) >= odMs) && (!stavy.length || stavy.includes(p.stav)))
         .sort((a, b) => String(a.zmeneno).localeCompare(String(b.zmeneno))).slice(0, 500);
       const n = await nastaveniCti(s);
@@ -201,6 +205,7 @@ export default async (req) => {
     const zmena = { akce: t.akce, stav: t.stav, odpoved: t.odpoved, roadmapa: t.roadmapa };
     return vyhradne('pripominka-' + t.id, async () => {
       const stara = await s.cti('p/' + t.id);
+      if (stara && stara.typ === 'pipedrive') return json({ ok: false, chyba: 'Připomínka nenalezena.' }, 404);   // #857 PN1
       const r = P.pripominkaZmen(stara, zmena, 'koordinace', new Date().toISOString());
       if (!r.ok) return json({ ok: false, chyba: r.chyba }, r.kod || 400);
       await s.zapis('p/' + t.id, r.pripominka);
@@ -252,11 +257,19 @@ export default async (req) => {
         for (const id of smaz) { await s.smaz('p/' + id); if (typeof sn.smaz === 'function') await sn.smaz(id); }
         vse = vse.filter(p => !smaz.includes(p.id));
       }
-      return json({ ok: true, zdroj: zdrojWebu(), pripominky: vse, pocty: P.pripominkyPocty(vse, 'oba'),
-        neprectenych: P.pripominkyNeprectenych(vse), smazano: smaz.length });
+      /* #857 PN1 (N7 revize FABLE 4): zrcadla „Pipedrive – nepřeneseno“ i správci zvlášť —
+       * nezvyšují počty ani nepřečtené, stav jim správce nemění. */
+      const bezPn = vse.filter(p => p.typ !== 'pipedrive');
+      return json({ ok: true, zdroj: zdrojWebu(), pripominky: bezPn, pocty: P.pripominkyPocty(bezPn, 'oba'),
+        neprectenych: P.pripominkyNeprectenych(bezPn), smazano: smaz.length,
+        nepreneseno: vse.filter(p => P.pripominkaJePipedrive(p)).sort((a, b) => String(b.kdy).localeCompare(String(a.kdy))).map(P.pripominkaPnPohled) });
     }
     const moje = vse.filter(p => p.autor === relace.email).sort((a, b) => String(b.kdy).localeCompare(String(a.kdy)));
-    return json({ ok: true, pripominky: moje.map(P.pripominkaProAutora), novychOdpovedi: P.pripominkyNovychOdpovedi(moje) });
+    /* #857 PN1 (návrh § 4, P6): zrcadla „Pipedrive – nepřeneseno“ — obchodník svoje
+     * (vlastník = autor zakázky), vedoucí a administrátor všechna. Ostatní typy beze změny. */
+    const pn = vse.filter(p => P.pripominkaPnVidi(p, relace)).sort((a, b) => String(b.kdy).localeCompare(String(a.kdy)));
+    return json({ ok: true, pripominky: moje.map(P.pripominkaProAutora), novychOdpovedi: P.pripominkyNovychOdpovedi(moje),
+      nepreneseno: pn.map(P.pripominkaPnPohled) });
   }
 
   if (req.method === 'POST') {
@@ -343,6 +356,9 @@ export default async (req) => {
     const ids = new Set((await s.seznam('p/')).map(k => k.slice(2)));
     return vyhradne('pripominka-' + t.id, async () => {
       const stara = await s.cti('p/' + t.id);
+      /* #857 PN1: stav zrcadla řídí jen záznam u zakázky (dohrání / zrušení přes /api/pd/neprenes). */
+      if (stara && stara.typ === 'pipedrive')
+        return json({ ok: false, chyba: 'Stav záznamu „Pipedrive – nepřeneseno“ se mění jen dohráním nebo zrušením záznamu u zakázky.' }, 409);
       const r = P.pripominkaZmen(stara, t, 'spravce', new Date().toISOString(), (id) => ids.has(id));
       if (!r.ok) return json({ ok: false, chyba: r.chyba }, r.kod || 400);
       r.pripominka.prectenoSpravcem = true;
