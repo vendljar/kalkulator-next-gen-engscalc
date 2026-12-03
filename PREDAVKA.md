@@ -22,16 +22,13 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 ## Dávka KLP2 (`claude/klp2` nad d6066766 = v3.12.2, 3. 12. 2026, verzi přidělí koordinace)
 
-- Hotovo s pojistkami: #850 N1/N2 (`cdVznikText`, zakazka_kontrola — číslo z dealu jen správce vazby, kopie `….N`
-  nikdo), NAV-B (neodeslaná s číslem z dealu na jiný deal = 409 s radou, bez štítku), N3 (věta webhooku o jiném
-  prostředí, kód `jineProstredi`), #858 K73-N1 (přepis kontaktů i při „shoda“, `pdKontaktyVitezShoda`).
-  Roadmapa #867 (850-doplněk), #858 → koordinace. Meze: BEZPECNOST_MEZE oddíl KLP2, revize B287.
-- #859 K73-N2 hotovo (J. V. varianta a): potvrzení čte pole jako KL (`vzKlSdilena`), `sodDphRezim` pole zákazníka.
-  Harness `overit_klp2_ridici.mjs`. Rozbor `podklady/navrhy/KLP2_ROZBOR_KL_POLE_2026-12-03.md`.
-- Kolo 4 nad 46cd72ee (`--bez-mutaci --zmenene origin/claude/integrace-16-10 --proti origin/test`): ZELENÁ ČÁST — sady 606/0,
-  hodiny 497/0, prohlížeč 109/0 (5 přeskočeno KNG_PODKLADY), mutace jádro 151/151, server 356/356, statické 15/15,
-  porovnání SHODA 401/401 (bez --ocekavane). Kolo 3 našlo 3 nechycené mutace ([NAVBC] C, [VZ E2] ×2) → testy zpřísněny;
-  test_mutace_mapa nedědí KNG_MUTACE_ZMENENE. Zpráva koordinaci odeslána; čeká revize Fable a sloučení.
+- Hotovo s pojistkami: #850 N1/N2 (`cdVznikText`; R4 kanonický tvar), NAV-B (+ R2 dvoukrok přes /api/zakazky),
+  #858 K73-N1 (+ R3 osoba bez organizace), #859 K73-N2 (varianta a; R1 režim DPH bez značky = sdílený),
+  PRAVIDLO TEST (J. V. 3. 12., nahrazuje N3): `cdDealTest` / `cdParTestText`, webhook, pd_vazba, /api/zakazky
+  (deal se čte jen při nové zakázce s dealem / změně pdDealId, u TEST i při změně čísla; 2,5 s, chyba 502).
+- Roadmapa #858, #859, #867 (850-doplněk) → koordinace; nové #866 (I1), #868 (TEST v přehledech).
+- Kolo 8 nad 16aa6964: sady 606/0, hodiny 497/0, jádro 161/161, server 365/367 → 2 nechycené doplněny testy
+  (TEST matice, mutace [KLP2] TEST 8/8), statické 15/15, porovnání SHODA 401/401. Čeká dorevize FABLE 3 (zadá koordinace).
 
 ## Dávka OP30 #853 (`claude/op30-oprava-tisku` nad `claude/klp2`, 3. 12. 2026, verzi přidělí koordinace)
 

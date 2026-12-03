@@ -364,8 +364,8 @@ const uloz = async (z, c) => { const r = await post(zakazky, 'http://x/api/zakaz
   const z = nova(); z.pdDealId = '1001';
   const pred = sit.length;
   const t = await uloz(z, cA);
-  /* Pravidlo TEST (KLP2, J. V. 3. 12. 2026): nová zakázka s dealem si přečte název dealu (jen GET téhož dealu);
-   * zápis do Pipedrive žádný. */
+  /* Pravidlo TEST (KLP2, koordinace 3. 12. 2026): nová zakázka s dealem si přečte název dealu (jediný GET téhož
+   * dealu); zápis do Pipedrive žádný. */
   const nove = sit.slice(pred);
   test('RJ: uložení s vypnutým zápisem — 200, stav bez (odpověď ho neuvádí), varování v odpovědi, do Pipedrive nic (jen čtení dealu)',
     t.status === 200 && t.pdPoznamka === undefined && /Zápis do Pipedrive je vypnutý/.test(t.varovani || '')
