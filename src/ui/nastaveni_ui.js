@@ -670,7 +670,7 @@ function nastSlevy() {
       <span class="pct-wrap"><input ${CISLO_POLE} step="0.5" style="width:80px;text-align:right" value="${pct(NAST.slevy.minMarze)}" onchange="slMinMarze(this.value)"> %</span></div>
     <div class="note">Pod tuto hranici smí slevu schválit jen vedoucí nebo administrátor; zadá-li ji sám ve stropu
       své role, projde automaticky. Z hranice aplikace u každé nabídky spočítá slevu, při které marže klesne na mez,
-      a ukáže ji u pole Sleva. Slevu, po které by cena klesla pod náklady (ztráta), nepřijme nikdo.</div>
+      a ukáže ji u pole Sleva. Slevu, po které by cena klesla pod náklady (ztráta), smí zadat nebo schválit jen administrátor.</div>
 
     <div class="row" style="max-width:420px;margin-top:8px"><label>Maximální globální sleva</label>
       <span class="pct-wrap"><input ${CISLO_POLE} step="0.5" style="width:80px;text-align:right" value="${pct(NAST.slevy.maxGlobalni != null ? NAST.slevy.maxGlobalni : 0.30)}" onchange="slMaxGlobalni(this.value)"> %</span></div>

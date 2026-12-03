@@ -84,6 +84,11 @@ test('40 % → ztráta → zamítnuto', vBig.stav === 'zamítnuto' && vBig.podMa
   test('SM8: prázdná kalkulace (cena i náklad 0) není ztráta, náklad bez ceny ano',
     !sl.slevaVyhodnot(0, 0, { procenta: 3, role: 'Obchodník' }, nastVed).ztrata
     && sl.slevaVyhodnot(0, 10, { procenta: 3, role: 'Obchodník' }, nastVed).ztrata);
+  const zt = Math.ceil(sl.slevaMaxProMarzi(zaklad, naklad, 0) * 100) + 2;
+  test('SM8: ztráta — obchodník i vedoucí zamítnuto, administrátor ve stropu automaticky',
+    sl.slevaVyhodnot(zaklad, naklad, { procenta: zt, role: 'Obchodník' }, nastVed).stav === 'zamítnuto'
+    && sl.slevaVyhodnot(zaklad, naklad, { procenta: zt, role: 'Vedoucí' }, nastVed).stav === 'zamítnuto'
+    && sl.slevaVyhodnot(zaklad, naklad, { procenta: zt, role: 'Administrátor' }, nastVed).stav === 'schváleno automaticky');
   test('SM8: výsledek nese pMez a pZtrata', Math.abs(vO.pMez - pMez) < 1e-12 && vO.pZtrata > vO.pMez, JSON.stringify(vO));
 }
 

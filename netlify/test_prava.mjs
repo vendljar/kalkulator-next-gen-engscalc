@@ -1570,12 +1570,30 @@ console.log('\n===== #341 (B71): MINIMÁLNÍ MARŽE U SLEVY HLÍDÁ SERVER =====
   test('SM8: vedoucí slevu pod mezí schválí a server zapíše roli schvalovatele z relace',
     odpV.status === 200 && poV.varianty[0].data.sleva.stav === 'schváleno'
     && poV.varianty[0].data.sleva.schvalilRole === 'Vedoucí', odpV.status + ' ' + JSON.stringify(poV.varianty[0].data.sleva));
+  /* Ztráta (J. V. 3. 12. přes koordinaci): obchodník a vedoucí ne, administrátor smí. */
   const ztrZ = zakazkaCislo('2026 - OPR - CN - 0978');
   ztrZ.varianty[0].data.sleva = { ...auto(ztr) };
-  const odpZ = await post(zakazky, 'http://x/api/zakazky', { zakazka: ztrZ }, cAdmin);
+  const odpZ = await post(zakazky, 'http://x/api/zakazky', { zakazka: ztrZ }, UCTY['Vedoucí'].cookie);
   const teloZ = await odpZ.json();
-  test('SM8: ztrátovou slevu server neuloží ani administrátorovi (403)',
+  test('SM8: ztrátovou slevu „automaticky" vedoucí neuloží ani s neomezeným stropem (403)',
     odpZ.status === 403 && /náklady/.test(teloZ.chyba || ''), odpZ.status + ' ' + JSON.stringify(teloZ));
+  test('SM8: ztrátovou slevu „automaticky" obchodník neuloží (403)',
+    (await post(zakazky, 'http://x/api/zakazky', { zakazka: ztrZ }, cObch)).status === 403);
+  test('SM8: ztrátovou slevu administrátor ve svém stropu uloží (200)',
+    (await post(zakazky, 'http://x/api/zakazky', { zakazka: ztrZ }, cAdmin)).status === 200);
+  const ztrC = zakazkaCislo('2026 - OPR - CN - 0979');
+  ztrC.varianty[0].data.sleva = { ...auto(ztr), stav: 'čeká na schválení', podMezi: true, ztrata: true };
+  await post(zakazky, 'http://x/api/zakazky', { zakazka: ztrC }, cObch);
+  const ztrS = (await (await get(zakazky, 'http://x/api/zakazky?soubor=2026-OPR-CN-0979.json', cAdmin)).json()).zakazka;
+  Object.assign(ztrS.varianty[0].data.sleva, { stav: 'schváleno', schvalenoProc: ztr, schvalil: 'já' });
+  const odpZV = await post(zakazky, 'http://x/api/zakazky', { zakazka: ztrS }, UCTY['Vedoucí'].cookie);
+  const teloZV = await odpZV.json();
+  test('SM8: ztrátovou žádost vedoucí neschválí (403, jen administrátor)',
+    odpZV.status === 403 && /administrátor/.test(teloZV.chyba || ''), odpZV.status + ' ' + JSON.stringify(teloZV));
+  const odpZA = await post(zakazky, 'http://x/api/zakazky', { zakazka: ztrS }, cAdmin);
+  const poZA = (await (await get(zakazky, 'http://x/api/zakazky?soubor=2026-OPR-CN-0979.json', cAdmin)).json()).zakazka;
+  test('SM8: ztrátovou žádost administrátor schválí a server zapíše jeho roli',
+    odpZA.status === 200 && poZA.varianty[0].data.sleva.schvalilRole === 'Administrátor', odpZA.status + ' ' + JSON.stringify(poZA.varianty[0].data.sleva));
   /* Zpět na nastavení sady B2 (minimum vypnuté, ukázkové stropy): další sady
    * ukládají slevu 6 % nad zkušebním ceníkem a prověřují jiné věci než marži. */
   await post(program, 'http://x/api/program',
@@ -3536,7 +3554,7 @@ const REJ_KLICE = ['klic', 'cislo', 'nazevAkce', 'variantaId', 'variantaNazev',
   'cast', 'ridici', 'zamceno', 'upraveno', 'sleva'];
 const REJ_SLEVA = ['procenta', 'role', 'schema', 'poznamka', 'stav', 'schvalil', 'schvalilKdy',
   'schvalenoProc', 'zamitl', 'zamitlKdy', 'zamitnutoProc', 'zamitnutoDuvod',
-  'podMezi'];   // SM8 #864: příznak bez čísla — o žádosti rozhodne jen vedení
+  'podMezi', 'ztrata'];   // SM8 #864: příznaky bez čísla — kdo o žádosti rozhodne
 const naviec = [];
 rejVse.zadosti.forEach((z) => {
   Object.keys(z).forEach(k => { if (!REJ_KLICE.includes(k)) naviec.push(k); });

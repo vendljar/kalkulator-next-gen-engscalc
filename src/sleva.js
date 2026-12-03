@@ -17,11 +17,15 @@ function slevaDefault() {
  * Nově je to hranice, pod kterou o slevě rozhoduje jen vedení (role níže).
  * Tvrdá pojistka zůstává jen pro ztrátu — cena po slevě pod náklady. */
 const SLEVA_ROLE_POD_MEZI = ['Vedoucí', 'Administrátor'];
-/* Marže po slevě pod touto hranicí = „zamítnuto" pro všechny (ztráta).
- * J. V. ji ještě potvrdí — mění se jedním řádkem. */
+/* Marže po slevě pod touto hranicí = ztráta (cena po slevě pod náklady).
+ * Mění se jedním řádkem. */
 const SLEVA_MEZ_ZTRATY = 0;
+/* Ztrátovou slevu smí zadat i schválit jen tyto role (J. V. 3. 12. 2026,
+ * upřesnění přes koordinaci); ostatním je „zamítnuto". */
+const SLEVA_ROLE_ZTRATA = ['Administrátor'];
 
 function slevaRolePodMezi(role) { return SLEVA_ROLE_POD_MEZI.indexOf(role) >= 0; }
+function slevaRoleZtrata(role) { return SLEVA_ROLE_ZTRATA.indexOf(role) >= 0; }
 
 /* Nejvyšší sleva (podíl 0..1), při které marže po slevě vyjde přesně `marze`:
  *   p = 1 − náklad / (cena před slevou × (1 − marze)).
@@ -39,6 +43,7 @@ function slevaMaxProMarzi(zaklad, naklad, marze) {
  *  sleva   = {procenta (v %), role}          nast   = {minMarze, stropy{role:podíl}}
  * stav: '' (bez slevy)
  *     | 'zamítnuto'          … ztráta (marže pod SLEVA_MEZ_ZTRATY) — pro všechny
+ *                              kromě SLEVA_ROLE_ZTRATA (administrátor: jako pod mezí)
  *     | 'čeká na schválení'  … nad strop role, nebo pod mezí marže a zadavatel
  *                              není vedení (pak `podMarzi` = rozhodne jen vedení)
  *     | 'schváleno automaticky' … do stropu role a nad mezí marže; pod mezí
@@ -58,16 +63,17 @@ function slevaVyhodnot(zaklad, naklad, sleva, nast) {
   const ztrata = p > 0 && (cenaPoSleve > 0 ? marzePoSleve < SLEVA_MEZ_ZTRATY - 1e-9 : naklad > 0);
   const nadStrop = p > strop + 1e-9;
   const smiPodMez = slevaRolePodMezi(sleva.role);
+  const smiZtratu = slevaRoleZtrata(sleva.role);
   const pMez = slevaMaxProMarzi(zaklad, naklad, minMarze);
   const pZtrata = slevaMaxProMarzi(zaklad, naklad, SLEVA_MEZ_ZTRATY);
   let stav = '';
   if (p > 0) {
-    if (ztrata) stav = 'zamítnuto';
+    if (ztrata && !smiZtratu) stav = 'zamítnuto';
     else if (nadStrop || (podMarzi && !smiPodMez)) stav = 'čeká na schválení';
     else stav = 'schváleno automaticky';
   }
   return { procenta: p, slevaKc, cenaPoSleve, marzePoSleve, strop, minMarze, podMarzi, nadStrop,
-           ztrata, smiPodMez, pMez, pZtrata, stav };
+           ztrata, smiPodMez, smiZtratu, pMez, pZtrata, stav };
 }
 
 /* Je sleva k propsání do nabídky (tj. schválená)? */
@@ -116,5 +122,5 @@ function stropyMigruj(stropy) {
 
 if (typeof module !== 'undefined')
   module.exports = { slevaDefault, slevaVyhodnot, slevaMaxProMarzi, slevaRolePodMezi,
-                   SLEVA_ROLE_POD_MEZI, SLEVA_MEZ_ZTRATY, slevaPlati, slevaPodil,
+                   SLEVA_ROLE_POD_MEZI, SLEVA_MEZ_ZTRATY, SLEVA_ROLE_ZTRATA, slevaRoleZtrata, slevaPlati, slevaPodil,
                    ROLE_VYCHOZI, ROLE_MIGRACE, roleMigruj, roleMigrujSeznam, stropyMigruj };

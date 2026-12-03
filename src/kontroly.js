@@ -720,12 +720,21 @@ const KONTROLY = [
       const v = slevaVyhodnot(zaklad, naklad, s, nast);
       const schvalena = s.stav === 'schváleno' || s.stav === 'schváleno automaticky';
       /* SM8 #864: ztráta je zamítnutá pro všechny; pod mezí marže rozhoduje vedení. */
+      /* Ztrátu smí jen administrátor (zadat ve stropu, nebo schválit). Jeho
+       * ztrátová sleva se ohlásí upozorněním s vyčíslením; jiná „schválená"
+       * ztráta je rozpor v datech → zábrana. */
+      const ztrataAdmin = s.stav === 'schváleno' ? s.schvalilRole === 'Administrátor'
+        : (s.stav === 'schváleno automaticky' && v.smiZtratu && !v.nadStrop);
+      if (v.ztrata && schvalena && ztrataAdmin)
+        return { text: 'Pozor, sleva schválená administrátorem stlačí cenu pod náklady: ztráta − '
+          + Math.round(-v.cenaPoSleve * v.marzePoSleve).toLocaleString('cs-CZ') + ' Kč (marže '
+          + (Math.round(v.marzePoSleve * 1000) / 10).toLocaleString('cs-CZ') + ' %).' };
       if (v.ztrata && schvalena)
         return { uroven: KONTROLY_UROVEN_ZABRANA, text: 'Sleva je označená jako schválená, ale cena '
-          + 'by klesla pod náklady (ztráta). Dokument nevznikne — slevu snižte.' };
+          + 'by klesla pod náklady (ztráta) a neschválil ji administrátor. Dokument nevznikne — slevu snižte.' };
       if (v.ztrata)
         return { text: 'Sleva je tak velká, že by cena klesla pod náklady (ztráta); '
-          + 'zůstává zamítnutá a do nabídky nevstoupí.' };
+          + 'bez administrátora zůstává zamítnutá a do nabídky nevstoupí.' };
       if (v.podMarzi && !schvalena)
         return { text: 'Marže by klesla pod firemní mez – rozhodne vedoucí nebo administrátor. '
           + 'Dokud sleva schválená není, počítá se nabídka bez ní.' };
@@ -772,12 +781,18 @@ const KONTROLY = [
       const nast = (ctx.nast && ctx.nast.slevy) || {};
       const v = slevaVyhodnot(souhrn.celkem, souhrn.naklad + (souhrn.doprava || 0), s, nast);
       const schvalena = s.stav === 'schváleno' || s.stav === 'schváleno automaticky';
-      if (v.ztrata && schvalena)   // SM8 #864
+      const ztrataAdmin = s.stav === 'schváleno' ? s.schvalilRole === 'Administrátor'   // SM8 #864
+        : (s.stav === 'schváleno automaticky' && v.smiZtratu && !v.nadStrop);
+      if (v.ztrata && schvalena && ztrataAdmin)
+        return { text: 'Pozor, sleva projekce schválená administrátorem stlačí cenu pod náklady: ztráta − '
+          + Math.round(-v.cenaPoSleve * v.marzePoSleve).toLocaleString('cs-CZ') + ' Kč (marže '
+          + (Math.round(v.marzePoSleve * 1000) / 10).toLocaleString('cs-CZ') + ' %).' };
+      if (v.ztrata && schvalena)
         return { uroven: KONTROLY_UROVEN_ZABRANA, text: 'Sleva projekce je označená jako schválená, ale cena '
-          + 'projekčních prací by klesla pod náklady (ztráta). Dokument nevznikne — slevu snižte.' };
+          + 'projekčních prací by klesla pod náklady (ztráta) a neschválil ji administrátor. Dokument nevznikne — slevu snižte.' };
       if (v.ztrata)
         return { text: 'Sleva projekce je tak velká, že by cena projekčních prací klesla pod náklady '
-          + '(ztráta); zůstává zamítnutá a do nabídky nevstoupí.' };
+          + '(ztráta); bez administrátora zůstává zamítnutá a do nabídky nevstoupí.' };
       if (v.podMarzi && !schvalena)
         return { text: 'Marže projekce by klesla pod firemní mez – rozhodne vedoucí nebo administrátor. '
           + 'Dokud sleva schválená není, počítá se nabídka projekce bez ní.' };

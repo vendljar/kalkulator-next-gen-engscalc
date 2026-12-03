@@ -98,6 +98,7 @@ function zadost(zak, klic, v, sl, cast) {
         zamitnutoDuvod: String(sl.zamitnutoDuvod || ''),
         /* SM8 #864: příznak „pod mezí marže" (bez čísla) — o žádosti rozhodne jen vedení. */
         podMezi: !!sl.podMezi,
+        ztrata: !!sl.ztrata,      // jen administrátor
       },
   };
 }

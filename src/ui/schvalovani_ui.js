@@ -107,13 +107,15 @@ function schvRozhodni(id, co, cast) {
   const role = (typeof zobrazeniRole === 'function') ? zobrazeniRole() : 'Obchodník';
   /* SM8 #864: pod mezí marže rozhoduje jen vedení (server to hlídá také). */
   const podMez = schvalovaniKategorie(sl) === 'podMarzi';
-  if (co !== 'vratit' && podMez && !schvalovaniSmiRozhodnout(role, pct, NAST.slevy, true)
+  const ztr = podMez && !!sl.ztrata;          // ztráta: jen administrátor
+  if (co !== 'vratit' && podMez && !schvalovaniSmiRozhodnout(role, pct, NAST.slevy, true, ztr)
       && schvalovaniSmiRozhodnout(role, pct, NAST.slevy)) {
-    hlaska(`Sleva ${pct} % je pod firemní mezí marže – rozhodne vedoucí nebo administrátor.`);
+    hlaska(ztr ? `Sleva ${pct} % by srazila cenu pod náklady – rozhodne jen administrátor.`
+      : `Sleva ${pct} % je pod firemní mezí marže – rozhodne vedoucí nebo administrátor.`);
     return;
   }
-  if (co !== 'vratit' && !schvalovaniSmiRozhodnout(role, pct, NAST.slevy, podMez)) {
-    const kdo = schvalovaniKdoMuze(pct, NAST.slevy, NAST.role, podMez);
+  if (co !== 'vratit' && !schvalovaniSmiRozhodnout(role, pct, NAST.slevy, podMez, ztr)) {
+    const kdo = schvalovaniKdoMuze(pct, NAST.slevy, NAST.role, podMez, ztr);
     hlaska(`Sleva ${pct} % přesahuje strop role „${role}".\n\n`
       + (kdo.length ? 'Rozhodnout o ní může: ' + kdo.join(', ') + '.'
                     : 'Podle nastavení stropů o ní nemůže rozhodnout žádná role – '
@@ -144,6 +146,7 @@ const SCHV_PILL = {
   zamitnuto: ['neg', '✕ zamítnuto'],
   /* SM8 #864: pod mezí marže čeká na vedení; ztráta je zamítnutá výpočtem. */
   podMarzi: ['warn', '⏳ pod mezí marže – jen vedoucí nebo administrátor'],
+  podMarziZtrata: ['neg', '⏳ ztráta – rozhodne jen administrátor'],
   ztrata: ['neg', '✕ ztráta – cena pod náklady'],
   bez: ['mut', 'bez slevy'],
 };
@@ -155,11 +158,12 @@ function schvPct(x) { return (Math.round(x * 10000) / 100).toLocaleString('cs-CZ
  * obchodníka jsou to hlavní, o čem se rozhoduje, a schovávat je za najetí
  * myší by znamenalo, že je nikdo nepřečte. */
 function schvRadek(z, muzeVidetMarzi) {
-  const [pillCls, pillTxt] = SCHV_PILL[z.kategorie] || ['mut', z.kategorie];
-  const role = (typeof zobrazeniRole === 'function') ? zobrazeniRole() : 'Obchodník';
   const podMez = z.kategorie === 'podMarzi';
+  const ztr = podMez && !!z.ztrata;
+  const [pillCls, pillTxt] = SCHV_PILL[ztr ? 'podMarziZtrata' : z.kategorie] || ['mut', z.kategorie];
+  const role = (typeof zobrazeniRole === 'function') ? zobrazeniRole() : 'Obchodník';
   const smiTeď = schvSmiRozhodovat() && !z.zamceno && z.kategorie !== 'ztrata'
-    && schvalovaniSmiRozhodnout(role, z.procenta, NAST.slevy, podMez);
+    && schvalovaniSmiRozhodnout(role, z.procenta, NAST.slevy, podMez, ztr);
 
   const tlacitka = [];
   if (smiTeď) {
@@ -177,7 +181,8 @@ function schvRadek(z, muzeVidetMarzi) {
   let proc = '';
   if (!smiTeď) {
     if (z.zamceno) proc = 'Varianta je uzamčená jako odeslaná nabídka – rozhodnutí už nelze měnit.';
-    else if (z.kategorie === 'ztrata') proc = 'Sleva by srazila cenu pod náklady – schválit ji nelze nikým.';
+    else if (z.kategorie === 'ztrata') proc = 'Sleva by srazila cenu pod náklady – zadat nebo schválit ji smí jen administrátor.';
+    else if (ztr) proc = 'Cena by klesla pod náklady – rozhodne jen administrátor.';
     else if (!schvSmiRozhodovat()) proc = 'O slevách rozhoduje vedoucí nebo administrátor.';
     else if (podMez && schvalovaniSmiRozhodnout(role, z.procenta, NAST.slevy))
       proc = 'Marže by klesla pod mez – rozhodne vedoucí nebo administrátor.';
@@ -200,11 +205,13 @@ function schvRadek(z, muzeVidetMarzi) {
     podrobnosti.push('Zamítl: <b>' + esc(z.zamitl) + '</b>'
       + (z.zamitlKdy ? ' · ' + new Date(z.zamitlKdy).toLocaleString('cs-CZ') : '')
       + (z.zamitnutoDuvod ? ' – ' + esc(z.zamitnutoDuvod) : ''));
-  if (z.kategorie === 'podMarzi')
+  if (ztr)
+    podrobnosti.push('Cena po slevě by byla pod náklady (ztráta) – rozhodne jen administrátor.');
+  else if (z.kategorie === 'podMarzi')
     podrobnosti.push('Marže by klesla pod ' + (z.minMarze != null ? schvPct(z.minMarze) : 'firemní mez')
       + ' – rozhodne vedoucí nebo administrátor.');
   if (z.kategorie === 'ztrata')
-    podrobnosti.push('Cena po slevě by byla pod náklady (ztráta). Schválit ji nelze nikým.');
+    podrobnosti.push('Cena po slevě by byla pod náklady (ztráta). Zadat nebo schválit ji smí jen administrátor.');
   if (!z.spocteno)
     podrobnosti.push('Výpočet ' + (z.cast === 'proj' ? 'projekce' : 'OCK')
       + ' této varianty se nepodařil – dopad slevy v Kč proto nelze ukázat.');

@@ -623,7 +623,7 @@
           ]
         },
         { "typ": "text", "text": "Strop role *Obchodník* je ve výchozím nastavení **5 %**, *Vedoucí* **15 %**; nastavuje je administrátor, takže se čísla u vás mohou lišit." },
-        { "typ": "text", "text": "**Mez marže (od 3. 12. 2026).** Administrátor nastavuje v *Nastavení → Slevy* minimální marži po slevě (např. 8 %). Není to zákaz, ale hranice: sleva, po které by marže klesla pod ni, **čeká na schválení vedoucího nebo administrátora** — i když je ve stropu vaší role a i kdyby jiný kolega měl právo schvalovat slevy nad strop. Zadá-li takovou slevu sám vedoucí nebo administrátor ve stropu své role, projde automaticky. Barevný pás pod polem Sleva ukazuje zóny: *projde sama* (zelená), *ke schválení* (oranžová), *jen vedoucí nebo administrátor* (červená) a *ztráta* (šedá). V tabulce dopadu je řádek **Sleva, při které marže klesne na 8 %**." },
+        { "typ": "text", "text": "**Mez marže (od 3. 12. 2026).** Administrátor nastavuje v *Nastavení → Slevy* minimální marži po slevě (např. 8 %). Není to zákaz, ale hranice: sleva, po které by marže klesla pod ni, **čeká na schválení vedoucího nebo administrátora** — i když je ve stropu vaší role a i kdyby jiný kolega měl právo schvalovat slevy nad strop. Zadá-li takovou slevu sám vedoucí nebo administrátor ve stropu své role, projde automaticky. Barevný pás pod polem Sleva ukazuje zóny: *projde sama* (zelená), *ke schválení* (oranžová), *jen vedoucí nebo administrátor* (červená) a *ztráta* (šedá). V tabulce dopadu je řádek **Sleva, při které marže klesne na 8 %**. Slevu, po které by cena klesla pod náklady (ztráta), smí zadat nebo schválit jen administrátor; karta pak červeně ukáže řádek **Ztráta: − X Kč (marže −Y %)** a kontrola před tiskem na ni upozorní." },
         {
           "typ": "kroky", "nadpis": "Postup: zadat slevu",
           "polozky": [
@@ -641,7 +641,7 @@
             { "pojem": "Schváleno", "vyklad": "Nese jméno toho, kdo ji odklepl, a čas." },
             { "pojem": "Zamítnuto", "vyklad": "Nese jméno a zpravidla i důvod." },
             { "pojem": "Pod mezí marže", "vyklad": "Žádost čeká, ale rozhodnout o ní smí jen vedoucí nebo administrátor. Karta píše „Marže by klesla pod 8 % – rozhodne vedoucí nebo administrátor“." },
-            { "pojem": "Ztráta", "vyklad": "Jiná liga: cena po slevě by byla pod náklady. Takovou slevu neschválí nikdo, ani administrátor. Řešení je jediné — slevu snížit." }
+            { "pojem": "Ztráta", "vyklad": "Jiná liga: cena po slevě by byla pod náklady. Obchodníkovi i vedoucímu je taková sleva zamítnutá; zadat nebo schválit ji smí jen administrátor. Jinak je řešení jediné — slevu snížit." }
           ]
         },
         { "typ": "text", "text": "Tři věci, které vám ušetří telefonáty. **Rozhodnutí je podepsané** jménem a časem, takže se zpětně pozná, kdo slevu pustil. **Rozhodnutí platí na to procento, o kterém se rozhodovalo** — když po schválení slevu zvednete třeba z 6 na 9 %, žádost se vrátí do stavu *čeká* a staré razítko se smaže; snížit slevu po schválení můžete bez nového kolečka. A **uzamčená nabídka se už nepřepočítává**: co odešlo zákazníkovi, je doklad." },

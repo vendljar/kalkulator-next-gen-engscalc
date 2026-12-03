@@ -104,9 +104,17 @@ test('SM8: sleva obchodníka pod mezí marže čeká s příznakem (kategorie po
 slevaVar(v1, POD_MARZI, 'Administrátor'); prepocti(v1);
 test('SM8: administrátor pod mezí ve svém stropu → schváleno automaticky',
   schvalovaniKategorie(v1.data.sleva) === 'auto', JSON.stringify(v1.data.sleva));
-slevaVar(v1, ZTRATA, 'Administrátor'); prepocti(v1);
-test('SM8: ztráta (cena pod náklady) je zamítnutá výpočtem i administrátorovi',
+/* Ztráta (J. V. 3. 12. přes koordinaci): zamítnuto obchodníkovi i vedoucímu,
+ * administrátor ji smí zadat i schválit. */
+slevaVar(v1, ZTRATA, 'Obchodník'); prepocti(v1);
+test('SM8: ztráta od obchodníka je zamítnutá výpočtem',
   v1.data.sleva.stav === SCHV_ZAMITNUTO && schvalovaniKategorie(v1.data.sleva) === 'ztrata', JSON.stringify(v1.data.sleva));
+slevaVar(v1, ZTRATA, 'Vedoucí'); prepocti(v1);
+test('SM8: ztráta od vedoucího je zamítnutá výpočtem',
+  v1.data.sleva.stav === SCHV_ZAMITNUTO && schvalovaniKategorie(v1.data.sleva) === 'ztrata', JSON.stringify(v1.data.sleva));
+slevaVar(v1, ZTRATA, 'Administrátor'); prepocti(v1);
+test('SM8: ztrátu zadanou administrátorem ve stropu → automaticky, s příznakem ztráty',
+  v1.data.sleva.stav === SCHV_AUTO && v1.data.sleva.ztrata === true, JSON.stringify(v1.data.sleva));
 
 /* ---------- 2) kdo smí rozhodnout ---------- */
 
@@ -455,8 +463,32 @@ console.log('\n--- SM8 #864: mez marže ---');
     slevaVyhodnot(ZAKLAD, NAKLAD, { procenta: PM, role: 'Vedoucí' }, stropyVse).stav === SCHV_AUTO);
   test('SM8: vedoucí pod mezí nad svým stropem → čeká',
     slevaVyhodnot(ZAKLAD, NAKLAD, { procenta: PM, role: 'Vedoucí' }, NAST).stav === SCHV_CEKA);
-  test('SM8: ztráta → zamítnuto i administrátorovi',
-    slevaVyhodnot(ZAKLAD, NAKLAD, { procenta: ZTRATA, role: 'Administrátor' }, NAST).stav === SCHV_ZAMITNUTO);
+  test('SM8: ztráta → zamítnuto obchodníkovi i vedoucímu (i s neomezeným stropem)',
+    slevaVyhodnot(ZAKLAD, NAKLAD, { procenta: ZTRATA, role: 'Obchodník' }, stropyVse).stav === SCHV_ZAMITNUTO
+    && slevaVyhodnot(ZAKLAD, NAKLAD, { procenta: ZTRATA, role: 'Vedoucí' }, stropyVse).stav === SCHV_ZAMITNUTO);
+  test('SM8: ztráta administrátora ve stropu → automaticky',
+    slevaVyhodnot(ZAKLAD, NAKLAD, { procenta: ZTRATA, role: 'Administrátor' }, NAST).stav === SCHV_AUTO);
+  const admStrop = { ...NAST, stropy: { ...NAST.stropy, 'Administrátor': 0.01 } };
+  test('SM8: ztráta administrátora nad jeho stropem → čeká',
+    slevaVyhodnot(ZAKLAD, NAKLAD, { procenta: ZTRATA, role: 'Administrátor' }, admStrop).stav === SCHV_CEKA);
+  test('SM8: o ztrátě rozhodne jen administrátor (kdoMuze)',
+    schvalovaniKdoMuze(ZTRATA, stropyVse, ['Obchodník', 'Vedoucí', 'Administrátor'], true, true).join(',') === 'Administrátor'
+    && schvalovaniSmiRozhodnout('Vedoucí', ZTRATA, stropyVse, true, true) === false);
+  /* schválení ztráty drží jen od administrátora */
+  const sz = Object.assign(slevaDefault(), { procenta: ZTRATA, role: 'Obchodník', stav: SCHV_SCHVALENO,
+    schvalenoProc: ZTRATA, schvalil: 'A', schvalilRole: 'Administrátor' });
+  schvalovaniPrepocti(sz, slevaVyhodnot(ZAKLAD, NAKLAD, sz, NAST));
+  test('SM8: schválení ztráty administrátorem přežije přepočet a platí',
+    sz.stav === SCHV_SCHVALENO && slevaPlati(sz) && sz.ztrata === true, JSON.stringify(sz));
+  const szv = Object.assign(slevaDefault(), { procenta: ZTRATA, role: 'Obchodník', stav: SCHV_SCHVALENO,
+    schvalenoProc: ZTRATA, schvalil: 'V', schvalilRole: 'Vedoucí' });
+  schvalovaniPrepocti(szv, slevaVyhodnot(ZAKLAD, NAKLAD, szv, NAST));
+  test('SM8: schválení ztráty vedoucím (marže klesla) neplatí → zamítnuto výpočtem',
+    szv.stav === SCHV_ZAMITNUTO && !slevaPlati(szv) && schvalovaniKategorie(szv) === 'ztrata', JSON.stringify(szv));
+  const sza = Object.assign(slevaDefault(), { procenta: ZTRATA, role: 'Administrátor' });
+  schvalovaniPrepocti(sza, slevaVyhodnot(ZAKLAD, NAKLAD, sza, admStrop));
+  test('SM8: ztráta administrátora nad stropem čeká s příznaky ztráty (kategorie podMarzi)',
+    sza.stav === SCHV_CEKA && sza.ztrata === true && schvalovaniKategorie(sza) === 'podMarzi', JSON.stringify(sza));
 
   /* schválení pod mezí drží jen od vedení */
   const s1 = Object.assign(slevaDefault(), { procenta: PM, role: 'Obchodník' });
@@ -533,10 +565,27 @@ console.log('\n--- SM8 #864: mez marže ---');
     schvalil: 'V', schvalilRole: 'Vedoucí' }), JEKLY, NAST);
   test('SM8 server: schválení vedoucím pod mezí projde', m.ok === true, JSON.stringify(m));
   m = schvalovaniServerMarze(null, zakMarze(AUTO(ZTRATA, 'Administrátor')), JEKLY, NAST);
-  test('SM8 server: ztráta neprojde ani administrátorovi', m.ok === false && /náklady/.test(m.chyba), JSON.stringify(m));
+  test('SM8 server: ztrátu „automaticky" administrátor ve stropu uloží', m.ok === true, JSON.stringify(m));
+  m = schvalovaniServerMarze(null, zakMarze(AUTO(ZTRATA, 'Vedoucí')), JEKLY, stropyVse);
+  test('SM8 server: ztrátu „automaticky" vedoucí neuloží ani s neomezeným stropem', m.ok === false && /náklady/.test(m.chyba), JSON.stringify(m));
+  m = schvalovaniServerMarze(null, zakMarze(AUTO(ZTRATA, 'Obchodník')), JEKLY, stropyVse);
+  test('SM8 server: ztrátu „automaticky" obchodník neuloží', m.ok === false && /náklady/.test(m.chyba), JSON.stringify(m));
   m = schvalovaniServerMarze(null, zakMarze({ procenta: ZTRATA, role: 'Obchodník', stav: SCHV_SCHVALENO, schvalenoProc: ZTRATA,
-    schvalil: 'A', schvalilRole: 'Administrátor' }), JEKLY, { ...NAST, minMarze: 0 });
-  test('SM8 server: ztráta se hlídá i bez nastavené meze marže', m.ok === false, JSON.stringify(m));
+    schvalil: 'A', schvalilRole: 'Administrátor' }), JEKLY, NAST);
+  test('SM8 server: ztráta schválená administrátorem projde', m.ok === true, JSON.stringify(m));
+  m = schvalovaniServerMarze(null, zakMarze({ procenta: ZTRATA, role: 'Obchodník', stav: SCHV_SCHVALENO, schvalenoProc: ZTRATA,
+    schvalil: 'V', schvalilRole: 'Vedoucí' }), JEKLY, { ...NAST, minMarze: 0 });
+  test('SM8 server: ztráta schválená vedoucím neprojde (i bez nastavené meze marže)', m.ok === false, JSON.stringify(m));
+  /* rozhodnutí o ztrátě na serveru jen administrátor */
+  const ztr = () => ({ pod: true, ztrata: true });
+  r = schvalovaniServerKontrola(null, zakSe(podvrh(ZTRATA)), VED, stropyVse, ztr);
+  test('SM8 server: vedoucí ztrátovou slevu neschválí (403)', r.ok === false && /administrátor/.test(r.chyba), JSON.stringify(r));
+  r = schvalovaniServerKontrola(null, zakSe(podvrh(ZTRATA)), OBCH, stropyVse, ztr);
+  test('SM8 server: obchodník ztrátovou slevu neschválí (403)', r.ok === false, JSON.stringify(r));
+  const zza = zakSe(podvrh(ZTRATA));
+  r = schvalovaniServerKontrola(null, zza, ADM, NAST, ztr);
+  test('SM8 server: administrátor ztrátovou slevu schválí, role razítka z relace',
+    r.ok === true && zza.varianty[0].data.sleva.schvalilRole === 'Administrátor', JSON.stringify(r));
   const zm = zakMarze(AUTO(PM));
   test('SM8 server: schvalovaniPodMezi pozná slevu pod mezí',
     schvalovaniPodMezi(zm.varianty[0], JEKLY, 'ock', NAST) === true

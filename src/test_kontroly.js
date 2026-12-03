@@ -738,6 +738,18 @@ test('nekompletní kontext nic neshodí a nálezy dorazí',
   test('SM8: ztrátová sleva → „ztráta", zamítnutá', !!n3 && /ztráta/.test(n3.text) && !k3.kodyBrani.includes('sleva'), n3 && n3.text);
   const k4 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: ztr, role: 'Administrátor', stav: 'schváleno' }); }));
   test('SM8: „schválená" ztrátová sleva zastaví dokument', k4.kodyBrani.includes('sleva'), JSON.stringify(k4.kodyBrani));
+  /* Ztráta a tři role (J. V. 3. 12. přes koordinaci). */
+  const k5 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: ztr, stav: 'schváleno', schvalenoProc: ztr,
+    schvalil: 'A', schvalilRole: 'Administrátor' }); }));
+  const n5 = k5.nalezy.find(n => n.kod === 'sleva');
+  test('SM8: ztráta schválená administrátorem → upozornění s vyčíslením, dokument nezastaví',
+    !!n5 && /ztráta − [\d\s ]+ Kč \(marže −?-?[\d,]+ %\)/.test(n5.text) && !k5.kodyBrani.includes('sleva'), n5 && n5.text);
+  const k6 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: ztr, stav: 'schváleno', schvalenoProc: ztr,
+    schvalil: 'V', schvalilRole: 'Vedoucí' }); }));
+  test('SM8: ztráta „schválená" vedoucím zastaví dokument', k6.kodyBrani.includes('sleva'), JSON.stringify(k6.kodyBrani));
+  const k7 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: ztr, stav: 'zamítnuto', role: 'Vedoucí' }); }));
+  test('SM8: ztráta vedoucího je zamítnutá (upozornění, bez zábrany)',
+    k7.nalezy.some(n => n.kod === 'sleva' && /ztráta/.test(n.text)) && !k7.kodyBrani.includes('sleva'));
 }
 
 console.log(`\n${ok} prošlo, ${fail} selhalo`);

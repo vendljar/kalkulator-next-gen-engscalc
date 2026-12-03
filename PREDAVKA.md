@@ -27,8 +27,9 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
   `schvalilRole`, bod 5), server (`zakazka_kontrola.mjs` podMez, rejstřík `podMezi`), UI karty, Schvalování, kontroly,
   Nastavení, příručky, testy s pojistkou, mutace SM8 (12).
 - Stav: kolo `--bez-mutaci --zmenene origin/test --proti origin/test` (výsledek v CHANGELOG a zprávě koordinaci).
-- Další krok: revize poradce Fable (cenová oblast) → koordinace sloučí. J. V. potvrdí pojistku ztráty 0 %
-  (`SLEVA_MEZ_ZTRATY`) a otázku: pod mezí smí vedoucí schválit jen do svého stropu (doporučeno ANO, tak je to udělané).
+- Ztráta podle upřesnění J. V. 3. 12. (koordinace): obchodník/vedoucí zamítnuto, administrátor smí zadat i schválit.
+- Další krok: revize poradce Fable (cenová oblast) → koordinace sloučí. Otázka J. V.: pod mezí smí vedoucí schválit
+  jen do svého stropu (doporučeno ANO, tak je to udělané).
 
 ## Čeká na J. V.
 

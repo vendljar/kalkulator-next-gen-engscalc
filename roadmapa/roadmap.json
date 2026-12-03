@@ -10680,10 +10680,10 @@
       "slozitost": "M",
       "dopadCena": "ne",
       "nazev": "Minimální marže po slevě jako hranice schvalování (pod ní rozhoduje jen vedoucí nebo administrátor; tvrdá pojistka jen pro ztrátu)",
-      "proc": "Rozhodnutí J. V. 3. 12. 2026: NAST.slevy.minMarze přestává být tvrdou mezí. Pod mezí sleva čeká na vedení (i server), vedení ve stropu → auto, ztráta (marže < 0 %) zamítnuto pro všechny. Karta slevy: p8 u pole, pás zón, řádek dopadu, hláška. Ceny se nemění (porovnání SHODA).",
+      "proc": "Rozhodnutí J. V. 3. 12. 2026: NAST.slevy.minMarze přestává být tvrdou mezí. Pod mezí sleva čeká na vedení (i server), vedení ve stropu → auto, ztráta (marže < 0 %) zamítnuto obchodníkovi a vedoucímu, administrátor smí. Karta slevy: p8 u pole, pás zón, řádek dopadu, hláška. Ceny se nemění (porovnání SHODA).",
       "kde": "src/sleva.js, src/schvalovani.js, src/ui/common.js, src/ui/schvalovani_ui.js, src/kontroly.js, src/ui/nastaveni_ui.js, netlify/lib/zakazka_kontrola.mjs",
       "vetev": "claude/sm8-sleva-marze",
-      "cekaNa": "koordinace: revize poradce Fable a sloučení; J. V. potvrdí pojistku ztráty 0 %"
+      "cekaNa": "koordinace: revize poradce Fable a sloučení"
     }
   ],
   "meta": {
