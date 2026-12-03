@@ -8,13 +8,18 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v2.12.5** (`b044a326`, 2. 12. 2026) |
-| testovací web (`test`) | **v2.12.5** (`b044a326`, 2. 12. 2026) |
+| testovací web (`test`) | **v3.12.2** (`d6066766`, 3. 12. 2026) |
 
-Test je proti main napřed o 0 commitů.
+Test je proti main napřed o 11 commitů.
 
 ## V testu, ještě ne v main
 
-Nic — test a main nesou stejné položky evidence.
+| # | typ | co | verze |
+|---|---|---|---|
+| #860 (dřív MD4-N1) | nález | Po KLP si odporují texty o kontaktech dealu vítěze: potvrzení prodeje (přepíše zápis prodeje) × blok po zápisu organizace a protokol (dopln… | v3.12.1 |
+| #856 | úkol | Kolo dávky tiše přeskočí testy v prohlížeči, když kontrola verze selže před sestavením (chybí dist/) | v3.12.1 |
+| #851 (dřív K72-N1) | nález | Protokol zápisu prodeje u zakázky jen PROJ nese „varianta 2026 - OPR - CN - “ (předloha OCK) místo čísla PROJ | v3.12.1 |
+| #850 | úkol | Číslo nabídky a SoD z čísla dealu Pipedrive (OPR-CN-444 / OVP-CN-445 / SOD-OPR-CN-444 / OBJ-OVP-CN-445) | v3.12.2 |
 
 ## Otevřené vady s dopadem na cenu
 
