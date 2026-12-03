@@ -52,7 +52,7 @@ t "kolo --jen build --zmenene HEAD → kroky obsahují mutace-jadro i mutace-ser
 t "kolo jen mutace --zmenene HEAD bez změny → kód 0, ZELENÁ ČÁST (jen změněné soubory proti HEAD), ne VŠE ZELENÉ" "$([ "$k" = 0 ] && ma "$TMP/o7" 'Výsledek: ZELENÁ ČÁST (mutace: jen změněné soubory proti HEAD)' && ! ma "$TMP/o7" 'VŠE ZELENÉ' && echo 0 || echo 1)" "$TMP/o7"
 t "souhrn kola: řádky mutací „chycených 0 z 0 (změněné proti HEAD: 0 z …)“" "$(grep '✓ mutace jádra' "$TMP/o7" | grep -q 'chycených 0 z 0 (změněné proti HEAD: 0 z' && grep '✓ mutace serveru' "$TMP/o7" | grep -q 'chycených 0 z 0' && echo 0 || echo 1)" "$TMP/o7"
 
-# --- 5) MD5 (#870): KNG_MUTACE_ZMENENE dostanou jen kroky mutací, ne krok sad.
+# --- 5) MD5 (#871): KNG_MUTACE_ZMENENE dostanou jen kroky mutací, ne krok sad.
 # Dřív ji kolo exportovalo hned po volbách a testy mutačního nástroje v sadách
 # (netlify/test_mutace.mjs, test_mutace_mapa.mjs) padaly (25/20 FAIL).
 # Podvržený spust_testy.sh v klonu jen vypíše, co zdědil.

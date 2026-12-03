@@ -116,7 +116,7 @@ chce() { case ",$KROKY," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
 # Z1d (MD4, 2. 12. 2026): mutace jen ve změněných souborech. Ref se ověří
 # hned (překlep nesmí doběhnout do kroku mutací po dvaceti minutách sad)
 # a předá se oběma mutačním skriptům prostředím (KNG_MUTACE_ZMENENE).
-# MD5 (#870, 3. 12. 2026): KNG_MUTACE_ZMENENE se NEexportuje do celého kola —
+# MD5 (#871, 3. 12. 2026): KNG_MUTACE_ZMENENE se NEexportuje do celého kola —
 # zděděná proměnná rozbila testy mutačního nástroje v kroku sad (test_mutace,
 # test_mutace_mapa). Dostanou ji jen kroky mutací (mutace_jadro, mutace_server);
 # hodnota zadaná prostředím se převezme stejně jako volba --zmenene.

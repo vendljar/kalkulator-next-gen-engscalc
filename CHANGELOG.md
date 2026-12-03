@@ -8,7 +8,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
-## MD5 (verzi přidělí koordinace) — #866, #868, #870, větev claude/md5-drobnosti
+## MD5 (verzi přidělí koordinace) — #866, #868, #871, větev claude/md5-drobnosti
 
 - **Dvě kalkulace na jeden deal (#866, alias I1 revize KLP2):** přečíslování kalkulace (např. z webhooku na starou ruční
   řadu) se ukládá jako nový záznam a nesl si `pdDealId` téhož dealu. Server teď takové uložení odmítne (409
@@ -18,10 +18,45 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   v hlavičce PROJ) nejsou pro ostatní role v Přehledu cenových nabídek, v okně Načíst zakázku / Zakázky online ani
   v nabídce zákazníků; přímý odkaz jim vrátí „Kalkulaci TEST (číslo TEST-…) otevře jen administrátor.“ (403).
   Testovací web je ukazuje všem.
-- **Kolo s `--zmenene` (#870, svěřené MD5-1):** `KNG_MUTACE_ZMENENE` dostanou jen kroky mutací; testy mutačního
+- **Kolo s `--zmenene` (#871, svěřené MD5-1):** `KNG_MUTACE_ZMENENE` dostanou jen kroky mutací; testy mutačního
   nástroje v kroku sad už nepadají.
 - Testy: `netlify/test_868_test_jen_admin.mjs` (15), `test_nav_bc.mjs` +8, `test_kolo_zmenene.sh` +3; upravené
   `test_mutace.mjs`, `test_nav_a_navazani.mjs`, `test_c5_test_sada.mjs`. Mutace [MD5] server 6.
+
+## v3.12.8 — PN1 #857 — „Pipedrive – nepřeneseno“: záznam u zakázky a v připomínkách, větev claude/pn1-nepreneseno
+
+Rozhodnutí J. V. 2. 12. 2026 O1–O8, návrh `podklady/navrhy/NAVRH_PN_NEPRENESENO_2026-12-02.md` (revize FABLE 2 P1–P8, U1–U4).
+Cena ani dokument se nemění (porovnání sestavení SHODA). Platí jen se zapnutým zápisem do Pipedrive (O2) — na main je vypnutý.
+
+- **Záznam „Pipedrive – nepřeneseno“ u zakázky (zdroj pravdy, `zak.pdNeprenes`, píše jen server):** zakázka, varianta,
+  číslo z papíru, deal, kdo, kdy, druh zápisu, klíče polí, chyba (pevná věta), počet pokusů; nejvýš 20 na zakázku,
+  jeden otevřený na druh × variantu × zámek. **Zrcadlo** v databázi připomínek (typ `pipedrive`, autor `system`,
+  pevný text bez cen): obchodník vidí svoje (`/api/pripominky` → `nepreneseno`), vedoucí a administrátor všechna;
+  ke koordinaci nikdy. Dohráno → hotovo, zrušeno → zamítnuto.
+- **Spouštěče:** tisk CN bez dealu (bez volby nebo „deal doplním později“ = záznam, „zakázka deal mít nebude“ = jen
+  stopa; volbu server převezme jen u nového zámku — U1), prodej bez dealu, výpadek / časový limit / odmítnutí při
+  zápisu odeslání, prodeje a organizace vítěze, částečný zápis (poznámka nebo Word), kontakty vítěze (O7), vrácená
+  fáze, nezapsaný odkaz z webhooku (O6), a po 30 min odvozeně „nerozhodnuto“ (O1, O8) a „ověření fáze nedoběhlo“ —
+  ty se při čtení jen spočítají a záznamem se stanou při uložení (P2); „kdo“ = tiskař / prodávající (U2), čas serveru (U3).
+- **Úspěšný zápis záznam sám uzavře** (server, P5). Přepojení na jiný deal zruší záznamy starého dealu, pro nový
+  běží lhůta znovu (U4). Zastaralé (zámek odemčen, varianta smazaná, prodej odemčen) zruší server s pevným důvodem.
+- **„Nezapisovat“ (O4):** nová akce `/api/pd/odeslani` `odmitnout` — jen stopa kdo/kdy, záznam nevznikne.
+- **Nová funkce `/api/pd/neprenes`:** seznam (jen čtení; obchodník své zakázky, vedoucí a administrátor všechny;
+  i zrcadla smazaných zakázek) a zrušení (vedoucí / administrátor, důvod 10–300 znaků).
+- **Nic z toho nebrzdí uložení, tisk ani zápis (P1):** chyba PN = věta v protokolu, zrcadlo s mezí 300 ms se dorovná
+  při dalším zápisu. Rejstřík nese značku `pn { otevrene, kandidat }` jen u zakázky se záznamem.
+- **Opravy po revizi FABLE 4 (N1–N7):** jeden indexový dokument zrcadel na zakázku — uložení beze změny PN čte úložiště
+  připomínek jednou (N1); index před připomínkou, pád mezi zápisy nezaloží osiřelé zrcadlo (N2); počítadlo otevřených
+  se na stropu přepočítá (N3); `pn_od` v paměti instance, první čtení s mezí 300 ms (N4); nabídka jen pro dalšího
+  zákazníka nezakládá záznam, věta zastavení pevná (N5); Word „zahájený“ po 30 min = částečný zápis (N6); zrušení
+  vazby s vlastním důvodem, správce má zrcadla zvlášť (`nepreneseno`) a nezvyšují mu počty (N7).
+- Rozhraní (volba O5 při tisku, informační okno, filtr v připomínkách, „Dohrát do Pipedrive“) je **PN2** (#870).
+- Mez „B???“ (PN1) v `BEZPECNOST_MEZE.md` — **ke schválení J. V.** před zapnutím Pipedrive na main.
+- Testy: `netlify/test_pn_neprenes.mjs` (70), `src/test_pn_neprenes.js` (73); `test_prava.mjs` (+2 řádky matice), `test_zalohy.mjs`
+  (pn_od výjimka k vědomí J. V.), příručka (API, úložiště). Mutace [PN] jádro 21, server 22 (výsledek níž).
+- Kolo `--bez-mutaci --proti origin/test`: VŠE ZELENÉ — sady 611/0, hodiny 502/0, prohlížeč 109/0 (5 bez KNG_PODKLADY),
+  statické 15/15, porovnání SHODA 401/401.
+  Upravené mutace kvůli posunu kódu: [PO] výhradní úsek, [VZ E0] vypínač, [PR] koordinace, [PD3] #826.
 
 ## v3.12.7 — KLP2 — #850 N1–N3, NAV-B, K73-N1 (#858), K73-N2 (#859), větev claude/klp2
 

@@ -22,7 +22,7 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 ## Dávka MD5 (`claude/md5-drobnosti` nad `claude/klp2` + integrace v3.12.7, 3. 12. 2026, verzi přidělí koordinace)
 
-- **#870** (svěřené MD5-1): kolo předá `KNG_MUTACE_ZMENENE` jen krokům mutací; `test_mutace.mjs` ji vynuluje. `--zmenene` v kole dávky jde použít.
+- **#871** (svěřené MD5-1; #870 obsadila PN2): kolo předá `KNG_MUTACE_ZMENENE` jen krokům mutací; `test_mutace.mjs` ji vynuluje. `--zmenene` v kole dávky jde použít.
 - **#866** (alias I1 revize KLP2): `/api/zakazky` odmítne 409 `dealObsazeny` kalkulaci, která si nově nese deal držený jinou kalkulací (rejstřík deal → soubor) — přečíslování na nový soubor. Všechny role.
 - **#868**: kalkulace TEST (číslo `TEST-…`) v rejstříku a přímým odkazem jen administrátor na ostrém webu (403 `testJenAdmin`); testovací web vidí každý.
 - Nález v KLP2 (502 při výpadku Pipedrive u prvního uložení s dealem) vyřešila v3.12.7 (čte jen TEST / testovací web / změnu dealu); úpravy testů VSD/VZ z MD5 nahrazeny verzí z integrace, svěřené MD5-2 bezpředmětné.
