@@ -33,6 +33,18 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
   porovnání SHODA 401/401 (bez --ocekavane). Kolo 3 našlo 3 nechycené mutace ([NAVBC] C, [VZ E2] ×2) → testy zpřísněny;
   test_mutace_mapa nedědí KNG_MUTACE_ZMENENE. Zpráva koordinaci odeslána; čeká revize Fable a sloučení.
 
+## Dávka OP30 #853 (`claude/op30-oprava-tisku` nad `claude/klp2`, 3. 12. 2026, verzi přidělí koordinace)
+
+- Hotovo: oprava odeslané nabídky autorem do 30 min od PRVNÍHO tisku (čas serveru `zamek.prijato`, tisk lhůtu
+  neprodlouží; ne prodaná, ne po SoD; jedno odemčení s důvodem; číslo zůstává). Stopa `odemceni[]` (op30, lhutaOd,
+  kopie zámku) píše server. Pruh „Opravit nabídku — zbývá N min“ + varování J. V. Pipedrive: náhled a Word znovu,
+  poznámka „Opraveno v lhůtě 30 min“, smaže se jen Word nahraný kalkulátorem (mez **B290 ke schválení J. V.**).
+- Návrh `podklady/navrhy/NAVRH_OP30_2026-12-03.md` (otázky O1–O3). Testy `netlify/test_op30_oprava.mjs` 45/45,
+  `src/test_op30_zamek.js` 31/31 (pojistka: nad klp2 selžou); mutace [OP30] server 17/17, jádro 9/9.
+- Nález mimo OP30: `netlify/test_vsd_pd_poznamka.mjs` padá 4× už na `claude/klp2` (pravidlo TEST čte deal při
+  uložení → výpadek Pipedrive = 502 místo uložení s varováním). Hlášeno koordinaci.
+- Další krok: revize poradce, sloučení integrace (až v ní bude KLP2), kolo `--bez-mutaci --proti origin/test`.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

@@ -8,6 +8,20 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## OP30 #853 (verzi přidělí koordinace) — oprava vytištěné nabídky do 30 min, větev claude/op30-oprava-tisku
+
+- **Oprava odeslané nabídky autorem (J. V. 1. 12. 2026, cesta B):** zámek vzniká dál hned při tisku. Autor zakázky ji
+  smí sám odemknout do 30 minut od PRVNÍHO tisku (čas serveru), opakovaně, ale jen v té lhůtě; nový tisk lhůtu
+  neprodlouží. Nikdy u prodané nabídky ani po tisku SoD. Číslo nabídky zůstává stejné. Pruh **Opravit nabídku —
+  zbývá N min** u odeslané nabídky s varováním „Pokud už nabídka odešla zákazníkovi, vytvořte novou variantu.“
+  Odemčení se hned uloží; server ho odmítne po lhůtě, cizímu obchodníkovi, vedoucímu, bez důvodu nebo u prodané / SoD.
+- **Stopa `odemceni[]`** (kdo, kdy, důvod, `op30`, začátek lhůty, kopie zámku) — píše server, i u odemčení administrátorem.
+- **Pipedrive po novém tisku:** karta odeslání znovu nabídne náhled (dnes / nově) a nový Word; poznámka k dealu dostane
+  řádek „Opraveno v lhůtě 30 min po prvním tisku“; po přiložení nového Wordu se smaže JEN starý Word, který přiložil
+  kalkulátor (uložené id, ověřený deal, název a velikost) — nová mez B290 ke schválení J. V. Cizí soubory zůstávají.
+- Testy `netlify/test_op30_oprava.mjs` (simulátor), `src/test_op30_zamek.js`; mutace [OP30] server 17/17, jádro 9/9.
+  Dotisk starých nabídek beze změny.
+
 ## KLP2 (verzi přidělí koordinace) — #850 N1–N3, NAV-B, K73-N1 (#858), K73-N2 (#859), větev claude/klp2
 
 - **Číslo z dealu jen webhookem nebo správcem vazby (#850 N1/N2, J. V. 3. 12.):** obchodník přes uložení zakázky

@@ -2872,3 +2872,32 @@ Rozhodnutí J. V. 3. 12. 2026 po revizi #850 (Fable 2 N1–N3), `podklady/ROZHOD
   se čte jen hodnota se značkou; nový zápis ji dostane (`vzKlZapisRucni`), `vzKlZafixuj` ji při výměně řídícího
   připíše z1 jen u NEZAMČENÉ varianty. Kód `vzKlSdileneBezZnacky`, `vzKlRucni`, `vzKlJenZakaznika`
   (`src/vice_zakazniku.js`); test `src/test_klp_n1_prodej_cteni.js` (H, H2).
+
+## OP30 — oprava vytištěné nabídky do 30 min (#853, dávka OP30, 3. 12. 2026)
+
+Zadání J. V. 1. 12. 2026 (cesta B, `podklady/ROZHODNUTI_LOG.md`), návrh `podklady/navrhy/NAVRH_OP30_2026-12-03.md`.
+
+- **Odemčení autorem v lhůtě (rozšíření B3).** Odeslanou variantu odemkne dál administrátor kdykoli. Nově ji smí
+  odemknout i AUTOR zakázky (`zak.autor` z uložené verze), ale jen do 30 min od PRVNÍHO tisku. Čas určuje server:
+  začátek = nejstarší `zamek.prijato` (K40-S1) přes aktuální zámek a zámky v `odemceni[]`, takže nový tisk lhůtu
+  neprodlouží. Nikdy u prodané varianty ani zakázky a nikdy po tisku SoD v kterémkoli zámku varianty. Najednou jen
+  jedno odemčení, vždy s důvodem. Záznam `odemceni[]` = { kdo, kdy, duvod, op30, lhutaOd, zamek }: kdo/kdy, `op30`,
+  `lhutaOd` a kopii ULOŽENÉHO zámku píše server, klientskému obsahu záznamu se nevěří (platí i pro odemčení
+  administrátorem). Číslo nabídky po odemčení k opravě mění jen administrátor (`op30CisloZmena`).
+  Kód `op30Posud` (`src/zamek.js`), `zakazka_kontrola.mjs`; test `netlify/test_op30_oprava.mjs`, `src/test_op30_zamek.js`.
+  **Co nehlídá:** zámek bez `prijato` (pořízený před K40-S1 nebo obnovený ze souboru) lhůtu nemá — odemkne jen
+  administrátor. Lhůta neověřuje, jestli nabídka už odešla zákazníkovi; to je na obchodníkovi (varování J. V.
+  „Pokud už nabídka odešla zákazníkovi, vytvořte novou variantu.“). Vedoucí opravu v lhůtě nemá (není autor).
+- **B290 — kalkulátor maže soubor u dealu v Pipedrive — KE SCHVÁLENÍ J. V. (pracovní číslo, přidělí koordinace).**
+  Po opravě v lhůtě a novém tisku smaže krok „soubor“ (`POST /api/pd/odeslani`) starý Word u dealu
+  (`DELETE /api/v1/files/{id}`), a to jen tehdy, když platí všechno:
+  (1) id souboru kalkulátor SÁM uložil při nahrání (`soubor.nahrano`, přeneseno do `predchozi[]`),
+  (2) zámek toho Wordu skončil odemčením OP30 (`odemceni[].op30`, záznam serveru),
+  (3) nový Word je k dealu úspěšně přiložen,
+  (4) detail souboru (`GET /api/v1/files/{id}`) sedí: týž deal, týž název, táž velikost, aktivní.
+  Soubor převzatý podle názvu (nahrál ho člověk), přejmenovaný nebo jinak změněný soubor a Word po odemčení
+  administrátorem se nemažou; výsledek jde do `predchozi[].stav`, protokolu zakázky a hlášky v kartě. Mazání
+  podléhá `PIPEDRIVE_ZAPIS` a právům zápisu odeslání (#116). Kód `smazPredchozi` (`functions/pd_odeslani.mjs`),
+  `pdOdeslaniPredchoziPosud` (`lib/pd_odeslani.mjs`); test `netlify/test_op30_oprava.mjs` (simulátor), mutace [OP30].
+  **Co nehlídá:** soubor, který někdo v Pipedrive nahradil jiným se stejným názvem i velikostí pod týmž id (Files API
+  to nedovoluje, id je nové); smazání je v Pipedrive vratné jen z koše účtu (ne z kalkulátoru).
