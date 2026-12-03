@@ -54,6 +54,7 @@ import {
   pdPrepojeniPosud, pdPrepojeniOdkazStary, pdPrepojeniVycisti, pdPrepojeniProtokol, PD_PREPOJENI_STARY_TEXT,
   pdOdpojeniKandidat, pdOdpojeniPrazdna, pdOdpojeniNedotcena, pdOdpojeniProtokol,
 } from '../lib/pd_navazani.mjs';
+import { pdNeprenesZapisUdalosti } from '../lib/pd_neprenes.mjs';   // #857 PN1 (U4)
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
 const AKCE = ['potvrdit', 'zrusit', 'chybna'];
@@ -64,6 +65,14 @@ const OTISK_TVAR = /^[0-9a-f]{32}$/;
 export const PD_VAZBA_MAX = 20;
 /* Tvrdý limit jednoho volání Pipedrive (VSD N2 `casLimitMs`): akce z prohlížeče nesmí viset. */
 export const PD_VAZBA_CAS_MS = 2500;
+
+/* #857 PN1 (U4, P4): po změně vazby záznamy „Pipedrive – nepřeneseno“ starého dealu
+ * zrušit s pevným důvodem; pro nový deal běží lhůta 30 min znovu (od teď, čas
+ * serveru) — záznam vznikne až odvozeně. Zapíše jen při skutečné změně záznamu. */
+async function pnPoVazbe(s, ULO, soubor, relace) {
+  return pdNeprenesZapisUdalosti({ s, ULO, soubor, relace,
+    rejstrik: (zak, razitko) => pdRejstrikZapis(s, ULO, vyhradne, zak, soubor, razitko, String(relace.email || '')) }, () => ({}));
+}
 
 export default async (req) => {
   const { chyba, relace } = await pdPristup(req, { bezPrava: true });
@@ -187,6 +196,7 @@ export default async (req) => {
     const idx = await sw.cti('deal:' + deal);
     if (idx && idx.soubor === soubor) await sw.smaz('deal:' + deal);
   }
+  { const r = await pnPoVazbe(s, ULO, soubor, relace); if (r) v.razitko = r; }   // #857 PN1 (U4)
   return json({ ok: true, akce, soubor, razitko: v.razitko, ...(akce === 'zrusit' ? { odkazVDealu } : {}), varovani });
 };
 
@@ -562,6 +572,8 @@ async function navazani(req, relace, telo, soubor, akce) {
   if (v.odpoved) return v.odpoved;
   await pdRejstrikZapis(s, ULO, vyhradne, v.zak, soubor, v.razitko, String(relace.email || ''));
   if (v.odpojenaZak) await pdRejstrikZapis(s, ULO, vyhradne, v.odpojenaZak.zak, v.odpojenaZak.soubor, v.odpojenaZak.zak.uloRazitko, String(relace.email || ''));
+  { const r = await pnPoVazbe(s, ULO, soubor, relace); if (r) v.razitko = r; }   // #857 PN1 (U4)
+  if (v.odpojenaZak) await pnPoVazbe(s, ULO, v.odpojenaZak.soubor, relace);
   try { console.log('pd_vazba: ' + JSON.stringify({ dealId: deal, akce: v.stary ? 'prepojit' : 'navazat', ...(v.stary ? { stary: v.stary, staryOdkaz: v.staryOdkaz } : {}),
     ...(v.odpojenaZak ? { odpojena: true, kOdstraneni: v.odpojenaZak.kOd } : {}), odkaz: v.zapsano.odkaz, cn: v.zapsano.cn })); } catch (e) { /* log nesmí shodit */ }
   return json({ ok: true, akce, soubor, razitko: v.razitko, deal: Number(deal), zapsano: v.zapsano, varovani: v.varovani,

@@ -51,6 +51,7 @@ import { pdHodnota, pdIco } from './pd_mapa.mjs';
 import { aresNacti, aresIcoNorm, aresIcoPlatne, aresText, ARES_SIT, ARES_DIC_TVAR } from './ares_server.mjs';
 import { pdProtokol, pdRejstrikZapis, pdVazbaSmiMenit } from './pd_vazba.mjs';
 import { pdPoznamkaSmi } from './pd_poznamka.mjs';
+import { pdNeprenesKontext, pdNeprenesUdalost, pdNeprenesZrcadla } from './pd_neprenes.mjs';   // #857 PN1
 
 export const PD_VITEZ_STAVY = ['zapsano', 'shoda', 'bez-ico', 'vice', 'bez-prava', 'chyba', 'strop', 'neovereno'];   // neovereno: B236
 export const PD_VITEZ_ZDROJE = ['nalezena', 'zalozena'];
@@ -190,6 +191,7 @@ async function zapisStav(ctx, stav) {
   const { s, ULO, vyhradne, soubor, relace } = ctx;
   const G = ctx.G || globalThis;
   const kdo = String(relace.jmeno || relace.email || '');
+  const pn = await pdNeprenesKontext();   // #857 PN1
   const v = await vyhradne('zakazky/z/' + soubor, async () => {
     const zak = await s.cti('z/' + soubor);   // druhé čtení (SEC-S1)
     if (!zak || typeof zak !== 'object') return {};
@@ -201,6 +203,16 @@ async function zapisStav(ctx, stav) {
     const ulozeny = pdOrgVitezNorm(zak.pdOrgVitez);
     if (stejnyStav(ulozeny, hodnota)) return { hodnota: ulozeny, razitko: String(zak.uloRazitko || ''), beze: true };
     zak.pdOrgVitez = hodnota;
+    /* #857 PN1 (návrh § 2): organizace vítěze chyba / vice / bez-ico / neovereno = záznam
+     * „organizace“; zapsano / shoda ho uzavře. strop a bez-prava jen odpověď (zkusí se znovu). */
+    {
+      const p = G.prodStav(zak);
+      const zaklad = { varianta: p.v.id, zamekKdy: (p.v.zamek && p.v.zamek.kdy) || '', deal: stav.deal };
+      const duvod = { chyba: 'chyba', vice: 'vice', 'bez-ico': 'bez-ico', neovereno: 'odmitnuto' }[stav.stav];
+      if (duvod) pdNeprenesUdalost(zak, { zaloz: Object.assign({ druh: 'organizace', duvod, veta: PD_VITEZ_DUVOD[stav.stav] || stav.duvod || '' }, zaklad) }, pn, relace, G);
+      else if (stav.stav === 'zapsano' || stav.stav === 'shoda')
+        pdNeprenesUdalost(zak, { uzavri: [{ druh: 'organizace', varianta: zaklad.varianta, zamekKdy: zaklad.zamekKdy }] }, pn, relace, G);
+    }
     /* VZ T1 (N3): deal teď vede organizace vítěze — skutečná organizace dealu. */
     if ((stav.stav === 'zapsano' || stav.stav === 'shoda') && stav.org && typeof G.vzOrgDealuNorm === 'function') {
       const o = G.vzOrgDealuNorm({ deal: stav.deal, org: stav.org, ico: aresIcoNorm(stav.ico || ''), nazev: stav.nazev || '', kdy: hodnota.kdy });
@@ -217,6 +229,7 @@ async function zapisStav(ctx, stav) {
     return { zak, razitko, hodnota };
   });
   if (v.zak && !v.beze) await pdRejstrikZapis(s, ULO, vyhradne, v.zak, soubor, v.razitko, String(relace.email || ''));
+  if (v.zak && !v.beze) await pdNeprenesZrcadla(soubor, v.zak);   // #857 PN1
   return v;
 }
 

@@ -266,3 +266,34 @@ export async function pdNeprenesZrcadla(soubor, zak, mezMs = PN_ZRCADLO_MS) {
     return 'chyba';
   } finally { clearTimeout(casovac); }
 }
+
+/* ---------- samostatný zápis události (webhook, změna vazby) ----------
+ * Pro místa, kde se zakázka v okamžiku výsledku už nezapisuje (webhook zapisuje
+ * zakázku PŘED zápisem do Pipedrive). Výhradní úsek zakázky, čerstvá kopie;
+ * zakázka se zapíše jen tehdy, když se záznam PN skutečně změnil. Nikdy nehází (P1).
+ * `udalost(zak)` vrací událost pro pdNeprenesUdalost (nebo null = nic). */
+export async function pdNeprenesZapisUdalosti({ s, ULO, soubor, relace, rejstrik }, udalost) {
+  try {
+    const pn = await pdNeprenesKontext();
+    const r = await vyhradne('zakazky/z/' + soubor, async () => {
+      const zak = await s.cti('z/' + soubor);
+      if (!zak || typeof zak !== 'object') return {};
+      const pred = JSON.stringify(zak[NP.PN_POLE] || null);
+      const u = udalost(zak);
+      if (!u) return {};
+      pdNeprenesUdalost(zak, u, pn, relace);
+      if (JSON.stringify(zak[NP.PN_POLE] || null) === pred) return {};
+      const razitko = ULO.uloRazitkoNove();
+      zak.uloRazitko = razitko;
+      await s.zapis('z/' + soubor, zak);
+      return { zak, razitko };
+    });
+    if (!r.zak) return null;
+    if (typeof rejstrik === 'function') await rejstrik(r.zak, r.razitko);
+    await pdNeprenesZrcadla(soubor, r.zak);
+    return r.razitko;
+  } catch (e) {
+    console.log('pd_neprenes: zápis události ' + soubor + ' se nepovedl — ' + String(e && e.message || e).slice(0, 120));
+    return null;
+  }
+}
