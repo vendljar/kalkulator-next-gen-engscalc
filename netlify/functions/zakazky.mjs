@@ -16,7 +16,8 @@ import { pdPoznamkyUlozeni } from '../lib/pd_poznamka.mjs';
 import { pdPoleMapa } from './pd_pole.mjs';
 import { pdWebhookOdkaz } from '../lib/pd_webhook.mjs';
 import { pdVazbaNorm } from '../lib/pd_vazba.mjs';   // K54-N1 N3: totožnost čerstvé kalkulace
-import { pdNastaveno, pdZavolej, PdChyba } from '../lib/pipedrive.mjs';   // pravidlo TEST (KLP2): název dealu
+import { pdNastaveno, pdZavolej, PdChyba } from '../lib/pipedrive.mjs';
+import { pdNeprenesKontext, pdNeprenesZrcadla } from '../lib/pd_neprenes.mjs';   // #857 PN1   // pravidlo TEST (KLP2): název dealu
 
 /* Jméno k e-mailu z účtů (P7 / K16-N87) — jen pro hlášku o kolizi verzí
  * u zakázek uložených dřív, než se jméno začalo zapisovat. Jedno čtení,
@@ -238,10 +239,12 @@ export default async (req) => {
   /* #665 (RJ): nese-li uložení NOVÝ zámek, podpis přihlášeného se zmrazí
    * (otisk do snímku zámku, kopie v úložišti podpisů) — čte se jen tehdy. */
   const podpisZamku = await podpisZamkuPriprav(stara, zak, relace, globalThis.variantaUzamcena);
+  /* #857 PN1: kontext „Pipedrive – nepřeneseno“ (O2 zápis zapnutý, O3 od nasazení, čas serveru). */
+  const pn = await pdNeprenesKontext();
   const kontrola = zakazkaServerKontrola(stara, zak, relace,
     { ULO, SCHV, JEKLY, slevyNast, verzeServeru: serverVerze(), rezim: 'ulozeni',
       program: prog, matice: (zobr && zobr.matice) || null, podpisOtisk: podpisZamku ? podpisZamku.otisk : '',   // #665 (RJ)
-      viceSachet, viceZakazniku });   // VS #570 / VZ #598: vypínače správce
+      viceSachet, viceZakazniku, pn });   // VS #570 / VZ #598: vypínače správce; #857 PN1
   if (!kontrola.ok) return { odpoved: json(Object.assign({ ok: false, chyba: kontrola.chyba }, kontrola.kod ? { kod: kontrola.kod } : {}), kontrola.status) };
   /* PRAVIDLO TEST (J. V. 3. 12. 2026, KLP2): kalkulace s dealem jen v dvojici deal TEST ↔
    * kalkulace TEST-…, ostrý deal ↔ ostrá kalkulace (jen ostrý web); obnova jde jinou cestou. */
@@ -294,6 +297,8 @@ export default async (req) => {
   return { sporne: kontrola.sporne, razitko, pdPoznamka, pdPoznamkaZak };
   });
   if (vysledek.odpoved) return vysledek.odpoved;
+  /* #857 PN1: zrcadla v připomínkách — pevná časová mez, chyba nic nezastaví (P1). */
+  await pdNeprenesZrcadla(jmeno, zak);
   const { sporne, razitko, pdPoznamka, pdPoznamkaZak } = vysledek;
   /* REJSTŘÍK JE ČTENÍ–ZMĚNA–ZÁPIS (K7-S1, audit 23. 10. 2026). Dvě souběžná
    * uložení v téže instanci funkce se řadí za sebe (vyhradne) — jinak pozdější

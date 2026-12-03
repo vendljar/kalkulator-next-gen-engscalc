@@ -418,12 +418,14 @@ function pripominkyKSmazani(seznam, dni, tedMs) {
   return (seznam || []).filter(p => {
     const s = pripominkaStav(p && p.stav);
     const t = Date.parse(p && (p.zmeneno || p.kdy));
+    if (p && p.typ === 'pipedrive' && !(s && s.uzavreno)) return false;   // #857 P8: otevřené zrcadlo nikdy
     return s && s.uzavreno && Number.isFinite(t) && t < mez;
   }).map(p => p.id);
 }
 /* Obnova ze zálohy: záznam projde tvarovou kontrolou a očistou. */
 function pripominkaObnovaOciste(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  if (v.typ === 'pipedrive') return pripominkaSystemovaObnova(v);   // #857 PN1: jen se zrcadlem 'system'
   if (!pripominkaIdPlatne(v.id) || !pripominkaTyp(v.typ) || !pripominkaStav(v.stav)) return null;
   const r = pripominkaNova({ typ: v.typ, text: typeof v.text === 'string' && v.text.length >= PRIPOMINKA_TEXT_MIN ? v.text : String(v.text || '') + ' (obnoveno)',
     kontext: v.kontext }, { email: v.autor, jmeno: v.autorJmeno }, v.kdy, v.zdroj, +String(v.id).slice(2));
@@ -440,6 +442,91 @@ function pripominkaObnovaOciste(v) {
     kdo: ['autor', 'správce', 'koordinace'].includes(x && x.kdo) ? x.kdo : 'správce', text: _ptxt(x && x.text, 300) }));
   return p;
 }
+/* ---------- ZRCADLO „Pipedrive – nepřeneseno“ (#857 PN1, návrh § 4) ----------
+ * Systémová připomínka typu `pipedrive` je jen ZRCADLO záznamu u zakázky
+ * (zak.pdNeprenes, zdroj pravdy) — zakládá a mění ji JEN server
+ * (netlify/lib/pd_neprenes.mjs). Typ není v PRIPOMINKA_TYPY: z aplikace ho
+ * poslat nejde (pripominkaNova → 400), správce ani koordinace jeho stav nemění.
+ * Autor je pevně 'system' (mimo tvar e-mailu — účet s tímto jménem založit nejde),
+ * `vlastnik` = autor zakázky (obchodník vidí svoje, vedoucí a administrátor
+ * všechny). Text je pevná šablona bez cen, hodnot polí, osob a údajů z Pipedrive. */
+const PRIPOMINKA_TYP_PIPEDRIVE = { id: 'pipedrive', ikona: '⇄', nazev: 'Pipedrive – nepřeneseno', popis: 'zápis do Pipedrive neproběhl', system: true };
+const PRIPOMINKA_AUTOR_SYSTEM = 'system';
+const PRIPOMINKA_PN_STAV = { otevreny: 'nova', dohran: 'hotovo', zrusen: 'zamitnuto' };
+const _PN_DRUHY = ['odeslani', 'prodej', 'organizace', 'kontakty', 'faze', 'odkaz', 'zakaznik'];
+function pripominkaJePipedrive(p) { return !!(p && p.typ === 'pipedrive' && p.autor === PRIPOMINKA_AUTOR_SYSTEM); }
+function _pnZrcadloPn(u) {
+  const x = u && typeof u === 'object' ? u : {};
+  return {
+    id: /^PN-\d{1,6}$/.test(String(x.id || '')) ? String(x.id) : '',
+    soubor: _ptxt(x.soubor, 200), cisloZakazky: _ptxt(x.cisloZakazky, 120),
+    druh: _PN_DRUHY.includes(x.druh) ? x.druh : '', duvod: _ptxt(x.duvod, 20).replace(/[^A-Za-z-]/g, ''),
+    varianta: _ptxt(x.varianta, 80), cislo: _ptxt(x.cislo, 120), deal: /^[1-9]\d{0,11}$/.test(String(x.deal || '')) ? String(x.deal) : '',
+    pocet: Math.max(1, Math.min(9999, Math.floor(+x.pocet) || 1)), kdy: _ptxt(x.kdy, 40),
+  };
+}
+/* Nové zrcadlo. udaj = { pn: {…}, text, vlastnik }. */
+function pripominkaSystemova(udaj, ted, zdroj, cislo) {
+  const u = udaj && typeof udaj === 'object' ? udaj : {};
+  const pn = _pnZrcadloPn(u.pn);
+  if (!pn.id || !pn.druh || !pn.soubor) return { ok: false, chyba: 'Zrcadlo nemá číslo záznamu, druh nebo zakázku.' };
+  const text = _ptxt(u.text, 600);
+  if (text.length < PRIPOMINKA_TEXT_MIN) return { ok: false, chyba: 'Zrcadlo nemá text.' };
+  const kdy = _ptxt(ted, 40);
+  const vl = _ptxt(u.vlastnik, 254).toLowerCase();
+  return { ok: true, pripominka: {
+    id: pripominkaCislo(cislo), cislo: Math.max(1, Math.floor(+cislo) || 1),
+    typ: 'pipedrive', text, autor: PRIPOMINKA_AUTOR_SYSTEM, autorJmeno: 'Kalkulátor', vlastnik: /@/.test(vl) ? vl : '',
+    kdy, zmeneno: kdy, zdroj: zdroj === 'test' ? 'test' : 'ostry',
+    stav: 'nova', roadmapa: '', odpoved: '', odpovedKdy: '', odpovedKdo: '', duplicitniS: '',
+    odpovedNova: false, prectenoSpravcem: false, snimek: false, kontext: pripominkaKontextOciste({}), pn,
+    prubeh: [{ kdy, stav: 'nova', kdo: 'system', text: '' }],
+  } };
+}
+/* Srovnání zrcadla se záznamem (stav, počet, text). Vrací null = beze změny. */
+function pripominkaSystemovaSrovnej(p, stavZaznamu, udaj, ted) {
+  if (!pripominkaJePipedrive(p)) return null;
+  const cil = PRIPOMINKA_PN_STAV[stavZaznamu];
+  if (!cil) return null;
+  const u = udaj && typeof udaj === 'object' ? udaj : {};
+  const pn = Object.assign({}, p.pn || {}, _pnZrcadloPn(Object.assign({}, p.pn || {}, u.pn || {})));
+  const text = u.text ? _ptxt(u.text, 600) : p.text;
+  const vl = u.vlastnik !== undefined ? (/@/.test(String(u.vlastnik)) ? _ptxt(u.vlastnik, 254).toLowerCase() : '') : p.vlastnik;
+  if (p.stav === cil && JSON.stringify(p.pn) === JSON.stringify(pn) && p.text === text && p.vlastnik === vl) return null;
+  const n = JSON.parse(JSON.stringify(p));
+  const kdy = _ptxt(ted, 40);
+  if (n.stav !== cil) n.prubeh = (Array.isArray(n.prubeh) ? n.prubeh : []).concat([{ kdy, stav: cil, kdo: 'system', text: '' }]).slice(-PRIPOMINKA_PRUBEH_MAX);
+  n.stav = cil; n.pn = pn; n.text = text; n.vlastnik = vl; n.zmeneno = kdy;
+  return n;
+}
+/* Kdo zrcadlo vidí (návrh § 4, P6): obchodník jen podle `vlastnik`, vedoucí
+ * a administrátor všechna. Ostatní typy připomínek se tím nemění. */
+function pripominkaPnVidi(p, relace) {
+  if (!pripominkaJePipedrive(p)) return false;
+  const r = relace || {};
+  if (r.role === 'Administrátor' || r.role === 'Vedoucí' || r.role === 'Vedoucí obchodu') return true;
+  const e = String(r.email || '').trim().toLowerCase();
+  return !!e && p.vlastnik === e;
+}
+/* Pohled na zrcadlo pro obchodníka a vedoucího — bez kontextu a snímku. */
+function pripominkaPnPohled(p) {
+  if (!pripominkaJePipedrive(p)) return null;
+  return { id: p.id, typ: p.typ, text: p.text, kdy: p.kdy, zmeneno: p.zmeneno, stav: p.stav, vlastnik: p.vlastnik || '',
+    pn: Object.assign({}, p.pn || {}), prubeh: (p.prubeh || []).map(x => ({ kdy: x.kdy, stav: x.stav })) };
+}
+function pripominkaSystemovaObnova(v) {
+  if (!v || typeof v !== 'object' || v.typ !== 'pipedrive' || v.autor !== PRIPOMINKA_AUTOR_SYSTEM || !pripominkaIdPlatne(v.id)
+    || !pripominkaStav(v.stav)) return null;
+  const r = pripominkaSystemova({ pn: v.pn, text: v.text, vlastnik: v.vlastnik }, _ptxt(v.kdy, 40), v.zdroj, +String(v.id).slice(2));
+  if (!r.ok) return null;
+  const p = r.pripominka;
+  p.stav = ['nova', 'hotovo', 'zamitnuto'].includes(v.stav) ? v.stav : 'nova';
+  p.zmeneno = _ptxt(v.zmeneno, 40) || p.kdy; p.prectenoSpravcem = !!v.prectenoSpravcem;
+  p.prubeh = (Array.isArray(v.prubeh) ? v.prubeh : []).slice(-PRIPOMINKA_PRUBEH_MAX).map(x => ({
+    kdy: _ptxt(x && x.kdy, 40), stav: pripominkaStav(x && x.stav) ? x.stav : p.stav, kdo: 'system', text: '' }));
+  return p;
+}
+
 /* Text e-mailu správci (připravený; aplikace e-maily zatím neodesílá). */
 function pripominkaEmailText(p) {
   const t = pripominkaTyp(p.typ);
@@ -458,4 +545,6 @@ if (typeof module !== 'undefined')
     pripominkyNastaveniVychozi, pripominkyNastaveniOciste, pripominkySmiOdesilat, pripominkaSnimekZkontroluj,
     pripominkaKontextOciste, pripominkaMistoPopis, pripominkaMistoProKoordinaci, pripominkaSelektorProKoordinaci, pripominkaNova, pripominkaZmen, pripominkaProAutora,
     pripominkaProKoordinaci, pripominkaKrok, pripominkaOranzove, pripominkyNovychOdpovedi, pripominkyNeprectenych,
-    pripominkyFiltruj, pripominkyPocty, pripominkyKSmazani, pripominkaObnovaOciste, pripominkaEmailText };
+    pripominkyFiltruj, pripominkyPocty, pripominkyKSmazani, pripominkaObnovaOciste, pripominkaEmailText,
+    PRIPOMINKA_TYP_PIPEDRIVE, PRIPOMINKA_AUTOR_SYSTEM, PRIPOMINKA_PN_STAV, pripominkaJePipedrive, pripominkaSystemova,
+    pripominkaSystemovaSrovnej, pripominkaPnVidi, pripominkaPnPohled, pripominkaSystemovaObnova };

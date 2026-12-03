@@ -99,6 +99,7 @@ Object.assign(globalThis, require('../../src/zakaznici.js'));
 Object.assign(globalThis, require('../../src/controlling.js'));
 /* Objednané příplatky (#447 C6): server hlídá zápis týmž kódem (objKontrola). */
 Object.assign(globalThis, require('../../src/objednane.js'));
+Object.assign(globalThis, require('../../src/pd_neprenes.js'));   // #857 PN1: záznam „Pipedrive – nepřeneseno“ (jádro)
 Object.assign(globalThis, require('../../src/sluzba.js'));   // jen server (služba K2)
 
 /* Pojmenované držáky pro moduly, které se v kódu funkcí volají přes tečku
