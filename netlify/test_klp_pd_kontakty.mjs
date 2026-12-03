@@ -314,6 +314,15 @@ puvodniLog('\n===== F) shoda s kontakty jiné organizace (K73-N1) =====\n');
   test('F osoby vítěze → bez přepisu', vse.aktivni === false && !vse.duvod, vse);
   const smazana = await KV.pdKontaktyVitezShoda({ aktivni: false, org: W, overit: true }, { person_id: 99, custom_fields: {} }, {}, async () => null);
   test('F smazaná osoba (404) se nepočítá', smazana.aktivni === false, smazana);
+  /* R3 (J. V. 3. 12. 2026): osoba bez organizace (org_id null / 0 / {value: 0}) se jako cizí nepočítá. */
+  for (const [popis, org] of [['null', null], ['0', 0], ['{value: 0}', { value: 0 }], ['chybí', undefined]]) {
+    const bez = await KV.pdKontaktyVitezShoda({ aktivni: false, org: W, overit: true }, { person_id: 5, custom_fields: {} }, {},
+      async () => (org === undefined ? {} : { org_id: org }));
+    test('R3 osoba dealu bez organizace (org_id ' + popis + ') → bez přepisu', bez.aktivni === false && !bez.duvod, bez);
+  }
+  const smes = await KV.pdKontaktyVitezShoda({ aktivni: false, org: W, overit: true }, { person_id: 5, custom_fields: { a: 6 } }, { kontaktSmluvni: 'a' },
+    async (id) => (id === 5 ? { org_id: null } : { org_id: 3 }));
+  test('R3 osoba bez organizace + osoba cizí organizace → přepis', smes.aktivni === true, smes);
   const chyba = await KV.pdKontaktyVitezShoda({ aktivni: false, org: W, overit: true }, { person_id: 3, custom_fields: {} }, {}, async () => { throw new Error('502'); });
   test('F chyba čtení osoby → beze změny s větou', chyba.aktivni === false && chyba.duvod === KV.PD_KONTAKTY_SHODA_NEOVERENO, chyba);
 }

@@ -1972,7 +1972,8 @@ Meze B220–B229 přidělila koordinace etapám VZ; E0 bere B220.
   jen do prázdného, PD2). „Shoda“ (organizace dealu už vítěz byla) = přepis jen,
   když kontaktní osoba dealu nebo některé pole režimu nese osobu JINÉ organizace
   než vítěz (KLP2 #858 K73-N1, J. V. 3. 12. 2026; server čte osoby dealu
-  `GET /api/v2/persons/<id>`, smazaná osoba se nepočítá, chyba čtení = beze změny
+  `GET /api/v2/persons/<id>`, smazaná osoba ani osoba BEZ organizace (org_id
+  prázdné / 0; R3, J. V. 3. 12.) se nepočítá, chyba čtení = beze změny
   s větou — `pdKontaktyVitezShoda`). V režimu: Kontakt
   smluvní / obchodní / technický (osoba podle e-mailu z KL vítěze) a Druhý
   podepisující + Zmocnitel (podle jména) se zapíší i do vyplněného pole, ale

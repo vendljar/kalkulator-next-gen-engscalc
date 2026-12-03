@@ -89,7 +89,9 @@ export async function pdKontaktyVitezShoda(rezim, dealData, mapa, cti) {
   if (!ids.length) return zaklad;
   let osoby;
   try { osoby = await Promise.all(ids.map((i) => cti(i))); } catch (e) { return Object.assign(zaklad, { duvod: PD_KONTAKTY_SHODA_NEOVERENO }); }
-  const cizi = osoby.some((o) => obj(o) && (Number(obj(o.org_id) ? o.org_id.value : o.org_id) || 0) !== rezim.org);
+  /* R3 (J. V. 3. 12. 2026): osoba BEZ organizace (org_id prázdné / 0) se jako cizí nepočítá —
+   * přepis spustí jen osoba s organizací > 0, která se liší od vítěze. */
+  const cizi = osoby.some((o) => { const org = obj(o) ? (Number(obj(o.org_id) ? o.org_id.value : o.org_id) || 0) : 0; return org > 0 && org !== rezim.org; });
   return cizi ? { aktivni: true, org: rezim.org, duvod: PD_KONTAKTY_SHODA_CIZI, shoda: true } : zaklad;
 }
 
