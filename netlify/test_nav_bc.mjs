@@ -790,6 +790,10 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   /* Číslo zůstává obsazené: webhook z téhož dealu kalkulaci nezaloží a řekne proč. */
   const w = await webhookNa(N.id);
   test('#850 O9: webhook z dealu s obsazeným číslem → 409 s jasnou větou', w.ok === false && /drží kalkulace/.test(w.chyba || '') && /smaže/.test(w.chyba || ''), w);
+  /* KLP2: na VLASTNÍ deal N jde E navázat zpět (číslo sedí, výslovně „přesto“) — NAV-C označení „k odstranění“ zruší. */
+  x = (await navazSOdpojenim(E, N.id, cA, { odmitnutyPresto: true })).r;
+  test('KLP2: kalkulace se zrušenou vazbou znovu navázaná na svůj deal → 200, označení „k odstranění“ zrušeno', x.status === 200
+    && zakazka(E).pdDealId === String(N.id) && !zakazka(E).kOdstraneni, [x, zakazka(E).kOdstraneni]);
 }
 {
   /* #850 (O9): odeslanou kalkulaci s číslem z dealu přepojí jen administrátor (vedoucí ne). */
