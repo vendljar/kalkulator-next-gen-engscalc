@@ -2888,7 +2888,9 @@ Zadání J. V. 1. 12. 2026 (cesta B, `podklady/ROZHODNUTI_LOG.md`), návrh `podk
   jako nový tisk (revize FABLE 4 R2). Odemčení opravou se zapíše i do protokolu zakázky (`kde` „Oprava v lhůtě
   30 min“); server tyto záznamy při každém uložení vrátí z uložené verze. Variantu s odemčením opravou nesmí
   ne-administrátor smazat ani jí změnit id (403) — jinak by nová varianta s týmž číslem dostala novou lhůtu a stopa
-  první odeslané nabídky by zmizela (revize R1, doporučená varianta, J. V. potvrdí).
+  první odeslané nabídky by zmizela (revize R1, doporučená varianta, J. V. potvrdí). Nový zámek nesmí ne-administrátor
+  pořídit s číslem, které nese jiná varianta zakázky — její zámek nebo zámek v záznamu op30 (dorevize D1). Záznamy
+  protokolu o opravě z těla požadavku server zahodí a bere je jen z uložené verze (D2).
   Kód `op30Posud` (`src/zamek.js`), `zakazka_kontrola.mjs`; test `netlify/test_op30_oprava.mjs`, `src/test_op30_zamek.js`.
   **Co nehlídá:** zámek bez `prijato` (pořízený před K40-S1 nebo obnovený ze souboru) lhůtu nemá — odemkne jen
   administrátor. Lhůta neověřuje, jestli nabídka už odešla zákazníkovi; to je na obchodníkovi (varování J. V.
