@@ -20,19 +20,6 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 #850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
-## Dávka PN1 #857 (`claude/pn1-nepreneseno` nad `claude/klp2` + integrace v3.12.3, 3. 12. 2026, verzi přidělí koordinace)
-
-- Hotovo (server a jádro podle návrhu § 9 PN1): `src/pd_neprenes.js` (jádro), `netlify/lib/pd_neprenes.mjs` (Drz, uložení,
-  události, zrcadla), `functions/pd_neprenes.mjs` (`/api/pd/neprenes` seznam + zrušení), spouštěče v pd_odeslani
-  (+ akce `odmitnout` = Nezapisovat), pd_prodej (+ kontakty), pd_org_vitez, pd_webhook (odkaz), pd_vazba (U4);
-  zrcadlo typu `pipedrive` v `src/pripominky.js` a `/api/pripominky` (`nepreneseno`, ne ke koordinaci); rejstřík `pn`.
-- U1: volba O5 MIMO zámek (`zakazka.pdNeprenesVolba`, jen u nového zámku). U2–U4 v jádru i testech.
-- UI (volba O5, okno, filtr, Dohrát) = PN2 #870 (869 obsadila větev nz-nabidka-zaruka).
-- Mez „PN1 — B???“ v BEZPECNOST_MEZE ke schválení J. V. Testy `netlify/test_pn_neprenes.mjs` 70, `src/test_pn_neprenes.js` 73
-  (pojistky v commitech). Mutace [PN] jádro 21/21, server 22/22. Sloučena integrace v3.12.7 (KLP2 v ní).
-- Revize FABLE 4 (`claude/revize-pn1` 42ce866): SLOUČIT PO OPRAVÁCH → N1–N7 opraveny; čeká dorevize (zadá koordinace),
-  pak PN2 #870. Otázka J. V.: N6 Word „zahájený“ evidovat (doporučeno ano), nezačatý ne.
-
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

@@ -10615,7 +10615,7 @@
         }
       ],
       "cekaNa": "koordinace: revize PN1 u poradce a sloučení; PN2 #870; mez schválí J. V. před zapnutím Pipedrive na main",
-      "pozn": "PN1 (claude/pn1-nepreneseno, 3. 12. 2026): server a jádro — záznam zak.pdNeprenes, zrcadlo typu pipedrive v připomínkách, spouštěče (odeslání, prodej, organizace a kontakty vítěze, fáze, webhookový odkaz, tisk a prodej bez dealu, odvozené po 30 min), akce „Nezapisovat“, /api/pd/neprenes (seznam, zrušení), U1–U4; mez ke schválení J. V. v BEZPECNOST_MEZE (PN1). Navazuje PN2 #870 (rozhraní a ruční dohrání)."
+      "pozn": "PN1 (claude/pn1-nepreneseno, 3. 12. 2026): server a jádro — záznam zak.pdNeprenes, zrcadlo typu pipedrive v připomínkách, spouštěče (odeslání, prodej, organizace a kontakty vítěze, fáze, webhookový odkaz, tisk a prodej bez dealu, odvozené po 30 min), akce „Nezapisovat“, /api/pd/neprenes (seznam, zrušení), U1–U4; mez ke schválení J. V. v BEZPECNOST_MEZE (PN1). Navazuje PN2 #870 (rozhraní a ruční dohrání). PN1 sloučena v3.12.8 (3. 12.); PN2 = #870."
     },
     {
       "id": "858",

@@ -8,7 +8,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
-## PN1 #857 (verzi přidělí koordinace) — „Pipedrive – nepřeneseno“: záznam u zakázky a v připomínkách, větev claude/pn1-nepreneseno
+## v3.12.8 — PN1 #857 — „Pipedrive – nepřeneseno“: záznam u zakázky a v připomínkách, větev claude/pn1-nepreneseno
 
 Rozhodnutí J. V. 2. 12. 2026 O1–O8, návrh `podklady/navrhy/NAVRH_PN_NEPRENESENO_2026-12-02.md` (revize FABLE 2 P1–P8, U1–U4).
 Cena ani dokument se nemění (porovnání sestavení SHODA). Platí jen se zapnutým zápisem do Pipedrive (O2) — na main je vypnutý.
