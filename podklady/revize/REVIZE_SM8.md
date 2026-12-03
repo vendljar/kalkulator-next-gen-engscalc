@@ -100,3 +100,53 @@ odpověď J. V. v podkladech není. Potvrdit a zapsat do logu.
 Testy mají pojistky (proti d6066766 selžou, ztráta proti e95921e) a kontrolují stav po uložení i roli zapsanou
 serverem. Chybí scénář R1 (schválení nad mezí a pozdější pokles) — dnešní testy ho naopak berou jako správný
 („po poklesu marže pod mez drží schválení od vedení“).
+
+---
+
+# DOREVIZE SM8 #864 (3. 12. 2026 noc)
+
+Rozsah: `b7892f35..88c8d05c63606a3dde9d159bfd3d4a0f43380f94` (kód ef613c4), opravy R1–R6.
+
+## Verdikt: SLOUČIT PO OPRAVĚ D1 (do integrace a test lze hned, D1 opravit před main)
+
+R1–R6 jsou opravené. Zbývá jeden nový nález (D1), který se týká jen neaktuálního nebo upraveného prohlížeče.
+
+## Opravy — ověřeno sondami přes skutečné `/api/zakazky` (tři role)
+
+| nález | stav | výsledek sondy |
+|---|---|---|
+| R1 schválení nad mezí a pozdější pokles | opraveno | Vedoucí schválí nad mezí (podvržené `schvalenoPodMezi` / `schvalenoZtrata` server zahodí). Obchodník změní zadání → pod mez: prohlížeč přepočtem „čeká“; server i při poslaném „schváleno“ uloží „čeká“, sleva neplatí. Schválení dané už pod mezí drží (razítko `schvalenoPodMezi` ze serveru) a další uložení ho nemění. |
+| R1 ztráta | opraveno | Schválení administrátora dané pod mezí ztrátu nekryje: jádro i server ho pustí (server „čeká“). Ověřeno nad jádrem s podstrčeným výpočtem, ne přes API. |
+| R1 automatické schválení při přechodu | opraveno | Auto vedoucího nad mezí + změna zadání obchodníkem → „čeká“. Když zadání změní vedoucí sám → zůstává auto; následné uložení obchodníkem (už pod mezí) ho nemění. |
+| R1 kontrola před tiskem | opraveno čtením | Schválená sleva, kterou schválení nekryje → zábrana „Dokument nevznikne“ (OCK i PROJ). Test dávky 176/0, sondou jsem nezkoušel. |
+| R2 ztrátová žádost obchodníka | opraveno | Vedoucí 403, administrátor 200 se `schvalenoZtrata`; tlačítko v záložce doplněno (čtením). |
+| R3 příznaky razí server | opraveno | Žádost pod mezí bez příznaku → server zapíše `podMezi`; podvržené příznaky u slevy nad mezí server smaže. |
+| R4 text limitu | opraveno | `slevaMaxBezSchvaleni`: obchodník se stropem 3 % → 3 % (strop); se stropem 50 % → 13,04 % (mez); vedoucí → 20 % (hranice ztráty); administrátor → strop. Text „bez schválení max. X %“. |
+| R5, R6 evidence | opraveno | `ROZHODNUTI_LOG.md` a `BEZPECNOST_MEZE.md` doplněny; varianta R1 (a) je v logu vedená jako zapracovaná podle doporučení a čeká na potvrzení J. V. |
+
+Sady: `test_sleva` OK, `test_schvalovani` 146/0, `test_kontroly` 176/0. Porovnání `origin/test` × 88c8d05: SHODA 401/401.
+Celé kolo a mutace jsem nepouštěl.
+
+## Nový nález
+
+### D1 — střední — tisk (zámek) se schválením, které už neplatí: server zamkne a slevu tiše vrátí na „čeká“
+
+Místo: `src/schvalovani.js` `schvalovaniServerKontrola` (větev „beze změny“ → `sl.stav = SCHV_CEKA`, a větev
+automatického schválení při přechodu), pořadí v `netlify/lib/zakazka_kontrola.mjs` (kontrola slev před ověřením zámku).
+
+Scénář (sonda): vedoucí schválí slevu nad mezí. V prohlížeči, který stav nepřepočítal (stránka s jiným jádrem nebo
+upravený klient), obchodník změní zadání pod mez, vytiskne nabídku se slevou a uloží nový zámek se „schváleno“.
+Server odpoví 200, zámek uloží s ověřením „shoda“ (výsledek zámku slevu nenese) a slevu přepne na „čeká“.
+Výsledek: zákazník má nabídku se slevou, v datech je odeslaná varianta se slevou, která neplatí. Dotisk vyjde bez
+slevy a žádost visí u zamčené varianty, kde už o ní nejde rozhodnout.
+Poctivý prohlížeč se sem nedostane (přepočet → „čeká“, kontrola před tiskem = zábrana). Před SM8 server takové
+uložení odmítl (403).
+
+Návrh opravy: když uložení ZAKLÁDÁ zámek varianty a server by její slevu vrátil na „čeká“ (obě větve), uložení
+odmítnout (409 s větou „sleva od schválení klesla pod mez — obnovte stránku“) a nic neuložit. Tiché přepnutí nechat
+jen pro uložení bez nového zámku. Test: scénář výš končí 409, zámek na serveru není.
+
+## Poznámka
+
+- I3: při pádu do ztráty u slevy jiné role než administrátor dá přepočet v prohlížeči „zamítnuto“, server „čeká“.
+  Po dalším otevření se stav srovná na „zamítnuto“; sleva neplatí v obou případech.
