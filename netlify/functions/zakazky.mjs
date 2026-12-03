@@ -245,7 +245,8 @@ export default async (req) => {
   if (!kontrola.ok) return { odpoved: json(Object.assign({ ok: false, chyba: kontrola.chyba }, kontrola.kod ? { kod: kontrola.kod } : {}), kontrola.status) };
   /* PRAVIDLO TEST (J. V. 3. 12. 2026, KLP2): kalkulace s dealem jen v dvojici deal TEST ↔
    * kalkulace TEST-…, ostrý deal ↔ ostrá kalkulace (jen ostrý web); obnova jde jinou cestou. */
-  { const par = await zakazkaParTest(stara, zak); if (par) return { odpoved: par }; }
+  const parTest = await zakazkaParTest(stara, zak);
+  if (parTest && parTest.odpoved) return { odpoved: parTest.odpoved };
   if (lhChyba) return { odpoved: json({ ok: false, chyba: lhChyba }, 409) };
   /* #665: kopie podpisu dřív než zakázka — otisk ve snímku nikdy nevisí naprázdno. */
   if (podpisZamku && (zak.varianty || []).some(v => v && v.zamek && v.zamek.zpracovatel && v.zamek.zpracovatel.podpisOtisk === podpisZamku.otisk))
@@ -452,8 +453,13 @@ export function lhutyProjServerDrz(stara, zak, firma) {
 /* PRAVIDLO TEST (J. V. 3. 12. 2026, KLP2) při uložení přes /api/zakazky. Název dealu
  * se čte z Pipedrive jen, když se dvojice mění: nová zakázka s dealem, jiný deal,
  * nebo jiné TEST- / ostré číslo proti uložené verzi. Deal, který Pipedrive nezná,
- * je ostrý (název ''); bez nastaveného Pipedrive se nekontroluje (žádný deal). Chyba
- * čtení = 502, nic se neuloží. → null | odpověď 409 / 502. */
+ * je ostrý (název ''); bez nastaveného Pipedrive se nekontroluje (žádný deal).
+ * Čte se JEN u kalkulace TEST nebo na testovacím webu (tam hrozí zápis TEST do
+ * ostrého dealu / testovací web u ostrého dealu); ostrá kalkulace na ostrém webu
+ * Pipedrive nečte — rozpočet uložení (VSD, limit funkce) zůstává, dvojici deal
+ * TEST × ostrá kalkulace hlídá webhook a pd_vazba. Jeden pokus s limitem
+ * ZAKAZKA_PAR_TEST_MS; chyba čtení = 502, nic se neuloží. → null | { odpoved }. */
+export const ZAKAZKA_PAR_TEST_MS = 2500;
 async function zakazkaParTest(stara, zak) {
   const G = globalThis;
   const id = G.ctrlPdDealIdNorm(zak && zak.pdDealId);
@@ -461,15 +467,17 @@ async function zakazkaParTest(stara, zak) {
   const druh = (z) => [z && z.cislo, z && z.projHlavicka && z.projHlavicka.cislo]
     .map((c) => (typeof c === 'string' && c.trim() && G.hlavickaVyplneno(c) ? (G.cdCisloTest(c) ? 'T' : 'O') : '-')).join('');
   if (stara && G.ctrlPdDealIdNorm(stara.pdDealId) === id && druh(stara) === druh(zak)) return null;
+  const testWeb = String(process.env.PROSTREDI || '').trim().toLowerCase() === 'test';
+  if (!testWeb && !druh(zak).includes('T')) return null;
   if (!pdNastaveno()) return null;
   let nazev = '';
   try {
-    const d = await pdZavolej('/api/v2/deals/' + Number(id));
+    const d = await pdZavolej('/api/v2/deals/' + Number(id), { pokusu: 1, casLimitMs: ZAKAZKA_PAR_TEST_MS });
     nazev = String((d && d.title) || '');
   } catch (e) {
     if (!(e instanceof PdChyba && e.stav === 404))
-      return json({ ok: false, chyba: 'Deal se v Pipedrive nepodařilo ověřit. Nic se neuložilo — zkuste to znovu.' }, 502);
+      return { odpoved: json({ ok: false, chyba: 'Deal se v Pipedrive nepodařilo ověřit. Nic se neuložilo — zkuste to znovu.' }, 502) };
   }
-  const t = G.cdParTestText(nazev, zak, String(process.env.PROSTREDI || '').trim().toLowerCase() === 'test');
-  return t ? json({ ok: false, kod: 'parTest', chyba: t }, 409) : null;
+  const t = G.cdParTestText(nazev, zak, testWeb);
+  return t ? { odpoved: json({ ok: false, kod: 'parTest', chyba: t }, 409) } : null;
 }
