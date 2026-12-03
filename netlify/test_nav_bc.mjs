@@ -889,8 +889,8 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
     let r5 = await ulozNovou('TEST-OPR-CN-' + D3.id, D3.id, cV);
     test('TEST /api/zakazky ostrý web: ostrý deal × „TEST-OPR-CN-<id>“ → 409 parTest bez čísel', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
     const DT = volnyDeal('open'); DT.title = 'TEST ' + DT.title;
-    r5 = await ulozNovou('OPR-CN-' + DT.id, DT.id, cV);
-    test('TEST /api/zakazky ostrý web: deal TEST × ostré „OPR-CN-<id>“ → 409 parTest', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
+    /* Ostrá kalkulace na ostrém webu: /api/zakazky Pipedrive nečte (rozpočet uložení) — dvojici deal TEST × ostrá
+     * kalkulace hlídá webhook a pd_vazba (níž). Mez „co nehlídá“ v BEZPECNOST_MEZE. */
     r5 = await ulozNovou('TEST-OPR-CN-' + DT.id, DT.id, cV);
     test('TEST /api/zakazky ostrý web: deal TEST × „TEST-OPR-CN-<id>“ → uloženo', r5.ok === true && zakazka('TEST-OPR-CN-' + DT.id + '.json').pdDealId === String(DT.id), r5);
     process.env.PROSTREDI = 'test';
