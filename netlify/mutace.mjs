@@ -4869,8 +4869,8 @@ const MUTACE = [
     proc: 'záznam o odemčení by tvrdil, že to udělal někdo jiný' },
 
   { nazev: 'B2: rozhodnutí o slevě se nekontroluje', soubor: 'lib/zakazka_kontrola.mjs',
-    hledej: "  if (!rozhodnuti.ok) return odmitni(403, veta(rozhodnuti.chyba));",
-    nahrad: "  if (false) return odmitni(403, veta(rozhodnuti.chyba));",
+    hledej: "  if (!rozhodnuti.ok) return odmitni(rozhodnuti.status || 403, veta(rozhodnuti.chyba));",
+    nahrad: "  if (false) return odmitni(rozhodnuti.status || 403, veta(rozhodnuti.chyba));",
     proc: 'obchodník by si slevu schválil sám a do nabídky by odešla' },
 
   { nazev: 'B2: strop role se při rozhodnutí ignoruje', soubor: '../src/schvalovani.js',
@@ -4991,8 +4991,8 @@ const MUTACE = [
     nahrad: "  if (pod) return schvalovaniRolePodMezi(sl.schvalilRole);",
     proc: 'schválení vedoucího dané nad mezí by po změně zadání platilo pod mezí' },
   { nazev: 'revize SM8 R1: server nechá nekryté schválení beze změny platit', soubor: '../src/schvalovani.js',
-    hledej: "          if (m.spocteno && !schvalovaniSchvaleniKryje(sl, m.pod, m.ztrata)) { sl.stav = SCHV_CEKA; smazRozhodnuti(); }",
-    nahrad: "          ;",
+    hledej: "          if (m.spocteno && !schvalovaniSchvaleniKryje(sl, m.pod, m.ztrata)) {",
+    nahrad: "          if (false) {",
     proc: 'po změně zadání by staré schválení nad mezí drželo slevu pod mezí (prohlížeč by stačilo obejít)' },
   { nazev: 'revize SM8 R1: razítko „schváleno pod mezí" vždy', soubor: '../src/schvalovani.js',
     hledej: "          if (m.pod || m.ztrata) sl.schvalenoPodMezi = true; else delete sl.schvalenoPodMezi;",
