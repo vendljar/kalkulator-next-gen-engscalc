@@ -257,6 +257,9 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
    * seznam v online tisku), #815 (zmínky o opláštění u šachty bez opláštění) — jen neodeslaná
    * a odeslaná po TX (značka txTisk ve snímku podmínek); dřív odeslaná se dotiskne, jak odešla. */
   const txTisk = !zamS || !!(snPod && snPod.txTisk === 1);
+  /* RYCHLÁ #863 (L2): popisek úvodní fotky místo nadpisu — jen neodeslaná a odeslaná
+   * po L2 (značka l2Tisk ve snímku podmínek); dřív odeslaná se dotiskne, jak odešla. */
+  const l2Tisk = !zamS || !!(snPod && snPod.l2Tisk === 1);
   const tsSymbolySachty = (TSx, rx, Zx, mSk) => {
     const out = tsSymbolySachtyZaklad(TSx, rx, Zx, mSk);
     if (pd2Tisk && nabidkaBezOplasteni(rx, Zx)) {
@@ -734,6 +737,13 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
            /* PD2 #771 V1, V2 (posudek CN-432): nadpis fotky bez fotky a „Tel:“ bez čísla pryč */
            odstavceTextPryc: pd2Tisk && typeof docxPopiskyBezHodnoty === 'function' ? docxPopiskyBezHodnoty({ P,
              foto: typeof uvodniFotoObrazky === 'function' && !!uvodniFotoObrazky(zak).UVODNI_FOTO, tel: placeholders.ZPRAC_TEL }) : [],
+           /* RYCHLÁ #863: vyplněný popisek úvodní fotky nahradí nadpis „Pohled na objekt z ulice:“
+            * (Word: generátor, šablona beze změny; online tisk: nwBloky). Nepřekládá se. */
+           ...(l2Tisk && typeof docxNadpisFotkyNahrada === 'function' ? (() => {
+             const n = docxNadpisFotkyNahrada({ P, popisek: zak && zak.uvodniFotoPopis,
+               foto: typeof uvodniFotoObrazky === 'function' && !!uvodniFotoObrazky(zak).UVODNI_FOTO });
+             return n ? { odstavceTextNahrad: n } : {};
+           })() : {}),
            /* TX #771 V6: online tisk dá poznámky k ceně jako seznam (nahled_word.js). */
            ...(txTisk ? { txTisk: true } : {}),
            nazevSouboru: nazevSouboru.replace(/[\\/:*?"<>|]+/g, '-') };

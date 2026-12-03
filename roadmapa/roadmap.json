@@ -10679,10 +10679,10 @@
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
-      "cekaNa": "J. V.: výběr varianty A (popisek nahradí nadpis fotky, šablony beze změny — doporučeno) / B (popisek pod fotkou, nové šablony CN v20 a PROJ v10), délka popisku, PROJ, rychlá cesta",
-      "nazev": "Popisek úvodní fotky se netiskne — nahradit jím nadpis „Pohled na objekt z ulice:“ (OCK i PROJ)",
-      "proc": "Podnět obchodníka 2. 12. (CN-0457): vyplněný popisek fotky se nevytiskl. Příčina: symbol {{UVODNI_FOTO_POPIS}} není v žádné šabloně (CN v19, PROJ v9), nadpis je pevný text; online tisk popisek také nepoužívá. Dotisk odeslaných nabídek beze změny (značka l2Tisk v zámku).",
-      "kde": "claude/navrh-l2-popisek: podklady/navrhy/NAVRH_L2_POPISEK_FOTKY_2026-12-03.md; vzorové .docx/.pdf ve scratchpadu sezení (cesty u koordinace)"
+      "cekaNa": "koordinace: revize a sloučení rychlou cestou do integrace a test (J. V. 3. 12.: A, 120 znaků, i PROJ, rychlá cesta)",
+      "nazev": "Popisek úvodní fotky nahradí nadpis „Pohled na objekt z ulice:“ (OCK i PROJ, Word i online tisk)",
+      "proc": "Podnět obchodníka 2. 12. (CN-0457): vyplněný popisek fotky se nevytiskl. Příčina: symbol {{UVODNI_FOTO_POPIS}} není v žádné šabloně (CN v19, PROJ v9), nadpis je pevný text; online tisk popisek také nepoužívá. Dotisk odeslaných nabídek beze změny (značka l2Tisk v zámku). J. V. 3. 12.: varianta A, popisek nejvýš 120 znaků, platí i pro PROJ, rychlá cesta.",
+      "kde": "claude/rychla-863 (oprava, test src/test_l2_popisek_fotky.js); návrh podklady/navrhy/NAVRH_L2_POPISEK_FOTKY_2026-12-03.md"
     }
   ],
   "meta": {

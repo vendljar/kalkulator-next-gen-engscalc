@@ -20,6 +20,15 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 #850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
+### RYCHLÁ #863 — popisek úvodní fotky (claude/rychla-863)
+
+- Nad integrací d606676; návrh L2 cherry-pick. J. V. 3. 12.: varianta A, max 120 znaků, i PROJ, rychlá cesta.
+- Hotovo: generátor (`nahradOdstavceSTextem`, `docxNadpisFotkyNahrada`), nabidka.js / nabidka_proj.js (`odstavceTextNahrad`,
+  značka `l2Tisk` v podminkySnimek), online tisk, UI maxlength 120, příručka, CHANGELOG, #863.
+- Test `src/test_l2_popisek_fotky.js` 25 OK (pojistka před opravou 0 OK / 2 FAIL).
+- Kolo: viz zpráva koordinaci (stav doplněn po doběhnutí).
+- Další krok: koordinace — revize, sloučení do integrace a test; J. V. dostane ID #863 a popis změny.
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

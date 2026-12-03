@@ -954,8 +954,11 @@ async function nabidkaFotoPrevezmi(cast) {
   ZAK[cil.popis] = ZAK[zdroj.popis];
   render();
 }
-/* popisek pod fotkou – bez překreslení, aby při psaní neutíkal kurzor */
-function nabidkaFotoPopis(val, cast) { ZAK[nabidkaFotoPole(cast).popis] = val; }
+/* popisek pod fotkou – bez překreslení, aby při psaní neutíkal kurzor.
+ * RYCHLÁ #863: v tisku nahradí nadpis nad fotkou; nejvýš 120 znaků (POPISEK_FOTKY_MAX).
+ * Starý delší popisek v datech zůstane (tisk ho ořízne), nový se uloží zkrácený. */
+const POPISEK_FOTKY_MAX = 120;
+function nabidkaFotoPopis(val, cast) { ZAK[nabidkaFotoPole(cast).popis] = String(val == null ? '' : val).slice(0, POPISEK_FOTKY_MAX); }
 
 /* Fotka do tiskového dokumentu (prázdné, není-li nahraná). */
 function nabidkaFotoHtml(cast) {
@@ -990,11 +993,14 @@ function nabidkaFotoKarta(cast) {
         ${ZAK[druha.foto] ? `<button class="mini" onclick="nabidkaFotoPrevezmi(${arg})">⇦ Převzít fotku z nabídky ${druhaNazev}</button>` : ''}</div>
       ${ZAK[p.nazev] ? `<span class="note">${esc(ZAK[p.nazev])}</span>` : ''}
     </div>
-    <input type="text" style="width:100%;margin-top:6px;text-align:left" placeholder="Popisek pod fotkou (nepovinné) – např. Bytový dům Dlouhá 12, stávající stav"
+    <input type="text" style="width:100%;margin-top:6px;text-align:left" maxlength="${POPISEK_FOTKY_MAX}"
+      placeholder="Popisek fotky (nepovinné, nejvýš ${POPISEK_FOTKY_MAX} znaků) – např. Letecký pohled na dotčený objekt"
+      title="Vyplněný popisek se v nabídce vytiskne místo nadpisu „Pohled na objekt z ulice:“ (nepřekládá se). Prázdný = dnešní nadpis."
       value="${esc(ZAK[p.popis] || '')}" oninput="nabidkaFotoPopis(this.value, ${arg})">
     <div class="note" style="margin-top:4px"><b>Fotku jde vložit klávesami Ctrl+V</b> — stačí výstřižek
       ve schránce (třeba z map), soubor se nikam ukládat nemusí. JPG / PNG / WEBP do 2 MB. Ukládá se přímo do souboru zakázky,
       takže se přenese i na jiný počítač. Tiskne se hned pod hlavičkou nabídky.
+      <b>Popisek</b> se vytiskne místo nadpisu „Pohled na objekt z ulice:“ nad fotkou (beze změny i v EN/DE/FR, nejvýš ${POPISEK_FOTKY_MAX} znaků); bez popisku zůstane nadpis.
       Nabídka ${NABIDKA_FOTO_NAZVY[c]} má <b>vlastní</b> fotku – nabídka ${druhaNazev} tím zůstává nedotčená.</div>`;
 }
 

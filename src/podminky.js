@@ -617,6 +617,10 @@ function podminkySnimek(firma, casti) {
    * kalkulace (dávka RP) v nabídce CN: řádky specifikace a rozpis ceny. Nabídka
    * odeslaná bez značky se dotiskne bez nich (nabidkaRpTisk v nabidka.js). */
   out.rpTisk = 1;
+  /* RYCHLÁ #863 (L2, J. V. 3. 12. 2026): značka „odesláno po L2“ — vyplněný popisek
+   * úvodní fotky nahradí nadpis nad fotkou (Word i online tisk, OCK i PROJ). Nabídka
+   * odeslaná bez značky se dotiskne s pevným nadpisem, jak odešla. */
+  out.l2Tisk = 1;
   /* PD3 #828 (30. 11. 2026): značka „odesláno po PD3“ — v EN/DE/FR nabídce PROJ
    * se přeloží věta „je možné naši STUDII…“ (trPd3). Odeslaná bez značky se
    * dotiskne, jak odešla (věta česky). */
