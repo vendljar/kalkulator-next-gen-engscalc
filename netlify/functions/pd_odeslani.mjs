@@ -36,7 +36,7 @@ import {
 import { POLE_DEALU, pdHodnota } from '../lib/pd_mapa.mjs';
 import { pdZamyslenyZapis, pdFazeNajdi, pdDnesPraha } from '../lib/pd_prevod.mjs';
 import { pdDohledej } from '../lib/pd_dohledani.mjs';
-import { pdDealPatriZakazce } from '../lib/pd_overeni.mjs';
+import { pdDealPatriZakazce, pdParTestZapis } from '../lib/pd_overeni.mjs';
 import { pdWebhookOdkaz, pdWebhookCisloVariantaChybi, pdWebhookVariantaChybiText } from '../lib/pd_webhook.mjs';
 import { pdRejstrikZapis, pdProtokol } from '../lib/pd_vazba.mjs';
 import { pdPoznamkaObsah, pdPoznamkaZnackaOdeslani, pdPoznamkaOtisk, pdPoznamkaZapisDruhu, PD_POZNAMKA_DRUH_ODESLANI } from '../lib/pd_poznamka.mjs';
@@ -224,6 +224,10 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
     if (e instanceof PdChyba) return akce === 'nahled' ? chybaPd(e) : selhani(e.stav === 404 ? 404 : 502, krokKlic, pdProdejChybaVeta(e), e.message);
     throw e;
   }
+  /* KLP3 D1: pravidlo TEST i pro odeslání (deal × kalkulace) — před PATCH i souborem. */
+  const parTest = pdParTestZapis(ulozena, dealData, G);
+  if (parTest) return akce === 'nahled' ? json({ ok: false, stav: 'parTest', kod: 'parTest', chyba: parTest }, 409)
+    : selhani(409, krokKlic, parTest, '', { kod: 'parTest' });
 
   /* Zastavení platí pro zápis I soubor (revize PO R1): ztracený / smazaný deal,
    * cizí číslo nabídky, první tisk dalšímu zákazníkovi (R4). */

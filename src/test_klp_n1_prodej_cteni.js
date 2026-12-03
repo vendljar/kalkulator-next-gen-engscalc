@@ -263,6 +263,15 @@ const nic = (s) => s.klon === 0 && s.cteniStop === 0;
     test('KLP2 R1 tiskový pohled B sdílenou hodnotu bez značky nesmaže, hodnotu se značkou z1 ano',
       vzKlJenZakaznika(kd, 'kryci', 'z2').hodnoty.sodDphRezim === 'česká DPH v zákonné sazbě'
       && (vzKlJenZakaznika(kz, 'kryci', 'z2').hodnoty || {}).sodDphRezim === undefined);
+    /* KLP3 D5 (dorevize FABLE 3): úklid po odebrání zákazníků (zbude z2) sdílený režim DPH bez značky nesmaže;
+     * jiné pole zákazníka bez značky (patří z1) a režim DPH se značkou z1 ano. */
+    const jinePole = Array.from(vzKlPoleZakaznika('kryci')).find((k) => k !== 'sodDphRezim');
+    const uklid = (kl) => { const zz = { varianty: [{ data: { kryci: kl } }] }; vzKlUklid(zz, 'z2'); return zz.varianty[0].data.kryci.hodnoty || {}; };
+    const hd = uklid({ hodnoty: { sodDphRezim: 'česká DPH v zákonné sazbě', [jinePole]: 'hodnota A' } });
+    test('KLP3 D5 vzKlUklid (zbude z2): sdílený režim DPH bez značky zůstane, jiné pole zákazníka bez značky se smaže',
+      hd.sodDphRezim === 'česká DPH v zákonné sazbě' && hd[jinePole] === undefined, [jinePole, hd]);
+    const hz = uklid({ hodnoty: { sodDphRezim: 'česká DPH v zákonné sazbě' }, vzVlastnik: { sodDphRezim: 'z1' } });
+    test('KLP3 D5 vzKlUklid (zbude z2): režim DPH se značkou z1 se smaže', hz.sodDphRezim === undefined, hz);
   }
   /* ---------- H2) KLP2 R1 scénář revize FABLE 3: prodáno B, stará hodnota bez vlastníka ---------- */
   {

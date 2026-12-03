@@ -165,6 +165,22 @@ let S1, D1, ORG1;
   test('7 shoda: stav uložen, žádný PATCH ani POST', zakazka(S1).pdOrgVitez.stav === 'shoda' && poz().filter(p => p.startsWith('PATCH /api/v2/deals/' + D1.id)).length === 1, r2);
 }
 
+/* KLP3 D1: pravidlo TEST i pro organizaci vítěze — deal přejmenovaný na deal TEST („CN-<id> TEST …“)
+ * × ostrá kalkulace → nic se nezaloží ani nepřepojí. */
+{
+  const ico = icoS('9200021');
+  orgSim(ico, 'Vítěz Křížení s.r.o. (smyšlené)');
+  const d = dealNovy(); const org0 = d.org_id; const pocet = D().organizace.length;
+  const t0 = d.title; d.title = 'CN-' + d.id + ' TEST ' + String(t0).replace(/^CN-\d+\s*/, '');
+  const s = prodana(d, ico);
+  const od = poz().length;
+  const r = await vitez(s, cAutor);
+  test('D1 vítěz: deal TEST × ostrá kalkulace → neověřeno s větou pravidla TEST, nic se nezapsalo', r.ok === false && r.stav === 'neovereno'
+    && /deal TEST/.test(String(r.duvod || '')) && d.org_id === org0 && D().organizace.length === pocet
+    && !poz().slice(od).some(p => p.startsWith('PATCH') || p.startsWith('POST')), r);
+  d.title = t0;
+}
+
 /* 2) založena z ARES */
 {
   const ico = icoS('9200002');

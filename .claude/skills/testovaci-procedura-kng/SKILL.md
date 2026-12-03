@@ -29,6 +29,14 @@ je postup.
    jen čtou. Pipedrive jen simulátor / suchý běh nebo deal **TEST**.
 8. Zakládat jen zakázky `TEST …` / `TEST VZ – …`; zákazníci smyšlení nebo
    právnické osoby z ARES; kontakty `…@priklad.cz`, telefony ze smyšlené řady.
+9. **Pravidlo TEST (J. V. 3. 12. 2026, KLP2/KLP3):** zkoušky s Pipedrive na testu
+   potřebují **deal TEST** — název po předponě automatizace „CN-<id> “ začíná
+   slovem „TEST“ (např. „CN-458 TEST K70 s.r.o. -“; „Testcom“ TEST není) — a
+   **kalkulaci TEST** s číslem `TEST-…` (`TEST-OPR-CN-<id>`, `TEST-OVP-CN-<id>`).
+   Testovací web s ostrým dealem ani s kalkulací bez `TEST-` nepracuje (webhook,
+   navázání, uložení s dealem i zápisy do dealu → 409 „parTest“). Starší kalkulace
+   testu se starou řadou (bez `TEST-`) už do dealu nezapíšou — pro zkoušku založit
+   novou z dealu TEST. Výpis existujících křížení: `nastroje/vypis_krizeni_test.mjs`.
 
 ## 1 · Prostředí
 
@@ -79,7 +87,9 @@ se pustí znovu samostatně a zapíše; opakovaný pád = nález.
 `podklady/kola/STAV_KOLOnn.md` (u zkoušky funkce `STAV_TEST_<ZKRATKA>_<RRRR-MM-DD>.md`)
 v testovací větvi, pevná osnova:
 
-1. **Hlavička:** verze testu / main (z `/api/zdravi`), datum, kdo, rozsah, účty a přístupy.
+1. **Hlavička:** verze testu / main (z `/api/zdravi`), datum, kdo, rozsah, účty a přístupy;
+   u zkoušek s Pipedrive použité **dealy TEST** (číslo dealu, název začíná „CN-<id> TEST“)
+   a kalkulace `TEST-…` (pravidlo 9).
 2. **Výsledky:** tabulka bod × výsledek (OK / NÁLEZ / NEOVĚŘENO) × poznámka, počty sad a mutací.
 3. **Nálezy:** ID `K<nn>-N<n>` (vada) nebo `K<nn>-I<n>` (informace / návrh), vážnost
    (vysoká = únik údajů jiného zákazníka, špatná cena nebo adresát; střední = chybné chování;

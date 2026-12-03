@@ -109,8 +109,18 @@ test('R4 cdVznikText: server ostrý — „OPR-CN-0444“, „opr-cn-444“, „
 test('TEST cdVznikText: server ostrý — „TEST-OPR-CN-444“ projde, „test-opr-cn-0444“ → věta s „TEST-OPR-CN-444“',
   vz(null, { cislo: 'TEST-OPR-CN-444' }, true, false) === '' && /„TEST-OPR-CN-444“/.test(vz(null, { cislo: 'test-opr-cn-0444' }, true, false)));
 const par = f('cdParTestText');
-test('TEST cdDealTest: název začíná „TEST“ (malá i velká, po ořezání) → true; „Akce TEST“, „TESTY…“? → jen začátek',
-  f('cdDealTest')(' test budova') && f('cdDealTest')('TESTOVACÍ') && !f('cdDealTest')('Akce TEST') && !f('cdDealTest')(''));
+test('TEST cdDealTest: název začíná SLOVEM „TEST“ (malá i velká, po ořezání) → true; „Akce TEST“, „TESTOVACÍ“ → false',
+  f('cdDealTest')(' test budova') && !f('cdDealTest')('TESTOVACÍ') && !f('cdDealTest')('Akce TEST') && !f('cdDealTest')(''));
+/* KLP3 D2 (J. V. / koordinace 3. 12.): skutečný deal TEST „CN-458 TEST K70 s.r.o. -“ — automatizace dává
+ * před název „CN-<id> “; slovo TEST s hranicí slova. */
+const DT = f('cdDealTest');
+const D2_ANO = ['CN-458 TEST K70 s.r.o. -', 'TEST K70', 'cn-12 test', 'CN-12-TEST x', '  CN-7   TEST', 'TEST', 'TEST-1 budova', 'Test: zkouška'];
+const D2_NE = ['Testcom s.r.o.', 'CN-12 Testcom', 'TESTování', 'TEST_x', 'CN-5TEST', 'CN- TEST', 'xCN-5 TEST', 'Akce CN-5 TEST', 'CN-458 Akce TEST', 'CN-1 CN-2 TEST'];
+test('D2 cdDealTest: „CN-<číslo> TEST…“, „CN-<číslo>-TEST…“, „TEST K70“ → TEST', D2_ANO.every((n) => DT(n) === true), D2_ANO.filter((n) => !DT(n)).join(' | '));
+test('D2 cdDealTest: „Testcom“, „CN-12 Testcom“, „TESTování“, TEST uprostřed → není TEST', D2_NE.every((n) => DT(n) === false), D2_NE.filter((n) => DT(n)).join(' | '));
+test('D2 cdParTestText: deal „CN-458 TEST K70“ + TEST- projde na testovacím webu; „CN-12 Testcom“ + ostrá projde na ostrém',
+  par('CN-458 TEST K70 s.r.o. -', { cislo: 'TEST-OPR-CN-458' }, true) === '' && par('CN-12 Testcom', { cislo: 'OPR-CN-12' }, false) === ''
+  && par('CN-12 Testcom', { cislo: 'OPR-CN-12' }, true) === CD.CD_PAR_TEST_WEB_TEXT);
 test('TEST cdParTestText ostrý web: TEST↔TEST a ostrý↔ostrá projdou, křížení věta bez čísel',
   par('TEST x', { cislo: 'TEST-OPR-CN-5' }, false) === '' && par('Akce', { cislo: 'OPR-CN-5' }, false) === ''
   && par('Akce', { cislo: '2026 - OPR - CN - 0444' }, false) === ''
