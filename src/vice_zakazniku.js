@@ -799,10 +799,15 @@ function vzKlUklid(zak, ridici) {
 
 /* Pole zákazníka v krycím listu: sekce zákazníka a jeho zástupců, podpisy,
  * kopie faktur a zmocnitel (plná moc). Označí `zakaznikPole` na místě. */
+/* KLP2 (#859, J. V. 3. 12. 2026, varianta a): smluvní podmínky zůstávají sdílené
+ * pro variantu; VÝJIMKA režim DPH ve smlouvě — odvozuje se z DIČ zákazníka, a tak
+ * je polem zákazníka (po výměně řídícího platí volba vítěze, ne původního). */
+const VZ_KL_POLE_ZAKAZNIKA_NAVIC = ['sodDphRezim'];
 function vzKlOznacPole(sekce) {
   const SEK = ['Zákazník (smluvní partner)', 'Zástupci a kontakty zákazníka'];
   (sekce || []).forEach(s => (s.pole || []).forEach(p => {
-    if (SEK.indexOf(s.sekce) >= 0 || /^obj(Podpis|Kopie)/.test(p.id) || /^pmZmocnitel/.test(p.id)) p.zakaznikPole = true;
+    if (SEK.indexOf(s.sekce) >= 0 || /^obj(Podpis|Kopie)/.test(p.id) || /^pmZmocnitel/.test(p.id)
+      || VZ_KL_POLE_ZAKAZNIKA_NAVIC.indexOf(p.id) >= 0) p.zakaznikPole = true;
   }));
   return sekce;
 }
@@ -1604,13 +1609,27 @@ function vzProdejSodPrazdna(zak, id, varId) {
       const vyr = typeof zakazkaVyrazenaStrana === 'function' ? zakazkaVyrazenaStrana(zak) : '';
       if (!Array.isArray(sekce) || vyr === (list === 'kryci' ? 'ock' : 'proj')) return;
       VZ_PRODEJ_SOD_KONTROLA[list].forEach(pid => {
-        const r = vzKlRucni(vzObj(v.data[list]) ? v.data[list] : null, z.id, pid);
-        if (r !== undefined && String(r).trim() !== '') return;
         const pole = sekce.reduce((a, s) => a || ((s && s.pole) || []).find(p => p && p.id === pid), null);
+        const kl = vzObj(v.data[list]) ? v.data[list] : null;
+        /* KLP2 (#859, K73-N2): pole čte potvrzení TÝMŽ pravidlem jako krycí list —
+         * pole zákazníka po zákaznících (vzKlRucni), sdílené (zakázkové) pole
+         * z hodnot varianty pro všechny zákazníky (dřív i sdílené přes vzKlRucni →
+         * u vítěze „prázdné“, ačkoli KL, deal i SoD hodnotu nesly). */
+        const r = (pole && pole.zakaznikPole) ? vzKlRucni(kl, z.id, pid) : vzKlSdilena(kl, pid);
+        if (r !== undefined && String(r).trim() !== '') return;
         if (pole && out.indexOf(pole.label) < 0) out.push(String(pole.label).replace(/^—\s*/, ''));
       });
     });
   return out;
+}
+
+/* Sdílené pole krycího listu varianty (stejné pro všechny zákazníky): ruční
+ * hodnota, jinak snímek zámku (jako kryciHodnota mimo pohled zákazníka). */
+function vzKlSdilena(kl, pid) {
+  if (!vzObj(kl)) return undefined;
+  const h = vzObj(kl.hodnoty) ? kl.hodnoty[pid] : undefined;
+  if (h !== undefined && h !== '') return h;
+  return vzObj(kl.zmrazeno) ? kl.zmrazeno[pid] : undefined;
 }
 
 /* SERVER — prodej u zákazníka (volá prodServer u NOVÉHO prodeje varianty `v`;
@@ -1938,7 +1957,7 @@ if (typeof module !== 'undefined' && module.exports)
     vzOdeslanoKomu, vzCenaZamku, vzPlatna, vzStavNabidky, vzRazitkoDotisku, vzCisloDokladu, vzOdstranDuvod,
     vzZakaznikPoleZmrazeno, vzServerZakaznici, vzZalozenDrz, vzServerRazitka, vzPlatnaPrepocti, vzVariantaBezCizichRazitek,
     vzKlVlastni, vzKlZapis, vzKlZmrazeno, vzKlOznacPole, vzKlRucni, vzKlZapisRucni, vzKlOdstranZakaznika, vzKlUklid,
-    vzTiskyHistorie, vzOdeslanoKdykoli, vzNecoOdeslano, vzOdstranKolapsDuvod, vzKlPoleZakaznika, vzKlZafixuj, vzKlJenZakaznika,
+    vzTiskyHistorie, vzOdeslanoKdykoli, vzNecoOdeslano, vzOdstranKolapsDuvod, vzKlPoleZakaznika, vzKlSdilena, VZ_KL_POLE_ZAKAZNIKA_NAVIC, vzKlZafixuj, vzKlJenZakaznika,
     vzVariantaBezCizichKl, vzRidiciSmiMenit, vzProdanaVarianta, vzProdanoKomu, vzRidiciZamceno, vzVariantaOdeslanaKomu, vzProdejNelze,
     vzProdej, vzObnov, vzServerKlHodnoty, vzProdejPredPo, vzProdejSodPrazdna, VZ_PRODEJ_SOD_KONTROLA, vzProdejServer, vzServerRidici, vzServerKolaps, vzTypSmluvni, vzTiskKomuDokumentu, vzKlSdilenaText,
     VZ_T1_DRUHY, vzVariantaKomu, vzVariantaDruh, vzT1Stitek, vzT1PopisVarianty, vzT1Kandidati, vzT1Nastav, vzIcoNorm,

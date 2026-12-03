@@ -237,6 +237,25 @@ const nic = (s) => s.klon === 0 && s.cteniStop === 0;
     vzKlZapisRucni(vB.data.kryci, z, 'z2', 'objKopie1', 'kopie.beta@priklad.cz');
     test('H po doplnění u B se Faktury v kopii 1 nehlásí', !vzProdejSodPrazdna(z, 'z2').includes('Faktury v kopii na (1)'), [vB.data.kryci, vzProdejSodPrazdna(z, 'z2')]);
     test('H nesmyslný zákazník = []', vzProdejSodPrazdna(z, 'z9').length === 0);
+    /* KLP2 (#859, K73-N2): sdílené pole (místo plnění, denní pokuta) zapsané za řídícího A
+     * platí pro všechny zákazníky varianty — potvrzení ho vítězi B nehlásí jako prázdné
+     * (dřív ho četlo pravidlem polí zákazníka). */
+    vB.data.kryci.hodnoty.sodMistoPlneni = 'bytový dům'; vB.data.kryci.hodnoty.sodPokutaDenni = '1 000 Kč';
+    const p2 = vzProdejSodPrazdna(z, 'z2');
+    test('KLP2 H sdílená pole vyplněná za A: potvrzení B je nehlásí jako prázdná', !p2.includes('Místo plnění — druh stavby')
+      && !p2.some(x => /^Pokuta za prodlení zákazníka/.test(x)), p2);
+    delete vB.data.kryci.hodnoty.sodMistoPlneni;
+    vB.data.kryci.zmrazeno = { sodMistoPlneni: 'rodinný dům' };
+    test('KLP2 H sdílené pole ze snímku zámku: nehlásí se', !vzProdejSodPrazdna(z, 'z2').includes('Místo plnění — druh stavby'));
+    delete vB.data.kryci.zmrazeno; delete vB.data.kryci.hodnoty.sodPokutaDenni;
+    test('KLP2 H prázdné sdílené pole se dál hlásí', vzProdejSodPrazdna(z, 'z2').includes('Místo plnění — druh stavby'));
+    /* KLP2 (J. V. 3. 12., varianta a): režim DPH ve smlouvě je pole zákazníka, ostatní smluvní podmínky sdílené. */
+    const pole = (id) => KRYCI_SEKCE.reduce((a, s) => a || s.pole.find(x => x && x.id === id), null);
+    test('KLP2 sodDphRezim je pole zákazníka; místo plnění, pokuta a splatnost ne', pole('sodDphRezim').zakaznikPole === true
+      && !pole('sodMistoPlneni').zakaznikPole && !pole('sodPokutaDenni').zakaznikPole && !pole('splatnostDni').zakaznikPole);
+    const kd = { hodnoty: { sodDphRezim: 'česká DPH v zákonné sazbě' } };
+    test('KLP2 ruční režim DPH bez vlastníka patří původnímu zákazníkovi (z1), ne B', vzKlRucni(kd, 'z1', 'sodDphRezim') === 'česká DPH v zákonné sazbě'
+      && vzKlRucni(kd, 'z2', 'sodDphRezim') === undefined);
   }
   /* ---------- I) N1 revize Fable: ruční hodnoty KL jen existujících zákazníků (server) ---------- */
   {

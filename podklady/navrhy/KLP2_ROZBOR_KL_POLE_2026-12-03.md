@@ -1,6 +1,6 @@
 # KLP2 bod 5 (#859, K73-N2) — rozbor polí krycího listu: zákaznická × zakázková
 
-Stav 3. 12. 2026, větev `claude/klp2`. Kód až po rozhodnutí J. V.
+Stav 3. 12. 2026, větev `claude/klp2`. **Rozhodnuto J. V. 3. 12.: varianta (a) + `sodDphRezim` pole zákazníka (provedeno v KLP2).**
 
 ## Dnešní stav (kód)
 

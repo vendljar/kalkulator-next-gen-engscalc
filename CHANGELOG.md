@@ -21,9 +21,15 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   o testovacím / ostrém webu (kód `jineProstredi`), ne „deal patří jiné nabídce“.
 - **K73-N1 (#858):** zápis prodeje přepíše kontakty dealu na vítěze i při „shoda“ (organizace dealu už vítěz byla),
   když osoba dealu nebo pole kontaktů patří jiné organizaci; náhled to řekne větou.
+- **K73-N2 (#859), J. V. 3. 12. varianta a:** potvrzení „Prodáno zákazníkovi“ čte pole krycího listu stejně jako
+  krycí list — sdílená pole (místo plnění, denní pokuta; PROJ poplatky, pokuta) z hodnot varianty, pole zákazníka po
+  zákaznících; vyplněná sdílená pole už vítězi nehlásí jako prázdná. **Režim DPH ve smlouvě** je nově pole zákazníka
+  (po výměně řídícího platí volba / předvyplnění vítěze podle jeho DIČ, ne ruční volba původního zákazníka).
+  KL, potvrzení, náhled zápisu do dealu i data SoD po výměně řídícího = hodnoty vítěze (harness `overit_klp2_ridici.mjs`).
 - Meze: `BEZPECNOST_MEZE.md` oddíl KLP2 (B289/B284 vznik čísla, mez přepojení, N3) a revize B287 (shoda).
 - Testy: `netlify/test_nav_bc.mjs` +11, `netlify/test_850_cislo_deal.mjs` +4, `src/test_850_cislo_deal.js` +7,
-  `netlify/test_klp_pd_kontakty.mjs` oddíl F (+11, C upraven). Mutace [KLP2] jádro 5, server 12.
+  `netlify/test_klp_pd_kontakty.mjs` oddíl F (+11, C upraven), `src/test_klp_n1_prodej_cteni.js` +5,
+  `overit_klp2_ridici.mjs` (13, prohlížeč). Mutace [KLP2] jádro 9, server 12.
 
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 

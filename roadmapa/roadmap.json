@@ -10647,8 +10647,8 @@
       "kolo": 73,
       "nazev": "Potvrzení prodeje vítězi hlásí jako prázdná pole, která krycí list vítěze ukazuje vyplněná",
       "proc": "Kolo 73 (2. 12.): KL vyplněn, když byl řídící A; po výměně řídící B → potvrzení prodeje B hlásí „prázdné: Místo plnění, Pokuta…“, ale KL B je ukazuje a zápis do dealu pokutu zapsal. Jedno pravidlo pro vlastníka hodnot — rozhodne J. V.",
-      "cekaNa": "J. V.: varianta a / b rozboru (podklady/navrhy/KLP2_ROZBOR_KL_POLE_2026-12-03.md), pak kód v KLP2",
-      "pozn": "J. V. 3. 12.: údaje KL vázané na zákazníka patří řídícímu / vítězi. Rozbor KLP2: rozpor jen v potvrzení prodeje (vzProdejSodPrazdna čte sdílená pole jako zákaznická). Kód po rozhodnutí."
+      "cekaNa": "koordinace: revize a sloučení KLP2",
+      "pozn": "J. V. 3. 12. varianta a: smluvní podmínky sdílené, sodDphRezim pole zákazníka; potvrzení čte pole jako KL (vzKlSdilena). KLP2 claude/klp2, harness overit_klp2_ridici.mjs, test_klp_n1_prodej_cteni H, mutace [KLP2] #859."
     },
     {
       "id": "860",
