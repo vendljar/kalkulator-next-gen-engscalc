@@ -43,7 +43,12 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
   `src/test_op30_zamek.js` 31/31 (pojistka: nad klp2 selžou); mutace [OP30] server 17/17, jádro 9/9.
 - Nález mimo OP30: `netlify/test_vsd_pd_poznamka.mjs` padá 4× už na `claude/klp2` (pravidlo TEST čte deal při
   uložení → výpadek Pipedrive = 502 místo uložení s varováním). Hlášeno koordinaci.
-- Další krok: revize poradce, sloučení integrace (až v ní bude KLP2), kolo `--bez-mutaci --proti origin/test`.
+- Kolo `--bez-mutaci --proti origin/test` (bez integrace, KLP2 v ní ještě není): sady 606/2 (2 = předem padající
+  `test_vsd_pd_poznamka`, `test_vz_poznamka`, stejně na čisté klp2), hodiny 497/2 (tytéž), prohlížeč 109/0
+  (5 přeskočeno KNG_PODKLADY), statické 15/15; porovnání proti test 390 rozdílů jen `sod-proj` (= #862 v testu,
+  větev ho nemá); **proti `origin/claude/klp2` SHODA 401/401**. Zkušební sloučení integrace: konflikty jen
+  CHANGELOG, manual/obsah.json, roadmap.json.
+- Další krok: revize poradce; po KLP2 v integraci sloučit integraci a zopakovat kolo `--proti origin/test`.
 
 ## Čeká na J. V.
 
