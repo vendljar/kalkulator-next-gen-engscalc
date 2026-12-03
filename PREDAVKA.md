@@ -20,16 +20,6 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 #850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
-## Dávka KLP2 (`claude/klp2` nad d6066766 = v3.12.2, 3. 12. 2026, verzi přidělí koordinace)
-
-- Hotovo s pojistkami: #850 N1/N2 (`cdVznikText`; R4 kanonický tvar), NAV-B (+ R2 dvoukrok přes /api/zakazky),
-  #858 K73-N1 (+ R3 osoba bez organizace), #859 K73-N2 (varianta a; R1 režim DPH bez značky = sdílený),
-  PRAVIDLO TEST (J. V. 3. 12., nahrazuje N3): `cdDealTest` / `cdParTestText`, webhook, pd_vazba, /api/zakazky
-  (deal se čte jen při nové zakázce s dealem / změně pdDealId, u TEST i při změně čísla; 2,5 s, chyba 502).
-- Roadmapa #858, #859, #867 (850-doplněk) → koordinace; nové #866 (I1), #868 (TEST v přehledech).
-- Kolo 8 nad 16aa6964: sady 606/0, hodiny 497/0, jádro 161/161, server 365/367 → 2 nechycené doplněny testy
-  (TEST matice, mutace [KLP2] TEST 8/8), statické 15/15, porovnání SHODA 401/401. Čeká dorevize FABLE 3 (zadá koordinace).
-
 ## Dávka PN1 #857 (`claude/pn1-nepreneseno` nad `claude/klp2` + integrace v3.12.3, 3. 12. 2026, verzi přidělí koordinace)
 
 - Hotovo (server a jádro podle návrhu § 9 PN1): `src/pd_neprenes.js` (jádro), `netlify/lib/pd_neprenes.mjs` (Drz, uložení,
@@ -38,10 +28,10 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
   zrcadlo typu `pipedrive` v `src/pripominky.js` a `/api/pripominky` (`nepreneseno`, ne ke koordinaci); rejstřík `pn`.
 - U1: volba O5 MIMO zámek (`zakazka.pdNeprenesVolba`, jen u nového zámku). U2–U4 v jádru i testech.
 - UI (volba O5, okno, filtr, Dohrát) = PN2 #870 (869 obsadila větev nz-nabidka-zaruka).
-- Mez „PN1 — B???“ v BEZPECNOST_MEZE ke schválení J. V. Testy `netlify/test_pn_neprenes.mjs` 57, `src/test_pn_neprenes.js` 65
-  (pojistky v commitu). Mutace [PN] jádro 17/17, server 14/14. Kolo `--bez-mutaci --proti origin/test` VŠE ZELENÉ
-  (611/0, hodiny 502/0, prohlížeč 109/0, statické 15/15, SHODA 401/401). Sloučeno KLP2 1b6aa214 + integrace v3.12.6.
-- Další krok: revize poradce (doporučeno po 2 částech: jádro+připomínky+rejstřík / spouštěče+seznam), pak PN2 #870.
+- Mez „PN1 — B???“ v BEZPECNOST_MEZE ke schválení J. V. Testy `netlify/test_pn_neprenes.mjs` 70, `src/test_pn_neprenes.js` 73
+  (pojistky v commitech). Mutace [PN] jádro 21/21, server 22/22. Sloučena integrace v3.12.7 (KLP2 v ní).
+- Revize FABLE 4 (`claude/revize-pn1` 42ce866): SLOUČIT PO OPRAVÁCH → N1–N7 opraveny; čeká dorevize (zadá koordinace),
+  pak PN2 #870. Otázka J. V.: N6 Word „zahájený“ evidovat (doporučeno ano), nezačatý ne.
 
 ## Čeká na J. V.
 

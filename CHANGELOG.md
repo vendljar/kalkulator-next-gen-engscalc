@@ -43,7 +43,7 @@ Cena ani dokument se nemění (porovnání sestavení SHODA). Platí jen se zapn
   statické 15/15, porovnání SHODA 401/401.
   Upravené mutace kvůli posunu kódu: [PO] výhradní úsek, [VZ E0] vypínač, [PR] koordinace, [PD3] #826.
 
-## KLP2 (verzi přidělí koordinace) — #850 N1–N3, NAV-B, K73-N1 (#858), K73-N2 (#859), větev claude/klp2
+## v3.12.7 — KLP2 — #850 N1–N3, NAV-B, K73-N1 (#858), K73-N2 (#859), větev claude/klp2
 
 - **Číslo z dealu jen webhookem nebo správcem vazby (#850 N1/N2, J. V. 3. 12.):** obchodník přes uložení zakázky
   nové číslo `ŘADA-CN-n` nezaloží ani nepřejmenuje (409 s větou), správce vazby (administrátor, vedoucí, B284) jen
@@ -83,6 +83,7 @@ Cena ani dokument se nemění (porovnání sestavení SHODA). Platí jen se zapn
 - **R3 (J. V. 3. 12.):** osoba dealu bez organizace se při ověření „shoda“ jako cizí nepočítá (přepis kontaktů jen
   kvůli osobě jiné organizace). Test `test_klp_pd_kontakty.mjs` +5, mutace [KLP2] R3.
 - Kolo 3: testy pro nechycené mutace ([NAVBC] C, [VZ E2] ×2) a `test_mutace_mapa` nedědí `KNG_MUTACE_ZMENENE`.
+
 ## v3.12.6 — MAN — #861 aktualizace uživatelských příruček, větev claude/man-prirucky
 
 - **Příručky obchodníka a administrátora pro v3.12.2** (J. V. 3. 12.: příručky aktualizovat): řádek verze „Platí pro
