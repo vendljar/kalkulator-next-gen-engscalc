@@ -73,11 +73,13 @@ RADKY.forEach(s => JAZYKY.forEach(L => {
   test('slovník ' + L.toUpperCase() + ': „' + s.slice(0, 60) + '…"', st.prelozeno && !CESKA.test(st.text), st);
 }));
 
-/* Souvislá próza { cz } z definice — musí zůstat česky. */
+/* Souvislá próza { cz } z definice — musí zůstat česky. RYCHLÁ #862: věta
+ * o předání díla (predaniPdf) je { cz } jen pro dotisk nabídky odeslané před
+ * #862; nová nabídka tiskne nové znění přeložené (test_862_predani_pdf.js). */
 const PROZA_CZ = [];
 NP.NABIDKA_PROJ_DEF.forEach(b => (b.uvod || []).concat(b.typ === 'pozn' ? b.radky : [])
-  .forEach(o => { if (o && o.cz) PROZA_CZ.push(o.cz); }));
-test('definice má souvislou prózu { cz } (úvody STUDIE / DPZ / DPS, poznámky)', PROZA_CZ.length >= 6, PROZA_CZ.length);
+  .forEach(o => { if (o && o.cz && !o.predaniPdf) PROZA_CZ.push(o.cz); }));
+test('definice má souvislou prózu { cz } (úvody STUDIE / DPZ / DPS, poznámky; bez věty o předání #862)', PROZA_CZ.length >= 5, PROZA_CZ.length);
 
 {
   const z = zak(true);

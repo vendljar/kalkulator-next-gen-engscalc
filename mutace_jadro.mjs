@@ -319,6 +319,8 @@ const PRIORITA = [
   'test_nav_a_ui.js',
   /* NAV-B/C (30. 11. 2026) — #835 přepojení na jiný deal a odpojení prázdné kalkulace (rychlá sada) */
   'test_nav_bc_ui.js',
+  /* RYCHLÁ #862 (3. 12. 2026) — předání díla PROJ jen v PDF (rychlá sada) */
+  'test_862_predani_pdf.js',
 ];
 
 /* Které sady vůbec pouštět: všechny, které si berou některé z obou jader.
@@ -7431,6 +7433,23 @@ const MUTACE = [
     hledej: "  const jazyk = ZAMEK_JAZYK_TYPY.includes(zaznam.typ) ? zamekJazykNorm(info.jazyk) : '';",
     nahrad: "  const jazyk = zamekJazykNorm(info.jazyk);",
     proc: "první tisk SoD by zámku dal jazyk, jako by šlo o odeslanou nabídku", sady: ["test_pde_830_eur.js"] },
+  /* RYCHLÁ #862 (3. 12. 2026): věta o předání díla v nabídce PROJ jen v PDF;
+   * odeslaná bez značky predaniPdfTisk se dotiskne se starou větou. [862] */
+  { nazev: "[862] nová nabídka se starou větou", soubor: "nabidka_proj.js",
+    hledej: "  if (!(varianta && varianta.zamek && varianta.zamek.zamceno)) return true;   // rozpracovaná = nové znění",
+    nahrad: "  if (!(varianta && varianta.zamek && varianta.zamek.zamceno)) return false;   // rozpracovaná = nové znění",
+    proc: "nová nabídka PROJ by dál slibovala 2 paré tištěné dokumentace", sady: ["test_862_predani_pdf.js"] },
+  { nazev: "[862] odeslaná bez ohledu na značku", soubor: "nabidka_proj.js",
+    hledej: "  return !!(kp && kp.zmrazenoPodminky && kp.zmrazenoPodminky.predaniPdfTisk === 1);",
+    nahrad: "  return !!(kp && kp.zmrazenoPodminky);",
+    proc: "dotisk nabídky odeslané před #862 by změnil text", sady: ["test_862_predani_pdf.js"] },
+  { nazev: "[862] nová věta nepřeložená", soubor: "nabidka_proj.js",
+    hledej: "x.predaniPdf && predaniPdf) ? P(x.predaniPdf) : proza(x)",
+    nahrad: "x.predaniPdf && predaniPdf) ? x.predaniPdf : proza(x)",
+    proc: "nabídka PROJ v EN/DE/FR by nesla novou větu česky", sady: ["test_862_predani_pdf.js"] },
+  { nazev: "[862] značka predaniPdfTisk chybí ve snímku", soubor: "podminky.js",
+    hledej: "  out.predaniPdfTisk = 1;\n", nahrad: "",
+    proc: "nabídka odeslaná po #862 by se dotiskla se starou větou", sady: ["test_862_predani_pdf.js"] },
 ];
 
 /* ============================================================

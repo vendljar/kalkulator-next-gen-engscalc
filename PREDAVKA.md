@@ -20,6 +20,17 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 
 #850 v3.12.2, MD4 v3.12.1; KLP v2.12.2, FP v2.12.3, MD3 v2.12.4, KLP-doplněk v2.12.5; FO v1.12.4, Z1a-doplněk v1.12.5; HL v1.12.2, Z1a v1.12.3; S2 v30.11.6, BO v30.11.7, MD2 v30.11.8, NAV-B/C v1.12.1 (archiv `podklady/predavky/2026-11.md`).
 
+### RYCHLÁ #862 — předání díla PROJ v PDF (větev `claude/rychla-862`, sezení dávky; verzi přidělí koordinace)
+
+- Nad integrací d606676 (v3.12.2). Věta pod cenou studie v nabídce PROJ: „…dílo v elektronické podobě ve formátu PDF.
+  Tištěnou dokumentaci dodá na vyžádání objednatele.“ (J. V. 3. 12.). EN/DE/FR nově přeložená (nové heslo `preklad.js`).
+- Dotisk odeslané: značka `predaniPdfTisk` ve snímku podmínek PROJ (`podminky.js`), bez ní stará věta česky
+  (`nabidkaProjPredaniPdf`). Heslo v `SLOVNIK_PRIDANA_HESLA` (`kdyz: 'predaniPdf'`) — bez dialogu u dotisku.
+- Test `src/test_862_predani_pdf.js` (25, před opravou 19 FAIL); upravené `test_proj_zbytky_preklad`,
+  `test_k70n1_slovnik_dialog`; mutace [862] jádro 4. Očekávané rozdíly `podklady/porovnani/ocekavane_862_2026-12-03.txt`.
+- Čeká na J. V.: nové Word šablony nabídky PROJ (blok BLOK_STUDIE_POZN) a SoD PROJ (čl. III) pod novým jménem souboru;
+  věta je v nich napevno (text ve zprávě koordinaci a v roadmapě #862).
+
 ## Čeká na J. V.
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence

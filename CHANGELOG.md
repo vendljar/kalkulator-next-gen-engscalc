@@ -8,6 +8,19 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## RYCHLÁ #862 (verzi přidělí koordinace) — nabídka PROJ: předání díla v PDF, větev claude/rychla-862
+
+- **Věta pod cenou studie proveditelnosti** (J. V. 3. 12., na žádost obchodu — tištěné dokumenty se standardně už
+  neposkytují): „Zhotovitel předá objednateli dílo v počtu 2 paré tištěné dokumentace včetně elektronické podoby v PDF.“
+  → „Zhotovitel předá objednateli dílo v elektronické podobě ve formátu PDF. Tištěnou dokumentaci dodá na vyžádání
+  objednatele.“ Online nabídka PROJ CZ; v EN/DE/FR nově přeložená (stará věta byla { cz } a zůstávala česky).
+- **Dotisk odeslané nabídky beze změny:** značka `predaniPdfTisk` ve snímku podmínek PROJ (vzor PD3 #828, K70-I3);
+  nabídka odeslaná před #862 se dotiskne se starou větou česky. Nové heslo slovníku je v `SLOVNIK_PRIDANA_HESLA`
+  (dotisk starých nabídek bez dialogu „slovník se změnil“); staré heslo šablony („2 paré“) zůstává.
+- **Word šablony** nabídky PROJ a SoD PROJ mají větu napevno na serveru — novou šablonu (nové jméno souboru) nahraje J. V.
+- Testy: nový `src/test_862_predani_pdf.js` (25; před opravou 19 FAIL), upravená očekávání `test_proj_zbytky_preklad`
+  (věta o předání už není { cz } nové nabídky) a `test_k70n1_slovnik_dialog` (přidané heslo #862). Mutace [862] jádro 4.
+
 ## v3.12.2 — 850 — číslo cenové nabídky a SoD z čísla dealu Pipedrive (#850), větev claude/850-cislovani
 
 - **Nové číslo nabídky z dealu** (J. V. 1. a 2. 12.): webhook „Vygenerovat nabídku“ zakládá kalkulaci `OPR-CN-<id dealu>`
