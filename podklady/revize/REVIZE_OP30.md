@@ -164,3 +164,18 @@ a KLP2 jsem nerevidoval. Sondy proti simulátoru; testy `netlify/test_op30_oprav
 
 Otázka 1 z první revize (smí autor smazat variantu odemčenou opravou?) je v kódu vyřešena doporučenou variantou
 „nesmí, jen administrátor“ — čeká na potvrzení. Mez B290 doporučuji schválit po opravě D1.
+
+### Doplněk k dorevizi — ochrana R4 „zapsané smazano souběh nepřepíše“ bez testu
+
+Koordinace potvrdila revidovaný stav (hlava 2503f3b; kolo běželo nad 37ee9b4d, rozdíl jen `PREDAVKA.md` — ověřeno).
+
+- **Ochrana funguje (ověřeno sondou).** Souběh jsem nahradil háčkem simulátoru `poPozadavku`: mezi GET a zápisem
+  výsledku se do uložené zakázky zapíše `smazano` jako od druhého požadavku. Případ „po GET, DELETE dostane 404“:
+  odpověď „soubor v Pipedrive už není“, uložený stav zůstal `smazano`. Případ „po DELETE“: uložený stav zůstal
+  `smazano` se značkou souběžného zápisu.
+- **Závažnost bez ochrany: nízká.** Špatný soubor se smazat nemůže ani při regresi — před každým DELETE je GET
+  s ověřením id, dealu, názvu a velikosti. Regrese by jen zapsala nepřesný stav (`chyba` nebo `ponechano` místo
+  `smazano`) a zavádějící větu do protokolu.
+- **Doporučení:** test doplnit společně s opravou D1 a D2, stejným háčkem (asi 15 řádků), a k němu mutaci
+  „`p.stav !== 'smazano'` pryč“. Do „co nehlídá“ to nepatří — chování hlídané je, jen nemá pojistku. Sloučení to
+  samo neblokuje.
