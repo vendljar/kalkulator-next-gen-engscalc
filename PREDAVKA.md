@@ -21,6 +21,18 @@ Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradensk�
 - Známá vada testů: test_rozhodnuti_sod.js a overit_sod.mjs padají 0:00–1:00 SEČ v kontejneru s TZ=UTC — kolo mimo tuto hodinu; úkol pro nástroje.
 - Ráno pro J. V.: otázky 1–14 (SM8 R1-a a strop vedoucího, OP30 smazání varianty a mez B290, PN1 rozsah a mez, NZ volby, N6, MD5 a)–c), vlastník dealu TEST, M1), šablona CN v20, šablony PROJ/SoD z testu na main, kontroly ostrého webu (minMarze, čísla TEST-).
 
+### Dávka MT5 — drobnosti (`claude/mt5-drobnosti` nad integrací cec39f7, 4. 12. 2026)
+
+- Zadání koordinace (session_01TMQ5bLDJuS5k5NWWYy7jLx); verze nezvýšena, CHANGELOG „## MT5“.
+- #873 PV S4: test chyby Pipedrive při čtení (scénář simulátoru `odmitnutiCteni`) — mutace chycena, kód beze změny.
+- #874 půlnoc: chyba byla v testech (aplikace tiskne pražský den správně); `test_mt2_pulnoc.mjs` pouští SoD sady
+  v TZ=UTC ve 23:30 / 22:30 UTC; `overit_sod.mjs` posune hodiny i v prohlížeči.
+- #871 kontrola `rucniPolozkaMustky` + poznámka v kalkulaci (cena beze změny, pravidel 57).
+- #875 (MD5 D1) `/api/schvalovani` bez žádostí kalkulací TEST pro ne-administrátory.
+- #876 (KLP3 P2) zápis odeslání/prodeje obnoví `pdDealNazev` (jen server; náhled a ověření fáze ne).
+- Mutace: „D1:“ 21/21, „P2:“ 10/10, PV S4 chycena. Kolo: viz zpráva koordinaci (doplní se níže).
+- Lokálně potřeba: `node_modules/playwright` (symlink, necommitovat) a `dist/` pro `overit_sod.mjs` v půlnoční sadě (jinak INFO).
+
 ### Čeká na J. V.
 
 - Před main: na ostrém webu ověřit, že je nastavená `minMarze` (SM8 I1), a že žádná ostrá kalkulace nemá číslo „TEST-…“ (MD5 D2).
