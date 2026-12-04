@@ -30,7 +30,13 @@ Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradensk�
 - #871 kontrola `rucniPolozkaMustky` + poznámka v kalkulaci (cena beze změny, pravidel 57).
 - #875 (MD5 D1) `/api/schvalovani` bez žádostí kalkulací TEST pro ne-administrátory.
 - #876 (KLP3 P2) zápis odeslání/prodeje obnoví `pdDealNazev` (jen server; náhled a ověření fáze ne).
-- Mutace: „D1:“ 21/21, „P2:“ 10/10, PV S4 chycena. Kolo: viz zpráva koordinaci (doplní se níže).
+- Mutace: „D1:“ 21/21, „P2:“ 10/10, PV S4 chycena; kolo mutace serveru změněných 118/118.
+- Kolo `--bez-mutaci --zmenene origin/test --proti origin/test` (16:00–16:55): porovnání SHODA 401/401; sady
+  613/4 (prohlížeč 109/0), hodiny 504/4 — 2 příčiny: zadání 2 starších mutací (opraveno commitem po kole,
+  `--kontrola` čistá, obě chycené) a `test_manual_vypocet.js` (vydaný manuál 4. vydání má k.pocet 56, jádro 57
+  kvůli #871) → blokuje i mutace jádra. **Čeká na koordinaci:** nové vydání manuálu / obnova `cisla_vydani.json`.
+- K75-I2 (doplněk koordinace): `podklady/porovnani/ocekavane_main_2026-12-06.txt` (NZ + #862), návod
+  v `POROVNANI_SESTAVENI.md`; `--jen porovnani --proti origin/main` = 390 očekávaných, 0 neočekávaných.
 - Lokálně potřeba: `node_modules/playwright` (symlink, necommitovat) a `dist/` pro `overit_sod.mjs` v půlnoční sadě (jinak INFO).
 
 ### Čeká na J. V.
