@@ -8,6 +8,34 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## PN2 #870 (verzi přidělí koordinace) — rozhraní „Pipedrive – nepřeneseno“, větev claude/pn2-nepreneseno-ui
+
+Druhá polovina #857 podle návrhu `claude/navrh-pn` (§ 3, § 5, § 9 PN2) a rozhodnutí J. V. 2. 12. (O1–O8); server a jádro
+dodala PN1 (v3.12.8). Tisk ani prodej se kvůli Pipedrive nikdy nezastaví (P1). Cena ani text dokumentu se nemění.
+- **Volba O5 při prvním tisku cenové nabídky bez dealu** (`src/ui/pn_ui.js`): „Deal doplním později“ (záznam) /
+  „Zakázka deal mít nebude“ (jen stopa). Volba jde v těle prvního uložení zámku (`pdNeprenesVolba`, U1); uložení zámku
+  a autosave počkají na odpověď nejvýš 60 s, Escape = „později“. Ptá se jen se zapnutým zápisem (stav z `/api/pd/neprenes`).
+- **Informační okno** po nepovedeném zápisu odeslání i prodeje: „Nabídka je vytištěná a platí. Do Pipedrive se
+  nepřenesla.“ / „Prodej platí…“ + důvod (limit, spojení, odmítnutí serverem, Pipedrive) + číslo záznamu PN-n;
+  [Rozumím] [Zkusit zápis teď] jen u spojení / limitu a s právem. Zápis odeslání a prodeje z prohlížeče má časový
+  limit 30 s (`onlineApi(…, { casMs })`), síťová chyba je česká věta.
+- **„Nezapisovat do Pipedrive“** — tlačítko karty odeslání s potvrzením (POST `akce: 'odmitnout'`, O4); karta pak
+  ukáže „nezapisuje se“. V potvrzení zápisu je místo „Nezapisovat“ „Zpět“.
+- **Seznam „Pipedrive – nepřeneseno“**: čip v Připomínkách správce (zvlášť od „Nové“), záložka v panelu Připomínka,
+  tlačítko v liště s počtem pro každého, kdo má co vidět; **značka ⚠ Pipedrive** v Přehledu cenových nabídek (vlastník,
+  vedoucí, administrátor; kandidát až po 30 min). **Dohrát do Pipedrive** (jen administrátor a vedoucí s
+  `crm.pipedrive`) otevře zakázku a dnešní náhled místa — odeslání, prodej, ověření fáze, organizace vítěze; bez dealu
+  nejdřív NAV-A. **Zrušit…** s důvodem 10–300 znaků. Záznam uzavírá server po úspěchu (P5).
+- **D1** (dorevize PN1): přepočet otevřených zrcadel na stropu 500 nejvýš jednou za 10 min, denní strop se testuje dřív.
+  **D2**: nedoběhlý kontext PN (`nedobehl`) nechá u nového zámku bez dealu čekající stopu „deal doplním později“, záznam
+  z ní založí nejbližší zápis s aktivním PN (kdo = tiskař).
+- **#868 (MD5) ověřeno:** kalkulace TEST na ostrém webu — seznam, zrcadla i značka (rejstřík) jen administrátorovi
+  (`netlify/test_868_test_jen_admin.mjs` M3, harness E/F).
+- Testy: `src/test_pn_ui.js` (68), `overit_pn_neprenes.mjs` (32, skutečné funkce + simulátor), D1/D2 v
+  `netlify/test_pn_neprenes.mjs` (84) a `src/test_pn_neprenes.js` (81); mutace [PN2] jádra a UI 18/18, serveru 5/5.
+- Příručka obchodníka kap. 36 (Pipedrive – nepřeneseno), správce A17 (dohrát a zrušit); mez PN2 v `BEZPECNOST_MEZE.md`.
+- Kolo: KOLO_DOPLNIT
+
 ## v4.12.3 — SM8 #864 — mez marže jako hranice schvalování slev, větev claude/sm8-sleva-marze
 
 - **Rozhodnutí J. V. 3. 12. 2026:** „Minimální marže po slevě“ (`NAST.slevy.minMarze`, žádné nové pole) už není tvrdý

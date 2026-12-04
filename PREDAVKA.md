@@ -51,6 +51,24 @@ Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.)
 | Jmenovat kolegu s rolí administrátora | J. V. jmenuje | jen test |
 | Netlify testengscalc: kontrola Deploys, když po pushi nenasadí | — | zaznamenáno 4. 11. |
 
+## Dávka PN2 #870 (sezení dávky, 4. 12. 2026)
+
+- Větev `claude/pn2-nepreneseno-ui` nad integrací v4.12.3 (cec39f7); verze nezvýšena. Stav: HOTOVO, čeká na revizi
+  poradce a sloučení koordinací. Kolo: KOLO_DOPLNIT.
+- Dodáno: `src/ui/pn_ui.js` (volba O5 při 1. tisku CN bez dealu, okno po chybě zápisu odeslání/prodeje, seznam
+  „Pipedrive – nepřeneseno“ — čip v Připomínkách, záložka panelu, tlačítko v liště, značka v Přehledu; Dohrát/Zrušit
+  jen vedoucí a admin), „Nezapisovat do Pipedrive“ v kartě odeslání, `onlineApi(…, { casMs })` 30 s pro zápisy;
+  D1 a D2 z revize PN1 (server + jádro); příručky kap. 36 a A17; mez PN2 a D1/D2 v `BEZPECNOST_MEZE.md`.
+- Testy: `src/test_pn_ui.js` 68, `overit_pn_neprenes.mjs` 32 (skutečné funkce + simulátor), `netlify/test_pn_neprenes.mjs`
+  84, `src/test_pn_neprenes.js` 81; mutace [PN2] 18/18 (jádro+UI) a 5/5 (server).
+- Otázky pro J. V. (rozhodnuto doporučenou variantou, přes víkend):
+  Q1 uložení prvního zámku CN bez dealu počká na volbu O5 nejvýš 60 s (pak „později“) — doporučeno ponechat;
+  Q2 obchodník smí dál sám „Zkusit zápis teď“ (dnešní brána), Dohrát v seznamu jen vedoucí/admin — dle návrhu § 5;
+  Q3 záznam „odkaz na kalkulaci“ (webhook) kalkulátor znovu nezapisuje — doplnit ručně a zrušit; doporučeno ponechat;
+  Q4 prodej bez dealu uložený při nedoběhlém kontextu PN záznam nezaloží (D2 kryje jen tisk) — doporučeno přijmout.
+- Další krok: revize poradce (rozdíl proti `claude/integrace-16-10`), sloučení; mez PN1+PN2 schválí J. V. před
+  zapnutím Pipedrive na main.
+
 ## Trvalé pokyny mimo CLAUDE.md
 
 - Kokpit (J. V. 2. 12.): testovací a poradenská sezení NEzobrazovat; jedna položka „Co se právě testuje“ (co běží, fronta, zbývající čas). Pole „Zbývá“ = vždy délka (≈ 1 h 20 min) + konec, ne čas ani pomlčka (kp.py hlídá).
