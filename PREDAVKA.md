@@ -54,7 +54,7 @@ Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.)
 ## Dávka PN2 #870 (sezení dávky, 4. 12. 2026)
 
 - Větev `claude/pn2-nepreneseno-ui` nad integrací v4.12.3 (cec39f7); verze nezvýšena. Stav: HOTOVO, čeká na revizi
-  poradce a sloučení koordinací. Kolo: KOLO_DOPLNIT.
+  poradce a sloučení koordinací. Kolo: ZELENÁ ČÁST 4. 12. (`--bez-mutaci --zmenene origin/test --proti origin/test`): sady 617/0/7, prohlížeč 110/0/5, hodiny +400 dní 507/0, mutace změněných souborů jádro 100/100 a server 162/162, statické 15/15, porovnání sestavení 401/401 **SHODA**; mapa chycení obnovena.
 - Dodáno: `src/ui/pn_ui.js` (volba O5 při 1. tisku CN bez dealu, okno po chybě zápisu odeslání/prodeje, seznam
   „Pipedrive – nepřeneseno“ — čip v Připomínkách, záložka panelu, tlačítko v liště, značka v Přehledu; Dohrát/Zrušit
   jen vedoucí a admin), „Nezapisovat do Pipedrive“ v kartě odeslání, `onlineApi(…, { casMs })` 30 s pro zápisy;

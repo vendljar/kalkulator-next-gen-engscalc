@@ -33,8 +33,10 @@ dodala PN1 (v3.12.8). Tisk ani prodej se kvůli Pipedrive nikdy nezastaví (P1).
   (`netlify/test_868_test_jen_admin.mjs` M3, harness E/F).
 - Testy: `src/test_pn_ui.js` (68), `overit_pn_neprenes.mjs` (32, skutečné funkce + simulátor), D1/D2 v
   `netlify/test_pn_neprenes.mjs` (84) a `src/test_pn_neprenes.js` (81); mutace [PN2] jádra a UI 18/18, serveru 5/5.
+- Harnessy, které tisknou CN bez dealu se simulátorem (klon_tisk, online, on_online, prodano_zamek, pv_prodej, vz_organizace,
+  zk_zakaznici), odpovídají na volbu O5 „později“ a znají `/api/pd/neprenes`; zadání mutací [PN] U1/strop/N3 srovnáno s D1/D2.
 - Příručka obchodníka kap. 36 (Pipedrive – nepřeneseno), správce A17 (dohrát a zrušit); mez PN2 v `BEZPECNOST_MEZE.md`.
-- Kolo: KOLO_DOPLNIT
+- Kolo: ZELENÁ ČÁST 4. 12. (`--bez-mutaci --zmenene origin/test --proti origin/test`): sady 617/0/7, prohlížeč 110/0/5, hodiny +400 dní 507/0, mutace změněných souborů jádro 100/100 a server 162/162, statické 15/15, porovnání sestavení 401/401 **SHODA**; mapa chycení obnovena
 
 ## v4.12.3 — SM8 #864 — mez marže jako hranice schvalování slev, větev claude/sm8-sleva-marze
 
