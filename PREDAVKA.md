@@ -1,4 +1,4 @@
-# PREDAVKA — živý stav (4. 12. 2026 04:00)
+# PREDAVKA — živý stav (4. 12. 2026 15:50)
 
 Jen živý stav: větve a verze, běžící dávky, co čeká na J. V., další krok. Nejvýš 15 kB (krok `staticke`).
 Předávky dávek: `podklady/predavky/RRRR-MM.md` (nejnovější nahoře). Rozhodnutí J. V.: `podklady/ROZHODNUTI_LOG.md`.
@@ -9,7 +9,7 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 | větev | commit | verze | poznámka |
 |---|---|---|---|
 | `main` | b044a32 | v2.12.5 | ostrý web; PIPEDRIVE_ZAPIS vypnutý; tag a release vydány |
-| `test` | 4145f7d | v4.12.3 | = integrace; vše z 3. 12. a noci (KLP2/3, PN1, NZ, OP30, MD5, SM8, #862, #863, ZL, MAN); plné kolo 75 (TESTOVÁNÍ 4) běží, výsledek ≈ 08:00 |
+| `test` | 4145f7d | v4.12.3 | = integrace; vše z 3. 12. a noci (KLP2/3, PN1, NZ, OP30, MD5, SM8, #862, #863, ZL, MAN); plné kolo 75 BEZ VADY (STAV_KOLO75 70e450b6 na claude/testovani-4), ceny 0 rozdílů |
 | `claude/integrace-16-10` | 4145f7d+ | v4.12.3 | + KLP2 v3.12.7, PN1 v3.12.8, NZ v3.12.9, KLP3 v3.12.10, OP30 v4.12.1, MD5 v4.12.2, SM8 v4.12.3; `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
@@ -17,12 +17,30 @@ Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradensk�
 
 ## Běžící dávky
 
-- Plné kolo 75 před main (TESTOVÁNÍ 4) nad test v4.12.3 → `podklady/kola/STAV_KOLO75.md`.
-- Známá vada testů: test_rozhodnuti_sod.js a overit_sod.mjs padají 0:00–1:00 SEČ v kontejneru s TZ=UTC — kolo mimo tuto hodinu; úkol pro nástroje.
-- Ráno pro J. V.: otázky 1–14 (SM8 R1-a a strop vedoucího, OP30 smazání varianty a mez B290, PN1 rozsah a mez, NZ volby, N6, MD5 a)–c), vlastník dealu TEST, M1), šablona CN v20, šablony PROJ/SoD z testu na main, kontroly ostrého webu (minMarze, čísla TEST-).
+Koordinace = session_01TMQ5bLDJuS5k5NWWYy7jLx. Kontext hlídat po KAŽDÉ události (4. 12. 15:30 proběhl souhrn bez předávky — chyba koordinace).
+
+- **MT5** drobnosti a nástroje (session_018mwHQJq7JPHphDf475TCYq), ≈ 18:45: mutace PV S4 (pd_prodej, test_pv_597) nechycená → Actions test 4145f7d0 červené jen v mutace-server 7/8; testy SoD 0:00–1:00 SEČ při TZ=UTC; #871; Schvalování bez TEST (MD5 D1); název dealu; K75-I2 společný seznam očekávaných rozdílů pro main (`ocekavane_main_2026-12-06.txt`).
+- **PN2 #870** okno Nepřeneseno, volba, filtr, Dohrát (session_018mwHQFXkSPyT81gLra927i), ≈ 23:45; podmínka Pipedrive na main (#730).
+- **UR2** úklid repozitáře (session_018mwHQJ8DRQeBD7DL7jLvsL), ≈ 18:15: 83 snímků z repa (jsou na Disku), pravidlo, kontrola.
+- **TESTOVÁNÍ 4** dověřuje naživo OP30, KLP2/3, MD5 409 na dealu „CN-458 TEST K70 s.r.o. -“ (≈ 16:25). K75-I3: webhook u dealu TEST 464 kalkulaci nezaložil.
+- Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
+- Známá vada testů: SoD testy padají 0:00–1:00 SEČ — kolo mimo tuto hodinu (opravuje MT5).
+
+### Plán do pondělí 7. 12.
+
+- So: sloučení MT5, UR2, PN2; Actions zelené vč. všech částí mutací.
+- Ne dopoledne: plné kolo nad finálním testem; čtení ostrého webu (minMarze; žádné ostré číslo „TEST-“ — souhlas J. V. v testovacím sezení).
+- **Ne večer: test → main** (J. V. 4. 12.), jen na jeho výslovné slovo; pak release_odkaz, NOVINKY, kolo po main.
+- Po main J. V.: šablony CN v20 (`podklady/NAVOD_SABLONA_CN_NZ.md`), PROJ v10, SoD PROJ v5 z testu; tag, release, mazání větví. Pak smazat data TEST (test 9974/9975/9977/9985/9987/9988, dealy TEST 439–464), Z4a, #730.
+
+### Zapsat do repa (zatím jen zde)
+
+- ROZHODNUTI_LOG 4. 12.: meze B290 (OP30) a PN1 schváleny; main v neděli 6. 12. večer.
+- Otázky 1–15 pro J. V. (SM8 návrat do „čeká“ a strop vedoucího; OP30 smazání varianty jen admin a okno od 1. tisku/jen autor; PN1 rozsah a N6 30 min; NZ O1–O4 a záruka 0; MD5 a) TEST všem na testu, c) 409 přečíslování; TEST jen admin na ostrém; M1 druhá zakázka smí týž deal) — doporučeno vše ano, odpověď čeká.
 
 ### Čeká na J. V.
 
+- Odpovědět na otázky 1–15 (viz výše).
 - Před main: na ostrém webu ověřit, že je nastavená `minMarze` (SM8 I1), a že žádná ostrá kalkulace nemá číslo „TEST-…“ (MD5 D2).
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
