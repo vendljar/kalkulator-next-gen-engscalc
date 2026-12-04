@@ -337,6 +337,28 @@ function rpCeskeVCiziNabidce(polozky, L, trStavFn) {
     .map(p => p.nazev);
 }
 
+/* #871 (MT5, 4. 12. 2026): ruční položky sekce Můstky u zakázky BEZ skladebných
+ * můstků (starý ceník, Model 1 nebo bez můstků). Jádro sekci MŮSTKY nepočítá,
+ * takže položka není v ceně ani v žádném dokumentu. Cena se nemění — jen se
+ * to řekne (kontrola před tiskem „rucniPolozkaMustky" a poznámka v kalkulaci).
+ * Vrací názvy (prázdný = „bez názvu"); bez výsledku nebo se skladebnými
+ * můstky prázdné pole. Řádek bez názvu i množství (vypnutý) se nehlásí. */
+function rpMustkyOsirele(Z, r) {
+  if (!r || (r.mustky && r.mustky.skladebny)) return [];
+  const a = (Z && Z.vlastniPolozky && Array.isArray(Z.vlastniPolozky.mustky)) ? Z.vlastniPolozky.mustky : [];
+  return a.filter(p => p && typeof p === 'object' && (String(p.nazev || '').trim() || (+p.mnozstvi || 0) !== 0))
+    .map(p => String(p.nazev || '').trim() || 'bez názvu');
+}
+/* Věta pro kontrolu i poznámku v kalkulaci (#871). */
+function rpMustkyOsireleVeta(nazvy) {
+  if (!nazvy || !nazvy.length) return '';
+  const vic = nazvy.length > 1;
+  const seznam = nazvy.map(n => '„' + n + '"');
+  const vycet = seznam.length > 1 ? seznam.slice(0, -1).join(', ') + ' a ' + seznam[seznam.length - 1] : seznam[0];
+  return (vic ? 'Ruční položky ' : 'Ruční položka ') + vycet + ' sekce Můstky se '
+    + (vic ? 'nepočítají' : 'nepočítá') + ' — zakázka nemá skladebné můstky.';
+}
+
 if (typeof module !== 'undefined')
-  module.exports = { RP_RADKY_TS, rpRadekSymbol, rpRadkyNetisknute, rpOverDoRadku, rpTextDoRadku, rpRozdelDoRadku, rpHodnotaRadku, RP_RADEK_HRUBE, rpRadekHrube, rpPomerPrepsany, RP_JEDNOTKY, RP_SEKCE_TS, RP_SEKCE_KALK, RP_SEKCE_SACHTY, RP_KOTVY, rpKotva, rpJednotka, rpZdroj,
+  module.exports = { rpMustkyOsirele, rpMustkyOsireleVeta, RP_RADKY_TS, rpRadekSymbol, rpRadkyNetisknute, rpOverDoRadku, rpTextDoRadku, rpRozdelDoRadku, rpHodnotaRadku, RP_RADEK_HRUBE, rpRadekHrube, rpPomerPrepsany, RP_JEDNOTKY, RP_SEKCE_TS, RP_SEKCE_KALK, RP_SEKCE_SACHTY, RP_KOTVY, rpKotva, rpJednotka, rpZdroj,
     rucniPolozkyVysledku, rpText, rpRadekTs, rpRadkyWord, rpRozpisCeny, rpKryciText, rpCeskeVCiziNabidce, rpChybiVeWordu };
