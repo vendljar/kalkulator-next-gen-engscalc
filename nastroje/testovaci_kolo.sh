@@ -250,7 +250,7 @@ staticke() {
   bash nastroje/test_kolo_verze_dist.sh || chyb=$((chyb + 1))
   echo "— mutace jen ve změněných souborech: --zmenene <ref> (nastroje/test_kolo_zmenene.sh, Z1d)"
   bash nastroje/test_kolo_zmenene.sh || chyb=$((chyb + 1))
-  echo "— startovní podklady: PREDAVKA.md do 15 kB, main předkem HEAD (nastroje/kontrola_podkladu.sh, S7)"
+  echo "— startovní podklady: PREDAVKA.md do 15 kB, main předkem HEAD, žádné snímky v podklady/ (nastroje/kontrola_podkladu.sh, S7, UR2)"
   { bash nastroje/kontrola_podkladu.sh && bash nastroje/kontrola_podkladu.sh --pojistka; } || chyb=$((chyb + 1))
   echo "— evidence a přehled: roadmap.json podle schématu S6, PREHLED.md jde vyrobit a odpovídá stavu (S6/S8 #613)"
   { python3 roadmapa/roadmapa.py --kontrola && python3 nastroje/prehled_stavu.py --kontrola; } || chyb=$((chyb + 1))

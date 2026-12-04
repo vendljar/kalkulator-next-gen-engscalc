@@ -14,7 +14,7 @@ https://claude.ai/artifact/8qc59CQ4prtV1a4cNQjY4V
   zkušebního ceníku testů (`src/zkusebni_cenik.js`, kulatá smyšlená čísla) — aplikace sama ceník nenese.
 - `snimky.mjs` — ověření v headless Chromiu (v2: 28 kontrol, 1600 × 1000 a 400 × 800) a snímky:
   `node podklady/vz_prototyp/snimky.mjs <výstup.html>`.
-- `snimky/v2_*` — v2: 1–10 desktop (standardní kalkulace jen s tlačítkem, formulář, co se objeví s druhým
+- `snimky/` (v `.gitignore`, UR2 3. 12. 2026: soubory jsou na Disku, viz `podklady/SNIMKY_NA_DISKU.md`); `snimky/v2_*` — v2: 1–10 desktop (standardní kalkulace jen s tlačítkem, formulář, co se objeví s druhým
   zákazníkem, vlastní varianta, potvrzení odstranění, návrat do standardního pohledu, odstranění zákazníka
   s odeslanou nabídkou a doklad po něm, tatáž varianta oběma, prodej druhému zákazníkovi), 11–13 mobil 400 px.
   Snímky bez předpony `v2_` jsou z v1 (12. 11. 2026, karta viditelná i s jedním zákazníkem — překonáno).
