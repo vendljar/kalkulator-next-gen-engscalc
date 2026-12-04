@@ -1,4 +1,4 @@
-# PREDAVKA — živý stav (4. 12. 2026 15:50)
+# PREDAVKA — živý stav (4. 12. 2026 16:00)
 
 Jen živý stav: větve a verze, běžící dávky, co čeká na J. V., další krok. Nejvýš 15 kB (krok `staticke`).
 Předávky dávek: `podklady/predavky/RRRR-MM.md` (nejnovější nahoře). Rozhodnutí J. V.: `podklady/ROZHODNUTI_LOG.md`.
@@ -33,14 +33,8 @@ Koordinace = session_01TMQ5bLDJuS5k5NWWYy7jLx. Kontext hlídat po KAŽDÉ událo
 - **Ne večer: test → main** (J. V. 4. 12.), jen na jeho výslovné slovo; pak release_odkaz, NOVINKY, kolo po main.
 - Po main J. V.: šablony CN v20 (`podklady/NAVOD_SABLONA_CN_NZ.md`), PROJ v10, SoD PROJ v5 z testu; tag, release, mazání větví. Pak smazat data TEST (test 9974/9975/9977/9985/9987/9988, dealy TEST 439–464), Z4a, #730.
 
-### Zapsat do repa (zatím jen zde)
-
-- ROZHODNUTI_LOG 4. 12.: meze B290 (OP30) a PN1 schváleny; main v neděli 6. 12. večer.
-- Otázky 1–15 pro J. V. (SM8 návrat do „čeká“ a strop vedoucího; OP30 smazání varianty jen admin a okno od 1. tisku/jen autor; PN1 rozsah a N6 30 min; NZ O1–O4 a záruka 0; MD5 a) TEST všem na testu, c) 409 přečíslování; TEST jen admin na ostrém; M1 druhá zakázka smí týž deal) — doporučeno vše ano, odpověď čeká.
-
 ### Čeká na J. V.
 
-- Odpovědět na otázky 1–15 (viz výše).
 - Před main: na ostrém webu ověřit, že je nastavená `minMarze` (SM8 I1), a že žádná ostrá kalkulace nemá číslo „TEST-…“ (MD5 D2).
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
