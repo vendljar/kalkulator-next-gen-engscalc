@@ -2859,8 +2859,8 @@ const MUTACE = [
     nahrad: "",
     proc: 'hláška by nezačínala „Kopie se nedokončila —“', sady: ['../src/test_k70n3_kopie_lista.js'] },
   { nazev: 'K70-N3: uložení — synchronní výjimka zamkne tlačítka [K70N3]', soubor: '../src/ui/online_ui.js',
-    hledej: "  try { odeslani = onlineApi('/api/zakazky', telo); } catch (e) { odeslani = Promise.reject(e); }",
-    nahrad: "  odeslani = onlineApi('/api/zakazky', telo);",
+    hledej: "  try { odeslani = onlineApi('/api/zakazky', telo, undefined, opts.keepalive ? { keepalive: true } : undefined); } catch (e) { odeslani = Promise.reject(e); }",
+    nahrad: "  odeslani = onlineApi('/api/zakazky', telo, undefined, opts.keepalive ? { keepalive: true } : undefined);",
     proc: 'výjimka při odeslání by nechala pracuje = true — tlačítka záloh šedá až do zavření karty', sady: ['../src/test_k70n3_kopie_lista.js'] },
   /* #571 DZ (5. 11. 2026, hlášení J. V.): denní kopie na Disk se na ostrém
    * po přihlášení neudělala a nic se neohlásilo (právo zápisu „prompt").
@@ -10436,8 +10436,8 @@ const MUTACE = [
     proc: "odpojená kalkulace s číslem dealu by nebyla k odstranění", sady: ["test_nav_bc.mjs"] },
   /* MD5 #866 (3. 12. 2026): druhá kalkulace k témuž dealu přes uložení (přečíslování na nový soubor). */
   { nazev: "[MD5] #868: rejstřík nefiltruje kalkulace TEST", soubor: "functions/zakazky.mjs",
-    hledej: "      if (!testVidi && Array.isArray(r.zakazky)) return json(",
-    nahrad: "      if (false && Array.isArray(r.zakazky)) return json(",
+    hledej: ".filter((z) => testVidi || !G.cdRejstrikTest(z)).map(pnJen)",
+    nahrad: ".filter((z) => true).map(pnJen)",
     proc: "obchodník by kalkulace TEST viděl v Přehledu a v Zakázkách online", sady: ["test_868_test_jen_admin.mjs"] },
   { nazev: "[MD5] #868: přímý odkaz na kalkulaci TEST otevře každý", soubor: "functions/zakazky.mjs",
     hledej: "    if (!testVidi && (G.cdCisloTest(soubor) || (zak && G.cdZakazkaTest(zak))))",
