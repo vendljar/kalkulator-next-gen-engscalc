@@ -36,7 +36,12 @@ dodala PN1 (v3.12.8). Tisk ani prodej se kvůli Pipedrive nikdy nezastaví (P1).
 - Harnessy, které tisknou CN bez dealu se simulátorem (klon_tisk, online, on_online, prodano_zamek, pv_prodej, vz_organizace,
   zk_zakaznici), odpovídají na volbu O5 „později“ a znají `/api/pd/neprenes`; zadání mutací [PN] U1/strop/N3 srovnáno s D1/D2.
 - Příručka obchodníka kap. 36 (Pipedrive – nepřeneseno), správce A17 (dohrát a zrušit); mez PN2 v `BEZPECNOST_MEZE.md`.
-- Kolo: ZELENÁ ČÁST 4. 12. (`--bez-mutaci --zmenene origin/test --proti origin/test`): sady 617/0/7, prohlížeč 110/0/5, hodiny +400 dní 507/0, mutace změněných souborů jádro 100/100 a server 162/162, statické 15/15, porovnání sestavení 401/401 **SHODA**; mapa chycení obnovena
+- **Revize Fable 3 (N1–N3):** N1 — zavření / opuštění stránky během otázky O5 uloží zámek hned bez volby (= „později“)
+  požadavkem s keepalive (`pagehide`, `beforeunload`; `onlineUloz({ keepalive })`); N2 — odmítnutí zápisu odeslání
+  pravidlem TEST (`parTest`) záznam „nepřeneseno“ nezakládá; N3 — `pn` v rejstříku (`GET /api/zakazky`) jen vlastníkovi,
+  vedoucímu a administrátorovi. Testy s pojistkou (`src/test_pn_ui.js` 74, `netlify/test_pn_neprenes.mjs` 90), mutace
+  [PN2] N1–N3. Sloučena integrace v4.12.4 (UR2).
+- Kolo před revizí: ZELENÁ ČÁST 4. 12. (`--bez-mutaci --zmenene origin/test --proti origin/test`): sady 617/0/7, prohlížeč 110/0/5, hodiny +400 dní 507/0, mutace změněných souborů jádro 100/100 a server 162/162, statické 15/15, porovnání sestavení 401/401 **SHODA**; mapa chycení obnovena
 
 ## v4.12.4 — UR2 — úklid repa, větev claude/ur2-uklid-repa
 

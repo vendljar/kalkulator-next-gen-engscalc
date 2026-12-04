@@ -220,14 +220,22 @@ function pnUiO5PoTisku(v, typ) {
     const cil = { zak: ZAK, varianta: v.id, zamekKdy: v.zamek && v.zamek.kdy, ulozeno: false };
     if (!cil.zamekKdy) return false;
     PN_UI.volbaCeka = cil;
-    const uloz = (volbaKod) => {
+    /* `odchod` (revize Fable 3 N1): stránka se zavírá dřív, než obchodník odpověděl — zámek se uloží
+     * bez volby (= „později“) požadavkem s keepalive, aby vytištěná nabídka nezůstala na serveru nezamčená. */
+    const uloz = (volbaKod, odchod) => {
       if (cil.ulozeno) return;
       cil.ulozeno = true;
       if (volbaKod && ZAK === cil.zak) ZAK.pdNeprenesVolba = [{ varianta: cil.varianta, zamekKdy: cil.zamekKdy, volba: volbaKod }];
+      if (odchod) {
+        if (typeof onlineUloz !== 'function' || (typeof onlineMozne === 'function' && !onlineMozne()) || !pnUiJa() || ZAK !== cil.zak) return;
+        try { globalThis.ZAMEK_ULOZ_SLIB = onlineUloz({ tiche: true, fronta: true, keepalive: true }); } catch (e) { /* stránka odchází */ }
+        return;
+      }
       const ulozeni = typeof zamekPoTiskuUloz === 'function' && zamekPoTiskuUloz() ? globalThis.ZAMEK_ULOZ_SLIB : null;
       if (typeof odeslPdPoZamku === 'function') { try { odeslPdPoZamku(v, typ, ulozeni); } catch (e) { /* tisk pokračuje */ } }
     };
     const pojistka = setTimeout(() => { if (PN_UI.volbaCeka === cil) PN_UI.volbaCeka = null; uloz(''); }, PN_UI_VOLBA_MAX_MS);
+    cil.uloz = uloz; cil.pojistka = pojistka;
     pnUiO5Zeptej().then(k => {
       clearTimeout(pojistka);
       if (PN_UI.volbaCeka === cil) PN_UI.volbaCeka = null;
@@ -247,6 +255,23 @@ function pnUiO5PoTisku(v, typ) {
     PN_UI.volbaCeka = null;
     return false;
   }
+}
+
+/* N1 (revize Fable 3): zavírání / opouštění stránky během čekání na volbu O5 — uložit zámek hned
+ * (bez volby = „později“), keepalive. Vrací true, když se ukládalo. Nikdy nehází. */
+function pnUiPriOdchodu() {
+  try {
+    const cil = PN_UI.volbaCeka;
+    if (!cil || cil.ulozeno || typeof cil.uloz !== 'function') return false;
+    if (typeof clearTimeout === 'function') clearTimeout(cil.pojistka);
+    PN_UI.volbaCeka = null;
+    cil.uloz('', true);
+    return true;
+  } catch (e) { return false; }
+}
+if (typeof window !== 'undefined' && window && typeof window.addEventListener === 'function') {
+  window.addEventListener('beforeunload', pnUiPriOdchodu);
+  window.addEventListener('pagehide', pnUiPriOdchodu);
 }
 
 /* ---------- 2. informační okno po nepovedeném zápisu ---------- */
@@ -405,6 +430,6 @@ async function pnUiZrusit() {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { PN_UI, PN_UI_TEXT, PN_UI_ROLE_SPRAVCE, PN_UI_VOLBA_MAX_MS, PN_UI_ZAPIS_MS, PN_UI_FILTR, pnUiJeSpravce, pnUiSmiDohrat, pnUiSmiZrusit,
-    pnUiPocet, pnUiNacti, pnUiReset, pnUiSeznamHtml, pnUiCipHtml, pnUiListaTlacitko, pnUiRejstrikStitek, pnUiVolbaCeka, pnUiO5Plati, pnUiO5PoTisku,
+    pnUiPocet, pnUiNacti, pnUiReset, pnUiSeznamHtml, pnUiCipHtml, pnUiListaTlacitko, pnUiRejstrikStitek, pnUiVolbaCeka, pnUiO5Plati, pnUiO5PoTisku, pnUiPriOdchodu,
     pnUiDuvod, pnUiZaznamU, pnUiOknoText, pnUiOknoNeprenos, pnUiDohratCesta, pnUiDohrat, pnUiZrusitOtevri, pnUiZrusit, pnUiPanelOtevri };
 }

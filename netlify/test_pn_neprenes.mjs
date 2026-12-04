@@ -513,6 +513,28 @@ if (kl.klic) {
   pamet.set('pripominky_limit/pn/otevrenych', JSON.stringify({ n: zrcadla().filter((p) => p.stav === 'nova').length }));
 }
 
+/* ================= PN2 #870: N2, N3 (revize Fable 3) ================= */
+{
+  /* N2: zápis odmítnutý kvůli křížení TEST (deal TEST × ostrá kalkulace) záznam nezakládá. */
+  const T1 = await odeslanaZakazka();
+  const dealT = D().dealy.find((d) => String(d.id) === String(zakazka(T1.soubor).pdDealId));
+  dealT.title = 'TEST ' + dealT.title;
+  const wt = await odesl({ ...zaklad(T1), akce: 'zapis', otisk: 'a'.repeat(32) }, cP);
+  test('N2: zápis odeslání odmítnutý pravidlem TEST → 409 parTest', wt.status === 409 && wt.kod === 'parTest', [wt.status, wt.kod, wt.chyba]);
+  test('N2: …a záznam „nepřeneseno“ nevznikl', zaznamy(T1.soubor).length === 0, zaznamy(T1.soubor));
+  /* N3: `pn` v rejstříku (GET /api/zakazky) jen vlastníkovi, vedoucímu a administrátorovi. */
+  const rej = async (c) => ((await (await get(zakazky, 'http://x/api/zakazky', c)).json()).rejstrik.zakazky || []);
+  const sPn = (await rej(cA)).find((z) => z.pn && String(z.autor || '').toLowerCase() === PETRA.toLowerCase());
+  test('N3: příprava — zakázka Petry se značkou pn', !!sPn);
+  if (sPn) {
+    const najdi = async (c) => (await rej(c)).find((z) => z.soubor === sPn.soubor);
+    test('N3: vlastník (Petra) značku pn vidí', !!((await najdi(cP)) || {}).pn);
+    test('N3: vedoucí značku pn vidí', !!((await najdi(cV)) || {}).pn);
+    const cizi = await najdi(cC);
+    test('N3: cizí obchodník řádek vidí, značku pn ne', !!cizi && !('pn' in cizi), cizi);
+  }
+}
+
 console.log = puvodniLog;
 console.log('\n' + ok + ' OK, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);

@@ -77,7 +77,9 @@ Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.)
   Q2 obchodník smí dál sám „Zkusit zápis teď“ (dnešní brána), Dohrát v seznamu jen vedoucí/admin — dle návrhu § 5;
   Q3 záznam „odkaz na kalkulaci“ (webhook) kalkulátor znovu nezapisuje — doplnit ručně a zrušit; doporučeno ponechat;
   Q4 prodej bez dealu uložený při nedoběhlém kontextu PN záznam nezaloží (D2 kryje jen tisk) — doporučeno přijmout.
-- Další krok: revize poradce (rozdíl proti `claude/integrace-16-10`), sloučení; mez PN1+PN2 schválí J. V. před
+- Revize Fable 3 OK (N1 zámek při zavření stránky, N2 parTest bez záznamu, N3 `pn` v rejstříku jen vlastníkovi a vedení —
+  opraveno s testy); Q1–Q4 potvrzeny; sloučena integrace v4.12.4.
+- Další krok: sloučení koordinací; mez PN1+PN2 schválí J. V. před
   zapnutím Pipedrive na main.
 
 ## Trvalé pokyny mimo CLAUDE.md

@@ -33,7 +33,7 @@ try { zdroj = UI('pn_ui.js'); } catch (e) { zdroj = ''; }
 test('src/ui/pn_ui.js existuje a je v sestavení (build.py)', !!zdroj && /'ui\/pn_ui\.js'/.test(fs.readFileSync(__dirname + '/../build.py', 'utf8')));
 
 function prostredi(o = {}) {
-  const zaznam = { api: [], dlg: [], ulozeno: [], karta: [], casovace: [] };
+  const zaznam = { api: [], dlg: [], ulozeno: [], karta: [], casovace: [], posluchaci: [], odchod: [] };
   const zak = { varianty: [{ id: 'v1', ridici: true, zamek: { zamceno: true, typ: 'nabidka', kdy: '2026-12-04T10:00:00.000Z', cislo: '0870' } }],
     autor: 'obch@priklad.cz' };
   if (o.deal) zak.pdDealId = o.deal;
@@ -46,6 +46,8 @@ function prostredi(o = {}) {
     volba: (t, m, opt) => { zaznam.dlg.push({ druh: 'volba', text: t, moznosti: m.map(x => x.kod), nadpis: opt && opt.nadpis });
       return o.volba instanceof Promise ? o.volba : Promise.resolve(o.volba === undefined ? 'pozdeji' : o.volba); },
     hlaska: (t, opt) => { zaznam.dlg.push({ druh: 'hlaska', text: t, nadpis: opt && opt.nadpis }); return Promise.resolve(); },
+    window: { addEventListener: (t) => zaznam.posluchaci.push(t) },
+    onlineUloz: (opts) => { zaznam.odchod.push(Object.assign({ volba: JSON.parse(JSON.stringify(zak.pdNeprenesVolba || null)) }, opts)); return Promise.resolve(true); },
     zamekPoTiskuUloz: () => { zaznam.ulozeno.push(JSON.parse(JSON.stringify(zak.pdNeprenesVolba || null))); ctx.ZAMEK_ULOZ_SLIB = 'slib'; return true; },
     odeslPdPoZamku: (v, typ, slib) => zaznam.karta.push([v.id, typ, slib]),
     ODESL_PD: { info: '' }, render: () => {},
@@ -105,6 +107,16 @@ if (zdroj) {
     pusť2('nikdy'); await cekej(5);
     test('O5: pozdní „nikdy“ po uložení → jedno uložení, hláška o zrušení u vedoucího', p.zaznam.ulozeno.length === 1
       && p.zaznam.dlg.some(d => d.druh === 'hlaska' && /zrušení/.test(d.text)));
+    /* N1 (revize Fable 3): zavření stránky během čekání → zámek se uloží hned, bez volby, s keepalive. */
+    p = prostredi({ volba: new Promise(() => {}) });
+    test('N1: posluchače beforeunload a pagehide registrované', p.zaznam.posluchaci.includes('beforeunload') && p.zaznam.posluchaci.includes('pagehide'), p.zaznam.posluchaci);
+    test('N1: bez čekající volby odchod nic neukládá', p.ctx.pnUiPriOdchodu() === false && p.zaznam.odchod.length === 0);
+    p.ctx.pnUiO5PoTisku(p.zak.varianty[0], 'nabidka');
+    const odesel = p.ctx.pnUiPriOdchodu();
+    test('N1: čekající volba + odchod → uložení zámku hned (keepalive, fronta, bez volby)', odesel === true && p.zaznam.odchod.length === 1
+      && p.zaznam.odchod[0].keepalive === true && p.zaznam.odchod[0].fronta === true && p.zaznam.odchod[0].volba === null, p.zaznam.odchod);
+    test('N1: autosave se uvolní a druhý odchod / pojistka už neukládají', p.ctx.pnUiVolbaCeka() === false && p.ctx.pnUiPriOdchodu() === false
+      && (p.zaznam.casovace.find(c => c.ms === 60000).f(), p.zaznam.ulozeno.length === 0 && p.zaznam.odchod.length === 1));
     p = prostredi({ deal: '870' });
     test('O5: s dealem modul nic nepřevezme (obvyklá cesta zamekPoTisku)', p.ctx.pnUiO5PoTisku(p.zak.varianty[0], 'nabidka') === false && p.zaznam.dlg.length === 0);
     p = prostredi(); p.ctx.odeslPdJinyZakaznik = () => { throw new Error('rozbité'); };
@@ -237,6 +249,16 @@ if (zdroj) {
   test('limit → casLimit, věta „nepotvrdil“', e && e.casLimit === true && /nepotvrdil/.test(e.message), e && e.message);
   e = await spust(() => Promise.resolve({ ok: false, status: 502, json: () => Promise.resolve({ ok: false, chyba: 'Pipedrive neodpověděl' }) }), 1000);
   test('odpověď 502 dál jako dřív (stav 502, text serveru)', e && e.stav === 502 && e.message === 'Pipedrive neodpověděl');
+  {
+    const ctx2 = { fetch: (u, o) => { ctx2.o = o; return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ ok: true }) }); },
+      AbortController, setTimeout, clearTimeout, ONLINE_STAV: { ja: null }, onlineZprava: () => {}, Promise, JSON, Error };
+    vm.createContext(ctx2); vm.runInContext(kod, ctx2);
+    await ctx2.onlineApi('/api/zakazky', { a: 1 }, undefined, { keepalive: true });
+    const male = ctx2.o.keepalive === true;
+    await ctx2.onlineApi('/api/zakazky', { a: 'x'.repeat(70000) }, undefined, { keepalive: true });
+    test('N1: keepalive jen pro tělo pod 60 kB (mez prohlížeče)', male && !ctx2.o.keepalive);
+  }
+  test('N1: onlineUloz předá keepalive do onlineApi', /onlineApi\('\/api\/zakazky', telo, undefined, opts\.keepalive \? \{ keepalive: true \} : undefined\)/.test(UI('online_ui.js')));
   e = await spust(() => Promise.reject(new TypeError('Failed to fetch')), 0);
   test('bez casMs se chování nemění (text prohlížeče)', e && /Failed to fetch/.test(e.message) && !e.sit);
 }

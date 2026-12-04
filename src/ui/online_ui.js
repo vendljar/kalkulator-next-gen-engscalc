@@ -159,6 +159,8 @@ function onlineApi(cesta, telo, metoda, volby) {
     o.body = JSON.stringify(telo);
   }
   if (metoda) o.method = metoda;
+  /* `volby.keepalive` (PN2 N1): požadavek přežije zavření stránky — prohlížeč ho pustí jen do 64 kB těla. */
+  if (volby && volby.keepalive && o.body && o.body.length < 60000) o.keepalive = true;
   const casMs = volby && +volby.casMs > 0 ? +volby.casMs : 0;
   let casovac = null, ac = null;
   if (casMs && typeof AbortController === 'function') { ac = new AbortController(); o.signal = ac.signal; casovac = setTimeout(() => ac.abort(), casMs); }
@@ -1591,7 +1593,7 @@ function onlineUloz(opts) {
    * zůstala šedá až do zavření karty. */
   ONLINE_STAV.pracuje = true;
   let odeslani;
-  try { odeslani = onlineApi('/api/zakazky', telo); } catch (e) { odeslani = Promise.reject(e); }
+  try { odeslani = onlineApi('/api/zakazky', telo, undefined, opts.keepalive ? { keepalive: true } : undefined); } catch (e) { odeslani = Promise.reject(e); }
   const beh = odeslani.then(o => {
     const zmenaBehem = JSON.stringify(ZAK) !== odeslanoText;   // K7-K1
     ONLINE_STAV.soubor = o.soubor; ONLINE_STAV.razitko = o.razitko || '';

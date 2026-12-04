@@ -3000,6 +3000,12 @@ Rozšiřuje mez PN1 výše (nové číslo meze nezakládá; D1 a D2 jsou zapsan�
 - **Časový limit zápisu** z prohlížeče 30 s (`onlineApi(…, { casMs })`, jen zápis odeslání a prodeje); po limitu okno
   řekne „výsledek se nepotvrdil“ — server zápis mohl dokončit (záznam pak neplatí) nebo selhat (záznam založí sám).
 - Seznam, čip, značka a okno jen zobrazují data serveru; kalkulace TEST na ostrém webu jen administrátorovi (#868, MD5).
+  Značku `pn` v rejstříku (`GET /api/zakazky`) dostane jen vlastník zakázky, vedoucí a administrátor (revize N3).
+- **Zavření stránky během otázky O5** (revize N1): `pagehide` / `beforeunload` uloží zámek hned bez volby (= „později“)
+  požadavkem s keepalive. **Co nehlídá:** tělo nad 60 kB prohlížeč s keepalive neodešle — pak jen běžný požadavek, který
+  zavření stránky může přerušit (zakázka zůstane v záloze prohlížeče); pád prohlížeče bez události `pagehide`.
+- **Křížení TEST** (`parTest`, revize N2): odmítnutý zápis odeslání záznam „nepřeneseno“ nezakládá — dvojici deal ×
+  kalkulace opraví člověk (vazba nebo číslo).
 
 ## MD5 — kalkulace TEST jen administrátorovi, deal obsazený (#866, #868, dávka MD5, 3.–4. 12. 2026)
 
