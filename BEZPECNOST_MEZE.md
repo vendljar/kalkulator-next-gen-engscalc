@@ -2969,14 +2969,37 @@ O1–O8 v `podklady/ROZHODNUTI_LOG.md`. **Mez ke schválení J. V. před zapnut�
   Zrušení vazby na deal u vytištěné nabídky zruší záznamy starého dealu s důvodem „vazba na deal byla zrušena“
   a nový záznam „bez dealu“ nezaloží (ten vzniká jen u nového zámku) — co zbylo nezapsané, pokryje až nové navázání
   a odvozené „nerozhodnuto“ (N7). Počítadlo otevřených zrcadel mimo strop může být nepřesné (přepočet jen na stropu).
-  **D1 (dorevize FABLE 4):** přepočet na stropu 500 čte celý seznam připomínek (`p/`) uvnitř výhradního úseku
-  zakládání — při velkém úložišti to jedno dorovnání zdrží a může přesáhnout mez 300 ms (zrcadlo se pak dorovná
-  při dalším zápisu; uložení se nezastaví).
-  **D2 (dorevize FABLE 4):** když kontext PN nedoběhne v mezi (čtení `pn_od` přes 300 ms, N4), je PN pro to volání
-  neaktivní — záznam „tisk bez dealu“ u NOVÉHO zámku pak nevznikne a později už ne (vzniká jen u nového zámku);
-  odvozené spouštěče se dorovnají při dalším uložení.
+  **D1 (dorevize FABLE 4, opraveno v PN2 #870):** přepočet na stropu 500 čte celý seznam připomínek (`p/`) — nově
+  nejvýš jednou za 10 min (`PN_PREPOCET_MS`, čas posledního přepočtu nese `pn/otevrenych.prepocet`) a denní strop
+  200 se testuje dřív (nad ním žádný přepočet). **Co nehlídá:** do 10 min po přepočtu se nové zrcadlo na stropu
+  nezaloží, i když mezitím otevřená ubyla — dorovná ho další uložení po lhůtě (záznam u zakázky platí hned).
+  **D2 (dorevize FABLE 4, opraveno v PN2 #870):** když kontext PN nedoběhne v mezi (čtení `pn_od` přes 300 ms, N4)
+  se zapnutým zápisem a napojením (`nedobehl`), uloží server u NOVÉHO zámku bez dealu jen stopu volby O5 —
+  „deal doplním později“ jako ČEKAJÍCÍ (`ceka: true`). Záznam „tisk bez dealu“ z ní založí nejbližší zápis zakázky
+  serverem s aktivním PN; „kdo“ je tiskař ze stopy. Stopa přestane čekat po založení záznamu, po doplnění dealu (pak
+  platí odvozené „nerozhodnuto“), po změně zámku nebo zmizení varianty. Čekající stopa z prohlížeče se zahodí (Drz).
+  **Co nehlídá:** prodej bez dealu uložený s nedoběhlým kontextem záznam nezaloží (pokryje ho jen ruční kontrola);
+  zakázku, kterou po tisku nikdo neuloží, nese jen čekající stopa (v seznamu se neukáže, dokud se zakázka neuloží).
   **N6:** Word, který se po zápisu údajů do dealu vůbec nezačal přikládat, se neeviduje — záznam odeslání uzavře
   zápis údajů (J. V. potvrdí).
+
+## PN2 — rozhraní „Pipedrive – nepřeneseno“ (#870, dávka PN2, 4.–5. 12. 2026)
+
+Rozšiřuje mez PN1 výše (nové číslo meze nezakládá; D1 a D2 jsou zapsané u PN1).
+- **Volba O5 v prohlížeči** jde v těle PRVNÍHO uložení zámku (`zakazka.pdNeprenesVolba`) — server ji dál převezme jen
+  u nového zámku (U1). Prohlížeč proto uložení zámku po prvním tisku CN bez dealu odloží do odpovědi (autosave mezitím
+  stojí), nejdéle 60 s (`PN_UI_VOLBA_MAX_MS`), pak uloží bez volby (= „později“). Tisk tím nezdrží (dokument je hotový,
+  P1). Pozdní „nikdy“ server nepřevezme — okno obchodníkovi řekne, ať požádá vedoucího o zrušení záznamu.
+- **„Dohrát do Pipedrive“** nabízí UI jen administrátorovi a vedoucímu s `crm.pipedrive`; zápis jde DNEŠNÍ branou místa
+  (`/api/pd/odeslani`, `/api/pd/prodej`, `/api/pd/organizace`, NAV-A `/api/pd/vazba`) s jejich vlastními kontrolami
+  a záznam uzavírá server po úspěchu (P5) — klient o PN nic neposílá. **Co nehlídá:** obchodník smí dnešní branou
+  zapsat odeslání / prodej své zakázky sám (tlačítko v kartě, „Zkusit zápis teď“) — tím záznam uzavře taky; omezení
+  na vedoucí platí jen pro seznam (návrh § 5).
+- **„Nezapisovat do Pipedrive“** je samostatné tlačítko karty odeslání s potvrzením (`POST akce: 'odmitnout'`, O4); „Zpět“
+  v potvrzení zápisu nic neukládá.
+- **Časový limit zápisu** z prohlížeče 30 s (`onlineApi(…, { casMs })`, jen zápis odeslání a prodeje); po limitu okno
+  řekne „výsledek se nepotvrdil“ — server zápis mohl dokončit (záznam pak neplatí) nebo selhat (záznam založí sám).
+- Seznam, čip, značka a okno jen zobrazují data serveru; kalkulace TEST na ostrém webu jen administrátorovi (#868, MD5).
 
 ## MD5 — kalkulace TEST jen administrátorovi, deal obsazený (#866, #868, dávka MD5, 3.–4. 12. 2026)
 

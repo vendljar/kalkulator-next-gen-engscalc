@@ -423,24 +423,29 @@ async function prodPdUiZapis(prevzit) {
       + '\n\nStav dealu (Vyhrané) se nemění — přepne se v Pipedrive až po doručení podepsané SoD.';
   if (!await potvrd(otazka, { nadpis: prevzit ? 'Převzít deal' : 'Zapsat prodej do Pipedrive', ano: prevzit ? 'Převzít a zapsat' : 'Zapsat', ne: 'Nezapisovat' })) return;
   PROD_PD.nacita = true; render();
-  let zprava = '', chyba = '', znovu = false, overitZa = 0;
+  let zprava = '', chyba = '', znovu = false, overitZa = 0, chybaObj = null;
   const soubor = ONLINE_STAV.soubor;
   try {
-    const o = await onlineApi('/api/pd/prodej', Object.assign({}, t, { akce: 'zapis', otisk: d.otisk }, prevzit ? { prevzit: true } : {}, typeof pdMenaTelo === 'function' ? pdMenaTelo(d) : {}));   // PDE #830
+    /* PN2 #870: zápis s časovým limitem (síťová chyba i limit jako věta). */
+    const o = await onlineApi('/api/pd/prodej', Object.assign({}, t, { akce: 'zapis', otisk: d.otisk }, prevzit ? { prevzit: true } : {}, typeof pdMenaTelo === 'function' ? pdMenaTelo(d) : {}),   // PDE #830
+      undefined, { casMs: typeof PN_UI_ZAPIS_MS !== 'undefined' ? PN_UI_ZAPIS_MS : 30000 });
     /* #826: přesunutou fázi server nehlásí jako zapsanou — ověří se čtením dealu na pozadí. */
     if (o.faze === 'overuje') overitZa = +o.overeniZaMs || 3000;
     zprava = 'Prodej zapsán do Pipedrive' + (o.zapsano && o.zapsano.length ? ': ' + o.zapsano.join(', ') : (overitZa ? '' : ' (deal už měl všechny hodnoty)')) + '.'
       + (overitZa ? ' Fázi dealu ověřuji v Pipedrive…' : '')
       + ((o.varovani || []).filter(v => !/SIMULÁTOR/.test(v)).length ? ' ' + o.varovani.filter(v => !/SIMULÁTOR/.test(v)).join(' ') : '');
   } catch (e) {
-    chyba = (e && e.message) || String(e);
+    chyba = (e && e.message) || String(e); chybaObj = e;
     znovu = !!(e && e.data && (e.data.kod === 'zmeneno' || e.data.kod === 'ciziCislo'));
   }
   PROD_PD.nacita = false; PROD_PD.data = null;
   try { if (typeof onlineOtevri === 'function') await onlineOtevri(ONLINE_STAV.soubor); } catch (e) { /* zakázka zůstane, jak je */ }
   if (zprava && typeof onlineZprava === 'function') onlineZprava(zprava);
   if (overitZa) prodPdUiOverPlanuj(soubor, overitZa, 0);
-  if (chyba) { await hlaska('Zápis do Pipedrive se nepovedl: ' + chyba + (znovu ? '' : '\n\nProdej platí dál — zápis můžete zkusit znovu.')); }
+  /* PN2 #870 (návrh § 3): okno „Prodej platí. Do Pipedrive se nepřenesl.“ s důvodem a záznamem. */
+  if (chyba && !znovu && typeof pnUiOknoNeprenos === 'function') {
+    if (await pnUiOknoNeprenos('prodej', chybaObj, {}) === 'znovu') { await prodPdUiNahled(); return; }
+  } else if (chyba) { await hlaska('Zápis do Pipedrive se nepovedl: ' + chyba + (znovu ? '' : '\n\nProdej platí dál — zápis můžete zkusit znovu.')); }
   if (znovu) await prodPdUiNahled(); else render();
 }
 /* OVĚŘENÍ FÁZE PO ZÁPISU (#826, K70-B-I1). Automatizace v účtu Pipedrive vrací
