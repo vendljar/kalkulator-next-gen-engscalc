@@ -21,7 +21,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 - **`.gitignore`:** výstupy harnessů `podklady/kola/np_nahled_*/` (overit_np_nahled.mjs), `podklady/pripominky_snimky/`
   (overit_pripominky.mjs), `podklady/vz_prototyp/snimky/` (vz_prototyp/snimky.mjs); harnessy ověřeny se snímky.
 - **Velikost:** pracovní strom 50 → 30 MB, `git archive` 48 → 23 MB; `.git` beze změny (snímky zůstávají v historii).
-- Aplikace, ceny ani dokumenty beze změny. Kolo: KOLO_VYSLEDEK
+- Aplikace, ceny ani dokumenty beze změny. Kolo `--bez-mutaci --proti origin/test` (4. 12. 15:44 SEČ, 45 min): sady 615/0, hodiny 506/0, prohlížeč 109/0 (5 přeskočeno), statické 15/15, porovnání 401/401 **SHODA**; mutace vynechány.
 
 ---
 

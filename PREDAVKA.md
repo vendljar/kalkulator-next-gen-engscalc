@@ -21,6 +21,15 @@ Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradensk�
 - Známá vada testů: test_rozhodnuti_sod.js a overit_sod.mjs padají 0:00–1:00 SEČ v kontejneru s TZ=UTC — kolo mimo tuto hodinu; úkol pro nástroje.
 - Ráno pro J. V.: otázky 1–14 (SM8 R1-a a strop vedoucího, OP30 smazání varianty a mez B290, PN1 rozsah a mez, NZ volby, N6, MD5 a)–c), vlastník dealu TEST, M1), šablona CN v20, šablony PROJ/SoD z testu na main, kontroly ostrého webu (minMarze, čísla TEST-).
 
+### UR2 — úklid repa (větev `claude/ur2-uklid-repa`, hotovo 4. 12., čeká na sloučení)
+
+- 83 snímků PNG (≈ 19,8 MB) z `podklady/` odstraněno, záloha na Disku `_Snimky` (7 zipů, `podklady/SNIMKY_NA_DISKU.md`).
+- `podklady/ export-ignore`; pravidlo do CLAUDE.md → Testy; krok `staticke` hlásí snímek/PDF/DOCX v `podklady/`
+  (povolený seznam `nastroje/povolene_snimky.txt`, prázdný); `.gitignore` výstupů tří harnessů.
+- Kolo `--bez-mutaci --proti origin/test`: vše zelené, porovnání 401/401 SHODA. Pracovní strom 50 → 30 MB, `git archive`
+  48 → 23 MB; `.git` beze změny (snímky v historii — zmenšení historie jen přepisem, rozhodne J. V.).
+- Poznámka: `podklady/vz_prototyp/snimky.mjs` dává 45/1 (rozložení prototypu v2 proti dnešní aplikaci, se snímky nesouvisí).
+
 ### Čeká na J. V.
 
 - Před main: na ostrém webu ověřit, že je nastavená `minMarze` (SM8 I1), a že žádná ostrá kalkulace nemá číslo „TEST-…“ (MD5 D2).
