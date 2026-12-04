@@ -25,9 +25,12 @@
  * zakázky (#103), a rejstřík navíc neobsahuje nic, co by nebylo vidět
  * v přehledu zakázek. Rozhodovat o žádosti je jiná věc — to hlídá strop role
  * v prohlížeči i při zápisu zakázky.
+ * Výjimka (MD5 D1, #868): žádosti kalkulací TEST vidí na ostrém webu jen
+ * administrátor — jako kalkulace samotné v přehledu zakázek.
  */
 import { uloziste, vyzadujRoli, json } from '../lib/sdilene.mjs';
 import { jadro, jadroChyba } from '../lib/jadro.mjs';
+import { cdTestSkryto } from '../lib/cd_viditelnost.mjs';   // MD5 D1 (#868): žádosti kalkulací TEST jen administrátorovi
 
 /* Kolik zakázek se nanejvýš projde. Pojistka proti tomu, aby se z otevření
  * záložky stal dlouhý běh přes celou databázi — při 300 zakázkách je to
@@ -104,7 +107,7 @@ function zadost(zak, klic, v, sl, cast) {
 }
 
 export default async (req) => {
-  const { chyba } = await vyzadujRoli(req);      // stačí být přihlášen
+  const { chyba, relace } = await vyzadujRoli(req);      // stačí být přihlášen
   if (chyba) return chyba;
   if (req.method !== 'GET') return json({ ok: false, chyba: 'Použijte GET.' }, 405);
 
@@ -122,6 +125,9 @@ export default async (req) => {
      * přišel o všechny ostatní žádosti kvůli jednomu rozbitému souboru. */
     try { zak = await s.cti(k); } catch (e) { zak = null; }
     if (!zak) continue;
+    /* MD5 D1 (#868): na ostrém webu žádosti kalkulací TEST jen administrátorovi
+     * (stejná podmínka jako /api/zakazky — cdTestSkryto). */
+    if (await cdTestSkryto(relace, k.replace(/^z\//, ''), zak)) continue;
     zadosti.push(...zadostiZeZakazky(zak, k.replace(/^z\//, '')));
   }
 

@@ -39,6 +39,7 @@ const { default: pdProdej } = await import('./functions/pd_prodej.mjs');
 const { default: pdOrganizace } = await import('./functions/pd_organizace.mjs');
 const { default: pdNeprenes } = await import('./functions/pd_neprenes.mjs');
 const { default: pripominky } = await import('./functions/pripominky.mjs');
+const { default: schvalovani } = await import('./functions/schvalovani.mjs');
 const { pdNeprenesZrcadlaSrovnej } = await import('./lib/pd_neprenes.mjs');
 const { ADMIN_EMAIL } = await import('./lib/sdilene.mjs');
 const SIM = await import('./lib/pipedrive_simulator.mjs');
@@ -213,6 +214,34 @@ for (const [kdo, c] of [['obchodník', cO], ['vedoucí', cV]]) {
   test('M3 ostrý web: administrátor zrcadlo kalkulace TEST vidí', za.includes(sTest), za);
 }
 
+/* MD5 D1 (MT5): rejstřík žádostí o schválení (GET /api/schvalovani) — žádost kalkulace TEST
+ * na ostrém webu jen administrátorovi, stejnou podmínkou jako přehled zakázek (cdTestSkryto). */
+/* + kalkulace TEST s ostrým jménem souboru (TEST jen v hlavičce PROJ, blok M2 výše). */
+const sProjOstry = [...pamet.keys()].filter((k) => k.startsWith('zakazky/z/')).map((k) => k.slice('zakazky/z/'.length))
+  .find((k) => !/^TEST/.test(k) && /^TEST/.test(String((JSON.parse(pamet.get('zakazky/z/' + k)).projHlavicka || {}).cislo || '')));
+for (const sb of [sTest, sProj, sProjOstry, sOstra]) {
+  const z = JSON.parse(pamet.get('zakazky/z/' + sb));
+  z.varianty[0].data.sleva = { procenta: 5, stav: 'čeká na schválení', zadal: 'Obch 868' };
+  pamet.set('zakazky/z/' + sb, JSON.stringify(z));
+}
+const schvSoubory = async (c, vse) => {
+  const w = await schvalovani(new Request('http://x/api/schvalovani' + (vse ? '?vse=1' : ''), { headers: { cookie: c } }));
+  const j = await w.json(); return { status: w.status, klice: (j.zadosti || []).map((x) => x.klic), j };
+};
+{
+  const a = await schvSoubory(cA);
+  test('MD5 D1 ostrý web: administrátor vidí žádosti kalkulací TEST (OCK i jen PROJ) i ostré', a.status === 200
+    && !!sProjOstry && a.klice.includes(sTest) && a.klice.includes(sProj) && a.klice.includes(sProjOstry) && a.klice.includes(sOstra), a.klice);
+  for (const [kdo, c] of [['obchodník', cO], ['vedoucí', cV]]) {
+    for (const vse of [false, true]) {
+      const x = await schvSoubory(c, vse);
+      test('MD5 D1 ostrý web: ' + kdo + (vse ? ' (?vse=1)' : '') + ' žádosti kalkulací TEST nevidí, ostrou ano', x.status === 200
+        && !x.klice.includes(sTest) && !x.klice.includes(sProj) && !x.klice.includes(sProjOstry) && x.klice.includes(sOstra)
+        && !JSON.stringify(x.j).includes('TEST-OPR-CN-') && !JSON.stringify(x.j).includes('TEST-OVP-CN-'), x.klice);
+    }
+  }
+}
+
 /* Testovací web: všechny kalkulace jsou TEST — vidí je každý. */
 process.env.PROSTREDI = 'test';
 const cOt = await login('t868.obch@priklad.cz', 'Heslo12345x');   // relace testovacího webu se podepisuje jinak
@@ -220,6 +249,10 @@ r = await souboryRejstriku(cOt);
 test('testovací web: obchodník kalkulaci TEST vidí', r.includes(sTest), r);
 const gt = await get('http://x/api/zakazky?soubor=' + encodeURIComponent(sTest), cOt);
 test('testovací web: obchodník kalkulaci TEST otevře', gt.status === 200 && !!gt.zakazka, gt.status);
+{
+  const x = await schvSoubory(cOt);
+  test('MD5 D1 testovací web: obchodník žádost kalkulace TEST vidí', x.status === 200 && x.klice.includes(sTest), x.klice);
+}
 delete process.env.PROSTREDI;
 
 console.log('\n#868 kalkulace TEST jen administrátorovi: ' + ok + ' OK, ' + fail + ' FAIL');
