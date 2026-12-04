@@ -8,9 +8,9 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v2.12.5** (`b044a326`, 2. 12. 2026) |
-| testovací web (`test`) | **v4.12.2** (`3cdf2501`, 4. 12. 2026) |
+| testovací web (`test`) | **v4.12.3** (`4145f7d0`, 4. 12. 2026) |
 
-Test je proti main napřed o 113 commitů.
+Test je proti main napřed o 129 commitů.
 
 ## V testu, ještě ne v main
 
@@ -22,6 +22,7 @@ Test je proti main napřed o 113 commitů.
 | #867 (dřív 850-doplněk) | úkol | #850 doplněk: číslo z dealu jen webhookem / správcem vazby, kopie ho nepřevezme, přepojení neodeslané odmítnout, věta o jiném prostředí | v3.12.7 |
 | #866 (dřív I1-KLP2) | úkol | Dvě kalkulace na jeden deal: přečíslování kalkulace z webhooku na ruční řadu jako nový soubor si nese pdDealId téhož dealu | v4.12.2 |
 | #865 (dřív ZL) | úkol | Žlutá lišta rozpracované zakázky: Pokračovat v rozpracované zakázce / Založit novou zakázku / nové Načíst existující zakázku | v3.12.5 |
+| #864 (dřív SM8) | úkol | Minimální marže po slevě jako hranice schvalování (pod ní rozhoduje jen vedoucí nebo administrátor; tvrdá pojistka jen pro ztrátu) | v4.12.3 |
 | #863 (dřív L2) | úkol | Popisek úvodní fotky nahradí nadpis „Pohled na objekt z ulice:“ (OCK i PROJ, Word i online tisk) | v3.12.4 |
 | #862 (dřív RYCHLA-PROJ-PDF) | úkol | Nabídka PROJ: dílo se předává v PDF, tištěná dokumentace jen na vyžádání (místo „2 paré tištěné dokumentace“) | v3.12.3 |
 | #861 (dřív MAN) | úkol | Aktualizace uživatelských příruček obchodníka a administrátora (v18.11.6 → v3.12.2) a samostatná kapitola Propojení s Pipedrive (platí po z… | v3.12.6 |
