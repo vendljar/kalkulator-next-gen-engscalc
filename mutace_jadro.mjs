@@ -7135,8 +7135,8 @@ const MUTACE = [
     nahrad: String.raw`  return s.replace(/[\s\S]+/g, z => z.replace(DOCX_AUTOR_ATRIBUTY,`,
     proc: "náhrada by změnila i text dokumentu (obsah dokumentu se měnit nesmí)", sady: ["test_uk_uklid.js"] },
   { nazev: "[UK] F5 varování bez názvu šachty", soubor: "kontroly.js",
-    hledej: "  'rucniPolozkaPomer'];   // UK F5",
-    nahrad: "  ];   // UK F5",
+    hledej: "  'rucniPolozkaPomer', 'rucniPolozkaMustky'];   // UK F5",
+    nahrad: "  'rucniPolozkaMustky'];   // UK F5",
     proc: "u víc šachet by varování neřeklo, které šachty se týká (revize Fable F5)", sady: ["test_uk_uklid.js"] },
   /* [G1] úklid vlny G (25. 11. 2026): #753 R6/R9/R10, #754 autor ve vlastnostech
    * dokumentu, #756 kontrola ruční položky u přepsaného řádku Hrubé OCK.

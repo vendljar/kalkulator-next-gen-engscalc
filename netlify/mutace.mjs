@@ -3817,8 +3817,8 @@ const MUTACE = [
 
   /* ---------- sdílený rejstřík žádostí o slevu (#102) ---------- */
   { nazev: 'rejstřík žádostí je veřejný', soubor: 'functions/schvalovani.mjs',
-    hledej: '  const { chyba } = await vyzadujRoli(req);      // stačí být přihlášen',
-    nahrad: '  const { chyba } = { chyba: null };',
+    hledej: '  const { chyba, relace } = await vyzadujRoli(req);      // stačí být přihlášen',
+    nahrad: '  const { chyba, relace } = { chyba: null, relace: null };',
     proc: 'kdokoli zvenčí by si vytáhl seznam zakázek i s procenty slev' },
 
   { nazev: 'rejstřík vydá i částky ze zakázky', soubor: 'functions/schvalovani.mjs',
