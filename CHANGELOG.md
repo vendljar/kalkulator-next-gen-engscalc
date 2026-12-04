@@ -57,6 +57,9 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   odmítne celé kódem 409 („Sleva od schválení klesla pod mez — obnovte stránku…“) a nic neuloží ani nezamkne. Tiché
   přepnutí na „čeká“ zůstává jen pro uložení bez nového zámku; obnova ze zálohy 409 nedostane. Testy: `test_prava`
   (tisk → 409, zámek na serveru není; pojistka: před opravou 200 a zámek uložen), `test_schvalovani` +3. Mutace D1 +3.
+- Sloučena integrace v3.12.9. Kolo (a91ac00) `--bez-mutaci --proti origin/claude/integrace-16-10`: VŠE ZELENÉ — sady 611/0
+  (prohlížeč 109/0), hodiny 502/0, statické 15/15, porovnání SHODA 401/401. Proti `origin/test` (v3.12.6) se liší 390
+  kalkulací jen o NZ #869 (kapitola VI. ZÁRUKA, ruční položky), které je v integraci, ne o SM8.
 ## v3.12.9 — NZ #869 — ruční položky v nabídce OCK a kapitola VI. ZÁRUKA, větev claude/nz-nabidka-zaruka
 
 Rozhodnutí J. V. 3. 12. 2026, podnět nabídka OCK 2026-OPR-CN-0457 (prosklená příčka 3×, záruka v kapitole V.).
