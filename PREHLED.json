@@ -7,11 +7,11 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "3cdf2501",
-  "verze": "v4.12.2",
+  "sha": "4145f7d0",
+  "verze": "v4.12.3",
   "datum": "4. 12. 2026"
  },
- "test_navic_commitu": 113,
+ "test_navic_commitu": 129,
  "v_testu_ne_v_main": [
   {
    "id": "872",
@@ -60,6 +60,15 @@
     "ZL"
    ],
    "verze": "v3.12.5"
+  },
+  {
+   "id": "864",
+   "typ": "ukol",
+   "nazev": "Minimální marže po slevě jako hranice schvalování (pod ní rozhoduje jen vedoucí nebo administrátor; tvrdá pojistka jen pro ztrátu)",
+   "alias": [
+    "SM8"
+   ],
+   "verze": "v4.12.3"
   },
   {
    "id": "863",

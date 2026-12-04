@@ -40,6 +40,13 @@ dist/
 # Jednou už se to stalo (snímky z 29. 7. 2026). Do repozitáře nepatří,
 # kdykoli je znovu vyrobí `node overit_lista.mjs`.
 snimek_*.png
+# UR2 (J. V. 3. 12. 2026): snímky a vyrobené dokumenty z harnessů do repa nepatří —
+# záloha na Disku v _Snimky (podklady/SNIMKY_NA_DISKU.md). Výstupní adresáře harnessů:
+#   overit_np_nahled.mjs (KNG_NP_SNIMKY=1), overit_pripominky.mjs (KNG_PR_SNIMKY=1),
+#   podklady/vz_prototyp/snimky.mjs (výchozí složka snimky/ vedle skriptu).
+/podklady/kola/np_nahled_*/
+/podklady/pripominky_snimky/
+/podklady/vz_prototyp/snimky/
 
 # Pokusná skládka: ověřovací stránky k File System Access API a s nimi
 # celý profil prohlížeče. Nejsou to zdrojáky a jsou v nich i vzorky dat.

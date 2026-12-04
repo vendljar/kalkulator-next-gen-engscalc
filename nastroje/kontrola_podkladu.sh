@@ -8,6 +8,10 @@
 #   3. (UK F7, revize Fable G1) roadmapa v origin/main a origin/test nesmí
 #      u hotové položky nést dočasnou značku dávky („G1“, „TX“) místo čísla
 #      verze — UPOZORNĚNÍ (nastroje/novinky.py --docasne).
+#   4. (UR2, J. V. 3. 12. 2026) snímky a vyrobené dokumenty (PNG, JPG, GIF, WEBP,
+#      BMP, PDF, DOCX) v podklady/ ve verzovaném stromu (i jen v indexu po
+#      `git add`) = CHYBA, kromě povoleného seznamu nastroje/povolene_snimky.txt
+#      (smí být prázdný). Snímky patří na Disk do _Snimky (podklady/SNIMKY_NA_DISKU.md).
 #   bash nastroje/kontrola_podkladu.sh            kontrola stromu (0 = v pořádku, 1 = chyba)
 #   bash nastroje/kontrola_podkladu.sh --pojistka  doloží, že kontrola chybu i upozornění opravdu ohlásí
 set -u
@@ -23,6 +27,19 @@ velikost() {   # $1 = soubor
     return 1
   fi
   echo "$f: $b B (limit $LIMIT B)."
+}
+
+SNIMKY_RE='\.(png|jpe?g|gif|webp|bmp|pdf|docx)$'
+snimky_v_podkladech() {   # $1 = adresář repa, $2 = povolený seznam (může chybět nebo být prázdný)
+  local repo="$1" povol="${2:-}" f n=0
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    if [ -n "$povol" ] && [ -f "$povol" ] && grep -v '^[[:space:]]*#' "$povol" | grep -qxF -- "$f"; then continue; fi
+    echo "CHYBA: snímek/dokument v repu: $f — patří na Disk do _Snimky (podklady/SNIMKY_NA_DISKU.md), nebo do nastroje/povolene_snimky.txt s důvodem."
+    n=$((n + 1))
+  done < <(git -C "$repo" ls-files -- podklady | grep -iE "$SNIMKY_RE")
+  [ "$n" -eq 0 ] || return 1
+  echo "Snímky v podklady/: žádné mimo povolený seznam."
 }
 
 main_predkem() {   # $1 = adresář repa, $2 = ref main (výchozí origin/main)
@@ -64,12 +81,23 @@ if [ "${1:-}" = "--pojistka" ]; then
   g commit -q -am verze
   python3 nastroje/novinky.py --docasne --koren "$r" vetev | grep -q 'UPOZORNĚNÍ' \
     && { echo "POJISTKA SELHALA: upozornění i u čísla verze"; exit 1; }
+  snimky_v_podkladech "$r" >/dev/null || { echo "POJISTKA SELHALA: repo bez snímků hlášeno"; exit 1; }
+  mkdir -p "$r/podklady/kola" && printf 'x' > "$r/podklady/kola/nahled.PNG" && printf 'x' > "$r/podklady/zprava.pdf"
+  g add podklady
+  snimky_v_podkladech "$r" | grep -q '^CHYBA: snímek/dokument v repu: podklady/kola/nahled.PNG' \
+    || { echo "POJISTKA SELHALA: nově přidaný snímek v podklady/ nenahlášen"; exit 1; }
+  printf '# důvod\npodklady/kola/nahled.PNG\n' > "$tmp/povolene.txt"
+  snimky_v_podkladech "$r" "$tmp/povolene.txt" | grep -q 'nahled.PNG' && { echo "POJISTKA SELHALA: povolený snímek hlášen"; exit 1; }
+  snimky_v_podkladech "$r" "$tmp/povolene.txt" >/dev/null && { echo "POJISTKA SELHALA: PDF mimo povolený seznam prošlo"; exit 1; }
+  printf 'podklady/zprava.pdf\npodklady/kola/nahled.PNG\n' > "$tmp/povolene.txt"
+  snimky_v_podkladech "$r" "$tmp/povolene.txt" >/dev/null || { echo "POJISTKA SELHALA: vše povolené, a přesto chyba"; exit 1; }
   echo "Pojistka v pořádku: PREDAVKA nad limit = chyba, na limitu projde; chybějící commit main = upozornění, po sloučení ticho;"
-  echo "  dočasná značka verze v roadmapě = upozornění, číslo verze ticho."
+  echo "  dočasná značka verze v roadmapě = upozornění, číslo verze ticho; snímek/PDF v podklady/ = chyba, povolený projde."
   exit 0
 fi
 chyba=0
 velikost PREDAVKA.md || chyba=1
+snimky_v_podkladech . nastroje/povolene_snimky.txt || chyba=1
 main_predkem .
 python3 nastroje/novinky.py --docasne origin/main origin/test
 exit "$chyba"
