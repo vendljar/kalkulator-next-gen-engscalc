@@ -819,7 +819,7 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   try { await novaZakazka('C ruční číslo z dealu', (z) => { z.cislo = 'OPR-CN-777777'; }); } catch (e) { chyba = e.message; }
   test('#850 invariant: nová zakázka „OPR-CN-777777“ bez dealu → odmítnuto', /cisloZDealu|deal 777777/.test(chyba), chyba);
   chyba = '';
-  try { await novaZakazka('C ruční číslo PROJ', (z) => { z.projHlavicka = { cislo: 'TEST-OVP-CN-777778' }; }); } catch (e) { chyba = e.message; }
+  try { await novaZakazka('C ruční číslo PROJ', (z) => { z.projHlavicka = { cislo: 'TEST-OVP-CN-777778' }; }, cA); } catch (e) { chyba = e.message; }
   test('#850 invariant: PROJ hlavička „TEST-OVP-CN-777778“ bez dealu → odmítnuto', /deal 777778/.test(chyba), chyba);
   /* Ruční změna pdDealId u neodeslané kalkulace s číslem z dealu → server ji označí „k odstranění“. */
   const { N, E } = await dealSPrazdnou();
@@ -888,7 +888,7 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
    * ostrá kalkulace jen na ostrém webu; testovací web jen deal TEST. Křížení 409 parTest bez čísel. */
   {
     const bezCisel = (x) => !/\d/.test(String(x.chyba || ''));
-    let r5 = await ulozNovou('TEST-OPR-CN-' + D3.id, D3.id, cV);
+    let r5 = await ulozNovou('TEST-OPR-CN-' + D3.id, D3.id, cA);   // #868 M2: TEST- na ostrém webu jen administrátor
     test('TEST /api/zakazky ostrý web: ostrý deal × „TEST-OPR-CN-<id>“ → 409 parTest bez čísel', !r5.ok && r5.kod === 'parTest' && bezCisel(r5), r5);
     const DT = volnyDeal('open'); DT.title = 'TEST ' + DT.title;
     r5 = await ulozNovou('OPR-CN-' + DT.id, DT.id, cV);
@@ -905,7 +905,7 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
     r5 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: ap, ocekavaneRazitko: gp.uloRazitko }, cA)).json();
     test('TEST /api/zakazky ostrý web: ostrý deal beze změny, kalkulace dostane číslo TEST- → 409 parTest', !r5.ok && r5.kod === 'parTest'
       && !/^TEST-/.test(String((zakazka(so).projHlavicka || {}).cislo || '')), r5);
-    r5 = await ulozNovou('TEST-OPR-CN-' + DT.id, DT.id, cV);
+    r5 = await ulozNovou('TEST-OPR-CN-' + DT.id, DT.id, cA);
     test('TEST /api/zakazky ostrý web: deal TEST × „TEST-OPR-CN-<id>“ → uloženo', r5.ok === true && zakazka('TEST-OPR-CN-' + DT.id + '.json').pdDealId === String(DT.id), r5);
     process.env.PROSTREDI = 'test';
     const cVt = await login('nav.ved@priklad.cz', 'Heslo12345x');   // relace testovacího webu se podepisuje jinak
@@ -950,7 +950,7 @@ const rejstrikZaznam = (soubor) => ((JSON.parse(pamet.get('zakazky/_rejstrik') |
   const bezCisel = (x) => !/\d/.test(String(x.chyba || ''));
   const nic = (d) => !(d.custom_fields || {})[HASH_ODKAZ];
   const ostra = await novaZakazka('TEST pravidlo ostrá');
-  const testK = await novaZakazka('TEST pravidlo T', (z) => { z.cislo = 'TEST-2026-OPR-CN-0901'; });
+  const testK = await novaZakazka('TEST pravidlo T', (z) => { z.cislo = 'TEST-2026-OPR-CN-0901'; }, cA);   // #868 M2
   const DT = volnyDeal('open'); DT.title = 'TEST ' + DT.title;
   const DO = volnyDeal('open');
   let x = (await navazSOdpojenim(ostra, DT.id, cA)).r;

@@ -17,6 +17,7 @@ import { pdPoleMapa } from './pd_pole.mjs';
 import { pdWebhookOdkaz, PD_WEBHOOK_ULOZISTE } from '../lib/pd_webhook.mjs';
 import { pdVazbaNorm } from '../lib/pd_vazba.mjs';   // K54-N1 N3: totožnost čerstvé kalkulace
 import { pdUlozeniDealObsazeny } from '../lib/pd_navazani.mjs';   // #866: druhá kalkulace k témuž dealu
+import { cdTestSkryto, cdTestOdmitni } from '../lib/cd_viditelnost.mjs';   // #868 (M2): kalkulace TEST jen administrátorovi
 import { pdNastaveno, pdZavolej, PdChyba } from '../lib/pipedrive.mjs';   // pravidlo TEST (KLP2): název dealu
 import { pdNeprenesKontext, pdNeprenesZrcadla } from '../lib/pd_neprenes.mjs';   // #857 PN1
 import { pdDealNazevZapis } from '../lib/pd_overeni.mjs';   // KLP3 D1: poslední známý název dealu
@@ -155,6 +156,11 @@ export default async (req) => {
    * cesty) = 409 kolize, nic se nepřepíše. Mimo souběh beze změny. */
   const vysledek = await vyhradne('zakazky/z/' + jmeno, async () => {
   const stara = await s.cti('z/' + jmeno);
+  /* #868 (MD5, revize FABLE 4 M2): na ostrém webu do kalkulace TEST (uložené
+   * nebo příchozí s číslem TEST-…) zapisuje jen administrátor — 403 dřív než
+   * odpověď o kolizi (ta by prozradila razítko verze, jméno a e-mail). */
+  if (await cdTestSkryto(relace, jmeno, zak) || (stara && await cdTestSkryto(relace, jmeno, stara)))
+    return { odpoved: cdTestOdmitni() };
 
   /* K54-N1 (#750, J. V. 24. 11. 2026): SMAZANÁ KALKULACE SE ULOŽENÍM NEVZKŘÍSÍ.
    * Prohlížeč, který kalkulaci načetl ze serveru, posílá razítko verze

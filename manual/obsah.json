@@ -1514,6 +1514,10 @@
           "text": "**Číslo z dealu nejde vepsat ručně.** Číslo tvaru `OPR-CN-…` / `OVP-CN-…` dává kalkulaci jen Pipedrive (*Vygenerovat nabídku*), nebo navázání na deal administrátorem či vedoucím. Uložením kalkulace ho založit ani přejmenovat nejde a kopie ani přejmenovaná kalkulace číslo z dealu nepřevezme — aplikace řekne, ať zvolíte jiné číslo. Neodeslanou kalkulaci s číslem z dealu nejde přepojit na jiný deal: pro jiný deal založte kalkulaci tlačítkem *Vygenerovat nabídku* v novém dealu."
         },
         {
+          "typ": "text",
+          "text": "**Navázaná kalkulace se nepřečísluje.** Kalkulace navázaná na deal (z *Vygenerovat nabídku* nebo navázáním) deal drží. Když jí změníte číslo nabídky, uloží se jako nová kalkulace a ta by nesla týž deal — aplikace to odmítne (platí pro všechny role, i pro administrátora) a řekne, která kalkulace deal drží. Vraťte původní číslo, nebo u původní kalkulace nejdřív *Zrušit vazbu* a novou kalkulaci pak na deal navažte; původní kalkulace v databázi zůstane."
+        },
+        {
           "typ": "podnadpis",
           "text": "Stav Pipedrive v hlavičce"
         },

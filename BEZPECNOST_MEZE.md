@@ -2954,3 +2954,22 @@ O1–O8 v `podklady/ROZHODNUTI_LOG.md`. **Mez ke schválení J. V. před zapnut�
   odvozené spouštěče se dorovnají při dalším uložení.
   **N6:** Word, který se po zápisu údajů do dealu vůbec nezačal přikládat, se neeviduje — záznam odeslání uzavře
   zápis údajů (J. V. potvrdí).
+
+## MD5 — kalkulace TEST jen administrátorovi, deal obsazený (#866, #868, dávka MD5, 3.–4. 12. 2026)
+
+- **#868 (J. V. 3. 12., revize FABLE 4 M2/M3):** na ostrém webu kalkulaci TEST (číslo `TEST-…` v čísle OCK, v hlavičce
+  PROJ nebo ve jménu souboru) čte, zapisuje a obsluhuje přes funkce Pipedrive jen administrátor; ostatním 403
+  `testJenAdmin` (rejstřík ji vynechá). Zápis se odmítne dřív než odpověď o kolizi (razítko, jméno, e-mail). Platí pro
+  `/api/zakazky` (GET, POST), `/api/pd/vazba`, `/api/pd/stav`, `/api/pd/odeslani`, `/api/pd/prodej`,
+  `/api/pd/organizace`, `/api/pd/neprenes` a zrcadla v `/api/pripominky`. Testovací web (`PROSTREDI=test`) ukazuje vše
+  všem. Kód `netlify/lib/cd_viditelnost.mjs`, pravidlo `cdTestViditelne` / `cdZakazkaTest` v `src/cislo_deal.js`.
+  Test `netlify/test_868_test_jen_admin.mjs`, mutace `[MD5] #868` a `[MD5] M2/M3`.
+- **Co nehlídá:** vlastník dealu TEST (obchodník) kalkulaci TEST na ostrém webu neotevře ani z odkazu v dealu (403) —
+  záměr #868, k potvrzení J. V. Webhook kalkulaci TEST dál zakládá (server, mimo role). Zrcadlo připomínek se pozná
+  podle `pn.soubor` / `pn.cisloZakazky` / `pn.cislo`; kalkulace s `TEST-…` jen v hlavičce PROJ a ostrým jménem souboru
+  tam projde, pokud záznam nenese číslo PROJ. Analytika a exporty jsou jen pro administrátora už dřív.
+- **#866:** kalkulace, která si NOVĚ nese deal, který podle rejstříku deal → soubor (`pd_webhook/deal:<id>`, píše webhook
+  a „Navázat na deal“) drží jiná kalkulace, se neuloží (409 `dealObsazeny`, všechny role). **Co nehlídá:** deal zadaný
+  ručně bez navázání rejstřík nepíše — druhá kalkulace na témž dealu bez navázání projde (rozhodnutí #115-1 varianta B
+  a RJ #704-6; revize FABLE 4 M1 navrhuje plošný zákaz — otázka pro J. V.). Zastaralý záznam rejstříku (kalkulace deal
+  pustila nebo je smazaná) uložení neblokuje.

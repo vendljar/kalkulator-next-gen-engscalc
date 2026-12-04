@@ -26,9 +26,10 @@ Tagy: jen verze nasazená do `main` (HEAD). Kontrola `python3 nastroje/release_o
 - **#866** (alias I1 revize KLP2): `/api/zakazky` odmítne 409 `dealObsazeny` kalkulaci, která si nově nese deal držený jinou kalkulací (rejstřík deal → soubor) — přečíslování na nový soubor. Všechny role.
 - **#868**: kalkulace TEST (číslo `TEST-…`) v rejstříku a přímým odkazem jen administrátor na ostrém webu (403 `testJenAdmin`); testovací web vidí každý.
 - Nález v KLP2 (502 při výpadku Pipedrive u prvního uložení s dealem) vyřešila v3.12.7 (čte jen TEST / testovací web / změnu dealu); úpravy testů VSD/VZ z MD5 nahrazeny verzí z integrace, svěřené MD5-2 bezpředmětné.
-- Otázky: testovací web vidí kalkulace TEST všichni (doporučeno ano); ukládání TEST jinými rolemi na ostrém webu (doporučeno zatím nehlídat); přečíslování navázané kalkulace — 409 s radou „Zrušit vazbu“ (doporučeno ponechat).
+- Otázky: testovací web vidí kalkulace TEST všichni (doporučeno ano); přečíslování navázané kalkulace — 409 s radou „Zrušit vazbu“ (M4, doporučeno ponechat); vlastník dealu TEST kalkulaci TEST na ostrém webu neotevře (doporučeno ponechat).
 - Mutace [MD5]: #866 3/3, #868 3/3. Kolo nad v3.12.8 (7cb5adc2): sady 612/0, hodiny 503/0, prohlížeč 109/0, jádro 603/603, statické 15/15, porovnání SHODA 401/401; server 767/768 — nechycená „PV S4: text chyby Pipedrive do záznamu“ (pd_prodej.mjs) je nechycená i na samotné integraci v3.12.8 a v3.12.10 (není z MD5, nález pro koordinaci).
-- Nález k #868: zrcadla PN1 v připomínkách vidí vedoucí i u kalkulací TEST (jen se zápisem do Pipedrive) — doporučeno do PN2 #870.
+- Revize FABLE 4 (SLOUČIT PO OPRAVÁCH): M2 zápis do kalkulace TEST jen administrátor (403 před kolizí), M3 táž podmínka v pd_vazba / stav / odeslání / prodej / organizace / nepřeneseno / zrcadla (`lib/cd_viditelnost.mjs`; tím vyřešen i nález zrcadel PN1), M4 do příručky (kap. 36). Mutace [MD5] M2/M3 9/9, test_868 35/35 (pojistka 15 FAIL).
+- **M1 NEPROVEDENO — otázka pro J. V.:** zapisovat rejstřík deal → soubor při každém uložení s dealem by zakázalo druhou kalkulaci na dealu i bez navázání; to je proti #115-1 (B, ne C) a RJ #704-6 „Ne, obě“ (test VSD oddíl 10). #866 dál chrání jen deal navázané kalkulace.
 
 ### Čeká na J. V.
 

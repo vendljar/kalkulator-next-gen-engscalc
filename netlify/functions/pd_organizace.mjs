@@ -39,6 +39,7 @@ import { pdDealPatriZakazce, pdParTestZapis } from '../lib/pd_overeni.mjs';
 import { aresNacti, ARES_SIT } from '../lib/ares_server.mjs';
 import { pdOrgVitezAkce } from '../lib/pd_org_vitez.mjs';
 import { funkceCti } from '../lib/funkce.mjs';
+import { cdTestSkryto, cdTestOdmitni } from '../lib/cd_viditelnost.mjs';   // #868 (M3): kalkulace TEST jen administrátorovi
 import {
   pdVazbaNorm, pdVazbaSmiMenit, pdIcoShoda, pdOrgHodnoty, pdOrgRozdily, pdOrgTelo, pdRejstrikZapis, pdProtokol, pdOrgText,
   PD_ORG_POLE,
@@ -62,6 +63,8 @@ export default async (req) => {
   const soubor = typeof telo.soubor === 'string' ? telo.soubor : '';
   const akce = ['nahled', 'zapis', 'vitez'].includes(telo.akce) ? telo.akce : '';
   if (!SOUBOR_TVAR.test(soubor) || !akce) return json({ ok: false, chyba: 'Chybí zakázka nebo akce.' }, 400);
+  /* #868 (MD5, revize FABLE 4 M3): kalkulaci TEST na ostrém webu obsluhuje jen administrátor. */
+  if (await cdTestSkryto(relace, soubor, await (await uloziste('zakazky')).cti('z/' + soubor))) return cdTestOdmitni();
   let ULO;
   try { ({ ULO } = await jadro()); } catch (e) { return jadroChyba(e); }
   const G = globalThis;

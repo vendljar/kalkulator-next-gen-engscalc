@@ -55,6 +55,7 @@ import {
 } from '../lib/pd_odeslani.mjs';
 import { pdNeprenesKontext, pdNeprenesUdalost, pdNeprenesZrcadla } from '../lib/pd_neprenes.mjs';   // #857 PN1
 import NP from '../lib/pd_neprenes_modul.cjs';
+import { cdTestSkryto, cdTestOdmitni } from '../lib/cd_viditelnost.mjs';   // #868 (M3): kalkulace TEST jen administrátorovi
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
 const VARIANTA_TVAR = /^[A-Za-z0-9._:-]{1,80}$/;
@@ -108,6 +109,8 @@ export default async (req) => {
   const akce = ['nahled', 'zapis', 'soubor', 'overeni', 'odmitnout'].includes(telo.akce) ? telo.akce : '';
   if (!SOUBOR_TVAR.test(soubor) || !VARIANTA_TVAR.test(varId) || !zamekKdy || !akce)
     return json({ ok: false, chyba: 'Chybí zakázka, varianta, zámek nebo akce.' }, 400);
+  /* #868 (MD5, revize FABLE 4 M3): kalkulaci TEST na ostrém webu obsluhuje jen administrátor. */
+  if (await cdTestSkryto(relace, soubor, await (await uloziste('zakazky')).cti('z/' + soubor))) return cdTestOdmitni();
   if (telo.stav !== undefined || telo.status !== undefined)
     return json({ ok: false, chyba: 'Odeslání nabídky stav dealu nemění.' }, 400);
   const otiskKlienta = typeof telo.otisk === 'string' ? telo.otisk : '';

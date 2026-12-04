@@ -75,7 +75,7 @@ const vypinac = async (telo) => { const r = await post(funkce, 'http://x/api/fun
 
 let n = 9801;
 function nova(nazev) {
-  const z = zk.novaZakazka(); z.cislo = 'TEST - 2026 - OPR - CN - ' + (n++); z.nazevAkce = 'TEST T1 ' + nazev; z.objednatel = 'TEST – ALFA ODBĚRATEL s.r.o.';
+  const z = zk.novaZakazka(); z.cislo = '2026 - OPR - CN - ' + (n++) + ' - TEST';   /* #868 M2: předpona TEST- = kalkulace TEST (jen administrátor) */ z.nazevAkce = 'TEST T1 ' + nazev; z.objednatel = 'TEST – ALFA ODBĚRATEL s.r.o.';
   z.ico = '25596641';
   const v = z.varianty[0];
   Object.assign(v.data.ock.zadani, { sirka: 1.6, hloubka: 1.8, zdvih: 9, prejezd: 3.2, prohluben: 1.2, nastupiste: 4 });

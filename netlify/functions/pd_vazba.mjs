@@ -56,6 +56,7 @@ import {
   pdOdpojeniKandidat, pdOdpojeniPrazdna, pdOdpojeniNedotcena, pdOdpojeniProtokol,
 } from '../lib/pd_navazani.mjs';
 import { pdNeprenesZapisUdalosti } from '../lib/pd_neprenes.mjs';   // #857 PN1 (U4)
+import { cdTestSkryto, cdTestOdmitni } from '../lib/cd_viditelnost.mjs';   // #868 (M3): kalkulace TEST jen administrátorovi
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
 const AKCE = ['potvrdit', 'zrusit', 'chybna'];
@@ -86,6 +87,8 @@ export default async (req) => {
   const akce = typeof telo.akce === 'string' ? telo.akce : '';
   if (!SOUBOR_TVAR.test(soubor) || !(AKCE.includes(akce) || AKCE_NAVAZANI.includes(akce) || akce === AKCE_ODSTRANENI))
     return json({ ok: false, chyba: 'Chybí zakázka nebo akce.' }, 400);
+  /* #868 (MD5, revize FABLE 4 M3): kalkulaci TEST na ostrém webu obsluhuje jen administrátor. */
+  if (await cdTestSkryto(relace, soubor, await (await uloziste('zakazky')).cti('z/' + soubor))) return cdTestOdmitni();
   if (AKCE_NAVAZANI.includes(akce)) return navazani(req, relace, telo, soubor, akce);
   if (akce === AKCE_ODSTRANENI) return odstraneniZrus(relace, soubor);
   let ULO;

@@ -55,6 +55,7 @@ import { pdNeprenesKontext, pdNeprenesUdalost, pdNeprenesZrcadla } from '../lib/
 import NP from '../lib/pd_neprenes_modul.cjs';
 import { pdKontaktyVitezRezim, pdKontaktyVitezDefinice, pdKontaktyVitezOsoba, pdKontaktyVitezShoda } from '../lib/pd_kontakty_vitez.mjs';
 import { pdMenaZmena, pdMenaRadky, pdMenaPotvrzeno, pdMenaChyba, PD_MENA_KOD } from '../lib/pd_mena.mjs';
+import { cdTestSkryto, cdTestOdmitni } from '../lib/cd_viditelnost.mjs';   // #868 (M3): kalkulace TEST jen administrátorovi
 
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
 const TELO_MAX = 512 * 1024;
@@ -112,6 +113,8 @@ export default async (req) => {
   const soubor = typeof telo.soubor === 'string' ? telo.soubor : '';
   const akce = ['nahled', 'zapis', 'overeni'].includes(telo.akce) ? telo.akce : '';
   if (!SOUBOR_TVAR.test(soubor) || !akce) return json({ ok: false, chyba: 'Chybí zakázka nebo akce.' }, 400);
+  /* #868 (MD5, revize FABLE 4 M3): kalkulaci TEST na ostrém webu obsluhuje jen administrátor. */
+  if (await cdTestSkryto(relace, soubor, await (await uloziste('zakazky')).cti('z/' + soubor))) return cdTestOdmitni();
   if (telo.stav !== undefined || telo.status !== undefined)
     return json({ ok: false, chyba: 'Prodáno mění fázi dealu, ne jeho stav (#545).' }, 400);
   const otiskKlienta = typeof telo.otisk === 'string' ? telo.otisk : '';

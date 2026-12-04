@@ -37,6 +37,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { uloziste, vyzadujRoli, json, hloubkaChyba, potvrdHesloSpravce, tajneShodne, vyhradne,
   adresaKlienta, pokusyIpKlic } from '../lib/sdilene.mjs';
 import P from '../lib/pripominky_modul.cjs';
+import { cdTestVidi, cdTestZrcadlo } from '../lib/cd_viditelnost.mjs';   // #868 (M3): zrcadla kalkulací TEST jen administrátorovi
 
 export const PR_ULOZISTE = 'pripominky';
 export const PR_SNIMKY = 'pripominky_snimky';
@@ -267,7 +268,8 @@ export default async (req) => {
     const moje = vse.filter(p => p.autor === relace.email).sort((a, b) => String(b.kdy).localeCompare(String(a.kdy)));
     /* #857 PN1 (návrh § 4, P6): zrcadla „Pipedrive – nepřeneseno“ — obchodník svoje
      * (vlastník = autor zakázky), vedoucí a administrátor všechna. Ostatní typy beze změny. */
-    const pn = vse.filter(p => P.pripominkaPnVidi(p, relace)).sort((a, b) => String(b.kdy).localeCompare(String(a.kdy)));
+    const testVidi = await cdTestVidi(relace);   // #868 (M3)
+    const pn = vse.filter(p => P.pripominkaPnVidi(p, relace) && (testVidi || !cdTestZrcadlo(p))).sort((a, b) => String(b.kdy).localeCompare(String(a.kdy)));
     return json({ ok: true, pripominky: moje.map(P.pripominkaProAutora), novychOdpovedi: P.pripominkyNovychOdpovedi(moje),
       nepreneseno: pn.map(P.pripominkaPnPohled) });
   }

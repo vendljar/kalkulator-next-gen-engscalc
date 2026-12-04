@@ -19,6 +19,7 @@ import { uloziste, json } from '../lib/sdilene.mjs';
 import { jadro, jadroChyba } from '../lib/jadro.mjs';
 import { pdPristup, pdNastaveno } from '../lib/pipedrive.mjs';
 import { pdStavObnov } from '../lib/pd_stav.mjs';
+import { cdTestSkryto, cdTestOdmitni } from '../lib/cd_viditelnost.mjs';   // #868 (M3): kalkulace TEST jen administrátorovi
 
 /* Jméno souboru zakázky má tvar z uloKlicSouboru + „.json". */
 const SOUBOR_TVAR = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
@@ -32,6 +33,8 @@ export default async (req) => {
 
   const soubor = String(new URL(req.url).searchParams.get('soubor') || '');
   if (!SOUBOR_TVAR.test(soubor)) return json({ ok: false, chyba: 'Chybí jméno zakázky.' }, 400);
+  /* #868 (MD5, revize FABLE 4 M3): kalkulaci TEST na ostrém webu obsluhuje jen administrátor. */
+  if (await cdTestSkryto(relace, soubor, await (await uloziste('zakazky')).cti('z/' + soubor))) return cdTestOdmitni();
   const zak = await (await uloziste('zakazky')).cti('z/' + soubor);
   if (!zak || typeof zak !== 'object') return json({ ok: false, chyba: 'Zakázka nenalezena.' }, 404);
   const dealTxt = new URL(req.url).searchParams.get('deal');

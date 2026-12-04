@@ -23,6 +23,7 @@ import { pdRejstrikZapis, pdProtokol } from '../lib/pd_vazba.mjs';
 import { pdNeprenesKontext, pdNeprenesZrcadla, PN_HODINY, PN_INDEX, PN_LIMIT_OTEVRENE, PN_ZRCADEL_OTEVRENYCH } from '../lib/pd_neprenes.mjs';
 import NP from '../lib/pd_neprenes_modul.cjs';
 import P from '../lib/pripominky_modul.cjs';
+import { cdTestVidi, cdTestSkryto, cdTestZrcadlo, cdTestOdmitni } from '../lib/cd_viditelnost.mjs';   // #868 (M3)
 
 export const PN_ROLE_SPRAVCE = ['Administrátor', 'Vedoucí', 'Vedoucí obchodu'];
 export const PN_ZRUSENI_MIN = 10;
@@ -61,6 +62,7 @@ export default async (req) => {
       const zak = await s.cti('z/' + r.soubor);
       if (!zak || typeof zak !== 'object') continue;
       if (!jeSpravce(relace) && String(zak.autor || '').toLowerCase() !== email) continue;
+      if (await cdTestSkryto(relace, r.soubor, zak)) continue;   // #868 (M3): kalkulace TEST jen administrátorovi
       const c = NP.pdNeprenesNorm(zak[NP.PN_POLE]);
       const zaznamy = (c ? c.zaznamy.filter((z) => z.stav === 'otevreny') : []).map((z) => polozkaZaznamu(z, false));
       for (const u of NP.pdNeprenesKandidati(zak, ted, pn).kandidati) zaznamy.push(polozkaZaznamu(Object.assign({ kdy: '', pocet: 1 }, u), true));
@@ -69,6 +71,7 @@ export default async (req) => {
     }
     /* Smazaná zakázka: zrcadlo zůstane, seznam ho označí (dohrát nejde). */
     const smazane = [];
+    const testVidi = await cdTestVidi(relace);
     const sp = await uloziste('pripominky');
     for (const k of (await sp.seznam(PN_INDEX)).slice(0, 2000)) {
       const soub = k.slice(PN_INDEX.length);
@@ -79,6 +82,7 @@ export default async (req) => {
         const pid = zaz[pnId] && zaz[pnId].id;
         const p = P.pripominkaIdPlatne(pid) ? await sp.cti('p/' + pid) : null;
         if (!p || !P.pripominkaJePipedrive(p) || p.stav !== 'nova' || !P.pripominkaPnVidi(p, relace)) continue;
+        if (!testVidi && (globalThis.cdCisloTest(soub) || cdTestZrcadlo(p))) continue;   // #868 (M3)
         smazane.push({ soubor: soub, id: pnId, pripominka: p.id, cisloZakazky: (p.pn && p.pn.cisloZakazky) || '' });
       }
     }
@@ -106,6 +110,7 @@ export default async (req) => {
   const r = await vyhradne('zakazky/z/' + soubor, async () => {
     const zak = await s.cti('z/' + soubor);   // čerstvá kopie uvnitř úseku (P6)
     if (!zak || typeof zak !== 'object') return { status: 404, chyba: 'Zakázka nenalezena.' };
+    if (await cdTestSkryto(relace, soubor, zak)) return { odpoved: cdTestOdmitni() };   // #868 (M3)
     const ted = PN_HODINY.ted();
     let cil = id;
     if (!cil) {
@@ -128,6 +133,7 @@ export default async (req) => {
     await s.zapis('z/' + soubor, zak);
     return { zak, razitko, id: cil };
   });
+  if (r.odpoved) return r.odpoved;
   if (!r.zak) return json({ ok: false, chyba: r.chyba }, r.status);
   await pdRejstrikZapis(s, ULO, vyhradne, r.zak, soubor, r.razitko, String(relace.email || ''));
   await pdNeprenesZrcadla(soubor, r.zak);

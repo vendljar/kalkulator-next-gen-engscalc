@@ -18,10 +18,17 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   v hlavičce PROJ) nejsou pro ostatní role v Přehledu cenových nabídek, v okně Načíst zakázku / Zakázky online ani
   v nabídce zákazníků; přímý odkaz jim vrátí „Kalkulaci TEST (číslo TEST-…) otevře jen administrátor.“ (403).
   Testovací web je ukazuje všem.
+- **Kalkulace TEST — zápis a funkce Pipedrive (#868, revize FABLE 4 M2/M3):** na ostrém webu do kalkulace TEST zapisuje
+  jen administrátor (403 `testJenAdmin` dřív než odpověď o kolizi, která by prozradila razítko, jméno a e-mail). Stejná
+  podmínka platí pro navázání a vazbu (`/api/pd/vazba`), stav dealu, odeslání, prodej, organizaci, seznam „Pipedrive –
+  nepřeneseno“ (i zrušení záznamu) a zrcadla v připomínkách. Pravidlo je na jednom místě `netlify/lib/cd_viditelnost.mjs`.
+- **Příručka (M4):** kapitola 36 — navázaná kalkulace se nepřečísluje (409 pro všechny role; vrátit číslo, nebo
+  nejdřív Zrušit vazbu).
 - **Kolo s `--zmenene` (#872, svěřené MD5-1):** `KNG_MUTACE_ZMENENE` dostanou jen kroky mutací; testy mutačního
   nástroje v kroku sad už nepadají.
-- Testy: `netlify/test_868_test_jen_admin.mjs` (15), `test_nav_bc.mjs` +8, `test_kolo_zmenene.sh` +3; upravené
-  `test_mutace.mjs`, `test_nav_a_navazani.mjs`, `test_c5_test_sada.mjs`. Mutace [MD5] server 6.
+- Testy: `netlify/test_868_test_jen_admin.mjs` (35), `test_nav_bc.mjs` +8, `test_kolo_zmenene.sh` +3; upravené
+  `test_mutace.mjs`, `test_nav_a_navazani.mjs`, `test_c5_test_sada.mjs`, `test_665_vypracoval.mjs`, `test_vz_t1_server.mjs`,
+  `test_nav_bc.mjs` (kalkulace TEST na ostrém webu ukládá administrátor; svěřené MD5-3). Mutace [MD5] server 15.
 
 ## v3.12.10 — KLP3 — pravidlo TEST po dorevizi KLP2 (D1–D5), větev claude/klp3-test-pravidlo
 
