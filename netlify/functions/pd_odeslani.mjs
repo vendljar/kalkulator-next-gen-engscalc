@@ -36,7 +36,7 @@ import {
 import { POLE_DEALU, pdHodnota } from '../lib/pd_mapa.mjs';
 import { pdZamyslenyZapis, pdFazeNajdi, pdDnesPraha } from '../lib/pd_prevod.mjs';
 import { pdDohledej } from '../lib/pd_dohledani.mjs';
-import { pdDealPatriZakazce, pdParTestZapis } from '../lib/pd_overeni.mjs';
+import { pdDealPatriZakazce, pdParTestZapis, pdDealNazevZapis } from '../lib/pd_overeni.mjs';
 import { pdWebhookOdkaz, pdWebhookCisloVariantaChybi, pdWebhookVariantaChybiText } from '../lib/pd_webhook.mjs';
 import { pdRejstrikZapis, pdProtokol } from '../lib/pd_vazba.mjs';
 import { pdPoznamkaObsah, pdPoznamkaZnackaOdeslani, pdPoznamkaOtisk, pdPoznamkaZapisDruhu, PD_POZNAMKA_DRUH_ODESLANI } from '../lib/pd_poznamka.mjs';
@@ -163,6 +163,8 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   /* `pnInfo` (#857 PN1): { status, pole } u selhání, {} u úspěchu, false = PN se
    * nevyhodnocuje (rozpracovaný krok). Záznam se zakládá / uzavírá podle stavu
    * kroků PO zápisu — v témž výhradním úseku nad čerstvou kopií (P5, P6). */
+  /* KLP3 P2 (MT5): název dealu přečtený v tomto požadavku (null = deal se nečetl). */
+  let dealNazevCteny = null;
   const zaznamenej = async (zmena, veta, pnInfo = {}) => {
     const r = await vyhradne('zakazky/z/' + soubor, async () => {
       const zak = await s.cti('z/' + soubor);
@@ -171,6 +173,8 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
       const rec = pdOdeslaniZaznam(zak[PD_ODESLANI_POLE], deal);
       const e = pdOdeslaniVariantaStav(rec, varId, zamekKdy, true);
       zmena(rec, e);
+      /* KLP3 P2: poslední známý název dealu — jen server, jen pro deal, na který zakázka pořád ukazuje. */
+      if (dealNazevCteny !== null && G.ctrlPdDealIdNorm(zak.pdDealId) === String(deal)) pdDealNazevZapis(zak, deal, dealNazevCteny);
       zak[PD_ODESLANI_POLE] = rec;
       if (veta) pdProtokol(zak, kdo, veta);
       if (pnInfo && pn) pdNeprenesUdalost(zak, pdNeprenesOdeslaniUdalost(rec, e, varId, zamekKdy, deal, pnInfo), pn, relace);
@@ -224,6 +228,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
       : selhani(409, krokKlic, ov.duvod, '', { kod: 'neovereno' });
     dealData = ov.deal || await zavolej('/api/v2/deals/' + Number(deal));   // PV N3: deal z ověření odkazem
     if (!dealData || typeof dealData !== 'object') throw new PdChyba('Pipedrive deal zakázky nezná.', 404);
+    dealNazevCteny = String(dealData.title == null ? '' : dealData.title);   // KLP3 P2
   } catch (e) {
     if (e instanceof PdChyba) return akce === 'nahled' ? chybaPd(e) : selhani(e.stav === 404 ? 404 : 502, krokKlic, pdProdejChybaVeta(e), e.message);
     throw e;

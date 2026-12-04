@@ -39,7 +39,7 @@ import {
 import { POLE_DEALU, pdHodnota } from '../lib/pd_mapa.mjs';
 import { pdZamyslenyZapis, pdFazeKonfigurace, pdDnesPraha } from '../lib/pd_prevod.mjs';
 import { pdDohledej } from '../lib/pd_dohledani.mjs';
-import { pdDealPatriZakazce, pdParTestZapis } from '../lib/pd_overeni.mjs';
+import { pdDealPatriZakazce, pdParTestZapis, pdDealNazevZapis } from '../lib/pd_overeni.mjs';
 import { pdWebhookOdkaz, pdWebhookCisloVariantaChybi, pdWebhookVariantaChybiText } from '../lib/pd_webhook.mjs';
 import { pdRejstrikZapis, pdProtokol } from '../lib/pd_vazba.mjs';
 import { pdPoznamkaObsah } from '../lib/pd_poznamka.mjs';
@@ -157,11 +157,15 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
   /* #857 PN1: kontext záznamu „Pipedrive – nepřeneseno“ (O2, O3, čas serveru). */
   const pn = akce === 'nahled' ? null : await pdNeprenesKontext();
   /* `pnU` (#857 PN1) = událost PN v témž výhradním úseku (založit / uzavřít), null = nic. */
+  /* KLP3 P2 (MT5): název dealu přečtený v tomto požadavku (null = deal se nečetl). */
+  let dealNazevCteny = null;
   const zaznamenej = async (stav, duvod, veta, prevzetiNove = null, faze = null, podkladOtisk = '', pnU = null) => {
     const v = await vyhradne('zakazky/z/' + soubor, async () => {
       const zak = await s.cti('z/' + soubor);
       const p = zak ? G.prodStav(zak) : null;
       if (!p || p.v.id !== variantaId) return {};   // prodej mezitím odemčen — nic se nepřipisuje
+      /* KLP3 P2: poslední známý název dealu — jen server, jen pro deal, na který zakázka pořád ukazuje. */
+      if (dealNazevCteny !== null && G.ctrlPdDealIdNorm(zak.pdDealId) === String(deal)) pdDealNazevZapis(zak, deal, dealNazevCteny);
       p.v.prodano.pipedrive = pdProdejStavZaznam(stav, duvod, new Date(PD_PRODEJ_HODINY.ted()).toISOString(),
         prevzetiNove || pdProdejPrevzetiCeka(p.v.prodano), faze, podkladOtisk);
       pdProtokol(zak, kdo, veta);
@@ -213,6 +217,7 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
       : json({ ok: false, stav: 'neovereno', chyba: ov.duvod }, 409);
     dealData = ov.deal || await zavolej('/api/v2/deals/' + Number(deal));   // PV N3: deal z ověření odkazem
     if (!dealData || typeof dealData !== 'object') throw new PdChyba('Pipedrive deal zakázky nezná.', 404);
+    dealNazevCteny = String(dealData.title == null ? '' : dealData.title);   // KLP3 P2
     /* KLP3 D1: pravidlo TEST i pro zápis prodeje (deal × kalkulace) — před PATCH. */
     const parTest = pdParTestZapis(ulozena, dealData, G);
     if (parTest) return akce === 'zapis' ? jenOdpoved(409, parTest, { kod: 'parTest' })
