@@ -79,7 +79,8 @@ function pnUiPocet() {
 function pnUiNacti() {
   if (!pnUiOnline() || typeof onlineApi !== 'function') return Promise.resolve(false);
   if (PN_UI.nacita) return PN_UI.nacita;
-  PN_UI.nacita = onlineApi('/api/pd/neprenes').then(d => {
+  /* Synchronní výjimka volání (podvržené API, rozbitý stav) skončí jako chyba seznamu, ne výjimka volajícího (P1). */
+  PN_UI.nacita = Promise.resolve().then(() => onlineApi('/api/pd/neprenes')).then(d => {
     PN_UI.aktivni = d.aktivni === true;
     PN_UI.polozky = Array.isArray(d.polozky) ? d.polozky : [];
     PN_UI.smazane = Array.isArray(d.smazane) ? d.smazane : [];

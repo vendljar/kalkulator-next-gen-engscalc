@@ -48,6 +48,8 @@ const chyby = [];
 const b = await chromium.launch();
 const ctx = await b.newContext({ locale: 'cs-CZ', viewport: { width: 1440, height: 950 } });
 const p = await ctx.newPage();
+/* PN2 #870 (O5): první tisk CN bez dealu se ptá „deal doplním později / deal mít nebude“ — tady vždy „později“. */
+await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { window.pnUiO5Zeptej = () => Promise.resolve('pozdeji'); }));
 p.on('pageerror', e => chyby.push(String(e).slice(0, 200)));
 await p.goto(KDE);
 await p.waitForFunction(() => typeof window.render === 'function');
@@ -250,9 +252,10 @@ await p.evaluate(() => { ONLINE_STAV.soubor = ''; window.__dotazy = []; return v
 test('zakázka bez online souboru: vzPoProdejiPd nic nevolá', await p.evaluate(() => window.__dotazy.length === 0));
 await p.evaluate(() => { __online('prodal@priklad.cz', 'Obchodník'); });
 /* VZ-E4 (#603): háček vzPoProdeji() po uloženém prodeji volá vzPoProdejiPd — jediné automatické místo. */
-test('vzPoProdejiPd volá jen háček vzPoProdeji (E4) a tlačítko „Zkusit zápis znovu"', await p.evaluate(() => {
+/* PN2 #870: + ruční „Dohrát do Pipedrive“ (vedoucí / administrátor) u záznamu druhu „organizace“ — táž ruční cesta jako tlačítko. */
+test('vzPoProdejiPd volá jen háček vzPoProdeji (E4), tlačítko „Zkusit zápis znovu" a ruční „Dohrát do Pipedrive"', await p.evaluate(() => {
   const src = [...document.scripts].map(s => s.textContent).join('\n');
-  return (src.match(/vzPoProdejiPd\(/g) || []).length === 3   // definice + onclick tlačítka + háček
+  return (src.match(/vzPoProdejiPd\(/g) || []).length === 4   // definice + onclick tlačítka + háček + pnUiDohrat
     && /function vzPoProdeji\(zak\)[\s\S]{0,200}return vzPoProdejiPd\(zak\)/.test(src);
 }));
 test('háček vzPoProdeji: prodaná zakázka s víc zákazníky → zápis organizace; jeden zákazník → nic', await p.evaluate(async () => {

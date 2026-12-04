@@ -24,6 +24,8 @@ const zkus = (popis, podminka, detail) => {
 
 const prohlizec = await chromium.launch();
 const stranka = await prohlizec.newPage();
+/* PN2 #870 (O5): první tisk CN bez dealu se ptá „deal doplním později / deal mít nebude“ — tady vždy „později“. */
+await stranka.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { window.pnUiO5Zeptej = () => Promise.resolve('pozdeji'); }));
 const chyby = [];
 stranka.on('console', m => { if (m.type() === 'error') chyby.push(m.text()); });
 stranka.on('pageerror', e => chyby.push(String(e)));
@@ -33,6 +35,8 @@ await stranka.waitForTimeout(400);
 await stranka.evaluate(() => {
   window.__hlasky = [];
   window.hlaska = (t) => { window.__hlasky.push(String(t)); return Promise.resolve(); };
+  /* PN2 #870: okno po chybě zápisu má u výpadku dvě tlačítka (volba) — „Rozumím“. */
+  window.volba = (t) => { window.__hlasky.push(String(t)); return Promise.resolve('ok'); };
   window.__potvrzeni = [];
   window.potvrd = (t) => { window.__potvrzeni.push(String(t)); return Promise.resolve(true); };
   window.onlineOtevri = () => Promise.resolve();
@@ -137,7 +141,8 @@ await stranka.evaluate(() => {
 await stranka.click('#prodPdNahled'); await stranka.waitForTimeout(150);
 await stranka.click('#prodPdZapsat'); await stranka.waitForTimeout(200);
 const ch = await stranka.evaluate(() => window.__hlasky.slice(-1)[0] || '');
-zkus('selhání zápisu: hláška s důvodem a „Prodej platí dál“', /se nepovedl: Pipedrive momentálně neodpovídá/.test(ch) && /Prodej platí dál/.test(ch), ch);
+/* PN2 #870 (návrh § 3): okno „Prodej platí. Do Pipedrive se nepřenesl.“ s důvodem (dřív „Prodej platí dál“). */
+zkus('selhání zápisu: okno s důvodem a „Prodej platí“', /Prodej platí\. Do Pipedrive se nepřenesl\./.test(ch) && /Důvod: Spojení se nepodařilo \(Pipedrive momentálně neodpovídá/.test(ch), ch);
 await stranka.evaluate(() => {
   aktivniVarianta(ZAK).prodano.pipedrive = { stav: 'chyba', kdy: new Date().toISOString(), duvod: 'Pipedrive <b>neodpovídá</b>.' }; render();
 });
