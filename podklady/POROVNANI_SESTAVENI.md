@@ -126,6 +126,12 @@ pole kryje i své bloky (`nahled-np-cz` = všechny `nahled-np-cz/…`), pole s `
 Platné seznamy K56-D (25. 11. 2026): main v19.11.11 × main v24.11.7 `ocekavane_k56d_main_2026-11-25.txt`
 (úplný, po blocích); test v24.11.7 × integrace v25.11.1 `ocekavane_test_integrace_2026-11-25.txt`
 + doplněk `ocekavane_k56d_test_integrace_2026-11-25.txt` (jen nová pole a scénáře K56).
+**Pro porovnání main × test (před sloučením do main) se od 4. 12. 2026 používá jeden společný seznam
+`podklady/porovnani/ocekavane_main_2026-12-06.txt`** (K75-I2, MT5): sjednocení `ocekavane_nz_2026-12-03.txt`
+a `ocekavane_862_2026-12-03.txt` (pole `sod-proj` z #862). Spuštění:
+`bash nastroje/testovaci_kolo.sh --jen porovnani --proti origin/main --ocekavane podklady/porovnani/ocekavane_main_2026-12-06.txt`.
+Přibude-li do testu další vědomá změna, doplní se do tohoto seznamu (nebo jeho nástupce s novým datem).
+
 Rozdíl případu je očekávaný, když každé jeho rozdílné pole pokryje některé pravidlo. Pravidlo, které nic
 nepokrylo, se vypíše jako upozornění (kód nemění) — u rychlé cesty je to signál, že se čekaná změna
 do sestavení nedostala.
