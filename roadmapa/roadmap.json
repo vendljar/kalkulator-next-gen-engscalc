@@ -10775,7 +10775,7 @@
       "proc": "Revize FABLE 3 KLP2, poznámka I1 (sonda S7, stav před KLP2): obchodník přečísluje kalkulaci z webhooku na starou ruční řadu jako nový soubor a ten si nese pdDealId téhož dealu.",
       "pozn": "MD5: /api/zakazky odmítne 409 dealObsazeny kalkulaci, která si NOVĚ nese deal, jenž podle rejstříku deal → soubor drží jiná kalkulace (podmínka jako „obsazeno“ u navázání; všechny role; kopie zakazkaDuplikuj deal maže už od #447). Test test_nav_bc.mjs (+8, bez opravy 4 FAIL); mutace [MD5] #866 ×3. Verzi přidělí koordinace. Revize FABLE 4 M1 (plošný zápis rejstříku deal → soubor při uložení) neprovedena — rozpor s #115-1 (B) a RJ #704-6; otázka pro J. V. M4 (409 i administrátorovi) v příručce kap. 36.",
       "vetev": "claude/md5-drobnosti",
-      "verze": "MD5",
+      "verze": "v4.12.2",
       "alias": [
         "I1-KLP2"
       ],
@@ -10793,7 +10793,7 @@
       "proc": "Pravidlo TEST (J. V. 3. 12. 2026, KLP2): na ostrém webu smí z dealu TEST vzniknout kalkulace TEST-…; ostatní role je v přehledech vidět nemají.",
       "pozn": "MD5: rejstřík (Přehled cenových nabídek, Načíst zakázku / Zakázky online, nabídka zákazníků) bez kalkulací TEST pro ostatní role; ?soubor= → 403 testJenAdmin. Testovací web vidí každý (otázka J. V.). Ukládání nehlídá (zadání: kontrola u výpisu). Controlling, export a zákazníci ze zakázek jen administrátor už dřív; připomínky výpis kalkulací nenesou. Test netlify/test_868_test_jen_admin.mjs (15, bez opravy 6 FAIL); mutace [MD5] #868 ×3. Revize FABLE 4 M2/M3 (4. 12.): zápis do kalkulace TEST jen administrátor (403 před kolizí), táž podmínka v pd_vazba, pd_stav, pd_odeslani, pd_prodej, pd_organizace, pd_neprenes a zrcadlech připomínek (lib/cd_viditelnost.mjs).",
       "vetev": "claude/md5-drobnosti",
-      "verze": "MD5",
+      "verze": "v4.12.2",
       "kde": "netlify/functions/zakazky.mjs (GET rejstřík a ?soubor=), src/cislo_deal.js (cdZakazkaTest, cdRejstrikTest, cdTestViditelne), netlify/lib/cd_viditelnost.mjs, netlify/functions/pd_*.mjs, pripominky.mjs"
     },
     {
@@ -10859,7 +10859,7 @@
       "proc": "testovaci_kolo.sh exportoval KNG_MUTACE_ZMENENE do celého kola; test_mutace.mjs a test_mutace_mapa.mjs v kroku sad padaly (25/20 FAIL) — zadání MD5 od koordinace.",
       "kde": "nastroje/testovaci_kolo.sh, netlify/test_mutace.mjs, nastroje/test_kolo_zmenene.sh",
       "vetev": "claude/md5-drobnosti",
-      "verze": "MD5",
+      "verze": "v4.12.2",
       "pozn": "Svěřené rozhodnutí MD5-1. Test test_kolo_zmenene.sh oddíl 5 (+3, před opravou 2 FAIL); test_mutace.mjs s KNG_MUTACE_ZMENENE=HEAD před opravou 8 FAIL. Číslo původně #870 (souběh s PN2 #870 a #871 z NZ; přečíslováno při sloučení v3.12.10)."
     }
   ],

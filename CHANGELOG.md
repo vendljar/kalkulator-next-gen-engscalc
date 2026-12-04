@@ -8,7 +8,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
-## MD5 (verzi přidělí koordinace) — #866, #868, #872, větev claude/md5-drobnosti
+## v4.12.2 — MD5 — #866, #868, #872, větev claude/md5-drobnosti
 
 - **Dvě kalkulace na jeden deal (#866, alias I1 revize KLP2):** přečíslování kalkulace (např. z webhooku na starou ruční
   řadu) se ukládá jako nový záznam a nesl si `pdDealId` téhož dealu. Server teď takové uložení odmítne (409

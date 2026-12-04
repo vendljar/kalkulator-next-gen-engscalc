@@ -10,7 +10,7 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 |---|---|---|---|
 | `main` | b044a32 | v2.12.5 | ostrý web; PIPEDRIVE_ZAPIS vypnutý; tag a release vydány |
 | `test` | 5886f56 | v3.12.6 | #862 předání PROJ v PDF, #863 popisek fotky, ZL #865, MAN #861; šablony PROJ …_v10 a SoD PROJ …_v5 zveřejněny na testu |
-| `claude/integrace-16-10` | (tento commit) | v4.12.1 | + KLP2 v3.12.7, PN1 v3.12.8, NZ v3.12.9, KLP3 v3.12.10, OP30 v4.12.1; `main` je předkem |
+| `claude/integrace-16-10` | (tento commit) | v4.12.2 | + KLP2 v3.12.7, PN1 v3.12.8, NZ v3.12.9, KLP3 v3.12.10, OP30 v4.12.1, MD5 v4.12.2; `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
@@ -18,20 +18,8 @@ Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradensk�
 ## Běžící dávky
 
 - SM8 #864 (claude/sm8-sleva-marze): oprava D1 z dorevize Fable 3 + sloučení integrace → v4.12.x.
-- MD5 (claude/md5-drobnosti): #868, #866, nástroj kola (--zmenene) → revize.
 - Plné kolo před main (TESTOVÁNÍ 4) po SM8 v test.
 - Známá vada testů: test_rozhodnuti_sod.js a overit_sod.mjs padají mezi 0:00 a 1:00 SEČ v kontejneru s TZ=UTC (i na test v3.12.6) — kolo pouštět mimo tuto hodinu; úkol pro nástroje.
-
-## Dávka MD5 (`claude/md5-drobnosti` nad `claude/klp2` + integrace v3.12.10, 3. 12. 2026, verzi přidělí koordinace)
-
-- **#872** (svěřené MD5-1; #870, #871 obsadily jiné dávky): kolo předá `KNG_MUTACE_ZMENENE` jen krokům mutací; `test_mutace.mjs` ji vynuluje. `--zmenene` v kole dávky jde použít.
-- **#866** (alias I1 revize KLP2): `/api/zakazky` odmítne 409 `dealObsazeny` kalkulaci, která si nově nese deal držený jinou kalkulací (rejstřík deal → soubor) — přečíslování na nový soubor. Všechny role.
-- **#868**: kalkulace TEST (číslo `TEST-…`) v rejstříku a přímým odkazem jen administrátor na ostrém webu (403 `testJenAdmin`); testovací web vidí každý.
-- Nález v KLP2 (502 při výpadku Pipedrive u prvního uložení s dealem) vyřešila v3.12.7 (čte jen TEST / testovací web / změnu dealu); úpravy testů VSD/VZ z MD5 nahrazeny verzí z integrace, svěřené MD5-2 bezpředmětné.
-- Otázky: testovací web vidí kalkulace TEST všichni (doporučeno ano); přečíslování navázané kalkulace — 409 s radou „Zrušit vazbu“ (M4, doporučeno ponechat); vlastník dealu TEST kalkulaci TEST na ostrém webu neotevře (doporučeno ponechat).
-- Mutace [MD5]: #866 3/3, #868 3/3. Kolo nad v3.12.8 (7cb5adc2): sady 612/0, hodiny 503/0, prohlížeč 109/0, jádro 603/603, statické 15/15, porovnání SHODA 401/401; server 767/768 — nechycená „PV S4: text chyby Pipedrive do záznamu“ (pd_prodej.mjs) je nechycená i na samotné integraci v3.12.8 a v3.12.10 (není z MD5, nález pro koordinaci).
-- Revize FABLE 4 (SLOUČIT PO OPRAVÁCH): M2 zápis do kalkulace TEST jen administrátor (403 před kolizí), M3 táž podmínka v pd_vazba / stav / odeslání / prodej / organizace / nepřeneseno / zrcadla (`lib/cd_viditelnost.mjs`; tím vyřešen i nález zrcadel PN1), M4 do příručky (kap. 36). Mutace [MD5] M2/M3 9/9, test_868 35/35 (pojistka 15 FAIL).
-- **M1 NEPROVEDENO — otázka pro J. V.:** zapisovat rejstřík deal → soubor při každém uložení s dealem by zakázalo druhou kalkulaci na dealu i bez navázání; to je proti #115-1 (B, ne C) a RJ #704-6 „Ne, obě“ (test VSD oddíl 10). #866 dál chrání jen deal navázané kalkulace.
 
 ### Čeká na J. V.
 
