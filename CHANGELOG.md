@@ -41,6 +41,7 @@ dodala PN1 (v3.12.8). Tisk ani prodej se kvůli Pipedrive nikdy nezastaví (P1).
   pravidlem TEST (`parTest`) záznam „nepřeneseno“ nezakládá; N3 — `pn` v rejstříku (`GET /api/zakazky`) jen vlastníkovi,
   vedoucímu a administrátorovi. Testy s pojistkou (`src/test_pn_ui.js` 74, `netlify/test_pn_neprenes.mjs` 90), mutace
   [PN2] N1–N3. Sloučena integrace v4.12.4 (UR2).
+- Kolo po revizi (N1–N3, integrace v4.12.4): ZELENÁ ČÁST — sady 617/0/7, prohlížeč 110/0/5, hodiny 507/0, mutace změněných souborů jádro 101/101 a server 267/267, statické 15/15, porovnání 401/401 **SHODA**.
 - Kolo před revizí: ZELENÁ ČÁST 4. 12. (`--bez-mutaci --zmenene origin/test --proti origin/test`): sady 617/0/7, prohlížeč 110/0/5, hodiny +400 dní 507/0, mutace změněných souborů jádro 100/100 a server 162/162, statické 15/15, porovnání sestavení 401/401 **SHODA**; mapa chycení obnovena
 
 ## v4.12.4 — UR2 — úklid repa, větev claude/ur2-uklid-repa

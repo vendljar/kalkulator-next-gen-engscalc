@@ -79,6 +79,7 @@ Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.)
   Q4 prodej bez dealu uložený při nedoběhlém kontextu PN záznam nezaloží (D2 kryje jen tisk) — doporučeno přijmout.
 - Revize Fable 3 OK (N1 zámek při zavření stránky, N2 parTest bez záznamu, N3 `pn` v rejstříku jen vlastníkovi a vedení —
   opraveno s testy); Q1–Q4 potvrzeny; sloučena integrace v4.12.4.
+- Kolo po revizi (N1–N3, integrace v4.12.4): ZELENÁ ČÁST — sady 617/0/7, prohlížeč 110/0/5, hodiny 507/0, mutace změněných souborů jádro 101/101 a server 267/267, statické 15/15, porovnání 401/401 **SHODA**.
 - Další krok: sloučení koordinací; mez PN1+PN2 schválí J. V. před
   zapnutím Pipedrive na main.
 
