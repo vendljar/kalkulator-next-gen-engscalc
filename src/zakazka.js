@@ -1917,7 +1917,7 @@ function slevaRozhodnutiZahod(data) {
     const s = data && data[cast];
     if (!s || typeof s !== 'object') return;
     s.stav = '';
-    ['schvalil', 'schvalilEmail', 'schvalilKdy', 'schvalenoProc',
+    ['schvalil', 'schvalilEmail', 'schvalilKdy', 'schvalenoProc', 'schvalilRole', 'schvalenoPodMezi', 'schvalenoZtrata',
      'zamitl', 'zamitlEmail', 'zamitlKdy', 'zamitnutoProc'].forEach(k => { delete s[k]; });
   });
   /* Cenová výjimka (13. 10. 2026, vyjimky.js) se do kopie nepřenáší ze

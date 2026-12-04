@@ -2822,6 +2822,29 @@ Rozhodnutí J. V. 1. a 2. 12. 2026 (O1–O10, P1, P3; `podklady/ROZHODNUTI_LOG.m
   obchodu ne), náhled upozorní. Kód `cdZtrataDealu` (`src/cislo_deal.js`), `pdCisloZDealuPosud` (`pd_navazani.mjs`),
   `pd_vazba.mjs`; test `netlify/test_nav_bc.mjs`.
 
+## SM8 #864 — mez marže u slevy je hranice schvalování (J. V. 3. 12. 2026; mění #341 / B71)
+
+Do SM8 byla minimální marže tvrdá mez: platná sleva pod ní nemohla vzniknout
+(#341, B71 — `schvalovaniServerMarze`). Od SM8 je to hranice, pod kterou
+rozhoduje jen vedení; tvrdá pojistka zůstává jen u ztráty.
+
+- **Pod mezí** platí sleva jen jako „schváleno automaticky“ od vedení ve stropu
+  jeho role, nebo „schváleno“ vedením s razítkem `schvalenoPodMezi`. Rozhodnutí
+  pod mezí smí jen vedoucí nebo administrátor (`schvalovaniServerKontrola`).
+- **Ztráta** (`SLEVA_MEZ_ZTRATY` = 0, samostatná konstanta): platí jen sleva
+  administrátora ve stropu nebo jeho schválení s razítkem `schvalenoZtrata`;
+  ostatním zamítnuto. Hlídá se i bez nastavené meze (`minMarze` 0).
+- **Rozhodnutí kryje jen to, o čem se rozhodovalo** (revize R1, varianta a):
+  `schvalilRole`, `schvalenoPodMezi` a `schvalenoZtrata` razí server z relace
+  a vlastního výpočtu. Spadne-li marže po schválení změnou zadání pod mez (do
+  ztráty), schválení neplatí a žádost čeká; automatické schválení po takovém
+  přechodu nechá platit jen role, která o něm smí rozhodnout.
+- Příznaky `podMezi` / `ztrata` u žádosti razí server (R3); zamčená varianta
+  je drží z uložené verze a nepřepočítává se.
+- **Vědomá mez:** varianta, kterou jádro nespočítá, se bere „pod mezí“ pro
+  rozhodnutí (rozhoduje vedení), ale kontrola platné slevy ji přeskočí (stav
+  před SM8, I2). Číslo meze se v hláškách neuvádí.
+
 ## KLP2 — číslo z dealu: kdo ho založí, přepojení, prostředí (dávka KLP2, 3. 12. 2026)
 
 Rozhodnutí J. V. 3. 12. 2026 po revizi #850 (Fable 2 N1–N3), `podklady/ROZHODNUTI_LOG.md`.

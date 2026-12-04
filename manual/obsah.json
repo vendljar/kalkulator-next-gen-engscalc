@@ -624,11 +624,12 @@
           "titulek": "Karta Sleva na nabídku OCK.",
           "odkazy": [
             { "popisek": "Schéma slevy", "cely": ".row", "text": "Důvod slevy — standardní obchodní, množstevní, partnerská, akční nebo mimořádná. Nemění výpočet, ale zůstává v zakázce jako doklad, proč se sleva dala." },
-            { "popisek": "Sleva", "cely": ".row", "text": "Do stropu vaší role projde sleva sama. Nad strop se z ní stane **žádost** a do nabídky se nepropíše, dokud ji někdo neodklepne." },
+            { "popisek": "Sleva", "cely": ".row", "text": "Do stropu vaší role projde sleva sama. Nad strop se z ní stane **žádost** a do nabídky se nepropíše, dokud ji někdo neodklepne. Text pod polem — *bez schválení max. X %* — říká, kolik slevy u této nabídky dáte bez schválení: menší ze stropu vaší role a slevy, při které marže klesne na firemní mez (pak s dovětkem *(marže 8 %)*)." },
             { "obsahuje": "Zadej slevu v %", "text": "Aplikace strop vždycky vypíše, takže nemusíte nic hádat." }
           ]
         },
         { "typ": "text", "text": "Strop role *Obchodník* je ve výchozím nastavení **5 %**, *Vedoucí* **15 %**; nastavuje je administrátor, takže se čísla u vás mohou lišit." },
+        { "typ": "text", "text": "**Mez marže.** Administrátor nastavuje v *Nastavení → Slevy* minimální marži po slevě (např. 8 %). Není to zákaz, ale hranice: sleva, po které by marže klesla pod ni, **čeká na schválení vedoucího nebo administrátora** — i když je ve stropu vaší role a i kdyby jiný kolega měl právo schvalovat slevy nad strop. Zadá-li takovou slevu sám vedoucí nebo administrátor ve stropu své role, projde automaticky. Barevný pás pod polem Sleva ukazuje zóny: *projde sama* (zelená), *ke schválení* (oranžová), *jen vedoucí nebo administrátor* (červená) a *ztráta* (šedá). V tabulce dopadu je řádek **Sleva, při které marže klesne na 8 %**. Slevu, po které by cena klesla pod náklady (ztráta), smí zadat nebo schválit jen administrátor; karta pak červeně ukáže řádek **Ztráta: − X Kč (marže −Y %)** a kontrola před tiskem na ni upozorní. Ztrátovou žádost obchodníka schválí administrátor přímo v záložce Schvalování. **Schválení platí jen pro to, o čem se rozhodovalo:** když po schválení změníte zadání kalkulace (třeba zdvih) a marže po slevě spadne pod mez nebo do ztráty, sleva znovu čeká na rozhodnutí vedoucího, resp. administrátora a do nabídky se do té doby nepropíše. Totéž platí pro slevu, kterou vedoucí zadal sám a která po vaší změně zadání klesne pod mez." },
         {
           "typ": "kroky", "nadpis": "Postup: zadat slevu",
           "polozky": [
@@ -637,7 +638,7 @@
             {"text": "Nad strop vznikne **žádost** — do nabídky se nepropíše, dokud ji nadřízený neschválí v záložce *Schvalování slev*. Stav uvidíte tamtéž.", "snimek": "k19-sleva-zadost", "klik": {"sel": ".pill", "stitek": "stav"}}
           ]
         },
-        { "typ": "podnadpis", "text": "Pět stavů, které stojí za to rozeznat" },
+        { "typ": "podnadpis", "text": "Šest stavů, které stojí za to rozeznat" },
         {
           "typ": "seznam",
           "polozky": [
@@ -645,13 +646,14 @@
             { "pojem": "Čeká na rozhodnutí", "vyklad": "Žádost je zapsaná, ale do nabídky zatím nejde." },
             { "pojem": "Schváleno", "vyklad": "Nese jméno toho, kdo ji odklepl, a čas." },
             { "pojem": "Zamítnuto", "vyklad": "Nese jméno a zpravidla i důvod." },
-            { "pojem": "Pod minimální marží", "vyklad": "Jiná liga: takovou slevu neschválí nikdo, ani administrátor, protože by se pod ní prodávalo se ztrátou. Řešení je jediné — slevu snížit, nebo si o výjimku říct mimo aplikaci." }
+            { "pojem": "Pod mezí marže", "vyklad": "Žádost čeká, ale rozhodnout o ní smí jen vedoucí nebo administrátor. Karta píše „Marže by klesla pod 8 % – rozhodne vedoucí nebo administrátor“." },
+            { "pojem": "Ztráta", "vyklad": "Jiná liga: cena po slevě by byla pod náklady. Obchodníkovi i vedoucímu je taková sleva zamítnutá; zadat nebo schválit ji smí jen administrátor. Jinak je řešení jediné — slevu snížit." }
           ]
         },
         { "typ": "text", "text": "Tři věci, které vám ušetří telefonáty. **Rozhodnutí je podepsané** jménem a časem, takže se zpětně pozná, kdo slevu pustil. **Rozhodnutí platí na to procento, o kterém se rozhodovalo** — když po schválení slevu zvednete třeba z 6 na 9 %, žádost se vrátí do stavu *čeká* a staré razítko se smaže; snížit slevu po schválení můžete bez nového kolečka. A **uzamčená nabídka se už nepřepočítává**: co odešlo zákazníkovi, je doklad." },
         { "typ": "text", "text": "**Rozhodnutí vrátit zpět smí jen nadřízený.** Tlačítko **Vrátit rozhodnutí** v záložce *Schvalování slev* má jen ten, kdo smí o té slevě rozhodnout. Uložením zakázky se schválení ani zamítnutí do stavu *čeká* nevrátí — server ponechá uložené rozhodnutí i s podpisem. Chcete-li o zamítnuté slevě jednat znovu, změňte procento: nové procento je nová žádost." },
         {"typ": "text", "text": "**Cenové výjimky** (karta *Cenové výjimky* v záložce Schvalování) — ceník varianty, který je směsí platného ceníku a starších cen, nebo ruční sazba pásu opláštění „jiné“ pod ceníkem. Bez práva ceníku je odešlete jen se schválením nadřízeného."},
-        {"typ": "odrazky", "polozky": ["**Schválení platí jen pro přesně ten obsah, který nadřízený schválil.** Zruší ho změna kterékoli položky směsi, sazby nebo názvu pásu, změna zdvihu, přejezdu, šířky nebo hloubky šachty, která pás zvětší či zmenší, i změna plochy pásu nebo světlíků „jiné“ u dveří (zasklení, profily, počet nástupišť) — žádost pak čeká znovu.", "Plochu drží schválení na desetiny m² (nahoru — 2,51 i 2,60 m² je „2,6 m²“), takže ho shodí už nárůst o desetinu m². Karta u pásu ukazuje rozsah a plochu tak, jak je schválená (u zaokrouhlené plochy s poznámkou „zaokrouhleno pro schválení“).", "Schvalovatel (administrátor a role s právem „Schvalování slevy nad strop role“) vidí u každé položky použitou a ceníkovou sazbu a dopad na cenu OCK či PROJ v % a v Kč, dole dopad celkem.", "Totéž schválení (a sleva nad minimální marží) platí i pro **dokument druhé strany, který do odeslané nabídky tisknete dodatečně** — třeba nabídku OCK po vypnutí „jen projekce“. Odeslanou nabídku už změnit nejde, takže bez schválení pokračujte klonem varianty."]},
+        {"typ": "odrazky", "polozky": ["**Schválení platí jen pro přesně ten obsah, který nadřízený schválil.** Zruší ho změna kterékoli položky směsi, sazby nebo názvu pásu, změna zdvihu, přejezdu, šířky nebo hloubky šachty, která pás zvětší či zmenší, i změna plochy pásu nebo světlíků „jiné“ u dveří (zasklení, profily, počet nástupišť) — žádost pak čeká znovu.", "Plochu drží schválení na desetiny m² (nahoru — 2,51 i 2,60 m² je „2,6 m²“), takže ho shodí už nárůst o desetinu m². Karta u pásu ukazuje rozsah a plochu tak, jak je schválená (u zaokrouhlené plochy s poznámkou „zaokrouhleno pro schválení“).", "Schvalovatel (administrátor a role s právem „Schvalování slevy nad strop role“) vidí u každé položky použitou a ceníkovou sazbu a dopad na cenu OCK či PROJ v % a v Kč, dole dopad celkem.", "Totéž schválení (a pravidla meze marže u slevy) platí i pro **dokument druhé strany, který do odeslané nabídky tisknete dodatečně** — třeba nabídku OCK po vypnutí „jen projekce“. Odeslanou nabídku už změnit nejde, takže bez schválení pokračujte klonem varianty."]},
         { "typ": "text", "text": "Rozhoduje se v záložce *Schvalování slev*, kterou podle nastavení nemusíte vidět vůbec. Schválení ověřuje **server**, ne prohlížeč — jméno schvalovatele si píše sám podle toho, kdo je přihlášený, a pokus uložit schválení nad vlastní strop neprojde." }
       ]
     },

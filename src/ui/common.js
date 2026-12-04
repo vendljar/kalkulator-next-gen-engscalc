@@ -2294,7 +2294,12 @@ function slevaRolePrihlaseneho() {
 function slevaNastav(obj, pole, val) {
   if (!obj || pole === 'role') return false;
   if (pole === 'procenta') {
-    obj.procenta = Math.max(0, +val || 0);
+    const nove = Math.max(0, +val || 0);
+    /* SM8 #864: sleva „zamítnutá výpočtem" (ztráta, dřív pod minimální
+     * marží) se po změně procent posoudí od začátku — jinak by ji přepočet
+     * nechal čekat (bod 5: sama se neschválí jen bez změny procent). */
+    if (nove !== (+obj.procenta || 0) && obj.stav === 'zamítnuto' && !obj.zamitl) obj.stav = '';
+    obj.procenta = nove;
     const r = slevaRolePrihlaseneho();
     if (r) obj.role = r;
   } else obj[pole] = val;
@@ -2321,6 +2326,49 @@ function slevaGlobalniMaxPct() {
   return Math.round(podil * 1000) / 10;
 }
 
+/* PÁS ZÓN SLEVY (SM8 #864, náhled J. V. 3. 12. 2026). Osa 0 % → kousek nad
+ * hranicí ztráty; každý úsek se obarví podle toho, jak by dopadla sleva
+ * v jeho středu: projde sama / ke schválení / jen vedoucí nebo administrátor
+ * (pod mezí marže) / ztráta. Hranice jsou strop role zadavatele, mez marže
+ * (pMez) a hranice ztráty (pZtrata) — z výsledku slevaVyhodnot, takže pás
+ * ukazuje totéž pravidlo, podle kterého se stav opravdu počítá. */
+const SLEVA_ZONY = {
+  auto: ['#15803d', 'projde sama'],
+  schvaleni: ['#d97706', 'ke schválení'],
+  vedeni: ['#b91c1c', 'jen vedoucí nebo administrátor'],
+  ztrata: ['#4b5563', 'ztráta (jen administrátor)'],
+};
+function slevaZona(p, v) {
+  if (p > v.pZtrata + 1e-9) return (v.smiZtratu && p <= v.strop + 1e-9) ? 'auto' : 'ztrata';
+  if (p > v.pMez + 1e-9) return (v.smiPodMez && p <= v.strop + 1e-9) ? 'auto' : 'vedeni';
+  return p > v.strop + 1e-9 ? 'schvaleni' : 'auto';
+}
+function slevaPasZon(v) {
+  if (!v || !isFinite(v.pMez) || !isFinite(v.pZtrata)) return '';
+  if (!(v.cenaPoSleve + v.slevaKc > 0)) return '';      // bez ceny není co ukázat
+  const osa = Math.min(1, Math.max(v.pZtrata + 0.03, v.procenta + 0.02, 0.05));
+  const hr = [0, v.strop, v.pMez, v.pZtrata, osa].map(x => Math.min(osa, Math.max(0, +x || 0)))
+    .sort((a, b) => a - b);
+  const useky = [];
+  for (let i = 0; i < hr.length - 1; i++) {
+    if (hr[i + 1] - hr[i] < 1e-9) continue;
+    const z = slevaZona((hr[i] + hr[i + 1]) / 2, v);
+    const posl = useky[useky.length - 1];
+    if (posl && posl.z === z) posl.do = hr[i + 1]; else useky.push({ z, od: hr[i], do: hr[i + 1] });
+  }
+  const span = useky.map(u => `<span title="${esc(SLEVA_ZONY[u.z][1])}" style="display:inline-block;height:100%;`
+    + `width:${((u.do - u.od) / osa * 100).toFixed(2)}%;background:${esc(SLEVA_ZONY[u.z][0])};opacity:.55"></span>`).join('');
+  const jezdec = `<span style="position:absolute;top:-3px;left:${(Math.min(v.procenta, osa) / osa * 100).toFixed(2)}%;`
+    + 'width:3px;height:16px;background:#111827;border-radius:2px;transform:translateX(-1px)"></span>';
+  const popisHtml = Object.keys(SLEVA_ZONY).filter(k => useky.some(u => u.z === k))
+    .map(k => `<span style="margin-right:12px"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;`
+      + `background:${esc(SLEVA_ZONY[k][0])};opacity:.55;margin-right:4px;vertical-align:-1px"></i>${esc(SLEVA_ZONY[k][1])}</span>`).join('');
+  return `<div class="sleva-pas" style="max-width:520px;margin:6px 0">
+      <div style="position:relative;height:10px">
+        <div style="position:absolute;inset:0;border-radius:5px;overflow:hidden;display:flex">${span}</div>${jezdec}</div>
+      <div class="note" style="margin-top:4px">${popisHtml}</div></div>`;
+}
+
 /* Karta stojí pod výpočtem OCK i pod výpočtem PROJ (zadání 1. 8. 2026:
  * „sekce sleva na nabídku … tak jak to máme v kalkulaci OCK, tzn. pod
  * výpočetním oknem"). Od 12. 8. 2026 jsou to ale DVĚ karty nad DVĚMA
@@ -2340,22 +2388,35 @@ function slevaKarta(kontext) {
     .concat(schemata.map(s => `<option ${s.nazev === SLC.schema ? 'selected' : ''}>${esc(s.nazev)}</option>`)).join('');
   const strop = v.strop;
 
-  /* Stavů je pět, ale „zamítnuto" znamená dvě různé věci: buď slevu srazila
-   * pod minimální marži (rozhodnout o ní nemůže nikdo), nebo ji někdo konkrétní
-   * zamítl (a po snížení procenta půjde znovu). Rozliší je kategorie ze
+  /* „Zamítnuto" znamená dvě různé věci: buď by cena po slevě klesla pod
+   * náklady (ztráta — rozhodnout o ní nemůže nikdo), nebo ji někdo konkrétní
+   * zamítl (a po snížení procenta půjde znovu). Sleva pod mezí marže od SM8
+   * #864 čeká na vedení (kategorie podMarzi). Rozliší je kategorie ze
    * `schvalovani.js` – v kartě se to musí poznat, protože rada uživateli je
    * v každém případě jiná. */
   const kat = schvalovaniKategorie(SLC);
+  const pct = x => (Math.round(x * 10000) / 100).toLocaleString('cs-CZ') + ' %';
+  const mezTxt = pct(v.minMarze);
+  /* Revize SM8 R4: skutečný limit bez schválení pro přihlášenou roli
+   * (procenta zadá ona) — menší ze stropu role a meze marže. */
+  const bezSchv = (() => {
+    const z = slevaZaklad(c.cast);
+    /* Procenta zadá přihlášený (slevaNastav); offline zůstává role slevy. */
+    const roleTed = slevaRolePrihlaseneho() || SLC.role
+      || ((typeof zobrazeniRole === 'function') ? zobrazeniRole() : '');
+    return z ? slevaMaxBezSchvaleni(z.zaklad, z.naklad, roleTed, NAST.slevy) : { max: 0, duvod: 'strop' };
+  })();
   const stavMap = {
     bez: ['mut', 'bez slevy'],
     auto: ['', '✓ schváleno automaticky (v mezích role)'],
     schvaleno: ['', '✓ schváleno – ' + esc(SLC.schvalil || 'nadřízený')],
     ceka: ['warn', '⏳ čeká na rozhodnutí – záložka Schvalování slev'],
+    podMarzi: ['warn', '⏳ pod mezí marže – rozhodne vedoucí nebo administrátor'],
     zamitnuto: ['neg', '✕ zamítnuto – ' + esc(SLC.zamitl || 'nadřízeným')],
-    podMarzi: ['neg', '✕ pod minimální marží – nelze schválit'],
+    ztrata: ['neg', '✕ ztráta – cena po slevě pod náklady, smí jen administrátor'],
   };
   const [pillCls, pillTxt] = stavMap[kat] || ['mut', String(SLC.stav || '')];
-  const pct = x => (Math.round(x * 10000) / 100).toLocaleString('cs-CZ') + ' %';
+  const pas = slevaPasZon(v);
 
   const dopad = +SLC.procenta > 0 ? `<table class="sd-tbl" style="max-width:520px;margin-top:6px">
       <tr><td>Cena ${esc(c.coJe)} před slevou (bez DPH)</td><td style="text-align:right">${fmt0(v.cenaPoSleve + v.slevaKc)}</td></tr>
@@ -2364,6 +2425,9 @@ function slevaKarta(kontext) {
       <tr><td>Marže po slevě <span class="note">(min. ${pct(v.minMarze)})</span></td>
         <td style="text-align:right;color:${v.podMarzi ? '#b91c1c' : '#15803d'}">${pct(v.marzePoSleve)}</td></tr>
       <tr><td>Strop role „${esc(SLC.role)}"</td><td style="text-align:right">${pct(strop)}</td></tr>
+      <tr><td>Sleva, při které marže klesne na ${mezTxt}</td><td style="text-align:right">${pct(v.pMez)}</td></tr>
+      ${v.ztrata ? `<tr><td style="color:#b91c1c;font-weight:700">Ztráta: − ${fmt0(-v.cenaPoSleve * v.marzePoSleve)} (marže ${pct(v.marzePoSleve)})</td>
+        <td style="text-align:right;color:#b91c1c;font-weight:700">− ${fmt0(-v.cenaPoSleve * v.marzePoSleve)}</td></tr>` : ''}
     </table>` : `<div class="note">Zadej slevu v % z ceny ${esc(c.coJe)} bez DPH. Do stropu role projde automaticky, nad strop půjde ke schválení.</div>`;
 
   /* Rozhodnutí o slevě se odsud 5. 8. 2026 přestěhovalo do vlastní záložky.
@@ -2372,12 +2436,15 @@ function slevaKarta(kontext) {
    * vlastní žádost sám a do zakázky se zapsala jen ROLE, ne člověk. Tady
    * proto zůstává jen stav a odkaz, kde se rozhoduje; rozhodovat smí ten,
    * komu administrátor přidělil právo „Schvalování slevy nad strop role". */
-  const schvalBlok = kat === 'ceka'
-    ? `<div class="note" style="margin-top:6px">Sleva přesahuje strop role „${esc(SLC.role)}"
-         (${pct(strop)}), takže čeká na rozhodnutí. Rozhoduje se v záložce
-         <b>Schvalování slev</b>${schvalovaniKdoMuze(+SLC.procenta || 0, NAST.slevy, NAST.role).length
-           ? ' – o téhle slevě může rozhodnout: '
-             + esc(schvalovaniKdoMuze(+SLC.procenta || 0, NAST.slevy, NAST.role).join(', ')) : ''}.
+  const kdoMuze = schvalovaniKdoMuze(+SLC.procenta || 0, NAST.slevy, NAST.role, kat === 'podMarzi', !!SLC.ztrata);
+  const schvalBlok = (kat === 'ceka' || kat === 'podMarzi')
+    ? `<div class="note" style="margin-top:6px">${kat === 'podMarzi'
+         ? (SLC.ztrata ? '<b style="color:#b91c1c">Cena by klesla pod náklady – rozhodne jen administrátor.</b>'
+           : `<b style="color:#b91c1c">Marže by klesla pod ${mezTxt} – rozhodne vedoucí nebo administrátor.</b>`)
+         : `Sleva přesahuje strop role „${esc(SLC.role)}" (${pct(strop)}), takže čeká na rozhodnutí.`}
+         Rozhoduje se v záložce
+         <b>Schvalování slev</b>${kdoMuze.length
+           ? ' – o téhle slevě může rozhodnout: ' + esc(kdoMuze.join(', ')) : ''}.
          ${tabViditelny('schvalovani')
            ? '<button class="mini" style="margin-left:6px" onclick="prepniTab(\'schvalovani\')">Přejít na schvalování</button>' : ''}</div>`
     : (kat === 'schvaleno' && SLC.schvalilKdy
@@ -2401,8 +2468,10 @@ function slevaKarta(kontext) {
   const inner = `<div class="zak-head" style="grid-template-columns:1fr 1fr 1fr">
       <div class="row"><label>Schéma slevy</label><select onchange="${c.fn}('schema', this.value)">${schemaOpts}</select></div>
       <div class="row"><label>Zadal (role)</label><span title="Role slevy se bere z přihlášeného uživatele, který zadal procenta; určuje strop, do kterého se sleva schválí sama.">${esc(SLC.role || '—')}</span></div>
-      <div class="row"><label>Sleva</label><span class="pct-wrap"><input ${CISLO_POLE} step="0.5" min="0" value="${+SLC.procenta || 0}" onchange="${c.fn}('procenta', this.value)"> %</span></div>
+      <div class="row"><label>Sleva</label><span class="pct-wrap"><input ${CISLO_POLE} step="0.5" min="0" value="${+SLC.procenta || 0}" onchange="${c.fn}('procenta', this.value)"> %</span>
+        ${v.cenaPoSleve + v.slevaKc > 0 ? `<span class="note sleva-mez">bez schválení max. ${pct(bezSchv.max)}${bezSchv.duvod === 'mez' ? ` (marže ${mezTxt})` : (bezSchv.duvod === 'ztrata' ? ' (cena nad náklady)' : '')}</span>` : ''}</div>
     </div>
+    ${pas}
     <div class="row" style="max-width:100%"><label>Poznámka ke slevě</label>
       <input type="text" value="${esc(SLC.poznamka || '')}" onchange="${c.fn}('poznamka', this.value)" placeholder="důvod, kampaň, partner…"></div>
     <div style="margin-top:6px">Stav: <span class="pill ${pillCls}">${pillTxt}</span>

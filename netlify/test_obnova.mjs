@@ -854,7 +854,7 @@ console.log('\n===== P4 / B72: obnova prochází týmiž pojistkami jako uložen
   zS.varianty[0].data.sleva = { procenta: 60, stav: 'schváleno', schvalil: 'Vymyšlený Schvalovatel', schvalilKdy: '2026-09-01T00:00:00.000Z', role: 'Obchodník', poznamka: '', schema: '' };
   const oS = await obnovJson({ zdroj: { soubor: zalohaS(jmeno(zS), zS) }, rezim: 'prepsat', potvrzeni: 'OBNOVIT', casti: ['zakazky'] }, cookie);
   test('B72: sleva 60 % pod minimální marží se obnovou nezapíše (přeskočeno s důvodem)',
-    oS.ok === true && oS.casti.zakazky.preskocene === 1 && /marž/.test(oS.casti.zakazky.duvody[0].duvod)
+    oS.ok === true && oS.casti.zakazky.preskocene === 1 && /marž|náklady/.test(oS.casti.zakazky.duvody[0].duvod)   // SM8 #864: 60 % = ztráta
     && (await ulz('zakazky').cti('z/' + jmeno(zS))) === null, oS.casti.zakazky);
 
   /* b) sleva ve stropu se schválením — razítko ze zálohy zůstane (obnova nerozhoduje) */

@@ -105,8 +105,21 @@ function schvRozhodni(id, co, cast) {
   }
   const pct = +sl.procenta || 0;
   const role = (typeof zobrazeniRole === 'function') ? zobrazeniRole() : 'Obchodník';
-  if (co !== 'vratit' && !schvalovaniSmiRozhodnout(role, pct, NAST.slevy)) {
-    const kdo = schvalovaniKdoMuze(pct, NAST.slevy, NAST.role);
+  /* SM8 #864: pod mezí marže rozhoduje jen vedení (server to hlídá také). */
+  /* Ztrátu zamítnutou výpočtem (kategorie `ztrata`) smí schválit administrátor
+   * (revize SM8 R2) — rozhoduje se o ní jako o žádosti ve ztrátě. */
+  const katZtrata = schvalovaniKategorie(sl) === 'ztrata';
+  const podMez = schvalovaniKategorie(sl) === 'podMarzi' || katZtrata;
+  const ztr = katZtrata || (podMez && !!sl.ztrata);   // ztráta: jen administrátor
+  if (katZtrata && co !== 'schvalit') return;
+  if (co !== 'vratit' && podMez && !schvalovaniSmiRozhodnout(role, pct, NAST.slevy, true, ztr)
+      && schvalovaniSmiRozhodnout(role, pct, NAST.slevy)) {
+    hlaska(ztr ? `Sleva ${pct} % by srazila cenu pod náklady – rozhodne jen administrátor.`
+      : `Sleva ${pct} % je pod firemní mezí marže – rozhodne vedoucí nebo administrátor.`);
+    return;
+  }
+  if (co !== 'vratit' && !schvalovaniSmiRozhodnout(role, pct, NAST.slevy, podMez, ztr)) {
+    const kdo = schvalovaniKdoMuze(pct, NAST.slevy, NAST.role, podMez, ztr);
     hlaska(`Sleva ${pct} % přesahuje strop role „${role}".\n\n`
       + (kdo.length ? 'Rozhodnout o ní může: ' + kdo.join(', ') + '.'
                     : 'Podle nastavení stropů o ní nemůže rozhodnout žádná role – '
@@ -114,7 +127,7 @@ function schvRozhodni(id, co, cast) {
     return;
   }
   const klic = id + '|' + (cast === 'proj' ? 'proj' : 'ock');
-  if (co === 'schvalit') schvalovaniSchval(sl, schvKdoJsem());
+  if (co === 'schvalit') schvalovaniSchval(sl, schvKdoJsem(), null, role);
   else if (co === 'zamitnout') schvalovaniZamitni(sl, schvKdoJsem(), null, SCHV_DUVODY[klic] || SCHV_DUVODY[id] || '');
   else schvalovaniVrat(sl);
   render();
@@ -135,7 +148,10 @@ const SCHV_PILL = {
   schvaleno: ['', '✓ schváleno'],
   auto: ['', '✓ schváleno automaticky'],
   zamitnuto: ['neg', '✕ zamítnuto'],
-  podMarzi: ['neg', '✕ pod minimální marží'],
+  /* SM8 #864: pod mezí marže čeká na vedení; ztráta je zamítnutá výpočtem. */
+  podMarzi: ['warn', '⏳ pod mezí marže – jen vedoucí nebo administrátor'],
+  podMarziZtrata: ['neg', '⏳ ztráta – rozhodne jen administrátor'],
+  ztrata: ['neg', '✕ ztráta – cena pod náklady'],
   bez: ['mut', 'bez slevy'],
 };
 
@@ -146,15 +162,20 @@ function schvPct(x) { return (Math.round(x * 10000) / 100).toLocaleString('cs-CZ
  * obchodníka jsou to hlavní, o čem se rozhoduje, a schovávat je za najetí
  * myší by znamenalo, že je nikdo nepřečte. */
 function schvRadek(z, muzeVidetMarzi) {
-  const [pillCls, pillTxt] = SCHV_PILL[z.kategorie] || ['mut', z.kategorie];
+  const katZtrata = z.kategorie === 'ztrata';
+  const podMez = z.kategorie === 'podMarzi' || katZtrata;
+  const ztr = katZtrata || (podMez && !!z.ztrata);
+  const [pillCls, pillTxt] = SCHV_PILL[ztr && !katZtrata ? 'podMarziZtrata' : z.kategorie] || ['mut', z.kategorie];
   const role = (typeof zobrazeniRole === 'function') ? zobrazeniRole() : 'Obchodník';
-  const smiTeď = schvSmiRozhodovat() && !z.zamceno && schvalovaniSmiRozhodnout(role, z.procenta, NAST.slevy);
+  /* Revize SM8 R2: ztrátovou žádost (zamítnutou výpočtem) schválí administrátor. */
+  const smiTeď = schvSmiRozhodovat() && !z.zamceno
+    && schvalovaniSmiRozhodnout(role, z.procenta, NAST.slevy, podMez, ztr);
 
   const tlacitka = [];
   if (smiTeď) {
-    if (z.kategorie === 'ceka' || z.kategorie === 'zamitnuto')
+    if (z.kategorie === 'ceka' || z.kategorie === 'podMarzi' || z.kategorie === 'zamitnuto' || katZtrata)
       tlacitka.push(`<button class="primary mini" onclick="schvRozhodni('${escJs(z.id)}','schvalit','${escJs(z.cast || 'ock')}')">Schválit</button>`);
-    if (z.kategorie === 'ceka' || z.kategorie === 'schvaleno' || z.kategorie === 'auto')
+    if (z.kategorie === 'ceka' || z.kategorie === 'podMarzi' || z.kategorie === 'schvaleno' || z.kategorie === 'auto')
       tlacitka.push(`<button class="mini" onclick="schvRozhodni('${escJs(z.id)}','zamitnout','${escJs(z.cast || 'ock')}')">Zamítnout</button>`);
     if (z.kategorie === 'schvaleno' || z.kategorie === 'zamitnuto')
       tlacitka.push(`<button class="mini" onclick="schvRozhodni('${escJs(z.id)}','vratit','${escJs(z.cast || 'ock')}')">Vrátit rozhodnutí</button>`);
@@ -166,7 +187,11 @@ function schvRadek(z, muzeVidetMarzi) {
   let proc = '';
   if (!smiTeď) {
     if (z.zamceno) proc = 'Varianta je uzamčená jako odeslaná nabídka – rozhodnutí už nelze měnit.';
+    else if (z.kategorie === 'ztrata') proc = 'Sleva by srazila cenu pod náklady – zadat nebo schválit ji smí jen administrátor.';
+    else if (ztr) proc = 'Cena by klesla pod náklady – rozhodne jen administrátor.';
     else if (!schvSmiRozhodovat()) proc = 'O slevách rozhoduje vedoucí nebo administrátor.';
+    else if (podMez && schvalovaniSmiRozhodnout(role, z.procenta, NAST.slevy))
+      proc = 'Marže by klesla pod mez – rozhodne vedoucí nebo administrátor.';
     else proc = `Sleva přesahuje strop role „${esc(role)}" – rozhodne ${z.kdoMuze.length ? esc(z.kdoMuze.join(' nebo ')) : 'administrátor'}.`;
   }
 
@@ -186,16 +211,20 @@ function schvRadek(z, muzeVidetMarzi) {
     podrobnosti.push('Zamítl: <b>' + esc(z.zamitl) + '</b>'
       + (z.zamitlKdy ? ' · ' + new Date(z.zamitlKdy).toLocaleString('cs-CZ') : '')
       + (z.zamitnutoDuvod ? ' – ' + esc(z.zamitnutoDuvod) : ''));
-  if (z.kategorie === 'podMarzi')
-    podrobnosti.push('Sleva by srazila marži pod firemní minimum'
-      + (z.minMarze != null ? ' (' + schvPct(z.minMarze) + ')' : '') + '. Schválit ji nelze nikým.');
+  if (ztr)
+    podrobnosti.push('Cena po slevě by byla pod náklady (ztráta) – rozhodne jen administrátor.');
+  else if (z.kategorie === 'podMarzi')
+    podrobnosti.push('Marže by klesla pod ' + (z.minMarze != null ? schvPct(z.minMarze) : 'firemní mez')
+      + ' – rozhodne vedoucí nebo administrátor.');
+  if (z.kategorie === 'ztrata')
+    podrobnosti.push('Cena po slevě by byla pod náklady (ztráta). Zadat nebo schválit ji smí jen administrátor.');
   if (!z.spocteno)
     podrobnosti.push('Výpočet ' + (z.cast === 'proj' ? 'projekce' : 'OCK')
       + ' této varianty se nepodařil – dopad slevy v Kč proto nelze ukázat.');
   if (typeof vsSchvPopis === 'function' && vsSchvPopis(z)) podrobnosti.push(vsSchvPopis(z));   // VS #570: sleva ze součtu šachet
   if (proc) podrobnosti.push('<span class="note">' + proc + '</span>');
 
-  const duvod = smiTeď && (z.kategorie === 'ceka' || z.kategorie === 'schvaleno' || z.kategorie === 'auto')
+  const duvod = smiTeď && (z.kategorie === 'ceka' || z.kategorie === 'podMarzi' || z.kategorie === 'schvaleno' || z.kategorie === 'auto')
     ? `<div class="row" style="max-width:520px;margin-top:4px"><label>Důvod zamítnutí <span class="note">(nepovinný)</span></label>
          <input type="text" value="${esc(SCHV_DUVODY[z.klic || z.id] || '')}" placeholder="proč slevu nepustit…"
            onchange="schvDuvod('${escJs(z.klic || z.id)}', this.value)"></div>`
@@ -234,8 +263,9 @@ function schvalovaniKarta() {
       + 'v záložce Kalkulace OCK.</div>', false, 'schv-seznam');
 
   const stat = [
-    ['⏳ čeká', souhrn.ceka], ['✓ schváleno', souhrn.schvaleno + souhrn.auto],
-    ['✕ zamítnuto', souhrn.zamitnuto], ['✕ pod marží', souhrn.podMarzi],
+    ['⏳ čeká', souhrn.ceka], ['⏳ pod mezí marže', souhrn.podMarzi],
+    ['✓ schváleno', souhrn.schvaleno + souhrn.auto],
+    ['✕ zamítnuto', souhrn.zamitnuto], ['✕ ztráta', souhrn.ztrata],
   ].map(([n, v]) => `<span class="pill ${v ? '' : 'mut'}" style="margin-right:6px">${n}: ${v}</span>`).join('');
 
   const marzeHlav = muzeVidetMarzi

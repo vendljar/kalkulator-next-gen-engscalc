@@ -30,6 +30,9 @@ const ep = require('./engine_proj.js');
 const sl = require('./sleva.js');
 global.slevaPodil = sl.slevaPodil;
 global.slevaVyhodnot = sl.slevaVyhodnot;
+/* Revize SM8 R1: kontrola slevy ptá se, co schválení kryje (schvalovani.js). */
+Object.assign(global, { SLEVA_ROLE_POD_MEZI: sl.SLEVA_ROLE_POD_MEZI, SLEVA_ROLE_ZTRATA: sl.SLEVA_ROLE_ZTRATA });
+global.schvalovaniSchvaleniKryje = require('./schvalovani.js').schvalovaniSchvaleniKryje;
 const zo = require('./zaokrouhleni.js');
 global.cenaNabidkyOck = zo.cenaNabidkyOck;
 global.cenaNabidkyProj = zo.cenaNabidkyProj;
@@ -716,6 +719,49 @@ test('nekompletní kontext nic neshodí a nálezy dorazí',
   test('B137: −1 a „1,5" → spatne, 0 → nula, "" → chybi, přejezd 0 smí',
     r1.spatne.map(x => x[0]).join() === 'zdvih,roztec' && r1.nula.map(x => x[0]).join() === 'sirka' && r1.chybi.map(x => x[0]).join() === 'hloubka', JSON.stringify(r1));
   test('B137: zdvih 150 → vysoky', kt.kontrolyRozmery(Object.assign({}, zad, { zdvih: 150 })).vysoky === true);
+}
+
+/* SM8 #864 (3. 12. 2026): pod mezí marže rozhoduje vedení, ztráta je zamítnutá
+ * pro všechny. Procenta se dopočítají z výsledku, ať test nezávisí na ceníku. */
+{
+  const c0 = ctxZdravy();
+  const zak = c0.vysledek.souhrn.zakladCena, nak = c0.vysledek.souhrn.zakladNaklad;
+  const v0 = sl.slevaVyhodnot(zak, nak, { procenta: 1, role: 'Obchodník' }, NAST.slevy);
+  const pod = Math.round(((v0.pMez + v0.pZtrata) / 2) * 1000) / 10;      // mezi mezí a ztrátou
+  const ztr = Math.ceil(v0.pZtrata * 100) + 2;                            // za hranicí ztráty
+  const sv = (zm) => Object.assign(sl.slevaDefault(), { role: 'Obchodník' }, zm);
+  const k1 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: pod, stav: 'čeká na schválení', podMezi: true }); }));
+  const n1 = k1.nalezy.find(n => n.kod === 'sleva');
+  test('SM8: neschválená sleva pod mezí → „rozhodne vedoucí nebo administrátor" (jen varování)',
+    !!n1 && /vedoucí nebo administrátor/.test(n1.text) && !k1.kodyBrani.includes('sleva'), n1 && n1.text);
+  const k2 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: pod, stav: 'schváleno', schvalenoProc: pod, schvalil: 'V', schvalilRole: 'Vedoucí', schvalenoPodMezi: true }); }));
+  test('SM8: schválená sleva pod mezí (vedení) kontrolu nerozsvítí', !kody(k2).includes('sleva'), kody(k2).join(','));
+  const k3 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: ztr, stav: 'zamítnuto' }); }));
+  const n3 = k3.nalezy.find(n => n.kod === 'sleva');
+  test('SM8: ztrátová sleva → „ztráta", zamítnutá', !!n3 && /ztráta/.test(n3.text) && !k3.kodyBrani.includes('sleva'), n3 && n3.text);
+  const k4 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: ztr, role: 'Administrátor', stav: 'schváleno' }); }));
+  test('SM8: „schválená" ztrátová sleva zastaví dokument', k4.kodyBrani.includes('sleva'), JSON.stringify(k4.kodyBrani));
+  /* Ztráta a tři role (J. V. 3. 12. přes koordinaci). */
+  const k5 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: ztr, stav: 'schváleno', schvalenoProc: ztr,
+    schvalil: 'A', schvalilRole: 'Administrátor', schvalenoPodMezi: true, schvalenoZtrata: true }); }));
+  const n5 = k5.nalezy.find(n => n.kod === 'sleva');
+  test('SM8: ztráta schválená administrátorem → upozornění s vyčíslením, dokument nezastaví',
+    !!n5 && /ztráta − [\d\s ]+ Kč \(marže −?-?[\d,]+ %\)/.test(n5.text) && !k5.kodyBrani.includes('sleva'), n5 && n5.text);
+  const k6 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: ztr, stav: 'schváleno', schvalenoProc: ztr,
+    schvalil: 'V', schvalilRole: 'Vedoucí' }); }));
+  test('SM8: ztráta „schválená" vedoucím zastaví dokument', k6.kodyBrani.includes('sleva'), JSON.stringify(k6.kodyBrani));
+  /* Revize SM8 R1: schválení dané nad mezí pokles pod mez / do ztráty nekryje. */
+  const k8 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: pod, stav: 'schváleno', schvalenoProc: pod,
+    schvalil: 'V', schvalilRole: 'Vedoucí' }); }));
+  test('revize SM8 R1: schválení vedoucího dané nad mezí, marže pak pod mezí → zábrana',
+    k8.kodyBrani.includes('sleva'), JSON.stringify(k8.kodyBrani));
+  const k9 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: ztr, stav: 'schváleno', schvalenoProc: ztr,
+    schvalil: 'A', schvalilRole: 'Administrátor', schvalenoPodMezi: true }); }));
+  test('revize SM8 R1: schválení administrátora dané mimo ztrátu ztrátu nekryje → zábrana',
+    k9.kodyBrani.includes('sleva'), JSON.stringify(k9.kodyBrani));
+  const k7 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: ztr, stav: 'zamítnuto', role: 'Vedoucí' }); }));
+  test('SM8: ztráta vedoucího je zamítnutá (upozornění, bez zábrany)',
+    k7.nalezy.some(n => n.kod === 'sleva' && /ztráta/.test(n.text)) && !k7.kodyBrani.includes('sleva'));
 }
 
 console.log(`\n${ok} prošlo, ${fail} selhalo`);

@@ -255,14 +255,46 @@ await page.waitForTimeout(200);
 test('administrátor smí právo schvalování přidělit vedoucímu',
   await page.evaluate(() => zobrazeniSmi('Vedoucí', 'sleva.schvalovani', NAST.zobrazeni) === true));
 
-await page.evaluate(() => { prepniTab('kalk'); slevaSet('procenta', 20); });
+/* 16 %: nad stropem vedoucího (15 %), pod mezí marže, ale ještě ne ztráta
+ * (SM8 #864: 20 % by u zkušebního ceníku byla ztráta → zamítnuto výpočtem). */
+await page.evaluate(() => { prepniTab('kalk'); slevaSet('procenta', 16); });
 await page.waitForTimeout(250);
 await page.evaluate(() => zobrNahled('Vedoucí'));
 await page.waitForTimeout(300);
 t = await textZalozky();
-test('sleva 20 % je nad stropem vedoucího (15 %) – tlačítko Schválit nemá',
+test('sleva 16 % je nad stropem vedoucího (15 %) – tlačítko Schválit nemá',
   await tlacitko('Schválit').count() === 0);
 test('a seznam napíše, kdo o ní rozhodne', /přesahuje strop role/.test(t), t.slice(0, 400));
+test('SM8: pod mezí marže – pilulka „jen vedoucí nebo administrátor“ a rozhodne administrátor',
+  /pod mezí marže – jen vedoucí nebo administrátor/.test(t) && /rozhodne Administrátor/.test(t), t.slice(0, 600));
+await page.evaluate(() => { zobrNahled(''); prepniTab('kalk'); });
+await page.waitForTimeout(200);
+const kartaSl = await page.locator('#ock-sleva').innerText();
+/* Revize SM8 R4: u pole skutečný limit bez schválení pro roli, která procenta
+ * zadá (offline role slevy = obchodník): menší ze stropu a meze marže. */
+const r4 = await page.evaluate(() => {
+  const z = slevaZaklad('ock'); const lim = slevaMaxBezSchvaleni(z.zaklad, z.naklad, SL.role, NAST.slevy);
+  return { role: SL.role, txt: (Math.round(lim.max * 10000) / 100).toLocaleString('cs-CZ') + ' %', duvod: lim.duvod };
+});
+test('SM8: karta slevy ukáže mez u pole, řádek dopadu a pás zón',
+  new RegExp('bez schválení max\\. ' + r4.txt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    + (r4.duvod === 'mez' ? ' \\(marže 2 %\\)' : '')).test(kartaSl)
+  && /Sleva, při které marže klesne na 2 %/.test(kartaSl)
+  && /jen vedoucí nebo administrátor/.test(kartaSl), JSON.stringify(r4) + ' ' + kartaSl.slice(0, 600));
+
+/* Revize SM8 R2: ztrátovou žádost obchodníka (20 % = ztráta) schválí
+ * administrátor přímo v záložce Schvalování. */
+await page.evaluate(() => { zobrNahled(''); prepniTab('kalk'); slevaSet('procenta', 20); });
+await page.waitForTimeout(250);
+s = await stav();
+const r2pred = s.kategorie;
+t = await textZalozky();
+const r2tl = await tlacitko('Schválit').count();
+if (r2tl) { await tlacitko('Schválit').first().click(); await page.waitForTimeout(250); }
+s = await stav();
+test('revize SM8 R2: administrátor ztrátovou žádost obchodníka v záložce schválí',
+  r2pred === 'ztrata' && r2tl === 1 && s.kategorie === 'schvaleno' && s.stav === 'schváleno',
+  JSON.stringify([r2pred, r2tl, s]) + ' ' + t.slice(0, 300));
 
 await page.evaluate(() => { zobrNahled(''); prepniTab('kalk'); slevaSet('procenta', 10); });
 await page.waitForTimeout(250);

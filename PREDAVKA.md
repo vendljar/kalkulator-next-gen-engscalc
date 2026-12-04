@@ -10,18 +10,19 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 |---|---|---|---|
 | `main` | b044a32 | v2.12.5 | ostrý web; PIPEDRIVE_ZAPIS vypnutý; tag a release vydány |
 | `test` | 5886f56 | v3.12.6 | #862 předání PROJ v PDF, #863 popisek fotky, ZL #865, MAN #861; šablony PROJ …_v10 a SoD PROJ …_v5 zveřejněny na testu |
-| `claude/integrace-16-10` | (tento commit) | v4.12.2 | + KLP2 v3.12.7, PN1 v3.12.8, NZ v3.12.9, KLP3 v3.12.10, OP30 v4.12.1, MD5 v4.12.2; `main` je předkem |
+| `claude/integrace-16-10` | (tento commit) | v4.12.3 | + KLP2 v3.12.7, PN1 v3.12.8, NZ v3.12.9, KLP3 v3.12.10, OP30 v4.12.1, MD5 v4.12.2, SM8 v4.12.3; `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
 
 ## Běžící dávky
 
-- SM8 #864 (claude/sm8-sleva-marze): oprava D1 z dorevize Fable 3 + sloučení integrace → v4.12.x.
 - Plné kolo před main (TESTOVÁNÍ 4) po SM8 v test.
 - Známá vada testů: test_rozhodnuti_sod.js a overit_sod.mjs padají mezi 0:00 a 1:00 SEČ v kontejneru s TZ=UTC (i na test v3.12.6) — kolo pouštět mimo tuto hodinu; úkol pro nástroje.
 
 ### Čeká na J. V.
+
+- Před main: na ostrém webu ověřit, že je nastavená `minMarze` (SM8 I1), a že žádná ostrá kalkulace nemá číslo „TEST-…“ (MD5 D2).
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
 (`python3 roadmapa/roadmapa.py --zive`, oddíl „čeká na: J. V.“, a `PREHLED.md`); tabulka níž je přechodná kopie.

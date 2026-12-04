@@ -8,20 +8,28 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v2.12.5** (`b044a326`, 2. 12. 2026) |
-| testovací web (`test`) | **v3.12.6** (`5886f566`, 3. 12. 2026) |
+| testovací web (`test`) | **v4.12.2** (`3cdf2501`, 4. 12. 2026) |
 
-Test je proti main napřed o 27 commitů.
+Test je proti main napřed o 113 commitů.
 
 ## V testu, ještě ne v main
 
 | # | typ | co | verze |
 |---|---|---|---|
+| #872 | úkol | Kolo --zmenene: KNG_MUTACE_ZMENENE jen pro kroky mutací (testy mutačního nástroje v sadách padaly) | v4.12.2 |
+| #869 (dřív NZ) | úkol | Nabídka OCK: ruční položka v ceně šachty (samostatně jen na přání), zápis do řádku specifikace, kapitola VI. ZÁRUKA | v3.12.9 |
+| #868 | úkol | Kalkulace TEST (číslo „TEST-…“) v přehledech a přímým odkazem vidí jen administrátor (ostrý web) | v4.12.2 |
+| #867 (dřív 850-doplněk) | úkol | #850 doplněk: číslo z dealu jen webhookem / správcem vazby, kopie ho nepřevezme, přepojení neodeslané odmítnout, věta o jiném prostředí | v3.12.7 |
+| #866 (dřív I1-KLP2) | úkol | Dvě kalkulace na jeden deal: přečíslování kalkulace z webhooku na ruční řadu jako nový soubor si nese pdDealId téhož dealu | v4.12.2 |
 | #865 (dřív ZL) | úkol | Žlutá lišta rozpracované zakázky: Pokračovat v rozpracované zakázce / Založit novou zakázku / nové Načíst existující zakázku | v3.12.5 |
 | #863 (dřív L2) | úkol | Popisek úvodní fotky nahradí nadpis „Pohled na objekt z ulice:“ (OCK i PROJ, Word i online tisk) | v3.12.4 |
 | #862 (dřív RYCHLA-PROJ-PDF) | úkol | Nabídka PROJ: dílo se předává v PDF, tištěná dokumentace jen na vyžádání (místo „2 paré tištěné dokumentace“) | v3.12.3 |
 | #861 (dřív MAN) | úkol | Aktualizace uživatelských příruček obchodníka a administrátora (v18.11.6 → v3.12.2) a samostatná kapitola Propojení s Pipedrive (platí po z… | v3.12.6 |
 | #860 (dřív MD4-N1) | nález | Po KLP si odporují texty o kontaktech dealu vítěze: potvrzení prodeje (přepíše zápis prodeje) × blok po zápisu organizace a protokol (dopln… | v3.12.1 |
+| #859 (dřív K73-N2) | nález | Potvrzení prodeje vítězi hlásí jako prázdná pole, která krycí list vítěze ukazuje vyplněná | v3.12.7 |
+| #858 (dřív K73-N1) | nález | Kontakty dealu se nepřepíší na vítěze, když organizace dealu už vítěz je („shoda“) | v3.12.7 |
 | #856 | úkol | Kolo dávky tiše přeskočí testy v prohlížeči, když kontrola verze selže před sestavením (chybí dist/) | v3.12.1 |
+| #853 (dřív OP30) | úkol | Oprava vytištěné nabídky do 30 min: autor si sám odemkne odeslanou variantu (stejné číslo), Pipedrive znovu zápis + poznámka, starý Word ka… | v4.12.1 |
 | #851 (dřív K72-N1) | nález | Protokol zápisu prodeje u zakázky jen PROJ nese „varianta 2026 - OPR - CN - “ (předloha OCK) místo čísla PROJ | v3.12.1 |
 | #850 | úkol | Číslo nabídky a SoD z čísla dealu Pipedrive (OPR-CN-444 / OVP-CN-445 / SOD-OPR-CN-444 / OBJ-OVP-CN-445) | v3.12.2 |
 

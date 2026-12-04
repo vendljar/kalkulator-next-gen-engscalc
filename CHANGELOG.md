@@ -8,6 +8,59 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v4.12.3 — SM8 #864 — mez marže jako hranice schvalování slev, větev claude/sm8-sleva-marze
+
+- **Rozhodnutí J. V. 3. 12. 2026:** „Minimální marže po slevě“ (`NAST.slevy.minMarze`, žádné nové pole) už není tvrdý
+  zákaz. Pod mezí sleva **čeká na schválení** s příznakem „pod mezí marže“ a rozhodnout o ní smí jen **Vedoucí nebo
+  Administrátor** (i kdyby jiná role měla strop i právo schvalovat nad strop). Zadá-li ji sám vedoucí/administrátor ve
+  stropu své role → schváleno automaticky. **Ztráta** (marže < 0 %, cena po slevě pod náklady; `SLEVA_MEZ_ZTRATY`):
+  obchodník a vedoucí „zamítnuto“, **administrátor** ji smí zadat i schválit (upřesnění J. V. 3. 12. přes koordinaci;
+  `SLEVA_ROLE_ZTRATA`); karta ukáže červeně „Ztráta: − X Kč (marže −Y %)“, kontrola před tiskem upozorní.
+- **Jádro:** `slevaMaxProMarzi` (p8 = 1 − náklad / (cena × (1 − mez))), `slevaVyhodnot` vrací `pMez`, `pZtrata`, `ztrata`,
+  `smiPodMez`. Schvalování: `schvalovaniSmiRozhodnout/KdoMuze(…, podMez)`, kategorie `podMarzi` (čeká na vedení)
+  a `ztrata`; schválení nese `schvalilRole` (razí server z relace); po poklesu marže pod mez drží jen schválení od vedení.
+- **Server:** rozhodnutí pod mezí jen vedení (`schvalovaniPodMezi` počítá mez jádrem), platná sleva pod mezí jen auto
+  vedení ve stropu nebo schválení vedením; ztráta jen auto administrátora ve stropu nebo schválení administrátorem
+  (jinak 403, i bez nastavené meze). Rejstřík nese příznaky `podMezi` a `ztrata`.
+- **Bod 5:** odeslané/zamčené nabídky a dotisky beze změny; schválená sleva zůstává; sleva dřív „zamítnutá pod marží“ se
+  při otevření přepočte, ale sama se neschválí (→ čeká; i server). Změna procent v kartě ji posoudí od začátku.
+- **UI:** karta slevy OCK i PROJ — u pole „bez schválení vedoucího max. X % (marže 8 %)“, pás zón (projde sama / ke
+  schválení / jen vedoucí nebo administrátor / ztráta), řádek „Sleva, při které marže klesne na 8 %“, hláška „Marže by
+  klesla pod 8 % – rozhodne vedoucí nebo administrátor“. Záložka Schvalování (pilulky, kdo může, souhrn), kontroly před
+  tiskem (pod mezí varování, „schválená“ ztráta = zábrana), Nastavení → Slevy (popis), příručky (kap. 19, admin Slevy).
+- Testy (pojistka: proti d6066766 selžou nebo spadnou, po opravě zelené; ztráta pro tři role proti e95921e selže):
+  `test_sleva` +11, `test_schvalovani` +46, `test_schvalovani_rejstrik` +2, `test_kontroly` +7, `netlify/test_prava`
+  (#341 přepsán na SM8, +9). Mutace SM8: 15.
+- Ceny se nemění (`dopadCena: ne`).
+- Opraveno po kole: mutace B2 znovu chycená (kontrola pod mezí jen role vedení), `test_mutace_mapa` maže zděděné
+  `KNG_MUTACE_ZMENENE` (pojistka: před 10 FAIL, po 45/0).
+- Kolo (cef3220) `--bez-mutaci --zmenene origin/test --proti origin/test`: ZELENÁ ČÁST — sady 604/0 (prohlížeč 108/0),
+  hodiny 496/0, mutace jádra 141/141, serveru 234/234, statické 15/15, porovnání SHODA 401/401.
+- **Opravy po revizi Fable 3** (`podklady/revize/REVIZE_SM8.md`, verdikt „sloučit po opravách“):
+  - R1 (varianta a, potvrdí J. V.): rozhodnutí kryje jen to, o čem se rozhodovalo. Server razí `schvalenoPodMezi`
+    a `schvalenoZtrata` z vlastního výpočtu; pozdější pokles pod mez (do ztráty) změnou zadání drží jen schválení dané
+    už pod mezí (ve ztrátě, administrátorem), jinak sleva čeká — prohlížeč, server (i u nezměněného „schváleno“)
+    i kontrola před tiskem (zábrana). Automatické schválení, které změna zadání stáhne pod mez, nechá platit jen role,
+    která o něm smí rozhodnout. Zamčené varianty se nepřepočítávají. Sonda z revize (zdvih → 1,97 %) v `test_prava`.
+  - R2: administrátor schválí ztrátovou žádost obchodníka v záložce Schvalování (tlačítko „Schválit“).
+  - R3: příznaky `podMezi` a `ztrata` razí server ze `schvalovaniMezCasti`.
+  - R4: u pole „bez schválení max. X %“ = menší ze stropu role a meze marže (`slevaMaxBezSchvaleni`); dovětek
+    „(marže 8 %)“ jen když rozhoduje mez.
+  - R5: zápis do `podklady/ROZHODNUTI_LOG.md` a `BEZPECNOST_MEZE.md` (SM8 mění #341 / B71). R6 otevřená otázka J. V.
+  - Testy (pojistka proti cef3220: `test_schvalovani` 17 FAIL, `test_kontroly` 2 FAIL, `test_sleva` pád, `test_prava`
+    1 FAIL; po opravě zelené): `test_schvalovani` 146/0, `test_kontroly` 176/0, `test_prava` 1080/0, `test_sleva` +5,
+    prohlížeč `overit_schvalovani` 71/0 (R2, R4). Mutace revize: +8 (chycené 8/8; kontrola před tiskem patří mutacím jádra).
+  - Kolo po opravách (ef613c4) `--bez-mutaci --zmenene origin/test --proti origin/test`: ZELENÁ ČÁST — sady 604/0
+    (prohlížeč 108/0), hodiny 496/0, mutace jádra 141/141, serveru 242/242, statické 15/15, porovnání SHODA 401/401.
+- **Dorevize Fable 3 — D1** (verdikt „sloučit po opravě D1“): uložení, které variantu právě zamyká (tisk nabídky),
+  se slevou, kterou by server vrátil na „čeká“ (schválení pokles pod mez nekryje, nebo auto spadlé pod mez), server
+  odmítne celé kódem 409 („Sleva od schválení klesla pod mez — obnovte stránku…“) a nic neuloží ani nezamkne. Tiché
+  přepnutí na „čeká“ zůstává jen pro uložení bez nového zámku; obnova ze zálohy 409 nedostane. Testy: `test_prava`
+  (tisk → 409, zámek na serveru není; pojistka: před opravou 200 a zámek uložen), `test_schvalovani` +3. Mutace D1 +3.
+- Sloučena integrace v3.12.9. Kolo (a91ac00) `--bez-mutaci --proti origin/claude/integrace-16-10`: VŠE ZELENÉ — sady 611/0
+  (prohlížeč 109/0), hodiny 502/0, statické 15/15, porovnání SHODA 401/401. Proti `origin/test` (v3.12.6) se liší 390
+  kalkulací jen o NZ #869 (kapitola VI. ZÁRUKA, ruční položky), které je v integraci, ne o SM8.
+
 ## v4.12.2 — MD5 — #866, #868, #872, větev claude/md5-drobnosti
 
 - **Dvě kalkulace na jeden deal (#866, alias I1 revize KLP2):** přečíslování kalkulace (např. z webhooku na starou ruční
