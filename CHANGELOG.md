@@ -8,6 +8,23 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## UR2 (verzi přidělí koordinace) — úklid repa, větev claude/ur2-uklid-repa
+
+- **Zadání J. V. 3. 12. 2026 (body 1–3):** repo za měsíc pětinásobně narostlo, příčinou 83 snímků PNG (≈ 19,8 MB)
+  v `podklady/`. Snímky jsou zálohované na Disku v `Kalkulator NextGen/_Snimky` (7 zipů) a z repa odstraněny
+  (`git rm`); seznam zipů a původních cest v `podklady/SNIMKY_NA_DISKU.md`. Žádný test ani harness je nečte.
+- **`.gitattributes`:** `podklady/ export-ignore` — zip/tar export (`git archive`) podklady vynechá (před 417 položek, po 0).
+- **Pravidlo (CLAUDE.md → Testy):** snímky a vyrobené dokumenty (PNG, PDF, DOCX) do repa nepatří; harnessy je píšou
+  mimo repo nebo do adresářů v `.gitignore`.
+- **Krok `staticke`:** `nastroje/kontrola_podkladu.sh` hlásí CHYBU u snímku či dokumentu (PNG, JPG, GIF, WEBP, BMP,
+  PDF, DOCX) v `podklady/`, kromě povoleného seznamu `nastroje/povolene_snimky.txt` (prázdný); pojistka v `--pojistka`.
+- **`.gitignore`:** výstupy harnessů `podklady/kola/np_nahled_*/` (overit_np_nahled.mjs), `podklady/pripominky_snimky/`
+  (overit_pripominky.mjs), `podklady/vz_prototyp/snimky/` (vz_prototyp/snimky.mjs); harnessy ověřeny se snímky.
+- **Velikost:** pracovní strom 50 → 30 MB, `git archive` 48 → 23 MB; `.git` beze změny (snímky zůstávají v historii).
+- Aplikace, ceny ani dokumenty beze změny. Kolo: KOLO_VYSLEDEK
+
+---
+
 ## v4.12.3 — SM8 #864 — mez marže jako hranice schvalování slev, větev claude/sm8-sleva-marze
 
 - **Rozhodnutí J. V. 3. 12. 2026:** „Minimální marže po slevě“ (`NAST.slevy.minMarze`, žádné nové pole) už není tvrdý
