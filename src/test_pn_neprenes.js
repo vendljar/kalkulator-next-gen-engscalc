@@ -272,5 +272,27 @@ zkus('zrcadlo', () => {
   test('pohled bez kontextu a snímku', !('kontext' in P.pripominkaPnPohled(r.pripominka)) && P.pripominkaPnPohled({ typ: 'chyba' }) === null);
 });
 
+/* 9. PN2 #870 D2: čekající stopa „deal doplním později“ (kontext PN nedoběhl) */
+zkus('D2 čekající stopa', () => {
+  const st = (o) => Object.assign({ druh: 'bezDealuPozdeji', varianta: 'v1', zamekKdy: iso(T0), kdo: { email: 'petra@priklad.cz', jmeno: 'Petra' }, kdy: iso(T0), ceka: true }, o);
+  test('očista: ceka drží jen „bezDealuPozdeji“', f('pdNeprenesStopaNorm')(st()).ceka === true && !('ceka' in f('pdNeprenesStopaNorm')(st({ druh: 'bezDealuNikdy' })))
+    && !('ceka' in f('pdNeprenesStopaNorm')(st({ ceka: 'ano' }))));
+  const z = zakazka({ pdDealId: '' }); z.pdNeprenes = { n: 0, zaznamy: [], stopy: [st()] };
+  let r = f('pdNeprenesZeStop')(z, T0 + MIN, { aktivni: false });
+  test('neaktivní kontext: nic nezaloží, stopa dál čeká', r.zalozene.length === 0 && z.pdNeprenes.stopy[0].ceka === true);
+  r = f('pdNeprenesZeStop')(z, T0 + MIN, CTX);
+  test('aktivní: záznam odeslání / bez dealu, kdo = tiskař ze stopy, zámek ze stopy', r.zalozene.length === 1 && r.zalozene[0].duvod === 'bezDealu'
+    && r.zalozene[0].kdo.email === 'petra@priklad.cz' && r.zalozene[0].zamekKdy === iso(T0) && r.zalozene[0].deal === '', r);
+  test('po založení stopa nečeká', !z.pdNeprenes.stopy[0].ceka);
+  test('podruhé nic', f('pdNeprenesZeStop')(z, T0 + 2 * MIN, CTX).zalozene.length === 0 && z.pdNeprenes.zaznamy.length === 1);
+  const z2 = zakazka(); z2.pdNeprenes = { n: 0, zaznamy: [], stopy: [st()] };
+  test('zakázka mezitím s dealem: záznam ne, stopa nečeká', f('pdNeprenesZeStop')(z2, T0 + MIN, CTX).zalozene.length === 0 && !z2.pdNeprenes.stopy[0].ceka);
+  const z3 = zakazka({ pdDealId: '' }); z3.varianty[0].zamek.kdy = iso(T0 + 5 * MIN); z3.pdNeprenes = { n: 0, zaznamy: [], stopy: [st()] };
+  test('zámek se mezitím změnil: záznam ne, stopa nečeká', f('pdNeprenesZeStop')(z3, T0 + MIN, CTX).zalozene.length === 0 && !z3.pdNeprenes.stopy[0].ceka);
+  const z4 = zakazka({ pdDealId: '' }); z4.pdNeprenes = { n: 0, zaznamy: [], stopy: [st()] };
+  const s4 = f('pdNeprenesSrovnej')(z4, T0 + MIN, CTX);
+  test('srovnání při zápisu stopu zpracuje (záznam v „zalozene“)', s4.zalozene.length === 1 && s4.zalozene[0].duvod === 'bezDealu');
+});
+
 console.log('\n' + ok + ' OK, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);

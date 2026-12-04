@@ -492,7 +492,10 @@ if (kl.klic) {
   const dok = JSON.parse(pamet.get('pripominky_limit/pn/otevrenych'));
   test('D1: po 10 min jeden přepočet → počítadlo sedí, zrcadlo se dorovná, čas přepočtu uložen', r2.ok && seznamuP === 1
     && !!zrcadloZaznamu(D1a.soubor, 'PN-1') && dok.n === zrcadla().filter((p) => p.stav === 'nova').length && !!dok.prepocet, [seznamuP, dok]);
-  test('D1: posun počítadla čas přepočtu zachová', !!JSON.parse(pamet.get('pripominky_limit/pn/otevrenych')).prepocet);
+  const prepocetPred = JSON.parse(pamet.get('pripominky_limit/pn/otevrenych')).prepocet;
+  const zr = await zrusit({ soubor: D1a.soubor, id: 'PN-1', duvod: 'zkouška D1 posunu počítadla' }, cV);
+  const dokPo = JSON.parse(pamet.get('pripominky_limit/pn/otevrenych'));
+  test('D1: posun počítadla (zrušení → zrcadlo uzavřeno) čas přepočtu zachová', zr.ok && dokPo.prepocet === prepocetPred && dokPo.n === dok.n - 1, [zr.status, dok, dokPo]);
   /* Denní strop: nad ním se seznam nečte ani se starým přepočtem. */
   const den = new Date(PN.PN_HODINY.ted()).toISOString().slice(0, 10);
   const denPred = pamet.get('pripominky_limit/pn/den/' + den);
