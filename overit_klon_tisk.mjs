@@ -69,6 +69,7 @@ const { default: analytikaFn } = await import('./netlify/functions/analytika.mjs
 const { default: slovnikFn } = await import('./netlify/functions/slovnik.mjs');
 const { default: controllingFn } = await import('./netlify/functions/controlling.mjs');
 const { default: pdStavFn } = await import('./netlify/functions/pd_stav.mjs');
+const { default: pdNeprenesFn } = await import('./netlify/functions/pd_neprenes.mjs');   // PN2 #870: seznam „nepřeneseno“ po přihlášení
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -80,7 +81,7 @@ const { default: funkceFn } = await import('./netlify/functions/funkce.mjs');
 const FUNKCE = { '/api/zdravi': zdravi, '/api/funkce': funkceFn, '/api/ja': ja, '/api/prihlaseni': prihlaseni, '/api/odhlaseni': odhlaseni,
   '/api/uzivatele': uzivatele, '/api/program': program, '/api/zakazky': zakazky, '/api/firma': firma,
   '/api/zobrazeni': zobrazeni, '/api/popisy': popisyFn, '/api/zakaznici': zakazniciFn, '/api/pripominky': pripominkyFn, '/api/sablony': sablonyFn,
-  '/api/analytika': analytikaFn, '/api/slovnik': slovnikFn, '/api/controlling': controllingFn, '/api/pd/stav': pdStavFn };
+  '/api/analytika': analytikaFn, '/api/slovnik': slovnikFn, '/api/controlling': controllingFn, '/api/pd/stav': pdStavFn, '/api/pd/neprenes': pdNeprenesFn };
 
 let ok = 0, fail = 0;
 const test = (n, cond, info) => {
@@ -111,6 +112,8 @@ const ADRESA = 'http://127.0.0.1:' + server.address().port;
 const { casLimit, sledujAkce, cekejNaKlid } = require('./nastroje/harness_cekani.js');
 const prohlizec = await chromium.launch({ args: ['--no-sandbox'], timeout: casLimit(12) });   // spuštění prohlížeče (dřív výchozích 180 s)
 const page = await (await prohlizec.newContext()).newPage();
+/* PN2 #870 (O5): první tisk CN bez dealu se ptá „deal doplním později / deal mít nebude“ — tady vždy „později“. */
+await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { window.pnUiO5Zeptej = () => Promise.resolve('pozdeji'); }));
 page.setDefaultTimeout(casLimit(2));       // akce nad prvky (dřív výchozích 30 s Playwrightu)
 page.setDefaultNavigationTimeout(casLimit(4)); // načtení 4 MB stránky je pod zátěží nejpomalejší krok
 const { hlidejHarness } = require('./nastroje/harness_hlidac.js');

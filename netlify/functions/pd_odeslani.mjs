@@ -210,8 +210,10 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   const selhani = async (status, klic, text, podrobnost = '', extra = {}) => {
     const razitko = await zaznamenej((rec, e) => { e[klic] = pdOdeslaniKrok('chyba', text); },
       'Zápis odeslání nabídky do dealu ' + deal + ' se nepovedl (' + ({ pole: 'údaje dealu', soubor: 'soubor' }[klic]) + '): ' + text,
-      { status, pole: extra.pnPole, jinyZakaznik: extra.pnJiny === true, veta: extra.pnVeta });
-    delete extra.pnPole; delete extra.pnJiny; delete extra.pnVeta;
+      /* PN2 #870 (revize Fable 3 N2): odmítnutí kvůli křížení TEST (deal × kalkulace) záznam „nepřeneseno“
+       * nezakládá — dohrát by ho nešlo nikdy, dvojici musí opravit člověk (vazba / číslo). */
+      extra.pnNe === true ? false : { status, pole: extra.pnPole, jinyZakaznik: extra.pnJiny === true, veta: extra.pnVeta });
+    delete extra.pnPole; delete extra.pnJiny; delete extra.pnVeta; delete extra.pnNe;
     return json({ ok: false, stav: 'chyba', chyba: text, ...(podrobnost && podrobnost !== text ? { podrobnost } : {}), razitko, ...extra }, status);
   };
 
@@ -231,7 +233,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   /* KLP3 D1: pravidlo TEST i pro odeslání (deal × kalkulace) — před PATCH i souborem. */
   const parTest = pdParTestZapis(ulozena, dealData, G);
   if (parTest) return akce === 'nahled' ? json({ ok: false, stav: 'parTest', kod: 'parTest', chyba: parTest }, 409)
-    : selhani(409, krokKlic, parTest, '', { kod: 'parTest' });
+    : selhani(409, krokKlic, parTest, '', { kod: 'parTest', pnNe: true });
 
   /* Zastavení platí pro zápis I soubor (revize PO R1): ztracený / smazaný deal,
    * cizí číslo nabídky, první tisk dalšímu zákazníkovi (R4). */

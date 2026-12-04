@@ -34,11 +34,12 @@ let pripominkyRozbite = false;
 let ctiPripominek = 0;          // N1: počet čtení úložiště připomínek
 let padPriZapisuP = false;      // N2: pád mezi zápisem indexu a připomínky
 let pnOdVisi = false;           // N4: čtení program/pn_od neodpovídá
+let seznamuP = 0;               // PN2 D1: počet výpisů celého seznamu připomínek (přepočet na stropu)
 globalThis.__TEST_ULOZISTE = (nazev) => ({
   async cti(k) { if (pnOdVisi && nazev === 'program' && k === 'pn_od') return new Promise(() => {}); if (nazev === 'pripominky') ctiPripominek++; if (pripominkyRozbite && nazev === 'pripominky') throw new Error('úložiště připomínek nedostupné'); return pamet.has(nazev + '/' + k) ? JSON.parse(pamet.get(nazev + '/' + k)) : null; },
   async zapis(k, v) { if (pripominkyRozbite && nazev === 'pripominky') throw new Error('úložiště připomínek nedostupné');
     if (padPriZapisuP && nazev === 'pripominky' && k.startsWith('p/')) { padPriZapisuP = false; throw new Error('pád funkce mezi zápisy'); } pamet.set(nazev + '/' + k, JSON.stringify(v)); },
-  async seznam(prefix) { return [...pamet.keys()].filter(x => x.startsWith(nazev + '/' + (prefix || ''))).map(x => x.slice(nazev.length + 1)); },
+  async seznam(prefix) { if (nazev === 'pripominky' && prefix === 'p/') seznamuP++; return [...pamet.keys()].filter(x => x.startsWith(nazev + '/' + (prefix || ''))).map(x => x.slice(nazev.length + 1)); },
   async smaz(k) { pamet.delete(nazev + '/' + k); },
 });
 globalThis.fetch = async (url) => { throw new Error('síť je v testu zakázaná: ' + url); };
@@ -436,6 +437,102 @@ if (kl.klic) {
     zz = zaznamy(H1.soubor).filter((x) => x.druh === 'prodej');
     test('H: úspěšný zápis prodeje záznam uzavře', w.ok && zz[0] && zz[0].stav === 'dohran', [w, zz]);
   } else test('H: příprava prodeje', false, r);
+}
+
+/* ================= PN2 #870: D1, D2 (dorevize PN1 FABLE 4) ================= */
+{
+  /* D2: kontext PN nedoběhl (čtení pn_od visí) — tisk bez dealu nechá ČEKAJÍCÍ stopu a záznam
+   * založí nejbližší uložení s aktivním PN; „kdo“ je tiskař ze stopy, ne ukládající. */
+  PN.pdNeprenesOdZapomen(); pnOdVisi = true;
+  const D2a = await bezDealuNova(null, cP);
+  const D2b = await bezDealuNova('nikdy', cP);
+  pnOdVisi = false; PN.pdNeprenesOdZapomen();
+  const stopyA = (pnZak(D2a.soubor) || {}).stopy || [];
+  test('D2: kontext nedoběhl → záznam zatím ne, čekající stopa „deal doplním později“ ano', D2a.r.ok && zaznamy(D2a.soubor).length === 0
+    && stopyA.some((x) => x.druh === 'bezDealuPozdeji' && x.ceka === true && x.varianta === D2a.varianta), [D2a.r.ok, pnZak(D2a.soubor)]);
+  test('D2: „zakázka deal mít nebude“ při nedoběhlém kontextu = jen stopa bez čekání', D2b.r.ok
+    && ((pnZak(D2b.soubor) || {}).stopy || []).some((x) => x.druh === 'bezDealuNikdy') && !((pnZak(D2b.soubor) || {}).stopy || []).some((x) => x.ceka), pnZak(D2b.soubor));
+  let r2 = await ulozZnovu(D2a.soubor, cV);
+  let zz2 = zaznamy(D2a.soubor);
+  test('D2: další uložení (vedoucí) s aktivním PN záznam založí — tiskař, ne ukládající', r2.ok && zz2.length === 1 && zz2[0].duvod === 'bezDealu'
+    && zz2[0].druh === 'odeslani' && zz2[0].kdo.email === PETRA && zz2[0].zamekKdy === D2a.zamekKdy, [r2.ok, zz2]);
+  test('D2: stopa po založení záznamu už nečeká a zrcadlo vzniklo', !((pnZak(D2a.soubor) || {}).stopy || []).some((x) => x.ceka) && !!zrcadloZaznamu(D2a.soubor, zz2[0] && zz2[0].id));
+  r2 = await ulozZnovu(D2a.soubor, cP);
+  test('D2: třetí uložení záznam nezdvojí', r2.ok && zaznamy(D2a.soubor).length === 1);
+  r2 = await ulozZnovu(D2b.soubor, cP);
+  test('D2: „nikdy“ ani po obnovení kontextu záznam nezaloží', r2.ok && zaznamy(D2b.soubor).length === 0);
+  /* Deal doplněný dřív, než PN zase běží: stopa čekat přestane, „tisk bez dealu“ nevznikne (platí odvozené). */
+  PN.pdNeprenesOdZapomen(); pnOdVisi = true;
+  const D2c = await bezDealuNova(null, cP);
+  pnOdVisi = false; PN.pdNeprenesOdZapomen();
+  const zc = zakazka(D2c.soubor); zc.pdDealId = '857999'; zapisZakazku(D2c.soubor, zc);
+  r2 = await ulozZnovu(D2c.soubor, cA);
+  test('D2: zakázka mezitím s dealem → záznam „bez dealu“ nevznikne a stopa nečeká', r2.ok
+    && !zaznamy(D2c.soubor).some((x) => x.duvod === 'bezDealu') && !((pnZak(D2c.soubor) || {}).stopy || []).some((x) => x.ceka), [r2.ok, pnZak(D2c.soubor)]);
+  /* Klient čekající stopu nepodvrhne (Drz): ceka z prohlížeče se zahodí. */
+  const D2d = await bezDealuNova('nikdy', cP);
+  r2 = await ulozZnovu(D2d.soubor, cP, (z) => { z.pdNeprenes = { n: 0, zaznamy: [], stopy: [{ druh: 'bezDealuPozdeji', ceka: true, varianta: D2d.varianta,
+    zamekKdy: D2d.zamekKdy, kdo: { email: PETRA, jmeno: 'P' }, kdy: new Date().toISOString() }] }; });
+  r2 = await ulozZnovu(D2d.soubor, cP);
+  test('D2: čekající stopu z prohlížeče server zahodí (žádný záznam)', r2.ok && zaznamy(D2d.soubor).length === 0
+    && !((pnZak(D2d.soubor) || {}).stopy || []).some((x) => x.ceka), pnZak(D2d.soubor));
+
+  /* D1: na stropu 500 se celý seznam připomínek přečte nejvýš jednou za PN_PREPOCET_MS; denní
+   * strop se testuje dřív (nad ním žádný přepočet). */
+  const ted0 = PN.PN_HODINY.ted();
+  pamet.set('pripominky_limit/pn/otevrenych', JSON.stringify({ n: PN.PN_ZRCADEL_OTEVRENYCH, prepocet: new Date(ted0 - MIN).toISOString() }));
+  seznamuP = 0;
+  const D1a = await bezDealuNova(null, cP);
+  test('D1: počítadlo na stropu, přepočet před minutou → bez čtení seznamu, zrcadlo ne (záznam ano)', D1a.r.ok && seznamuP === 0
+    && zaznamy(D1a.soubor).length === 1 && !zrcadloZaznamu(D1a.soubor, 'PN-1'), [seznamuP, zaznamy(D1a.soubor).length]);
+  r2 = await ulozZnovu(D1a.soubor, cP);
+  test('D1: další uložení do 10 min seznam znovu nečte', r2.ok && seznamuP === 0 && !zrcadloZaznamu(D1a.soubor, 'PN-1'), seznamuP);
+  posun += PN.PN_PREPOCET_MS + MIN;
+  r2 = await ulozZnovu(D1a.soubor, cP);
+  const dok = JSON.parse(pamet.get('pripominky_limit/pn/otevrenych'));
+  test('D1: po 10 min jeden přepočet → počítadlo sedí, zrcadlo se dorovná, čas přepočtu uložen', r2.ok && seznamuP === 1
+    && !!zrcadloZaznamu(D1a.soubor, 'PN-1') && dok.n === zrcadla().filter((p) => p.stav === 'nova').length && !!dok.prepocet, [seznamuP, dok]);
+  const prepocetPred = JSON.parse(pamet.get('pripominky_limit/pn/otevrenych')).prepocet;
+  const zr = await zrusit({ soubor: D1a.soubor, id: 'PN-1', duvod: 'zkouška D1 posunu počítadla' }, cV);
+  const dokPo = JSON.parse(pamet.get('pripominky_limit/pn/otevrenych'));
+  test('D1: posun počítadla (zrušení → zrcadlo uzavřeno) čas přepočtu zachová', zr.ok && dokPo.prepocet === prepocetPred && dokPo.n === dok.n - 1, [zr.status, dok, dokPo]);
+  /* Denní strop: nad ním se seznam nečte ani se starým přepočtem. */
+  const den = new Date(PN.PN_HODINY.ted()).toISOString().slice(0, 10);
+  const denPred = pamet.get('pripominky_limit/pn/den/' + den);
+  pamet.set('pripominky_limit/pn/den/' + den, JSON.stringify({ n: PN.PN_ZRCADEL_DEN }));
+  pamet.set('pripominky_limit/pn/otevrenych', JSON.stringify({ n: PN.PN_ZRCADEL_OTEVRENYCH }));
+  seznamuP = 0;
+  const D1b = await bezDealuNova(null, cP);
+  test('D1: denní strop → bez přepočtu a bez zrcadla', D1b.r.ok && seznamuP === 0 && !zrcadloZaznamu(D1b.soubor, 'PN-1') && zaznamy(D1b.soubor).length === 1, seznamuP);
+  if (denPred === undefined) pamet.delete('pripominky_limit/pn/den/' + den); else pamet.set('pripominky_limit/pn/den/' + den, denPred);
+  test('D1: pdNeprenesPrepocetNaRade — bez času / starý / budoucí ano, čerstvý ne',
+    PN.pdNeprenesPrepocetNaRade({}, ted0) && PN.pdNeprenesPrepocetNaRade({ prepocet: new Date(ted0 - PN.PN_PREPOCET_MS).toISOString() }, ted0)
+    && PN.pdNeprenesPrepocetNaRade({ prepocet: new Date(ted0 + 5 * MIN).toISOString() }, ted0)
+    && !PN.pdNeprenesPrepocetNaRade({ prepocet: new Date(ted0 - MIN).toISOString() }, ted0));
+  posun -= PN.PN_PREPOCET_MS + MIN;
+  pamet.set('pripominky_limit/pn/otevrenych', JSON.stringify({ n: zrcadla().filter((p) => p.stav === 'nova').length }));
+}
+
+/* ================= PN2 #870: N2, N3 (revize Fable 3) ================= */
+{
+  /* N2: zápis odmítnutý kvůli křížení TEST (deal TEST × ostrá kalkulace) záznam nezakládá. */
+  const T1 = await odeslanaZakazka();
+  const dealT = D().dealy.find((d) => String(d.id) === String(zakazka(T1.soubor).pdDealId));
+  dealT.title = 'TEST ' + dealT.title;
+  const wt = await odesl({ ...zaklad(T1), akce: 'zapis', otisk: 'a'.repeat(32) }, cP);
+  test('N2: zápis odeslání odmítnutý pravidlem TEST → 409 parTest', wt.status === 409 && wt.kod === 'parTest', [wt.status, wt.kod, wt.chyba]);
+  test('N2: …a záznam „nepřeneseno“ nevznikl', zaznamy(T1.soubor).length === 0, zaznamy(T1.soubor));
+  /* N3: `pn` v rejstříku (GET /api/zakazky) jen vlastníkovi, vedoucímu a administrátorovi. */
+  const rej = async (c) => ((await (await get(zakazky, 'http://x/api/zakazky', c)).json()).rejstrik.zakazky || []);
+  const sPn = (await rej(cA)).find((z) => z.pn && String(z.autor || '').toLowerCase() === PETRA.toLowerCase());
+  test('N3: příprava — zakázka Petry se značkou pn', !!sPn);
+  if (sPn) {
+    const najdi = async (c) => (await rej(c)).find((z) => z.soubor === sPn.soubor);
+    test('N3: vlastník (Petra) značku pn vidí', !!((await najdi(cP)) || {}).pn);
+    test('N3: vedoucí značku pn vidí', !!((await najdi(cV)) || {}).pn);
+    const cizi = await najdi(cC);
+    test('N3: cizí obchodník řádek vidí, značku pn ne', !!cizi && !('pn' in cizi), cizi);
+  }
 }
 
 console.log = puvodniLog;

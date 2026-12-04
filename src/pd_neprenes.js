@@ -14,7 +14,9 @@
  *                pole: [klíče], stav: 'otevreny'|'dohran'|'zrusen',
  *                uzavrel?: { kdo, kdy, pozn } } ],
  *   stopy:   [ { druh: 'nezapisovat'|'bezDealuNikdy'|'bezDealuPozdeji',
- *                varianta, zamekKdy, kdo, kdy } ],      // jen stopa, ne záznam
+ *                varianta, zamekKdy, kdo, kdy, ceka? } ], // jen stopa, ne záznam
+ *                // ceka: true (PN2 D2) = „deal doplním později“ zvolené, když kontext
+ *                // PN nedoběhl — záznam založí nejbližší zápis zakázky s aktivním PN
  *   prepojeno?: { deal, kdy },           // U4: od kdy běží lhůta po přepojení
  *   znacka?: { otevrene, kandidat }      // pro rejstřík (Přehled, seznam)
  * }
@@ -114,7 +116,9 @@ function pdNeprenesStopaNorm(s) {
   if (!s || typeof s !== 'object' || Array.isArray(s) || !PN_STOPY.includes(s.druh)) return null;
   const kdy = _pnIso(s.kdy);
   if (!kdy) return null;
-  return { druh: s.druh, varianta: _pnVar(s.varianta), zamekKdy: _pnIso(s.zamekKdy), kdo: _pnKdo(s.kdo), kdy };
+  const o = { druh: s.druh, varianta: _pnVar(s.varianta), zamekKdy: _pnIso(s.zamekKdy), kdo: _pnKdo(s.kdo), kdy };
+  if (s.ceka === true && s.druh === 'bezDealuPozdeji') o.ceka = true;   // PN2 D2
+  return o;
 }
 function pdNeprenesNorm(x) {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
@@ -228,6 +232,39 @@ function pdNeprenesMaStopu(zak, druh, varianta, zamekKdy) {
   if (!c) return false;
   return c.stopy.some(s => s.druh === druh && (varianta === undefined || s.varianta === (varianta || ''))
     && (zamekKdy === undefined || s.zamekKdy === (_pnIso(zamekKdy) || '')));
+}
+
+/* PN2 D2 (dorevize PN1 FABLE 4): stopa „deal doplním později“ uložená v době, kdy kontext PN
+ * nedoběhl (čtení času nasazení přes mez) — záznam „tisk bez dealu“ nezanikne natrvalo, založí
+ * ho nejbližší zápis zakázky serverem s AKTIVNÍM PN. „Kdo“ je tiskař ze stopy (U2). Stopa přestane
+ * čekat, když: záznam vznikl; zakázka mezitím dostala deal (pak platí „nerozhodnuto“); zámek
+ * varianty se změnil nebo varianta zmizela (zastaralé); záznam téhož klíče už existuje.
+ * Vrací { zalozene: [záznam…], strop }. Volá jen server při zápisu (P2). */
+function pdNeprenesZeStop(zak, ted, ctx) {
+  const vysl = { zalozene: [], strop: 0 };
+  if (!zak || typeof zak !== 'object' || !ctx || ctx.aktivni !== true) return vysl;
+  const c0 = pdNeprenesNorm(zak[PN_POLE]);
+  if (!c0 || !c0.stopy.some(s => s.ceka)) return vysl;
+  const deal = _pnDeal(zak.pdDealId);
+  for (const st of c0.stopy.filter(s => s.ceka)) {
+    const v = (Array.isArray(zak.varianty) ? zak.varianty : []).find(x => x && x.id === st.varianta);
+    const platny = !deal && v && v.zamek && v.zamek.zamceno === true && _pnIso(v.zamek.kdy) === st.zamekKdy;
+    const klic = pdNeprenesKlic({ druh: 'odeslani', varianta: st.varianta, zamekKdy: st.zamekKdy });
+    const c = _pnKontejner(zak);
+    let hotovo = !platny || c.zaznamy.some(z => pdNeprenesKlic(z) === klic);
+    if (!hotovo) {
+      const r = pdNeprenesZaloz(zak, { druh: 'odeslani', duvod: 'bezDealu', varianta: st.varianta, zamekKdy: st.zamekKdy, deal: '',
+        cislo: pdNeprenesCisloVarianty(zak, v), kdo: st.kdo, veta: 'Nabídka vytištěná bez dealu — deal doplní obchodník později.' }, ted);
+      if (r.strop) vysl.strop++;
+      else { hotovo = true; if (r.zaznam && r.novy) vysl.zalozene.push(r.zaznam); }
+    }
+    if (hotovo) {
+      const cc = _pnKontejner(zak);
+      for (const s of cc.stopy) if (s.ceka && s.druh === st.druh && s.varianta === st.varianta && s.zamekKdy === st.zamekKdy) delete s.ceka;
+      _pnUloz(zak, cc);
+    }
+  }
+  return vysl;
 }
 
 /* ---------- pomocné čtení zakázky ---------- */
@@ -383,6 +420,9 @@ function pdNeprenesSrovnej(zak, ted, ctx) {
       _pnUloz(zak, c);
     }
   }
+  /* PN2 D2: čekající stopy „deal doplním později“ → záznam (jen s aktivním PN). */
+  const zs = pdNeprenesZeStop(zak, ted, x);
+  vysl.zalozene.push(...zs.zalozene); vysl.strop += zs.strop;
   const k = pdNeprenesKandidati(zak, ted, x);
   for (const u of k.kandidati) {
     const r = pdNeprenesZaloz(zak, u, ted);
@@ -441,7 +481,7 @@ if (typeof module !== 'undefined') module.exports = {
   PN_POLE, PN_LHUTA_MS, PN_MAX_ZAKAZKA, PN_STOPY_MAX, PN_VETA_MAX, PN_DRUHY, PN_DUVODY, PN_STAVY, PN_STOPY, PN_ODESLANI_TYPY,
   PN_ZRUSENO_ZASTARALE, PN_ZRUSENO_VARIANTA, PN_ZRUSENO_PREPOJENO, PN_ZRUSENO_PRODEJ, PN_ZRUSENO_BEZ_DEALU, PN_ID_TVAR,
   pdNeprenesKlic, pdNeprenesZaznamNorm, pdNeprenesStopaNorm, pdNeprenesNorm, pdNeprenesZaloz, pdNeprenesUzavri,
-  pdNeprenesStopa, pdNeprenesMaStopu, pdNeprenesCisloVarianty, pdNeprenesJenDalsiZakaznik, pdNeprenesKandidati, pdNeprenesZastarale,
+  pdNeprenesStopa, pdNeprenesMaStopu, pdNeprenesZeStop, pdNeprenesCisloVarianty, pdNeprenesJenDalsiZakaznik, pdNeprenesKandidati, pdNeprenesZastarale,
   pdNeprenesSrovnej, pdNeprenesZnackaNastav, pdNeprenesRejstrik, pdNeprenesKandidatPoLhute,
   pdNeprenesDuvodText, pdNeprenesDruhText, pdNeprenesDuvodZeStavu, pdNeprenesPripominkaText,
 };

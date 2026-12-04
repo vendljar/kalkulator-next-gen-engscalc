@@ -7,11 +7,11 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "4145f7d0",
-  "verze": "v4.12.3",
+  "sha": "381cbeee",
+  "verze": "v4.12.4",
   "datum": "4. 12. 2026"
  },
- "test_navic_commitu": 129,
+ "test_navic_commitu": 136,
  "v_testu_ne_v_main": [
   {
    "id": "872",
@@ -287,7 +287,7 @@
  "nehotove_podle_kdo": {
   "J. V.": 30,
   "kolega": 4,
-  "koordinace": 7
+  "koordinace": 6
  },
- "nehotovych": 41
+ "nehotovych": 40
 }

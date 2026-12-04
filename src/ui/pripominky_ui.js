@@ -252,7 +252,9 @@ function pripPanelKresli() {
   const novych = PRIP.moje.filter(p => p.odpovedNova).length;
   const tab = (id, nazev, pocet) => `<button class="${PRIP.zalozka === id ? 'act' : ''}" onclick="pripZalozka('${escJs(id)}')">${esc(nazev)}${pocet ? ` <b class="prip-pocet">${esc(pocet)}</b>` : ''}</button>`;
   let telo;
-  if (PRIP.zalozka === 'moje') {
+  if (PRIP.zalozka === 'pipedrive' && typeof pnUiSeznamHtml === 'function') {
+    telo = `<div id="pn-seznam-fab">${pnUiSeznamHtml()}</div>`;   // PN2 #870
+  } else if (PRIP.zalozka === 'moje') {
     telo = PRIP.moje.length ? PRIP.moje.map(pripKartaAutora).join('')
       : `<div class="note">Zatím jste žádnou připomínku neposlali.</div>`;
   } else if (PRIP.odeslano) {
@@ -313,7 +315,8 @@ function pripPanelKresli() {
     ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   el.innerHTML = `<h2>💬 Připomínka k aplikaci <span class="sp" style="flex:1"></span>
       <button class="mini" onclick="pripPanelZavri()" aria-label="Zavřít">✕</button></h2>
-    <div class="nast-tabs">${tab('nova', 'Nová připomínka')}${tab('moje', 'Moje připomínky', novych)}</div>
+    <div class="nast-tabs">${tab('nova', 'Nová připomínka')}${tab('moje', 'Moje připomínky', novych)}${
+      typeof pnUiPocet === 'function' && (pnUiPocet() || PRIP.zalozka === 'pipedrive') ? tab('pipedrive', '⚠ Pipedrive – nepřeneseno', pnUiPocet()) : ''}</div>
     <div class="body">${telo}</div>`;
   if (fokus) { const t = document.getElementById('prip-text'); if (t) { t.focus(); try { t.setSelectionRange(fokus[0], fokus[1]); } catch (e) {} } }
 }
@@ -718,6 +721,8 @@ function pripSpOtevriZakazku(soubor) {
 
 function pripSpravceTelo() {
   const sp = PRIP.sp;
+  /* PN2 #870: čip „Pipedrive – nepřeneseno“ — vlastní seznam (zrcadla nejsou připomínky obchodníků). */
+  if (sp.filtr === 'pipedrive' && typeof pnUiSeznamHtml === 'function') return `<div id="pn-seznam-sp">${pnUiSeznamHtml()}</div>`;
   const seznam = pripominkyFiltruj(sp.seznam, sp.filtr, sp.zdroj, sp.hledej);
   const radky = seznam.map(p => {
     const t = pripominkaTyp(p.typ) || { ikona: '', nazev: p.typ };
@@ -850,7 +855,8 @@ function nastPripominky() {
   }
   const pocty = pripominkyPocty(sp.seznam, sp.zdroj);
   const cipy = PRIPOMINKA_FILTRY.map(f => `<button class="mini prip-cip-filtr${sp.filtr === f.id ? ' aktivni' : ''}" data-filtr="${esc(f.id)}"
-      onclick="pripSpFiltr('${escJs(f.id)}')">${esc(f.nazev)} <b>${esc(pocty[f.id] || 0)}</b></button>`).join(' ');
+      onclick="pripSpFiltr('${escJs(f.id)}')">${esc(f.nazev)} <b>${esc(pocty[f.id] || 0)}</b></button>`).join(' ')
+    + (typeof pnUiCipHtml === 'function' ? ' ' + pnUiCipHtml(sp.filtr === 'pipedrive', "pripSpFiltr('pipedrive')") : '');   // PN2 #870
   const zdroje = PRIPOMINKA_ZDROJE.map(z => `<option value="${esc(z.id)}" ${sp.zdroj === z.id ? 'selected' : ''}>${esc(z.nazev)}</option>`).join('');
   return `<div class="note">Připomínky obchodníků z tlačítka „Připomínka". Snímek a kontext vidí jen správce. Každý web (ostrý i test) má vlastní
       databázi; zdroj filtru platí pro připomínky v tomto webu (${esc((PRIP.nastaveni && PRIP.nastaveni.zdroj) === 'test' ? 'testovací web' : 'ostrý web')}) a pro čtení koordinací.</div>

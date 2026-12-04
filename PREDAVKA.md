@@ -10,7 +10,7 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 |---|---|---|---|
 | `main` | b044a32 | v2.12.5 | ostrý web; PIPEDRIVE_ZAPIS vypnutý; tag a release vydány |
 | `test` | 4145f7d | v4.12.3 | = integrace; vše z 3. 12. a noci (KLP2/3, PN1, NZ, OP30, MD5, SM8, #862, #863, ZL, MAN); plné kolo 75 BEZ VADY (STAV_KOLO75 70e450b6 na claude/testovani-4), ceny 0 rozdílů |
-| `claude/integrace-16-10` | v4.12.4 | v4.12.4 | + KLP2 v3.12.7, PN1 v3.12.8, NZ v3.12.9, KLP3 v3.12.10, OP30 v4.12.1, MD5 v4.12.2, SM8 v4.12.3, UR2 v4.12.4; `main` je předkem |
+| `claude/integrace-16-10` | v4.12.5 | v4.12.5 | + KLP2 v3.12.7, PN1 v3.12.8, NZ v3.12.9, KLP3 v3.12.10, OP30 v4.12.1, MD5 v4.12.2, SM8 v4.12.3, UR2 v4.12.4, PN2 v4.12.5; `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
@@ -20,7 +20,6 @@ Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradensk�
 Koordinace = session_01TMQ5bLDJuS5k5NWWYy7jLx. Kontext hlídat po KAŽDÉ události (4. 12. 15:30 proběhl souhrn bez předávky — chyba koordinace).
 
 - **MT5** drobnosti a nástroje (session_018mwHQJq7JPHphDf475TCYq), ≈ 18:45: mutace PV S4 (pd_prodej, test_pv_597) nechycená → Actions test 4145f7d0 červené jen v mutace-server 7/8; testy SoD 0:00–1:00 SEČ při TZ=UTC; #871; Schvalování bez TEST (MD5 D1); název dealu; K75-I2 společný seznam očekávaných rozdílů pro main (`ocekavane_main_2026-12-06.txt`).
-- **PN2 #870** okno Nepřeneseno, volba, filtr, Dohrát (session_018mwHQFXkSPyT81gLra927i), ≈ 23:45; podmínka Pipedrive na main (#730).
 - **TESTOVÁNÍ 4** dověřuje naživo OP30, KLP2/3, MD5 409 na dealu „CN-458 TEST K70 s.r.o. -“ (≈ 16:25). K75-I3: webhook u dealu TEST 464 kalkulaci nezaložil.
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
 - Známá vada testů: SoD testy padají 0:00–1:00 SEČ — kolo mimo tuto hodinu (opravuje MT5).

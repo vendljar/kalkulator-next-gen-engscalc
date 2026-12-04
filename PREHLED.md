@@ -8,9 +8,9 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v2.12.5** (`b044a326`, 2. 12. 2026) |
-| testovací web (`test`) | **v4.12.3** (`4145f7d0`, 4. 12. 2026) |
+| testovací web (`test`) | **v4.12.4** (`381cbeee`, 4. 12. 2026) |
 
-Test je proti main napřed o 129 commitů.
+Test je proti main napřed o 136 commitů.
 
 ## V testu, ještě ne v main
 
@@ -65,4 +65,4 @@ K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --ziv
 
 ## Nehotové položky evidence
 
-Celkem 41: J. V. 30, kolega 4, koordinace 7. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 40: J. V. 30, kolega 4, koordinace 6. Výpis: `python3 roadmapa/roadmapa.py --zive`.

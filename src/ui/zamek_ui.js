@@ -575,6 +575,10 @@ function zamekPoTisku(typ, varId, sablona, navic) {
   zamkniVariantu(v, Object.assign({ typ, kdo: zamekKdo(), cislo: zamekCisloPapir(ZAK, v, typ), otisk, vysledek, snimek, zpracovatel, datumNabidky, jazyk,
                       sablona: sablona || null, slovnik: zamekSlovnikTed(), sod: (navic && navic.sod) || null }, komu ? { zakaznik: komu } : {}));
   render();
+  /* PN2 #870 (O5): první tisk cenové nabídky BEZ DEALU — volba „deal doplním později“ /
+   * „zakázka deal mít nebude“ jde v těle prvního uložení zámku (U1); uložení i karta
+   * odeslání proto počkají na odpověď (tisk je už hotový, nic ho nezastaví — P1). */
+  if (prvni && typeof pnUiO5PoTisku === 'function' && pnUiO5PoTisku(v, typ)) return v.zamek;
   const ulozeni = zamekPoTiskuUloz() ? globalThis.ZAMEK_ULOZ_SLIB : null;
   /* PO #116: první zámek cenovou nabídkou = odeslání — karta „Odeslání do
    * Pipedrive“ po uložení zámku ukáže, co se zapíše (tisk nikdy neblokuje). */

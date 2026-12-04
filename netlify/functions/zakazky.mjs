@@ -51,7 +51,12 @@ export default async (req) => {
     if (!soubor) {
       const rejstrik = await s.cti('_rejstrik');
       const r = rejstrik || { schema: 1, zakazky: [] };
-      if (!testVidi && Array.isArray(r.zakazky)) return json({ ok: true, rejstrik: { ...r, zakazky: r.zakazky.filter((z) => !G.cdRejstrikTest(z)) } });
+      /* PN2 #870 (revize Fable 3 N3): značku „Pipedrive – nepřeneseno“ (`pn`) vidí jen vlastník zakázky,
+       * vedoucí a administrátor (P6) — ostatním se z řádku rejstříku vyjme. */
+      const vedeni = ['Administrátor', 'Vedoucí', 'Vedoucí obchodu'].includes(relace.role);
+      const ja = String(relace.email || '').trim().toLowerCase();
+      const pnJen = (z) => (z && z.pn && !vedeni && String(z.autor || '').trim().toLowerCase() !== ja ? (({ pn, ...o }) => o)(z) : z);
+      if (Array.isArray(r.zakazky)) return json({ ok: true, rejstrik: { ...r, zakazky: r.zakazky.filter((z) => testVidi || !G.cdRejstrikTest(z)).map(pnJen) } });
       return json({ ok: true, rejstrik: r });
     }
     if (!klicZAdresyPlatny(soubor)) return json({ ok: false, chyba: 'Neplatné jméno zakázky.' }, 400);   // SEC-I4
