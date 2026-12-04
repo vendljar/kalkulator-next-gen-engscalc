@@ -6,8 +6,10 @@
   - main `/api/zdravi` **2.12.5** = `origin/main` **b044a326**.
 - **Účty:** tester na testu (Administrátor), obchodník testu (`KNG_TEST_OBCHODNIK_*`), main jen čtení. Účet vedoucího sezení nemá.
 - **Souhlas se zápisy na test:** J. V. přímo v tomto sezení 25. 11. („souhlasím vždy a v jakémkoliv rozsahu; ve jméně nabídky vždy TEST“).
-- **Použité dealy Pipedrive:** **464** „CN-464 TEST K70 s.r.o. -“ (založen tímto sezením 4. 12. 02:33 UTC, organizace TEST K70 s.r.o.).
-  Nastavena pole Typ zakázky = Realizace a Vygenerovat nabídku = Ano. Jiné dealy jsem jen četl.
+- **Použité dealy Pipedrive:**
+  - **464** „CN-464 TEST K70 s.r.o. -“: založen tímto sezením 4. 12. 02:33 UTC, organizace TEST K70 s.r.o. Pole Typ zakázky = Realizace a Vygenerovat nabídku = Ano. Pak zápis odeslání 9989 (údaje, hodnota, poznámky, fáze, Word; jeden Word smazán OP30).
+  - **460** „CN-460 TEST K70 s.r.o. -“: navázána 9989, zápis odmítnut (deal patří 9997), 9989 pak přepojena na 464. Deal 460 nezměněn.
+  - Ostatní jen čtení.
 - **Průběh:** sezení se mezi 02:35 a 14:30 UTC restartovalo (worker). Proto výsledek po termínu 8:00 a část Pipedrive NEOVĚŘENA.
 - **Bez cen a osobních údajů.** Exporty jen ve scratchpadu. Mutace jsem nespouštěl (Actions).
 
@@ -26,9 +28,9 @@
 | SM8 #864 mez marže | OK (obchodník + administrátor), vedoucí NEOVĚŘENO | Mez na testu už byla **8 %** (ceník v12 z 25. 11.), nic jsem neměnil a nevracel. Obchodník (TEST - 2026 - OPR - CN - 9988): „bez schválení max. 3 %“ (menší ze stropu role a meze, revize R4); 2 % auto; 5 % a 9 % čeká; 15 % „pod mezí marže – rozhodne vedoucí nebo administrátor“; 40 % „ztráta – smí jen administrátor“ = zamítnuto; obchodník nemá tlačítko Schválit. Administrátor: 15 % pod mezí schválil (schválení nese roli Administrátor); 40 % = automaticky s červeným „Ztráta: − … Kč (marže −33,3 %)“ a upozorněním v kontrolách před tiskem (ztrátu jsem neuložil). Po schválení zvýšení slevy → „pod mezí, čeká“. Pokles marže po schválení beze změny procenta jsem naživo nevyvolal (kryje `test_schvalovani` +46). Vedoucí bez účtu; náhled role nemá co rozhodovat. |
 | PN1 #857 „Pipedrive – nepřeneseno“ | OK | Tisk 9985 bez dealu: u zakázky záznam PN-1 (odeslání, bezDealu, otevřený, „Nabídka vytištěná bez dealu — deal doplní obchodník později.“) a připomínka typu pipedrive „Pipedrive – nepřeneseno PN-1 …, bez dealu“. |
 | MD5 #868 kalkulace TEST na testu vidí všichni | OK | Obchodník i administrátor: 546 zakázek, z toho 375 TEST; obchodník otevře cizí TEST (9985) = 200. |
-| KLP2/KLP3 číslo z dealu, pravidlo TEST | **NEOVĚŘENO naživo** | Deal 464 (TEST): po nastavení „Vygenerovat nabídku = Ano“ (14:33 UTC) webhook **kalkulaci nezaložil** na testu ani na main (rejstříky do 14:40 bez 464); Pipedrive jen doplnil CN „CN-464“. Spouštěč webhooku (automatizace Pipedrive) jsem neviděl → K75-I3. Číslo z dealu a pravidlo TEST kryjí sady automatu (`test_850_cislo_deal`, `test_klp3_*`, `overit_850_cislo_deal`, `overit_klp2_ridici`) — zelené. |
-| MD5 #866 druhá kalkulace na deal → 409 | NEOVĚŘENO naživo | bez kalkulace z webhooku; kryje `netlify/test_*` MD5 (zelené) |
-| OP30 #853 oprava do 30 min, smazání starého Wordu na dealu TEST | **NEOVĚŘENO** | vyžaduje kalkulaci navázanou na deal TEST (viz výše); první skutečné DELETE se **neprovedlo**. Kryje `netlify/test_op30_oprava.mjs` (zelené). |
+| KLP2/KLP3 číslo z dealu, pravidlo TEST | OK (pravidlo TEST, obsazený deal), webhook NEOVĚŘEN | Náhled navázání CN-432 (bez TEST-) na deal TEST 464 odmítnut: „Tady jde pracovat jen s dealem TEST … a kalkulací TEST (číslo TEST-…). Nic se nezměnilo.“ 9988 na deal 464 obsazený 9989: odmítnuto s návodem. Zápis odeslání do dealu 460 s cizím CN „… 9997“: odmítnut („Deal patří nabídce … — odeslání se do něj nezapíše“). Webhook „Vygenerovat nabídku = Ano“ nastavený přes API kalkulaci nezaložil (K75-I3) — číslo z dealu kryjí sady automatu. |
+| MD5 #866 druhá kalkulace na deal → 409 | **OK** | Kopie 9989 (deal 464) s číslem 9990 jako nový záznam: **409 `dealObsazeny`** „Neuloženo: deal 464 už drží kalkulace „TEST - 2026 - OPR - CN - 9989“ …“. |
+| OP30 #853 oprava do 30 min, smazání starého Wordu | **OK** (403 obchodníka po lhůtě: viz doplněk) | 9989 (autor tester, deal 464): pruh „🕒 Opravit nabídku — zbývá N min“, oprava v lhůtě 2× prošla, nový tisk. Karta odeslání: „starý Word kalkulátoru CN_TEST_…_9989_2026-12-04.docx se pak smaže“; po zápisu „Word nabídky přiložen … Starý Word smazán z dealu (…)“ — deal 464 má dál **1 soubor** (první skutečné DELETE, jen deal TEST). Obchodník (autor 9988): oprava v lhůtě uložena se záznamem `op30: true`. Administrátor po lhůtě (9985): klient „lhůta 30 minut od prvního tisku uplynula“, vynucené odemčení server uloží jako **běžné odemčení administrátorem** (příznak op30 zahozen, B3) — správně. |
 
 ## Nálezy
 
@@ -47,4 +49,5 @@
   - **TEST - 2026 - OVP - CN - 9987**: odeslaná PROJ.
   - Z dřívějška: 9974, 9975, 9977.
   - Zakázky 9986 (NZ volby) a 9976 jsem neukládal.
-- **Pipedrive:** deal **464** „CN-464 TEST K70 s.r.o. -“ (pole Typ zakázky, Vygenerovat nabídku, CN).
+- **Na testu navíc:** **TEST - 2026 - OPR - CN - 9989** (odeslaná, deal 464, odemčení OP30). 9985 je teď **odemčená** administrátorem (zkouška po lhůtě). 9988 vytištěná obchodníkem a opravená v lhůtě.
+- **Pipedrive:** deal **464** (CN „TEST - 2026 - OPR - CN - 9989“, hodnota, 3 poznámky, 1 Word, fáze). Deal 460 beze změny.
