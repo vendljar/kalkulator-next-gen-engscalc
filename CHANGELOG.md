@@ -30,6 +30,23 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
   `test_mutace.mjs`, `test_nav_a_navazani.mjs`, `test_c5_test_sada.mjs`, `test_665_vypracoval.mjs`, `test_vz_t1_server.mjs`,
   `test_nav_bc.mjs` (kalkulace TEST na ostrém webu ukládá administrátor; svěřené MD5-3). Mutace [MD5] server 15.
 
+## v4.12.1 — OP30 #853 — oprava vytištěné nabídky do 30 min, větev claude/op30-oprava-tisku
+
+- **Oprava odeslané nabídky autorem (J. V. 1. 12. 2026, cesta B):** zámek vzniká dál hned při tisku. Autor zakázky ji
+  smí sám odemknout do 30 minut od PRVNÍHO tisku (čas serveru), opakovaně, ale jen v té lhůtě; nový tisk lhůtu
+  neprodlouží. Nikdy u prodané nabídky ani po tisku SoD. Číslo nabídky zůstává stejné. Pruh **Opravit nabídku —
+  zbývá N min** u odeslané nabídky s varováním „Pokud už nabídka odešla zákazníkovi, vytvořte novou variantu.“
+  Odemčení se hned uloží; server ho odmítne po lhůtě, cizímu obchodníkovi, vedoucímu, bez důvodu nebo u prodané / SoD.
+- **Stopa `odemceni[]`** (kdo, kdy, důvod, `op30`, začátek lhůty, kopie zámku) — píše server, i u odemčení administrátorem.
+- **Pipedrive po novém tisku:** karta odeslání znovu nabídne náhled (dnes / nově) a nový Word; poznámka k dealu dostane
+  řádek „Opraveno v lhůtě 30 min po prvním tisku“; po přiložení nového Wordu se smaže JEN starý Word, který přiložil
+  kalkulátor (uložené id, ověřený deal, název a velikost) — nová mez B290 ke schválení J. V. Cizí soubory zůstávají.
+- **Revize FABLE 4:** variantu odemčenou opravou smaže / přejmenuje (nové id) jen administrátor (R1); oprava se zapisuje
+  do protokolu zakázky; číslo se nezmění ani v témže uložení jako nový tisk (R2); Word převzatý podle názvu se nemaže
+  a za nový se nepovažuje (R3); smazání po přechodné chybě jde zopakovat (R4); náhled neslibuje smazání ponechaného (R5).
+- Testy `netlify/test_op30_oprava.mjs` (simulátor), `src/test_op30_zamek.js`; mutace [OP30].
+  Dotisk starých nabídek beze změny.
+
 ## v3.12.10 — KLP3 — pravidlo TEST po dorevizi KLP2 (D1–D5), větev claude/klp3-test-pravidlo
 
 - **D2 (blokující):** deal TEST se pozná i podle skutečného názvu z automatizace „CN-<id> TEST …“ — po volitelné

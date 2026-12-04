@@ -153,12 +153,28 @@ async function odeslPdPriloz(v, ticho) {
   if (!blob) return '';
   try {
     const o = await onlineApi('/api/pd/odeslani', Object.assign(odeslPdTelo(v, 'soubor'), { zdroje: undefined, obsah: await odeslPdBase64(blob) }));
-    return o.uz ? 'Soubor nabídky už u dealu je.' : 'Word nabídky přiložen k dealu (' + (o.nazev || '') + ').';
+    return (o.uz ? 'Soubor nabídky už u dealu je.' : 'Word nabídky přiložen k dealu (' + (o.nazev || '') + ').') + odeslPdStareText(o.stareWordy);
   } catch (e) {
     const t = 'Word se k dealu nepřiložil: ' + ((e && e.message) || String(e));
     if (!ticho) throw new Error(t);
     return t;
   }
+}
+
+/* OP30 #853: výsledek mazání starého Wordu kalkulátoru po opravě v lhůtě. */
+function odeslPdStareText(x) {
+  if (!x) return '';
+  const t = [];
+  if (Array.isArray(x.smazano) && x.smazano.length) t.push('Starý Word smazán z dealu (' + x.smazano.join(', ') + ').');
+  (Array.isArray(x.nesmazano) ? x.nesmazano : []).forEach(n => t.push('Starý Word ' + (n.nazev || '') + ' zůstal u dealu: ' + (n.duvod || '') + ' — zkontrolujte ho v Pipedrive.'));
+  return t.length ? ' ' + t.join(' ') : '';
+}
+function odeslPdOp30Html(d) {
+  const o = d && d.op30;
+  if (!o) return '';
+  const w = Array.isArray(o.smazatWord) && o.smazatWord.length
+    ? ' Po přiložení nového Wordu se smaže starý Word, který k dealu přiložil kalkulátor: ' + o.smazatWord.join(', ') + '.' : '';
+  return `<div class="note" id="odeslPdOp30"><b>Nabídka opravená v lhůtě 30 min</b> — poznámka k dealu to uvede.${esc(w)}</div>`;
 }
 
 async function odeslPdZapis() {
@@ -169,6 +185,7 @@ async function odeslPdZapis() {
   const otazka = 'Zapsat odeslání nabídky ' + (d.cislo || '') + ' do dealu ' + d.deal.id + ' v Pipedrive?\n\n'
     + (posle.length ? posle.join('\n') : 'Údaje dealu už odpovídají — změní se jen poznámka.')
     + '\n\nK dealu se zapíše poznámka se souhrnem nabídky' + (odeslPdBlob(v) ? ' a přiloží se vygenerovaný Word' : '')
+    + (d.op30 && d.op30.smazatWord && d.op30.smazatWord.length && odeslPdBlob(v) ? ' (starý Word kalkulátoru ' + d.op30.smazatWord.join(', ') + ' se pak smaže)' : '')
     + '. Stav dealu se nemění; fáze se posouvá jen dopředu.';
   if (!await potvrd(otazka, { nadpis: 'Odeslání nabídky do Pipedrive', ano: 'Zapsat', ne: 'Nezapisovat' })) return;
   ODESL_PD.nacita = true; render();
@@ -335,26 +352,29 @@ function odeslPdKarta() {
   if (jiny) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta">${hlava}<div class="note" id="odeslPdJiny">Nabídka odešla dalšímu zákazníkovi (${esc(jiny)}) — deal vede řídící zákazník, do Pipedrive se nic nezapisuje.</div></div>`;
   if (!ZAK.pdDealId || !odeslPdMuze()) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta">${hlava}${fazeBlok}${info}</div>`;
   const d = ODESL_PD.data;
-  const souborBtn = odeslPdBlob(v) && rec && rec.pole && rec.pole.stav === 'zapsano' && !(rec.soubor && rec.soubor.stav === 'zapsano')
-    ? ` <button class="mini" id="odeslPdPriloz" onclick="odeslPdPrilozUI()" ${ODESL_PD.nacita ? 'disabled' : ''}>Přiložit Word k dealu</button>` : '';
+  /* OP30 revize R4: smazání starého Wordu, které selhalo, jde zopakovat (týž krok „soubor“). */
+  const stareChyba = !!(rec && Array.isArray(rec.predchozi) && rec.predchozi.some(p => p && p.stav === 'chyba'));
+  const prilozit = rec && rec.pole && rec.pole.stav === 'zapsano' && !(rec.soubor && rec.soubor.stav === 'zapsano');
+  const souborBtn = odeslPdBlob(v) && (prilozit || (stareChyba && rec.soubor && rec.soubor.stav === 'zapsano'))
+    ? ` <button class="mini" id="odeslPdPriloz" onclick="odeslPdPrilozUI()" ${ODESL_PD.nacita ? 'disabled' : ''}>${prilozit ? 'Přiložit Word k dealu' : 'Smazat starý Word znovu'}</button>` : '';
   const btnNahled = `<button class="mini" id="odeslPdNahled" onclick="odeslPdNahledUI(0)" ${ODESL_PD.nacita ? 'disabled' : ''}>${ODESL_PD.nacita ? '⏳ Pracuji…'
     : d ? 'Načíst znovu' : rec && rec.pole && rec.pole.stav === 'zapsano' ? 'Porovnat s Pipedrive znovu' : rec ? 'Zkusit zápis znovu' : 'Ukázat, co se zapíše do Pipedrive'}</button>`;
   if (!d) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta"><span>${hlava}${fazeBlok}${info}${chybaBlok}</span><span class="sp"></span>${btnNahled}${souborBtn}</div>`;
   const nelze = d.zastaveno ? 'Zápis se neprovede: ' + d.zastaveno : !d.zapisPovolen ? 'Zápis do Pipedrive je na serveru vypnutý (PIPEDRIVE_ZAPIS) — nic se neodešle.' : '';
   return `<div class="zamek-odeslpd prod-karta" id="odeslPdKarta">${hlava}${fazeBlok}
     <div class="note">Deal ${esc(d.deal.id)} „${esc(d.deal.nazev)}“ · ${esc((typeof PDN_REZIM !== 'undefined' && PDN_REZIM[d.rezim]) || d.rezim || '')}.
-      Zapíšou se jen pole označená „zapíše se“; nic se nemaže.</div>
+      Zapíšou se jen pole označená „zapíše se“; ${d.op30 && d.op30.smazatWord && d.op30.smazatWord.length ? 'smaže se jen starý Word, který přiložil kalkulátor.' : 'nic se nemaže.'}</div>
     ${d.rezim === 'simulator' ? '<div class="note" style="color:var(--red, #c0392b)"><b>SIMULÁTOR PIPEDRIVE</b> — smyšlená data.</div>' : ''}
     ${nelze ? `<div class="note" id="odeslPdNelze" style="color:var(--red, #c0392b)"><b>${esc(nelze)}</b></div>` : ''}${info}${chybaBlok}
     ${d.neRidici ? `<div class="note" id="odeslPdNeRidici">Odeslaná varianta není řídící — deal ukazuje řídící variantu
       ${esc(d.neRidici.ridici.cislo || d.neRidici.ridici.nazev || '')}; zapíše se jen poznámka.${d.neRidici.prodana ? '' : `
       <button class="mini" id="odeslPdNastavitRidici" onclick="odeslPdNahledUI(1)" ${ODESL_PD.nacita ? 'disabled' : ''}>Nastavit jako řídící a zapsat</button>`}</div>` : ''}
-    ${odeslPdTabulka(d)}${pdMenaPotvrzeniHtml(d, 'odeslPdMena', 'odeslPdMena')}
+    ${odeslPdOp30Html(d)}${odeslPdTabulka(d)}${pdMenaPotvrzeniHtml(d, 'odeslPdMena', 'odeslPdMena')}
     <div class="btns" style="margin:6px 0"><button class="primary" id="odeslPdZapsat" onclick="odeslPdZapis()" ${nelze || ODESL_PD.nacita || pdMenaBlokuje(d) ? 'disabled' : ''}>Potvrdit a zapsat do Pipedrive</button>
       ${btnNahled}${souborBtn}</div></div>`;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ODESL_PD, ODESL_PD_TYPY, odeslPdSoubor, odeslPdBlob, odeslPdPoZamku, odeslPdKarta, odeslPdOdeslana, odeslPdNahled, odeslPdNahledUI, odeslPdRidiciVolba, odeslPdNeRidici, odeslPdZapis, odeslPdPrilozUI, odeslPdBase64, odeslPdJinyZakaznik, pdMenaPotvrzeniHtml, pdMenaBlokuje, pdMenaTelo, odeslPdMena,
+  module.exports = { odeslPdStareText, odeslPdOp30Html, ODESL_PD, ODESL_PD_TYPY, odeslPdSoubor, odeslPdBlob, odeslPdPoZamku, odeslPdKarta, odeslPdOdeslana, odeslPdNahled, odeslPdNahledUI, odeslPdRidiciVolba, odeslPdNeRidici, odeslPdZapis, odeslPdPrilozUI, odeslPdBase64, odeslPdJinyZakaznik, pdMenaPotvrzeniHtml, pdMenaBlokuje, pdMenaTelo, odeslPdMena,
     ODESL_PD_OVER, ODESL_PD_OVER_POKUSU, odeslPdOverPlanuj, odeslPdOver, odeslPdOverUI, odeslPdFaze };
 }

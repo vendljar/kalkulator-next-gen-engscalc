@@ -1366,23 +1366,115 @@ function zamekNesouhlasiText(cislo, ov) {
 /* Odemknutí je výjimka, ne běžný krok: smí ho udělat jen správce a musí
  * uvést důvod. Původní zámek se neztrácí – uloží se do historie odemčení,
  * aby zůstalo dohledatelné, co a kdy bylo odesláno. */
+/* OP30 (#853, J. V. 1. 12. 2026): `opts.op30` = oprava autorem v lhůtě 30 min
+ * od prvního tisku (op30Posud). Záznam nese `op30: true`; kdo/kdy, kopii zámku
+ * a začátek lhůty přepíše server (zakazka_kontrola.mjs). */
 function odemkniVariantu(v, opts) {
   opts = opts || {};
   if (!v) return { ok: false, duvod: 'varianta neexistuje' };
   if (!variantaUzamcena(v)) return { ok: false, duvod: 'varianta není zamčená' };
-  if (!opts.jeAdmin) return { ok: false, duvod: 'odemknout smí jen správce' };
+  if (!opts.jeAdmin && !opts.op30) return { ok: false, duvod: 'odemknout smí jen správce' };
   const duvod = String(opts.duvod || '').trim();
   if (!duvod) return { ok: false, duvod: 'bez uvedení důvodu odemknout nelze' };
 
   if (!Array.isArray(v.odemceni)) v.odemceni = [];
-  v.odemceni.push({
+  const zaznam = {
     kdy: opts.kdy || new Date().toISOString(),
     kdo: opts.kdo || '',
     duvod,
     zamek: v.zamek,
-  });
+  };
+  if (opts.op30) zaznam.op30 = true;
+  v.odemceni.push(zaznam);
   v.zamek = null;
   return { ok: true, duvod: '' };
+}
+
+/* ---------- OP30 — OPRAVA VYTIŠTĚNÉ NABÍDKY DO 30 MIN (#853) ----------
+ *
+ * J. V. 1. 12. 2026 (cesta B): zámek vzniká dál hned při tisku. AUTOR zakázky
+ * smí odeslanou variantu sám odemknout do 30 minut od PRVNÍHO tisku — čas
+ * určuje server (`zamek.prijato`, razítko K40-S1), ne prohlížeč. Odemykat smí
+ * opakovaně, ale jen v té lhůtě; nový tisk lhůtu neprodlužuje (začátek =
+ * nejstarší `prijato` přes aktuální zámek i zámky v historii odemčení).
+ * Nikdy u prodané nabídky (varianta ani zakázka) ani po tisku SoD (v kterémkoli
+ * zámku varianty). Číslo nabídky zůstává stejné (op30CisloZmena).
+ * Zámek bez `prijato` (starší, obnova ze souboru) = lhůta neplatí — odemkne jen
+ * administrátor (B3). Server volá s časem serveru; obrazovka jen ukazuje zbytek. */
+const OP30_LHUTA_MS = 30 * 60 * 1000;
+const OP30_VAROVANI = 'Pokud už nabídka odešla zákazníkovi, vytvořte novou variantu.';
+
+function op30Cas(x) {
+  if (typeof x !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x)) return NaN;
+  const t = Date.parse(x);
+  return Number.isFinite(t) ? t : NaN;
+}
+/* Zámky varianty: aktuální + zámky uložené v historii odemčení. */
+function op30Zamky(v) {
+  const z = [];
+  if (v && v.zamek && typeof v.zamek === 'object') z.push(v.zamek);
+  ((v && Array.isArray(v.odemceni)) ? v.odemceni : []).forEach(o => {
+    if (o && o.zamek && typeof o.zamek === 'object') z.push(o.zamek);
+  });
+  return z;
+}
+/* Začátek lhůty (ms) = nejstarší `prijato`; kterýkoli zámek bez platného
+ * `prijato` (pořízený před K40-S1 nebo ze souboru) → NaN (lhůta neplatí). */
+function op30LhutaOd(v) {
+  const zamky = op30Zamky(v);
+  if (!zamky.length) return NaN;
+  let min = Infinity;
+  for (const z of zamky) {
+    const t = op30Cas(z.prijato);
+    if (!Number.isFinite(t)) return NaN;
+    if (t < min) min = t;
+  }
+  return min;
+}
+function op30SodVytistena(v) {
+  return op30Zamky(v).some(z => [z.typ].concat((Array.isArray(z.tisky) ? z.tisky : []).map(t => t && t.typ))
+    .some(t => ZAMEK_KRYCI_SMLOUVY.indexOf(t) >= 0));
+}
+/* Smí `ja` (relace / ONLINE_STAV.ja) variantu `v` zakázky `zak` odemknout
+ * k opravě? `tedMs` = čas (server: Date.now()). → { smi, duvod, zbyvaMs, lhutaOd } */
+function op30Posud(zak, v, ja, tedMs) {
+  const ne = (duvod) => ({ smi: false, duvod, zbyvaMs: 0, lhutaOd: '' });
+  if (!v || !variantaUzamcena(v)) return ne('varianta není odeslaná (zamčená)');
+  if (variantaProdana(v) || (typeof prodStav === 'function' && prodStav(zak)))
+    return ne('prodaná nabídka se k opravě neodemyká — pokračujte novou variantou');
+  if (op30SodVytistena(v)) return ne('po tisku smlouvy o dílo se nabídka k opravě neodemyká — pokračujte novou variantou');
+  const autor = String((zak && zak.autor) || '').trim().toLowerCase();
+  const email = String((ja && ja.email) || '').trim().toLowerCase();
+  if (!autor || !email || autor !== email) return ne('opravit odeslanou nabídku v lhůtě 30 minut smí jen její autor');
+  const od = op30LhutaOd(v);
+  if (!Number.isFinite(od)) return ne('u této nabídky server čas prvního tisku nezná — opravu v lhůtě nelze použít');
+  const ted = Number(tedMs);
+  if (!Number.isFinite(ted)) return ne('čas není známý');
+  const zbyva = od + OP30_LHUTA_MS - ted;
+  if (zbyva <= 0) return ne('lhůta 30 minut od prvního tisku uplynula — pokračujte novou variantou');
+  return { smi: true, duvod: '', zbyvaMs: Math.min(zbyva, OP30_LHUTA_MS), lhutaOd: new Date(od).toISOString() };
+}
+/* Poslední odemčení varianty je oprava OP30 (záznam s op30 od serveru)? */
+function op30Posledni(v) {
+  const o = (v && Array.isArray(v.odemceni) && v.odemceni.length) ? v.odemceni[v.odemceni.length - 1] : null;
+  return (o && typeof o === 'object' && o.op30 === true) ? o : null;
+}
+/* Číslo zůstává stejné: varianta odemčená k opravě (OP30) a dosud nezamčená
+ * nesmí dostat jiné číslo z papíru, než neslo odemčené odeslání. '' = v pořádku. */
+function op30CisloZmena(zak, v) {
+  if (!v || variantaUzamcena(v)) return '';
+  const o = op30Posledni(v);
+  const z = o && o.zamek;
+  if (!z || z.cisloPapir !== true || !z.cislo) return '';
+  if (zamekCisloSedi(zak, Object.assign({}, v, { zamek: z }))) return '';
+  const ted = String(zamekCisloPapir(zak, v, z.typ) || '');
+  return ted === String(z.cislo) ? ''
+    : 'nabídka ' + z.cislo + ' je odemčená k opravě v lhůtě 30 minut — číslo nabídky zůstává stejné (teď ' + (ted || 'prázdné') + ')';
+}
+/* Zbývající čas lhůty pro obrazovku: „12 min“, pod minutu „méně než minuta“. */
+function op30ZbyvaText(ms) {
+  const m = Math.floor(Math.max(0, Number(ms) || 0) / 60000);
+  return m >= 1 ? m + ' min' : 'méně než minuta';
 }
 
 /* ---------- otisk odeslaných částek ----------------------------------- */
@@ -1730,6 +1822,7 @@ if (typeof module !== 'undefined')
                      PRIPONY_SCHEMA, variantaPriponaVZakazce, zamekCisloZakladSedi,
                      klonujVariantu, zamekInfo, variantaUzamcena,
                      variantaEditovatelna, zamkniVariantu, odemkniVariantu, zamekKdyProblem,
+                     OP30_LHUTA_MS, OP30_VAROVANI, op30LhutaOd, op30SodVytistena, op30Posud, op30Posledni, op30CisloZmena, op30ZbyvaText,
                      ZAMEK_OTISK_POLE, zamekOtisk, zamekOtiskZPorovnani,
                      zajistiZamek, ZAMEK_KRYCI_SMLOUVY, zamekTiskyTypy, zamekKryciOtevreny, zamekPrvniSmlouva,
                      zamekKryciPoleVNabidce, zamekKryciPoleVolne, zamekKryciPolePlnaMoc, zamekDataPorovnani, zamekJsonKanon, zamekDataRozdilCesta,

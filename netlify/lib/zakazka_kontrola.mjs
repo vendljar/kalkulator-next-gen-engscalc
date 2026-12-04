@@ -37,6 +37,8 @@
  * ============================================================ */
 
 export const ZAKAZKA_MAX_B = 4 * 1024 * 1024;
+/* OP30 #853 (revize R1): „kde“ záznamu protokolu o opravě v lhůtě 30 min. */
+export const OP30_PROTOKOL_KDE = 'Oprava v lhůtě 30 min';
 
 /* HLÁŠKA PŘI PŘEKROČENÍ STROPU (K4-N18, dávka O9 21. 10. 2026). Od K3-N2 nese
  * každá zamčená varianta snímek podmínek (a od A1 celý výsledek) — zakázka
@@ -650,21 +652,74 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
     return odmitni(409, 'odemčení odeslané nabídky, které v databázi není, se ze souboru neobnovuje '
       + '(soubor zálohy jde upravit, razítko odemčení z něj není doklad) — obnovte zakázku ze serverového otisku');
 
+  /* Dorevize OP30 D2: záznamy protokolu o opravě v lhůtě píše jen server — z těla
+   * požadavku se zahodí (podvržené i přepsané) a vrací se z uložené verze (níž). */
+  if (!obnova && zak && Array.isArray(zak.protokol))
+    zak.protokol = zak.protokol.filter(x => !(x && typeof x === 'object' && x.kde === OP30_PROTOKOL_KDE));
+
   if (stara) {
     /* Odemčení odeslané nabídky smí jen administrátor (B3); razítko kdo/kdy
      * píše server z relace — v obnově z otisku zůstává razítko ze zálohy
      * (doklad), obnova ze souboru sem s novým odemčením nedojde (B98). */
+    /* OP30 (#853, J. V. 1. 12. 2026): AUTOR smí odeslanou variantu sám odemknout
+     * k opravě do 30 min od PRVNÍHO tisku — čas serveru (op30Posud nad ULOŽENOU
+     * variantou: nejstarší `zamek.prijato`), nikdy prodanou ani po tisku SoD,
+     * jen jedno odemčení najednou, s důvodem. Záznam dostane od serveru kdo/kdy,
+     * `op30`, `lhutaOd` a kopii ULOŽENÉHO zámku (klientské `prijato` ani
+     * „op30“ se nepřebírá). Administrátor odemyká dál kdykoli (B3). */
     const odemcene = ULO.uloOdemceniPribylo(stara, zak);
     if (odemcene.length) {
-      if (relace.role !== 'Administrátor')
-        return odmitni(403, 'Odemknout odeslanou (uzamčenou) nabídku smí jen '
-          + 'administrátor. Pokračujte klonem varianty.');
-      if (!obnova) for (const v of odemcene) {
+      const G = globalThis;
+      const tedMs = Date.now();
+      for (const v of odemcene) {
+        const sv = (stara.varianty || []).find(x => x && x.id === v.id) || null;
+        const pribylo = v.odemceni.length - (sv && Array.isArray(sv.odemceni) ? sv.odemceni.length : 0);
         const posledni = v.odemceni[v.odemceni.length - 1];
-        if (posledni && typeof posledni === 'object') {
-          posledni.kdo = razitkoKdo(relace);   // B95
-          posledni.kdy = new Date().toISOString();
+        const chceOp30 = !!posledni && typeof posledni === 'object' && posledni.op30 === true;
+        const posud = (sv && typeof G.op30Posud === 'function') ? G.op30Posud(stara, sv, relace, tedMs)
+          : { smi: false, duvod: 'varianta není odeslaná (zamčená)' };
+        if (relace.role !== 'Administrátor') {
+          if (!chceOp30)
+            return odmitni(403, 'Odemknout odeslanou (uzamčenou) nabídku smí jen '
+              + 'administrátor. Pokračujte klonem varianty.');
+          if (pribylo !== 1 || !posledni || typeof posledni !== 'object')
+            return odmitni(403, 'Neuloženo: odeslanou nabídku jde k opravě odemknout jen jednou najednou.');
+          if (!posud.smi) return odmitni(403, 'Neuloženo: ' + posud.duvod + '.');
+          if (!String(posledni.duvod || '').trim())
+            return odmitni(403, 'Neuloženo: bez uvedení důvodu se odeslaná nabídka k opravě neodemkne.');
         }
+        if (obnova || !posledni || typeof posledni !== 'object') continue;
+        posledni.kdo = razitkoKdo(relace);   // B95
+        posledni.kdy = new Date(tedMs).toISOString();
+        if (typeof posledni.duvod === 'string') posledni.duvod = posledni.duvod.trim().slice(0, 500);
+        if (chceOp30 && posud.smi) { posledni.op30 = true; posledni.lhutaOd = posud.lhutaOd; }
+        else { delete posledni.op30; delete posledni.lhutaOd; }
+        /* Doklad: zámek, který odemčení ukončilo, z ULOŽENÉ verze (ne od klienta). */
+        if (sv && zamcena(sv)) posledni.zamek = JSON.parse(JSON.stringify(sv.zamek));
+        /* Revize OP30 R1: oprava v lhůtě i do protokolu zakázky (stopa nezávisí jen na variantě). */
+        if (posledni.op30 === true && typeof G.protokolZapis === 'function')
+          G.protokolZapis(zak, { kdo: posledni.kdo, kdy: posledni.kdy, kde: OP30_PROTOKOL_KDE, varianta: v.id,
+            co: 'Odemčeno k opravě v lhůtě 30 min: nabídka ' + String((sv && sv.zamek && sv.zamek.cislo) || cisloVarianty(stara, v))
+              + ' (první tisk ' + posud.lhutaOd + '), důvod: ' + String(posledni.duvod || '').slice(0, 300) });
+      }
+    }
+    /* Revize OP30 R1 (J. V. potvrdí, doporučeno „autor nesmí smazat“): variantu
+     * odemčenou k opravě v lhůtě (záznam op30 v uložené verzi) nesmí ne-administrátor
+     * smazat ani jí změnit id — jinak by nová varianta s týmž číslem dostala novou
+     * lhůtu a ze zakázky by zmizela stopa první odeslané nabídky. Záznamy protokolu
+     * o opravě se z uložené verze vrací (klient je neodstraní). */
+    if (!obnova) {
+      if (relace.role !== 'Administrátor') {
+        for (const sv of (stara.varianty || [])) {
+          if (!sv || !Array.isArray(sv.odemceni) || !sv.odemceni.some(o => o && o.op30 === true)) continue;
+          if ((zak.varianty || []).some(v => v && v.id === sv.id)) continue;
+          return odmitni(403, 'Neuloženo: variantu ' + (cisloVarianty(stara, sv) || sv.nazev || sv.id)
+            + ' odemčenou k opravě v lhůtě 30 minut smí smazat jen administrátor — záznam o odeslané nabídce musí v zakázce zůstat.');
+        }
+      }
+      if (typeof globalThis.protokolDopln === 'function' && Array.isArray(stara.protokol)) {
+        const op30Zaznamy = stara.protokol.filter(x => x && x.kde === OP30_PROTOKOL_KDE);
+        if (op30Zaznamy.length) globalThis.protokolDopln(zak, op30Zaznamy);
       }
     }
     /* Vytištěná (odeslaná) nabídka se nikdy nepřepíše: 1) táž kontrola
@@ -748,6 +803,14 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
     const ted = String(globalThis.zamekCisloPapir(zak, v, v.zamek.typ) || '');
     const sedi = globalThis.zamekCisloSedi(zak, v);
     if (!sedi) jineCislo.push({ v, bylo, ted });
+  }
+  /* OP30 (#853): varianta odemčená k opravě v lhůtě drží číslo odemčené nabídky
+   * (op30CisloZmena) — jiné číslo smí jen administrátor (jako B56). */
+  if (!obnova && relace.role !== 'Administrátor' && typeof globalThis.op30CisloZmena === 'function') {
+    for (const v of (zak.varianty || [])) {
+      const d = v ? globalThis.op30CisloZmena(zak, v) : '';
+      if (d) return odmitni(403, 'Neuloženo: ' + d + '. Číslo smí změnit jen administrátor.');
+    }
   }
   if (jineCislo.length) {
     if (obnova)
@@ -916,6 +979,23 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
     /* K58-N1: číslo z papíru podle dokumentu (PROJ = projCisloNabidky); starý klient
      * s číslem OCK u zámku PROJ se toleruje (J. V. 25. 11. 2026). */
     const cisloMaBy = String(globalThis.zamekCisloPapir(zak, v, v.zamek.typ) || '');
+    /* Revize OP30 R2: nový zámek po opravě v lhůtě nese TOTÉŽ číslo jako odemčená
+     * nabídka (op30CisloZmena nad kopií bez zámku) — i když se v témže uložení
+     * mění přípona a zamyká. Administrátor smí (jako B56). */
+    if (relace.role !== 'Administrátor' && typeof globalThis.op30CisloZmena === 'function') {
+      const d30 = globalThis.op30CisloZmena(zak, Object.assign({}, v, { zamek: null }));
+      if (d30) return odmitni(403, 'Neuloženo: ' + d30 + '. Číslo smí změnit jen administrátor.');
+      /* Dorevize OP30 D1: nový zámek nesmí nést číslo, které už nese jiná varianta téže
+       * zakázky — její aktuální zámek nebo zámek v záznamu opravy (op30). Jinak by druhá
+       * varianta s toutéž příponou, rovnou zamčená, obnovila lhůtu. */
+      const cisloNove = String(v.zamek.cislo || '');
+      const jinaNese = cisloNove && [].concat((stara && stara.varianty) || [], zak.varianty || []).some(w => w && w.id !== v.id
+        && ((w.zamek && w.zamek.zamceno && String(w.zamek.cislo || '') === cisloNove)
+          || (Array.isArray(w.odemceni) && w.odemceni.some(o => o && o.op30 === true && o.zamek && String(o.zamek.cislo || '') === cisloNove))));
+      if (jinaNese)
+        return odmitni(403, 'Neuloženo: číslo nabídky ' + cisloNove + ' už nese jiná varianta této zakázky (odeslaná nebo opravená v lhůtě) — '
+          + 'nová odeslaná nabídka musí mít vlastní číslo. Pokračujte klonem varianty.');
+    }
     if (v.zamek.cisloPapir !== true || !globalThis.zamekCisloSedi(zak, v))
       return odmitni(409, 'Neuloženo: nová odeslaná (uzamčená) nabídka nese jiné číslo ('
         + (v.zamek.cislo || 'prázdné') + '), než dávají údaje zakázky (' + (cisloMaBy || 'prázdné')
