@@ -145,6 +145,12 @@ const zakTest = (soubor, autor, zakaznikId, hl) => pamet.set('zakazky/z/' + soub
   zakTest('TEST-OPR-CN-8801', 'zk2.obch1@priklad.cz', ICO_O, { objednatel: 'Ostrá ZK2 s.r.o.', ico: ICO_O, kontakt: 'Z testu' });
   const r = await karta({ zakaznik: Object.assign({}, rO.zakaznik, { kontaktOsoba: 'Z testu' }), zakazka: 'TEST-OPR-CN-8801' }, c1);
   test('Z1: ostrý web — autor kalkulace TEST ostrou kartu NEpřepíše (návrh)', r.navrh === true && ulozena(ICO_O).kontaktOsoba === 'Původní', JSON.stringify(r).slice(0, 160));
+  /* Ostrý web, TEST ↔ TEST: shoda TEST nestačí — kalkulaci TEST na ostrém webu vidí jen administrátor (#868). */
+  const ICO_OT = '98770013';
+  const rOT = await karta({ zakaznik: { nazev: 'TEST ZK2 ostrá karta s.r.o.', ico: ICO_OT, kontaktOsoba: 'Původní' } }, cA);
+  zakTest('TEST-OPR-CN-8804', 'zk2.obch1@priklad.cz', ICO_OT, { objednatel: 'TEST ZK2 ostrá karta s.r.o.', ico: ICO_OT, kontakt: 'Z testu' });
+  const r5 = await karta({ zakaznik: Object.assign({}, rOT.zakaznik, { kontaktOsoba: 'Z testu' }), zakazka: 'TEST-OPR-CN-8804' }, c1);
+  test('Z1: ostrý web — obchodník s kalkulací TEST ani kartu TEST NEpřepíše (návrh)', r5.navrh === true && ulozena(ICO_OT).kontaktOsoba === 'Původní', JSON.stringify(r5).slice(0, 160));
   /* Testovací web: TEST ↔ TEST přímo, křížení jen návrh. */
   process.env.PROSTREDI = 'test';
   try {
