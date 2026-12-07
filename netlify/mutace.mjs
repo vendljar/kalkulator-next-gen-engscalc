@@ -1665,7 +1665,7 @@ const MUTACE = [
     nahrad: "    if (false)\n      return json({ ok: false, chyba: 'Návrh změny karty",
     proc: "navrhovatel by si vlastní návrh změny cizí karty sám převzal (B234)", sady: ['test_bz_bezpecnost.mjs'] },
   { nazev: "BZ: karta bez historie verzí [BZ]", soubor: "functions/zakaznici.mjs",
-    hledej: "    if (Object.keys(g.zakaznikZmenyPole(stary, z)).length) await doHistorie(klic, stary, relace.email, 'úprava');",
+    hledej: "    if (Object.keys(g.zakaznikZmenyPole(stary, z)).length) await doHistorie(klic, stary, relace.email, zeZakazky ? 'zakázka ' + zeZakazky : 'úprava');",
     nahrad: "",
     proc: "přepsaná karta by nešla dohledat ani vrátit (B234)", sady: ['test_bz_bezpecnost.mjs'] },
   { nazev: "BZ: klient smaže návrhy změn karty [BZ]", soubor: "functions/zakaznici.mjs",

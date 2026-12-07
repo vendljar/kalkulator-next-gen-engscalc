@@ -1710,8 +1710,19 @@ test('rozdíl se najde a NABÍDNE (potvrzuje ho člověk)',
     window.potvrd = puvodni;
     return /jiny@zkusebni/.test(text) && ZAK_DB.seznam[0].technickyEmail === 'technik@zkusebni.cz';
   }));
+/* ZK2 #877: odpověď „Ne“ na tytéž rozdíly se pamatuje v zakázce — další uložení se neptá. */
+test('ZK2: po „Ne“ se na tytéž rozdíly znovu neptá (odpověď v zakázce)',
+  await page.evaluate(async () => {
+    let n = 0;
+    const puvodni = window.potvrd; window.potvrd = () => { n++; return Promise.resolve(true); };
+    await zakaznikNabidniAktualizaci();
+    window.potvrd = puvodni;
+    return n === 0 && !!ZAK.zakaznikKartaOdpoved && ZAK.zakaznikKartaOdpoved.odpoved === 'ne'
+      && ZAK_DB.seznam[0].technickyEmail === 'technik@zkusebni.cz';
+  }));
 test('po potvrzení se karta doplní',
   await page.evaluate(async () => {
+    delete ZAK.zakaznikKartaOdpoved;   // ZK2: jiná zakázka / zapomenutá odpověď → zeptá se znovu
     const puvodni = window.potvrd; window.potvrd = () => Promise.resolve(true);
     await zakaznikNabidniAktualizaci();
     window.potvrd = puvodni;
