@@ -198,6 +198,12 @@
    "typ": "ukol",
    "nazev": "Číslo nabídky a SoD z čísla dealu Pipedrive (OPR-CN-444 / OVP-CN-445 / SOD-OPR-CN-444 / OBJ-OVP-CN-445)",
    "verze": "v3.12.2"
+  },
+  {
+   "id": "637",
+   "typ": "ukol",
+   "nazev": "Ověřit hledání organizace (itemSearch) proti ostrému účtu Pipedrive — jen čtení",
+   "verze": "v7.12.1"
   }
  ],
  "vady_ceny": [
@@ -300,12 +306,6 @@
    "cekaNa": "pokyn (bez něj se neopravuje, fuzz hlásí jen INFO)"
   },
   {
-   "id": "637",
-   "typ": "ukol",
-   "nazev": "Ověřit hledání organizace (itemSearch) proti ostrému účtu Pipedrive — jen čtení",
-   "cekaNa": "ověření (automat na ostrý účet nesmí)"
-  },
-  {
    "id": "643",
    "typ": "ukol",
    "nazev": "Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6)",
@@ -320,9 +320,9 @@
  ],
  "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 29,
+  "J. V.": 28,
   "kolega": 4,
   "koordinace": 5
  },
- "nehotovych": 38
+ "nehotovych": 37
 }

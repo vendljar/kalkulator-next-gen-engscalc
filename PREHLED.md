@@ -39,6 +39,7 @@ Test je proti main napřed o 165 commitů.
 | #853 (dřív OP30) | úkol | Oprava vytištěné nabídky do 30 min: autor si sám odemkne odeslanou variantu (stejné číslo), Pipedrive znovu zápis + poznámka, starý Word ka… | v4.12.1 |
 | #851 (dřív K72-N1) | nález | Protokol zápisu prodeje u zakázky jen PROJ nese „varianta 2026 - OPR - CN - “ (předloha OCK) místo čísla PROJ | v3.12.1 |
 | #850 | úkol | Číslo nabídky a SoD z čísla dealu Pipedrive (OPR-CN-444 / OVP-CN-445 / SOD-OPR-CN-444 / OBJ-OVP-CN-445) | v3.12.2 |
+| #637 | úkol | Ověřit hledání organizace (itemSearch) proti ostrému účtu Pipedrive — jen čtení | v7.12.1 |
 
 ## Otevřené vady s dopadem na cenu
 
@@ -62,7 +63,6 @@ Test je proti main napřed o 165 commitů.
 | #629 | rozhodnutí | Jmenovat kolegu s rolí administrátora (jen test) | jmenuje v druhé polovině týdne 7.–11. 12. 2026 (J. V. 2. 12.) |
 | #630 | úkol | Nahrát skill testovaci-procedura-kng podle osnovy; zkrátit skill kalkulator-next-gen do 25 kB | nahrát skilly (mimo repo) |
 | #633 (dřív N46) | otázka | Nástupiště A ↔ C u zrcadlové šachty — opravit? | pokyn (bez něj se neopravuje, fuzz hlásí jen INFO) |
-| #637 | úkol | Ověřit hledání organizace (itemSearch) proti ostrému účtu Pipedrive — jen čtení | ověření (automat na ostrý účet nesmí) |
 | #643 | úkol | Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6) | nahrát upravený skill (mimo repo) |
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | seznam polí pro #597 a uživatel tokenu (B1, B2) |
 
@@ -70,4 +70,4 @@ K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --ziv
 
 ## Nehotové položky evidence
 
-Celkem 38: J. V. 29, kolega 4, koordinace 5. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 37: J. V. 28, kolega 4, koordinace 5. Výpis: `python3 roadmapa/roadmapa.py --zive`.

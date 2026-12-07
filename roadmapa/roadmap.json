@@ -6678,14 +6678,15 @@
     {
       "id": "637",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "nizka",
       "slozitost": "S",
       "zavisi": [],
       "nazev": "Ověřit hledání organizace (itemSearch) proti ostrému účtu Pipedrive — jen čtení",
-      "cekaNa": "J. V.: ověření (automat na ostrý účet nesmí)",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z předávky VZ-E5b (otevřené body)."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z předávky VZ-E5b (otevřené body).",
+      "detail": "J. V. 7. 12. 2026 ověřil na ostrém Pipedrive: pole IČ je číselné (double), nula na začátku se neukládá. Hledání „1498258“ najde organizaci přímou shodou v datových polích; „01498258“ jen jako podobný výsledek (žádná přímá shoda). Aplikace (pd_org_vitez) hledá String(Number(ico)) s exact_match = bez nuly → odpovídá; kandidáty ověřuje pdIco s doplněním nul.",
+      "verze": "v7.12.1"
     },
     {
       "id": "638",
