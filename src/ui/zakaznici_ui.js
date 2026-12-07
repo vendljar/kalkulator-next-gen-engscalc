@@ -371,8 +371,12 @@ function zakaznikDoZakazkyUI(klic, kde) {
  *  – chyba sítě = krátká hláška a odpověď se zapomene (zeptá se příště);
  *  – serveru se posílá jméno uložené zakázky — jejímu autorovi server kartu
  *    přepíše přímo (hodnotami z uložené hlavičky). */
+/* Otisk je krátký hash (FNV-1a, dvě semínka) — server drží nejvýš 4 kB (Z2) a celé
+ * hodnoty karty do zakázky nepatří. Kolize jen znamená, že se jednou nezeptá. */
 function zakaznikOdpovedOtisk(klic, rozdily) {
-  return JSON.stringify([String(klic || '')].concat((rozdily || []).map(r => [r.id, r.zakazka])));
+  const t = JSON.stringify([String(klic || '')].concat((rozdily || []).map(r => [r.id, r.zakazka])));
+  const fnv = (sem) => { let h = sem >>> 0; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
+  return 'k1-' + t.length.toString(36) + '-' + fnv(2166136261) + '-' + fnv(0x9747b28c);
 }
 async function zakaznikNabidniAktualizaci(soubor) {
   if (!zakazniciMozne() || !ZAK.zakaznikId) return Promise.resolve(false);

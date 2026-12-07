@@ -8,7 +8,8 @@
  *  – serveru jde jméno uložené zakázky (zakazka);
  *  – chyba sítě → krátká hláška, odpověď zapomenutá (zeptá se příště);
  *  – souběžné uložení během otevřeného dotazu nezařadí druhý dialog.
- * Pojistka: se zakaznici_ui.js z acd650e 3 OK / 8 FAIL a výjimka (běh nedoběhne); po opravě 13 OK / 0 FAIL.
+ * Pojistka: se zakaznici_ui.js z acd650e 3 OK / 8 FAIL a výjimka (běh nedoběhne); po opravě 13 OK / 0 FAIL;
+ * Z2 (otisk ≤ 4 kB): s otiskem z 509f58a (celý JSON) 1 FAIL, po opravě 15 OK / 0 FAIL.
  * Spuštění: cd src && node test_zk2_karta_dialog.js */
 const vm = require('vm');
 const fs = require('fs');
@@ -89,6 +90,15 @@ const navrh = (telo) => Promise.resolve({ ok: true, klic: '12345678', navrh: tru
     pust(false); await prvni;
     await p.ulozeni('z1');
     test('… a po odpovědi se už neptá', p.st.potvrd.length === 1, p.st.potvrd.length);
+  }
+  /* 5) Z2: otisk je krátký i u 20 polí po 300 znacích (server drží nejvýš 4 kB). */
+  {
+    const p = prostredi();
+    const rozdily = Array.from({ length: 20 }, (_, i) => ({ id: 'p' + i, zakazka: 'ž'.repeat(300) }));
+    const o1 = vm.runInContext('zakaznikOdpovedOtisk', p.ctx)('12345678', rozdily);
+    const o2 = vm.runInContext('zakaznikOdpovedOtisk', p.ctx)('12345678', rozdily.map((r, i) => i === 19 ? { id: r.id, zakazka: r.zakazka + 'x' } : r));
+    test('Z2: otisk ≤ 4 kB i u dlouhých hodnot', typeof o1 === 'string' && Buffer.byteLength(o1, 'utf8') <= 4096 && o1.length < 80, o1);
+    test('Z2: jiná hodnota = jiný otisk', o1 !== o2, [o1, o2]);
   }
   console.log('\nZK2 klient: ' + ok + ' OK, ' + fail + ' FAIL');
   process.exitCode = fail ? 1 : 0;

@@ -11,10 +11,13 @@
  *  – cizí uživatel (i s podvrženým jménem cizí zakázky) → dál jen návrh;
  *  – autor zakázky s hodnotou, která v zakázce není (číslo účtu) → návrh;
  *  – zakázka navázaná na jinou kartu → návrh; neplatné jméno → návrh, ne 500;
- *  – tentýž návrh od téhož člověka se podruhé neuloží (karta beze změny).
+ *  – tentýž návrh od téhož člověka se podruhé neuloží (karta beze změny);
+ *  – Z1 (revize koordinace): pravidlo TEST / #868 — kalkulace TEST jen ke kartě TEST;
+ *  – Z2: zakaznikKartaOdpoved na serveru jen { otisk ≤ 4 kB, odpoved: ano|ne }.
  *
  * Pojistka: se serverem z acd650e 13 OK / 4 FAIL (přímý zápis autora zakázky,
- * historie, opakovaný návrh ×2); po opravě 17 OK / 0 FAIL.
+ * historie, opakovaný návrh ×2); po opravě 17 OK / 0 FAIL. Z1/Z2 se serverem z 518dc0e4:
+ * Z1 3 FAIL, Z2 výjimka (očista chybí); po doplnění 28 OK / 0 FAIL.
  * Smyšlené kontakty …@priklad.cz. Spuštění: `node netlify/test_zk2_karta_autor.mjs`.
  * ============================================================ */
 process.env.TAJEMSTVI_RELACE = 'testovaci-tajemstvi-jen-pro-lokalni-beh';
@@ -83,10 +86,10 @@ async function zakazka(c, hlavicka) {
 console.log('\n===== ZK2 #877: AUTOR ZAKÁZKY × KARTA ZÁKAZNÍKA =====\n');
 /* Kartu založí administrátor (autor karty = admin), obchodníci ji měnit nesmějí (B234). */
 const ICO = '98770001';
-const r0 = await karta({ zakaznik: { nazev: 'TEST – ZK2 KARTA s.r.o.', ico: ICO, kontaktOsoba: 'Stará Osoba', ucet: '111-1/0100' } }, cA);
+const r0 = await karta({ zakaznik: { nazev: 'Smyšlená ZK2 karta s.r.o.', ico: ICO, kontaktOsoba: 'Stará Osoba', ucet: '111-1/0100' } }, cA);
 const klic = r0.klic;
 test('příprava: karta založená administrátorem', r0.status === 200 && klic === ICO && r0.zakaznik.autor === ADMIN_EMAIL, JSON.stringify(r0).slice(0, 200));
-const hlav = { objednatel: 'TEST – ZK2 KARTA s.r.o.', ico: ICO, kontakt: 'Nová Osoba', zakaznikId: ICO };
+const hlav = { objednatel: 'Smyšlená ZK2 karta s.r.o.', ico: ICO, kontakt: 'Nová Osoba', zakaznikId: ICO };
 const s1 = await zakazka(c1, hlav);                                       // autor: obch1
 const sJina = await zakazka(c1, Object.assign({}, hlav, { zakaznikId: '98770002' }));   // obch1, jiná karta
 const s2 = await zakazka(c2, hlav);                                       // autor: obch2
@@ -130,6 +133,59 @@ test('… historie verzí: předchozí verze, kdo a ze které zakázky', h.lengt
 /* 7) Autora zakázky píše server z relace — obch2 je autorem své, ne obch1. */
 const z2 = JSON.parse(pamet.get('zakazky/z/' + s2));
 test('příprava: zakázka obch2 má autora obch2', String(z2.autor) === 'zk2.obch2@priklad.cz', z2.autor);
+
+
+console.log('\n===== ZK2 Z1: PRAVIDLO TEST (#868) =====\n');
+/* Zakázky TEST se zapisují přímo do úložiště (obchodník je na ostrém webu přes API neuloží — #868). */
+const zakTest = (soubor, autor, zakaznikId, hl) => pamet.set('zakazky/z/' + soubor, JSON.stringify(Object.assign(
+  { cislo: 'TEST-OPR-CN-' + soubor.replace(/\D/g, ''), autor, zakaznikId, zastupci: {} }, hl)));
+{
+  const ICO_O = '98770011';
+  const rO = await karta({ zakaznik: { nazev: 'Ostrá ZK2 s.r.o.', ico: ICO_O, kontaktOsoba: 'Původní' } }, cA);
+  zakTest('TEST-OPR-CN-8801', 'zk2.obch1@priklad.cz', ICO_O, { objednatel: 'Ostrá ZK2 s.r.o.', ico: ICO_O, kontakt: 'Z testu' });
+  const r = await karta({ zakaznik: Object.assign({}, rO.zakaznik, { kontaktOsoba: 'Z testu' }), zakazka: 'TEST-OPR-CN-8801' }, c1);
+  test('Z1: ostrý web — autor kalkulace TEST ostrou kartu NEpřepíše (návrh)', r.navrh === true && ulozena(ICO_O).kontaktOsoba === 'Původní', JSON.stringify(r).slice(0, 160));
+  /* Testovací web: TEST ↔ TEST přímo, křížení jen návrh. */
+  process.env.PROSTREDI = 'test';
+  try {
+    /* Relace je vázaná na prostředí — na testovacím webu se přihlásit znovu. */
+    const c1 = await prihlas('zk2.obch1@priklad.cz', 'Heslo12345x');
+    const cA = await prihlas(ADMIN_EMAIL, 'Docasne.Heslo.123');
+    const r2 = await karta({ zakaznik: Object.assign({}, rO.zakaznik, { kontaktOsoba: 'Z testu' }), zakazka: 'TEST-OPR-CN-8801' }, c1);
+    test('Z1: testovací web — kalkulace TEST ostrou kartu NEpřepíše (návrh)', r2.navrh === true && ulozena(ICO_O).kontaktOsoba === 'Původní', JSON.stringify(r2).slice(0, 160));
+    const ICO_T = '98770012';
+    const rT = await karta({ zakaznik: { nazev: 'TEST ZK2 karta s.r.o.', ico: ICO_T, kontaktOsoba: 'Původní' } }, cA);
+    zakTest('TEST-OPR-CN-8802', 'zk2.obch1@priklad.cz', ICO_T, { objednatel: 'TEST ZK2 karta s.r.o.', ico: ICO_T, kontakt: 'Z testu' });
+    const r3 = await karta({ zakaznik: Object.assign({}, rT.zakaznik, { kontaktOsoba: 'Z testu' }), zakazka: 'TEST-OPR-CN-8802' }, c1);
+    test('Z1: testovací web — autor kalkulace TEST kartu TEST přepíše přímo', !r3.navrh && ulozena(ICO_T).kontaktOsoba === 'Z testu', JSON.stringify(r3).slice(0, 160));
+    pamet.set('zakazky/z/zk2-ostra-8803', JSON.stringify({ cislo: '2026 - OPR - CN - 8803', autor: 'zk2.obch1@priklad.cz', zakaznikId: ICO_T,
+      objednatel: 'TEST ZK2 karta s.r.o.', ico: ICO_T, kontakt: 'Z ostré', zastupci: {} }));
+    const r4 = await karta({ zakaznik: Object.assign({}, ulozena(ICO_T), { kontaktOsoba: 'Z ostré', navrhy: [] }), zakazka: 'zk2-ostra-8803' }, c1);
+    test('Z1: ostrá kalkulace kartu TEST NEpřepíše (návrh)', r4.navrh === true && ulozena(ICO_T).kontaktOsoba === 'Z testu', JSON.stringify(r4).slice(0, 160));
+  } finally { delete process.env.PROSTREDI; }
+}
+
+console.log('\n===== ZK2 Z2: zakaznikKartaOdpoved na serveru =====\n');
+{
+  const { zakaznikKartaOdpovedOciste } = await import('./lib/zakazka_kontrola.mjs');
+  const o = (v) => { const z = { zakaznikKartaOdpoved: v }; zakaznikKartaOdpovedOciste(z); return z; };
+  test('Z2: platný tvar projde (bez cizích klíčů)', JSON.stringify(o({ otisk: 'k1-a-b-c', odpoved: 'ne', navic: 1 }).zakaznikKartaOdpoved) === JSON.stringify({ otisk: 'k1-a-b-c', odpoved: 'ne' }));
+  test('Z2: jiná odpověď než ano/ne → zahodit', !('zakaznikKartaOdpoved' in o({ otisk: 'x', odpoved: 'možná' })));
+  test('Z2: otisk nad 4 kB → zahodit', !('zakaznikKartaOdpoved' in o({ otisk: 'x'.repeat(4097), odpoved: 'ano' })));
+  test('Z2: otisk 4 kB projde', 'zakaznikKartaOdpoved' in o({ otisk: 'x'.repeat(4096), odpoved: 'ano' }));
+  test('Z2: otisk jako objekt / pole / text místo objektu → zahodit',
+    !('zakaznikKartaOdpoved' in o({ otisk: { a: 1 }, odpoved: 'ano' })) && !('zakaznikKartaOdpoved' in o([1])) && !('zakaznikKartaOdpoved' in o('ano')));
+  /* Přes API: velké pole se neuloží, zakázka ano. */
+  const z = zk.novaZakazka(); z.cislo = '2026 - OPR - CN - 8810'; z.nazevAkce = 'ZK2 Z2';
+  z.zakaznikKartaOdpoved = { otisk: 'y'.repeat(100000), odpoved: 'ano' };
+  const r = await post(zakazky, 'http://x/api/zakazky', { zakazka: z }, c1); const t = await r.json();
+  const ul = t.soubor ? JSON.parse(pamet.get('zakazky/z/' + t.soubor)) : null;
+  test('Z2: přes API — zakázka se uloží, přerostlá odpověď ne', t.ok === true && ul && !('zakaznikKartaOdpoved' in ul), JSON.stringify(t).slice(0, 160));
+  z.cislo = '2026 - OPR - CN - 8811'; z.zakaznikKartaOdpoved = { otisk: 'k1-x', odpoved: 'ano' };
+  const t2 = await (await post(zakazky, 'http://x/api/zakazky', { zakazka: z }, c1)).json();
+  const ul2 = t2.soubor ? JSON.parse(pamet.get('zakazky/z/' + t2.soubor)) : null;
+  test('Z2: přes API — platná odpověď se uloží', ul2 && ul2.zakaznikKartaOdpoved && ul2.zakaznikKartaOdpoved.odpoved === 'ano', JSON.stringify(ul2 && ul2.zakaznikKartaOdpoved));
+}
 
 console.log('\n' + (fail ? '✗' : '✓') + ' ZK2 server: ' + ok + ' OK, ' + fail + ' FAIL');
 process.exitCode = fail ? 1 : 0;

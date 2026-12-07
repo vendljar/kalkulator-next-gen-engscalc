@@ -28,7 +28,8 @@ Koordinace = session_01TMQ5bLDJuS5k5NWWYy7jLx. Kontext hlídat po KAŽDÉ událo
   (`zakaznikKartaOdpoved`), zpráva serveru o návrhu se ukáže, chyba sítě = hláška; server: autor ZAKÁZKY přepíše
   kartu jen hodnotami z uložené hlavičky své zakázky navázané na kartu (`autorZakazkySmi`), stejný návrh se neukládá
   podruhé (`navrhStejny`).
-- Výklad „kartu může měnit i autor“ = autor zakázky (koordinace) — **mez ZK2-1/2 ke schválení J. V.**
+- Výklad „kartu může měnit i autor“ = autor zakázky — **schváleno J. V. 7. 12.**; po revizi Fable 4 doplněno Z1
+  (pravidlo TEST: kalkulace TEST jen ke kartě TEST) a Z2 (server čistí `zakaznikKartaOdpoved`). Meze ZK2-1/2/3
   (`BEZPECNOST_MEZE.md`). Testy `netlify/test_zk2_karta_autor.mjs`, `src/test_zk2_karta_dialog.js`, mutace [ZK2].
 - Stav: hotovo v větvi, kolo `--bez-mutaci --zmenene origin/test --proti origin/test` viz zpráva koordinaci.
   Neslučuje se samo — koordinace (revize Fable → integrace → test), main jen na slovo J. V.

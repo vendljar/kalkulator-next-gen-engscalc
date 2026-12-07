@@ -3066,21 +3066,27 @@ Zadání J. V. 1. 12. 2026 (cesta B, `podklady/ROZHODNUTI_LOG.md`), návrh `podk
   **Co nehlídá:** soubor, který někdo v Pipedrive nahradil jiným se stejným názvem i velikostí pod týmž id (Files API
   to nedovoluje, id je nové); smazání je v Pipedrive vratné jen z koše účtu (ne z kalkulátoru).
 
-## ZK2 — dialog „Uložit i do karty zákazníka“: autor zakázky přepíše kartu (#877, dávka ZK2, 7. 12. 2026) — KE SCHVÁLENÍ J. V.
+## ZK2 — dialog „Uložit i do karty zákazníka“: autor zakázky přepíše kartu (#877, dávka ZK2, 7. 12. 2026) — schváleno J. V. 7. 12. 2026 (autor zakázky)
 
 Vada z ostrého provozu: obchodník, který kartu nezaložil, klikl po uložení zakázky „Ano“, server uložil jen návrh
 změny (B234), karta se dál lišila a dialog se vracel při každém uložení (~30×). J. V. 7. 12.: „kartu může měnit
-i autor“ — **výklad koordinace: autor ZAKÁZKY** (pole `zak.autor`, píše ho server z relace, `zakazka_kontrola.mjs`).
+i autor“ — **schváleno J. V. 7. 12. 2026: autor ZAKÁZKY** (pole `zak.autor`, píše ho server z relace, `zakazka_kontrola.mjs`).
 **Mění B234** („kartu mění jen její autor a administrátor“) o jednu úzkou cestu:
 - **Mez ZK2-1 — přímý zápis karty autorem zakázky.** `POST /api/zakaznici { zakaznik, zakazka }` přepíše cizí kartu
   přímo, jen když platí vše: (1) server si zakázku `zakazka` načte sám (jméno ověří `klicZAdresyPlatny`, klient nic
   nedokazuje), (2) relace je jejím autorem (`zak.autor`, bez rozlišení velikosti písmen), (3) zakázka je navázaná
-  právě na tuto kartu (`zak.zakaznikId` = klíč karty), (4) **každá** měněná hodnota je přesně rozdíl uložené hlavičky
+  právě na tuto kartu (`zak.zakaznikId` = klíč karty), (3a) **pravidlo TEST / #868 (Z1)**: kalkulace TEST
+  (`cdCisloTest` jména nebo `cdZakazkaTest`) jen tomu, kdo ji smí vidět (`cdTestViditelne`: administrátor, na
+  testovacím webu všichni), a jen ke kartě TEST (název začíná slovem TEST, `cdDealTest`); ostrá kalkulace jen
+  k ostré kartě — křížení = jen návrh, (4) **každá** měněná hodnota je přesně rozdíl uložené hlavičky
   zakázky proti kartě (`zakaznikRozdily`) — číslo účtu, poznámku ani mazání pole, které v zakázce není, tudy
   nepřepíše (to zůstává návrhem). Autor karty (`autor`, `zalozen`) a čekající návrhy kolegů zůstávají, předchozí
   verze jde do historie s `proc` „zakázka <jméno>“. Jinak dál návrh změny (B234).
 - **Mez ZK2-2 — opakovaný návrh.** Tytéž změny od téhož člověka, které už na kartě čekají, se znovu neukládají
   (odpověď `navrh: true, opakovany: true` + zpráva); karta se nepřepíše.
+- **Mez ZK2-3 — odpověď dialogu v zakázce (Z2).** Server (`zakazkaPrijmi` → `zakaznikKartaOdpovedOciste`) drží
+  `zakaznikKartaOdpoved` jen v tvaru `{ otisk: text ≤ 4 kB, odpoved: 'ano'|'ne' }`, jinak pole zahodí (zakázka se
+  uloží); klient posílá krátký hash (FNV-1a), ne hodnoty karty.
 - **Klient** pamatuje odpověď (Ano i Ne) na konkrétní sadu rozdílů v zakázce (`zakaznikKartaOdpoved`, do dokumentů
   nejde) a ptá se znovu jen při jiné sadě; zprávu serveru o návrhu ukáže; chyba sítě = hláška, odpověď se zapomene.
   Kód `autorZakazkySmi`, `navrhStejny` (`netlify/functions/zakaznici.mjs`), `zakaznikNabidniAktualizaci`
@@ -3088,7 +3094,7 @@ i autor“ — **výklad koordinace: autor ZAKÁZKY** (pole `zak.autor`, píše 
   **Co nehlídá:** autor zakázky smí přes vlastní zakázku do karty propsat cokoli, co si napíše do hlavičky své
   zakázky (kontakt, zástupce, bankovní spojení z hlavičky) — to je smysl rozhodnutí; stopa je v historii karty
   (kdo, ze které zakázky) a autor karty / správce verzi vrátí. Zakázka bez autora dostane autora z relace prvního
-  ukládajícího (K40c N5, B73) — ten se pak stává „autorem zakázky“. Server neověřuje, že je zakázka TEST / ostrá
-  (karty pravidlo TEST nemají). Souběh: zakázka se čte mimo výhradní úsek zakázek (zápis karty je ve výhradním
+  ukládajícího (K40c N5, B73) — ten se pak stává „autorem zakázky“. Karta TEST = jen podle názvu (karta jiný
+  příznak nemá). Souběh: zakázka se čte mimo výhradní úsek zakázek (zápis karty je ve výhradním
   úseku karty); autora existující zakázky mění jen server (B73) a administrátor převodem zakázek účtu
   (`uzivatele.mjs`), takže souběh nevadí. Zakázku z webhooku vlastní vlastník dealu (`pd_webhook.mjs`).

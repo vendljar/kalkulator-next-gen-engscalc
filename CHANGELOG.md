@@ -16,12 +16,16 @@ Oprava vady z ostrého provozu (J. V. 7. 12. 2026). Cena, text dokumentů, Piped
   sadě rozdílů. Autosave během otevřeného dotazu druhý dialog nezařadí.
 - **Zpráva serveru se ukáže**: když se změna uloží jen jako návrh pro autora karty, uživatel to uvidí (jednou).
   Chyba sítě = krátká hláška, příště se zeptá znovu.
-- **Autor zakázky smí kartu změnit přímo** (výklad koordinace k „kartu může měnit i autor“): server si zakázku
-  načte sám a přepíše kartu jen hodnotami z uložené hlavičky zakázky navázané na tuto kartu; jinak dál návrh (B234).
-  Historie karty zapíše, ze které zakázky změna přišla. Mez ZK2-1/ZK2-2 v `BEZPECNOST_MEZE.md` ke schválení J. V.
+- **Autor zakázky smí kartu změnit přímo** (schváleno J. V. 7. 12. 2026): server si zakázku načte sám a přepíše
+  kartu jen hodnotami z uložené hlavičky zakázky navázané na tuto kartu; jinak dál návrh (B234). Historie karty
+  zapíše, ze které zakázky změna přišla. Pravidlo TEST / #868 (Z1): kalkulace TEST jen ke kartě TEST (a jen tomu,
+  kdo ji smí vidět), ostrá jen k ostré — křížení = návrh. Meze ZK2-1/2/3 v `BEZPECNOST_MEZE.md`.
 - **Tentýž návrh se neukládá podruhé** (tytéž změny od téhož člověka).
-- Testy `netlify/test_zk2_karta_autor.mjs` (17; před opravou 4 FAIL), `src/test_zk2_karta_dialog.js` (13; před
-  opravou 8 FAIL + výjimka), mutace [ZK2] (7).
+- **Odpověď dialogu na serveru** (Z2): jen `{ otisk ≤ 4 kB, odpoved: 'ano'|'ne' }`, jinak se zahodí; klient posílá
+  krátký hash.
+- Testy `netlify/test_zk2_karta_autor.mjs` (28; před opravou 4 FAIL, Z1 3 FAIL, Z2 výjimka),
+  `src/test_zk2_karta_dialog.js` (15; před opravou 8 FAIL + výjimka, Z2 1 FAIL), `overit_online.mjs` (po „Ne“ se
+  neptá znovu), mutace [ZK2] (12).
 
 ## v7.12.1 — MT5 — drobnosti, větev claude/mt5-drobnosti
 

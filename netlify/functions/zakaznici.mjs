@@ -32,6 +32,8 @@ export const ZAKAZNICI_MAX = 2000;
  * 21. 8. 2026). Tady stačí jeden malý modul bez závislostí — proč jde přes
  * .cjs obal a ne přes createRequire, vysvětluje hlavička toho souboru. */
 import g from '../lib/zakaznici_modul.cjs';
+/* ZK2 #877 Z1: pravidlo TEST / #868 bez jádra (viz hlavička obalu). */
+import cd from '../lib/cislo_deal_modul.cjs';
 
 export default async (req) => {
 
@@ -202,6 +204,7 @@ export default async (req) => {
  * si ji načte sám a pustí přímý zápis jen když:
  *  – relace je autorem té zakázky (pole `autor` píše server, zakazka_kontrola),
  *  – zakázka je navázaná právě na tuto kartu (`zakaznikId` = klíč karty),
+ *  – pravidlo TEST: zakázka TEST jen ke kartě TEST, ostrá k ostré (Z1);
  *  – každá měněná hodnota je přesně rozdíl uložené hlavičky zakázky proti kartě
  *    (zakaznikRozdily) — nic jiného (číslo účtu, poznámka, mazání pole) autor
  *    zakázky tudy nepřepíše; to zůstává návrhem změny.
@@ -217,6 +220,14 @@ async function autorZakazkySmi(soubor, klic, stary, zmeny, relace) {
   if (!zak || typeof zak !== 'object') return false;
   if (String(zak.autor || '').trim().toLowerCase() !== ja) return false;
   if (String(zak.zakaznikId || '') !== klic) return false;
+  /* Z1 (revize koordinace, pravidlo TEST / #868): kalkulaci TEST na ostrém webu
+   * vidí jen administrátor — kdo ji nevidí, přes ni nic nezapíše; a kalkulace TEST
+   * přímo mění jen kartu TEST (název začíná slovem TEST), ostrá kalkulace jen ostrou
+   * kartu. Křížení = jen návrh změny. */
+  const testWeb = String(process.env.PROSTREDI || '').trim().toLowerCase() === 'test';
+  const zakTest = cd.cdCisloTest(jmeno) || cd.cdZakazkaTest(zak);
+  if (zakTest && !cd.cdTestViditelne(relace.role, testWeb)) return false;
+  if (zakTest !== cd.cdDealTest(stary.nazev)) return false;
   const rozdily = g.zakaznikRozdily(stary, zak);
   return pole.every(id => rozdily.some(r => r.id === id && r.zakazka === zmeny[id]));
 }

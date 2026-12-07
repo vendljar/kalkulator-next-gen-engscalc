@@ -123,6 +123,20 @@ export function zakazkaBezPrototypovychKlicu(x, hloubka = 0) {
 /* PŘIJETÍ ZAKÁZKY: migrace (importZakazka), jméno souboru, délka čísla, tvar
  * a jedinečnost identifikátorů (B1, B26, B29, B45, B82). importZakazka na
  * nesmyslném vstupu vyhodí výjimku — bez obalu by z ní byla holá 502. */
+/* ZK2 #877 (revize koordinace Z2, 7. 12. 2026): zapamatovaná odpověď na dialog
+ * „Uložit i do karty zákazníka“ (src/ui/zakaznici_ui.js) se ukládá se zakázkou.
+ * Server drží jen tvar { otisk: text ≤ 4 kB, odpoved: 'ano' | 'ne' }; cokoli
+ * jiného zahodí (zakázka se uloží bez pole, klient se příště zeptá znovu). */
+export const ZAK_KARTA_OTISK_MAX_B = 4096;
+export function zakaznikKartaOdpovedOciste(zak) {
+  if (!zak || typeof zak !== 'object' || !Object.prototype.hasOwnProperty.call(zak, 'zakaznikKartaOdpoved')) return;
+  const o = zak.zakaznikKartaOdpoved;
+  if (o && typeof o === 'object' && !Array.isArray(o) && typeof o.otisk === 'string' && o.otisk
+      && Buffer.byteLength(o.otisk, 'utf8') <= ZAK_KARTA_OTISK_MAX_B && (o.odpoved === 'ano' || o.odpoved === 'ne'))
+    zak.zakaznikKartaOdpoved = { otisk: o.otisk, odpoved: o.odpoved };
+  else delete zak.zakaznikKartaOdpoved;
+}
+
 export function zakazkaPrijmi(telo, ULO) {
   /* Číslo nabídky a název/id varianty jen jako jednoduchá hodnota (K8-S1,
    * #514, audit K8 24. 10. 2026) — zbytek třídy K7-S4/K7-S11: `{"toString":1}`
@@ -150,6 +164,7 @@ export function zakazkaPrijmi(telo, ULO) {
    * ne v datech varianty, takže zámek se nemění. */
   const fotoZahozena = Array.isArray(zak && zak.fotoZahozena) ? zak.fotoZahozena.slice() : [];
   zakazkaBezPrototypovychKlicu(zak);
+  zakaznikKartaOdpovedOciste(zak);   // ZK2 #877 Z2
   /* Délka čísla PŘED jménem souboru (SEC-M3, #542): uloJmenoSouboru číslo
    * normalizuje regulárními výrazy — 200 000 znaků tam stálo sekundy času
    * funkce, než přišlo 400. A strop i na číslo PROJ (SEC-M4): zakázka bez
