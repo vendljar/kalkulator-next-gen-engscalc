@@ -10947,6 +10947,22 @@
       "vetev": "claude/mt5-drobnosti",
       "pozn": "MT5: jen server, při zápisu zakázky po přečtení dealu (i záznam chyby), jen pro deal, na který zakázka ukazuje; náhled zakázku nepřepisuje. Ověření fáze beze změny. Mutace [KLP3] P2 ×3; bez opravy 3 FAIL.",
       "verze": "v7.12.1"
+    },
+    {
+      "id": "877",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "vysoka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "ZK2: dialog „Uložit i do karty zákazníka“ se vracel po každém uložení (vada z ostrého provozu)",
+      "proc": "Obchodník, který kartu nezaložil, klikl „Ano“, server uložil jen návrh (B234), karta se dál lišila a dialog se ukazoval při každém uložení i autosave (~30×); „Ne“ se nepamatovalo, zpráva serveru se zahodila. J. V. 7. 12.: opravit do dnešního main, „kartu může měnit i autor“ (schváleno J. V. 7. 12.: autor zakázky).",
+      "kde": "netlify/functions/zakaznici.mjs, netlify/lib/zakazka_kontrola.mjs, netlify/lib/cislo_deal_modul.cjs, src/ui/zakaznici_ui.js, src/ui/online_ui.js, overit_online.mjs",
+      "vetev": "claude/zk2-karta-dialog",
+      "testy": "netlify/test_zk2_karta_autor.mjs (28; před opravou 4 FAIL, Z1 3 FAIL, Z2 výjimka), src/test_zk2_karta_dialog.js (15; před opravou 8 FAIL + výjimka, Z2 1 FAIL), overit_online.mjs, mutace [ZK2] 12",
+      "pozn": "Meze ZK2-1/2/3 v BEZPECNOST_MEZE.md (výklad autor zakázky schválen J. V. 7. 12.). Revize Fable 4 OK; doplněno Z1 (pravidlo TEST) a Z2 (očista odpovědi). Verzi přidělí koordinace.",
+      "verze": "v7.12.2"
     }
   ],
   "meta": {

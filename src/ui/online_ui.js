@@ -1631,8 +1631,9 @@ function onlineUloz(opts) {
     /* Liší-li se hlavička od karty zákazníka, aplikace to NABÍDNE (#162,
      * 20. 8. 2026) — nikdy nezapíše potichu. Selhání nabídky nesmí shodit
      * uložení zakázky, proto .catch(() => {}). */
+    /* ZK2 #877: s jménem uložené zakázky — jejímu autorovi server kartu přepíše přímo. */
     if (typeof zakaznikNabidniAktualizaci === 'function') {
-      try { Promise.resolve(zakaznikNabidniAktualizaci()).catch(() => {}); } catch (e) { /* nevadí */ }
+      try { Promise.resolve(zakaznikNabidniAktualizaci(o.soubor)).catch(() => {}); } catch (e) { /* nevadí */ }
     }
     return onlineNactiRejstrik().then(() => true);
   }).catch(e => {

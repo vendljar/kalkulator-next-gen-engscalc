@@ -10,7 +10,7 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 |---|---|---|---|
 | `main` | b044a32 | v2.12.5 | ostrý web; PIPEDRIVE_ZAPIS vypnutý; tag a release vydány |
 | `test` | 4145f7d | v4.12.3 | = integrace; vše z 3. 12. a noci (KLP2/3, PN1, NZ, OP30, MD5, SM8, #862, #863, ZL, MAN); plné kolo 75 BEZ VADY (STAV_KOLO75 70e450b6 na claude/testovani-4), ceny 0 rozdílů |
-| `claude/integrace-16-10` | v7.12.1 | v7.12.1 | + KLP2 v3.12.7, PN1 v3.12.8, NZ v3.12.9, KLP3 v3.12.10, OP30 v4.12.1, MD5 v4.12.2, SM8 v4.12.3, UR2 v4.12.4, PN2 v4.12.5, MT5 v7.12.1; `main` je předkem |
+| `claude/integrace-16-10` | v7.12.2 | v7.12.2 | + KLP2 v3.12.7, PN1 v3.12.8, NZ v3.12.9, KLP3 v3.12.10, OP30 v4.12.1, MD5 v4.12.2, SM8 v4.12.3, UR2 v4.12.4, PN2 v4.12.5, MT5 v7.12.1, ZK2 v7.12.2; `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.

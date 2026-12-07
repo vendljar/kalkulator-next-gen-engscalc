@@ -20,6 +20,7 @@ const ZAK_DB = {
   pracuje: false,
   kontaktVolba: '',     // v které hlavičce ('ock'/'proj') čeká výběr kontaktní osoby
   historie: null,       // B234: načtená historie verzí otevřené karty (null = nenačteno)
+  ptaSe: '',            // ZK2 #877: otisk rozdílů, na který je právě otevřený dotaz „Uložit i do karty?“
 };
 
 /* ---------- našeptávání v poli „Zákazník" (22. 8. 2026, zadání J. V.) -------
@@ -357,24 +358,64 @@ function zakaznikDoZakazkyUI(klic, kde) {
 
 /* ---------- zakázka → karta (nabídne se, nevnucuje se) ---------- */
 /* Volá se po uložení zakázky. Když se hlavička liší od karty, ukáže seznam
- * rozdílů a teprve na potvrzení je zapíše. Nikdy nic potichu. */
-async function zakaznikNabidniAktualizaci() {
+ * rozdílů a teprve na potvrzení je zapíše. Nikdy nic potichu.
+ *
+ * ZK2 #877 (vada z ostrého provozu, J. V. 7. 12. 2026): dialog se ukazoval po
+ * KAŽDÉM uložení (i autosave) — obchodník, který kartu nezaložil, klikl „Ano“,
+ * server uložil jen návrh změny, karta se dál lišila a otázka se vracela
+ * (~30×); „Ne“ se taky nepamatovalo. Teď:
+ *  – odpověď (Ano i Ne) na konkrétní sadu rozdílů se pamatuje v zakázce
+ *    (`zakaznikKartaOdpoved`, ukládá se se zakázkou, do dokumentů nejde);
+ *    znovu se ptá jen při jiné sadě rozdílů nebo jiné kartě;
+ *  – vrátí-li server návrh změny (`navrh`), ukáže se jeho `zprava` (jednou);
+ *  – chyba sítě = krátká hláška a odpověď se zapomene (zeptá se příště);
+ *  – serveru se posílá jméno uložené zakázky — jejímu autorovi server kartu
+ *    přepíše přímo (hodnotami z uložené hlavičky). */
+/* Otisk je krátký hash (FNV-1a, dvě semínka) — server drží nejvýš 4 kB (Z2) a celé
+ * hodnoty karty do zakázky nepatří. Kolize jen znamená, že se jednou nezeptá. */
+function zakaznikOdpovedOtisk(klic, rozdily) {
+  const t = JSON.stringify([String(klic || '')].concat((rozdily || []).map(r => [r.id, r.zakazka])));
+  const fnv = (sem) => { let h = sem >>> 0; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
+  return 'k1-' + t.length.toString(36) + '-' + fnv(2166136261) + '-' + fnv(0x9747b28c);
+}
+async function zakaznikNabidniAktualizaci(soubor) {
   if (!zakazniciMozne() || !ZAK.zakaznikId) return Promise.resolve(false);
   const z = ZAK_DB.seznam.find(x => zakaznikKlic(x) === ZAK.zakaznikId);
   if (!z) return Promise.resolve(false);
   const rozdily = zakaznikRozdily(z, ZAK);
   if (!rozdily.length) return Promise.resolve(false);
+  const otisk = zakaznikOdpovedOtisk(ZAK.zakaznikId, rozdily);
+  const zak = ZAK;   // odpověď patří zakázce, ve které se ptalo (ne té, která je otevřená po dialogu)
+  if (zak.zakaznikKartaOdpoved && zak.zakaznikKartaOdpoved.otisk === otisk) return Promise.resolve(false);
+  /* Autosave během otevřeného dotazu nesmí zařadit druhý stejný dialog. */
+  if (ZAK_DB.ptaSe === otisk) return Promise.resolve(false);
   const popis = rozdily.map(r => '• ' + r.label + ': „' + (r.karta || '—') + '" → „' + r.zakazka + '"').join('\n');
-  if (!await potvrd('U zákazníka „' + (z.nazev || '?') + '" se v téhle zakázce liší '
+  let ano;
+  ZAK_DB.ptaSe = otisk;
+  try {
+    ano = !!await potvrd('U zákazníka „' + (z.nazev || '?') + '" se v téhle zakázce liší '
       + rozdily.length + ' údajů:\n\n' + popis
-      + '\n\nUložit je i do jeho karty (platí pro příští zakázky)?')) return Promise.resolve(false);
+      + '\n\nUložit je i do jeho karty (platí pro příští zakázky)?');
+  } finally { ZAK_DB.ptaSe = ''; }
+  zak.zakaznikKartaOdpoved = { otisk, odpoved: ano ? 'ano' : 'ne' };
+  if (typeof render === 'function') render();   // autosave odpověď uloží se zakázkou
+  if (!ano) return Promise.resolve(false);
   const novy = zakaznikPrevezmi(JSON.parse(JSON.stringify(z)), rozdily);
-  return onlineApi('/api/zakaznici', { zakaznik: novy })
+  const telo = { zakaznik: novy };
+  const jmeno = soubor || (typeof ONLINE_STAV !== 'undefined' && ONLINE_STAV.soubor) || '';
+  if (jmeno) telo.zakazka = String(jmeno);
+  return onlineApi('/api/zakaznici', telo)
     .then(o => {
       ZAK_DB.seznam = ZAK_DB.seznam.filter(x => zakaznikKlic(x) !== o.klic).concat([o.zakaznik]);
+      if (o.navrh && o.zprava && typeof hlaska === 'function') hlaska(String(o.zprava));
       return true;
     })
-    .catch(() => false);
+    .catch(e => {
+      if (zak.zakaznikKartaOdpoved && zak.zakaznikKartaOdpoved.otisk === otisk) delete zak.zakaznikKartaOdpoved;
+      if (typeof hlaska === 'function')
+        hlaska('Kartu zákazníka se nepodařilo uložit' + (e && e.message ? ' (' + e.message + ')' : '') + '. Zeptám se znovu při dalším uložení.');
+      return false;
+    });
 }
 
 /* Převodník pro dotažení z ARES (21. 8. 2026). Karta má jiná jména polí než

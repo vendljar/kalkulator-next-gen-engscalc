@@ -8,6 +8,25 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v7.12.2 — ZK2 #877 — dialog „Uložit i do karty zákazníka“, větev claude/zk2-karta-dialog
+
+Oprava vady z ostrého provozu (J. V. 7. 12. 2026). Cena, text dokumentů, Pipedrive ani pravidlo TEST se nemění.
+- **Dialog se už nevrací po každém uložení**: odpověď Ano i Ne na konkrétní sadu rozdílů hlavičky × karta se
+  pamatuje v zakázce (`zakaznikKartaOdpoved`, ukládá se se zakázkou, do dokumentů nejde); znovu se ptá jen při jiné
+  sadě rozdílů. Autosave během otevřeného dotazu druhý dialog nezařadí.
+- **Zpráva serveru se ukáže**: když se změna uloží jen jako návrh pro autora karty, uživatel to uvidí (jednou).
+  Chyba sítě = krátká hláška, příště se zeptá znovu.
+- **Autor zakázky smí kartu změnit přímo** (schváleno J. V. 7. 12. 2026): server si zakázku načte sám a přepíše
+  kartu jen hodnotami z uložené hlavičky zakázky navázané na tuto kartu; jinak dál návrh (B234). Historie karty
+  zapíše, ze které zakázky změna přišla. Pravidlo TEST / #868 (Z1): kalkulace TEST jen ke kartě TEST (a jen tomu,
+  kdo ji smí vidět), ostrá jen k ostré — křížení = návrh. Meze ZK2-1/2/3 v `BEZPECNOST_MEZE.md`.
+- **Tentýž návrh se neukládá podruhé** (tytéž změny od téhož člověka).
+- **Odpověď dialogu na serveru** (Z2): jen `{ otisk ≤ 4 kB, odpoved: 'ano'|'ne' }`, jinak se zahodí; klient posílá
+  krátký hash.
+- Testy `netlify/test_zk2_karta_autor.mjs` (28; před opravou 4 FAIL, Z1 3 FAIL, Z2 výjimka),
+  `src/test_zk2_karta_dialog.js` (15; před opravou 8 FAIL + výjimka, Z2 1 FAIL), `overit_online.mjs` (po „Ne“ se
+  neptá znovu), mutace [ZK2] (12).
+
 ## v7.12.1 — MT5 — drobnosti, větev claude/mt5-drobnosti
 
 - **#873 PV S4 (test):** mutace „text chyby Pipedrive do záznamu prodeje“ přežívala (Actions mutace-server 7/8 červené) —
