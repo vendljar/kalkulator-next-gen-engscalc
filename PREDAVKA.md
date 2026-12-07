@@ -24,6 +24,17 @@ Koordinace = session_01TMQ5bLDJuS5k5NWWYy7jLx. Kontext hlídat po KAŽDÉ událo
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
 - Známá vada testů: SoD testy padají 0:00–1:00 SEČ — kolo mimo tuto hodinu (opravuje MT5).
 
+### Dávka ZK2 #877 (claude/zk2-karta-dialog, 7. 12. 2026) — vada z ostrého provozu, cíl dnešní main
+
+- Dialog „Uložit i do karty zákazníka“ se vracel po každém uložení. Oprava: odpověď Ano/Ne se pamatuje v zakázce
+  (`zakaznikKartaOdpoved`), zpráva serveru o návrhu se ukáže, chyba sítě = hláška; server: autor ZAKÁZKY přepíše
+  kartu jen hodnotami z uložené hlavičky své zakázky navázané na kartu (`autorZakazkySmi`), stejný návrh se neukládá
+  podruhé (`navrhStejny`).
+- Výklad „kartu může měnit i autor“ = autor zakázky (koordinace) — **mez ZK2-1/2 ke schválení J. V.**
+  (`BEZPECNOST_MEZE.md`). Testy `netlify/test_zk2_karta_autor.mjs`, `src/test_zk2_karta_dialog.js`, mutace [ZK2].
+- Stav: hotovo v větvi, kolo `--bez-mutaci --zmenene origin/test --proti origin/test` viz zpráva koordinaci.
+  Neslučuje se samo — koordinace (revize Fable → integrace → test), main jen na slovo J. V.
+
 ### Plán do pondělí 7. 12.
 
 - So: sloučení MT5, UR2, PN2; Actions zelené vč. všech částí mutací.

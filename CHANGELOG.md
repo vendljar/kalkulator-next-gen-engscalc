@@ -8,6 +8,21 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## ZK2 #877 (verzi přidělí koordinace) — dialog „Uložit i do karty zákazníka“, větev claude/zk2-karta-dialog
+
+Oprava vady z ostrého provozu (J. V. 7. 12. 2026). Cena, text dokumentů, Pipedrive ani pravidlo TEST se nemění.
+- **Dialog se už nevrací po každém uložení**: odpověď Ano i Ne na konkrétní sadu rozdílů hlavičky × karta se
+  pamatuje v zakázce (`zakaznikKartaOdpoved`, ukládá se se zakázkou, do dokumentů nejde); znovu se ptá jen při jiné
+  sadě rozdílů. Autosave během otevřeného dotazu druhý dialog nezařadí.
+- **Zpráva serveru se ukáže**: když se změna uloží jen jako návrh pro autora karty, uživatel to uvidí (jednou).
+  Chyba sítě = krátká hláška, příště se zeptá znovu.
+- **Autor zakázky smí kartu změnit přímo** (výklad koordinace k „kartu může měnit i autor“): server si zakázku
+  načte sám a přepíše kartu jen hodnotami z uložené hlavičky zakázky navázané na tuto kartu; jinak dál návrh (B234).
+  Historie karty zapíše, ze které zakázky změna přišla. Mez ZK2-1/ZK2-2 v `BEZPECNOST_MEZE.md` ke schválení J. V.
+- **Tentýž návrh se neukládá podruhé** (tytéž změny od téhož člověka).
+- Testy `netlify/test_zk2_karta_autor.mjs` (17; před opravou 4 FAIL), `src/test_zk2_karta_dialog.js` (13; před
+  opravou 8 FAIL + výjimka), mutace [ZK2] (7).
+
 ## v4.12.5 — PN2 #870 — rozhraní „Pipedrive – nepřeneseno“, větev claude/pn2-nepreneseno-ui
 
 Druhá polovina #857 podle návrhu `claude/navrh-pn` (§ 3, § 5, § 9 PN2) a rozhodnutí J. V. 2. 12. (O1–O8); server a jádro

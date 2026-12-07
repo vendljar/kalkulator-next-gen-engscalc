@@ -3,6 +3,8 @@
  * GET    /api/zakaznici              → { zakaznici: [...] }   — přihlášení
  * GET    /api/zakaznici?klic=X       → { zakaznik }           — přihlášení
  * POST   /api/zakaznici { zakaznik } → uloží                  — přihlášení
+ *        { zakaznik, zakazka: <jméno zakázky> } — ZK2 #877: autor té zakázky přepíše
+ *        kartu přímo hodnotami z její uložené hlavičky (jinak návrh změny)
  * DELETE /api/zakaznici?klic=X       → smaže                  — JEN Administrátor
  *
  * GET    /api/zakaznici?klic=X&historie=1 → { historie: [...] } — přihlášení (B234)
@@ -140,21 +142,32 @@ export default async (req) => {
   /* Zápis nesmí přepsat, kdo kartu založil — autor se drží z uloženého
    * záznamu, ne z toho, co přišlo od klienta. */
   const stary = await s.cti('z/' + klic);
+  /* ZK2 #877 (J. V. 7. 12. 2026): autor ZAKÁZKY smí z dialogu po uložení
+   * zakázky přepsat kartu přímo — ale jen hodnotami, které v uložené zakázce
+   * na serveru skutečně jsou (viz autorZakazkySmi). */
+  let zeZakazky = '';
+  if (stary && !g.zakaznikSmiMenit(stary, relace)
+      && await autorZakazkySmi(t.zakazka, klic, stary, g.zakaznikZmenyPole(stary, z), relace)) zeZakazky = String(t.zakazka);
   if (stary && !g.zakaznikSmiMenit(stary, relace)) {
     /* B234: cizí karta se nepřepíše — změna se uloží jako návrh. */
     const zmeny = g.zakaznikZmenyPole(stary, z);
     if (!Object.keys(zmeny).length) return json({ ok: true, klic, zakaznik: stary, navrh: false });
+    if (!zeZakazky) {
+    const zprava = 'Kartu mění jen její autor (' + (stary.autor || '—') + ') a administrátor. Vaše úprava se uložila jako návrh změny.';
+    /* ZK2 #877: tentýž návrh (tytéž změny od téhož člověka) se podruhé neukládá. */
+    if (navrhStejny(g.zakaznikNavrhyOciste(stary.navrhy), relace.email, zmeny))
+      return json({ ok: true, klic, zakaznik: stary, navrh: true, opakovany: true, zprava });
     const karta = g.zakaznikNavrhPridej(JSON.parse(JSON.stringify(stary)), zmeny, relace.email, relace.jmeno || '', ted,
       ted + '-' + Math.random().toString(36).slice(2, 8));
     await s.zapis('z/' + klic, karta);
-    return json({ ok: true, klic, zakaznik: karta, navrh: true,
-      zprava: 'Kartu mění jen její autor (' + (stary.autor || '—') + ') a administrátor. Vaše úprava se uložila jako návrh změny.' });
+    return json({ ok: true, klic, zakaznik: karta, navrh: true, zprava });
+    }
   }
   if (stary) {
     z.autor = stary.autor || z.autor; z.zalozen = stary.zalozen || z.zalozen;
     const navrhy = g.zakaznikNavrhyOciste(stary.navrhy);
     if (navrhy.length) z.navrhy = navrhy;   // návrhy drží server, klient je nepřepíše
-    if (Object.keys(g.zakaznikZmenyPole(stary, z)).length) await doHistorie(klic, stary, relace.email, 'úprava');
+    if (Object.keys(g.zakaznikZmenyPole(stary, z)).length) await doHistorie(klic, stary, relace.email, zeZakazky ? 'zakázka ' + zeZakazky : 'úprava');
   }
   else {
     z.autor = relace.email;   // nová karta: autora píše server z relace (audit 23. 8. 2026, B29)
@@ -183,6 +196,37 @@ export default async (req) => {
   return json({ ok: true, klic, zakaznik: z });
   });
 };
+
+/* ZK2 #877 (J. V. 7. 12. 2026, výklad koordinace: „kartu může měnit i autor“
+ * = autor ZAKÁZKY). Klient nic nedokazuje — posílá jen jméno zakázky; server
+ * si ji načte sám a pustí přímý zápis jen když:
+ *  – relace je autorem té zakázky (pole `autor` píše server, zakazka_kontrola),
+ *  – zakázka je navázaná právě na tuto kartu (`zakaznikId` = klíč karty),
+ *  – každá měněná hodnota je přesně rozdíl uložené hlavičky zakázky proti kartě
+ *    (zakaznikRozdily) — nic jiného (číslo účtu, poznámka, mazání pole) autor
+ *    zakázky tudy nepřepíše; to zůstává návrhem změny.
+ * Bezpečnostní mez: podklady/BEZPECNOST_MEZE.md, oddíl ZK2. */
+async function autorZakazkySmi(soubor, klic, stary, zmeny, relace) {
+  const jmeno = typeof soubor === 'string' ? soubor : '';
+  const ja = String((relace && relace.email) || '').trim().toLowerCase();
+  if (!jmeno || !ja || !klicZAdresyPlatny(jmeno)) return false;
+  const pole = Object.keys(zmeny || {});
+  if (!pole.length) return false;
+  let zak;
+  try { zak = await (await uloziste('zakazky')).cti('z/' + jmeno); } catch (e) { return false; }
+  if (!zak || typeof zak !== 'object') return false;
+  if (String(zak.autor || '').trim().toLowerCase() !== ja) return false;
+  if (String(zak.zakaznikId || '') !== klic) return false;
+  const rozdily = g.zakaznikRozdily(stary, zak);
+  return pole.every(id => rozdily.some(r => r.id === id && r.zakazka === zmeny[id]));
+}
+
+/* ZK2 #877: má už tentýž člověk na kartě návrh s přesně těmito změnami? */
+function navrhStejny(navrhy, kdo, zmeny) {
+  const k = String(kdo || '').toLowerCase();
+  const otisk = (o) => JSON.stringify(Object.keys(o || {}).sort().map(x => [x, o[x]]));
+  return navrhy.some(n => String(n.kdo || '').toLowerCase() === k && otisk(n.zmeny) === otisk(zmeny));
+}
 
 /* NN #705: karta téže firmy pod JINÝM klíčem — shodné IČO, nebo shodný název
  * (klíč z názvu). Vrací { klic, karta } nebo null. Čte se jen při zakládání

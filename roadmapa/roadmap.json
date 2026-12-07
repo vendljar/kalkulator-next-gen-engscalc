@@ -10878,6 +10878,22 @@
       "vetev": "claude/md5-drobnosti",
       "verze": "v4.12.2",
       "pozn": "Svěřené rozhodnutí MD5-1. Test test_kolo_zmenene.sh oddíl 5 (+3, před opravou 2 FAIL); test_mutace.mjs s KNG_MUTACE_ZMENENE=HEAD před opravou 8 FAIL. Číslo původně #870 (souběh s PN2 #870 a #871 z NZ; přečíslováno při sloučení v3.12.10)."
+    },
+    {
+      "id": "877",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "vysoka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "ZK2: dialog „Uložit i do karty zákazníka“ se vracel po každém uložení (vada z ostrého provozu)",
+      "proc": "Obchodník, který kartu nezaložil, klikl „Ano“, server uložil jen návrh (B234), karta se dál lišila a dialog se ukazoval při každém uložení i autosave (~30×); „Ne“ se nepamatovalo, zpráva serveru se zahodila. J. V. 7. 12.: opravit do dnešního main, „kartu může měnit i autor“ (výklad koordinace: autor zakázky).",
+      "kde": "netlify/functions/zakaznici.mjs, src/ui/zakaznici_ui.js, src/ui/online_ui.js",
+      "vetev": "claude/zk2-karta-dialog",
+      "testy": "netlify/test_zk2_karta_autor.mjs (17, před opravou 4 FAIL), src/test_zk2_karta_dialog.js (13, před opravou 8 FAIL + výjimka), mutace [ZK2] 7",
+      "pozn": "Mez ZK2-1/ZK2-2 v BEZPECNOST_MEZE.md ke schválení J. V. Verzi přidělí koordinace.",
+      "cekaNa": "koordinace: revize, sloučení a verze; pak J. V.: schválit mez ZK2 a main"
     }
   ],
   "meta": {
