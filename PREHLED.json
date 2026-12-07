@@ -7,17 +7,26 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "381cbeee",
-  "verze": "v4.12.4",
+  "sha": "b857af78",
+  "verze": "v4.12.5",
   "datum": "4. 12. 2026"
  },
- "test_navic_commitu": 136,
+ "test_navic_commitu": 147,
  "v_testu_ne_v_main": [
   {
    "id": "872",
    "typ": "ukol",
    "nazev": "Kolo --zmenene: KNG_MUTACE_ZMENENE jen pro kroky mutací (testy mutačního nástroje v sadách padaly)",
    "verze": "v4.12.2"
+  },
+  {
+   "id": "870",
+   "typ": "ukol",
+   "nazev": "PN2: rozhraní „Pipedrive – nepřeneseno“ — volba při tisku bez dealu, informační okno, filtr v připomínkách, značka v Přehledu, ruční „Dohrá…",
+   "alias": [
+    "PN2"
+   ],
+   "verze": "v4.12.5"
   },
   {
    "id": "869",
@@ -287,7 +296,7 @@
  "nehotove_podle_kdo": {
   "J. V.": 30,
   "kolega": 4,
-  "koordinace": 6
+  "koordinace": 5
  },
- "nehotovych": 40
+ "nehotovych": 39
 }

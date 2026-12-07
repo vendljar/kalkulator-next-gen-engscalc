@@ -56,8 +56,10 @@ const V1 = sablona('SOD_SPLATKA1_PROC', 'SOD_SPLATKA2_PROC', 'SOD_SPLATKA3_PROC'
 const V2 = sablona('SOD_PLATEBNI_KALENDAR', 'SOD_ZARUKA_MESICU', 'PODM_POKUTA_DODAVKA_PROC', 'PODM_POKUTA_SPLATNOST_PROC',
   'SOD_TERMIN_PODKLADY_VYTAH', 'SOD_POKUTA_DENNI', 'SOD_DATUM_PODPISU', 'CENA_BEZ_DPH');
 const hodnoty = (v, h) => { v.data.kryci = v.data.kryci || { hodnoty: {} }; v.data.kryci.hodnoty = Object.assign(v.data.kryci.hodnoty || {}, h); };
-const dva = n => String(n).padStart(2, '0');
-const dnesCz = () => { const d = new Date(); return dva(d.getDate()) + '.' + dva(d.getMonth() + 1) + '.' + d.getFullYear(); };
+/* MT5: „dnes“ jako aplikace — den v Europe/Prague, ne v pásmu kontejneru (TZ=UTC
+ * mezi 0:00 a 1:00 SEČ je ještě včera). */
+const dnesCz = () => { const x = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date());
+  return x.slice(8, 10) + '.' + x.slice(5, 7) + '.' + x.slice(0, 4); };
 
 const POLE = [].concat(...KR.KRYCI_SEKCE.map(s => s.pole));
 const pole = id => POLE.find(p => p.id === id);

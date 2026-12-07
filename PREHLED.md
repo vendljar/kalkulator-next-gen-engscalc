@@ -8,15 +8,16 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v2.12.5** (`b044a326`, 2. 12. 2026) |
-| testovací web (`test`) | **v4.12.4** (`381cbeee`, 4. 12. 2026) |
+| testovací web (`test`) | **v4.12.5** (`b857af78`, 4. 12. 2026) |
 
-Test je proti main napřed o 136 commitů.
+Test je proti main napřed o 147 commitů.
 
 ## V testu, ještě ne v main
 
 | # | typ | co | verze |
 |---|---|---|---|
 | #872 | úkol | Kolo --zmenene: KNG_MUTACE_ZMENENE jen pro kroky mutací (testy mutačního nástroje v sadách padaly) | v4.12.2 |
+| #870 (dřív PN2) | úkol | PN2: rozhraní „Pipedrive – nepřeneseno“ — volba při tisku bez dealu, informační okno, filtr v připomínkách, značka v Přehledu, ruční „Dohrá… | v4.12.5 |
 | #869 (dřív NZ) | úkol | Nabídka OCK: ruční položka v ceně šachty (samostatně jen na přání), zápis do řádku specifikace, kapitola VI. ZÁRUKA | v3.12.9 |
 | #868 | úkol | Kalkulace TEST (číslo „TEST-…“) v přehledech a přímým odkazem vidí jen administrátor (ostrý web) | v4.12.2 |
 | #867 (dřív 850-doplněk) | úkol | #850 doplněk: číslo z dealu jen webhookem / správcem vazby, kopie ho nepřevezme, přepojení neodeslané odmítnout, věta o jiném prostředí | v3.12.7 |
@@ -65,4 +66,4 @@ K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --ziv
 
 ## Nehotové položky evidence
 
-Celkem 40: J. V. 30, kolega 4, koordinace 6. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 39: J. V. 30, kolega 4, koordinace 5. Výpis: `python3 roadmapa/roadmapa.py --zive`.

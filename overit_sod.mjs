@@ -97,6 +97,16 @@ const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1500, height: 950 } });
 p.on('console', m => { if (m.type() === 'error') konzole.push('error: ' + m.text()); });
 p.on('pageerror', e => konzole.push('pageerror: ' + e.message));
+/* MT5: falešné hodiny (netlify/pomoc_falesne_hodiny.mjs) i v prohlížeči —
+ * jinak by zkouška kolem půlnoci posunula jen Node a stránka běžela v reálném čase. */
+if (process.env.KNG_FALESNE_HODINY) await p.addInitScript((cil) => {
+  const R = Date, posun = R.parse(cil) - R.now();
+  class F extends R {
+    constructor(...a) { if (a.length === 0) super(R.now() + posun); else super(...a); }
+    static now() { return R.now() + posun; }
+  }
+  window.Date = F;
+}, process.env.KNG_FALESNE_HODINY);
 await p.goto(KDE);
 await p.waitForTimeout(700);
 
@@ -129,8 +139,10 @@ await p.evaluate(([c, cp]) => {
   render();
 }, [ZC.zkusebniCenik(), ZC.zkusebniCenikProj()]);
 await p.waitForTimeout(300);
-const dva = n => String(n).padStart(2, '0');
-const DNES = (d => dva(d.getDate()) + '.' + dva(d.getMonth() + 1) + '.' + d.getFullYear())(new Date());
+/* MT5: „dnes“ jako aplikace — den v Europe/Prague (zamekDenPraha), ne v pásmu
+ * kontejneru (TZ=UTC mezi 0:00 a 1:00 SEČ = ještě včera). */
+const DNES_ISO = require(KOREN + 'src/objednane.js').objDnes();
+const DNES = DNES_ISO.slice(8, 10) + '.' + DNES_ISO.slice(5, 7) + '.' + DNES_ISO.slice(0, 4);
 
 /* ---------- 1) ovládání v aplikaci ---------- */
 console.log('\ntlačítka a karty v aplikaci');
@@ -434,7 +446,6 @@ const docText = async typ => {
 console.log('\nkrycí list OCK — pole smlouvy o dílo');
 await p.click('#tab-kryci');
 await p.waitForTimeout(400);
-const DNES_ISO = (d => d.getFullYear() + '-' + dva(d.getMonth() + 1) + '-' + dva(d.getDate()))(new Date());
 const kl = await p.evaluate(() => {
   const lbl = r => ((r.querySelector('.lbl') || {}).childNodes ? [...r.querySelector('.lbl').childNodes]
     .filter(n => n.nodeType === 3).map(n => n.textContent).join('') : '').trim();

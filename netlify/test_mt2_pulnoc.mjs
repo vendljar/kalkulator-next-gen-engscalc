@@ -17,6 +17,7 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import fs from 'node:fs';
 import { dnesPraha } from './pomoc_den.mjs';
 
 const ZDE = path.dirname(fileURLToPath(import.meta.url));
@@ -49,6 +50,26 @@ for (const [popis, cas] of CASY) {
     const konec = (r.stdout || '').trim().split('\n').slice(-1)[0];
     test(s + ' — ' + popis, r.status === 0, konec + '\n' + (r.stdout || '').split('\n').filter((x) => /FAIL|selhal/.test(x)).slice(0, 3).join('\n') + (r.stderr || '').slice(0, 300));
   }
+}
+
+/* MT5 (4. 12. 2026): datum podpisu smlouvy o dílo — aplikace tiskne den v Praze,
+ * sady src/test_rozhodnuti_sod.js a overit_sod.mjs braly den kontejneru (TZ=UTC).
+ * Pojistka: před opravou ve 23:30 UTC (zima) i 22:30 UTC (léto) 3 FAIL v každé.
+ * overit_sod.mjs (prohlížeč) jen s node_modules/playwright a dist/, jinak INFO. */
+const utc = { ...process.env, TZ: 'UTC' };
+const hodinyUtc = (cas, args) => spawnSync(process.execPath,
+  ['--import', './netlify/pomoc_falesne_hodiny.mjs', ...args],
+  { cwd: KOREN, env: { ...utc, KNG_FALESNE_HODINY: cas }, encoding: 'utf8', timeout: 600000 });
+const prohlizec = fs.existsSync(path.join(KOREN, 'node_modules/playwright')) && fs.existsSync(path.join(KOREN, 'dist/kalkulacka.html'));
+if (!prohlizec) console.log('INFO overit_sod.mjs kolem půlnoci přeskočeno (chybí node_modules/playwright nebo dist/)');
+for (const [popis, cas] of CASY) {
+  const r = hodinyUtc(cas, ['src/test_rozhodnuti_sod.js']);
+  test('test_rozhodnuti_sod.js (TZ=UTC) — ' + popis, r.status === 0,
+    (r.stdout || '').split('\n').filter((x) => /^FAIL/.test(x)).slice(0, 3).join('\n') + (r.stderr || '').slice(0, 300));
+  if (!prohlizec) continue;
+  const o = hodinyUtc(cas, ['overit_sod.mjs']);
+  test('overit_sod.mjs (TZ=UTC) — ' + popis, o.status === 0,
+    (o.stdout || '').split('\n').filter((x) => /✗|KONTROL/.test(x)).slice(0, 4).join('\n') + (o.stderr || '').slice(0, 300));
 }
 
 console.log('\n' + ok + ' OK, ' + fail + ' FAIL');

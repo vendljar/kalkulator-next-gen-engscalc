@@ -342,13 +342,19 @@ const kopie = (x) => JSON.parse(JSON.stringify(x));
  * Scénář `zapisVisi` (revize PV S1): zápis (ne GET) se PROVEDE, ale odpověď
  * nedorazí nikdy — jen zrušení požadavku ho ukončí (Pipedrive zapsal, my nevíme).
  * Scénář `odmitnuti` (revize PV S4): zápis odmítne 400 s textem, který opakuje
- * hodnotu (smyšlený e-mail) — do záznamu prodeje se nesmí dostat. */
+ * hodnotu (smyšlený e-mail) — do záznamu prodeje se nesmí dostat.
+ * Scénář `odmitnutiCteni` (MT5, PV S4): totéž pro čtení (GET) — chyba při čtení
+ * dealu, polí či uživatelů před zápisem prodeje. */
 export async function pdSimFetch(url, init = {}) {
   const s = stav();
   const sc0 = aktualniScenar(s);
   const zapis = String(init.method || 'GET').toUpperCase() !== 'GET';
   if (zapis && sc0 === 'odmitnuti') {
     s.pozadavky.push(String(init.method).toUpperCase() + ' ' + new URL(String(url)).pathname);
+    return chyba(400, 'Invalid value for field: uzivatel.odmitnuty@priklad.cz');
+  }
+  if (!zapis && sc0 === 'odmitnutiCteni') {
+    s.pozadavky.push('GET ' + new URL(String(url)).pathname);
     return chyba(400, 'Invalid value for field: uzivatel.odmitnuty@priklad.cz');
   }
   if (zapis && sc0 === 'zapisVisi') {

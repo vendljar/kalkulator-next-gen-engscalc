@@ -10856,13 +10856,16 @@
       "id": "871",
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "S",
       "dopadCena": "ne",
       "nazev": "Osiřelá ruční položka v sekci Můstky bez skladebných můstků — tiše se nepočítá a nikde se neukáže",
       "proc": "Zjištění poradce Fable 3 při revizi NZ #869 (3. 12. 2026): ruční položka přidaná do sekce Můstky u zakázky bez skladebných můstků (starý ceník nebo bez můstků) není ve výsledku výpočtu — nezapočítá se do ceny a netiskne se v nabídce ani v krycím listu, bez upozornění. Stejně už před NZ (d606676). Řešení: kontrola před tiskem nebo poznámka v kalkulaci.",
-      "cekaNa": "koordinace: zařadit do dávky (kontrola před tiskem nebo poznámka v kalkulaci)"
+      "vetev": "claude/mt5-drobnosti",
+      "kde": "src/rucni_polozky.js, src/kontroly.js, src/ui/kalk_ock.js",
+      "pozn": "MT5: kontrola před tiskem rucniPolozkaMustky (jen varuje, po šachtách) a poznámka pod tabulkou kalkulace „Ruční položka X sekce Můstky se nepočítá — zakázka nemá skladebné můstky“. Cena beze změny. Test src/test_871_mustky_osirele.js (15, před opravou 11 FAIL). Verzi přidělí koordinace.",
+      "verze": "v7.12.1"
     },
     {
       "id": "872",
@@ -10878,6 +10881,72 @@
       "vetev": "claude/md5-drobnosti",
       "verze": "v4.12.2",
       "pozn": "Svěřené rozhodnutí MD5-1. Test test_kolo_zmenene.sh oddíl 5 (+3, před opravou 2 FAIL); test_mutace.mjs s KNG_MUTACE_ZMENENE=HEAD před opravou 8 FAIL. Číslo původně #870 (souběh s PN2 #870 a #871 z NZ; přečíslováno při sloučení v3.12.10)."
+    },
+    {
+      "id": "873",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Mutace PV S4 (text chyby Pipedrive do záznamu prodeje) přežívala — test chyby při čtení před zápisem",
+      "proc": "Actions nad test červené (mutace-server část 7/8): test zkoušel jen odmítnutý PATCH, selhaniPd se volá při chybě čtení.",
+      "kde": "netlify/test_pv_597_zapis.mjs, netlify/lib/pipedrive_simulator.mjs",
+      "vetev": "claude/mt5-drobnosti",
+      "pozn": "MT5: scénář simulátoru odmitnutiCteni; kód pd_prodej beze změny. S mutací 2 FAIL.",
+      "verze": "v7.12.1"
+    },
+    {
+      "id": "874",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Testy SoD padaly 0:00–1:00 SEČ v TZ=UTC — test bral dnešek v pásmu kontejneru",
+      "proc": "Aplikace tiskne datum podpisu v Europe/Prague (správně); test_rozhodnuti_sod.js a overit_sod.mjs čekaly den v UTC.",
+      "kde": "src/test_rozhodnuti_sod.js, overit_sod.mjs, netlify/test_mt2_pulnoc.mjs",
+      "vetev": "claude/mt5-drobnosti",
+      "pozn": "MT5: oprava testů; zkouška ve 23:30 UTC (zima), 22:30 UTC (léto), poledne; overit_sod posune hodiny i v prohlížeči.",
+      "verze": "v7.12.1"
+    },
+    {
+      "id": "875",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "alias": [
+        "MD5 D1"
+      ],
+      "nazev": "/api/schvalovani na ostrém webu vypisoval žádosti kalkulací TEST i ostatním rolím",
+      "proc": "Dorevize MD5 D1 (#868): rejstřík žádostí o schválení nefiltroval kalkulace TEST.",
+      "kde": "netlify/functions/schvalovani.mjs, netlify/test_868_test_jen_admin.mjs",
+      "vetev": "claude/mt5-drobnosti",
+      "pozn": "MT5: cdTestSkryto jako /api/zakazky; mutace [MD5] D1 ×2; bez opravy 4 FAIL.",
+      "verze": "v7.12.1"
+    },
+    {
+      "id": "876",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "alias": [
+        "KLP3 P2"
+      ],
+      "nazev": "Zápis odeslání a prodeje do Pipedrive obnoví zak.pdDealNazev z přečteného dealu",
+      "proc": "Dorevize KLP3 P2: pd_odeslani a pd_prodej deal čtou, ale poslední známý název dealu (pravidlo TEST v poznámkách) neobnovily.",
+      "kde": "netlify/functions/pd_odeslani.mjs, netlify/functions/pd_prodej.mjs, netlify/test_klp_pd_prodej.mjs",
+      "vetev": "claude/mt5-drobnosti",
+      "pozn": "MT5: jen server, při zápisu zakázky po přečtení dealu (i záznam chyby), jen pro deal, na který zakázka ukazuje; náhled zakázku nepřepisuje. Ověření fáze beze změny. Mutace [KLP3] P2 ×3; bez opravy 3 FAIL.",
+      "verze": "v7.12.1"
     },
     {
       "id": "877",

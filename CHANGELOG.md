@@ -23,6 +23,26 @@ Oprava vady z ostrého provozu (J. V. 7. 12. 2026). Cena, text dokumentů, Piped
 - Testy `netlify/test_zk2_karta_autor.mjs` (17; před opravou 4 FAIL), `src/test_zk2_karta_dialog.js` (13; před
   opravou 8 FAIL + výjimka), mutace [ZK2] (7).
 
+## v7.12.1 — MT5 — drobnosti, větev claude/mt5-drobnosti
+
+- **#873 PV S4 (test):** mutace „text chyby Pipedrive do záznamu prodeje“ přežívala (Actions mutace-server 7/8 červené) —
+  test zkoušel jen odmítnutý PATCH. Nový scénář simulátoru `odmitnutiCteni` (GET vrátí 400 s e-mailem v hlášce);
+  `test_pv_597_zapis.mjs` ověří pevnou větu v záznamu i protokolu a e-mail jen v `podrobnost`. Kód `pd_prodej` beze změny.
+- **#874 testy kolem půlnoci:** aplikace tiskne datum podpisu SoD v pražském dni (správně); `src/test_rozhodnuti_sod.js`
+  a `overit_sod.mjs` počítaly „dnes“ v pásmu kontejneru (TZ=UTC) a mezi 0:00 a 1:00 SEČ padaly. Opraveny testy;
+  `overit_sod.mjs` s `KNG_FALESNE_HODINY` posune hodiny i v prohlížeči; `netlify/test_mt2_pulnoc.mjs` pouští obě sady
+  v TZ=UTC ve 23:30 UTC (zima), 22:30 UTC (léto) a v poledne.
+- **#871 osiřelá ruční položka v Můstcích:** u zakázky bez skladebných můstků se ruční položka sekce Můstky nepočítá —
+  nově kontrola před tiskem `rucniPolozkaMustky` (jen varuje, po šachtách) a poznámka pod tabulkou kalkulace
+  „Ruční položka X sekce Můstky se nepočítá — zakázka nemá skladebné můstky“. **Cena beze změny.** Pravidel 57.
+- **#875 (MD5 D1):** `/api/schvalovani` na ostrém webu skryje žádosti kalkulací TEST všem kromě administrátora
+  (`cdTestSkryto`, jako přehled zakázek). Testovací web beze změny.
+- **#876 (KLP3 P2):** zápis odeslání a prodeje do Pipedrive obnoví `zak.pdDealNazev` z právě přečteného dealu (jen
+  server, i při záznamu chyby; náhled zakázku nepřepisuje).
+- Testy s pojistkou: viz zprávy commitů (před opravou FAIL, po opravě OK). Nové mutace [MD5] D1 ×2, [KLP3] P2 ×3.
+
+---
+
 ## v4.12.5 — PN2 #870 — rozhraní „Pipedrive – nepřeneseno“, větev claude/pn2-nepreneseno-ui
 
 Druhá polovina #857 podle návrhu `claude/navrh-pn` (§ 3, § 5, § 9 PN2) a rozhodnutí J. V. 2. 12. (O1–O8); server a jádro
