@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 7. 12. 2026 | Manuál výpočtu OCK: vydat 5. vydání (počet kontrol 56 → 57 kvůli varování rucniPolozkaMustky z #871). | MT5, #871, manuál výpočtu |
 | 4. 12. 2026 | Otázky 1–15 potvrzeny podle doporučení („souhlasím“): SM8 — po schválení pokles marže pod mez / do ztráty vrátí slevu do „čeká“ (R1-a); vedoucí pod mezí jen do svého stropu. OP30 — variantu po opravě smaže jen administrátor; 30min okno od PRVNÍHO tisku (čas serveru), opravuje jen autor zakázky. PN1 — UI v PN2, O5 „nikdy“ platí i pro záznam prodeje, pn_od mimo zálohu; N6 nedokončené nahrání Wordu = po 30 min „nepřeneseno“. NZ — ruční položka z Můstků do řádku MŮSTKY (O1), doplněk za „; “ (O3), prázdná záruka = kapitola zmizí (O2), u víc šachet rozpis po šachtách (O4), záruka 0 = bez záruky. MD5 — TEST kalkulace na testovacím webu vidí všichni (a); přečíslování navázané kalkulace 409 (c); TEST kalkulaci na ostrém otevře jen administrátor, ne vlastník dealu TEST. M1 — druhá zakázka smí použít týž deal (115/B, RJ #704-6). Uzavírá „otevřené“ body řádku SM8 z 3. 12. | #864, #853, #857, #869, #866, #868, M1 |
 | 4. 12. 2026 | Meze B290 (OP30: smazání starého Wordu z dealu, jen soubor přiložený kalkulátorem) a PN1 (#857) schváleny. | B290, #853, #857 |
 | 4. 12. 2026 | Sloučení test → main v neděli 6. 12. večer (po plném kole nad finálním testem, na výslovné slovo J. V.); přes víkend PN2 #870, MT5, UR2. | main, #870 |
