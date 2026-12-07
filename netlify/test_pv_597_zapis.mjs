@@ -468,6 +468,18 @@ puvodniLog('\n===== 8. REVIZE PV (V1 podvržené texty, S1 převzetí bez odpov�
   test('S4: odmítnutý PATCH (400) → pevná věta v záznamu i protokolu, bez textu Pipedrive', r.status === 502 && pdStav(E.soubor).stav === 'chyba'
     && pdStav(E.soubor).duvod === PP.pdProdejChybaVeta({ stav: 400 }) && !JSON.stringify(ze).includes('odmitnuty@'), [r, pdStav(E.soubor)]);
   test('S4: surový text Pipedrive jen v odpovědi (podrobnost) tomu, kdo zapisoval', /odmitnuty@/.test(r.podrobnost || '') && !/odmitnuty@/.test(r.chyba), r);
+  /* MT5: chyba Pipedrive při ČTENÍ před zápisem (selhaniPd) — stejné pravidlo. */
+  const EC = await prodanaZakazka();
+  n = await prodej({ soubor: EC.soubor, akce: 'nahled' }, cP);
+  SIM.pdSimNastav({ scenar: 'odmitnutiCteni' });
+  r = await prodej({ soubor: EC.soubor, akce: 'zapis', otisk: n.otisk }, cP);
+  SIM.pdSimNastav({ scenar: '' });
+  const zec = zakazka(EC.soubor);
+  test('S4: odmítnuté čtení (400) před zápisem → pevná věta v záznamu i protokolu, bez e-mailu z hlášky Pipedrive',
+    r.status === 502 && pdStav(EC.soubor).stav === 'chyba' && pdStav(EC.soubor).duvod === PP.pdProdejChybaVeta({ stav: 400 })
+    && (zec.protokol || []).some((x) => x.co.includes(PP.pdProdejChybaVeta({ stav: 400 })))
+    && !JSON.stringify(zec).includes('odmitnuty@'), [r, pdStav(EC.soubor), (zec.protokol || []).slice(-2)]);
+  test('S4: při odmítnutém čtení surový text jen v podrobnosti odpovědi', /odmitnuty@/.test(r.podrobnost || '') && !/odmitnuty@/.test(r.chyba || ''), r);
   test('S4: pdProdejChybaVeta — pevné věty podle stavu', /neplatná hodnota/.test(PP.pdProdejChybaVeta({ stav: 422 }))
     && /neodpověděl včas/.test(PP.pdProdejChybaVeta({ stav: 504 })) && /neodpovídá/.test(PP.pdProdejChybaVeta({ stav: 500 }))
     && PP.pdProdejChybaVeta({ stav: 418, message: 'x@y.cz' }) === 'Zápis do Pipedrive se nepovedl.');

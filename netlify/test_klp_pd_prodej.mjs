@@ -8,7 +8,9 @@
  *     kombinovaná a OCK beze změny; prázdné v dealu = žádný klíč v PATCH;
  *  5. U2.1: otisk podkladu v záznamu prodeje; po doplnění SoD pole krycího
  *     listu náhled hlásí podkladZmenen.
- * Pojistka: před KLP selže 4 (splátky zůstanou) a 5 (podkladZmenen chybí).
+ * 7. KLP3 P2 (MT5): odeslání i prodej po přečtení dealu obnoví zak.pdDealNazev.
+ * Pojistka: před KLP selže 4 (splátky zůstanou) a 5 (podkladZmenen chybí);
+ * před MT5 selže 7 (název dealu zůstane starý).
  * Spuštění: node netlify/test_klp_pd_prodej.mjs
  * ============================================================ */
 process.env.TAJEMSTVI_RELACE = 'testovaci-tajemstvi-jen-pro-lokalni-beh';
@@ -245,6 +247,47 @@ puvodniLog('\n===== 6. KLP3 D1: pravidlo TEST pro zápisy (prodej, odeslání, o
   n = await prodej({ soubor: E.soubor, akce: 'nahled', ...podE }, cPt);
   test('D1 testovací web: ostrý deal × ostrá kalkulace → prodej 409 parTest', n.status === 409 && n.kod === 'parTest', n);
   delete process.env.PROSTREDI;
+}
+
+/* ---------- 7. KLP3 P2 (MT5): odeslání a prodej obnoví poslední známý název dealu ---------- */
+puvodniLog('\n===== 7. KLP3 P2: pdDealNazev po přečtení dealu =====\n');
+{
+  const zastaraly = (soubor, deal) => { const z = zakazka(soubor);
+    z.pdDealNazev = { deal: String(deal), nazev: 'STARÝ NÁZEV DEALU', kdy: '2026-11-01T10:00:00.000Z' }; zapisZakazku(soubor, z); };
+  /* Odeslání nabídky (nepradaná zakázka): deal se po navázání přejmenoval (pořád ostrý). */
+  const O = await prodanaZakazka(false);
+  const dO = D().dealy.find((x) => x.id === O.deal.id); dO.title = dO.title + ' přejmenováno';
+  zastaraly(O.soubor, dO.id);
+  const g = zakazka(O.soubor); const v0 = g.varianty[0];
+  const zakl = { soubor: O.soubor, varianta: v0.id, zamekKdy: (v0.zamek || {}).kdy };
+  const odesl = async (t) => { const w = await post(odeslaniFn, 'http://x/api/pd/odeslani', t, cP); return { status: w.status, ...(await w.json()) }; };
+  const nO = await odesl({ ...zakl, akce: 'nahled' });
+  test('P2 odeslání: náhled zakázku nepřepisuje (název zůstane, zápis až se zápisem)', nO.status === 200
+    && zakazka(O.soubor).pdDealNazev.nazev === 'STARÝ NÁZEV DEALU', nO);
+  const zO = await odesl({ ...zakl, akce: 'zapis', otisk: nO.otisk });
+  const pO = zakazka(O.soubor).pdDealNazev || {};
+  test('P2 odeslání: zápis obnoví pdDealNazev z přečteného dealu', zO.status === 200 && pO.deal === String(dO.id)
+    && pO.nazev === dO.title && pO.kdy > '2026-11-01T10:00:00.000Z', [zO.status, zO.chyba, pO]);
+  /* Zápis prodeje. */
+  const P = await prodanaZakazka();
+  const dP = D().dealy.find((x) => x.id === P.deal.id); dP.title = dP.title + ' přejmenováno';
+  zastaraly(P.soubor, dP.id);
+  const podP = podklad(P.soubor);
+  n = await prodej({ soubor: P.soubor, akce: 'nahled', ...podP }, cP);
+  r = await prodej({ soubor: P.soubor, akce: 'zapis', ...podP, otisk: n.otisk }, cP);
+  const pP = zakazka(P.soubor).pdDealNazev || {};
+  test('P2 prodej: zápis obnoví pdDealNazev z přečteného dealu', r.status === 200 && pP.deal === String(dP.id) && pP.nazev === dP.title, [r.status, pP]);
+  /* Selhání zápisu po přečtení dealu (odmítnutý PATCH) — záznam chyby nese i obnovený název. */
+  const Q = await prodanaZakazka();
+  const dQ = D().dealy.find((x) => x.id === Q.deal.id); dQ.title = dQ.title + ' přejmenováno';
+  zastaraly(Q.soubor, dQ.id);
+  const podQ = podklad(Q.soubor);
+  n = await prodej({ soubor: Q.soubor, akce: 'nahled', ...podQ }, cP);
+  SIM.pdSimNastav({ scenar: 'odmitnuti' });
+  r = await prodej({ soubor: Q.soubor, akce: 'zapis', ...podQ, otisk: n.otisk }, cP);
+  SIM.pdSimNastav({ scenar: '' });
+  test('P2 prodej: i neúspěšný zápis (záznam chyby) obnoví název', r.status >= 400 && (zakazka(Q.soubor).pdDealNazev || {}).nazev === dQ.title,
+    [r.status, zakazka(Q.soubor).pdDealNazev]);
 }
 
 puvodniLog('\n' + ok + ' OK, ' + fail + ' FAIL');

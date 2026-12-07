@@ -1001,6 +1001,27 @@ function bokySirkaZpet() {
 /* Počet můstků (25. 9. 2026). Celé nezáporné číslo; staré zaškrtávátko
  * `mustek` se drží v souladu (kontrola standardu i starší data ho čtou).
  * Zapisuje se AŽ po set() — když zápis zastaví zámek, nemění se nic. */
+/* #871 (MT5): poznámka pod tabulkou kalkulace — ruční položka sekce Můstky
+ * u zakázky bez skladebných můstků se nepočítá (cena beze změny). U víc
+ * šachet po šachtách s názvem šachty. */
+function mustkyOsirelePoznamka(r) {
+  if (!r || typeof rpMustkyOsirele !== 'function') return '';
+  let vety = [];
+  try {
+    const ock = (aktivniVarianta(ZAK).data || {}).ock;
+    if (Array.isArray(r.sachty) && r.sachty.length && ock && typeof sachtyZ === 'function') {
+      const zad = sachtyZ(ock);
+      r.sachty.forEach((x, i) => {
+        const v = rpMustkyOsireleVeta(rpMustkyOsirele((zad[i] || {}).zadani, x.vysl || r));
+        if (v) vety.push((zad[i] && zad[i].nazev ? zad[i].nazev : 'Šachta ' + (i + 1)) + ': ' + v);
+      });
+    } else {
+      const v = rpMustkyOsireleVeta(rpMustkyOsirele(Z, r));
+      if (v) vety.push(v);
+    }
+  } catch (e) { vety = []; }
+  return vety.length ? '<div class="note varovani rp-mustky-osirele">' + vety.map(esc).join('<br>') + '</div>' : '';
+}
 function mustkySet(v) {
   const n = Math.max(0, Math.floor(+v || 0));
   /* #560: zadání po skupinách — počet v zadání šachty mění první skupinu
@@ -2731,6 +2752,7 @@ function renderOutputs() {
     ${vsRez(rS) ? `<tr><td>${vsRez(rS)}</td><td></td>${col.admin ? '<td></td>' : ''}${col.showCost ? `<td>${fmt(rS.rezerva.naklad)}</td><td>${fmt(rS.rezerva.marze)}</td>` : ''}<td>${fmt(rS.rezerva.sMarzi)}</td>${adminTd}</tr>` : ''}
     <tr class="tot"><td>${vsCelkemPopis(rS)}</td><td></td>${col.admin ? '<td></td>' : ''}${col.showCost ? `<td>${fmt(rS.souhrn.zakladNaklad)}</td><td>${fmt(rS.souhrn.zakladMarze)}</td>` : ''}<td>${vsCelkemBunka(rS)}</td>${adminTd}</tr>
   </table>
+  ${mustkyOsirelePoznamka(r)}
   ${col.admin ? `<div class="note">Řádky přetáhnete úchopem <b>⠿</b> vlevo (v rámci sekce).${col.spravce ? ` Zaškrtávátko <b>Viditelné</b> určuje,
   zda položku vidí běžný uživatel. Zaškrtávátko <b>Výchozí</b> platí pro <b>nové</b> zakázky, ne pro tuhle:
     u volitelné položky znamená „je rovnou v základní ceně", u ostatních „počítá se". Odškrtnutá položka

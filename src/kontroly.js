@@ -1027,6 +1027,21 @@ const KONTROLY = [
     },
   },
   {
+    /* OSIŘELÁ RUČNÍ POLOŽKA V SEKCI MŮSTKY (#871, MT5 4. 12. 2026). Sekci
+     * MŮSTKY jádro počítá jen ve skladebném modelu (#560); ruční položka
+     * přidaná do ní u zakázky bez skladebných můstků není v ceně ani v
+     * dokumentu. Cena se nemění — jen varuje (po šachtách). */
+    kod: 'rucniPolozkaMustky', kde: 'Kalkulace OCK', nazev: 'Ruční položka v sekci Můstky se nepočítá',
+    zjisti(ctx) {
+      if (ctx.jenProj) return null;
+      const RPk = (typeof rpMustkyOsirele === 'function') ? { rpMustkyOsirele, rpMustkyOsireleVeta }
+        : require('./rucni_polozky.js');
+      const nazvy = RPk.rpMustkyOsirele(ctx.zadani, ctx.vysledek);
+      if (!nazvy.length) return null;
+      return { text: RPk.rpMustkyOsireleVeta(nazvy) + ' Není v ceně ani v nabídce; přesuňte ji do jiné sekce, nebo ji smažte.' };
+    },
+  },
+  {
     /* RUČNÍ POLOŽKA SPOJOVACÍHO MATERIÁLU / LAKOVÁNÍ U PŘEPSANÉHO ŘÁDKU HRUBÉ OCK
      * (#756, dorevize RP D1, G1 25. 11. 2026). Taková položka (jen z importu)
      * bere cenu z poměru cena/náklad řádku Hrubé OCK. Když je ten řádek ručně
@@ -1698,7 +1713,7 @@ const KONTROLY = [
  * nad SOUČTEM. Jedna šachta = beze změny. */
 const KONTROLY_PO_SACHTE = ['rozmery', 'profilNeznamy', 'zapornaPolozka', 'stanice', 'vysky', 'bokyDveri', 'mustky',
   'mustkyPrechodove', 'mustekStrecha', 'mustekRozmer', 'statikaDvakrat', 'oplasteniBezKonstrukce', 'atypBezProjekce', 'atypBezCeny',
-  'rucniPolozkaPomer'];   // UK F5 (revize Fable G1): u víc šachet s názvem šachty
+  'rucniPolozkaPomer', 'rucniPolozkaMustky'];   // UK F5 (revize Fable G1): u víc šachet s názvem šachty
 /* Data OCK varianty v režimu víc šachet, nebo null. `ctx.ock` (v.data.ock)
  * dodává UI; bez něj se varianta najde v zakázce podle zadání šachty. */
 function kontrolyVsOck(ctx) {
