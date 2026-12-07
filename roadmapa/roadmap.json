@@ -8599,7 +8599,7 @@
     {
       "id": "726",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "stredni",
       "slozitost": "S",
@@ -8610,9 +8610,8 @@
       ],
       "nazev": "Zastaralé řádky termínu DPZ ve Firmě: oprava dat testu + varování v aplikaci",
       "proc": "Zkouška VZD na testu v22.11.5 (VZD-N1): podmínky Firmy na testu mají starý řádek DPZ (klíč „dpz“ místo „dpz+studie“, chybí „dpz-studie“), proto nabídka PROJ bez studie slibuje DPZ „od schválení studie“. J. V. 23. 11. 2026: ano.",
-      "detail": "(1) Testovací sezení obnoví řádky DPZ ve Firmě testu (souhlas J. V. v tom sezení). (2) Dávka: aplikace upozorní v Nastavení → Firma (a při tisku nabídky PROJ), když podmínky nemají řádky „dpz+studie“ a „dpz-studie“. (3) J. V. zkontroluje totéž na main. RA (23. 11. 2026): Upozornění v Nastavení → Smlouvy / Šablony → Texty nabídky PROJ (Termíny) a v kartě Lhůty PROJ; data ani tisk beze změny (test_ra_terminy_proj 13, mutace [RA]). Bod (1) data testu a (3) main zůstávají na testovacím sezení / J. V.",
+      "detail": "(1) Testovací sezení obnoví řádky DPZ ve Firmě testu (souhlas J. V. v tom sezení). (2) Dávka: aplikace upozorní v Nastavení → Firma (a při tisku nabídky PROJ), když podmínky nemají řádky „dpz+studie“ a „dpz-studie“. (3) J. V. zkontroluje totéž na main. RA (23. 11. 2026): Upozornění v Nastavení → Smlouvy / Šablony → Texty nabídky PROJ (Termíny) a v kartě Lhůty PROJ; data ani tisk beze změny (test_ra_terminy_proj 13, mutace [RA]). Bod (1) data testu a (3) main zůstávají na testovacím sezení / J. V. Bod (3): J. V. 7. 12. 2026 potvrdil na main (Nastavení → Smlouvy / Šablony → Texty nabídky PROJ → Termíny): řádky dpz+studie a dpz-studie jsou (výchozí znění), varování se nezobrazuje.",
       "hotovoKdyz": "test má oba řádky; varování s testem a pojistkou; main ověřen",
-      "cekaNa": "J. V.: bod 3 — zkontrolovat Firmu na main (test bod 1 není potřeba: výchozí znění, 26. 11.)",
       "verze": "v23.11.2",
       "vetev": "claude/ra-rozhodnuti",
       "kde": "src/podminky.js podminkyTerminyDpzVarovani; src/ui/podminky_ui.js, src/ui/lhuty_proj_ui.js"

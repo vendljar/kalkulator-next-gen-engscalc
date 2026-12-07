@@ -8,15 +8,20 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v2.12.5** (`b044a326`, 2. 12. 2026) |
-| testovací web (`test`) | **v4.12.5** (`b857af78`, 4. 12. 2026) |
+| testovací web (`test`) | **v7.12.1** (`2f875328`, 7. 12. 2026) |
 
-Test je proti main napřed o 147 commitů.
+Test je proti main napřed o 165 commitů.
 
 ## V testu, ještě ne v main
 
 | # | typ | co | verze |
 |---|---|---|---|
+| #876 (dřív KLP3 P2) | úkol | Zápis odeslání a prodeje do Pipedrive obnoví zak.pdDealNazev z přečteného dealu | v7.12.1 |
+| #875 (dřív MD5 D1) | úkol | /api/schvalovani na ostrém webu vypisoval žádosti kalkulací TEST i ostatním rolím | v7.12.1 |
+| #874 | úkol | Testy SoD padaly 0:00–1:00 SEČ v TZ=UTC — test bral dnešek v pásmu kontejneru | v7.12.1 |
+| #873 | úkol | Mutace PV S4 (text chyby Pipedrive do záznamu prodeje) přežívala — test chyby při čtení před zápisem | v7.12.1 |
 | #872 | úkol | Kolo --zmenene: KNG_MUTACE_ZMENENE jen pro kroky mutací (testy mutačního nástroje v sadách padaly) | v4.12.2 |
+| #871 | úkol | Osiřelá ruční položka v sekci Můstky bez skladebných můstků — tiše se nepočítá a nikde se neukáže | v7.12.1 |
 | #870 (dřív PN2) | úkol | PN2: rozhraní „Pipedrive – nepřeneseno“ — volba při tisku bez dealu, informační okno, filtr v připomínkách, značka v Přehledu, ruční „Dohrá… | v4.12.5 |
 | #869 (dřív NZ) | úkol | Nabídka OCK: ruční položka v ceně šachty (samostatně jen na přání), zápis do řádku specifikace, kapitola VI. ZÁRUKA | v3.12.9 |
 | #868 | úkol | Kalkulace TEST (číslo „TEST-…“) v přehledech a přímým odkazem vidí jen administrátor (ostrý web) | v4.12.2 |
@@ -59,11 +64,10 @@ Test je proti main napřed o 147 commitů.
 | #633 (dřív N46) | otázka | Nástupiště A ↔ C u zrcadlové šachty — opravit? | pokyn (bez něj se neopravuje, fuzz hlásí jen INFO) |
 | #637 | úkol | Ověřit hledání organizace (itemSearch) proti ostrému účtu Pipedrive — jen čtení | ověření (automat na ostrý účet nesmí) |
 | #643 | úkol | Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6) | nahrát upravený skill (mimo repo) |
-| #726 (dřív VZD-N1) | úkol | Zastaralé řádky termínu DPZ ve Firmě: oprava dat testu + varování v aplikaci | bod 3 — zkontrolovat Firmu na main (test bod 1 není potřeba: výchozí znění, 26. 11.) |
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | seznam polí pro #597 a uživatel tokenu (B1, B2) |
 
 K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 39: J. V. 30, kolega 4, koordinace 5. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 38: J. V. 29, kolega 4, koordinace 5. Výpis: `python3 roadmapa/roadmapa.py --zive`.

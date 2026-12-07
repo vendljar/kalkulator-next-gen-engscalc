@@ -7,17 +7,53 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "b857af78",
-  "verze": "v4.12.5",
-  "datum": "4. 12. 2026"
+  "sha": "2f875328",
+  "verze": "v7.12.1",
+  "datum": "7. 12. 2026"
  },
- "test_navic_commitu": 147,
+ "test_navic_commitu": 165,
  "v_testu_ne_v_main": [
+  {
+   "id": "876",
+   "typ": "ukol",
+   "nazev": "Zápis odeslání a prodeje do Pipedrive obnoví zak.pdDealNazev z přečteného dealu",
+   "alias": [
+    "KLP3 P2"
+   ],
+   "verze": "v7.12.1"
+  },
+  {
+   "id": "875",
+   "typ": "ukol",
+   "nazev": "/api/schvalovani na ostrém webu vypisoval žádosti kalkulací TEST i ostatním rolím",
+   "alias": [
+    "MD5 D1"
+   ],
+   "verze": "v7.12.1"
+  },
+  {
+   "id": "874",
+   "typ": "ukol",
+   "nazev": "Testy SoD padaly 0:00–1:00 SEČ v TZ=UTC — test bral dnešek v pásmu kontejneru",
+   "verze": "v7.12.1"
+  },
+  {
+   "id": "873",
+   "typ": "ukol",
+   "nazev": "Mutace PV S4 (text chyby Pipedrive do záznamu prodeje) přežívala — test chyby při čtení před zápisem",
+   "verze": "v7.12.1"
+  },
   {
    "id": "872",
    "typ": "ukol",
    "nazev": "Kolo --zmenene: KNG_MUTACE_ZMENENE jen pro kroky mutací (testy mutačního nástroje v sadách padaly)",
    "verze": "v4.12.2"
+  },
+  {
+   "id": "871",
+   "typ": "ukol",
+   "nazev": "Osiřelá ruční položka v sekci Můstky bez skladebných můstků — tiše se nepočítá a nikde se neukáže",
+   "verze": "v7.12.1"
   },
   {
    "id": "870",
@@ -276,16 +312,6 @@
    "cekaNa": "nahrát upravený skill (mimo repo)"
   },
   {
-   "id": "726",
-   "typ": "ukol",
-   "nazev": "Zastaralé řádky termínu DPZ ve Firmě: oprava dat testu + varování v aplikaci",
-   "alias": [
-    "VZD-N1"
-   ],
-   "verze": "v23.11.2",
-   "cekaNa": "bod 3 — zkontrolovat Firmu na main (test bod 1 není potřeba: výchozí znění, 26. 11.)"
-  },
-  {
    "id": "730",
    "typ": "davka",
    "nazev": "Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md)",
@@ -294,9 +320,9 @@
  ],
  "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 30,
+  "J. V.": 29,
   "kolega": 4,
   "koordinace": 5
  },
- "nehotovych": 39
+ "nehotovych": 38
 }
