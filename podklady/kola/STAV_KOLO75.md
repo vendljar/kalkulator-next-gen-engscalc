@@ -51,3 +51,12 @@
   - Zakázky 9986 (NZ volby) a 9976 jsem neukládal.
 - **Na testu navíc:** **TEST - 2026 - OPR - CN - 9989** (odeslaná, deal 464, odemčení OP30). 9985 je teď **odemčená** administrátorem (zkouška po lhůtě). 9988 vytištěná obchodníkem a opravená v lhůtě.
 - **Pipedrive:** deal **464** (CN „TEST - 2026 - OPR - CN - 9989“, hodnota, 3 poznámky, 1 Word, fáze). Deal 460 beze změny.
+
+## Doplněk 7. 12. 2026 — kontrola ostrého webu před sloučením test → main (jen čtení, souhlas J. V. 7. 12. přes koordinaci)
+
+engscalc `/api/zdravi` 2.12.5. Účet sezení má na main roli Obchodník: rejstřík i zakázky jen čte, nic se nezakládalo, neukládalo ani neměnilo.
+
+| bod | výsledek |
+|---|---|
+| **MD5 D2** — ostrá kalkulace s číslem „TEST-…“ (číslo nabídky i číslo v hlavičce PROJ i jméno souboru; mezery odstraněny, velikost písmen nerozhoduje) | **0** z 79 zakázek (všech 79 přečteno). Po nasazení #868 se žádná ostrá kalkulace autorovi neskryje. |
+| **SM8 I1** — mez marže slev `minMarze` v platném ceníku | nastavená: **8 %** (platný ceník v38, platí od 24. 11. 2026) |
