@@ -79,7 +79,9 @@ export async function pdNeprenesKontext({ zapsat = true } = {}) {
   try {
     const aktivni = pdNastaveno() && pdZapisPovolen();
     const od = aktivni ? await pdNeprenesOd(zapsat) : Infinity;
-    if (od === null) return { aktivni: false, od: Infinity, ted: PN_HODINY.ted() };
+    /* PN2 D2: `nedobehl` = zápis zapnutý a napojení nastavené (O2 platí), jen čas nasazení
+     * se nenačetl v mezi — uložení si pak u nového zámku bez dealu nechá čekající stopu. */
+    if (od === null) return { aktivni: false, nedobehl: true, od: Infinity, ted: PN_HODINY.ted() };
     return { aktivni, od, ted: PN_HODINY.ted() };
   } catch (e) {
     console.log('pd_neprenes: kontext se nenačetl — ' + String(e && e.message || e).slice(0, 120));
@@ -139,6 +141,19 @@ export function pdNeprenesPriUlozeni(stara, zak, relace, pn, volba, G = globalTh
     const deal = typeof G.ctrlPdDealIdNorm === 'function' ? (G.ctrlPdDealIdNorm(zak.pdDealId) || '') : String(zak.pdDealId || '').trim();
     const prodana = typeof G.prodStav === 'function' ? G.prodStav(zak) : null;
     const ridici = typeof G.ridiciVarianta === 'function' && Array.isArray(zak.varianty) && zak.varianty.length ? G.ridiciVarianta(zak) : null;
+    /* PN2 D2: kontext nedoběhl v mezi — u nového zámku jen stopa (volba O5); „deal doplním
+     * později“ jako ČEKAJÍCÍ stopa, ze které záznam založí nejbližší zápis s aktivním PN. */
+    if (!ctx.aktivni && ctx.nedobehl === true && !deal) {
+      for (const v of (Array.isArray(zak.varianty) ? zak.varianty : [])) {
+        const z = v && v.zamek;
+        if (!z || z.zamceno !== true || !NP.PN_ODESLANI_TYPY.includes(z.typ) || !jeNovyZamek(stara, v)) continue;
+        if (pdOdeslaniJinyZakaznik(zak, v, G)) continue;
+        if (prodana || (ridici && ridici.id !== v.id)) continue;
+        const vo = volba.find((x) => x.varianta === v.id && x.zamekKdy === z.kdy);
+        const stopa = { varianta: v.id, zamekKdy: z.kdy, kdo: kdoZRelace(relace) };
+        NP.pdNeprenesStopa(zak, Object.assign(vo && vo.volba === 'nikdy' ? { druh: 'bezDealuNikdy' } : { druh: 'bezDealuPozdeji', ceka: true }, stopa), ted);
+      }
+    }
     if (ctx.aktivni && !deal) {
       /* O5 (U1): tisk cenové nabídky bez dealu — volbu převezme server JEN u nového
        * zámku (pak ji drží záznam / stopa); chybí-li volba = „deal doplním později“. */
@@ -234,16 +249,26 @@ function indexNorm(x) {
   return o;
 }
 /* N3: skutečný počet otevřených zrcadel ze seznamu připomínek (jen na stropu). */
+/* PN2 D1 (dorevize PN1 FABLE 4): přepočet čte celý seznam připomínek — na stropu nejvýš
+ * jednou za PN_PREPOCET_MS (čas posledního přepočtu nese týž dokument jako `prepocet`). */
+export const PN_PREPOCET_MS = 10 * 60 * 1000;
+const otevrenychDok = (x) => ({ n: (x && Number.isFinite(+x.n)) ? Math.max(0, Math.floor(+x.n)) : 0,
+  ...(x && typeof x.prepocet === 'string' && Number.isFinite(Date.parse(x.prepocet)) ? { prepocet: x.prepocet } : {}) });
 export async function pdNeprenesOtevrenychPrepocti(s, sl) {
   let n = 0;
   for (const k of await s.seznam('p/')) { const p = await s.cti(k); if (p && P.pripominkaJePipedrive(p) && p.stav === 'nova') n++; }
-  await sl.zapis(PN_LIMIT_OTEVRENE, { n });
+  await sl.zapis(PN_LIMIT_OTEVRENE, { n, prepocet: new Date(PN_HODINY.ted()).toISOString() });
   return n;
+}
+/* Na stropu: přepočítat, jen když poslední přepočet je starší než PN_PREPOCET_MS. */
+export function pdNeprenesPrepocetNaRade(dok, ted) {
+  const t = Date.parse(dok && dok.prepocet);
+  return !Number.isFinite(t) || ted - t >= PN_PREPOCET_MS || t > ted;
 }
 async function otevrenychPosun(sl, o) {
   await vyhradne('pripominky-pn-otevrenych', async () => {
-    const n = ((await sl.cti(PN_LIMIT_OTEVRENE)) || {}).n || 0;
-    await sl.zapis(PN_LIMIT_OTEVRENE, { n: Math.max(0, n + o) });
+    const d = otevrenychDok(await sl.cti(PN_LIMIT_OTEVRENE));
+    await sl.zapis(PN_LIMIT_OTEVRENE, Object.assign({}, d, { n: Math.max(0, d.n + o) }));
   });
 }
 export async function pdNeprenesZrcadlaSrovnej(soubor, zak) {
@@ -267,9 +292,15 @@ export async function pdNeprenesZrcadlaSrovnej(soubor, zak) {
         if (x.z.stav !== 'otevreny') { idx.zaznamy[x.z.id] = { id: '', o: x.o }; indexZmenen = true; continue; }   // uzavřený bez zrcadla: nic nezakládat
         const den = ted().slice(0, 10);
         const zal = await vyhradne('pripominky-nova', async () => {
-          const lim = { den: ((await sl.cti(PN_LIMIT_DEN + den)) || {}).n || 0, otevrenych: ((await sl.cti(PN_LIMIT_OTEVRENE)) || {}).n || 0 };
-          if (lim.otevrenych >= PN_ZRCADEL_OTEVRENYCH) lim.otevrenych = await pdNeprenesOtevrenychPrepocti(s, sl);   // N3
-          if (lim.den >= PN_ZRCADEL_DEN || lim.otevrenych >= PN_ZRCADEL_OTEVRENYCH) return 'strop';
+          const dok = otevrenychDok(await sl.cti(PN_LIMIT_OTEVRENE));
+          const lim = { den: ((await sl.cti(PN_LIMIT_DEN + den)) || {}).n || 0, otevrenych: dok.n };
+          /* D1: denní strop dřív než přepočet; přepočet (N3) nejvýš jednou za PN_PREPOCET_MS. */
+          if (lim.den >= PN_ZRCADEL_DEN) return 'strop';
+          if (lim.otevrenych >= PN_ZRCADEL_OTEVRENYCH && pdNeprenesPrepocetNaRade(dok, PN_HODINY.ted())) {
+            lim.otevrenych = await pdNeprenesOtevrenychPrepocti(s, sl);   // N3
+            dok.prepocet = new Date(PN_HODINY.ted()).toISOString();
+          }
+          if (lim.otevrenych >= PN_ZRCADEL_OTEVRENYCH) return 'strop';
           let cislo = (((await s.cti('citac')) || {}).n || 0) + 1;
           while (await s.cti('p/' + P.pripominkaCislo(cislo))) cislo++;
           const r = P.pripominkaSystemova(x.u, ted(), zdrojWebu(), cislo);
@@ -282,7 +313,7 @@ export async function pdNeprenesZrcadlaSrovnej(soubor, zak) {
           idx.zaznamy[x.z.id].o = x.o;
           indexZmenen = true;
           await sl.zapis(PN_LIMIT_DEN + den, { n: lim.den + 1 });
-          await sl.zapis(PN_LIMIT_OTEVRENE, { n: lim.otevrenych + 1 });
+          await sl.zapis(PN_LIMIT_OTEVRENE, Object.assign({}, dok, { n: lim.otevrenych + 1 }));
           return 'ok';
         });
         if (zal === 'ok') vysl.zalozeno++;

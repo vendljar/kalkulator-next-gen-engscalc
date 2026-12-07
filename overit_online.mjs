@@ -53,6 +53,7 @@ import obnovaFn from './netlify/functions/obnova.mjs';
 import slovnikFn from './netlify/functions/slovnik.mjs';
 import controllingFn from './netlify/functions/controlling.mjs';
 import pdStavFn from './netlify/functions/pd_stav.mjs';
+import pdNeprenesFn from './netlify/functions/pd_neprenes.mjs';   // PN2 #870
 
 /* Dialogy jsou od 2. 9. 2026 v aplikaci (src/ui/dialog.js), ne nativní —
  * `page.on('dialog')` už tedy nic nechytí. Harness si proto potvrzování
@@ -107,6 +108,8 @@ const FUNKCE = {
    * zakázky; bez téhle cesty by každý průchod svítil 404 v konzoli. Bez
    * nastaveného Pipedrive funkce vrátí jen poslední známý stav. */
   '/api/pd/stav': pdStavFn,
+  /* PN2 #870: seznam „Pipedrive – nepřeneseno“ se čte po přihlášení. */
+  '/api/pd/neprenes': pdNeprenesFn,
   /* Obnova databáze ze zálohy (7. 9. 2026) — skutečný klient proti skutečné
    * funkci: panel, náhled bez zápisu, obnova smazané zakázky, odmítnutí
    * obchodníka. */
@@ -135,6 +138,8 @@ const ADRESA = 'http://127.0.0.1:' + server.address().port;
 const prohlizec = await chromium.launch({ args: ['--no-sandbox'] });
 const ctx = await prohlizec.newContext({ acceptDownloads: true });
 const page = await ctx.newPage();
+/* PN2 #870 (O5): první tisk CN bez dealu se ptá „deal doplním později / deal mít nebude“ — tady vždy „později“. */
+await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { window.pnUiO5Zeptej = () => Promise.resolve('pozdeji'); }));
 /* Hlídač (13. 10. 2026): page.evaluate nad skutečným modálem (po selhání B59
  * neuložená zakázka → dotaz „neuložené změny") by visel donekonečna a celé
  * kolo s ním. Každý krok má strop, nezachycená chyba harness ukončí kódem 1. */

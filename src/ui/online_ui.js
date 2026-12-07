@@ -148,7 +148,10 @@ function jeAdminOnline() {
 /* `metoda` (20. 8. 2026) je nepovinná — potřebuje ji jen mazání karty
  * zákazníka (DELETE). Bez ní se chová přesně jako dosud: bez těla GET,
  * s tělem POST. */
-function onlineApi(cesta, telo, metoda) {
+/* `volby.casMs` (PN2 #870, návrh § 9): časový limit jen pro zápisy do Pipedrive.
+ * Po limitu chyba s `casLimit: true`; síťová chyba (fetch neodpověděl) s `sit: true`
+ * a českou větou místo textu prohlížeče. Bez `volby` beze změny. */
+function onlineApi(cesta, telo, metoda, volby) {
   const o = { credentials: 'same-origin' };
   if (telo !== undefined && telo !== null) {
     o.method = 'POST';
@@ -156,7 +159,24 @@ function onlineApi(cesta, telo, metoda) {
     o.body = JSON.stringify(telo);
   }
   if (metoda) o.method = metoda;
-  return fetch(cesta, o).then(r => r.json().catch(() => ({})).then(d => {
+  /* `volby.keepalive` (PN2 N1): požadavek přežije zavření stránky — prohlížeč ho pustí jen do 64 kB těla. */
+  if (volby && volby.keepalive && o.body && o.body.length < 60000) o.keepalive = true;
+  const casMs = volby && +volby.casMs > 0 ? +volby.casMs : 0;
+  let casovac = null, ac = null;
+  if (casMs && typeof AbortController === 'function') { ac = new AbortController(); o.signal = ac.signal; casovac = setTimeout(() => ac.abort(), casMs); }
+  let pozadavek = fetch(cesta, o);
+  if (casMs) {
+    pozadavek = pozadavek.then(r => { clearTimeout(casovac); return r; }, e => {
+      clearTimeout(casovac);
+      const vyprselo = !!(ac && ac.signal.aborted);
+      const x = new Error(vyprselo ? 'Server neodpověděl do ' + Math.round(casMs / 1000) + ' s — výsledek zápisu se nepotvrdil.'
+        : 'Spojení se serverem se nepodařilo (síť).');
+      if (vyprselo) x.casLimit = true; else x.sit = true;
+      x.data = {}; x.stav = 0;
+      throw x;
+    });
+  }
+  return pozadavek.then(r => r.json().catch(() => ({})).then(d => {
     /* 401 s kódem `hesloSpravce` (B77, 13. 10. 2026) je špatné heslo
      * k potvrzení citlivé akce, ne vypršelé přihlášení — relace platí dál. */
     if (r.status === 401 && ONLINE_STAV.ja && d.kod !== 'hesloSpravce') {
@@ -382,6 +402,8 @@ function onlinePoPrihlaseni(ja, hesloPrihlaseni) {
                       onlineNactiSablony(),
                       /* připomínky z aplikace (PR) — chybu spolknou samy */
                       typeof pripominkyPoPrihlaseni === 'function' ? pripominkyPoPrihlaseni() : Promise.resolve(),
+                      /* PN2 #870: seznam „Pipedrive – nepřeneseno“ a stav zápisu (volba O5) — chybu spolkne sám */
+                      typeof pnUiNacti === 'function' ? pnUiNacti() : Promise.resolve(),
                       /* zveřejněný slovník překladů (#401) — na ceníku nezávisí */
                       onlineNactiSlovnik(),
                       /* controlling (#447) — jen administrátor; chyba načtení
@@ -499,6 +521,7 @@ function onlineOdhlas() {
     ONLINE_STAV.uzivatele = []; ONLINE_STAV.uzivateleNacteno = false; ONLINE_STAV.formHeslo = '';
     /* Připomínky (N2 revize PR): rozepsaný text, snímek i klíč nesmí přežít odhlášení. */
     if (typeof pripominkyReset === 'function') pripominkyReset();
+    if (typeof pnUiReset === 'function') pnUiReset();   // PN2 #870
     nastaveniVyprazdni();                          // NN PR-T1: vykreslené Nastavení nesmí přežít odhlášení
     /* Náhled cizího uživatele se odhlášením ruší — po přihlášení nikdy
      * nikdo nesmí zdědit cizí pohled po předchozím sezení (20. 8. 2026). */
@@ -1570,7 +1593,7 @@ function onlineUloz(opts) {
    * zůstala šedá až do zavření karty. */
   ONLINE_STAV.pracuje = true;
   let odeslani;
-  try { odeslani = onlineApi('/api/zakazky', telo); } catch (e) { odeslani = Promise.reject(e); }
+  try { odeslani = onlineApi('/api/zakazky', telo, undefined, opts.keepalive ? { keepalive: true } : undefined); } catch (e) { odeslani = Promise.reject(e); }
   const beh = odeslani.then(o => {
     const zmenaBehem = JSON.stringify(ZAK) !== odeslanoText;   // K7-K1
     ONLINE_STAV.soubor = o.soubor; ONLINE_STAV.razitko = o.razitko || '';
@@ -3244,6 +3267,9 @@ function onlineTik() {
   if (typeof zamekCteniJe === 'function' && zamekCteniJe() && !onlineJenZapisnik()) return;
   /* Po kolizi verzí (V27) autosave stojí, dokud uživatel nezvolí cestu. */
   if (ONLINE_STAV.kolize) return;
+  /* PN2 #870 (O5): první zámek CN bez dealu se uloží až s volbou obchodníka (U1) — do té
+   * doby autosave nečeká, jen nezapisuje (nejdéle PN_UI_VOLBA_MAX_MS, pak se uloží sám). */
+  if (typeof pnUiVolbaCeka === 'function' && pnUiVolbaCeka()) return;
   if (!ONLINE_STAV.soubor && !uloHlavickaVyplnena(ZAK)) return;
   /* Uložená zakázka s vymazaným číslem by se zapsala do nového souboru
    * „bez-cisla-…" (P5 / K15-N69) — počká, až číslo zase bude. */
@@ -3403,7 +3429,8 @@ function renderOnlineLista() {
   const kopieTl = kc ? `<button class="mini" id="online-lista-kopie-disk" onclick="onlineKopieDiskTed()"
        title="${esc(kc.text)}" style="border-color:#fbbf24;color:#fbbf24">⚠ Zkopírovat zálohu na Disk teď</button>` : '';
   const pripTl = typeof pripominkyListaTlacitko === 'function' ? pripominkyListaTlacitko() : '';   // PR: jen správce
-  el.innerHTML = jmenoHtml + nahledMenuHtml() + kopieTl + pripTl + `
+  const pnTl = typeof pnUiListaTlacitko === 'function' ? pnUiListaTlacitko() : '';   // PN2 #870: kdo má co vidět
+  el.innerHTML = jmenoHtml + nahledMenuHtml() + kopieTl + pripTl + pnTl + `
     <button class="mini" onclick="otevriMujProfil()">Můj profil</button>
     <button class="mini" onclick="otevriZmenaHesla()">Změnit heslo</button>
     ${typeof heatPrepinacHtml === 'function' ? heatPrepinacHtml() : ''}
@@ -4489,7 +4516,7 @@ function onlineRadekZakazky(z, vyber) {
     <td style="text-align:left">${esc(z.cislo || '(bez čísla)')}</td>
     <td style="text-align:left;white-space:normal">${rejstrikAkceBunka(z)}</td>
     <td style="text-align:left;white-space:normal">${esc(z.objednatel || '—')}${zakaznici}</td>
-    <td><span class="pill mut">${esc(druh)}</span>${rada}${sachty}${typeof pdVazbaRejstrikStitek === 'function' ? pdVazbaRejstrikStitek(z) : ''}</td>
+    <td><span class="pill mut">${esc(druh)}</span>${rada}${sachty}${typeof pdVazbaRejstrikStitek === 'function' ? pdVazbaRejstrikStitek(z) : ''}${typeof pnUiRejstrikStitek === 'function' ? pnUiRejstrikStitek(z) : ''}</td>
     <td>${esc(z.datum || '')}</td>
     <td>${z.variant}</td>
     <td>${odeslane}</td>

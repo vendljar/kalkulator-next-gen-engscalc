@@ -1581,6 +1581,26 @@
         },
         {
           "typ": "podnadpis",
+          "text": "Pipedrive – nepřeneseno"
+        },
+        {
+          "typ": "text",
+          "text": "**Tisk ani prodej nikdy nečekají na Pipedrive.** Když se zápis do dealu nepovede (výpadek spojení, Pipedrive neodpověděl včas, server zápis odmítl), nabídka i prodej **platí dál** a aplikace ukáže okno *Nabídka je vytištěná a platí. Do Pipedrive se nepřenesla.* (u prodeje *Prodej platí. Do Pipedrive se nepřenesl.*) s důvodem a číslem záznamu **„Pipedrive – nepřeneseno“** (`PN-1`, `PN-2` …). **Nic dalšího dělat nemusíte** — záznam je uložený u zakázky a vedoucí nebo administrátor ho později dohraje. U výpadku spojení nebo časového limitu okno nabídne i **Zkusit zápis teď** (s právem zapisovat do Pipedrive); bez spojení se záznam založí sám, jakmile spojení bude."
+        },
+        {
+          "typ": "text",
+          "text": "**Tisk nabídky bez dealu.** Prvním tiskem cenové nabídky u zakázky, která není navázaná na deal, se aplikace zeptá: **Deal doplním později** (u zakázky vznikne záznam a vedoucí ho po navázání dealu dohraje) nebo **Zakázka deal mít nebude** (do Pipedrive se nic nezapisuje, zůstane jen stopa, kdo a kdy to zvolil). Tisk tím nic nezastaví — dokument je už hotový; jen uložení zámku počká na odpověď (nejdéle minutu, pak se uloží jako *později*). Escape znamená *později*. Dotisk se už neptá."
+        },
+        {
+          "typ": "text",
+          "text": "**Nezapisovat do Pipedrive.** V kartě *Odeslání do Pipedrive* je tlačítko **Nezapisovat do Pipedrive** — vědomé rozhodnutí, že se odeslání do dealu nezapíše. Po potvrzení zůstane u zakázky stopa a záznam „nepřeneseno“ pro tuto nabídku nevznikne. Tlačítko *Zpět* v potvrzení zápisu nic nerozhoduje — jen zavře otázku."
+        },
+        {
+          "typ": "text",
+          "text": "**Kde záznamy vidíte.** V liště nahoře tlačítko **⚠ Pipedrive – nepřeneseno** s počtem (jen když něco je), v panelu *Připomínka* záložka téhož jména a v **Přehledu cenových nabídek** značka **⚠ Pipedrive** u zakázky. Obchodník vidí své zakázky, vedoucí a administrátor všechny. **Dohrát do Pipedrive** a **Zrušit…** smí jen vedoucí a administrátor: *Dohrát* otevře zakázku a dnešní náhled „dnes / nově“ a zapíše se až po potvrzení (u nabídky bez dealu se zakázka nejdřív naváže na deal); *Zrušit* chce důvod (10–300 znaků). Záznam se nikdy neopakuje sám."
+        },
+        {
+          "typ": "podnadpis",
           "text": "Vazba na deal"
         },
         {

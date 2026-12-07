@@ -1640,6 +1640,38 @@
         },
         {
           "typ": "podnadpis",
+          "text": "Pipedrive – nepřeneseno: dohrát a zrušit"
+        },
+        {
+          "typ": "text",
+          "text": "Záznamy „Pipedrive – nepřeneseno“ zakládá a uzavírá **jen server** (výpadek nebo odmítnutí zápisu odeslání, prodeje, organizace a kontaktů vítěze, vrácená nebo neověřená fáze, nezapsaný odkaz z webhooku, tisk bez dealu s volbou *Deal doplním později*, a po 30 minutách bez výsledku „nerozhodnuto“). Vznikají jen se zapnutým zápisem (`PIPEDRIVE_ZAPIS`). Seznam je v **Nastavení → Připomínky** pod čipem **⚠ Pipedrive – nepřeneseno** — zvlášť od čipu *Nové*, zrcadla se do připomínek obchodníků nepočítají — a v liště tlačítkem s počtem; v Přehledu cenových nabídek nese zakázka značku **⚠ Pipedrive**."
+        },
+        {
+          "typ": "kroky",
+          "nadpis": "Postup: dohrát záznam",
+          "polozky": [
+            {
+              "text": "U záznamu klikněte na **Dohrát do Pipedrive** (vidí ho administrátor a vedoucí s právem zapisovat do Pipedrive)."
+            },
+            {
+              "text": "Aplikace otevře zakázku a **dnešní** náhled místa — odeslání, prodej, organizace vítěze nebo ověření fáze. U nabídky bez dealu se zakázka nejdřív **naváže na deal** (náhled a potvrzení jako u *Navázat na deal…*)."
+            },
+            {
+              "text": "Zkontrolujte tabulku „dnes / nově“ a potvrďte **Potvrdit a zapsat do Pipedrive**. Po úspěchu server záznam sám uzavře jako *dohraný*; datum odeslání v dealu zůstává datum zámku nabídky."
+            }
+          ]
+        },
+        {
+          "typ": "odrazky",
+          "polozky": [
+            "**Zrušit…** — když záznam už není potřeba (deal se doplnil ručně, zakázka se zrušila). Důvod 10–300 znaků je povinný a jde do protokolu zakázky; do Pipedrive se nesahá. Zrušený záznam se znovu neotevře, nové selhání založí nový.",
+            "Odkaz na kalkulaci (webhook) kalkulátor znovu nezapíše — doplňte ho v Pipedrive ručně a záznam zrušte s důvodem.",
+            "Zrcadla v připomínkách mají strop 500 otevřených a 200 nových za den; nad ním platí záznam u zakázky a seznam. Počítadlo se na stropu přepočítá nejvýš jednou za 10 minut.",
+            "Na ostrém webu vidí kalkulace TEST (záznamy i zrcadla) jen administrátor."
+          ]
+        },
+        {
+          "typ": "podnadpis",
           "text": "Co musí být připravené"
         },
         {

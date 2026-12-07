@@ -26,3 +26,7 @@
 *.ico   binary
 *.zip   binary
 *.skill binary
+
+# Podklady (snímky, návrhy, kola) nejsou součástí exportu programu (UR2, J. V. 3. 12. 2026):
+# `git archive` a zip ke stažení z GitHubu je vynechá. Ověření: git archive HEAD | tar -t | grep ^podklady/ = nic.
+podklady/ export-ignore

@@ -232,7 +232,8 @@ const modal = (c) => (c.modaly[c.modaly.length - 1] || ['', ''])[0];
     test('K70-N3 uložení: pracuje = true až za synchronní přípravou (slevy, snímky, tělo)',
       i > 0 && uloz.indexOf('onlineSlevyOtisk(ZAK)') < i && uloz.indexOf('zamekSnimkyVrat()') < i, i);
     test('K70-N3 uložení: synchronní výjimka onlineApi → odmítnutý slib (vrátí pracuje přes .then)',
-      /try \{ odeslani = onlineApi\('\/api\/zakazky', telo\); \} catch \(e\) \{ odeslani = Promise\.reject\(e\); \}/.test(uloz)
+      /* PN2 N1: volitelné volby (keepalive) za tělem nevadí — rozhoduje try/catch kolem volání. */
+      /try \{ odeslani = onlineApi\('\/api\/zakazky', telo[^;]*\); \} catch \(e\) \{ odeslani = Promise\.reject\(e\); \}/.test(uloz)
       && /const beh = odeslani\.then\(/.test(uloz), '');
   }
   /* ---- lišta: bublina tlačítka nese důvod ---- */

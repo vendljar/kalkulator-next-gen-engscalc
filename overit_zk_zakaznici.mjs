@@ -45,7 +45,7 @@ for (const [cesta, soubor] of Object.entries({
   '/api/odhlaseni': 'odhlaseni', '/api/uzivatele': 'uzivatele', '/api/program': 'program',
   '/api/zakazky': 'zakazky', '/api/firma': 'firma', '/api/zobrazeni': 'zobrazeni', '/api/popisy': 'popisy',
   '/api/zakaznici': 'zakaznici', '/api/pripominky': 'pripominky', '/api/sablony': 'sablony', '/api/analytika': 'analytika',
-  '/api/pd/stav': 'pd_stav', '/api/slovnik': 'slovnik', '/api/controlling': 'controlling',
+  '/api/pd/stav': 'pd_stav', '/api/pd/neprenes': 'pd_neprenes', '/api/slovnik': 'slovnik', '/api/controlling': 'controlling',
   '/api/zaloha_vynuceno': 'zaloha_vynuceno', '/api/zaloha': 'zaloha', '/api/zakaznici-ze-zakazek': 'zakaznici_ze_zakazek',
 })) FUNKCE[cesta] = (await import('./netlify/functions/' + soubor + '.mjs')).default;
 const { aktivitaDobehni } = await import('./netlify/lib/sdilene.mjs');
@@ -83,6 +83,8 @@ const ADRESA = 'http://127.0.0.1:' + server.address().port;
 const prohlizec = await chromium.launch({ args: ['--no-sandbox'] });
 const ctx = await prohlizec.newContext();
 const page = await ctx.newPage();
+/* PN2 #870 (O5): první tisk CN bez dealu se ptá „deal doplním později / deal mít nebude“ — tady vždy „později“. */
+await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { window.pnUiO5Zeptej = () => Promise.resolve('pozdeji'); }));
 const { hlidejHarness } = require('./nastroje/harness_hlidac.js');
 hlidejHarness({ page, uklid: async () => { await prohlizec.close(); server.close(); } });
 
