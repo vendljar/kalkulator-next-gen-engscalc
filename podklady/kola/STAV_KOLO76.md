@@ -2,7 +2,7 @@
 
 - **Sezení:** TESTOVÁNÍ 4 (session_018mwHQHn8gkmk4ksTXk6caP). Kontext sezení **70 %** na začátku kola.
 - **Souhlas se zápisy na test:** J. V. přímo v sezení 25. 11. („vždy a v jakémkoliv rozsahu; TEST“).
-- **Stav:** živé zkoušky HOTOVO; automat a porovnání sestavení doběhnou na pozadí (doplním).
+- **Stav:** HOTOVO. **Verdikt: ZELENÁ, bez vady.**
 - **Ověřeno:** test `/api/zdravi` 7.12.2; main 2.12.5. Pipedrive se v kole 76 nepoužil (žádný deal).
 
 ## Předávka (kdyby sezení skončilo)
@@ -23,8 +23,8 @@
 |---|---|---|
 | kalkulace main b044a326 × 6dd182f5 (export testu 4. 12., 586 variant) | **0 rozdílů ceny** | i 4.12.3 × 7.12.2: 0 |
 | dokumenty main × 6dd182f5 (8 790) | 326 rozdílných, **stejné jako v kole 75** (vědomé NZ #869 a #850, jen neodeslané) | 4.12.3 × 7.12.2: **0 rozdílů** |
-| automat `--bez-mutaci` 6dd182f5 | běží | doplním |
-| porovnání sestavení s `ocekavane_main_2026-12-06.txt` | běží po automatu | doplním |
+| automat `--bez-mutaci` 6dd182f5 | **VŠE ZELENÉ** | sady **621 / 0 / 6 přeskočeno** (prohlížeč 110 / 0 / 5); hodiny +400 dní **511 / 0 / 1**; statické **15/15**. Přeskočeno: `test.js`, 5× KNG_PODKLADY. Mutace jsem nespouštěl (Actions). |
+| porovnání sestavení b044a326 × 6dd182f5 s `ocekavane_main_2026-12-06.txt` | **JEN OČEKÁVANÉ ROZDÍLY** | 401 kalkulací: 11 shodných, 390 rozdílných, **390 očekávaných, 0 neočekávaných** (sjednocený seznam K75-I2 funguje). |
 | **ZK2 #877** (b) autor zakázky, ne autor karty | **OK** | Karta TEST „TEST K76 Zkušební s.r.o.“ (autor administrátor). Obchodník, zakázka **9996** (jeho): změna kontaktní osoby → dialog „U zákazníka … se v téhle zakázce liší 1 údajů … Uložit je i do jeho karty?“ → **Ano = karta přepsána přímo** (žádný návrh), historie karty „zakázka TEST-2026-OPR-CN-9996.json“; další uložení **bez dialogu**. |
 | ZK2 #877 (c) jiný údaj → dialog znovu; Ne | **OK** | Změna sídla → dialog znovu → **Ne**: karta beze změny, další uložení bez dialogu. |
 | ZK2 #877 (a) ne autor karty ani zakázky → návrh | **NEOVĚŘENO naživo** | Obchodník cizí zakázku (9990, autor administrátor) neuloží — je jen ke čtení. Případ vyžaduje vedoucího (účet sezení nemá). Kryje `src/test_zk2_karta_dialog.js` (automat). |
