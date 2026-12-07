@@ -21,6 +21,10 @@ artefakt — každé koordinační sezení ho převezme a publikuje do **stejné
    publikacích ze stejného souboru už `url` netřeba.
 3. Do deníku zapiš „Koordinaci převzalo session_…“, do `koordinace` své id.
 
+**Úpravy dat:** `KNG_KOKPIT=<cesta k kokpit.html> python3 .claude/skills/kokpit-koordinace/kp.py "<python>"`
+(z kořene repa). Kód pracuje se slovníkem `D` (dlaždice, sezeni, cekaNaJV, log, celkem), proměnné s `_`.
+Nástroj sám přepočítá dlaždici main × test × integrace z origin a hlídá pole „Zbývá“ (délka + konec).
+
 ## Kdy aktualizovat
 
 Po **každé** události, jinak nejméně při každé kontrole (~20 min):
