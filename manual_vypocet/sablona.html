@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jak kalkulačka počítá OCK</title>
-<!-- ŠABLONA 4. vydání (MV4, 4. 11. 2026; 3. vydání M7, 27. 10. 2026). Číslo vydání = {{meta.vydani}} z cisla_vydani.json. Čísla se NEPÍŠOU ručně: {{klíč}} dosadí
+<!-- ŠABLONA 5. vydání (MT5, 7. 12. 2026: kontrola rucniPolozkaMustky #871, počet kontrol; 4. vydání MV4, 4. 11. 2026; 3. vydání M7, 27. 10. 2026). Číslo vydání = {{meta.vydani}} z cisla_vydani.json. Čísla se NEPÍŠOU ručně: {{klíč}} dosadí
      manual_vypocet/sestav.js z výsledku jádra (manual_vypocet/data.js), {{%klíč:měřítko}}
      je číslo pro geometrii schématu, {{@blok}} vygenerovaný blok, {{meta.*}} údaje vydání. -->
 <style>
@@ -857,7 +857,8 @@ svg text{font-family:"Segoe UI",Roboto,Arial,sans-serif}
   <div class="pozn"><b>Kontrola před nabídkou</b> (upozornění, tisk nezastaví): chybí cena materiálu nebo sazba montáže můstků v ceníku; prázdná délka (počítá se {{mu.delkaVych}} mm); neplatný nebo nezvykle velký rozměr (nad 6 000 mm); <b>přechodové plechy</b> se počítají za všech {{mu.n.prechodove}} nástupišť, i když v nástupišti s můstkem obvykle odpadají; střecha přes nejvyšší můstek bez rozměru.</div>
   <div class="pozn"><b>Standard OCK:</b> délka můstku max <b>{{mu.std.delkaMax}} mm</b>; šířka se nehlídá (je to šířka šachty).</div>
   <div class="pozn"><b>Technická specifikace a nabídka:</b> jeden řádek „N ks, rozměr Š × D mm (šířka × délka), ocelová konstrukce vč. zábradlí a montáže", cena v základu OCK; řádek KOTVENÍ KONSTRUKCE (POLOHA) doplní „… a přes můstky".</div>
-  <div class="rad">Pravidla kontrol: mustky · mustkyPrechodove · mustekStrecha · mustekRozmer</div></div>
+  <div class="pozn novy"><b>Ruční položka v sekci Můstky</b> se počítá jen u skladebných můstků (Model 2 s ceníkem, který má sazbu nosné konstrukce). U zakázky bez nich (starý ceník, Model 1 nebo šachta bez můstků) není v ceně ani v dokumentu — kontrola před nabídkou i poznámka pod tabulkou kalkulace řeknou „Ruční položka X sekce Můstky se nepočítá — zakázka nemá skladebné můstky". Cena se tím nemění.</div>
+  <div class="rad">Pravidla kontrol: mustky · mustkyPrechodove · mustekStrecha · mustekRozmer · rucniPolozkaMustky</div></div>
 </div>
 <div class="ram warn"><h4>Ceník bez referenční šířky počítá můstky paušálem</h4>Výpočet podle rozměru platí jen s ceníkem, který má kladnou <b>referenční šířku</b>. Zamčená (odeslaná) varianta a ceník bez referenční šířky počítají <b>paušál × počet</b> v jednom řádku MŮSTKY MEZI BUDOVOU A OCK (např. 2 můstky × zkušební {{mu.cenaBm}} = {{mu.stary.naklad}}) — ceny odeslaných nabídek se nemění. Rozpracované varianty se po zveřejnění ceníku v novém tvaru přepočítají samy.</div>
 <div class="ram novy"><h4>Sazby můstků jsou jen v ceníku</h4>Aplikace sama žádnou sazbu můstků nezná — cena za bm, referenční šířka, sazba a hodiny montáže jsou jen v Ceníku OCK na serveru. Při zveřejnění ceníku ve starém tvaru (paušál za kus) se nové buňky převezmou z <b>platného ceníku</b>: cena za bm a referenční šířka vždy, montážní buňky jen tam, kde je správce nevyplnil. Nemá-li ani platný ceník nový tvar, převádět není z čeho: ceník zůstane paušálem (počítá jako dřív) a dialog zveřejnění vyzve k vyplnění ceny za bm, referenční šířky, sazby a hodin montáže v Nastavení → Ceník. <b>Nulová cena</b> za bm, nulová sazba montáže, nulové hodiny nebo nulový paušál projdou zveřejněním jen po potvrzení „Zveřejnit i tak" — jinak by vznikl můstek za 0 Kč.</div>
@@ -1085,8 +1086,9 @@ Technická specifikace má řádky <b>LEŠENÍ VNITŘNÍ PRO STAVBU OCK</b> a LE
 <tr class="novy"><td>v3.11.2</td><td>Smlouva o dílo: rozpis objednaných příplatků bez číslování odstavců. Výpočet beze změny.</td><td>—</td></tr>
 <tr class="novy"><td>v4.11.1</td><td>Lešení hlavy u starší zakázky: stav, který se liší od výchozího stavu typu šachty, platí při přepnutí typu za ruční volbu; změnu podle typu ohlásí hláška.</td><td>12</td></tr>
 <tr class="novy"><td>v4.11.4</td><td>Štítek „✔ Nabídka prodána" v liště nad kalkulací. Výpočet beze změny.</td><td>14</td></tr>
+<tr class="novy"><td>v{{meta.verze}}</td><td>5. vydání: nová kontrola <b>rucniPolozkaMustky</b> — ruční položka v sekci Můstky bez skladebných můstků se nepočítá, kontrola před nabídkou a poznámka v kalkulaci to řeknou. Výpočet beze změny; kontrol před nabídkou je {{k.pocet}}.</td><td>11</td></tr>
 </table>
-<p>Vzorová šachta vychází ve v{{meta.verze}} na <b>stejná množství i cenu jako ve 3. vydání</b> (zkušební ceník: základní cena {{e.zakCena}}, s ATYP {{at.zakCena}}); počet kontrol před nabídkou zůstává {{k.pocet}}.</p>
+<p>Vzorová šachta vychází ve v{{meta.verze}} na <b>stejná množství i cenu jako ve 3. a 4. vydání</b> (zkušební ceník: základní cena {{e.zakCena}}, s ATYP {{at.zakCena}}); počet kontrol před nabídkou je {{k.pocet}} (5. vydání: + rucniPolozkaMustky).</p>
 <p>Změny mezi v15.10.14 (2. vydání) a v26.10.12 (3. vydání):</p>
 <table>
 <tr><th>Verze</th><th>Co se změnilo</th><th>Kap.</th></tr>
