@@ -150,6 +150,8 @@ const SADY = process.env.KNG_MUTACE_SADY
      'test_553_webhook.mjs',
      /* PD #733/#728/#729 (23. 11. 2026): kalkulace z webhooku jako Nová zakázka, odkaz z dealu odemčený, kontakt jen jméno. */
      'test_pd_cerstva.mjs', '../src/test_pd_cerstva_ui.js',
+     /* K77-N1 #878 (8. 12. 2026): zakázka z odkazu ?zakazka= nad platným ceníkem. [K77] */
+     '../src/test_k77n1_odkaz_cenik.js',
      /* [K54N1] #750 (24. 11. 2026): smazaná otevřená kalkulace se zavře a uložením nevzkřísí (rychlé sady). */
      'test_k54n1_smazana.mjs', '../src/test_k54n1_smazani_ui.js',
      /* PV #734 / #597 (23. 11. 2026): autor = vlastník dealu, zápis prodeje do dealu (simulátor, rychlé sady). */
