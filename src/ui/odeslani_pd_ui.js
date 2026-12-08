@@ -65,7 +65,12 @@ function odeslPdPoZamku(v, typ, ulozeni) {
   if (!v || !ODESL_PD_TYPY.includes(typ)) return;
   ODESL_PD.zak = null; odeslPdReset(v);
   const jiny = odeslPdJinyZakaznik(v);
-  if (jiny) { ODESL_PD.info = 'Nabídka odešla dalšímu zákazníkovi (' + jiny + ') — deal vede řídící zákazník, do Pipedrive se nic nezapisuje.'; render(); return; }
+  if (jiny) {
+    ODESL_PD.info = 'Nabídka odešla dalšímu zákazníkovi (' + jiny + ') — deal vede řídící zákazník a nemění se.';
+    /* #849: organizaci a osoby dalšího zákazníka nabídne karta založit v Pipedrive (náhled + potvrzení). */
+    if (ZAK.pdDealId && odeslPdMuze()) Promise.resolve(ulozeni).catch(() => false).then(() => zakPdNahled(v, 1));
+    render(); return;
+  }
   if (!ZAK.pdDealId) { ODESL_PD.info = 'Zakázka není navázaná na deal v Pipedrive — do Pipedrive se nic nezapsalo (nabídka platí).'; render(); return; }
   if (!odeslPdMuze()) {
     ODESL_PD.info = 'Zápis odeslání do Pipedrive jde jen online s právem „Pipedrive: čtení a zápis do vlastních obchodních případů“ — do Pipedrive se nic nezapsalo.';
@@ -384,7 +389,7 @@ function odeslPdKarta() {
         ${ODESL_PD_OVER.bezi ? '⏳ Ověřuji…' : 'Ověřit fázi v Pipedrive'}</button>` : ''}</div>` : '';
   const info = ODESL_PD.info ? `<div class="note" id="odeslPdInfo"><b>${esc(ODESL_PD.info)}</b></div>` : '';
   const chybaBlok = ODESL_PD.chyba ? `<div class="note" id="odeslPdChyba" style="color:var(--red, #c0392b)">${esc(ODESL_PD.chyba)}</div>` : '';
-  if (jiny) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta">${hlava}<div class="note" id="odeslPdJiny">Nabídka odešla dalšímu zákazníkovi (${esc(jiny)}) — deal vede řídící zákazník, do Pipedrive se nic nezapisuje.</div></div>`;
+  if (jiny) return `<div class="zamek-odeslpd prod-karta" id="odeslPdKarta">${hlava}<div class="note" id="odeslPdJiny">Nabídka odešla dalšímu zákazníkovi (${esc(jiny)}) — deal vede řídící zákazník, údaje dealu se nemění.</div>${zakPdHtml(v)}</div>`;
   if (!ZAK.pdDealId || !odeslPdMuze()) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta">${hlava}${fazeBlok}${info}</div>`;
   const d = ODESL_PD.data;
   /* OP30 revize R4: smazání starého Wordu, které selhalo, jde zopakovat (týž krok „soubor“). */
@@ -413,7 +418,110 @@ function odeslPdKarta() {
       ${btnNahled}${souborBtn}${btnNezap}</div></div>`;
 }
 
+/* ============================================================
+ * DALŠÍ ZÁKAZNÍK V PIPEDRIVE (#849, J. V. 1. 12. 2026, mez B288)
+ * Po odeslání nabídky DALŠÍMU zákazníkovi karta ukáže, co server v Pipedrive
+ * založí (organizace podle IČO, osoby krycího listu zákazníka s e-mailem),
+ * a po POTVRZENÍ to založí (POST /api/pd/zakaznik). Deal se nemění. Táž karta
+ * slouží jako záchrana po prodeji vítězi (zakPdHtml s id řídícího, sod_ui.js).
+ * Náhled i zápis skládá server z uložené zakázky; prohlížeč posílá jen id.
+ * ============================================================ */
+const ZAK_PD = { klic: '', nacita: false, data: null, chyba: '', info: '' };
+const ZAK_PD_STAV = { zalozi: 'založí se', nalezena: 'už je', 'jina-org': 'už je u jiné organizace', 'bez-org': 'už je bez organizace',
+  vice: 'víc shod', bez: 'nezakládá se', chyba: 'nelze ověřit', deal: 'organizace dealu', 'bez-ico': 'nezakládá se' };
+function zakPdId(v) {
+  const t = v && v.zamek && Array.isArray(v.zamek.tisky) ? v.zamek.tisky[0] : null;
+  return t && t.zakaznik && t.zakaznik.id ? String(t.zakaznik.id) : '';
+}
+function zakPdKlic(zid) { return (typeof ONLINE_STAV !== 'undefined' && ONLINE_STAV.soubor ? ONLINE_STAV.soubor : '') + '|' + zid; }
+function zakPdReset(zid) {
+  if (ZAK_PD.klic !== zakPdKlic(zid)) Object.assign(ZAK_PD, { klic: zakPdKlic(zid), nacita: false, data: null, chyba: '', info: '' });
+}
+/* `zid` = id zákazníka (z2…), nebo varianta (id se vezme z razítka prvního tisku). */
+function zakPdNahled(x, opakovat) {
+  const zid = typeof x === 'string' ? x : zakPdId(x);
+  if (!zid || ZAK_PD.nacita || !odeslPdMuze()) return Promise.resolve(false);
+  zakPdReset(zid);
+  ZAK_PD.nacita = true; ZAK_PD.chyba = ''; render();
+  return onlineApi('/api/pd/zakaznik', { soubor: ONLINE_STAV.soubor, zakaznik: zid, akce: 'nahled' })
+    .then(d => { ZAK_PD.data = d; return true; })
+    .catch(e => {
+      ZAK_PD.data = null;
+      if (opakovat && e && e.stav === 409 && /neodešla/.test(e.message || '')) return 'znovu';   // zámek se ještě ukládá
+      ZAK_PD.chyba = (e && e.message) || String(e);
+      return false;
+    })
+    .then(r => {
+      ZAK_PD.nacita = false; render();
+      if (r === 'znovu') return new Promise(h => setTimeout(h, 2000)).then(() => zakPdNahled(zid, 0));
+      return r;
+    });
+}
+async function zakPdZapis() {
+  const d = ZAK_PD.data;
+  if (!d || !d.zakaznik || ZAK_PD.nacita || d.zastaveno || d.nicKZalozeni) return;
+  if (typeof nahledStop === 'function' && nahledStop('založení zákazníka v Pipedrive')) return;
+  const co = [];
+  if (d.organizace && d.organizace.stav === 'zalozi') co.push('· organizace „' + (d.organizace.nazev || '') + '“ (IČO ' + d.organizace.ico + ')');
+  (d.osoby || []).filter(o => o.stav === 'zalozi').forEach(o => co.push('· osoba ' + o.jmeno + ' (' + o.nazev.toLowerCase() + ')'));
+  if (!await potvrd('Založit v Pipedrive?\n\n' + co.join('\n') + '\n\nDeal se nemění; existující osoby a organizace zůstanou beze změny.',
+    { nadpis: 'Další zákazník v Pipedrive', ano: 'Založit', ne: 'Zpět' })) return;
+  const zid = d.zakaznik.id;
+  ZAK_PD.nacita = true; render();
+  let t = '', chyba = '';
+  try {
+    const o = await onlineApi('/api/pd/zakaznik', { soubor: ONLINE_STAV.soubor, zakaznik: zid, akce: 'zapis', otisk: d.otisk });
+    t = (o.zalozeno && o.zalozeno.length ? 'V Pipedrive založeno: ' + o.zalozeno.join(', ') + '.' : 'Nebylo co zakládat.')
+      + ((o.varovani || []).length ? ' ' + o.varovani.join(' ') : '');
+  } catch (e) { chyba = (e && e.message) || String(e); }
+  ZAK_PD.nacita = false; ZAK_PD.data = null;
+  try { if (typeof onlineOtevri === 'function') await onlineOtevri(ONLINE_STAV.soubor); } catch (e) { /* zůstane, jak je */ }
+  zakPdReset(zid);
+  ZAK_PD.info = t; ZAK_PD.chyba = chyba;
+  render();
+  /* Záchrana při prodeji (sod_ui.js): po založení osob vítěze náhled prodeje znovu. */
+  if (!chyba && typeof PROD_PD !== 'undefined' && PROD_PD.data && typeof prodPdUiNahled === 'function') prodPdUiNahled();
+  if (chyba) await hlaska('Založení v Pipedrive se nepovedlo: ' + chyba + '\n\nNabídka platí dál — zakládání můžete zkusit znovu.');
+}
+function zakPdStavText(zid) {
+  const r = ZAK && ZAK.pdZakaznici && ZAK.pdZakaznici[zid];
+  if (!r || String(r.deal) !== String(ZAK.pdDealId || '')) return '';
+  const kdy = r.kdy ? ' ' + String(r.kdy).slice(0, 10).split('-').reverse().map(x => String(+x)).join('. ') : '';
+  return r.stav === 'zapsano' ? 'zapsáno' + kdy : r.stav === 'castecne' ? 'zčásti (zkuste znovu)' + kdy : 'NEPOVEDLO SE' + (r.duvod ? ' — ' + r.duvod : '');
+}
+function zakPdTabulka(d) {
+  const radky = [];
+  if (d.organizace && d.organizace.stav) radky.push({ nazev: 'Organizace', kdo: (d.organizace.nazev || '') + (d.organizace.ico ? ' (IČO ' + d.organizace.ico + ')' : ''),
+    stav: d.organizace.stav, duvod: d.organizace.duvod });
+  (d.osoby || []).forEach(o => radky.push({ nazev: o.nazev, kdo: [o.jmeno, o.email].filter(Boolean).join(', ') + (o.text ? ' → ' + o.text : ''), stav: o.stav, duvod: o.duvod }));
+  const tr = radky.map(r => `<tr data-zakpd-stav="${esc(r.stav)}"><td>${esc(r.nazev)}</td><td class="note">${esc(r.kdo)}</td>
+    <td>${r.stav === 'zalozi' ? '<span class="pill">založí se</span>' : `<span class="pill ${['vice', 'chyba', 'jina-org', 'bez-org'].includes(r.stav) ? 'bad' : 'mut'}">${esc(ZAK_PD_STAV[r.stav] || r.stav)}</span>`}
+    ${r.duvod ? `<div class="note">${esc(r.duvod)}</div>` : ''}</td></tr>`).join('');
+  return `<div style="overflow-x:auto"><table id="zakPdTabulka" class="ceniktbl" style="font-size:11px"><thead><tr><th>V Pipedrive</th><th>Z krycího listu zákazníka</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>`;
+}
+/* Blok karty: náhled, tlačítka, výsledek. `x` = varianta (odeslání) nebo id zákazníka (záchrana po prodeji). */
+function zakPdHtml(x) {
+  if (typeof ZAK === 'undefined' || !ZAK) return '';
+  const zid = typeof x === 'string' ? x : zakPdId(x);
+  if (!zid || !ZAK.pdDealId) return '';
+  if (ZAK_PD.klic !== zakPdKlic(zid)) zakPdReset(zid);
+  const stav = zakPdStavText(zid);
+  const hlava = `<div class="note" id="zakPdStav"><b>Zákazník v Pipedrive</b> (organizace podle IČO a osoby krycího listu s e-mailem): ${esc(stav || 'nezaloženo')}</div>`;
+  if (!odeslPdMuze()) return hlava;
+  const d = ZAK_PD.data;
+  const info = ZAK_PD.info ? `<div class="note" id="zakPdInfo"><b>${esc(ZAK_PD.info)}</b></div>` : '';
+  const chybaHtml = ZAK_PD.chyba ? `<div class="note" id="zakPdChyba" style="color:var(--red, #c0392b)">${esc(ZAK_PD.chyba)}</div>` : '';
+  const btnNahled = `<button class="mini" id="zakPdNahled" onclick="zakPdNahled('${escJs(zid)}', 0)" ${ZAK_PD.nacita ? 'disabled' : ''}>${ZAK_PD.nacita ? '⏳ Pracuji…'
+    : d ? 'Načíst znovu' : 'Ukázat, co se v Pipedrive založí'}</button>`;
+  if (!d) return `${hlava}${info}${chybaHtml}<div class="btns" style="margin:4px 0">${btnNahled}</div>`;
+  const nelze = d.zastaveno ? 'Nic se nezaloží: ' + d.zastaveno : !d.zapisPovolen ? 'Zápis do Pipedrive je na serveru vypnutý (PIPEDRIVE_ZAPIS) — nic se nezaloží.'
+    : d.nicKZalozeni ? 'Není co zakládat — vše už v Pipedrive je.' : '';
+  return `${hlava}${info}${chybaHtml}${nelze ? `<div class="note" id="zakPdNelze"><b>${esc(nelze)}</b></div>` : ''}${zakPdTabulka(d)}
+    <div class="btns" style="margin:6px 0"><button class="primary" id="zakPdZalozit" onclick="zakPdZapis()" ${nelze || ZAK_PD.nacita ? 'disabled' : ''}>Potvrdit a založit v Pipedrive</button> ${btnNahled}</div>`;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { odeslPdStareText, odeslPdOp30Html, ODESL_PD, ODESL_PD_TYPY, odeslPdSoubor, odeslPdBlob, odeslPdPoZamku, odeslPdKarta, odeslPdOdeslana, odeslPdNahled, odeslPdNahledUI, odeslPdRidiciVolba, odeslPdNeRidici, odeslPdZapis, odeslPdPrilozUI, odeslPdBase64, odeslPdJinyZakaznik, pdMenaPotvrzeniHtml, pdMenaBlokuje, pdMenaTelo, odeslPdMena,
-    ODESL_PD_OVER, ODESL_PD_OVER_POKUSU, odeslPdOverPlanuj, odeslPdOver, odeslPdOverUI, odeslPdFaze, odeslPdNezapisovano, odeslPdNezapisovatUI };
+    ODESL_PD_OVER, ODESL_PD_OVER_POKUSU, odeslPdOverPlanuj, odeslPdOver, odeslPdOverUI, odeslPdFaze, odeslPdNezapisovano, odeslPdNezapisovatUI,
+    ZAK_PD, zakPdId, zakPdNahled, zakPdZapis, zakPdHtml, zakPdTabulka, zakPdStavText };
 }

@@ -10483,8 +10483,8 @@
       "dopadCena": "ne",
       "nazev": "Víc zákazníků: organizaci a kontaktní osobu dalšího zákazníka založit (synchronizovat) v Pipedrive už při tisku / odeslání cenové nabídky",
       "proc": "J. V. 1. 12. (k otázce C dávky KLP): ať osoba vítěze při prodeji vždy existuje a kontakty dealu jdou přepnout.",
-      "cekaNa": "koordinace: dávka po #850 (automatizace Pipedrive ověřeny J. V. 1. 12.)",
-      "pozn": "1. 12.: automatizace ověřeny — Make ani kampaně nic, „Deal created – add payment terms“ vypnuta, „Povinný kontakt v5“ (fáze 23–26/vyhraný bez telefonu i e-mailu kontaktu → Zkontaktováno): při prodeji nejdřív vyměnit osobu, pak stav."
+      "cekaNa": "J. V.: souhlas se zkouškou na testu (deal TEST), schválení meze B288 a pokyn ke sloučení",
+      "pozn": "1. 12.: automatizace ověřeny — Make ani kampaně nic, „Deal created – add payment terms“ vypnuta, „Povinný kontakt v5“ (fáze 23–26/vyhraný bez telefonu i e-mailu kontaktu → Zkontaktováno): při prodeji nejdřív vyměnit osobu, pak stav. 8. 12.: dávka ZK849 ve větvi claude/project-thread-e1ur94 — /api/pd/zakaznik (náhled + potvrzení), záchrana v náhledu prodeje, mez B288, návrh podklady/navrhy/NAVRH_849_2026-12-08.md (předpoklady P1–P10)."
     },
     {
       "id": "850",

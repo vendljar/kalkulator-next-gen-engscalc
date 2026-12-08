@@ -8,6 +8,18 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## (verzi přidělí koordinace) — ZK849 #849 — další zákazník v Pipedrive, větev claude/project-thread-e1ur94
+
+Podle rozhodnutí J. V. 1. 12. 2026. Cena ani text dokumentů se nemění; deal se nemění. Mez B288 (ke schválení).
+- **Po odeslání nabídky dalšímu zákazníkovi** karta ukáže náhled „Zákazník v Pipedrive“ (organizace podle IČO,
+  osoby krycího listu s e-mailem) a tlačítko „Potvrdit a založit v Pipedrive“. Zakládá se jen po potvrzení,
+  se shodným otiskem náhledu; víc organizací se stejným IČO = nic se nezaloží; existující osoba se použije beze změny.
+- **Záchrana při prodeji**: když osoba vítěze v Pipedrive chybí, náhled prodeje nabídne stejné založení.
+- Stav v zakázce (`pdZakaznici`) nese jen id a výsledky, žádné e-maily; píše ho jen server. Částečné založení
+  zapíše PN „Pipedrive – nepřeneseno“ (druh zakaznik).
+- Testy `netlify/test_849_zakaznik.mjs`, `src/test_849_zakaznik_ui.js`, úpravy `test_klp_pd_kontakty`, `test_prava`,
+  `test_po_116_ui`; mutace [849] (server 15, jádro 4). Návrh a předpoklady `podklady/navrhy/NAVRH_849_2026-12-08.md`.
+
 ## v8.12.1 — RYCHLÁ #878 K77-N1 — zakázka otevřená odkazem ?zakazka= se přepočítávala ceníkem ze sestavení, větev claude/project-thread-67ko5l
 
 Rychlá cesta vady ceny (kolo 77, vysoká vážnost; vada existovala už ve v2.12.5). Ceník, sazby ani text dokumentů se nemění.

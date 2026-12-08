@@ -126,3 +126,16 @@ export function pdKontaktyVitezOsoba(kontakty, dohledano, dealData, patch) {
     : 'smluvní kontakt vítěze v krycím listu chybí — kontaktní osoba dealu beze změny');
   return r;
 }
+
+/* #849 („záchranně znovu při prodeji“, J. V. 1. 12. 2026): v režimu přepisu chybí
+ * v Pipedrive osoba vítěze pro některý kontakt (hledání podle e-mailu ji u organizace
+ * vítěze nenašlo) → id vítěze (řídící po prodeji), aby náhled prodeje nabídl
+ * „Založit osoby vítěze v Pipedrive“ (POST /api/pd/zakaznik, mez B288). Jinak ''.
+ * Jen informace pro náhled — zápis prodeje ani jeho otisk nemění. */
+export const PD_KONTAKTY_ZALOZIT_POLE = ['kontaktSmluvni', 'kontaktObchodni', 'kontaktTechnicky'];
+export function pdKontaktyVitezZalozit(kontakty, dohledano, zak, nenalezena, G = globalThis) {
+  if (!kontakty || !kontakty.aktivni || !obj(dohledano)) return '';
+  const chybi = PD_KONTAKTY_ZALOZIT_POLE.some((k) => obj(dohledano[k]) && dohledano[k].duvod === nenalezena);
+  if (!chybi) return '';
+  return typeof G.vzRidiciId === 'function' ? String(G.vzRidiciId(zak) || '') : '';
+}

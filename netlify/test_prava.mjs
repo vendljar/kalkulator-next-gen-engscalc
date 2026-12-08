@@ -79,6 +79,7 @@ import pdVazbaFn from './functions/pd_vazba.mjs';
 import pdOrganizaceFn from './functions/pd_organizace.mjs';
 import pdProdejFn from './functions/pd_prodej.mjs';
 import pdOdeslaniFn from './functions/pd_odeslani.mjs';
+import pdZakaznikFn from './functions/pd_zakaznik.mjs';   // #849
 import pdNeprenesFn from './functions/pd_neprenes.mjs';
 import zalohaDiskFn from './functions/zaloha_disk.mjs';
 import pdStavFn from './functions/pd_stav.mjs';
@@ -635,6 +636,14 @@ const MATICE = [
    * a k tomu odeslaná varianta (autor, kdo odeslal, vedoucí, administrátor).
    * Tady varianta v zakázce není → 404 všem přihlášeným s právem.
    * Podrobnosti netlify/test_po_116_odeslani.mjs. */
+  /* Další zákazník v Pipedrive (#849, B288): právo Pipedrive z matice (B80), vypínač
+   * „Víc zákazníků“ a zakázka s dalším zákazníkem, kterému odešla nabídka (autor, kdo
+   * odeslal, vedoucí, administrátor). Tady vypínač / zákazník chybí → 409 všem s právem.
+   * Podrobnosti netlify/test_849_zakaznik.mjs. */
+  { fn: pdZakaznikFn, soubor: 'pd_zakaznik.mjs', nazev: 'Pipedrive — další zákazník: organizace a osoby (POST /api/pd/zakaznik)',
+    metoda: 'POST', url: 'http://x/api/pd/zakaznik', telo: () => ({ soubor: ulozena.soubor, zakaznik: 'z2', akce: 'nahled' }),
+    proc: 'po odeslání nabídky dalšímu zákazníkovi a potvrzení založí jeho organizaci a osoby v Pipedrive — s právem Pipedrive',
+    prava: { 'nepřihlášený': 401, 'Obchodník': 409, 'Vedoucí': 409, 'Administrátor': 409 } },
   { fn: pdOdeslaniFn, soubor: 'pd_odeslani.mjs', nazev: 'Pipedrive — zápis odeslání nabídky do dealu (POST /api/pd/odeslani)',
     metoda: 'POST', url: 'http://x/api/pd/odeslani', telo: () => ({ soubor: ulozena.soubor, varianta: 'neni', zamekKdy: 'x', akce: 'nahled' }),
     proc: 'po prvním tisku cenové nabídky a potvrzení obchodníkem zapíše krycí list, hodnotu, fázi, poznámku a Word k dealu — s právem Pipedrive',

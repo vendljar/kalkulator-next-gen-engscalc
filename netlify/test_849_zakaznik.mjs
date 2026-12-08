@@ -252,19 +252,47 @@ const o9 = osobaEmail('vitez849@priklad.cz');
 test('9 zápis: osoba u organizace vítěze, žádná organizace, deal beze změny', z9.status === 200 && o9.length === 1 && o9[0].org_id === W.id
   && tela().slice(odT).map((t) => t.pozadavek).join() === 'POST /api/v2/persons', [z9, tela().slice(odT).map((t) => t.pozadavek)]);
 
-/* 10) podvržené pdZakaznici z prohlížeče */
+/* 10) podvržené pdZakaznici z prohlížeče
+ * Server ukládá pod jménem odvozeným z čísla nabídky (uloJmenoSouboru), ne pod
+ * jménem testovací zakázky — zakázka S7 se proto nejdřív přesune pod něj, jinak
+ * by test četl nezměněný soubor (prázdný test, odhalila mutace [849]). */
+const ULO849 = require(R + 'src/uloziste.js');
+const S7j = ULO849.uloJmenoSouboru(zakazka(S7));
 {
   /* Zakázka bez zámku (S7) se stavem zapsaným „serverem“ přímo do úložiště. */
   const ul = zakazka(S7);
   ul.pdZakaznici = kopie(zakazka(S1).pdZakaznici);
-  zapis(S7, ul);
-  const g = zakazka(S7);
+  ul.uloRazitko = ul.uloRazitko || '2026-12-08T10:00:00.000Z-849';
+  zapis(S7j, ul);
+  const g = zakazka(S7j);
   const z = zk.importZakazka(kopie(g));
   z.pdZakaznici = { z2: { deal: '1', stav: 'zapsano', org: { id: 1, zdroj: 'zalozena' }, osoby: {} }, z3: { deal: '2', stav: 'chyba', org: {}, osoby: {} } };
   const r = await postJ(zakazky, 'http://x/api/zakazky', { zakazka: z, ocekavaneRazitko: g.uloRazitko }, cAutor);
-  const u = zakazka(S7);
-  test('10 uložení z prohlížeče: pdZakaznici z uložené verze, podvrh zahozen', r.ok === true && u.pdZakaznici && !u.pdZakaznici.z3
-    && u.pdZakaznici.z2.deal === String(D1.id) && u.pdZakaznici.z2.org.id === nove.id, [r.status, r.chyba, u.pdZakaznici]);
+  const u = zakazka(S7j);
+  test('10 uložení z prohlížeče: pdZakaznici z uložené verze, podvrh zahozen', r.ok === true && u.uloRazitko !== g.uloRazitko
+    && u.pdZakaznici && !u.pdZakaznici.z3 && u.pdZakaznici.z2.deal === String(D1.id) && u.pdZakaznici.z2.org.id === nove.id, [r.status, r.chyba, u.pdZakaznici]);
+}
+/* 10b) podvrh s e-mailem v uložené verzi (starší zápis, ruční zásah) se při uložení očistí */
+{
+  const g = zakazka(S7j);
+  g.pdZakaznici.z2.osoby.smluvni = { id: 7, stav: 'nalezena', email: 'smluvni849@priklad.cz' };
+  zapis(S7j, g);
+  const z = zk.importZakazka(kopie(g));
+  delete z.pdZakaznici;
+  const r = await postJ(zakazky, 'http://x/api/zakazky', { zakazka: z, ocekavaneRazitko: g.uloRazitko }, cAutor);
+  const u = zakazka(S7j);
+  test('10b uložení bez pole v těle: stav z uložené verze zůstane, bez e-mailu', r.ok === true && u.uloRazitko !== g.uloRazitko
+    && u.pdZakaznici && u.pdZakaznici.z2.osoby.smluvni.id === 7 && !/@/.test(JSON.stringify(u.pdZakaznici)), [r.status, r.chyba, u.pdZakaznici]);
+}
+/* 10c) stav nikdy nenese e-mail ani jiný osobní údaj (B288) — ani z obnovy otisku */
+{
+  const { pdZakaznikDrz } = await import(R + 'netlify/lib/pd_zakaznik.mjs');
+  const z = { pdZakaznici: { z2: { deal: '5', stav: 'zapsano', org: { id: 1, zdroj: 'nalezena', email: 'org@priklad.cz' },
+    osoby: { smluvni: { id: 3, stav: 'nalezena', email: 'smluvni849@priklad.cz', jmeno: 'Smyšlený' } } } } };
+  pdZakaznikDrz(null, z, { obnova: true });
+  const t = JSON.stringify(z.pdZakaznici || null);
+  test('10c obnova z otisku: id osoby zůstane, e-mail ani jméno ne', z.pdZakaznici && z.pdZakaznici.z2.osoby.smluvni.id === 3
+    && !/@|Smyšlený/.test(t), t);
 }
 test('10 duplikace zakázky pdZakaznici nepřenáší', !('pdZakaznici' in (zk.duplikujZakazku ? zk.duplikujZakazku(zakazka(S1)) : {})));
 
