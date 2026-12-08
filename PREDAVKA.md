@@ -29,7 +29,6 @@ Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný art
 ### Čeká na J. V.
 
 - Po main: šablony CN v20 #880 (`podklady/NAVOD_SABLONA_CN_NZ.md`), PROJ v10, SoD PROJ v5 z testu; smazat sloučené větve (Actions). Tag a release v7.12.2 hotové.
-- K77-I2 #882: zobrazovat vydání manuálu výpočtu v aplikaci? (doporučení ne).
 - Deal TEST 464: ručně „Vygenerovat nabídku“ = Ano (ověření webhooku K75-I3) — před zapnutím Pipedrive na main (#730), kde se schvaluje i mez PN2.
 - Pak úklid dat TEST (test 9974/9975/9977/9985/9987/9988/9989/9990/9996/9998/9999, karta „TEST K76 Zkušební s.r.o.“, dealy TEST 439–464), Z4a.
 - NÁVRH ATA; PDF Doprava a přesun hmot (OCK); #630/#643. #629 jen v roadmapě (9.–11. 12.).
