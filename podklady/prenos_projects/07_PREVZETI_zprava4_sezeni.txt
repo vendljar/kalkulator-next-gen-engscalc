@@ -1,0 +1,5 @@
+Převzetí sezení (inventář v 11_PODKLAD_inventar.md):
+- Rozběhnutá sezení (ZT, TESTOVÁNÍ 5) dokonči přes send_message (claude-code-remote), nezakládej je znovu; napiš jim, že koordinace je nově projekt KNG a výsledky mají posílat sem.
+- Trvalá sezení (TESTOVÁNÍ 3/4/5, PORADCE FABLE 2/3/4, NÁVRH ATA, Pipedrive API integrace) nikdy nearchivuj; poradce a testovací sezení používej dál přes send_message, nebo pro novou práci zakládej vlákna projektu.
+- Nové dávky zakládej jako vlákna projektu (větev claude/<název> nad aktuální integrací).
+Potvrď mi seznam sezení, která jsi oslovil.

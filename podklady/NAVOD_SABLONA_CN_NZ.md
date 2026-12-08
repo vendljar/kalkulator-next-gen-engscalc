@@ -55,7 +55,8 @@ Doložky a ostatní kapitoly beze změny (nemají číslo).
    - za kapitolou V. **kapitola „VI. ZÁRUKA:"** s větou „Záruka na dílo: 60 měsíců od předání a převzetí díla.";
      v kapitole V. ani pod ní **žádné** „Záruka: 60 měsíců";
    - nadpis **„VII. PŘEDÁNÍ DÍLA:"**;
-   - krycí list → záruka prázdná → kapitola VI. zmizí a Předání díla je **„VI."**;
+   - krycí list → do pole záruky **mezera** (smazané pole se znovu vyplní 60 měsíci z Firmy — záruka vždy, J. V. 8. 12.)
+     → kapitola VI. zmizí a Předání díla je **„VI."**;
    - dotisk nabídky odeslané **před NZ** (i s v20): „Záruka: 60 měsíců" jako dřív, bez kapitoly, „VI. PŘEDÁNÍ DÍLA:".
 5. Na main až s verzí aplikace s dávkou NZ (pokyn J. V.); v19 na main zůstává funkční, dokud v20 nenahraje.
 

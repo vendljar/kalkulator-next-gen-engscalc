@@ -1,0 +1,6 @@
+Živý stav k 8. 12. 2026 odpoledne — ověř proti GitHubu (větve, Actions na test) a sezením a pokračuj:
+- main = test = integrace = v7.12.2 (6dd182f5), nasazeno 8. 12. na pokyn J. V.; NOVINKY.md zapsány, odkaz na release poslán J. V. (tag a release dělá J. V.; ověř `python3 nastroje/release_odkaz.py --chybejici`).
+- Kolo 77 po main (ostrý web jen čtením) běží v TESTOVÁNÍ 5 → STAV_KOLO77.md; čekej na výsledek.
+- Šablony: na testu jsou PROJ v10 a SoD PROJ v5; CN v20 chyběla (J. V. 8. 12.) — TESTOVÁNÍ 5 ji vyrábí podle podklady/NAVOD_SABLONA_CN_NZ.md, nahraje na test a soubory na Disk (_Vystupni dokumenty aktualni); pak J. V. přenese všechny tři na main.
+- Dávka ZT — zrychlení testů (session_018mwHQJzTsMn2CF27JZh91g, větev claude/zt-zrychleni-testu): po zprávě revize Fable → integrace → test → Actions. Testy se nemažou, žádná mutace nesmí přestat být chycená.
+Do PREDAVKA.md zapiš, že koordinace běží v projektu, a pushni.
