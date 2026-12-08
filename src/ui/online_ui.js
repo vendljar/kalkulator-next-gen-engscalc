@@ -1977,9 +1977,16 @@ async function onlineOtevri(soubor, volby) {
      * Nová zakázka — nad PLATNÝM ceníkem, proto se nasadí dřív než import
      * (onlineTik ho nasazuje odloženě a jinak by se doplnil ceník ze sestavení). */
     const cerstva = !!(o && o.zakazka && o.zakazka.pdCerstva === true);
-    const cenikNasazen = cerstva && onlineCenikNasadHned();
+    /* K77-N1 (kolo 77, 8. 12. 2026): platný ceník se nasazuje HNED u KAŽDÉ
+     * otevírané zakázky, ne jen u čerstvé. Po přihlášení s odkazem ?zakazka=
+     * se zakázka otevírala dřív, než onlineTik ceník odloženě nasadil —
+     * srovnání níž pak počítalo z ceníku ze sestavení (verze null), dialog
+     * hlásil „Ceník se změnil… ~100 cen, cena snížena“ a primární tlačítko
+     * ten přepočet přijímalo. Bez nasazeného platného ceníku se srovnání
+     * nespouští vůbec (nasadí ho později onlineTik → progSrovnejNedotcene). */
+    const cenikNasazen = onlineCenikNasadHned();
     ZAK = importZakazka(o.zakazka);
-    const pripraveno = cenikNasazen && typeof pdCerstvaPriprav === 'function'
+    const pripraveno = cerstva && cenikNasazen && typeof pdCerstvaPriprav === 'function'
       ? pdCerstvaPriprav(ZAK, { vychozi: (ock, proj) => {
         if (typeof zobrazeniVychoziAplikuj === 'function' && typeof NAST !== 'undefined') zobrazeniVychoziAplikuj(NAST.zobrazeni, ock, proj);
       } }) : 0;
@@ -2008,7 +2015,7 @@ async function onlineOtevri(soubor, volby) {
     if (typeof seznamReset === 'function') seznamReset();
     /* Otevřít se musí nad ceníkem, který právě platí – rozpracované varianty
      * se srovnají, uzamčené se nedotknou (stejné pravidlo jako u složky). */
-    const prep = (typeof uloSrovnejSPlatnymCenikem === 'function') ? uloSrovnejSPlatnymCenikem() : null;
+    const prep = (cenikNasazen && typeof uloSrovnejSPlatnymCenikem === 'function') ? uloSrovnejSPlatnymCenikem() : null;
     /* PŘEPOČET NA DNEŠNÍ CENÍK NENÍ NEULOŽENÁ ZMĚNA (nález V35, 14. 9. 2026).
      *
      * Otisk pro autosave se bral PŘED přepočtem, takže se otevřená zakázka

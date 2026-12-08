@@ -8,6 +8,19 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## RYCHLÁ K77-N1 #878 (verzi přidělí koordinace) — otevření odkazem ?zakazka= nad platným ceníkem, větev claude/rychla-K77-N1
+
+Vada ceny z kola 77 (TESTOVÁNÍ 5), existovala už ve v2.12.5. Výpočet cen samotných se nemění.
+- **Příčina:** `onlineOtevri` nasazovalo platný online ceník předem jen čerstvé kalkulaci z webhooku (#733).
+  Po přihlášení s odkazem `?zakazka=` se rozpracovaná zakázka otevřela dřív, než `onlineTik` ceník odloženě
+  (`setTimeout`) nasadil — `uloSrovnejSPlatnymCenikem` počítal z ceníku ze sestavení (`ULO_PREPOCET.verze = null`)
+  a dialog „Ceník se … změnil, cena snížena“ nabízel tenhle přepočet přijmout.
+- **Oprava:** platný ceník se nasadí HNED u každé otevírané zakázky (`onlineCenikNasadHned`); bez nasazeného
+  platného ceníku (výpadek `/api/program`) se srovnání ani dialog nespustí — ceník později nasadí `onlineTik`.
+- Testy `src/test_k77n1_odkaz_cenik_ui.js` (21; před opravou 10 FAIL), `overit_k77n1_odkaz_cenik.mjs` (36, řízené
+  zpoždění nasazení; před opravou 9 FAIL — dialog „snížila o 134 000 Kč“), `src/test_pd_cerstva_ui.js` (aserce
+  „u rozpracované se ceník nenasazuje“ kódovala vadu → nově „nasadí se před srovnáním“), mutace [K77N1] ×2.
+
 ## v7.12.2 — ZK2 #877 — dialog „Uložit i do karty zákazníka“, větev claude/zk2-karta-dialog
 
 Oprava vady z ostrého provozu (J. V. 7. 12. 2026). Cena, text dokumentů, Pipedrive ani pravidlo TEST se nemění.

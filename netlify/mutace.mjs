@@ -150,6 +150,8 @@ const SADY = process.env.KNG_MUTACE_SADY
      'test_553_webhook.mjs',
      /* PD #733/#728/#729 (23. 11. 2026): kalkulace z webhooku jako Nová zakázka, odkaz z dealu odemčený, kontakt jen jméno. */
      'test_pd_cerstva.mjs', '../src/test_pd_cerstva_ui.js',
+     /* RYCHLÁ K77-N1 (8. 12. 2026): otevření odkazem ?zakazka= nepřepočítá ceníkem ze sestavení (rychlá sada). */
+     '../src/test_k77n1_odkaz_cenik_ui.js',
      /* [K54N1] #750 (24. 11. 2026): smazaná otevřená kalkulace se zavře a uložením nevzkřísí (rychlé sady). */
      'test_k54n1_smazana.mjs', '../src/test_k54n1_smazani_ui.js',
      /* PV #734 / #597 (23. 11. 2026): autor = vlastník dealu, zápis prodeje do dealu (simulátor, rychlé sady). */
@@ -1361,11 +1363,22 @@ const MUTACE = [
     nahrad: "  if (!zak || !Array.isArray(zak.varianty)",
     proc: "rozdělané zakázce obchodníka by otevření přepsalo přirážku a zaškrtnutí", sady: ["test_pd_cerstva.mjs"] },
   { nazev: "PD #733: ceník se před importem nenasadí [PD]", soubor: "../src/ui/online_ui.js",
-    hledej: "    const cenikNasazen = cerstva && onlineCenikNasadHned();",
+    hledej: "    const cenikNasazen = onlineCenikNasadHned();",
     nahrad: "    const cenikNasazen = cerstva;",
     proc: "kalkulace z odkazu by se doplnila z ceníku ze sestavení (závod s onlineTik, K53-N2)", sady: ["../src/test_pd_cerstva_ui.js"] },
+  /* RYCHLÁ K77-N1 (8. 12. 2026): ceník se nasadí HNED u každé otevírané
+   * zakázky a srovnání s ceníkem běží jen nad nasazeným platným ceníkem.
+   * Hlídá src/test_k77n1_odkaz_cenik_ui.js (celou cestu overit_k77n1_odkaz_cenik.mjs). [K77N1] */
+  { nazev: "K77-N1: ceník se před otevřením nasadí jen čerstvé kalkulaci [K77N1]", soubor: "../src/ui/online_ui.js",
+    hledej: "    const cenikNasazen = onlineCenikNasadHned();",
+    nahrad: "    const cenikNasazen = cerstva && onlineCenikNasadHned();",
+    proc: "rozpracovaná zakázka z odkazu ?zakazka= by se přepočítala ceníkem ze sestavení (dialog „Ceník se změnil“, nižší cena)", sady: ["../src/test_k77n1_odkaz_cenik_ui.js"] },
+  { nazev: "K77-N1: srovnání s ceníkem i bez nasazeného ceníku [K77N1]", soubor: "../src/ui/online_ui.js",
+    hledej: "    const prep = (cenikNasazen && typeof uloSrovnejSPlatnymCenikem === 'function') ? uloSrovnejSPlatnymCenikem() : null;",
+    nahrad: "    const prep = (typeof uloSrovnejSPlatnymCenikem === 'function') ? uloSrovnejSPlatnymCenikem() : null;",
+    proc: "při výpadku platného ceníku by se zakázka přepočítala ceníkem ze sestavení", sady: ["../src/test_k77n1_odkaz_cenik_ui.js"] },
   { nazev: "PD #733: příprava se při otevření nevolá [PD]", soubor: "../src/ui/online_ui.js",
-    hledej: "    const pripraveno = cenikNasazen && typeof pdCerstvaPriprav === 'function'",
+    hledej: "    const pripraveno = cerstva && cenikNasazen && typeof pdCerstvaPriprav === 'function'",
     nahrad: "    const pripraveno = false && typeof pdCerstvaPriprav === 'function'",
     proc: "kalkulace z webhooku by se otevřela jako rozdělaná, ne jako Nová zakázka", sady: ["../src/test_pd_cerstva_ui.js"] },
   { nazev: "PD #728: odemčeno i mimo odkaz z dealu [PD]", soubor: "../src/ui/online_ui.js",

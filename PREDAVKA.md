@@ -19,6 +19,9 @@ Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradensk�
 
 Koordinace = session_01TMQ5bLDJuS5k5NWWYy7jLx. Kontext hlídat po KAŽDÉ události (4. 12. 15:30 proběhl souhrn bez předávky — chyba koordinace).
 
+- **RYCHLÁ K77-N1 #878** (`claude/rychla-K77-N1` nad integrací v7.12.2): `onlineOtevri` nasadí platný ceník
+  hned u každé zakázky, bez něj srovnání ani dialog nespustí. Testy hotové (pojistka doložena), kolo
+  `--bez-mutaci --zmenene origin/test --proti origin/test` + cílené mutace [K77N1]; čeká na revizi poradce a sloučení koordinací.
 - Nic neběží. Další: dávka zrychlení testů (J. V. 7. 12.: hodiny jen před main a týdně, #571 zůstává; návrh `podklady/revize/NAVRH_REDUKCE_TESTU.md` na claude/navrh-redukce-testu) a kolo po main.
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.); TESTOVÁNÍ 4 je na 76 % kontextu → další úkoly TESTOVÁNÍ 5 nebo nové testovací sezení.
 - Podklady k přenosu koordinace do Claude Code Projects: Disk, Kalkulator NextGen/_Prenos do Claude Code Projects (00_POSTUP.md); přenos zatím ne (J. V.).

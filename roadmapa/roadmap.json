@@ -10963,6 +10963,26 @@
       "testy": "netlify/test_zk2_karta_autor.mjs (28; před opravou 4 FAIL, Z1 3 FAIL, Z2 výjimka), src/test_zk2_karta_dialog.js (15; před opravou 8 FAIL + výjimka, Z2 1 FAIL), overit_online.mjs, mutace [ZK2] 12",
       "pozn": "Meze ZK2-1/2/3 v BEZPECNOST_MEZE.md (výklad autor zakázky schválen J. V. 7. 12.). Revize Fable 4 OK; doplněno Z1 (pravidlo TEST) a Z2 (očista odpovědi). Verzi přidělí koordinace.",
       "verze": "v7.12.2"
+    },
+    {
+      "id": "878",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "vysoka",
+      "slozitost": "S",
+      "dopadCena": "ano",
+      "alias": [
+        "K77-N1"
+      ],
+      "nazev": "RYCHLÁ K77-N1: zakázka otevřená odkazem ?zakazka= se přepočítala ceníkem ze sestavení (dialog „Ceník se změnil“)",
+      "proc": "Kolo 77 (TESTOVÁNÍ 5): po přihlášení s odkazem se rozpracovaná zakázka v 5 z 6 běhů otevřela dřív, než onlineTik odloženě nasadil platný ceník v38; srovnání uloSrovnejSPlatnymCenikem počítalo z ceníku ze sestavení (ULO_PREPOCET.verze = null), dialog nabízel přijmout nižší cenu. Existovalo už ve v2.12.5.",
+      "kde": "src/ui/online_ui.js (onlineOtevri), src/test_k77n1_odkaz_cenik_ui.js, src/test_pd_cerstva_ui.js, overit_k77n1_odkaz_cenik.mjs, netlify/mutace.mjs",
+      "vetev": "claude/rychla-K77-N1",
+      "pozn": "onlineOtevri nasadí platný ceník HNED u každé otevírané zakázky (onlineCenikNasadHned, dřív jen čerstvé #733); bez nasazeného platného ceníku se srovnání ani dialog nespustí. Výpočet cen beze změny. Mutace [K77N1] ×2. Verzi přidělí koordinace.",
+      "cekaNa": "koordinace: revize poradce, sloučení do integrace a test, číslo verze",
+      "kolo": 77,
+      "testy": "src/test_k77n1_odkaz_cenik_ui.js (21; před opravou 10 FAIL), overit_k77n1_odkaz_cenik.mjs (36; před opravou 9 FAIL: dialog „snížila o 134 000 Kč“, verze null), src/test_pd_cerstva_ui.js (upravená aserce), mutace [K77N1] ×2"
     }
   ],
   "meta": {
