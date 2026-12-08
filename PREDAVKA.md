@@ -59,12 +59,17 @@ Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.)
 | Jmenovat kolegu s rolí administrátora | J. V. jmenuje | jen test |
 | Netlify testengscalc: kontrola Deploys, když po pushi nenasadí | — | zaznamenáno 4. 11. |
 
-### Dávka ZT #879 — zrychlení testů (větev claude/zt-zrychleni-testu, PŘEDÁNO projektu)
+### Dávka ZT #879 (+ #881) — zrychlení testů (větev claude/project-thread-f974il, vlákno projektu „Dokončit zrychlení testů“)
 
-Stav 8. 12. 13:45, WIP, nesloučeno. Sezení dávky nedosáhne na vlákno projektu (send_message „not found“) — stav je tady.
-- Hotovo: hodiny jen před main (`--bez-mutaci` bez hodin, `--hodiny`, testy.yml `if:` main/test/schedule/volba; cron jen návrh pro J. V.); `nastroje/test_kolo_hodiny.sh` ve staticke (16); overit_xss souběh 6:19 → 2:19 (402 = 402); kryci_po_tisku 2:43 → 13 s; test_prava → 7 částí + pomoc_prava.mjs (1091 = 1091 kontrol, všechny zelené); test_zalohy_objem_rychly.mjs (~9 s, 12 ze 13 mutací, 13. chytá plná); objemové sady mimo hodiny; k70n1 z kopie slovníku; spust_testy KNG_SOUBEH (výchozí 1) a vlastní tmp; mutace.mjs KNG_MUTACE_NAZVY; SVERENA ZT-1…8; roadmapa #879 (původně #878, to je K77-N1).
-- Zbývá: (a) 214 mutací po rozdělení test_prava: `KNG_MUTACE_MAPA=0 KNG_MUTACE_SADY=test_prava_matice.mjs,…,test_prava_data.mjs KNG_MUTACE_NAZVY=<názvy z mapy s test_prava.mjs + 3 s ním v poli sady> node netlify/mutace.mjs`, nechycené proti plným SADY; obnovit mapu `node nastroje/mutace_mapa.mjs --z-logu <log> --zapsat` (+ log objemové); 3 pole `sady` s 'test_prava.mjs' přepsat na část. (b) ZT-9: 3 kola `KNG_SOUBEH=4 bash spust_testy.sh`, zapnout jen při shodě. (c) Měření: základ 54 min 35 s (pod zátěží; sady 39:21, hodiny 8:54, statické 5:08, porovnání 1:11), větev neměřena (odhad 38–40 min). (d) Kolo větve `--bez-mutaci --proti origin/test` (SHODA) + `--zmenene origin/test`, CHANGELOG „## ZT #879“.
-- Nálezy: 6 harnessů z měření Fable 3 padalo jen bez ADMIN_EMAIL; test_autorstvi/test_zamek_historie nejspíš souběh se skutečnou mutací pracovní kopie (test_mutace*.mjs).
+Stav 8. 12. večer: HOTOVO, kolo zelené, nesloučeno (čeká na koordinaci: revize Fable → integrace → test → Actions).
+Navazuje na WIP claude/zt-zrychleni-testu (starší sezení), sloučená integrace v8.12.1.
+- Hotovo: hodiny jen před main (`--hodiny`, Actions jen main/test/schedule/volba; týdenní cron rozhodne J. V.); overit_xss 6:19 → 2:19,
+  kryci_po_tisku 2:43 → 13 s; test_prava → 7 částí (1 091 = 1 091 kontrol), všech 214 mutací chycených částmi (část data si zveřejní
+  ceník z oddílu #181, jinak 1 nechycená), mapa obnovena (bez mapy 230 → 19); rychlá objemová sada; k70n1 z kopie slovníku;
+  souběh sad výchozí (jádra, max 4; 3 shodné běhy, 9:33 → 4:14); KNG_MUTACE_NAZVY; #881 případy l2:* v pevné sadě porovnání.
+- Kolo `--bez-mutaci --zmenene origin/test --proti origin/test`: sady 628/0 (+ test_roadmapa opraven a přepuštěn 26/0), prohlížeč 110/0
+  (5 přeskočeno bez firemních podkladů), mutace změněných 0/0, statické 16/16 po opravě #881 v roadmapě, porovnání SHODA 403/403.
+- Svěřená ZT-1 až ZT-9. Celé mutace v Actions před test (rozdělení test_prava mění pořadí sad).
 
 ## Trvalé pokyny mimo CLAUDE.md
 

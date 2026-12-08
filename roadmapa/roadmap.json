@@ -11066,8 +11066,10 @@
       "nazev": "Pevná sada porovnání nemá zakázku s popiskem úvodní fotky — seznam ocekavane_main_2026-12-06.txt nepokrývá RYCHLOU #863",
       "proc": "Kolo 77: #863 se na ostrých datech projevil u 3 neodeslaných variant (SoD a popis v náhledu), porovnání sestavení ho nevidí.",
       "kde": "nastroje/porovnani_sada.js (případy l2:popisek-fotky, l2:foto-bez-popisku), podklady/porovnani/ocekavane_main_2026-12-06.txt, podklady/POROVNANI_SESTAVENI.md",
-      "vetev": "claude/project-thread-f974il (s dávkou ZT #879)",
-      "testy": "porovnej_sestaveni.sh 60359bd5~1 × 60359bd5 (před/po #863): nový případ l2:popisek-fotky NEOČEKÁVANÝ ROZDÍL v nahled-np-cz/en/popis, sod, sod-en, sod-de, sod-proj; s pravidlem v seznamu = očekávaný; bez popisku shoda"
+      "vetev": "claude/project-thread-f974il",
+      "testy": "porovnej_sestaveni.sh 60359bd5~1 × 60359bd5 (před/po #863): nový případ l2:popisek-fotky NEOČEKÁVANÝ ROZDÍL v nahled-np-cz/en/popis, sod, sod-en, sod-de, sod-proj; s pravidlem v seznamu = očekávaný; bez popisku shoda",
+      "verze": "ZT",
+      "pozn": "Přibaleno k dávce ZT #879; verzi přidělí koordinace."
     },
     {
       "id": "882",
