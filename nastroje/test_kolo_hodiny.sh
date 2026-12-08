@@ -59,7 +59,8 @@ t "2b …a souhrn to řekne" "$(grep -q 'V hodinách vynecháno (objemové sady,
 t "2c bez posunu (krok sady) objemová sada běží" "$([ "$k" = 0 ] && grep -q '✓ ../netlify/test_zalohy_objem.mjs' "$TMP/h2" && echo 0 || echo 1)" "$TMP/h2"
 
 echo "— 3) souběh sad (KNG_SOUBEH)"
-( cd "$K" && bash spust_testy.sh ) > "$TMP/s1" 2>&1; k1=$?
+# Za sebou výslovně (od ZT-9 je výchozí souběh podle počtu jader).
+( cd "$K" && env KNG_SOUBEH=1 bash spust_testy.sh ) > "$TMP/s1" 2>&1; k1=$?
 ( cd "$K" && env KNG_SOUBEH=3 bash spust_testy.sh ) > "$TMP/s3" 2>&1; k3=$?
 t "3a souběh: stejný souhrn jako za sebou" "$([ "$k1" = 0 ] && [ "$k3" = 0 ] && [ "$(grep '^Souhrn' "$TMP/s1")" = "$(grep '^Souhrn' "$TMP/s3")" ] && echo 0 || echo 1)" "$TMP/s3"
 t "3b souběh: výsledky v původním pořadí" "$([ "$(grep -E '^  [✓✗–] ' "$TMP/s1")" = "$(grep -E '^  [✓✗–] ' "$TMP/s3")" ] && echo 0 || echo 1)" "$TMP/s3"
