@@ -19,6 +19,7 @@ Podle rozhodnutí J. V. 1. 12. 2026. Cena ani text dokumentů se nemění; deal 
   zapíše PN „Pipedrive – nepřeneseno“ (druh zakaznik).
 - Testy `netlify/test_849_zakaznik.mjs`, `src/test_849_zakaznik_ui.js`, úpravy `test_klp_pd_kontakty`, `test_prava`,
   `test_po_116_ui`; mutace [849] (server 15, jádro 4). Návrh a předpoklady `podklady/navrhy/NAVRH_849_2026-12-08.md`.
+- Kolo 8. 12.: sady 623/0/7, prohlížeč 110/0/5, hodiny +400 dní 513/0, mutace změněných souborů jádro 163/163 a server 393/393, statické 15/15, porovnání sestavení proti test SHODA 401/401 (ZELENÁ ČÁST).
 
 ## v8.12.1 — RYCHLÁ #878 K77-N1 — zakázka otevřená odkazem ?zakazka= se přepočítávala ceníkem ze sestavení, větev claude/project-thread-67ko5l
 
