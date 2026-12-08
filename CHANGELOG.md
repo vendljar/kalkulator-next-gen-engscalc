@@ -26,7 +26,10 @@ Aplikace, cena, text dokumentů ani data se nemění. Žádný test se nemaže. 
   pořadí; 3 běhy shodné s během za sebou, 9:33 → 4:14. `KNG_SOUBEH=1` = postaru.
 - `src/test_k70n1_rozdil_main.js` čte slovník main z uložené kopie — běží i v mělkém klonu (dřív přeskočen).
 - `netlify/mutace.mjs`: `KNG_MUTACE_NAZVY=<soubor>` pro cílené ověření vybraných mutací.
+- **#881 (K77-I1)**: pevná sada porovnání sestavení má zakázku s úvodní fotkou s popiskem a bez něj (`l2:*`), takže
+  vidí změnu RYCHLÉ #863; pravidlo do `ocekavane_main_2026-12-06.txt`.
 - Svěřená rozhodnutí ZT-1 až ZT-9 (`podklady/SVERENA_ROZHODNUTI.md`).
+
 ## v8.12.1 — RYCHLÁ #878 K77-N1 — zakázka otevřená odkazem ?zakazka= se přepočítávala ceníkem ze sestavení, větev claude/project-thread-67ko5l
 
 Rychlá cesta vady ceny (kolo 77, vysoká vážnost; vada existovala už ve v2.12.5). Ceník, sazby ani text dokumentů se nemění.
