@@ -16,6 +16,17 @@ const cObch = UCTY['Obchodník'].cookie;
  * slevy bez minimální marže se stropy Obchodník 3 %, Vedoucí 10 %,
  * Administrátor 100 % a katalog trvalých položek #374 (pomoc_prava.mjs). */
 await stavPoCene();
+/* Platný ceník jako v původní sadě po oddílu ZAHRANIČNÍ CENÍK #181
+ * (test_prava_ucty.mjs, v původním souboru poslední zveřejnění před touto
+ * částí): jen dvě sazby + zahraniční odchylky. Zakázka z novaZakazka nese
+ * výchozí volby (lak.rezim), které tenhle ceník nemá — B56 tak hlídá, že klíč
+ * mimo platný ceník není cenová výjimka (mutace „výjimky: klíč, který platný
+ * ceník nenese, je směs"; bez tohoto kroku ji po rozdělení nic nechytilo). */
+{
+  const r = await post(program, 'http://x/api/program', { cenik: { profilasKgKc: 80, montazHodKc: 750 },
+    zahranicni: { ceny: { 'C.montazHodKc': 1000, 'X.podvrh': 999 }, jenZahr: { 'C.prekladyKc': true } } }, cAdmin);
+  if (r.status !== 200) throw new Error('Příprava části data: zveřejnění ceníku vrátilo ' + r.status);
+}
 
 /* ============================================================
  * BEZPEČNOSTNÍ AUDIT 9. 9. 2026 — B26 (kid trvalých položek), B29 (duplicitní id)
