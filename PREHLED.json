@@ -15,15 +15,77 @@
  "v_testu_ne_v_main": [],
  "vady_ceny": [
   {
+   "id": "614",
+   "typ": "nalez",
+   "nazev": "Vada ceny v main: po přepnutí typu šachty se čelní sklo přejmenuje a zůstane vyřazené (opraveno v testu v12.11.1)",
+   "alias": [
+    "K40-N1"
+   ],
+   "verze": "v12.11.1",
+   "kolo": "40",
+   "stav": "oprava ve verzi v12.11.1, v testu ještě ne",
+   "cekaNa": "—"
+  },
+  {
+   "id": "670",
+   "typ": "nalez",
+   "nazev": "K50-N1: statika opláštění u zahraniční řady ceníku počítána českou sazbou (od v19.11.1)",
+   "alias": [
+    "K50-N1"
+   ],
+   "verze": "v19.11.3",
+   "kolo": "50",
+   "stav": "oprava ve verzi v19.11.3, v testu ještě ne",
+   "cekaNa": "—"
+  },
+  {
+   "id": "696",
+   "typ": "nalez",
+   "nazev": "B231: příznak strany zakázky (jenProj/jenOck) po zámku a Prodáno zmrazený",
+   "alias": [
+    "B231",
+    "AZ-1"
+   ],
+   "verze": "v22.11.3",
+   "kolo": "50",
+   "stav": "oprava ve verzi v22.11.3, v testu ještě ne",
+   "cekaNa": "—"
+  },
+  {
+   "id": "733",
+   "typ": "nalez",
+   "nazev": "Kalkulace založená webhookem Pipedrive má marži 0 % a ceny dle nabídky 0",
+   "alias": [
+    "K53-N2"
+   ],
+   "verze": "v23.11.5",
+   "kolo": "53",
+   "stav": "oprava ve verzi v23.11.5, v testu ještě ne",
+   "cekaNa": "—"
+  },
+  {
+   "id": "775",
+   "typ": "nalez",
+   "nazev": "Nová kalkulace: šachta bez opláštění bez plastových kotev, cestovného a čištění",
+   "alias": [
+    "K58-I2"
+   ],
+   "verze": "v25.11.3",
+   "kolo": "58",
+   "stav": "oprava ve verzi v25.11.3, v testu ještě ne",
+   "cekaNa": "—"
+  },
+  {
    "id": "878",
    "typ": "nalez",
    "nazev": "Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže…",
    "alias": [
     "K77-N1"
    ],
+   "verze": "v8.12.1",
    "kolo": "77",
-   "stav": "otevřená",
-   "cekaNa": "koordinace: rychlá cesta (claude/rychla-K77-N1) → revize poradce → integrace → test; do main jen na pokyn J. V."
+   "stav": "oprava ve verzi v8.12.1, v testu ještě ne",
+   "cekaNa": "dávka: ověření na testu (odkaz ?zakazka=); pak J. V.: pokyn k main"
   }
  ],
  "ceka_na_jv": [
@@ -128,7 +190,8 @@
  "nehotove_podle_kdo": {
   "J. V.": 28,
   "kolega": 4,
-  "koordinace": 7
+  "koordinace": 6,
+  "dávka": 1
  },
  "nehotovych": 39
 }

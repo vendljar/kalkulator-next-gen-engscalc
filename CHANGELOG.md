@@ -8,6 +8,22 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v8.12.1 — RYCHLÁ #878 K77-N1 — zakázka otevřená odkazem ?zakazka= se přepočítávala ceníkem ze sestavení, větev claude/project-thread-67ko5l
+
+Rychlá cesta vady ceny (kolo 77, vysoká vážnost; vada existovala už ve v2.12.5). Ceník, sazby ani text dokumentů se nemění.
+- **Platný ceník se nasadí hned při otevření každé zakázky** (`onlineOtevri`), ne jen u čerstvé kalkulace z Pipedrive
+  (#733). Otevření odkazem i návrat k poslední zakázce po přihlášení dřív závodily s odloženým nasazením ceníku
+  v `onlineTik`; v 5 z 6 běhů se rozpracované varianty srovnaly s ceníkem ze sestavení a dialog „Ceník se změnil…“
+  nabídl výrazně nižší cenu — kdo ho přijal a uložil, uložil špatnou cenu.
+- **Přihlášený bez nasazené platné verze nepřepočítává** (`uloSrovnejSPlatnymCenikem`): žádný přepočet, žádný dialog,
+  lišta varuje „Platný ceník se zatím nenačetl — ceny rozpracovaných variant se nepřepočítaly“. Bez přihlášení
+  (složka, soubor) beze změny. Revize poradce N1: varování se úvodní větou o otevření nepřepíše.
+- Testy `src/test_k77n1_odkaz_cenik.js` (20; před opravou 9 FAIL, N1 2 FAIL), `src/test_pd_cerstva_ui.js` (1 kontrola
+  upravena — ceník se nově nasadí i u běžné zakázky), mutace [K77] (6). Kolo: sady 622/0/6, prohlížeč 110/0/5,
+  hodiny +400 dní 512/0, mutace změněných souborů jádro 28/28 a server 128/128, porovnání sestavení proti test SHODA 401/401.
+- **Kterých kalkulací se týká:** žádná uložená kalkulace se sama nezmění. Ohrožené byly jen rozpracované zakázky,
+  u nichž někdo po otevření odkazem přijal dialog o přepočtu a uložil — ty je vhodné zkontrolovat (J. V.).
+
 ## v7.12.2 — ZK2 #877 — dialog „Uložit i do karty zákazníka“, větev claude/zk2-karta-dialog
 
 Oprava vady z ostrého provozu (J. V. 7. 12. 2026). Cena, text dokumentů, Pipedrive ani pravidlo TEST se nemění.
