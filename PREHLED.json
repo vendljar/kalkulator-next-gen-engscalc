@@ -7,12 +7,22 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "6dd182f5",
-  "verze": "v7.12.2",
-  "datum": "7. 12. 2026"
+  "sha": "7a6261a9",
+  "verze": "v8.12.1",
+  "datum": "8. 12. 2026"
  },
- "test_navic_commitu": 0,
- "v_testu_ne_v_main": [],
+ "test_navic_commitu": 21,
+ "v_testu_ne_v_main": [
+  {
+   "id": "878",
+   "typ": "nalez",
+   "nazev": "Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže…",
+   "alias": [
+    "K77-N1"
+   ],
+   "verze": "v8.12.1"
+  }
+ ],
  "vady_ceny": [
   {
    "id": "614",
@@ -84,7 +94,7 @@
    ],
    "verze": "v8.12.1",
    "kolo": "77",
-   "stav": "oprava ve verzi v8.12.1, v testu ještě ne",
+   "stav": "opraveno v testu (v8.12.1), v main ne",
    "cekaNa": "dávka: ověření na testu (odkaz ?zakazka=); pak J. V.: pokyn k main"
   }
  ],

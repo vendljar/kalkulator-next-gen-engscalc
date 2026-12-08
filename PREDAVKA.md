@@ -9,8 +9,8 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 | větev | commit | verze | poznámka |
 |---|---|---|---|
 | `main` | 6dd182f | v7.12.2 | ostrý web; nasazeno 8. 12. (J. V.); tag v7.12.2 + release vydány 8. 12.; PIPEDRIVE_ZAPIS vypnutý |
-| `test` | (v8.12.1) | v8.12.1 | = integrace; RYCHLÁ #878 K77-N1 sloučena 8. 12. (pokyn J. V.); kolo 77 po main ZELENÉ; main zůstává v7.12.2 |
-| `claude/integrace-16-10` | v8.12.1 | v8.12.1 | = test; `main` je předkem |
+| `test` | 7a6261a |  v8.12.1 | = integrace; RYCHLÁ #878 K77-N1 sloučena 8. 12. (pokyn J. V.); kolo 77 po main ZELENÉ; main zůstává v7.12.2 |
+| `claude/integrace-16-10` | 7a6261a | v8.12.1 | = test; `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.

@@ -8,13 +8,15 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v7.12.2** (`6dd182f5`, 7. 12. 2026) |
-| testovací web (`test`) | **v7.12.2** (`6dd182f5`, 7. 12. 2026) |
+| testovací web (`test`) | **v8.12.1** (`7a6261a9`, 8. 12. 2026) |
 
-Test je proti main napřed o 0 commitů.
+Test je proti main napřed o 21 commitů.
 
 ## V testu, ještě ne v main
 
-Nic — test a main nesou stejné položky evidence.
+| # | typ | co | verze |
+|---|---|---|---|
+| #878 (dřív K77-N1) | nález | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | v8.12.1 |
 
 ## Otevřené vady s dopadem na cenu
 
@@ -25,7 +27,7 @@ Nic — test a main nesou stejné položky evidence.
 | #696 (dřív B231, AZ-1) | B231: příznak strany zakázky (jenProj/jenOck) po zámku a Prodáno zmrazený | 50 | oprava ve verzi v22.11.3, v testu ještě ne | — |
 | #733 (dřív K53-N2) | Kalkulace založená webhookem Pipedrive má marži 0 % a ceny dle nabídky 0 | 53 | oprava ve verzi v23.11.5, v testu ještě ne | — |
 | #775 (dřív K58-I2) | Nová kalkulace: šachta bez opláštění bez plastových kotev, cestovného a čištění | 58 | oprava ve verzi v25.11.3, v testu ještě ne | — |
-| #878 (dřív K77-N1) | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | 77 | oprava ve verzi v8.12.1, v testu ještě ne | dávka: ověření na testu (odkaz ?zakazka=); pak J. V.: pokyn k main |
+| #878 (dřív K77-N1) | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | 77 | opraveno v testu (v8.12.1), v main ne | dávka: ověření na testu (odkaz ?zakazka=); pak J. V.: pokyn k main |
 
 ## Čeká na J. V.
 
