@@ -13,7 +13,7 @@
 # spust_testy.sh běží nad zkušební kostrou s podvrženými sadami.
 # Pojistka: před ZT (--bez-mutaci = build,sady,hodiny,staticke; spust_testy
 # bez BEZ_HODIN a bez souběhu) selže 1a–1d, 2a, 2b a 3d; bez výjimky
-# SAMOSTATNE (test_mutace*.mjs v souběhu s ostatními) selže 3c.
+# SAMOSTATNE (test_mutace*.mjs v souběhu s ostatními) selže 3c. 3e: viz komentář u testu.
 set -u
 KOREN="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
@@ -66,6 +66,14 @@ t "3a souběh: stejný souhrn jako za sebou" "$([ "$k1" = 0 ] && [ "$k3" = 0 ] &
 t "3b souběh: výsledky v původním pořadí" "$([ "$(grep -E '^  [✓✗–] ' "$TMP/s1")" = "$(grep -E '^  [✓✗–] ' "$TMP/s3")" ] && echo 0 || echo 1)" "$TMP/s3"
 t "3c sada sahající na pracovní kopii běží sama (nic jiného v tu chvíli)" "$(grep -q '✓ ../netlify/test_mutace.mjs' "$TMP/s3" && echo 0 || echo 1)" "$TMP/s3"
 t "3d souběh ohlásí počet procesů" "$(grep -q 'souběh: 3 procesy' "$TMP/s3" && echo 0 || echo 1)" "$TMP/s3"
+# 3e (revize ZT N5): padající sada (kód 1) a sada zabitá signálem se v souběhu
+# započtou stejně jako za sebou a běh skončí nenulovým kódem.
+printf "console.log('0 OK, 1 FAIL'); process.exit(1);\n" > "$K/src/test_padne.js"
+printf "process.kill(process.pid, 'SIGKILL');\n" > "$K/src/test_zabita.js"
+( cd "$K" && env KNG_SOUBEH=1 bash spust_testy.sh ) > "$TMP/p1" 2>&1; kp1=$?
+( cd "$K" && env KNG_SOUBEH=3 bash spust_testy.sh ) > "$TMP/p3" 2>&1; kp3=$?
+t "3e souběh: padající i zabitá sada = stejný souhrn a nenulový kód jako za sebou" "$([ "$kp1" != 0 ] && [ "$kp3" != 0 ] && [ "$(grep '^Souhrn' "$TMP/p1")" = "$(grep '^Souhrn' "$TMP/p3")" ] && grep -q '2 selhalo' "$TMP/p3" && echo 0 || echo 1)" "$TMP/p3"
+rm -f "$K/src/test_padne.js" "$K/src/test_zabita.js"
 
 echo "test_kolo_hodiny: $ok prošlo, $chyb selhalo"
 [ "$chyb" -eq 0 ]

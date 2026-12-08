@@ -121,10 +121,19 @@ const POLE = [
 ];
 
 console.log('B69 — hodnoty ze zakázky v HTML');
-vypis(await soubezne([false, true].flatMap(admin => POLE.map(([popis, nastav]) => async (zk) => {
+/* Pozitivní kontrola (revize ZT N3, 8. 12. 2026): v souběhu se pokusy opírají
+ * o onerror a pevná čekání. Jedna úloha mezi nimi proto payload do stránky
+ * vloží NEBEZPEČNĚ (innerHTML) a musí ho zachytit — kdyby zátěž souběhu
+ * zpozdila onerror za konec pokusu, ostatní kontroly by mlčky prošly. */
+const POZITIVNI = async (zk) => {
+  const r = await pokus('', { admin: true, zalozky: VSE,
+    akce: "document.body.insertAdjacentHTML('beforeend', '<img src=x onerror=\"window.__XSS.push(\\'kontrola\\')\">');" });
+  zk('pozitivní kontrola: nebezpečně vložený payload se v souběhu zachytí', r.xss.indexOf('kontrola') >= 0, JSON.stringify(r));
+};
+vypis(await soubezne([POZITIVNI].concat([false, true].flatMap(admin => POLE.map(([popis, nastav]) => async (zk) => {
   const r = await pokus(nastav, { admin, zalozky: VSE });
   zk(`${admin ? 'administrátor' : 'obchodník'}: ${popis} se nespustí`, r.xss.length === 0, JSON.stringify(r));
-}))));
+})))));
 
 console.log('\nB70 — typ pásu opláštění');
 const OPL = (typ) => `d.ock.fixes = false; Object.assign(d.ock.zadani, { zdvih: 17, prejezd: 2.7, sirka: 1.5, hloubka: 1.5, prohluben: 1 });

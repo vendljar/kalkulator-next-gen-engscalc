@@ -26,6 +26,8 @@ Aplikace, cena, text dokumentů ani data se nemění. Žádný test se nemaže. 
   pořadí; 3 běhy shodné s během za sebou, 9:33 → 4:14. `KNG_SOUBEH=1` = postaru.
 - `src/test_k70n1_rozdil_main.js` čte slovník main z uložené kopie — běží i v mělkém klonu (dřív přeskočen).
 - `netlify/mutace.mjs`: `KNG_MUTACE_NAZVY=<soubor>` pro cílené ověření vybraných mutací.
+- **Podmínky revize**: pozitivní kontrola v souběhu `overit_xss.mjs` (403 kontrol), test padající sady v souběhu (3e),
+  hodiny před main výslovně v postupu (CLAUDE.md, skill); nový úkol #884 (porovnání nevidí #863 ve Wordu nabídky).
 - **#881 (K77-I1)**: pevná sada porovnání sestavení má zakázku s úvodní fotkou s popiskem a bez něj (`l2:*`), takže
   vidí změnu RYCHLÉ #863; pravidlo do `ocekavane_main_2026-12-06.txt`.
 - Svěřená rozhodnutí ZT-1 až ZT-9 (`podklady/SVERENA_ROZHODNUTI.md`).

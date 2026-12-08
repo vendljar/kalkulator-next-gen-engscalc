@@ -175,7 +175,8 @@ Cloudové sezení může spadnout a s ním zmizí vše, co není na GitHubu. Pro
   a hláška, neznámý ref = kód 2, výsledek „ZELENÁ ČÁST“); celé mutace dál
   v Actions před test → main. **Krok hodiny (+400 dní) jen před main a 1× týdně**
   (J. V. 7. 12.): kolo dávky (`--bez-mutaci`) ho vynechá, zapne ho `--hodiny`;
-  v Actions běží jen na `main`/`test` (jinde volba `hodiny`). Souhrn sad ukazuje počet harnessů v prohlížeči;
+  v Actions běží jen na `main`/`test` (jinde volba `hodiny`). Před sloučením test → main je proto
+  pustit výslovně: Actions „Testy“ ručně na `test`, nebo celé kolo / `--hodiny` (samo nikde neběží). Souhrn sad ukazuje počet harnessů v prohlížeči;
   `--smoke` bez `dist/` = chyba (#856).
   **Po restartu kontejneru** nejdřív `git status`: změněný soubor v `src/`
   nebo `netlify/` bez běžícího mutačního procesu je zbytek mutace →

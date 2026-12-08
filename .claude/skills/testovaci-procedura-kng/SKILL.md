@@ -53,9 +53,9 @@ Zdraví webu: `curl https://testengscalc.netlify.app/api/zdravi` (verze).
 
 | Stupeň | Kdy | Co |
 |---|---|---|
-| **1 automat** | po každé dávce (dělá dávka i koordinace při slučování) | `ADMIN_EMAIL=spravce@priklad.cz bash nastroje/testovaci_kolo.sh --bez-mutaci --proti origin/<integrace nebo test>` — sestavení, sady, hodiny +400 dní, statické kontroly, porovnání sestavení nad pevnou sadou. Výsledek „VŠE ZELENÉ" a „SHODA" (nebo jen očekávané rozdíly). |
+| **1 automat** | po každé dávce (dělá dávka i koordinace při slučování) | `ADMIN_EMAIL=spravce@priklad.cz bash nastroje/testovaci_kolo.sh --bez-mutaci --proti origin/<integrace nebo test>` — sestavení, sady, statické kontroly (hodiny +400 dní kolo dávky vynechává — J. V. 7. 12.), porovnání sestavení nad pevnou sadou. Výsledek „VŠE ZELENÉ" a „SHODA" (nebo jen očekávané rozdíly). |
 | **2 cílená sada** | po sloučení do testu, na změněnou oblast | testovací sezení ověří funkci přímo na testu (prohlížeč, Playwright, API), podle zadání koordinace; mutace dané dávky (`[ZNAČKA]`). |
-| **3 plné kolo** | jen před main a po nasazení do main | celé kolo včetně mutací po částech, kolo main-před × main-po, ruční kontrola dokumentů J. V. |
+| **3 plné kolo** | jen před main a po nasazení do main | celé kolo včetně mutací po částech, kolo main-před × main-po, ruční kontrola dokumentů J. V.; **hodiny +400 dní výslovně**: Actions „Testy“ ručně na větvi `test` (na `test` běží job hodiny sám), nebo celé kolo `testovaci_kolo.sh` bez `--bez-mutaci` / s `--hodiny` — automaticky před main nikde neběží (revize ZT N1); výsledek do STAV kola |
 
 Mutace po částech: `KNG_MUTACE_CAST=K/N bash nastroje/testovaci_kolo.sh --jen mutace-server`
 (jádro N = 4, server N = 12–16; každá část < 2 h; přerušené navázat `--od`).
