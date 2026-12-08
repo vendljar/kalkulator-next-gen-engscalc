@@ -11020,7 +11020,7 @@
       "proc": "Po main v7.12.2 (8. 12. 2026): CN v20 na testu chyběla (kolo 75 tisklo Word z v19), main nemá PROJ v10 ani SoD PROJ v5. Návod podklady/NAVOD_SABLONA_CN_NZ.md.",
       "bezi": "8. 12. 2026: CN v20 CZ/EN/DE/FR zveřejněna na testu (CN v10, EN/DE/FR v9; průvodce +4/−0) a ověřena: Word CZ/EN kap. VI. ZÁRUKA + VII. PŘEDÁNÍ, prázdná záruka (mezera) bez kapitoly, dotisk TEST 9974 beze změny — STAV podklady/kola/STAV_SABLONA_CN_V20.md na claude/testovani-6 (364c451d). Na main nahrál J. V. 8. 12., otisky shodné s testem. Na Disku v „_Vystupni dokumenty aktualni“. K-SV20-I1 rozhodnuto J. V. (záruka vždy). Main ověřeno čtením 8. 12. (vlákno „Ověřit nahrané šablony na main“): CN v20 a Nabídka PROJ v10 + SoD PROJ v5 CZ/EN/DE/FR bajtově shodné s testem.",
       "kde": "podklady/NAVOD_SABLONA_CN_NZ.md, podklady/kola/STAV_SABLONA_CN_V20.md (claude/testovani-6)",
-      "pozn": "Data TEST k úklidu: zakázka TEST-2026-OPR-CN-9997 (4 varianty). K-SV20-I2 (krycí list zamčené varianty jde uložit) čeká na rozhodnutí J. V. v kartě vlákna.",
+      "pozn": "Data TEST k úklidu: zakázka TEST-2026-OPR-CN-9997 (4 varianty). K-SV20-I2: krycí list zamčené varianty jde upravit a uložit — záměr (J. V. 8. 12.).",
       "verze": "v7.12.2"
     },
     {
