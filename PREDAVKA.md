@@ -61,7 +61,8 @@ Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.)
 
 ### Dávka ZT #879 (+ #881) — zrychlení testů (větev claude/project-thread-f974il, vlákno projektu „Dokončit zrychlení testů“)
 
-Stav 8. 12. večer: HOTOVO, kolo zelené, nesloučeno (čeká na koordinaci: revize Fable → integrace → test → Actions).
+Stav 8. 12. 19:30: HOTOVO, revize (Opus 5.5) „ke sloučení s podmínkami“ — N1, N3, N5 zapracovány, nový úkol #884 (N4); kolo znovu zelené
+(sady 629/0, prohlížeč 110/0, statické 16/16, SHODA 403/403). Čeká na sloučení koordinací. J. V.: karta týdenní běh hodin (doporučeno ano).
 Navazuje na WIP claude/zt-zrychleni-testu (starší sezení), sloučená integrace v8.12.1.
 - Hotovo: hodiny jen před main (`--hodiny`, Actions jen main/test/schedule/volba; týdenní cron rozhodne J. V.); overit_xss 6:19 → 2:19,
   kryci_po_tisku 2:43 → 13 s; test_prava → 7 částí (1 091 = 1 091 kontrol), všech 214 mutací chycených částmi (část data si zveřejní
