@@ -1,0 +1,1 @@
+Převezmi kokpit podle skillu kokpit-koordinace: Artifact read https://claude.ai/artifact/LLLBVLxKcWDHhd8axapiU2, ulož jako kokpit.html, do deníku „Koordinaci převzal projekt KNG“ a publikuj do stejné URL. Ověř kp.py (`KNG_KOKPIT=<cesta> python3 .claude/skills/kokpit-koordinace/kp.py "pass"`). Kdyby artefakt nešel přečíst, obnov data z 12_PODKLAD_kokpit_data.json.

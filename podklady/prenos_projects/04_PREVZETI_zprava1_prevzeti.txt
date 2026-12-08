@@ -1,0 +1,4 @@
+Převezmi koordinaci projektu Kalkulator Next Gen od sezení session_01TMQ5bLDJuS5k5NWWYy7jLx. Zatím jen čti, nic neslučuj ani nezakládej:
+1. CLAUDE.md a PREDAVKA.md na claude/integrace-16-10, skilly kokpit-koordinace a testovaci-procedura-kng, posledních 20 řádků podklady/ROZHODNUTI_LOG.md, `python3 roadmapa/roadmapa.py --zive`, soubor 11_PODKLAD_inventar.md v Context.
+2. Spusť `bash nastroje/instaluj_hooky.sh`.
+3. Napiš mi v 5–8 řádcích, co jsi pochopil: verze main/test/integrace, co běží, co čeká na mě.

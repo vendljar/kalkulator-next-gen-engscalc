@@ -1,0 +1,3637 @@
+{
+ "aktualizace": "3. 12. 12:17",
+ "koordinace": {
+  "id": "session_01TMQ5bLDJuS5k5NWWYy7jLx",
+  "kontext": "13 %",
+  "pozn": "po kompakci"
+ },
+ "releasy": "main v2.12.5 — tag a release vydány 3. 12. 12:08 (J. V.)",
+ "cekaNaJV": [
+  {
+   "t": "Po main: vydat tag v7.12.2 + release (odkaz v chatu 8. 12.), nahrát šablony CN v20, PROJ v10, SoD PROJ v5 z testu, smazat sloučené větve (Actions)",
+   "s": "run"
+  },
+  {
+   "t": "Šablony na main (až bude #862 na main): z testu stáhnout Nabídka PROJ v9/v10 CZ + EN/DE/FR (soubory …_v10) a SoD PROJ v4/v5 CZ + EN/DE/FR (…_v5) — Nastavení → Šablony → Stáhnout .docx; nahrát na main",
+   "s": "run"
+  },
+  {
+   "t": "Spuštění Pipedrive na main (#730, kroky C3–C9): proměnné v Netlify, adresa webhooku v automatizaci a kouřová zkouška — až s #850 a #857 Nepřenesené do Pipedrive (J. V. 2. 12.). Návod: oddíl „Spuštění Pipedrive na main“ níže v kokpitu https://claude.ai/artifact/LLLBVLxKcWDHhd8axapiU2 (podrobně podklady/PIPEDRIVE_SPUSTENI.md)."
+  },
+  {
+   "t": "#630 a #643 Nahrát upravené skilly (testovací procedura, roadmapa) — mimo repozitář, v nastavení Claude"
+  },
+  {
+   "t": "Po nasazení SM8 do main: Nastavení → Slevy — min. marže 8 %, strop Obchodník = strop Vedoucí",
+   "s": "run"
+  },
+  {
+   "t": "Doprava a přesun hmot (OCK): PDF návrh → odsouhlasení majitelem"
+  },
+  {
+   "t": "Deal TEST 464: ručně v Pipedrive přepnout „Vygenerovat nabídku“ na Ano (ověření webhooku K75-I3, před zapnutím Pipedrive na main) — nejpozději v neděli",
+   "s": "wait"
+  },
+  {
+   "t": "Před zapnutím Pipedrive na main (#730): schválit mez PN2 (BEZPECNOST_MEZE, oddíl PN2 + D1/D2)",
+   "s": "wait"
+  }
+ ],
+ "dlazdice": [
+  {
+   "k": "hlídka",
+   "v": "zálohy OK",
+   "d": "4. 12. 8:56 · otisk_main_2026-12-04_0300 68,2 MB (≈ předchozí), zkopírováno 6:44",
+   "s": "ok"
+  },
+  {
+   "k": "main",
+   "v": "v7.12.2",
+   "d": "b044a32 · nasazeno 3. 12. 9:50, engscalc 2.12.5 ověřeno · tag + release vydány 12:08 · PIPEDRIVE_ZAPIS vypnutý · před ním test o 0 (0), integrace o 1 (1)",
+   "s": "ok"
+  },
+  {
+   "k": "test",
+   "v": "v7.12.2",
+   "d": "4145f7d · vše z noci (KLP2/3, PN1, NZ, OP30, MD5, SM8) + #862/#863/ZL/MAN · kolo zelené 616/0, SHODA · Actions běží · plné kolo 75 běží · před main o 0 (0); za integrací o 1 (1)",
+   "s": "ok"
+  },
+  {
+   "k": "main × test × integrace",
+   "v": "0 / 1 / 1 commitů",
+   "d": "main v7.12.2 (6dd182f) → test v7.12.2 (6dd182f): 0 commitů (0 bez slučovacích) · test → integrace v7.12.2 (002c515): 1 (1) · main → integrace: 1 (1)",
+   "s": "ok"
+  }
+ ],
+ "faze": [
+  "kód",
+  "testy",
+  "mutace",
+  "souhrn",
+  "integrace",
+  "sady",
+  "test"
+ ],
+ "sezeni": [
+  {
+   "id": "testovani-prehled",
+   "nazev": "Co se právě testuje",
+   "role": "testování",
+   "stav": "bezi",
+   "stavText": "kolo 77 po main (TESTOVÁNÍ 5), ostrý web jen čtením",
+   "co": "main v7.12.2: nasazení, ceny a dokumenty main-před × main-po, pohled na nové funkce",
+   "dalsi": "výsledek kola 73 ~15:00; zítra 3. 12. plné kolo nabídek a main",
+   "faze": "testy",
+   "eta": "≈ 2 h",
+   "konec": "15:45",
+   "bezi": true
+  },
+  {
+   "id": "session_018mwHQEa7nAYUEp52h6ycPn",
+   "nazev": "NÁVRH ATA — vzor nabídky OCK + PDF porovnání s ATA",
+   "role": "návrh",
+   "stav": "ceka",
+   "stavText": "hotovo; čeká na výběr návrhů J. V.",
+   "co": "vzor nabídky (md) + PDF porovnání v podklady/navrhy na claude/navrh-ata",
+   "dalsi": "J. V. vybere štítky",
+   "faze": "ponechat (podklady ATA)",
+   "eta": "na vás",
+   "konec": "po výběru A1–E7"
+  },
+  {
+   "id": "session_018mwHQJzTsMn2CF27JZh91g",
+   "nazev": "ZT — zrychlení testů",
+   "role": "dávka",
+   "stav": "run",
+   "stavText": "běží",
+   "co": "hodiny jen před main, rychlejší xss harness, rozdělení test_prava, objemové sady mimo hodiny, souběh po opravě pořadí",
+   "dalsi": "revize → integrace → test",
+   "faze": "1/3",
+   "eta": "≈ 4 h",
+   "konec": "17:45",
+   "bezi": true
+  }
+ ],
+ "log": [
+  [
+   "8. 12. 13:55",
+   "Šablony test × main: TESTOVÁNÍ 5 čte tabulku šablon na obou webech (CN v20 na testu nejisté — kolo 75 tisklo Word z v19)."
+  ],
+  [
+   "8. 12. 13:47",
+   "Spuštěna dávka ZT — zrychlení testů (J. V. 7. 12.: po main)."
+  ],
+  [
+   "8. 12. 13:40",
+   "MAIN = v7.12.2 (pokyn J. V.). NOVINKY.md zapsány, předávka aktualizována, odkaz na release poslán J. V.; kolo 77 po main → TESTOVÁNÍ 5."
+  ],
+  [
+   "8. 12. 08:56",
+   "Záloha ostré aplikace OK: otisk_main_2026-12-08_0300.json.gz (68,5 MB, ≥ předchozí). Main zatím v2.12.5 — test v7.12.2 připraven, čeká na pokyn J. V."
+  ],
+  [
+   "7. 12. 14:55",
+   "Kolo 76 ZELENÉ (621/0, porovnání 390/390 očekávaných, ceny 0 rozdílů) + Actions nad v7.12.2 ZELENÉ. Připraveno na main — čeká na pokyn J. V."
+  ],
+  [
+   "7. 12. 14:18",
+   "Kolo 76 průběžně BEZ VADY: ceny 0 rozdílů, dokumenty jen vědomé, ZK2 naživo OK (autor zakázky přepíše kartu, dialog se nevrací), PN2 a #871 OK. Dobíhá automat."
+  ],
+  [
+   "7. 12. 14:10",
+   "Kolo 76 začalo; testengscalc ještě hlásí 7.12.1 (nasazení běží). TESTOVÁNÍ 4 na 70 % kontextu — předávka v STAV_KOLO76."
+  ],
+  [
+   "7. 12. 14:10",
+   "Kolo v7.12.2 VŠE ZELENÉ (621/0, SHODA) → v7.12.2 v test, Actions spuštěny; TESTOVÁNÍ 4 spouští plné kolo 76 před main."
+  ],
+  [
+   "7. 12. 13:15",
+   "Actions nad v7.12.1 CELÉ ZELENÉ (vč. mutací). ZK2 #877 (kolo dávky zelené, mutace 12/12, SHODA) sloučena jako v7.12.2; běží kolo nad integrací (≈ 55 min), pak test + kolo 76."
+  ],
+  [
+   "7. 12. 12:25",
+   "#637 uzavřeno: J. V. ověřil hledání organizace podle IČO v ostrém Pipedrive (bez úvodní nuly přímá shoda = jak hledá aplikace)."
+  ],
+  [
+   "7. 12. 12:20",
+   "J. V.: #629 (kolega s rolí administrátora na testu) vyřazen z „Čeká na vás“, zůstává jen v roadmapě (plán 9.–11. 12.)."
+  ],
+  [
+   "7. 12. 12:10",
+   "#726 uzavřeno: J. V. potvrdil na main řádky dpz+studie a dpz-studie, bez varování."
+  ],
+  [
+   "7. 12. 11:52",
+   "Kontrola ostrého webu jen čtením: 0 z 79 ostrých kalkulací s číslem TEST-, minMarze 8 %. Podmínky před main splněny."
+  ],
+  [
+   "7. 12. 11:52",
+   "ZK2: Z1 (TEST zakázka mění jen kartu TEST) a Z2 hotové, mez ZK2 schválena J. V.; kolo dávky běží."
+  ],
+  [
+   "7. 12. 12:10",
+   "J. V. souhlasí s kontrolou ostrého webu jen čtením (čísla TEST-, minMarze) → TESTOVÁNÍ 4."
+  ],
+  [
+   "7. 12. 12:05",
+   "J. V.: návrh změny na kartě Schindler CZ převzat (kontakt T. Stočes) — D. Sikorovi dialog u zakázky zmizí."
+  ],
+  [
+   "7. 12. 11:50",
+   "Fable 4: revize ZK2 OK (autorství ověřuje server, cena/dokumenty beze změny). Doplňuje se Z1 (pravidlo TEST) a Z2; mez ZK2 = rozhodnutí J. V. (autor zakázky)."
+  ],
+  [
+   "7. 12. 11:47",
+   "Manuál výpočtu 5. vydání (PDF) nahrán na Disk do _Vystupni dokumenty aktualni. ZK2 #877: kód hotov, kolo dávky běží, revize Fable 4 souběžně."
+  ],
+  [
+   "7. 12. 11:50",
+   "J. V.: redukce testů — hodiny jen před main a týdně, #571 zůstává, dávka zrychlení testů po dnešním main (zapsáno)."
+  ],
+  [
+   "7. 12. 11:45",
+   "Kolo v7.12.1 VŠE ZELENÉ (619/0, hodiny 509/0, SHODA) → v7.12.1 v test, Actions spuštěny (≈ 1 h 30 min)."
+  ],
+  [
+   "7. 12. 10:45",
+   "MT5 (vč. 5. vydání manuálu, kolo zelené, SHODA) sloučena jako v7.12.1; běží kolo nad integrací (≈ 1 h), pak test + Actions. Sezení MT5 archivováno."
+  ],
+  [
+   "7. 12. 10:22",
+   "Fable 3: rozbor testů hotov — mazat prakticky nic, zrychlit (hodiny jen před main, xss harness, rozdělit test_prava, souběh) ≈ kolo 43 → 24 min."
+  ],
+  [
+   "7. 12. 10:00",
+   "Vada z ostrého provozu (D. Sikora): dialog „Uložit do karty zákazníka“ se vrací po každém uložení. Spuštěna dávka ZK2, cíl dnešní main."
+  ],
+  [
+   "7. 12. 09:55",
+   "Podklady k přenosu koordinace do Claude Code Projects uloženy na Disk (Kalkulator NextGen/_Prenos do Claude Code Projects, 11 souborů); přenos zatím neprobíhá (J. V.)."
+  ],
+  [
+   "7. 12. 09:45",
+   "J. V.: rozbor počtu testů (co smazat/sloučit) → PORADCE FABLE 3, jen návrh do podklady/revize/NAVRH_REDUKCE_TESTU.md."
+  ],
+  [
+   "7. 12. 09:40",
+   "MT5: integrace v4.12.5 převzata, vydání manuálu nastaveno na 5, doplňuje text kontroly #871; pak kolo."
+  ],
+  [
+   "7. 12. 09:10",
+   "J. V.: manuál výpočtu — 5. vydání. MT5 dodělává, pak sloučení a Actions."
+  ],
+  [
+   "7. 12. 08:57",
+   "Víkend: main beze změny (v2.12.5) — MT5 stále čeká na rozhodnutí o manuálu výpočtu; sloučení do main v neděli neproběhlo (chyběl pokyn i zelené Actions)."
+  ],
+  [
+   "7. 12. 08:56",
+   "Záloha ostré aplikace OK: otisk_main_2026-12-07_0300.json.gz (68,5 MB, stejně jako 6. 12.)."
+  ],
+  [
+   "4. 12. 22:20",
+   "Kolo v4.12.5 VŠE ZELENÉ (SHODA 401/401) → v4.12.5 (PN2) v test, Actions spuštěny. Čeká MT5 na rozhodnutí o manuálu."
+  ],
+  [
+   "4. 12. 21:20",
+   "PN2 po opravách N1–N3 (kolo ZELENÁ ČÁST, SHODA) sloučena do integrace jako v4.12.5; běží kolo nad integrací (≈ 1 h), pak test. Sezení PN2 archivováno."
+  ],
+  [
+   "4. 12. 18:48",
+   "Fable 3: revize PN2 OK ke sloučení, 3 neblokující nálezy (N1 pojistka při zavření stránky, N2, N3) — PN2 je opraví před sloučením."
+  ],
+  [
+   "4. 12. 18:47",
+   "Fable 4: revize MT5 OK bez nálezů. Sloučení čeká jen na rozhodnutí o manuálu výpočtu (5. vydání)."
+  ],
+  [
+   "4. 12. 18:50",
+   "v4.12.4 (UR2) v test, kolo zelené (616/0, SHODA), Actions spuštěny. MT5 a PN2 hotové → revize Fable 4 a Fable 3."
+  ],
+  [
+   "4. 12. 16:35",
+   "UR2 hotovo (kolo zelené, SHODA) → sloučeno do integrace jako v4.12.4; běží kolo nad integrací, pak push do test. Archivuji sezení UR2."
+  ],
+  [
+   "4. 12. 16:24",
+   "Kolo 75 HOTOVO, BEZ VADY: i odmítnutí opravy po lhůtě (403) ověřeno. Naživo zbývá jen webhook „Vygenerovat nabídku“ (K75-I3)."
+  ],
+  [
+   "4. 12. 15:53",
+   "Kolo 75 doplněk: OP30, MD5 409 a pravidlo TEST ověřeny naživo na dealech TEST 464/460 — OK. Jen „číslo z dealu“ přes webhook naživo neověřeno (K75-I3), kryjí sady."
+  ],
+  [
+   "4. 12. 16:00",
+   "J. V.: otázky 1–15 potvrzeny podle doporučení; zapsáno do ROZHODNUTI_LOG (spolu s mezemi B290, PN1 a termínem main)."
+  ],
+  [
+   "4. 12. 15:41",
+   "TESTOVÁNÍ 4 dověřuje OP30, KLP2/3 a MD5 409 na existujícím dealu TEST 458 — od vás nic nepotřebuje."
+  ],
+  [
+   "4. 12. 15:45",
+   "Kolo 75 hotovo: BEZ VADY, ceny beze změny (586 variant), dokumenty jen vědomé změny. Neověřeno naživo: OP30, KLP2/3, MD5 409. K75-I2 (společný seznam rozdílů pro main) předán MT5."
+  ],
+  [
+   "4. 12. 15:40",
+   "J. V.: meze B290 a PN1 schváleny; main v NEDĚLI VEČER; přes víkend PN2, MT5, UR2 (spuštěny). Archivováno 11 hotových sezení dávek."
+  ],
+  [
+   "4. 12. 08:56",
+   "Hlídka záloh: OK — otisk_main_2026-12-04_0300.json.gz 68,2 MB (předchozí 68,2 MB), na Disku od 6:44"
+  ],
+  [
+   "4. 12. 03:55",
+   "Kolo v4.12.3 ZELENÉ (616/0, SHODA) → test = v4.12.3 = integrace, Actions spuštěny. Zadáno plné kolo 75 před main (TESTOVÁNÍ 4), hotovo ≈ 08:00."
+  ],
+  [
+   "4. 12. 02:55",
+   "Kolo v4.12.2 ZELENÉ (616/0, jen očekávané rozdíly NZ) → test = v4.12.2, Actions spuštěny. SM8 sloučena → v4.12.3 (4145f7d), kolo běží."
+  ],
+  [
+   "4. 12. 01:51",
+   "SM8 D1 opraveno (4c7f1c3): tisk se slevou, jejíž schválení už neplatí → 409, nic se neuloží; kolo zelené. Sloučím po kole v4.12.2."
+  ],
+  [
+   "4. 12. 01:50",
+   "Restart kontejneru přerušil kolo v4.12.1. MD5 sloučena → v4.12.2 (3cdf250); kolo nad v4.12.2 běží znovu, do test ≈ 02:50"
+  ],
+  [
+   "4. 12. 01:39",
+   "MD5 dorevize Fable 4: SLOUČIT (M1 nedělat — souhlasí). Před main projít ostrá čísla „TEST-“."
+  ],
+  [
+   "4. 12. 01:37",
+   "MD5 opravy M2/M3/M4 hotové (3862c1b); M1 (plošný zákaz 2 kalkulací na deal) nedělána — rozpor s rozhodnutími J. V., otázka na ráno. Kolo v4.12.1 běží."
+  ],
+  [
+   "4. 12. 00:57",
+   "MD5 revize Fable 4: SLOUČIT PO OPRAVÁCH (M1 rejstřík deal→soubor, M2 zápis do TEST kalkulace na ostrém) → opravy běží"
+  ],
+  [
+   "4. 12. 00:53",
+   "MD5 hotová (28d0b17): #866 dvě kalkulace na deal → 409, #868 TEST kalkulace na ostrém jen admin, nástroj kola #872 → revize Fable 4. Nález: nechycená mutace PV S4 (i na integraci)."
+  ],
+  [
+   "4. 12. 00:40",
+   "Kolo v3.12.10 červené jen v testech data smlouvy (padají 0–1 h SEČ i na test v3.12.6 — vada testu, ne dávek). OP30 sloučena → v4.12.1 (1be2c12). Kolo znovu v 01:01."
+  ],
+  [
+   "3. 12. 23:38",
+   "OP30 připravena (99ca695, kolo zelené 613/0, SHODA) — sloučím po kole v3.12.10"
+  ],
+  [
+   "3. 12. 23:40",
+   "KLP3 revize Fable 3: SLOUČIT (21 názvů dealů ověřeno, obejití nenalezeno) → integrace v3.12.10 (6ac78e7); kolo běží, do test ≈ 00:40"
+  ],
+  [
+   "3. 12. 23:33",
+   "KLP3 hotová (be209de): deal TEST pozná „CN-<id> TEST…“, pravidlo i u zápisů do dealu, výpis křížení pro J. V. → dorevize Fable 3"
+  ],
+  [
+   "3. 12. 23:06",
+   "SM8 dorevize Fable 3: R1–R6 opraveny; D1 (tisk s neplatným schválením projde u upraveného klienta) → oprava běží"
+  ],
+  [
+   "3. 12. 23:04",
+   "Noční kontrola 1: integrace v3.12.9 (KLP2, PN1, NZ), kolo běží; KLP3, SM8, OP30, MD5 dokončují; plné kolo posunuto na ≈ 01:30–05:30; další kontrola 00:35"
+  ],
+  [
+   "3. 12. 23:02",
+   "SM8 opravy R1–R6 hotové (88c8d05): pokles pod mez po schválení → „čeká“; admin schválí ztrátu v záložce; text max. slevy → dorevize Fable 3"
+  ],
+  [
+   "3. 12. 22:50",
+   "NZ sloučena → integrace v3.12.9 (e0e5569), kolo s očekávanými rozdíly NZ běží"
+  ],
+  [
+   "3. 12. 22:47",
+   "OP30 druhá dorevize Fable 4: SLOUČIT (D1, D2, souběh R4 ověřeny sondou). Zbývá potvrzení J. V. a mez B290."
+  ],
+  [
+   "3. 12. 22:46",
+   "OP30 D1/D2 + test souběhu R4 hotové (0525518, kolo zelené) → revize Fable 4; větev slučuje integraci v3.12.8"
+  ],
+  [
+   "3. 12. 22:00",
+   "Kolo v3.12.7 zelené (609/0, SHODA). PN1 sloučena → integrace v3.12.8 (4009cb4). Do test půjde až s KLP3."
+  ],
+  [
+   "3. 12. 21:55",
+   "OP30 dorevize Fable 4: R1–R7 opraveny; zbývá D1 (druhá varianta se stejným číslem obnoví lhůtu) a D2 → opravy běží"
+  ],
+  [
+   "3. 12. 21:54",
+   "PN1 dorevize Fable 4: SLOUČIT (uložení 45 ms a 1 čtení místo 310 ms a 22 čtení; pád ve 4 místech bez zdvojení). Sloučení po kole v3.12.7."
+  ],
+  [
+   "3. 12. 21:53",
+   "OP30 opravy R1–R7 hotové (6a58ea6): smazání/přečíslování po opravě 403, protokol nesmazatelný → dorevize Fable 4"
+  ],
+  [
+   "3. 12. 21:51",
+   "PN1 opravy N1–N7 hotové (9ce8cb8): uložení beze změny 1 čtení < 300 ms, pád mezi zápisy bez zdvojení → dorevize Fable 4"
+  ],
+  [
+   "3. 12. 21:15",
+   "KLP2 dorevize SLOUČIT → integrace v3.12.7 (f30f3e1), pravidlo TEST v CLAUDE.md. Do test zatím NE: skutečný deal TEST se jmenuje „CN-458 TEST …“ a pravidlo ho nepozná (D2) → KLP3 opravuje."
+  ],
+  [
+   "3. 12. 20:57",
+   "KLP2 kolo 9 zelené (e57427d): pravidlo TEST, R1–R4, oprava nálezu OP30 → dorevize Fable 3"
+  ],
+  [
+   "3. 12. 20:57",
+   "NZ dorevize Fable 3: SLOUČIT. Konflikty s #862/#863 v nabidka.js/podminky.js/slovnik.js řeší dávka NZ. Zjištění Můstky: nízké, ne vada ceny → #871."
+  ],
+  [
+   "3. 12. 20:55",
+   "PN1 revize Fable 4: SLOUČIT PO OPRAVÁCH (N1 uložení vždy ~310 ms, N2 zdvojená zrcadla) → opravy běží"
+  ],
+  [
+   "3. 12. 20:53",
+   "NZ opravy po revizi hotové (92c4fcd) → dorevize Fable 3. Zjištění: ruční položka v Můstcích bez skladebných můstků se nepočítá (i dnes) — Fable posoudí, zda jde o vadu ceny."
+  ],
+  [
+   "3. 12. 20:47",
+   "Revize: SM8 SLOUČIT PO OPRAVÁCH (R1 vysoká), OP30 SLOUČIT PO OPRAVÁCH (R1, R2 vysoké) → opravy běží. PN1 hotovo (611/0) → revize Fable 4. KLP2 opravila nález z OP30, kolo 8 běží."
+  ],
+  [
+   "3. 12. 19:12",
+   "test = v3.12.6 (#863, ZL, MAN), kolo zelené 608/0, SHODA 401/401; Actions spuštěny"
+  ],
+  [
+   "3. 12. 19:11",
+   "NZ revize Fable 3: SLOUČIT PO OPRAVÁCH (R1 střední) → opravy běží. SM8 hotovo → revize Fable 3. OP30 hotovo → nový PORADCE FABLE 4. Nález OP30: KLP2 pravidlo TEST shodí uložení při výpadku Pipedrive — oprava v KLP2 běží."
+  ],
+  [
+   "3. 12. 18:22",
+   "TESTOVÁNÍ 4: šablony Nabídka PROJ (…_v10) a SoD PROJ (…_v5) CZ+EN/DE/FR zveřejněny na testu, ověřeno; #862-N1 (Word dotisk staré PROJ dostane novou větu) J. V. přijal jako K70-I5"
+  ],
+  [
+   "3. 12. 18:20",
+   "test = v3.12.3 (#862), Actions spuštěny. Integrace v3.12.6 (#863, ZL, MAN) — kolo běží, do test ≈ 19:20."
+  ],
+  [
+   "3. 12. 18:06",
+   "RYCHLÁ #863 hotovo (e951371): popisek fotky místo nadpisu, max. 120 znaků, dotisky beze změny; SHODA 401/401. Půjde do test spolu se ZL a MAN v 19:30 (dřív než plánovaných 20:00)."
+  ],
+  [
+   "3. 12. 18:05",
+   "Kokpit: přesné časy dokončení u všech dávek (plán: vše v test do 03:00, ráno 4. 12. připraveno pro main)"
+  ],
+  [
+   "3. 12. 18:02",
+   "Přes noc spuštěno: PN1 #857, OP30 #853, MD5 (#868, #866, nástroj kola); plné kolo před main po sloučení všeho do test (noční kontrola ve 23:00)"
+  ],
+  [
+   "3. 12. 17:20",
+   "J. V.: šablony PROJ a SoD PROJ (věta o PDF) upraví a nahraje na test TESTOVÁNÍ 4, po v3.12.3; J. V. je pak nahraje na main"
+  ],
+  [
+   "3. 12. 17:17",
+   "ZL #865 hotovo (0a653d3): SHODA 401/401, sady 605/0; sloučím po kole v3.12.3"
+  ],
+  [
+   "3. 12. 17:16",
+   "RYCHLÁ #862 sloučena do integrace v3.12.3 (5e55dd4); kolo před pushem do test běží. Nález nástroje: --zmenene prosakuje do sad (test_mutace)."
+  ],
+  [
+   "3. 12. 16:33",
+   "J. V. schválil úpravy nabídky (ruční položky v ceně šachty, jen 1× ve specifikaci, VI. ZÁRUKA, dotisky beze změny) → NZ #869 spuštěna"
+  ],
+  [
+   "3. 12. 16:10",
+   "J. V.: na ostrém webu smí testování zakládat a měnit jen položky TEST (deal TEST ↔ kalkulace TEST-), ostrá data jen číst; předáno KLP2, do CLAUDE.md při sloučení"
+  ],
+  [
+   "3. 12. 16:05",
+   "J. V.: KLP2 R3 ano; R5 → nové trvalé pravidlo: test zakládá/váže jen TEST- kalkulace, ostrý web nic s TEST- (předáno KLP2, zapíše se do CLAUDE.md)"
+  ],
+  [
+   "3. 12. 15:43",
+   "KLP2 hotovo (d2d4d1b): kolo ZELENÁ ČÁST, sady 606/0, mutace změněných souborů 151/151 + 356/356, SHODA 401/401; 3 nechycené mutace z Actions pokryty. Revize: nový PORADCE FABLE 3."
+  ],
+  [
+   "3. 12. 15:35",
+   "SM8: ztráta jen administrátor zapracována (testy 3 rolí s pojistkou, test_prava 1077/0), běží kolo"
+  ],
+  [
+   "3. 12. 15:30",
+   "J. V.: žlutá lišta — přejmenovat tlačítka na „zakázka“ + nové „Načíst existující zakázku“ → ZL #865 spuštěna"
+  ],
+  [
+   "3. 12. 15:22",
+   "Actions nad test v3.12.2: testy, hodiny, statické zelené; mutace serveru 3 nechycené (VZ E2 ×2, NAVBC C — dopad #850 na formát čísla). Testy na ně už má KLP2 (ověřeno 17/17 a 1/1), přijdou s ní."
+  ],
+  [
+   "3. 12. 15:17",
+   "J. V.: ztrátová sleva jen administrátor (s vyčíslenou ztrátou) → předáno SM8"
+  ],
+  [
+   "3. 12. 15:16",
+   "Kolo 73: #850 na testu ZELENÉ, žádný nález (čísla z dealu, SoD, objednávka, bez dealu, dotisk) — testovací data dealy TEST 458–460 ke smazání"
+  ],
+  [
+   "3. 12. 15:15",
+   "J. V.: L2 → varianta A, 120 znaků, i PROJ, rychlá cesta → RYCHLÁ #863 běží"
+  ],
+  [
+   "3. 12. 15:14",
+   "J. V. schválil náhled slevy s úpravou: pod 8 % marže rozhoduje jen vedoucí/admin → SM8 #864 spuštěna. NÁVRH L2 hotov (příčina: symbol popisku chybí v šablonách; doporučena varianta A)"
+  ],
+  [
+   "3. 12. 15:10",
+   "#627 dotazy obchodu 16. 11.: vše zodpovězeno a zpracováno (D3, D8, D1–D7, T1, #573) — z „čeká na vás“ odstraněno, artefakt aktualizován"
+  ],
+  [
+   "3. 12. 15:08",
+   "J. V.: text PROJ „PDF, tištěná na vyžádání“ → RYCHLÁ #862 spuštěna; L2 popisek fotky → NÁVRH #863 (vzorový Word); L3 bez úpravy; sleva 8 % → návrh výpočtu max. slevy (čeká na J. V.)"
+  ],
+  [
+   "3. 12. 13:25",
+   "Kolo v3.12.2 VŠE ZELENÉ (605/0, porovnání 401/401 SHODA) → test = v3.12.2 (d606676), Actions spuštěny; zkouška #850 zadána TESTOVÁNÍ 5. MAN hotovo (#861, příručky v3.12.2, 3 PDF) — čeká na revizi a sloučení. KLP2 dokončuje kolo."
+  ],
+  [
+   "3. 12. 12:28",
+   "J. V.: (1) PROJ — dokumentace jen elektronicky v PDF, tištěná na vyžádání (e-mail Daniela) → návrh textu, rychlá cesta po potvrzení; (2) sleva obchodníka — strop nesmí pustit pod 8 % marže → návrh; (3) postřehy J. Laudy 2. 12. (CN-0457: příčka vedle šachty, popisek úvodní fotky) → souhrnný návrh. Kolo v3.12.2: 592 sad zatím bez chyby."
+  ],
+  [
+   "3. 12. 12:17",
+   "Příručky obchodníka a administrátora jsou z 18. 11. (v18.11.6) → dávka MAN (aktualizace na v2.12.5 + kapitola Pipedrive po zapnutí). Snímky 83 souborů na Disku _Snimky; J. V.: K73-N2 varianta (a) — podmínky společné, režim DPH podle zákazníka."
+  ],
+  [
+   "3. 12. 12:09",
+   "J. V.: tag a release v2.12.5 vydány. Rozhodnutí: číslo z dealu ručně jen administrátor/vedoucí; přepojení neodeslané kalkulace s číslem z dealu odmítnout; K73-N2 — při změně řídícího zákazníka se mění všechny údaje KL (patří vítězi). → dávka KLP2."
+  ],
+  [
+   "3. 12. 9:55",
+   "J. V.: „slouč do main“ → main = v2.12.5 (b044a32), engscalc /api/zdravi 2.12.5 ověřeno. Integrace: MD4 v3.12.1, #850 v3.12.2 (Fable 2 SLOUČIT); běží kolo. MD4 a #850 archivovány."
+  ],
+  [
+   "3. 12. 8:57",
+   "Kontrola záloh: OK — otisk_main_2026-12-03_0300.json.gz 68,2 MB (2. 12.: 64,7 MB), kopie skriptem 6:44."
+  ],
+  [
+   "2. 12. 19:37",
+   "Fable 2: #850 SLOUČIT (bez S, N1/N2 číslo z dealu ručně a kopií — rozhodne J. V. kvůli B284; N3 text webhooku). Main stále čeká na pokyn J. V. (dialogy přerušily restarty sezení)."
+  ],
+  [
+   "2. 12. 15:50",
+   "#850 hotová (11cfc54): kolo zelené 604/0, SHODA 401/401, mutace 18/18 + 17/17; 4 vědomé změny chování k posouzení; revize Fable 2. Sloučení po main."
+  ],
+  [
+   "2. 12. 15:20",
+   "Kolo 74 ZELENÉ (0 rozdílů cen/dokumentů), kolo 73 ZELENÉ s výhradami (K73-N1 #858, K73-N2 #859). Push do main zablokoval automat sezení → čeká na J. V. NOVINKY v2.12.5 a odkaz na release připraveny. MD4 hotová (9761182)."
+  ],
+  [
+   "2. 12. 14:22",
+   "Fable 2: návrh #857 v2 PLÁN OK (P1/P2/P5 splněny; U1–U4 do zadání PN1, revize PN1 po dvou částech). PN1 zadám po #850 v integraci."
+  ],
+  [
+   "2. 12. 14:20",
+   "#857 návrh v2 (a451ead): P1–P8 zapracovány, plán PN1 ≈ 7 h, PN2 ≈ 5 h; pořadí #850 → PN1 → PN2 → zapnutí Pipedrive na main → #849. Revize plánu Fable 2."
+  ],
+  [
+   "2. 12. 14:20",
+   "Fable 2: návrh #857 směr ANO, P1–P8 (P1/P2/P5 podmínka), nález N1 (texty kontaktů vítěze po KLP) → MD4. J. V. odpověděl O1–O8 (vše doporučené; bez dealu volba „deal mít nebude“)."
+  ],
+  [
+   "2. 12. 14:11",
+   "Návrh #857 PN hotový (1a956dc): záznam u zakázky + připomínka typu „pipedrive“, Dohrát přes dnešní náhled, mez, 6 otázek; dávky PN1 ~6 h + PN2 ~5 h. Revize Fable 2."
+  ],
+  [
+   "2. 12. 14:07",
+   "Kolo 74 (plné kolo nabídek, TESTOVÁNÍ 4) začalo — odhad 3–3,5 h; souhlas se zápisem na test platí trvale (J. V. 25. 11. v tom sezení)."
+  ],
+  [
+   "2. 12. 14:06",
+   "J. V.: main dnes večer při zelených kolech 73 a 74; plné kolo 74 zadáno TESTOVÁNÍ 4 (čeká na souhlas); spuštěny #850, #857 návrh, MD4."
+  ],
+  [
+   "2. 12. 14:02",
+   "J. V. dal souhlas se zápisem na test → kolo 73 (KLP + FO, dealy TEST 444–447) běží."
+  ],
+  [
+   "2. 12. 13:59",
+   "Actions Testy nad test v2.12.5: 13/13 úloh zelených (první celý zelený běh s rychlými mutacemi). Kolo 73 čeká na souhlas J. V. v testovacím sezení."
+  ],
+  [
+   "2. 12. 11:00",
+   "J. V.: tisk nikdy nezávisí na Pipedrive; nepřenesené → okno + záznam v připomínkách + ruční dohrání (admin, vedoucí), bez automatického opakování → #857 PN, po #850, před zapnutím Pipedrive na main. Stará ruční řada natrvalo."
+  ],
+  [
+   "2. 12. 10:44",
+   "Kolo v2.12.5 VŠE ZELENÉ (601/0, SHODA 401/401) → test = v2.12.5, Actions spuštěny. TESTOVÁNÍ KL × Pipedrive zadáno kolo 73 (KLP + FO, dealy TEST 444–447; souhlas J. V. v sezení)."
+  ],
+  [
+   "2. 12. 9:55",
+   "KLP-doplněk (3 testy v prohlížeči; kód beze změny) sloučen jako v2.12.5 (f9faeea). Příčina: kontrola verze padla před sestavením a testy v prohlížeči se tiše přeskočily → úkol #856. Běží kolo nad v2.12.5."
+  ],
+  [
+   "2. 12. 9:40",
+   "Kokpit: testovací a poradenská sezení skryta (J. V.), místo nich jedna položka „Co se právě testuje“."
+  ],
+  [
+   "2. 12. 9:34",
+   "J. V.: kolegu administrátora (#629) jmenuje v druhé polovině příštího týdne."
+  ],
+  [
+   "2. 12. 9:35",
+   "J. V.: sloučení test → main zítra 3. 12. (po zkoušce KLP, před #850); Pipedrive na main zapnout až s #850; #629, #630/#643 do Čeká na vás."
+  ],
+  [
+   "2. 12. 9:18",
+   "MD3 (#855 text výtah přes roh, #852 protokol odpojení) sloučena jako v2.12.4 (9a55098); kolo dávky zelené, SHODA. MD3 archivována."
+  ],
+  [
+   "2. 12. 9:02",
+   "Fable 2: FP #854 SLOUČIT (bez nálezů) → integrace v2.12.3 (797c88e); FP archivována. Do test až po doplňku KLP a zeleném kole."
+  ],
+  [
+   "2. 12. 8:57",
+   "Kontrola záloh: OK — otisk_main_2026-12-02_0300.json.gz 64,7 MB (1. 12.: 64,5 MB), stáří < 1 den; kopii udělal skript Apps Script."
+  ],
+  [
+   "2. 12. 8:56",
+   "FP #854 hotová (fb3cbbe): kolo zelené, SHODA, mutace 13/13; snímky poslány J. V.; revize Fable 2."
+  ],
+  [
+   "2. 12. 8:58",
+   "Kolo v2.12.2 ČERVENÉ: 3 harnessy v prohlížeči po KLP (zastaralá očekávání — kontakt po prodeji volný, nové řádky potvrzení). KLP je nepouštěla (bez playwrightu). Vráceno dávce KLP; do test nic."
+  ],
+  [
+   "2. 12. 8:06",
+   "Fable 2: KLP SLOUČIT (bez nálezů) → integrace v2.12.2 (b6ba45a), konflikty BEZPECNOST_MEZE (B287) a roadmapa srovnány. Běží kolo; Z1a archivována."
+  ],
+  [
+   "2. 12. 7:53",
+   "#577 noční kopie skriptem OK (otisk_main_2026-12-02_0300, 64,7 MB, zdroj skript) → hotovo. test = v1.12.5; integrace v2.12.1 (Z1a N2 limit testy 60 min). FP a MD3 včera nespuštěny (chybná revize) → zadány znovu; Fable 2 včera limit → revize KLP znovu."
+  ],
+  [
+   "1. 12. 18:02",
+   "KLP #844–#848 hotová (d3b9b30): kolo zelené, SHODA 401/401, mutace 37/37; Fable 2 dorevize rozdílu od 3cf5f6b."
+  ],
+  [
+   "1. 12. 17:40",
+   "Actions #229 nad test v1.12.3: mutace server 8 částí 15–21 min, jádro 5–6 min, vše zelené; úspora ~40 → 2,4 runner-h, mutace ~3 h → 21 min. Job testy zrušen limitem 25 min (chyba Z1a) — oprava 62b822c (60 min) sloučím po kole."
+  ],
+  [
+   "1. 12. 17:35",
+   "J. V.: text kontroly výšek pro výtah přes roh (OPR-CN-0441) schválen → malá dávka MD3 (#855 + K72-I1)."
+  ],
+  [
+   "1. 12. 17:25",
+   "J. V. schválil návrh filtru porovnání variant (výchozí: 2 nejnovější varianty mezi sebou) → dávka FP #854 spuštěna."
+  ],
+  [
+   "1. 12. 17:30",
+   "J. V.: #806 návod CN zrušen (nahrazuje #850); #627, #637, #726 vráceny do „Čeká na vás“."
+  ],
+  [
+   "1. 12. 17:22",
+   "test = v1.12.3 (HL + Z1a); starý běh Actions zrušen, nový s mapou mutací. Integrace v1.12.5 (6a4bd85): FO #842 v1.12.4, Z1a-doplněk N1 v1.12.5; evidence #851 K72-N1, #852 K72-I1, #853 OP30. Běží kolo. FO archivována."
+  ],
+  [
+   "1. 12. 17:01",
+   "Kolo 72 (TESTOVÁNÍ 5): NAV-B/C na testu ZELENÉ — přepojení admin i vedoucí, odpojení prázdné, obchodník 403. Nález K72-N1 (nízký, cena ne): protokol prodeje u PROJ nese předlohu OCK."
+  ],
+  [
+   "1. 12. 16:56",
+   "J. V.: Apps Script #577 nastaven (token v Netlify, skript, ruční běh OK, spouštěč 6:00–7:00). Koordinace ověří první noční kopii 2. 12. ráno, pak #577 uzavře."
+  ],
+  [
+   "1. 12. 16:48",
+   "Fable 2: FO #842 SLOUČIT (bez nálezů). Apps Script #577: ruční běh OK (token sedí, dnešní kopie už byla), spouštěč nastaví J. V.; ověření 2. 12. ráno."
+  ],
+  [
+   "1. 12. 16:28",
+   "Z1a-doplněk N1 (51343ff): kontrola mutací mimo mapu v kroku staticke; sloučím s další dávkou. J. V.: automatizace Pipedrive ověřeny pro #849 (payment terms vypnuta; Povinný kontakt v5 → FO)."
+  ],
+  [
+   "1. 12. 16:25",
+   "HL v1.12.2 (snímky schválil J. V.) a Z1a v1.12.3 (Fable 2 SLOUČIT) v integraci a91cf83; běží kolo. HL archivována."
+  ],
+  [
+   "1. 12. 16:15",
+   "test = v1.12.1 (NAV-B/C), Actions spuštěny; TESTOVÁNÍ 5 zadáno kolo 72."
+  ],
+  [
+   "1. 12. 16:10",
+   "J. V.: tvar OPR-CN-445.1.B (číslo varianty vždy u písmene zákazníka)."
+  ],
+  [
+   "1. 12. 15:27",
+   "Z1a #628 hotovo (a7d95fc): mapa chycení mutací 17–24× rychlejší, CI části server 8 / jádro 2, joby souběžně; poslána Fable 2 k revizi."
+  ],
+  [
+   "1. 12. 15:05",
+   "Fable 2: NAV-B/C SLOUČIT → integrace v1.12.1 (699b695), běží kolo; sezení archivováno. Pozn. pro #850: odeslanou s číslem z dealu přepojí jen admin."
+  ],
+  [
+   "1. 12. 15:01",
+   "NAV-B/C c61d929 hotovo podle J. V. (vedoucí smí přepojit i prodanou); kolo zelené mimo kontrolu data verze (zmizí v1.12.1) → Fable 2."
+  ],
+  [
+   "1. 12. 14:50",
+   "J. V. #850: u nových čísel zákazník za tečkou — OPR-CN-445.2.B (staré „-B“ zůstávají a musí se dál uznávat)."
+  ],
+  [
+   "1. 12. 14:47",
+   "Návrh #850 kompletní (claude/navrh-cislovani-deal 6910541, vč. O1 b, O9, B289, P1, P3) — zadání dávky po KLP; návrhové sezení archivováno."
+  ],
+  [
+   "1. 12. 14:45",
+   "Fable 2: KLP 3cf5f6b SLOUČIT (čeká kolo). #850 po revizi: J. V. — stará řada povolená s upozorněním, obsazené číslo = štítek k odstranění, mez B289 potvrzena."
+  ],
+  [
+   "1. 12. 14:40",
+   "J. V. k #850: OPR-CN-444 / OVP-CN-445, bez roku a mezer, SOD-/OBJ- předpona, TEST- na testu; tisk až s dealem; webhook zapíše číslo do CN hned; staré nepřečíslovat; ruční číslo dealu jinde zakázat; dávka hned po KLP. Fable 2 KLP: část 1–2 SLOUČIT, část 3 OPRAVIT (S1)."
+  ],
+  [
+   "1. 12. 14:20",
+   "J. V. k #849: zakládat org. a 4 osoby dalšího zákazníka při odeslání do Pipedrive (náhled + potvrzení), deal beze změny, další zákazník jen do poznámky; bez IČO jen osoba; mez B288 potvrzena (správce PD ověří automatizace). Dávka po KLP."
+  ],
+  [
+   "1. 12. 14:13",
+   "J. V.: číslo nabídky a SoD z čísla dealu (OPR-CN-444, OVP-CN-444, SOD-…) → návrhové sezení #850 (do 18:00); KLP pozdrží přepis CN-<id dealu>."
+  ],
+  [
+   "1. 12. 14:10",
+   "J. V. ke KLP: pole po prodeji ANO (vč. pokuty, poplatků, DPH), podepisující/zmocněnec na vítěze ANO, kontakty vítěze volné ANO, mez B287 potvrzena; osobu dealu nemazat. Nový návrh #849: zakládat organizaci a osobu dalšího zákazníka v Pipedrive už při tisku nabídky → Fable 2."
+  ],
+  [
+   "1. 12. 14:05",
+   "J. V.: KL-N2/KL-I1 se řeší v KLP (sezení TESTOVÁNÍ KL informováno); výběr ATA A1–E7 přenesen z kokpitu do roadmapy (#827)."
+  ],
+  [
+   "1. 12. 14:02",
+   "Záloha OK: na Disku otisk_main_2026-12-01_0300.json.gz (64,5 MB = 106 % předchozí), nahráno 13:58 ruční kopií J. V.; aplikace smazala 3 starší kopie podle pravidla."
+  ],
+  [
+   "1. 12. 14:07",
+   "Kolo 71 ZELENÉ bez výhrad: NAV-A ověřen i za vedoucího obchodu (vyhraný deal 403, navázání 200), testovací účet hned deaktivován."
+  ],
+  [
+   "1. 12. 14:05",
+   "J. V.: zadání KL → Pipedrive (KL-N1, KL-N2, KL-I1–I3) → roadmapa #844–#848, dávka KLP spuštěna (nejdřív návrh u Fable 2; bod 5b už hotový v PD3)."
+  ],
+  [
+   "1. 12. 13:58",
+   "J. V.: K71-I1 ověřovat fázi i po odeslání → dávka FO (#842); K71-I2 pokuta v Kč ponechat (#843 uzavřeno)."
+  ],
+  [
+   "1. 12. 13:55",
+   "Kolo 71 (TESTOVÁNÍ 5) na testu v30.11.8: ZELENÁ s výhradou — PD3, NAV-A, PDE bez vady, cena ne; vedoucí obchodu dooveří. Nálezy K71-I1 #842 (fáze vrácena i po odeslání), K71-I2 #843 (pokuta v Kč u EUR dealu) → J. V."
+  ],
+  [
+   "1. 12. 13:47",
+   "TESTOVÁNÍ 5: zkouška Pipedrive běží (souhlas J. V.), jazyk a měna v zámku sedí. J. V.: smí založit testovací účet vedoucího obchodu (jen test, po zkoušce deaktivovat)."
+  ],
+  [
+   "1. 12. 13:38",
+   "J. V.: hlavička — číslo nabídky a název větší a tučně, širší pole CN (#841) → dávka HL."
+  ],
+  [
+   "1. 12. 13:35",
+   "J. V.: NAV-B/C — odpojení prázdné i vedoucí; přepojit prodanou smí admin i vedoucí (změna proti 30. 11.); ostatní dle doporučení → úprava v NAV-B/C. Z1a spuštěna."
+  ],
+  [
+   "1. 12. 13:30",
+   "Kokpit opraven (záznamy deníku od 30. 11. 14:17 se zobrazovaly rozbitě). Archivována sezení PD-EUR a Z0. Actions #227 nad test 2fbddcf: 37/39 OK — „testy“ selhaly jen kontrolou data verze (30.11.8 × commit 1. 12.; zmizí příští verzí), mutace serveru část 26/32 přes limit 100 min."
+  ],
+  [
+   "1. 12. 09:10",
+   "SV-CI1: Actions limity (testy 70 min, jádro 6 částí) — #226 mutace serveru 32/32 zelené, 3 joby jen přes limit; nový běh nad test 2fbddcf."
+  ],
+  [
+   "1. 12. 08:57",
+   "Kontrola záloh: VAROVÁNÍ — nejnovější otisk_main_2026-11-24_0300.json.gz (60,9 MB, ≥ 90 % předchozí), stáří 7 dní; od 25. 11. žádná kopie (K70-N3, oprava jen v testu)."
+  ],
+  [
+   "30. 11. 22:15",
+   "test = v30.11.8 (b00e0b6, MD2): kolo zelené 587/0, SHODA 401/401. Actions: jediný běh nad v30.11.8."
+  ],
+  [
+   "30. 11. 21:31",
+   "Fable 2 ověřil MD2 → sloučena jako v30.11.8, běží kolo; sezení MD2 archivováno."
+  ],
+  [
+   "30. 11. 21:27",
+   "MD2 doplňky N1/N2 hotové (4a55dea) → Fable 2."
+  ],
+  [
+   "30. 11. 21:20",
+   "test = v30.11.7 (2e3328a, BO): kolo zelené 586/0, SHODA 401/401. Actions: #222 3 části přes limit (souběh), #223/#224 zrušeny, běží jen #225."
+  ],
+  [
+   "30. 11. 20:34",
+   "Fable 2 ověřil BO N1 → BO sloučena jako v30.11.7, běží kolo."
+  ],
+  [
+   "30. 11. 20:31",
+   "BO N1 hotové (7efc35f) → Fable 2. Po verdiktu sloučím BO jako v30.11.7."
+  ],
+  [
+   "30. 11. 20:22",
+   "Fable 2: MD2 SLOUČIT, N1+N2 doplnit (zadáno)."
+  ],
+  [
+   "30. 11. 20:20",
+   "#840 = 0 (S2 bezpečné pro main). MD2 hotovo → Fable 2. NAV-B/C 6f43d5f ověřen."
+  ],
+  [
+   "30. 11. 19:40",
+   "test = v30.11.6 (26cca09, S2): kolo zelené 585/0, SHODA 395/395; Actions spuštěny. Fable: BO SLOUČIT (N1 doplnit). NAV-B/C hotovo, meze B285/B286."
+  ],
+  [
+   "30. 11. 18:37",
+   "S2 sloučena v30.11.6, běží kolo. BO hotovo → Fable. NAV-B/C revize Fable 2 (B SLOUČIT). Z0 hotovo (mutace 40 h → ~2–4 h)."
+  ],
+  [
+   "30. 11. 17:58",
+   "test = v30.11.5 (aa847d7, PDE): kolo zelené 584/0, SHODA 395/395. PREDAVKA srovnána (byla z 18. 11.)."
+  ],
+  [
+   "30. 11. 17:12",
+   "FABLE 2 převzal roli; S2 revize SLOUČIT (fuzz 1903 dvojic 0 rozdílů). N1: před main spočítat jen čtením nezamčené varianty se šachtou 2+ a profilem mimo katalog."
+  ],
+  [
+   "30. 11. 17:09",
+   "Fable poslal předávku FABLE 2; BO zreviduje sám, přijde-li SHA do ~19:00. TESTOVÁNÍ 5 potvrdilo zítřek 7:30."
+  ],
+  [
+   "30. 11. 17:08",
+   "J. V.: spuštěny NAV-B/C, MD2, Z0 (#628) a PORADCE FABLE 2 (starý Fable 77 % → předávka). TESTOVÁNÍ 5 zítra ráno zkouška Pipedrive."
+  ],
+  [
+   "30. 11. 16:45",
+   "Zrušen Actions #221 (push do main, stejný commit jako zelený #220); #222 nad test v30.11.4 ve frontě."
+  ],
+  [
+   "30. 11. 16:42",
+   "test = v30.11.4 (ccf526b): K70-N3, PD3, NAV-A, SJ; Actions spuštěny. PDE sloučena jako v30.11.5, běží kolo."
+  ],
+  [
+   "30. 11. 15:54",
+   "Fable: PDE dorevize OK, SLOUČIT. Sloučení po kole v30.11.4."
+  ],
+  [
+   "30. 11. 15:54",
+   "TESTOVÁNÍ 4: šablona CN OCK na main v30.11.1 OK — CZ/EN/DE/FR bez značek, záruka 1×, soubory = CN v19 z testu."
+  ],
+  [
+   "30. 11. 15:53",
+   "PDE opravy N1/N2 hotové (0b01c8a) → dorevize Fable."
+  ],
+  [
+   "30. 11. 15:55",
+   "J. V.: na main šablona CN OCK v16 = soubor v19 (CZ+EN/DE/FR, 30. 11.) → TESTOVÁNÍ 4 ověřuje jen čtením."
+  ],
+  [
+   "30. 11. 15:50",
+   "Release v30.11.1 vydán (ověřeno přes GitHub, cíl 44638b5). CN v19 na main nahraná (J. V.) — po sloučení main zná NAB_ZARUKA, ruční oprava záruky končí."
+  ],
+  [
+   "30. 11. 15:48",
+   "Archivována sloučená sezení K70-N3, NAV-A, PD3, SJ."
+  ],
+  [
+   "30. 11. 15:55",
+   "MAIN = v30.11.1 (44638b5) na pokyn J. V. Integrace: v30.11.2 K70-N3, v30.11.3 PD3+NAV-A, v30.11.4 SJ; běží kolo, pak push do test + Actions."
+  ],
+  [
+   "30. 11. 15:42",
+   "Fable: NAV-A dorevize OK, SLOUČIT (po main)."
+  ],
+  [
+   "30. 11. 15:41",
+   "NAV-A opravy S1/N1 hotové (eeb767d) → dorevize Fable. BO: čelo a napojení dveří skryté (J. V.)."
+  ],
+  [
+   "30. 11. 15:35",
+   "Actions #220 (test v30.11.1): 36/36 ZELENÉ → test připraven do main, čeká pokyn J. V. B284 potvrzena; BO Q2 upřesněno (jen nová volba)."
+  ],
+  [
+   "30. 11. 15:25",
+   "Artefakt Číslování variant nabídek (K70-B3/B4, K60-I1): https://claude.ai/artifact/VHqQSnJCK1KnKP3f8z6iRC — rozhodnuto 30. 11., hotovo v PD3 52f7160, sloučení po main."
+  ],
+  [
+   "30. 11. 15:15",
+   "Fable NAV-A: OPRAVIT S1 (malá) + N1; zadáno NAV-A."
+  ],
+  [
+   "30. 11. 15:13",
+   "J. V.: K70-N3 po main; #830 potvrzení oběma směry, cena SoD jen z EUR tisku; BO Q2–Q4 dle doporučení (ukázky vyžádány); #838 dávka S2 spuštěna."
+  ],
+  [
+   "30. 11. 14:45",
+   "Fable PDE SLOUČIT (N1 test opravit, N2 upozornění). PD3 52f7160 hotovo. NAV-A hotovo → revize Fable. Fable kontext 68 %."
+  ],
+  [
+   "30. 11. 14:27",
+   "PDE #830 hotovo (fd3e45f, obsahuje PD3) → revize Fable. Sloučení po main."
+  ],
+  [
+   "30. 11. 14:17",
+   "Fable: K70-N3 SLOUČIT (N1 nízká → doplněk). Actions #220: 20/36 hotovo bez chyby, 16 běží."
+  ],
+  [
+   "30. 11. 14:15",
+   "K70-N3 hotová (64233ef): kopie zálohy už nevisí (časové limity, hláška, uvolnění tlačítek); kolo zelené, ceny beze změny. Fable reviduje."
+  ],
+  [
+   "30. 11. 13:47",
+   "Fable: PD3 SLOUČIT (N1–N4 neblokují; zpřísnění „.7“ a deal vždy řídící v pořádku)."
+  ],
+  [
+   "30. 11. 13:45",
+   "PD3 hotová (6105796): kontrola fáze po zápisu, číslo PROJ v dialozích, překlad věty o studii, přípona varianty v CN, deal vždy řídící varianta; kolo zelené. Fable reviduje. Nový drobný nález: historie prodeje u zakázky jen PROJ zapisuje předlohu čísla OCK."
+  ],
+  [
+   "30. 11. 13:40",
+   "SJ hotová (2a4ed79, #834): kolo VŠE ZELENÉ, SHODA 395; sloučení po main."
+  ],
+  [
+   "30. 11. 13:25",
+   "K70-N3: tlačítka zálohy zamyká visící operace (žádost o právo / výjimka v autosave); oprava s časovými limity pushnuta. Obejití pro J. V.: anonymní okno. BO: Fable schválil bezpečnou podobu dat (cena se nemění); nový nález: server nekontroluje zadání šachet 2+."
+  ],
+  [
+   "30. 11. 13:15",
+   "Záloha: tlačítka šedá i po F5 a 5 min → operace po přihlášení visí (#836, K70-N3 urgentně). Nový požadavek J. V.: „bez opláštění“ jako 3. volba opláštění + KL a světlíky → dávka BO (#837), nejdřív návrh."
+  ],
+  [
+   "30. 11. 12:55",
+   "#805 hotovo: na main nabídka PROJ CZ v8 (otisk 25adbd5f, bez překlepu), EN/DE/FR aktuální; všechny šablony test = main (ověřil T4)."
+  ],
+  [
+   "30. 11. 13:00",
+   "Kolo 71 (bundle od J. V., test 9d39cd4 × main): 608/608 čísel, víc zákazníků 216×9 a víc šachet 70 bez úniku, S3 395/395, sady 469/0, harnessy 103/108 0 FAIL — žádný nový nález, doporučení main ANO; K71-I1 = CN v19 na main bez kódu testu (známé, přijaté). Větev claude/testovani-kolo71 pushnuta (947333a)."
+  ],
+  [
+   "30. 11. 12:50",
+   "T4: šablony test × main — jediný rozdíl nabídka PROJ CZ (#805); CN v19 na main je (main v16, otisky shodné). Tlačítko kopie zálohy v liště tiše selže (K70-N3) → oprava spuštěna; J. V. má použít tlačítko v Nastavení → Databáze."
+  ],
+  [
+   "30. 11. 12:48",
+   "J. V.: navázání na deal — admin i vedoucí obchodu, CN přepis volitelně, vyhraný jen admin, bez hlavičky, přepojení prodané jen admin, odpojení 2. dávka, 3 kroky → NAV-A spuštěna (#835). Šablony: SJ spuštěna (#834), pravidlo nového jména souboru v CLAUDE.md. T4 porovnává šablony test × main."
+  ],
+  [
+   "30. 11. 12:45",
+   "Zrychlení: PD-EUR (#830) spuštěno souběžně s PD3; Fable připravuje návrh ručního navázání na deal (J. V.: dávka hned po návrhu). Záloha: tlačítko kopie na main nic neudělalo, žádná kopie na Disku od 24. 11. → T4 hledá příčinu. #805: J. V. upřesní."
+  ],
+  [
+   "30. 11. 12:50",
+   "Archivováno: MT4 (sloučeno v30.11.1), TX (šablona v19 nahrána na main). Actions #220 běží od 12:31 (~15:30)."
+  ],
+  [
+   "30. 11. 12:45",
+   "J. V.: CN v19 nahrána na main (před sloučením — dočasně značky záruky ve Wordu, obchodníci opraví); víc šachet a víc zákazníků na main spuštěno (#617, #598 hotovo)."
+  ],
+  [
+   "30. 11. 12:35",
+   "J. V.: K60-I1 jen návod; deal vždy řídící varianta; K70-B4 dotaz při odeslání ne-řídící varianty; K70-B3 a K70-B4 přidány do PD3 (#832, #833)."
+  ],
+  [
+   "30. 11. 11:45",
+   "v30.11.1 kolo VŠE ZELENÉ (572/0, 469/0, 12/12, SHODA 395) → integrace = test = 44638b5; Actions Testy spuštěny (~3 h). PD3 spuštěna. J. V.: #830 PROJ i OCK v EUR, změna měny s potvrzením; #805 nahrána na main (T4 ověří); testovací záznamy PD nechat do PD3/#830."
+  ],
+  [
+   "30. 11. 11:25",
+   "MT4 hotová (není vada kódu; testy oslabila K70-I3). Integrace v30.11.1 (44638b5), kolo koordinace běží (~50 min) → test → Actions mutace (~3 h) → souhrn pro main."
+  ],
+  [
+   "30. 11. 11:30",
+   "J. V.: nastavení Apps Script #577 projdeme koncem týdne — zapsáno do Čeká na vás."
+  ],
+  [
+   "30. 11. 11:25",
+   "Záloha: J. V. spustil kopii ručně; na Disku zatím nová kopie není (poslední 24. 11.) — ověřit synchronizaci. Navrženo zapnout Apps Script #577 (noční kopie bez přihlášení; kód na main od v10.11.1, chybí jen nastavení J. V.)."
+  ],
+  [
+   "30. 11. 11:03",
+   "Archivována hotová sezení: RYCHLÁ K70-N1, RYCHLÁ K70-I3, MT3. Ponecháno: TESTOVÁNÍ 3/4/5, Fable, Pipedrive API, TX (šablona v19 na main), NÁVRH ATA (výběr J. V.), MT4 (běží)."
+  ],
+  [
+   "30. 11. 10:28",
+   "J. V. v T5: K70-B-I1 hláška po zápisu (#826), K59-I1 nechat, C9 zápis na testu zůstává i po main; K60-I1 (pojmenování CN v Pipedrive) T5 vysvětluje, rozhodnutí zatím ne."
+  ],
+  [
+   "30. 11. 09:40",
+   "J. V.: K70-B2 — PROJ v cizím jazyce zapisovat do Pipedrive v EUR → #830, dávka po main."
+  ],
+  [
+   "30. 11. 09:34",
+   "Actions #219 (a40abbb): mutace 2 nové přeživší v krycím listu RP (T2b, N1 D2) — pravděpodobně oslaben test při K70-I3; + B142/#114 (opraveno MT3); job testy: flaky overit_pp_pripominky. → dávka MT4. T5: B9 OK, B6 → K70-B2 rozhodnutí J. V."
+  ],
+  [
+   "30. 11. 08:57",
+   "Kontrola záloh: VAROVÁNÍ — nejnovější otisk_main_2026-11-24_0300 je 6 dní starý (60.9 MB, 99.9 % předchozí). Od 24. 11. se kopie na Disk nedělá."
+  ],
+  [
+   "27. 11. 16:20",
+   "MT3 sloučena: integrace = test = v27.11.3 (9d39cd4), jen testy, SHODA 395/395, statické zelené. Actions Testy #219 nad a40abbb běží (mutace nových oprav K70-N1/I3), čekané 3 přeživší jsou opravené MT3."
+  ],
+  [
+   "27. 11. 14:36",
+   "A4 opakování nad a40abbb ZELENÉ (bez nového nálezu). Actions Testy #218 nad 694ddee: 33/36 zelených, 3 přeživší mutace (B142 docxgen ZIP, VZ E5b P2, #114 pd_prevod) = mezery v testech → dávka MT3. Testy znovu spuštěny nad test a40abbb."
+  ],
+  [
+   "27. 11. 14:00",
+   "v27.11.2 kolo VŠE ZELENÉ (572/0, 469/0, 12/12, S3 394 + 1 očekávaný) → integrace = test = a40abbb. T4 opakuje A4."
+  ],
+  [
+   "27. 11. 13:05",
+   "Kolo nad v27.11.2: 1 selhání — test K70-N1 čekal tisk ruční položky starého zámku, K70-I3 ji správně netiskne (srážka testů, Fable předpověděla). Test sladěn (pojistka 3× FAIL bez K70-I3), kolo běží znovu (~50 min), pak test."
+  ],
+  [
+   "27. 11. 12:15",
+   "v27.11.1 (K70-N1) kolo VŠE ZELENÉ (S3 395 shodných), pushnuto do integrace. K70-I3 Fable SLOUČIT → v27.11.2 + roadmapa #825–#828; kolo nad oběma běží (~45 min), pak do testu."
+  ],
+  [
+   "27. 11. 12:00",
+   "K70-I3 hotova (ac0e0ff, #824): stará odeslaná nabídka s ruční položkou dotiskne jako main (online, Word, SoD, víc šachet, 4 jazyky). Fable reviduje."
+  ],
+  [
+   "27. 11. 11:58",
+   "Kolo 70 B ZELENÁ s výhradami: zápis do Pipedrive bez vady (B0–B8, B10, B11). J. V.: B9 + B6 EUR ověřit dnes; K70-B-I1 kontrola fáze po zápisu (příští týden); testovací dealy 439/442/443 nechat do soboty. K70-B1 nízká (číslo OCK v dialozích PROJ) do roadmapy."
+  ],
+  [
+   "27. 11. 11:56",
+   "Koordinace: kolo --bez-mutaci nad v27.11.1 (K70-N1) — 1. běh zastaven limitem 30 min (562 ✓, 0 ✗), běží znovu s limitem 2 h. K70-I3 v závěrečném kole."
+  ],
+  [
+   "27. 11. 11:24",
+   "NÁVRH ATA hotov (f18fae2): 27 návrhů A–E, PDF porovnání poslané J. V. K70-N1 Fable SLOUČIT → integrace v27.11.1, kolo běží."
+  ],
+  [
+   "27. 11. 11:21",
+   "K70-N1 7095df5: opravy S1/S2 z revize, nový test rozdíl slovníku proti main; SHODA 395/395. Fable dorevize."
+  ],
+  [
+   "27. 11. 11:15",
+   "J. V.: souhlas v T5 dán (Pipedrive zápis běží); #761 ponechat 1× (ceník test = main); ATA: vše do vzoru + PDF porovnání → sezení NÁVRH ATA."
+  ],
+  [
+   "27. 11. 10:37",
+   "9963 ATYP vysvětleno: přirážka ATYP = 10 % z režie; v režii nová kalkulace má Výstup ze zaměření 1× místo 0,5× (#761, ER 02d18f5) → přirážka +3,25 %. Jen kalkVerze 2, stará kalkulace = main."
+  ],
+  [
+   "27. 11. 10:36",
+   "Fable REVIZE_K70: K70-N1 OPRAVIT (S1 strop prohledávání, S2 volné texty) — předáno; K70-I3 směr správný, 6 bodů k doložení — předáno. T4: A4 zopakuje kódem se šablonou v18 + zvlášť v19 × v18 (K70-I5 přijato)."
+  ],
+  [
+   "27. 11. 10:15",
+   "Kolo 70A ZELENÁ s rozhodnutím: vada ceny žádná, A3 395/395, automat 569/0, CN v19 zveřejněna na testu. J. V.: K70-I5 přijato; 9963 ATYP rozebere T4."
+  ],
+  [
+   "27. 11. 10:10",
+   "K70-N1 rozšířeno na nabídky odeslané z main (bm, kpl, m², ENGINEERING jen když je dotisk nepoužije), doloženo zámky z kódu main. Fable reviduje."
+  ],
+  [
+   "27. 11. 10:20",
+   "Archivována hotová sezení: UK, RYCHLÁ #813, nepovedený start UK. Ponechána trvalá: TESTOVÁNÍ 3/4/5, Fable, Pipedrive API; TX kvůli šabloně CN v19. Actions Testy nad test stále ve frontě (od 9:20)."
+  ],
+  [
+   "27. 11. 09:57",
+   "K70-I3: dotisk staré odeslané nabídky s ruční položkou se liší (RP není v main; 64/134 variant). J. V.: staré beze změny → rychlá oprava založena. Po sloučení K70-N1 + K70-I3 T4 zopakuje A4."
+  ],
+  [
+   "27. 11. 09:45",
+   "T4 70A průběžně: staré kalkulace 0 rozdílů ceny, dotisk 9961 4 jazyky bajt po bajtu, SoD/PM shodné. Nálezy: K70-N1 (dialog slovníku u každé staré cizojazyčné nabídky) → J. V.: rychlá oprava dnes, sezení založeno; K70-I3 dotisk s ruční položkou se liší proti main → bisekce v T4; K70-I1 PREDAVKA opravena (7c2d42e)."
+  ],
+  [
+   "27. 11. 09:24",
+   "T5 kolo 70 B: čtecí body bez nálezu (mapa 73/0, náhledy jen prázdná pole PD2, #779 OK, #793 OK, obchodník u cizí 403). Zápisové B2–B9 čekají na souhlas J. V. v sezení. STAV_KOLO70B e1fdd7a."
+  ],
+  [
+   "27. 11. 10:15",
+   "Porovnání main × test v26.11.3: 395/395 očekávaných, 0 neočekávaných (doplněna pravidla vz:* a k58 nová = ER/#775, ověřeno pokusem). Seznam ocekavane_main_test_2026-11-27.txt (d77ca6a). J. V.: CN v19 udělá T4 na testu; #805 PROJ v8 nahraje J. V. na main dnes."
+  ],
+  [
+   "27. 11. 09:30",
+   "Kolo 70 spuštěno dopředu: test nasazen 26.11.3; T4 část A, T5 část B (čeká souhlas); Actions Testy + mutace nad test; porovnání main × test běží."
+  ],
+  [
+   "27. 11. 08:57",
+   "Kontrola záloh: OK na hraně — nejnovější otisk_main_2026-11-24_0300 (3 dny, 60.9 MB, 99.9 % předchozí). Zítra by byla VAROVÁNÍ; stačí přihlásit se na engscalc jako admin."
+  ],
+  [
+   "26. 11. 17:30",
+   "TX + UK sloučeny: integrace = test = v26.11.3 (694ddee); statické zelené, porovnání 395 jen očekávaných. Kandidát pro plné kolo 70 je připraven."
+  ],
+  [
+   "26. 11. 17:10",
+   "TX doplněna (a90273b): N1 + slovník jen pro nové nabídky, převzata integrace v26.11.1; kolo zelené → ověření rozdílu Fable. Revize UK: OK."
+  ],
+  [
+   "26. 11. 16:00",
+   "UK hotová (b749bd3), SHODA 395 → revize Fable; sloučení po TX jako v26.11.3."
+  ],
+  [
+   "26. 11. 15:30",
+   "Rychlá #813 sloučena: integrace = test = v26.11.1 (a9d8770); revize Fable OK, statické zelené, SHODA 395. TX převezme integraci."
+  ],
+  [
+   "26. 11. 15:25",
+   "Rychlá #813 hotová (513274a): pořadí příplatků u starých odeslaných zpět; SHODA 395 → revize Fable."
+  ],
+  [
+   "26. 11. 15:20",
+   "Archivována hotová sezení MD, G1, PP, PD2, K56-D. UK nenastartovala (zkrácený commit) → spuštěna znovu nad větví. Kolo 64 čeká na schválení zápisu J. V. v TESTOVÁNÍ 5."
+  ],
+  [
+   "26. 11. 16:30",
+   "J. V.: opravy slovníku TX jen pro nové nabídky, staré odeslané s původním překladem → doplněk TX (spolu s N1)."
+  ],
+  [
+   "26. 11. 16:20",
+   "Revize TX: SLOUČIT (+N1 doplnit). J. V. ok ke slovníku i v dotisku. Do Čeká na vás: zítra projít pojmenování CN a sladit s Pipedrive (#806)."
+  ],
+  [
+   "26. 11. 13:50",
+   "J. V. schválil znění V4 (CZ/EN/DE/FR) a #815 (#818) — předáno TX."
+  ],
+  [
+   "26. 11. 13:40",
+   "TX hotová (d5e3908) → revize Fable; znění ke schválení J. V. (#818). Rychlá #813 nenastartovala (neznámý commit) → spuštěna znovu nad integrací."
+  ],
+  [
+   "26. 11. 12:50",
+   "TESTOVÁNÍ 4: #805 opraveno na testu (šablona PROJ cz v8), #726 bod 1 netřeba; Fable: zadání plného kola 70 hotové."
+  ],
+  [
+   "26. 11. 12:40",
+   "J. V.: plán do soboty schválen. Spuštěno: UK (#807), TESTOVÁNÍ 4 #805 + #726 data, Fable zadání plného kola před main. Běží TX, #813, kolo 64."
+  ],
+  [
+   "26. 11. 12:30",
+   "J. V.: datum KL 25.11.2026, V4 upřesnit, V5/V6 kód + šablona, #810 prázdné, zmrazení KL OK, #815 opravit. Spuštěna dávka TX. Plán do so 28. 11. ráno: TX + #813 → v25.11.7–8 → kola 66–67 → plné kolo cenových nabídek → test připraven pro main."
+  ],
+  [
+   "26. 11. 08:57",
+   "Kontrola záloh engscalc: OK — nejnovější otisk_main_2026-11-24_0300.json.gz (2 dny), 60,9 MB = 99,9 % předchozí. Kopie za 25. 11. zatím na Disku není (proběhne při přihlášení administrátora)."
+  ],
+  [
+   "25. 11. 23:30",
+   "Kolo 65 (TESTOVÁNÍ 4): PD2 tisk OK. #813 dotisk staré nabídky víc šachet mění pořadí příplatků → rychlá oprava; #814 PROJ Word „POHLED NA OBJEKT“; #815 texty pro J. V."
+  ],
+  [
+   "25. 11. 23:20",
+   "PD2 sloučena: integrace = test = v25.11.6 (10b9bed); statické zelené, porovnání 395 očekávaných. Kola 64 (Pipedrive, T5) a 65 (tisk, T4)."
+  ],
+  [
+   "25. 11. 22:20",
+   "Kolo 63 (TESTOVÁNÍ 4): PP na testu OK; #811 nadpis Poznámka sám na konci strany (nízká), #812 dvojí hláška (nízká)."
+  ],
+  [
+   "25. 11. 22:05",
+   "PP sloučena: integrace = test = v25.11.5 (f9b31b8); statické zelené, porovnání 390 očekávaných. PD2 přebírá integraci. TESTOVÁNÍ 4: kolo 63 (PP)."
+  ],
+  [
+   "25. 11. 21:10",
+   "PP hotová, revize OPRAVIT (S1 podpis objednávky na samostatné straně) → vráceno. PD2 hotová (5ddb428), kolo zelené → revize Fable. Pořadí sloučení: PP, pak PD2."
+  ],
+  [
+   "25. 11. 18:10",
+   "Kolo 62 (TESTOVÁNÍ 4): G1 na testu v25.11.4 OK. Nálezy #808 (dotisk jen ke čtení se neuloží, střední), #809, #810 (otázka J. V.)."
+  ],
+  [
+   "25. 11. 18:00",
+   "G1 sloučena: integrace = test = v25.11.4 (6e00203); statické zelené, porovnání proti test SHODA 390/390. TESTOVÁNÍ 4: kolo 62 (G1)."
+  ],
+  [
+   "25. 11. 17:30",
+   "Kolo 60 (TESTOVÁNÍ 5): A8 OK. K60-I1 → #806 (automatizace Pojmenování dealu přepíše CN — J. V.). Webhook na testu trvale zapnutý."
+  ],
+  [
+   "25. 11. 17:20",
+   "Revize návrhu PD2: UPRAVIT (U1–U9) → PD2 implementuje. J. V.: Platba 1–8 mazat bez platby v plánu; #800 blok opláštění jen „bez opláštění“ (PD2); V3 lešení nechat."
+  ],
+  [
+   "25. 11. 17:10",
+   "Kolo 61 (TESTOVÁNÍ 4): MD a tisky OK; nálezy #800 (spec bez opláštění — J. V.), #801–#804 → PP, #805 překlep šablony PROJ (J. V.). #790 objednávka OCK J. V. nechce → F."
+  ],
+  [
+   "25. 11. 17:00",
+   "J. V.: limit 4 sezení zrušen; spuštěna dávka PP (#780, #781, #791–#793); Fable: návrh objednávky OCK (#790) a kontrola jazyků SoD projekce v4 (#795); G1 + #794."
+  ],
+  [
+   "25. 11. 16:40",
+   "TESTOVÁNÍ 3 na 76 % kontextu (J. V.: nové sezení) → spuštěno TESTOVÁNÍ 5 na kolo 60 (A8). T3 se nearchivuje."
+  ],
+  [
+   "25. 11. 16:30",
+   "Revize G1: OPRAVIT — S1 CN v18 má druhé vlastnosti core0.xml se jmény (přepsat všechny), S2 pojistka dočasné značky verze. Vráceno G1."
+  ],
+  [
+   "25. 11. 16:25",
+   "G1 hotová (4fde6fc): kolo VŠE ZELENÉ, SHODA 390/390. Posláno Fable na revizi."
+  ],
+  [
+   "25. 11. 16:20",
+   "test = integrace 5c42ca1 (v25.11.3, jen podklady navíc). Spuštěny PD2 (#782) a TESTOVÁNÍ 4 (kolo 61 bez Pipedrive); TESTOVÁNÍ 3 kolo 60 = A8. Připomínky: #780 zvětšení snímku, #781 označení místa → dávka PP po G1."
+  ],
+  [
+   "25. 11. 16:10",
+   "Kolo 59: MD na testu v25.11.3 OK; K59-N1 (značka poznámky PROJ) → #779 do PD2; K59-I1: mazat starou chybnou částku v dealu? (otázka J. V.)"
+  ],
+  [
+   "25. 11. 16:20",
+   "J. V.: #598 zhasnuto (uzavřeno), #617 zatím ne, #624/#639/#640 uzavřeny, #776 ano, #777 odmítnout s důvodem (PD2). G1 v druhém kole."
+  ],
+  [
+   "25. 11. 16:00",
+   "MD sloučena: integrace = test = v25.11.3 (63d1d9e). Revize Fable SLOUČIT; S1 → #776 (otázka J. V.), S2 → #777, nízké → #778. TESTOVÁNÍ 3: kolo 59 (cílená sada MD)."
+  ],
+  [
+   "25. 11. 15:45",
+   "MD hotová (4271729): kolo VŠE ZELENÉ, 388 SHODA + 2 očekávané. Posláno PORADCE FABLE na revizi. K58-I2 = č. 775."
+  ],
+  [
+   "25. 11. 14:25",
+   "J. V.: #754 autor Wordu = ENGINEERS CZ s.r.o. (předáno G1); uzavřeny #621 (SL v18.11.6), #631 (S7), #636 (B226 přijata)."
+  ],
+  [
+   "25. 11. 14:10",
+   "J. V.: vady CN V1–V6 → PD2 (#771), novinky 7–12 ne, #598 na main zatím ne. Spuštěna dávka G1 (úklid vlny G: #753, #754, #756). #752 → PD2. MD finální kolo běží, pak Fable → integrace → test."
+  ],
+  [
+   "25. 11. 13:55",
+   "Spuštění Pipedrive na main: A5–A9 a nové A9b (#116) hotové na testu; A10 (MD + PD2) běží; C1 rozpracováno; C2 čeká na main s #116, MD a PD2."
+  ],
+  [
+   "25. 11. 13:40",
+   "J. V.: K58-I1 uzavřen v testovacím sezení (× ks); Informováno BO/Tech do PD2; starý plán plateb PROJ zrušit, vést jen nový + rozepsat milníky do Platba 1–8 podle typu."
+  ],
+  [
+   "25. 11. 13:30",
+   "J. V.: K58-I1 výstup ze zaměření × ks (správně, beze změny); K58-I2 bez opláštění kotvy/cestovné/čištění = 0 u nových kalkulací → MD. Sada nových kalkulací 19/19."
+  ],
+  [
+   "25. 11. 13:20",
+   "Kokpit: počty commitů main → test → integrace se nově přepočítávají automaticky při každé aktualizaci (pravidlo J. V.). TESTOVÁNÍ 3: tabulka KL × Pipedrive hotová (69 polí: 47 zápis / 11 čtení / 11 nic), ceník main → test (v12), sada nových kalkulací 17/18 OK — otázka K58-I1."
+  ],
+  [
+   "25. 11. 13:15",
+   "MD: #768, #769, #770, #766, #767, #763 hotové, kolo 1 SHODA 367/367; J. V. potvrdil K58-N1 (nemigrovat, tolerovat starý klient, VZ razítko v dávce)."
+  ],
+  [
+   "25. 11. 13:10",
+   "Srovnání KL × Pipedrive (CN-432 OCK, CN-437 PROJ): chybí kontakty, Platba 1–8, podpisy/zmocnitel, PROJ odchylky; J. V. schválil doplnit v dávce PD2 po MD (jen do prázdných polí)."
+  ],
+  [
+   "25. 11. 12:55",
+   "J. V. schválil body 1–5: K58-N1/N2 do MD, K53-N3 po MD, ceník main → test, sada nových kalkulací, po MD test a opakovaný zápis. TESTOVÁNÍ 3 dělá srovnávací tabulku KL × Pipedrive."
+  ],
+  [
+   "25. 11. 12:40",
+   "Kolo 57 (bundle J. V.): test v25.11.1 × main v24.11.7 — 608/608 čísel, rozšířená sada 220/220 očekávaných, 0 nálezů; STAV_KOLO57 v integraci, větev na GitHubu. Kolo 58 (TESTOVÁNÍ 3): CN-432 KL + prodej 31/35 polí, nová CN-437 PROJ na deal 437 odeslání + prodej OK; nálezy K58-N1 (číslo OCK v zámku PROJ → poznámka a název Wordu v dealu), K58-N2 (částka z libovolného textu → 57 CZK)."
+  ],
+  [
+   "25. 11. 12:30",
+   "K56-D sloučeno do integrace jako v25.11.2 (68eed0f): porovnání v19.11.11 × v24.11.7 390/390 očekávaných, test × integrace 223 rozdílů 0 neočekávaných, kolo zelené, test nástroje 37/0."
+  ],
+  [
+   "25. 11. 11:40",
+   "Workflow Smazat sloučené větve (run 45592257228): smazáno 133 větví celých v test (ne 10 — místní náhled běžel v mělkém klonu a většinu sloučených neviděl), 0 selhalo; vynecháno 23 (integrace, main/test, mladší 24 h), zůstává 37 nesloučených (revize, testovací, md, k40 návrhy…). Kód o nic nepřišel — všechny špičky jsou v test."
+  ],
+  [
+   "25. 11. 11:30",
+   "J. V.: TESTOVÁNÍ 3 — CN-432 doplnit krycí list a Prodáno (zápis prodeje), nová nabídka PROJ s kompletním KL na deal TEST (odeslání + prodej); ověřit přepis všech polí do Pipedrive."
+  ],
+  [
+   "25. 11. 11:20",
+   "Kolo 55 na testu v25.11.1 HOTOVO, vše prošlo: PO #116 na deal 432 (fáze 22→23, 1 poznámka, Word, dotisk nic), PV #597 (fáze 26), ZK 15 karet, RP Word CN v18 CZ/EN, ER, DT. Bez nálezů na cenu/dokument; trvá K53-N3."
+  ],
+  [
+   "25. 11. 10:55",
+   "J. V.: MD otázky 1–4 podle doporučení; pole „Datum nabídky“ v Pipedrive založeno → napojení #763 přidáno do dávky MD."
+  ],
+  [
+   "25. 11. 10:45",
+   "Bundle kola 56 od J. V. ověřen a větev claude/testovani-kolo56 (e221781f) nahrána na GitHub; K56-D pokračuje."
+  ],
+  [
+   "25. 11. 10:32",
+   "J. V. udělil v TESTOVÁNÍ 3 souhlas se zápisy (PO a PV na deal TEST, ZK do databáze testu) — zkoušky běží."
+  ],
+  [
+   "25. 11. 10:30",
+   "J. V.: barvy stavu záloh v Nastavení → Databáze (zelená OK ≤ 36 h, oranžová problém ≤ 5 dní, červená > 5 dní / chybí) → bod 5 dávky MD."
+  ],
+  [
+   "25. 11. 10:20",
+   "J. V.: zkoušky na testu rozběhnout hned (pokyn TESTOVÁNÍ 3); Pipedrive na main zatím ne; pole Dne podle Prahy ANO → přidáno do dávky MD; PDF Doprava a přesun hmot znovu posláno. Zapsáno v ROZHODNUTI_LOG."
+  ],
+  [
+   "25. 11. 10:10",
+   "Test nasazen (25.11.1). TESTOVÁNÍ 3: šablony sodProj v4 EN/DE/FR na testu (otisky = main), všechny šablony test × main shodné; dostalo pokyn ke zkouškám PO, PV, ZK, RP R1, ER, DT."
+  ],
+  [
+   "25. 11. 10:10",
+   "J. V.: release v24.11.7 vydán; #617 zatím ne; spuštěny dávky MD (#766–#768, #767 = nabídka jako krycí list) a K56-D (čeká na bundle). Zapsáno v ROZHODNUTI_LOG (8f9b2d5)."
+  ],
+  [
+   "25. 11. 10:05",
+   "TEST = integrace v25.11.1 (7144623) na pokyn J. V. — ZK, ER, PO, DT, RP, R3, UT. Nasazení testengscalc se ověřuje."
+  ],
+  [
+   "25. 11. 10:00",
+   "MAIN = v24.11.7 (4e69c27) na pokyn J. V.; ostrý web nasazen (/api/zdravi 24.11.7). Release odkaz připraven, NOVINKY.md + PREHLED v integraci. PIPEDRIVE_ZAPIS na main vypnutý."
+  ],
+  [
+   "25. 11. 9:40",
+   "TESTOVÁNÍ 3: #715 podpis při dotisku OVĚŘEN na testu v24.11.7 (6/6) — dotisk nese podpis a jméno původního zpracovatele. STAV_KOLO54 na claude/testovani-3-sablony (149ddd2)."
+  ],
+  [
+   "25. 11. 9:35",
+   "TESTOVÁNÍ 3: CN-432 smazána, druhá automatizace PD zastavena, pole Příplatky v nabídce = Velký text (K53-I3 vyřešen). Dohrává šablony sodProj v4 EN/DE/FR na test. Zapsáno do ROZHODNUTI_LOG."
+  ],
+  [
+   "25. 11. 9:25",
+   "J. V.: testovací sezení a poradce Fable se nikdy nearchivují. TESTOVÁNÍ 3 a PORADCE FABLE vráceny z archivu; pravidlo v CLAUDE.md (21fa8a3)."
+  ],
+  [
+   "25. 11. 9:00",
+   "Zálohy ostré aplikace: OK — poslední otisk_main_2026-11-24_0300.json.gz (1 den, 60,9 MB = 99,9 % předchozí)."
+  ],
+  [
+   "25. 11. 8:45",
+   "Actions 45545010762 nad integrací aa8f651 (v25.11.1): VŠE ZELENÉ 36/36 — kolo i všechny mutační části."
+  ],
+  [
+   "25. 11. 7:15",
+   "Actions 45545010762 nad aa8f651: kolo bez mutací ZELENÉ; mutační části 22 hotové zelené, 13 běží."
+  ],
+  [
+   "25. 11. 6:00",
+   "Lokální kolo nad integrací v25.11.1: sady 550/0, hodiny 448/0, statické 12/12; porovnání proti test 200 rozdílů, všechny očekávané (sjednocený seznam DT+RP+ER uložen, f2cb2a1). Actions běh čeká ve frontě."
+  ],
+  [
+   "25. 11. 5:15",
+   "Actions Testy nad 5d8e238: 35/36 zelených (všechny mutační části); kolo selhalo jen na kontrole data verze (commit TZ-1 z 25. 11. × verze 24.11.10). Opraveno: v25.11.1 (aa8f651), lokálně build + statické zelené; nový běh Actions spuštěn."
+  ],
+  [
+   "25. 11. 1:10",
+   "PO #116 (+#762–#765) sloučeno do integrace jako v24.11.10 (36b0cec): kolo SHODA 367/367, mutace [PO] 45/45. TZ-1: test „pole Dne“ padal v noci kvůli UTC — opraven (5d8e238, svěřené rozhodnutí). Sezení PO a revize zarchivována. Spuštěny celé testy v Actions nad integrací."
+  ],
+  [
+   "25. 11. 0:00",
+   "ER #757 #758 #761 sloučeno do integrace jako v24.11.9 (0d8a95f, fast-forward): kolo zelené, 60 očekávaných rozdílů, mutace [ER] 34/34. Sezení ER a revize zarchivována. PO slučuje integraci → v24.11.10."
+  ],
+  [
+   "24. 11. 23:50",
+   "PO D1–D5 hotové (72dd8f4), kolo zelené; 2 rozdíly v porovnání = PT-ZAB z testu v24.11.7 (očekávané). Čeká na ER v24.11.9."
+  ],
+  [
+   "24. 11. 23:15",
+   "Dorevize ER: SLOUČIT (N1 ověřeno 300 náhodnými variantami, 0 neshod). ER dodělá řádkovou opravu D1 (odemčení + změna příznaku v jednom uložení), zapíše meze, sloučí integraci a dá v24.11.9."
+  ],
+  [
+   "24. 11. 23:00",
+   "Dorevize PO: SLOUČIT (R1–R12 drží). Před sloučením PO dodělá D1 (kontrola přiloženého Wordu stejná jako u šablon), D3, D4; D2 a D5 zapíše. Pořadí do integrace: ER v24.11.9, PO potom."
+  ],
+  [
+   "24. 11. 22:40",
+   "ZK #755 sloučeno do integrace jako v24.11.8 (230eb6a): kolo zelené, porovnání SHODA 367/367. Sezení ZK a jeho revize zarchivována."
+  ],
+  [
+   "24. 11. 22:30",
+   "ER opravy po revizi hotové (56cda50), kolo zelené → dorevize."
+  ],
+  [
+   "24. 11. 22:15",
+   "PO opravy po revizi hotové (6ddd54e) → dorevize. Rozhodnutí J. V. k PO a ER zapsána do ROZHODNUTI_LOG v integraci (sezení PO je samo zapsat nesmělo)."
+  ],
+  [
+   "24. 11. 21:45",
+   "Integrace v24.11.7 (d3d449b) = test v24.11.7 + UT, R3, DT, RP; kolo zelené (544/0, 365 SHODA + 2 očekávané), mutace K56I2 4/4. ZK slučuje integraci → v24.11.8."
+  ],
+  [
+   "24. 11. 21:15",
+   "Dorevize ZK: SLOUČIT. Drobnosti D1–D4 doplní ZK, pak sloučení do integrace."
+  ],
+  [
+   "24. 11. 21:06",
+   "Test v24.11.7 (4e69c27) nasazen, /api/zdravi = 24.11.7: PT-ZAB + K56-I2. Kolo bylo zelené (539/0, 365 SHODA + 2 očekávané). Slučuje se test → integrace (kolo běží)."
+  ],
+  [
+   "24. 11. 21:05",
+   "Kontext koordinace 74 % → PREDAVKA aktualizována (805bc4e) s živým stavem; doporučeno nové koordinační sezení zítra ráno před nasazením do main."
+  ],
+  [
+   "24. 11. 21:00",
+   "J. V.: ER N2 a N3 ano; PO vše podle doporučení (pole Datum nabídky založí J. V.); ZK vše ponechat. Main až zítra ráno společně."
+  ],
+  [
+   "24. 11. 20:55",
+   "Revize ER: SLOUČIT PO OPRAVÁCH — staré kalkulace beze změny ověřeno třikrát; engineering u víc šachet sjednotit (N1); N2 zaokrouhlení součtu příplatků s rezervou a N3 ochrana příznaku → J. V."
+  ],
+  [
+   "24. 11. 20:45",
+   "Revize PO: SLOUČIT PO OPRAVÁCH (Word se přiloží i ke ztracenému/cizímu dealu; makra ve Wordu). Práva a vazba bez nálezu. Opravy běží."
+  ],
+  [
+   "24. 11. 20:42",
+   "Actions Testy 45415745248 nad c89e872 (UT, R3, DT, K54-N1): opakovaná část 21/32 prošla → CELÉ KOLO ZELENÉ 36/36."
+  ],
+  [
+   "24. 11. 20:40",
+   "ZK opravy po revizi hotové (62403a4) → dorevize."
+  ],
+  [
+   "24. 11. 20:35",
+   "PT-ZAB a K56-I2 sloučeny nad test jako v24.11.7 (lokálně), běží kolo --bez-mutaci. Pak push do test, ověření /api/zdravi, test → main."
+  ],
+  [
+   "24. 11. 20:15",
+   "ER kolo zelené → revize Fable celého rozdílu 7339a9e..3f3162f."
+  ],
+  [
+   "24. 11. 19:50",
+   "PO hotová (a605d5c): zápis do Pipedrive při odeslání nabídky, jen simulátor, kolo zelené → revize Fable. Kolize čísel #757–#760 → PO přečísluje na #762–#765."
+  ],
+  [
+   "24. 11. 19:32",
+   "Revize ZK: SLOUČIT PO OPRAVÁCH — bezpečnostní jádro v pořádku; opravit zápis po kouscích, výkon čtení karet, pokračování po stropu ARES, testy."
+  ],
+  [
+   "24. 11. 19:30",
+   "ER hotová k revizi (3f3162f, sloučena s RP): engineering jednou za variantu, překlady, rezerva, přepínače (#761). Revize Fable po doběhnutí kola (limit sezení)."
+  ],
+  [
+   "24. 11. 18:50",
+   "ZK hotová (63448cb, kolo zelené, SHODA) → revize Fable."
+  ],
+  [
+   "24. 11. 18:45",
+   "J. V.: výčet víc skupin můstků přeložit (→ PT-ZAB); engineering jednou za variantu; překlad TECHNICAL ENGINEERING / TECHNISCHES ENGINEERING / INGÉNIERIE TECHNIQUE schválen (→ ER)."
+  ],
+  [
+   "24. 11. 18:40",
+   "Actions nad c89e872: 35/36 zelených, mutace serveru 21/32 zrušena limitem 100 min (ne chyba testu) → puštěna znovu, kontrola ve 20:30."
+  ],
+  [
+   "24. 11. 18:40",
+   "PT-ZAB hotovo (73f6528): překlad zábradlí, hlídač pevných textů, kolo zelené. Nalezen další nepřeložený text (víc skupin můstků). K56-I2 dokončuje kolo. Kolize #759 → ER přečísluje na #761."
+  ],
+  [
+   "24. 11. 18:10",
+   "Dlaždice doplněny o počty commitů: main → test 200 (172), test → integrace 31 (26), main → integrace 231 (198)."
+  ],
+  [
+   "24. 11. 18:05",
+   "Kolo 56: rozšířené porovnání main × test 387 rozdílů, vše očekávané, #733 potvrzeno. J. V.: snímek zpracovatele jen v nabídce (SoD a objednávka PROJ = kdo tiskne) → rychlá oprava K56-I2; pak test do main."
+  ],
+  [
+   "24. 11. 17:58",
+   "RP sloučena jako v24.11.6 (7339a9e, fast-forward; kolo zelené, 230 SHODA + 137 očekávaných). Sezení RP a revize archivována. Spuštěna dávka PO (#116 zápis do Pipedrive při odeslání)."
+  ],
+  [
+   "24. 11. 17:40",
+   "Actions nad c89e872: 22/36 zelených, 14 ještě běží (mutace serveru, jádro 2/3), žádné selhání. Další kontrola 18:40. Main čeká i na výsledek testovacího sezení k pokrytí porovnání."
+  ],
+  [
+   "24. 11. 17:55",
+   "Porovnání sestavení main v19.11.11 × test v24.11.5: SHODA 367/367 (ceny i symboly dokumentů u pevné sady; nástroj nevidí krycí list ani náhled — N7). Čeká se na kolo Actions, pak sloučení test → main."
+  ],
+  [
+   "24. 11. 17:50",
+   "J. V.: přepínače Výstup ze zaměření a Statické posouzení opláštění zrušit (→ ER, jen nové kalkulace). POKYN: po doběhnutí testů poslat aktuální test (v24.11.5) do main. Novinky dál jen do integrace. Běží porovnání sestavení main × test pro J. V."
+  ],
+  [
+   "24. 11. 17:45",
+   "ER diagnóza rezervy: příplatky — rezerva jen v součtu, ne v položkách; základ — automat ATYP přepíše ruční hodnotu. J. V.: rezerva příplatků do položek jen u nových kalkulací; automat ATYP ruční pole nepřepíše."
+  ],
+  [
+   "24. 11. 17:40",
+   "J. V.: po tisku nabídky se nic nezapsalo do Pipedrive — dnes se zapisuje jen při Prodáno (#597); jeho nabídka navíc neměla deal ani uloženou zakázku. Rozhodnuto pro #116: při odeslání zapsat pole KL z mapy, CN + cena + datum, poznámku se souhrnem, dokument, fázi jen dopředu 22→23. Dávka PO čeká na volné místo."
+  ],
+  [
+   "24. 11. 17:30",
+   "J. V.: ve specifikaci EN chybí překlad „úpravy a napojení stávajícího zábradlí na podestách“ (pevný text aplikace od srpna, ve slovníku nikdy nebyl). Překlad EN/DE/FR schválen → rychlá oprava PT-ZAB + hlídač všech pevných textů."
+  ],
+  [
+   "24. 11. 17:20",
+   "J. V.: engineering jako příplatková položka (jen nové kalkulace, nepředvybraný); ruční REZERVA nemá vliv → dávka ER (nejdřív diagnostika)."
+  ],
+  [
+   "24. 11. 17:10",
+   "Dorevize RP: SLOUČIT (i N1 krycí list × ks, shoda na haléř). RP slučuje integraci a připraví v24.11.6."
+  ],
+  [
+   "24. 11. 17:05",
+   "J. V.: položka „Doprava a přesun hmot“ v OCK — PDF návrh (výpočet A km+t / B paušál / C %; zobrazení 1 v ceně / 2 řádek specifikace / 3 vlastní cena) předán k odsouhlasení majitelem. Rozhodnuto: výchozí zapnutá, jen OCK."
+  ],
+  [
+   "24. 11. 16:55",
+   "RP: N1 krycí list „cena/ks × ks = celkem“ hotové (e1fe98f), přidáno do dorevize."
+  ],
+  [
+   "24. 11. 16:20",
+   "J. V.: mazání kalkulace na testu funguje (K54-N1 ověřeno). RP N1: krycí list „cena/ks × ks = celkem“ → RP. Databáze zákazníků na main má 2 karty (plní se jen ručně) → dávka ZK: hromadné naplnění ze zakázek, jen když sedí s ARES."
+  ],
+  [
+   "24. 11. 16:10",
+   "RP opravy po revizi hotové (ed622f4) → dorevize."
+  ],
+  [
+   "24. 11. 15:36",
+   "K54-N1 sloučena rychlou cestou: test = v24.11.5 (6722ad9, nasazeno), integrace v24.11.5 (c89e872) = UT+R3+DT+K54. Celé kolo v Actions spuštěno. Sezení K54-N1 a revize archivovány."
+  ],
+  [
+   "24. 11. 15:35",
+   "DT sloučena jako v24.11.4 (3131b47); sezení DT a revize DT archivována. Zbývá RP (opravy) a K54-N1 (druhá dorevize), pak celé kolo v Actions a test."
+  ],
+  [
+   "24. 11. 15:28",
+   "Dorevize DT: SLOUČIT. DT doplní test data ve 4 jazycích, pak sloučení jako v24.11.4."
+  ],
+  [
+   "24. 11. 15:27",
+   "K54-N1 D1–D4 opraveny (7e13c08) → druhá dorevize."
+  ],
+  [
+   "24. 11. 15:22",
+   "DT opravy po revizi hotové (57f997c) → dorevize."
+  ],
+  [
+   "24. 11. 15:20",
+   "R3 sloučena jako v24.11.3 (5903ece): zakázaná pole Wordu, kolo zelené, SHODA 367/367. Revize RP: SLOUČIT PO OPRAVÁCH (cena bez vady; T1 test eur, S1 chybějící kotva) → opravy."
+  ],
+  [
+   "24. 11. 14:55",
+   "J. V.: dotisk s jiným jménem byl na ostrém webu (main nemá #665/#715). Řešit jen nové nabídky; do main až po dávkách RP, DT, K54-N1, R3. Zapsáno do ROZHODNUTI_LOG."
+  ],
+  [
+   "24. 11. 14:45",
+   "Dorevize K54-N1: SLOUČIT PO OPRAVÁCH — pojistka N3 by zablokovala okno při aktualizaci kalkulace z dealu (D1) → oprava podle vazby webhooku."
+  ],
+  [
+   "24. 11. 14:35",
+   "K54-N1 opravy po revizi hotové (b6fb16b) → dorevize. J. V.: dotisk nabídky s jeho jménem — vysvětleno (#665/#715 jen v testu; staré zámky bez snímku), čeká na místo a CN."
+  ],
+  [
+   "24. 11. 14:30",
+   "Revize DT: SLOUČIT PO OPRAVÁCH (chybí testy řetězu datum z náhledu → zámek). Cena ani zámek bez vady. J. V.: N4 krycí list „Dne“ nechat; N5 mez data zapsat do BEZPECNOST_MEZE."
+  ],
+  [
+   "24. 11. 13:58",
+   "Archivováno 17 hotových sezení (MT, MT2, PD, CN, SA, RA, PV, UT, TESTOVÁNÍ 2 a 3, AUDIT, revize PV/SA/PD/CN/PR/BZ). Předem převzaty STAV_KOLO53/54 do integrace (10394f3) a nízké nálezy revizí do roadmapy #752–#754 (ee004ee). Zprávy revizí zůstávají ve větvích claude/revize-*. Sezení API (Pipedrive integrace, jiné nadřazené sezení) ponecháno."
+  ],
+  [
+   "24. 11. 13:55",
+   "J. V.: R3 ano (zakázat 6 polí Wordu) → dávka R3; řádek „Ruční položky v ceně“ v KL ponechat editovatelný."
+  ],
+  [
+   "24. 11. 13:52",
+   "DT hotová (fe95509): cena SHODA, rozdíly jen v datu → revize Fable."
+  ],
+  [
+   "24. 11. 13:48",
+   "RP krok 2 hotov (b36b97a): cena beze změny, 137 vědomých rozdílů jen v textu dokumentů → revize Fable."
+  ],
+  [
+   "24. 11. 13:45",
+   "UT sloučena do integrace jako v24.11.2 (3cab0c5): #741 nápověda Opláštění podle typu šachty, #742 popisek práva Pipedrive, #743 test všech firemních šablon. Kolo UT zelené, SHODA 367/367. Do test s K54-N1 po celém kole v Actions."
+  ],
+  [
+   "24. 11. 13:38",
+   "Revize K54-N1: SLOUČIT PO OPRAVÁCH (N1 Ctrl+Z vrátí smazanou). J. V. k N3: zakázat přepsání čerstvé kalkulace z Pipedrive starou kopií → přibaleno do opravy."
+  ],
+  [
+   "24. 11. 13:27",
+   "K54-N1 hotová (b23e832, kolo SHODA 367/367) → revize Fable."
+  ],
+  [
+   "24. 11. 12:33",
+   "DT 9034364: testy s pojistkou zelené, mutace 10/10; běží kolo proti test."
+  ],
+  [
+   "24. 11. 12:32",
+   "CN-432: záznam smazán, ale zůstal otevřený; přidání Varianty 2 ho uložením vzkřísilo ze staré kopie (marže 0, prodaná V1), webhook ho pak jen aktualizoval. Kód #733 v pořádku. Nález K54-N1 → J. V.: po smazání zavřít → rychlá oprava."
+  ],
+  [
+   "24. 11. 12:30",
+   "J. V. hlásí: CN-432 z Pipedrive na testu zase marže 0 % a zamčená. Test = v24.11.1 (ověřeno). Snímek ukazuje starý záznam (vytvořen 23. 11., prodaná Varianta 1, „údaje se nezměnily“) → diagnostika v TESTOVÁNÍ 3 jen čtením."
+  ],
+  [
+   "24. 11. 12:20",
+   "DT: návrh poradce (nové pole zamek.datumNabidky jen u nově zamčených, staré odeslané beze změny, mimo otisk). J. V.: SoD „nabídka ze dne“ = datum nabídky; zámek tiskem SoD = den zámku."
+  ],
+  [
+   "24. 11. 12:15",
+   "TESTOVÁNÍ 3: firemní šablony po SA v pořádku (31/31, 0 vad, R3 pole nikde). J. V.: nápověda Opláštění podle typu šachty (UT, + oprava testu K54-I1). Nový požadavek J. V.: datum nabídky = datum tisku → dávka DT (odeslaná drží datum odeslání; jen nabídka OCK+PROJ a krycí list)."
+  ],
+  [
+   "24. 11. 12:02",
+   "J. V.: prototyp RP odsouhlasen (převod sekcí, Můstky, jednotky, pravidla tisku – vše podle doporučení). RP pokračuje krokem 2."
+  ],
+  [
+   "24. 11. 11:58",
+   "J. V.: ano → integrace v24.11.1 poslána do test (e96e03f → 0fd6410). TESTOVÁNÍ 3 dostalo ověření firemních šablon (souhlas dá J. V. v sezení). O2 = varianta a. Spuštěna dávka UT: nápověda Opláštění + popisek práva crm.pipedrive."
+  ],
+  [
+   "24. 11. 11:50",
+   "Actions Testy 45342173719 nad 3400c55 (integrace v24.11.1 + CI-32): opakovaná část 25/32 prošla → CELÉ KOLO ZELENÉ (36/36: smoke, mutace jádra 3/3, mutace serveru 32/32, statické). Návrh J. V.: přesun integrace v24.11.1 do test po ověření firemních šablon testovacím sezením."
+  ],
+  [
+   "24. 11. 10:30",
+   "J. V.: PV O1 ano (zapsáno 0fd6410). O2 — vysvětlení. Dlaždice doplněny o počty commitů mezi main, test a integrací."
+  ],
+  [
+   "24. 11. 10:15",
+   "Actions CI-32 nad 3400c55: 35/36 zelených, mutace serveru tentokrát v limitu. Část 25/32 přerušena výpadkem runneru po 72 min (log nedostupný, krok neukončen) — puštěna znovu, kontrola v 11:44."
+  ],
+  [
+   "24. 11. 08:57",
+   "Záloha engscalc: OK — otisk_main_2026-11-23_0300.json.gz (61,0 MB, +5 % proti 22. 11.), stáří 1 den."
+  ],
+  [
+   "24. 11. 07:40",
+   "Části 17 a 24 znovu přes limit 100 min. Svěřené rozhodnutí CI-32: mutace serveru ve 32 částech (integrace 3400c55). Celé kolo v Actions spuštěno znovu, kontrola v 9:41."
+  ],
+  [
+   "24. 11. 05:50",
+   "Actions nad 7e3d6c5 (v24.11.1): 26/28 zelených; části mutací serveru 17 a 24 zrušeny po 100min limitu (bez nechycené mutace). Puštěny znovu, kontrola v 7:38."
+  ],
+  [
+   "24. 11. 02:50",
+   "MT2 (č. 737, 738; jen testy) sloučena: integrace 7e3d6c5 = v24.11.1 (CN, MT, PD, SA, PV, MT2). Aplikace s časovým pásmem v pořádku (datum prodeje podle Prahy). Spuštěno celé kolo s mutacemi v Actions."
+  ],
+  [
+   "24. 11. 01:45",
+   "Kolo nad db1e9e7 po půlnoci VŠE ZELENÉ (534/0/6, 433/0/1, 12/12, SHODA 367/367) — potvrzena příčina v testech. Integrace db1e9e7 (v23.11.7) pushnuta. Actions nad 9f2445a: 1851/1852 — nechycená mutace #553 „kontakt v odpovědi webhooku“. Spuštěna dávka MT2 (mutace + testy kolem půlnoci)."
+  ],
+  [
+   "24. 11. 00:45",
+   "Kolo nad integrací db1e9e7: 4 sady červené jen kolem půlnoci — testy počítají datum prodeje v UTC (23. 11.), server v Praze (24. 11.) → „datum prodeje dřív než odeslání“. Nález v testech (ne v aplikaci), opakuji kolo po 01:00. Statické 12/12, SHODA 367/367."
+  ],
+  [
+   "24. 11. 00:10",
+   "Revize PV: SLOUČIT. PV (č. 734 + č. 597) sloučena do integrace jako v23.11.7, běží kolo. Integrace teď: CN, MT, PD, SA, PV."
+  ],
+  [
+   "24. 11. 00:05",
+   "PV opravila V1 (texty krycího listu jen ze serveru), S1–S4: kolo VŠE ZELENÉ, SHODA 367/367, mutace [PV] 25/25. Revize ověřuje."
+  ],
+  [
+   "23. 11. 23:15",
+   "Revize PV: SLOUČIT PO OPRAVÁCH — V1 (vysoká): texty krycího listu šly do dealu z prohlížeče, šlo podvrhnout Číslo nabídky; S1–S4 převzetí, souběh, limit webhooku, text chyby. Předáno PV. Otázky O1, O2 pro J. V."
+  ],
+  [
+   "23. 11. 23:05",
+   "PV (č. 734 + č. 597) hotovo: kolo VŠE ZELENÉ, SHODA 367/367, mutace [PV] 18/18; spuštěna revize Fable. Actions Testy nad 9f2445a od 20:52 stále ve frontě (čeká na runner)."
+  ],
+  [
+   "23. 11. 21:20",
+   "Integrace 9f2445a (v23.11.6: CN, MT, PD, SA) pushnuta — kolo VŠE ZELENÉ (531/0/6, hodiny 431/0/1, 12/12, SHODA 367/367). Spuštěno celé kolo s mutacemi v Actions (Testy, 24 částí serveru)."
+  ],
+  [
+   "23. 11. 21:15",
+   "SA (č. 719–721) revize SLOUČIT → sloučeno do integrace 9f2445a jako v23.11.6, běží kolo. Před test: celé mutace serveru v Actions a ověření firemních šablon (testovací sezení). R3 čeká na J. V."
+  ],
+  [
+   "23. 11. 21:05",
+   "SA opravila R1, R2, R4–R8 (5b4efc8): test 67/0, mutace [SA] 23/23, kolo VŠE ZELENÉ, SHODA 367/367. Revize ověřuje opravy."
+  ],
+  [
+   "23. 11. 20:50",
+   "PD sloučena do integrace 1280831 (v23.11.5): kolo VŠE ZELENÉ, SHODA 367/367. Revize SA: SLOUČIT PO OPRAVÁCH (R1/R2 obejití stropu velikosti šablony) — předáno SA; R3 (další pole Wordu) čeká na J. V. Spuštěna dávka PV (č. 734 + č. 597)."
+  ],
+  [
+   "23. 11. 20:05",
+   "PD: revize Fable SLOUČIT → slučuji do integrace jako v23.11.5, běží kolo. SA (č. 719–721, kontroly šablon) hotovo, spuštěna revize Fable. Prototyp RP čeká na odpovědi J. V. (4 otázky)."
+  ],
+  [
+   "23. 11. 16:55",
+   "Kolo nad integrací d655295 (CN + MT): VŠE ZELENÉ, SHODA 367/367 proti test. PD ca45d69 opravila N1–N5, kolo zelené, mutace [PD] 24/24; Fable ověřuje opravy. Prototyp RP hotov: https://claude.ai/artifact/N9Ro3detwDcydtf1XtDjxu"
+  ],
+  [
+   "23. 11. 16:20",
+   "Dorevize PD: SLOUČIT PO OPRAVÁCH — N1 ruční odemčení nepřipravené kalkulace z webhooku by uložilo marži 0, N2 dopříprava po pozdním ceníku v prohlížeči neproběhne. Předáno PD. Kalkulace z webhooku založené před nasazením opravy zůstanou s marží 0."
+  ],
+  [
+   "23. 11. 16:15",
+   "Dávka MT (č. 735) sloučena do integrace d655295 jako v23.11.4: 4 zesílené testy, kód beze změny, SHODA 367/367. Běží kolo bez mutací nad integrací. Spuštěna dávka RP (prototyp ručních položek)."
+  ],
+  [
+   "23. 11. 16:10",
+   "Dávka CN (č. 727) sloučena do integrace (0e0c0f7, ca8029a): kolo VŠE ZELENÉ, SHODA 367/367, revize opravena, CN-O2 zapsáno. Spuštěna dorevize PD (Fable). Otevřené otázky z CN pro později: CN-O1 (přejmenování záznamu), CN-O3 (tvrdší pojistka), nález CN-N1."
+  ],
+  [
+   "23. 11. 16:05",
+   "PD ac99910: oprava marže 0 % (č. 733), odemčení (č. 728), kontakt (č. 729), Nabídku vypracoval podle e-mailu; revize SLOUČIT PO OPRAVĚ — opraveno, kolo běží, SHODA 367/367. Fronta po uvolnění místa: 1) dorevize PD, 2) RP prototyp."
+  ],
+  [
+   "23. 11. 16:00",
+   "J. V.: CN-431 se neřeší (obchodník si poradil); ruční položky v nabídce jako úprava do budoucna (dávka RP ve frontě)."
+  ],
+  [
+   "23. 11. 15:55",
+   "Ruční položky (CN-431): J. V. chce vyzkoušet v přesné kopii aplikace → dávka RP začne prototypem (sestavená aplikace jako artefakt), spustí se, jakmile se uvolní místo (běží PD, MT, CN, SA)."
+  ],
+  [
+   "23. 11. 15:50",
+   "J. V.: CN-O2 ano (číslo prodané zakázky nezmění nikdo, cesta přes odemčení prodeje); B3: poznámka šachet hned, „Víc zákazníků“ až po A9."
+  ],
+  [
+   "23. 11. 15:40",
+   "Revize CN: SLOUČIT PO OPRAVÁCH (S1 falešný dotaz u čísel se slovem TEST/PROJ, S2 upřesnit mez B276, N1 test). Nález z main CN-431: ruční položka ve volitelných se počítá do ceny, ale nikde se netiskne (specifikace ani krycí list ji neznají)."
+  ],
+  [
+   "23. 11. 15:30",
+   "J. V.: autor kalkulace z webhooku = vlastník dealu (č. 734); kód integrace jen přes koordinaci, sezení API jen integrátor a nastavení; č. 597 po sloučení PD. Původní sezení Pipedrive z 22. 9. archivováno."
+  ],
+  [
+   "23. 11. 15:15",
+   "Kolo v23.11.1 (Actions 45162888071): sady, hodiny, statické a jádro zelené; server 1808/1812 — 4 nechycené mutace (K40a D7 ×2, B119, VZ E5b). Mezery v testech, ne změna ceny; v23.11.1 byla jen CI a dokumentace. Spuštěna dávka MT."
+  ],
+  [
+   "23. 11. 15:10",
+   "Pipedrive: rozsah zápisu prodeje (č. 597) dohledán v dřívějších rozhodnutích (DPH 0 % PDP, fáze Vyhrané k podpisu SoD, hodnota = řídící varianta bez DPH, text nad 255 se nepošle). Dávka CN (č. 727) hotová, kolo zelené, SHODA 367/367; spuštěna revize Fable."
+  ],
+  [
+   "23. 11. 14:50",
+   "Nález K53-N2 (č. 733, cena): kalkulace z webhooku má marži 0 % a nulové příplatky dle nabídky (server zakládá z vynulovaného výchozího ceníku). Spuštěna dávka PD (č. 733, 728, 729). Kolize tisku CN-432 = souběžné uložení testovacího sezení; sezení do CN-432 už nezapisuje."
+  ],
+  [
+   "23. 11. 15:00",
+   "J. V.: kalkulace z Pipedrive otevřít rovnou k úpravám (č. 728), kontaktní osoba jen jméno (č. 729), Make vypnut. Spouštěcí procedura Pipedrive na main: podklady/PIPEDRIVE_SPUSTENI.md + sekce v kokpitu (č. 730)."
+  ],
+  [
+   "23. 11. 14:40",
+   "TESTOVÁNÍ 3: Pipedrive deal 432 OK (odkaz, poznámky, ochrany 409), data testu hotová (DPZ, P-0001–6, šablony v18/v9). Bez nálezů na cenu."
+  ],
+  [
+   "23. 11. 14:35",
+   "Deal 432: odkaz na kalkulaci ZAPSÁN do Pipedrive (13:31:49 UTC), pole Vygenerovat nabídku vynulováno. Propojení kalkulátor → Pipedrive na testu funguje. Info K53-I1: první otevření webhookové kalkulace zapíše do protokolu ~118 změn (doplnění ceníku)."
+  ],
+  [
+   "23. 11. 14:30",
+   "Test → v23.11.1 (e96e03f) na pokyn J. V. (kolo dobíhá, sady a jádro zelené). /api/zdravi 23.11.1. TESTOVÁNÍ 3 začíná dealem 432."
+  ],
+  [
+   "23. 11. 14:00",
+   "Revize Fable RA: SLOUČIT (obejití nenalezeno). RA sloučena do integrace 8411eb9 (v23.11.2). Spuštěna dávka CN. Test dostane nejdřív v23.11.1 (e96e03f) po zeleném kole."
+  ],
+  [
+   "23. 11. 13:55",
+   "RA hotová (ca3dde1): č. 723, 724, 726, log webhooku; kolo SHODA. Poslána na revizi Fable. Dávka CN čeká na uvolnění místa (po SA)."
+  ],
+  [
+   "23. 11. 12:55",
+   "J. V. vrátil číslo zakázky (PLZEN) podle protokolu. Dávka CN (č. 727) schválena — spustí se, až skončí RA nebo SA (limit 4 sezení). Roadmapa e96e03f."
+  ],
+  [
+   "23. 11. 12:35",
+   "Kokpit: dlaždice „sady + mutace“ odstraněna (J. V.). Stav kola jen v logu a u sezení."
+  ],
+  [
+   "23. 11. 12:25",
+   "TESTOVÁNÍ 3 připraveno: souhlas J. V. se zápisem na test, plán STAV_KOLO53, čeká na v23.11.1."
+  ],
+  [
+   "23. 11. 12:20",
+   "J. V.: ano 1–3. Spuštěno TESTOVÁNÍ 3 (Pipedrive deal 432 první), dávky RA a SA nad integrací 133a8f5."
+  ],
+  [
+   "23. 11. 12:40",
+   "PIPEDRIVE_ZAPIS na testengscalc přidán (J. V.), zapne se s nasazením integrace. 2. kolo padlo na kontrole verze a testu dokumentace → integrace v23.11.1 (133a8f5), 3. kolo běží. Kokpit: dlaždice main × test × integrace."
+  ],
+  [
+   "23. 11. 12:10",
+   "Main: J. V. vymazal vlastní TERMÍNY PROJ (starý řádek dpz + staré znění studie) a zveřejnil — náhled má oba řádky hrubopisu DPZ. Deal 432: příčina = chybí PIPEDRIVE_ZAPIS na testengscalc (vypínač BZ), ne chyba kódu."
+  ],
+  [
+   "23. 11. 11:20",
+   "Kolo nad integrací: sady + jádro zelené, mutace serveru nedoběhly (1812 mutací, limit 100 min na část; vše do zrušení chycené). CI rozděleno na 24 částí (svěřené CI-24), kolo spuštěno znovu. Do testu zatím nic."
+  ],
+  [
+   "23. 11. 10:05",
+   "J. V.: C 1–4 ano, 5 ponechat; D1 neřešit, D2 vědomé riziko, D3 odloženo (č. 725). Roadmapa: č. 716/718/722 uzavřeny, nové č. 723–726 → integrace 2b79f79 (jen dokumenty)"
+  ],
+  [
+   "23. 11. 9:45",
+   "J. V.: B (č. 718) jen administrátor; BZ-I1 nepovolit doplnění PROJ k odeslané OCK. C a D vysvětleny v chatu."
+  ],
+  [
+   "23. 11. 9:20",
+   "J. V.: A ano, 1 ano, 3 ano, 4 ano; BZ-I1 ne. Spuštěno celé kolo (Actions Testy) nad integrací; detail B/C/D v md"
+  ],
+  [
+   "23. 11. 8:57",
+   "Záloha main OK: otisk_main_2026-11-22_0300 (57,9 MB, 101 % předchozí, stáří 1 den)"
+  ],
+  [
+   "23. 11. 7:33",
+   "Hlídka vypnuta, noc beze změn; čeká se na odpovědi J. V. A–D, 1–4"
+  ],
+  [
+   "22. 11. 14:43",
+   "NN sloučena → bf76a62 (v22.11.10, #719–#722): nízké nálezy auditu B237–B256 opraveny nebo meze, PR-T1/R3, kontrola šablon (31/31 zveřejněných projde). Kolo VŠE ZELENÉ (522/0, 423/0, 12/12, SHODA 367/367). PREHLED obnoven (408987d). Všechny dávky 22. 11. jsou v integraci, žádná neběží."
+  ],
+  [
+   "22. 11. 14:36",
+   "RJ uzavřena a archivována. Její pozdější přečíslování R2 na v22.11.11 (a7ad06a) se neslučuje — R2 je v integraci od ae0b542 jako v22.11.9 (kód shodný)."
+  ],
+  [
+   "22. 11. 13:55",
+   "RJ R2 sloučena → ae0b542 (v22.11.9): odkaz v dealu nedokládá vazbu, která byla zrušena, ani odmítnutý deal. Otázka #718 (kdo smí „V pořádku“) čeká na J. V. Kontejner koordinace se restartoval — kokpit obnoven z publikované verze."
+  ],
+  [
+   "22. 11. 13:02",
+   "RJ doplněk sloučen → 6d3f3b4 (v22.11.9): zápis do dealu jen s potvrzenou vazbou nebo vazbou založenou webhookem; připomínka se záznamem správce je pro koordinaci uzavřená; kontrola konfliktů i s CRLF. Kolo VŠE ZELENÉ (517/0, 418/0, 11/11, SHODA 367/367)."
+  ],
+  [
+   "22. 11. 12:45",
+   "Šablony ověřeny proti nové kontrole NN (jen čtení): všech 31 zveřejněných šablon (test 14, main 17) projde — riziko pro tvorbu dokumentů po nasazení NN nulové. NN po R2/R3 a RJ doplňku do integrace."
+  ],
+  [
+   "22. 11. 12:42",
+   "Revize NN (Fable): sloučit, ale nová přísnější kontrola šablon Word platí i při generování — HYPERLINK bez http:// nebo {{…}} v poli by zastavil tvorbu dokumentu. Testovací sezení ověřuje skutečné šablony z testu i main (jen čtení). NN dodělává R2/R3 (nízké)."
+  ],
+  [
+   "22. 11. 12:32",
+   "Revizní sezení NN se zaseklo na schválení příkazu (od 11:40) — přerušeno, revizi NN převzalo druhé revizní sezení Fable."
+  ],
+  [
+   "22. 11. 12:15",
+   "RJ doplněk po revizi: zápis do dealu jen s potvrzenou vazbou nebo vazbou, kterou webhook sám založil; nepotvrzená vazba zastaví zápis i s odkazem. Zbytková mez pro J. V.: tlačítko „V pořádku“ smí stisknout kdokoli s přístupem k zakázce (i autor) — návrh: jen správce nebo vlastník dealu."
+  ],
+  [
+   "22. 11. 11:36",
+   "LAK sloučena do integrace → 60086f7 (v22.11.8, #716) po ověření revizí (SLOUČIT, L1/L2 uzavřené). Částka z nabídky lakovny jen s dokladem; bez částky ceny beze změny (SHODA 367/367). Otevřené k rozhodnutí J. V.: L3 (nula se zdrojem 1 znak) a otázky #716."
+  ],
+  [
+   "22. 11. 11:33",
+   "LAK opravila L1 (částka lakování bez dokladu → 403 pro všechny role, i klon a import) a L2 (klíč ze zveřejňovaného ceníku odstraněn); kolo VŠE ZELENÉ. Krátké ověření revizí před sloučením."
+  ],
+  [
+   "22. 11. 11:32",
+   "NN hotová (v22.11.10): nízké nálezy auditu opravené nebo zapsané jako mez (B241 síla hesla/hádání z více adres → otázka pro J. V.), PR-T1 (obsah Nastavení po odhlášení) opraven. Na revizi Fable. Před nasazením pustit test šablon s KNG_PODKLADY (nová kontrola šablon Word)."
+  ],
+  [
+   "22. 11. 10:44",
+   "RJ sloučena do integrace → 36e2681 (v22.11.7, #714/#715) po revizi Fable (SLOUČIT): B232 → 409, pravidlo 3 zrušeno, ověření dealu i u Opravit firmu, obě zakázky píšou poznámku, varování při vypnutém zápisu, podpis autora při dotisku, N5, kontrola značek konfliktu v kole. Kolo VŠE ZELENÉ (514/0, 416/0, 11/11, SHODA 367/367)."
+  ],
+  [
+   "22. 11. 10:19",
+   "Revize RJ (Fable): SLOUČIT. Zbytky: N1 (vazba ve stavu „čeká“ a webhook u předem založené zakázky s číslem cizího dealu — opravit před zapnutím PIPEDRIVE_ZAPIS), N2 (kdo uzavřel připomínku). Info: sken podpisu kolegy čte každý přihlášený, kdo otevře jeho odeslanou zakázku; zmrazená kopie se nemaže (mez zapsaná)."
+  ],
+  [
+   "22. 11. 10:18",
+   "Revize LAK (Fable): sloučit po opravě. L1 VYSOKÁ — obchodník přes API nechá částku lakování bez záznamu (druhým uložením nebo klonem), zámek projde; L2 — částka může přijít ze zveřejněného ceníku. Vráceno LAK k opravě. L3 (nula se zdrojem 1 znak) k rozhodnutí J. V."
+  ],
+  [
+   "22. 11. 10:14",
+   "RJ hotová (v22.11.7) a LAK hotová (#666) → obě na nezávislé revizi Fable před sloučením. LAK otázky (#716+): částka bez zdroje = zábrana tisku; vlastní položky lakování se přičítají; částka za šachtu × ks; lak sloupů můstků dál z ceníku. RJ: podpis smazaného účtu zůstává u jeho odeslaných nabídek (k potvrzení)."
+  ],
+  [
+   "22. 11. 09:46",
+   "Kolo 52 hotové (test v22.11.5 × main v19.11.11): 458 kalkulací, žádná chyba ceny ani nový cenový nález; K40-N1 z main zmizel. Info: main Firma má 5 řádků termínů (chybí 6.), na testu staré šablony CN v17/PROJ v8 (main má v18/v9)."
+  ],
+  [
+   "22. 11. 09:32",
+   "JT sloučena do integrace → 21eeffa (v22.11.6, #713): jazyk v hlavičce specifikace OCK nastaví Jazyk tisku a v cizojazyčném náhledu jsou tlačítka tisku nabídky. Kolo VŠE ZELENÉ (513/0, 415/0, 10/10, SHODA 367/367). Zkoušky na testu v22.11.5: VZD, BZ, PR, HN, OP1/DS/DOS bez vysokého nálezu a chyby ceny; VZD-N1 (zastaralé řádky DPZ ve Firmě testu), PR-T1 (obsah Nastavení po odhlášení, střední) → NN."
+  ],
+  [
+   "22. 11. 08:38",
+   "UR sloučeno do integrace → 2b68f98: uzavřeny #614, #616, #619, #620, #634; 242 hotových položek do roadmap_archiv.json (roadmap.json 1,28 → 0,83 MB); release_odkaz --chybejici hlásí jen nasazenou verzi main (pravidlo tagů J. V.); PREHLED obnoven. Otevřené k rozhodnutí: #628 Zefektivnění (start má dát J. V.), #621 otázky SoD v5 (uzavřela je v6?)."
+  ],
+  [
+   "22. 11. 08:33",
+   "J. V.: tagovat jen verzi nasazenou do main (v19.11.11), mezilehlé ne. Z kokpitu odstraněny neaktuální odkazy (prototypy, dotazy obchodu, návrh režie, starý přehled a roadmapa)."
+  ],
+  [
+   "22. 11. 08:28",
+   "J. V. ověřil na main: číslování CN v18, tisk v jazycích, DALŠÍ UJEDNÁNÍ — OK. Spuštěny dávky JT (jazyk tisku z náhledu TS), NN (nízké nálezy), LAK (#666), UR (úklid roadmapy, #642 souhlas) a v TESTOVÁNÍ 2 kolo 52 + zkoušky. #703 B233 přijato jako mez. Kokpit: jen běžící sezení."
+  ],
+  [
+   "22. 11. 08:04",
+   "J. V. nahrál šablony na main (CN v18, PROJ v9, SoD v6). Plná moc a SoD PROJ v4 zůstávají — žádná dávka nové verze nepotřebuje. SB archivováno."
+  ],
+  [
+   "22. 11. 07:50",
+   "SB: kompletní balíček nahrani_main_KOMPLET_2026-11-22.zip (16 souborů, jedna složka) předán J. V.; nahrazuje předchozí zip."
+  ],
+  [
+   "22. 11. 07:47",
+   "SB předala J. V. zip nahrani_main_2026-11-22.zip (v sezení SB): 1_nyni_main — CN v17 CZ/EN/DE/FR, SoD v6 CZ/EN/DE/FR, SoD PROJ v4 (jen CZ), plná moc; 2_potom — CN v18, PROJ v9 (4 jazyky); CTI_ME s pořadím a ověřením."
+  ],
+  [
+   "22. 11. 07:46",
+   "J. V.: tag v19.11.11 vydán. 13 odpovědí na otázky (BZ #704, PR #709/#710, VZD #665) → nová dávka RJ. Integrace 05a496d → test (v22.11.5, ověřeno /api/zdravi). Archivováno 12 hotových sezení (VZD, HN, BZ, PR, OP1, DS, DOS, NP, D3, D8, PG, ON); ponechány AUDIT, TESTOVÁNÍ 2, revize (poradce) a SB do předání zipu."
+  ],
+  [
+   "22. 11. 07:31",
+   "MAIN NASAZEN na pokyn J. V.: test v19.11.11 (cda289e) → main fast-forwardem (363 commitů, kontrola údajů čistá). Ostrý web /api/zdravi = 19.11.11. Čeká tag + datové úkoly."
+  ],
+  [
+   "22. 11. 06:10",
+   "PR sloučena do integrace → 05a496d (v22.11.5) po ověření oprav revizí (SLOUČIT). Všechny noční dávky (VZD, HN, BZ, PR) jsou v integraci. Test dál zamčený na v19.11.11, main čeká na souhlas J. V."
+  ],
+  [
+   "22. 11. 06:07",
+   "PR sloučila integraci 6fa67af a přečíslovala se (v22.11.5). Kolo VŠE ZELENÉ (sady 511/0, hodiny 414/0, statické 10/10, ceny 367/367 SHODA). Před sloučením krátké ověření oprav revizí Fable."
+  ],
+  [
+   "22. 11. 05:19",
+   "BZ oprava nestabilního testu (Z2) sloučena → integrace 6fa67af (v22.11.4). BZ kompletní. PR přečíslována na v22.11.5."
+  ],
+  [
+   "22. 11. 05:17",
+   "BZ sloučena do integrace → fe747c6 (v22.11.3) po 2. kole revize Fable (SLOUČIT). Bezpečnostní nálezy auditu B231–B236 v integraci opravené. Zbytek Z1: pravidlo čísla dealu — rozhodnout před zapnutím PIPEDRIVE_ZAPIS. PR slučuje integraci."
+  ],
+  [
+   "22. 11. 05:14",
+   "BZ opravila nálezy revize R1–R5 + nestabilní test (fe747c6, v22.11.3). Kolo nad integrací VŠE ZELENÉ, mutace 25/25. Před sloučením krátké ověření oprav revizí Fable."
+  ],
+  [
+   "22. 11. 04:33",
+   "Oprava integrace: po sloučení HN zůstaly v CHANGELOG a PREDAVKA značky konfliktu (moje chyba při slučování, kolo je nezachytí) — odstraněno, integrace = 9bd470b. Kód aplikace nedotčen. BZ dotahuje 9bd470b."
+  ],
+  [
+   "22. 11. 03:56",
+   "HN sloučena do integrace → cedb857 (v22.11.2). Kolo nad sloučením VŠE ZELENÉ: sady 506/0/6, hodiny 410/0/1, statické 10/10, porovnání cen 367/367 SHODA. PR opravila nálezy revize (0422ad2)."
+  ],
+  [
+   "22. 11. 03:26",
+   "Revize PR (Fable): sloučit po opravě, nic vysokého. N1 označené místo může nést cenu/jméno zákazníka ke koordinaci; N2 po odhlášení zůstane v okně rozepsaná připomínka, snímek a klíč předchozího uživatele. Vráceno PR k opravě."
+  ],
+  [
+   "22. 11. 03:19",
+   "PR (připomínky) hotovo: tlačítko a panel pro obchodníka, správa v Nastavení (výchozí VYPNUTO), klíč koordinace. Otázky pro J. V.: e-mail správci (dop. odložit), připomínky v záloze bez snímků, uchovávání 365 dní. Spuštěna revize Fable."
+  ],
+  [
+   "22. 11. 03:16",
+   "HN hotovo (testy a nástroje kola, aplikace beze změny): #638 harnessy přihlášení, #644 falešný únik v test_vz_unik, #646 overit_sod, #647 K40-N1 v porovnání, #695 kolo bez playwrightu = chyba. Sloučení jako v22.11.2, kolo proti integraci běží."
+  ],
+  [
+   "22. 11. 03:06",
+   "VZD sloučena do integrace fast-forwardem → 1254bb6 (v22.11.1). Kolo 505/0/7, hodiny 410/0, porovnání cen SHODA 359/359. Otázka pro J. V.: dotiskne-li nabídku kolega, „Vypracoval“ zůstane původní autor bez podpisu (dop. ponechat)."
+  ],
+  [
+   "22. 11. 02:38",
+   "Revize BZ (Fable): sloučit po opravě. R1/R2 vysoké — zámek strany (B231) jde obejít hodnotou příznaku 1/\"ano\" nebo doplněním čísla nabídky; R3 B232 záměnou typu; R4 ověření dealu číslem PROJ; R5 historie karty přežije smazání. Vráceno BZ k opravě; PIPEDRIVE_ZAPIS nezapínat."
+  ],
+  [
+   "22. 11. 02:33",
+   "Hlídka: HN a PR navázány po obnovení limitu; VZD pouští závěrečné kolo; revize BZ (Fable) běží. Push do main dál čeká na souhlas J. V."
+  ],
+  [
+   "22. 11. 02:29",
+   "BZ hotovo (4759b21): opravy B231–B236 + B195; Pipedrive zápis nově za vypínačem PIPEDRIVE_ZAPIS (výchozí vypnuto); nízké B237–B256 → #698; 4 otázky #700. Spuštěna revize Fable."
+  ],
+  [
+   "22. 11. 01:37",
+   "Kolo 51 hotové: test v19.11.11 × main — 408 kalkulací (nová sada F001–F100), 0 nových nálezů ceny, K40-N1 v main zmizí odesláním; podmínka J. V. splněna. Push do main zablokován pojistkou sezení — čeká na výslovný souhlas J. V."
+  ],
+  [
+   "22. 11. 01:33",
+   "Integrace v21.11.4 (885577e): SB+OP1+DS+DOS, kolo VŠE ZELENÉ (499/0, 404/0, 9/9, SHODA 359/359). Pětihodinový limit zastavil 21. 11. ~21:20 BZ, PR, HN, VZD a TESTOVÁNÍ 2 (reset 1:10); TESTOVÁNÍ 2, BZ a VZD znovu rozběhnuty, HN a PR v další hlídce."
+  ],
+  [
+   "21. 11. 21:15",
+   "DOS sloučena lokálně (v21.11.4): návrhy mimo číselník, náhled bez světlíků, verzálky a dvojtečky jako Word. Běží celé kolo nad SB+OP1+DS+DOS proti testu; push do integrace po zeleném."
+  ],
+  [
+   "21. 11. 21:11",
+   "DS sloučena do integrace (v21.11.3): Šachta N → Shaft/Schacht/Gaine N v cizojazyčné CN a SoD, texty správy šablon po C7; kolo VŠE ZELENÉ, SHODA 359/359."
+  ],
+  [
+   "21. 11. 21:09",
+   "OP1 sloučena do integrace (v21.11.2, e922b65): PG-N1, #682 prázdný pruh EN/DE/FR, objednávka PROJ na 2 strany (D3-N1 #693), lišta kontrol jen PROJ (D3-N2 #694); kolo VŠE ZELENÉ, SHODA 359/359. Zkouška na testu až po pondělí."
+  ],
+  [
+   "21. 11. 21:07",
+   "SB sloučena do integrace (v21.11.1, 00f8ab1; test zůstává cda289e). Šablony CN v18 a PROJ v9 má J. V. v zipu; číslo stránky CN v18 ověřit ve Wordu (LibreOffice pole ve VML nepřepočítá)."
+  ],
+  [
+   "21. 11. 20:45",
+   "Kokpit: doplněny zbývající hodiny u všech sezení a dlaždice „do pondělí 7:00 zbývá 58 h“."
+  ],
+  [
+   "21. 11. 20:44",
+   "J. V.: po dokončení kola 51 bez vysokých/středních nálezů a bez chyb cen poslat test do main. Zapsáno i do hodinové hlídky."
+  ],
+  [
+   "21. 11. 20:40",
+   "Audit Fable hotový: 0 kritických, 1 vysoká (B231 příznak jen PROJ/OCK po zámku), 5 středních, 21 nízkých, 28 info; nic anonymně zneužitelného; žádná regrese. Spuštěna dávka BZ."
+  ],
+  [
+   "21. 11. 20:32",
+   "Naplánována hodinová hlídka limitu a dávek (každou hodinu v :32 do pondělí 24. 11. 7:00): po obnovení 5h limitu rozběhne zastavená sezení, slučuje jen do integrace."
+  ],
+  [
+   "21. 11. 20:29",
+   "J. V. nahrál balíček kola do TESTOVÁNÍ 2 — kolo 51 (test v19.11.11 × main, ≥ 50 náhodných) může běžet."
+  ],
+  [
+   "21. 11. 20:28",
+   "Spuštěny dávky PR (připomínky), DOS (DO-N1, NPT-N1–N3), SB (šablony v18/v9). Běží celkem 8 dávek + audit + testovací sezení; vše do integrace, test zafixován na v19.11.11."
+  ],
+  [
+   "21. 11. 20:23",
+   "J. V.: test zafixován na v19.11.11 pro kolo 51 a main — do pondělí jen do integrace. Spuštěny dávky VZD, HN, DS."
+  ],
+  [
+   "21. 11. 20:19",
+   "Kolo 51 čeká na nahrání balíčku kola do TESTOVÁNÍ 2. Návrh víkendového plánu (do 24. 11. ráno) předložen J. V."
+  ],
+  [
+   "21. 11. 20:17",
+   "Audit přerušen 19. 11. limitem využití (4/10 čoček) — znovu spuštěn po čočkách. Testovací sezení: souhrn zkoušek 19. 11.; porovnání cen PG+D3 359/359 SHODA; schváleno kolo 51 (test v19.11.11 × main, nová náhodná sada ≥ 50) — balíček KNG_KOLO_BALICEK_K49 na Disku."
+  ],
+  [
+   "20. 11. 08:56",
+   "Kontrola záloh engscalc: OK — nejnovější otisk_main_2026-11-19_0300.json.gz (57,1 MB, předchozí 55,1 MB), stáří 1 den."
+  ],
+  [
+   "19. 11. 23:00",
+   "Zkoušky PG (31/5 — vše jedna vada PG-N1: náhled podkladů dvojí řádek NENÍ) a D3 (✅, D3-N1 objednávka přesahuje 2 strany, D3-N2 lišta kontrol) hotové. Založena dávka OP1 na PG-N1, #682, D3-N1, D3-N2."
+  ],
+  [
+   "19. 11. 22:46",
+   "PG (v19.11.10) + D3 (v19.11.11) na testu (cda289e; kolo VŠE ZELENÉ 495/0, 401/0, SHODA). Zkoušky ON ✅ a NP ✅ (nálezy NP-N1 #690, NPT-N2–N4 #691, #682 potvrzen). Spuštěn noční audit Fable 5.2."
+  ],
+  [
+   "19. 11. 18:18",
+   "ON (v19.11.8) a NP (v19.11.9) na testu (0925de8; kolo VŠE ZELENÉ 488/0, 395/0, 9/9, SHODA). Roadmapa: #678 D8 odpovědi uzavřeny, #683 D8-I1. PG (v19.11.10) a D3 (v19.11.11) sloučeny lokálně, kolo běží. Zkoušky ON+NP zadány testovacímu sezení."
+  ],
+  [
+   "19. 11. 17:49",
+   "D3 hotová: Objednávka / Smlouva PROJ podle vzoru, pole Číslo zakázky, jen z odeslané CN; kolo VŠE ZELENÉ, mutace [D3] 12/12. Pořadí slučování: ON+NP (kolo běží) → PG → D3."
+  ],
+  [
+   "19. 11. 17:48",
+   "Zkouška D8 na testu ✅ (STAV_TEST_D8, bez vady; info D8-I1: nabídka a krycí list rozhodují o „nabízí studii“ jinak u studie vyřazené s cenou 0 — i na main). PG hotová (60255f5, kolo zelené), sloučí se po ON+NP. Kolo ON+NP běží."
+  ],
+  [
+   "19. 11. 17:44",
+   "J. V. odpověděl D8 (#678): vše ponechat — povolení bez rezerv, bez IČ DPS z ručního předpokladu povolení, termíny po tisku SoD zamčené, staré prodané zakázky se nedopočítávají. #678 uzavřu při příštím sloučení."
+  ],
+  [
+   "19. 11. 17:32",
+   "D8 sloučena (v19.11.7, 3dbd88e) + oprava test_354 (regrese DO jen v popisku D4, cena beze změny). Zkouška DO: 59 OK / 1 nález DO-N1 (#680, návrh do číselníku u příplatku plechů správce nevidí). ON (v19.11.8) a NP (v19.11.9) sloučeny lokálně, běží kolo."
+  ],
+  [
+   "19. 11. 16:23",
+   "J. V.: odpovědi D3 (plný rozsah, pole Číslo zakázky, objednávka až z vytištěné CN, obě tlačítka) předány dávce D3; poradce Fable archivován (jeho otázky vyřešeny D3). Naplánován noční bezpečnostní audit Fable 5.2 na 22:43."
+  ],
+  [
+   "19. 11. 16:16",
+   "J. V. potvrdil souhlas v TESTOVÁNÍ 2 — běží zkouška DO. Archivována sezení DO (sloučeno) a TESTOVÁNÍ (předávka převzata)."
+  ],
+  [
+   "19. 11. 16:16",
+   "J. V.: vzhled Wordu dostane Kompletní náhled podkladů, online editor tisku nabídky zůstane. Založena dávka NP (session_018mwHQJx12rEe8cPuPpwGY7)."
+  ],
+  [
+   "19. 11. 16:02",
+   "Testovací sezení na 73 % kontextu předalo práci (claude/testovani 57c8070) — založeno TESTOVÁNÍ 2, čeká na potvrzení souhlasu J. V., pak zkouška DO."
+  ],
+  [
+   "19. 11. 16:01",
+   "DO sloučena do integrace a testu (v19.11.6, 6092af3, roadmapa #675): kolo VŠE ZELENÉ, porovnání jen očekávané rozdíly textu. Test nasazen; zkouška zadána testovacímu sezení. Pro J. V.: manuál výpočtu 4. vydání nese starý text „bez — dodá stavba“ (oprava s nejbližším vydáním)."
+  ],
+  [
+   "19. 11. 15:16",
+   "Návrh náhled × Word zveřejněn (artefakt MdjjJ1…, snímky testovacího sezení e819978). Nález: náhled podkladů neukazuje slevu."
+  ],
+  [
+   "19. 11. 15:12",
+   "Testovací sezení: číslování stránek — chyba je v šabloně CN OCK v9–v17 (pevná „1“ v textovém poli záhlaví), ne v generátoru; CN PROJ, SoD a plná moc mají pole PAGE v pořádku. Dávce PG zadán krok šablony v18 + upozornění v kontrole šablon."
+  ],
+  [
+   "19. 11. 15:11",
+   "J. V.: D3 vzor nahrán, D8 lhůty do Nastavení (text z nich), DALŠÍ UJEDNÁNÍ i v PROJ, tlačítka tisku OCK přeskládat, náhled podkladů = vzhled Wordu nejdřív návrh. Založeny dávky PG, D8, D3; testovací sezení: snímky náhled × Word."
+  ],
+  [
+   "19. 11. 15:04",
+   "Klikací návrh připomínek ve skutečném vzhledu aplikace (artefakt Tp8f4…). Testovací sezení dostalo diagnostiku číslování stránek ve všech šablonách (hlášení J. V. z tisku CN). D3/D8 odpovědi načteny, 2 doplňující otázky."
+  ],
+  [
+   "19. 11. 14:39",
+   "Dotazy obchodu: J. V. odpověděl D1 (ano), D2 (předvyplnit 0, přejmenovat na „bez opláštění“), D4 (pod sebe + MATERIÁL), D5 (podle návrhu), D6 (ano), D7 (adresa hlavní). Založena dávka DO (session_018mwHQFzvKfwWtzVuAfkHbE). V artefaktu zůstaly jen D3 a D8."
+  ],
+  [
+   "19. 11. 14:27",
+   "J. V.: překlopení test → main až 20. 11. — bod s postupem v „Čeká na vás“."
+  ],
+  [
+   "19. 11. 14:25",
+   "Zkouška VZ-F2 na v19.11.5 ✅: IČO bez obchvatů, zmrazení po SoD, KL PROJ, regrese 1 zákazník shodná, plná moc s číslem, #671 ceník. VZF2-N1: „Za zhotovitele jedná“ je společný údaj zakázky — J. V.: ano, společný (doplnit popisek u pole, #674). TEST sada 320."
+  ],
+  [
+   "19. 11. 14:19",
+   "J. V.: „kdo je online“ jen pro administrátora → založena dávka ON (session_018mwHQGdyGnMTrvX1BjDJvE). Připomínky z aplikace: J. V. chce, aby je zpracovávala koordinace jako frontu oprav — návrh s maketami publikován k odsouhlasení."
+  ],
+  [
+   "19. 11. 14:03",
+   "J. V. dal testovacímu sezení TRVALÝ souhlas se zápisem na test u všech zkoušek zadaných koordinací (do odvolání; main jen čtení, Pipedrive jen simulátor / deal TEST). Zkouška VZ-F2 běží. Zápis do ROZHODNUTI_LOG převezmu z claude/testovani."
+  ],
+  [
+   "19. 11. 14:02",
+   "VZ-F2 (v19.11.4, 8245512) a #671 (v19.11.5, 042fcbc) sloučeny do integrace a testu, nasazeno. Roadmapa #660–#663, #671, #672 hotovo; #673–#674 zapsány. Sezení VZ-F2 a R-K50N1 archivována. Zadána zkouška VZ-F2 testovacímu sezení."
+  ],
+  [
+   "19. 11. 13:18",
+   "Revize VZ-F2: SLOUČIT (~70 sond na serveru, regrese zámku ani únik nenalezeny). Drobnosti do roadmapy: #673 suchý běh Pipedrive ukazuje ruční pole dalšího zákazníka (opravit před ostrým zápisem), #674 drobnosti (pojistka plné moci, IČO s nulami, hláška, hlavička po CN). VZ-F2 přečíslováno v19.11.4, sloučeno lokálně, kolo běží."
+  ],
+  [
+   "19. 11. 13:10",
+   "VZ-F2 hotovo (1c2b632): navíc odhalen a opraven únik — zmocnitel zapsaný u dalšího zákazníka v KL PROJ končil v plné moci řídícího. Revize Fable běží."
+  ],
+  [
+   "19. 11. 13:07",
+   "Cílené kolo po opravě K50-N1 ✅ (dodatek STAV_KOLO50, d437b05): zahraniční úlohy v18.11.2 × v19.11.3 47/47, fuzz 78/78, test × main jen K40-N1; zamčené drží cenu, rozpracované se opraví přepočtem."
+  ],
+  [
+   "19. 11. 13:00",
+   "R-K50N1 v testu (a018828, v19.11.3, nasazeno): revize Fable SLOUČIT; #670 hotovo, #671 drobnosti ceníku zadány téže dávce. Testovací sezení pouští cílené kolo nad zahraniční řadou."
+  ],
+  [
+   "19. 11. 12:57",
+   "R-K50N1 hotovo (0361055): oprava v jednom místě (cenikZahrSVychozimi), pevná sada porovnání rozšířena o zahraniční statiku opláštění; kolo zelené. Běží krátká revize Fable."
+  ],
+  [
+   "19. 11. 12:25",
+   "Kolo 50 hotové: T×Mt 290/358 (50 K40-N1, 20 K50-N1, nevysvětleno 0), Mt×M 358/358, fuzz jen K50-N1, Word/zámek 121/124 + 3 zábrany, VS 40/40, VZ únik 0 (3× K49-N2 nízká trvá), sady 384/0/1. Jediný nový nález K50-N1 → oprava R-K50N1 běží. Protokol xlsx poslán J. V."
+  ],
+  [
+   "19. 11. 11:47",
+   "KOLO 50 — K50-N1 (vysoká, cena): od SP v19.11.1 počítá test u zahraniční řady ceníku statiku opláštění českou sazbou (20 kalkulací K28-Z0x, ~21 % ceny položky; main nemá). Porovnání S3 to nezachytilo. Založena rychlá oprava R-K50N1 (session_018mwHQFH2AMEAFi765xVJvr)."
+  ],
+  [
+   "19. 11. 11:36",
+   "Kokpit: ze sezení vyřazeny archivované C9 a odložené Zefektivnění (#628 ve vlně F); PORADCE čeká na odpovědi D3."
+  ],
+  [
+   "19. 11. 11:31",
+   "TESTOVÁNÍ: zkouška T1 na v19.11.2 hotová (STAV_TEST_T1_2026-11-19.md, 3e98b82) — 7/8 ✅, bod 5 částečně (obchodník na neprodané + server 403 neověřeno; serverový test 403 je v sadě dávky). TEST sada 318. Spuštěno kolo 50 test × main (procedura kola CN, zadání J. V.)."
+  ],
+  [
+   "19. 11. 11:28",
+   "J. V.: meze okna main × test schváleny. Založena dávka VZ-F2 (session_018mwHQHv5uYxQM5vTjkGp3i, claude/vz-f2 nad a3fad44): #660, #663, #661, #662 + VZF1-I1."
+  ],
+  [
+   "19. 11. 11:25",
+   "Kokpit: nové okno „main × test“ (rozdíl verzí, commitů, dní od nasazení main, opravy ceny jen v testu) s mezemi zelená/oranžová/červená; přepočítává se z gitu (rozdil_main.py) při každé aktualizaci. Teď červená: 26 verzí, 8 dní, #614 čeká 7 dní."
+  ],
+  [
+   "19. 11. 11:23",
+   "J. V.: nasazení test → main později (main v11.11.1, test v19.11.2, 27 verzí / 304 commitů)."
+  ],
+  [
+   "19. 11. 11:22",
+   "T1 sloučeno do integrace a testu (a3fad44, v19.11.2, nasazeno): kolo VŠE ZELENÉ, SHODA 353/353; #669 hotovo. Se sloučením: skill testovaci-procedura-kng v repu (.claude/skills), CLAUDE.md zápis na test, šablona kokpitu s ikonami. Sezení T1 archivováno. Spuštěna zkouška T1 testovacím sezením."
+  ],
+  [
+   "19. 11. 11:18",
+   "TESTOVÁNÍ (main, jen čtení): sodProj v4 = soubor jako na testu ✅; plná moc main v1 (14. 8., 19 344 B) × test v2 (18. 11., 19 343 B z Disku) — liší se o 1 bajt, obě z 14. 8.; při nasazení do main zveřejnit plnou moc i SoD realizace v6 jako na testu."
+  ],
+  [
+   "19. 11. 11:18",
+   "B0 hotovo: na main zveřejněna SoD projekce v4 (18. 11.), plná moc v1, nabídka PROJ v6 (snímek J. V.)."
+  ],
+  [
+   "19. 11. 11:17",
+   "GD smlouva #578 a Zefektivnění programu #628 přesunuty z kokpitu do roadmapy (vlna F, odloženo; 6ae5c5a)."
+  ],
+  [
+   "19. 11. 11:11",
+   "Kokpit: dlaždice Integrace a Integrace VZ odstraněny (J. V.); Sady + mutace podle kola v19.11.1."
+  ],
+  [
+   "19. 11. 11:10",
+   "J. V.: Apps Script kopie záloh dnes ne — odloženo na konec seznamu (nad Drobnosti)."
+  ],
+  [
+   "19. 11. 11:09",
+   "J. V.: řízení vývoje (nový CLAUDE.md) za něj OK → hotovo."
+  ],
+  [
+   "19. 11. 11:08",
+   "Apps Script kopie záloh: zjištěno, že projekt na script.google.com nikdy nevznikl; J. V. chce nastavit pro main i test — postup poslán."
+  ],
+  [
+   "19. 11. 10:49",
+   "J. V.: token Pipedrive na testengscalc vložen; zkušební zápis na dealu TEST čeká na integrátora (API sezení). Prompt pro zavedení ikon stavu v jiném koordinačním sezení poslán J. V."
+  ],
+  [
+   "19. 11. 10:47",
+   "J. V. smazal starý skill testovaci-procedura-kng v účtu; nový jde do repa .claude/skills/testovaci-procedura-kng/ se sloučením T1."
+  ],
+  [
+   "19. 11. 10:46",
+   "TESTOVÁNÍ: zkouška VZ-F1 na testu v19.11.1 hotová — vše ✅ (STAV_TEST_VZF1_2026-11-19.md, 8f1fef5). Úklid 9801/9802 nebyl potřeba. C7 SoD DE ✅. Nový nález VZF1-I1: soubor plné moci u OPR zakázek bez čísla zakázky. TEST sada 317 (+TEST VZ – F1 9811)."
+  ],
+  [
+   "19. 11. 10:44",
+   "Kokpit: „Čeká na vás“ má ikonu stavu (K vyřízení / Rozpracováno / Hotovo); hotové položky se samy přesouvají do sbaleného „Hotovo“. B4 obnova TEST sady → hotovo (316 = základ)."
+  ],
+  [
+   "19. 11. 10:41",
+   "Skill testovací procedury přepsán podle osnovy S7 (stupně kol, main-před × main-po, STAV v podklady/kola, evidence, zápis na test jen testovací sezení se souhlasem J. V.) a poslán J. V. k nahrání. Bod TEST sada (C5) zrušen — 315/316 je nový základ (#618), obnova se nedělá."
+  ],
+  [
+   "19. 11. 10:39",
+   "J. V. potvrdil plný zápis na test přímo v okně TESTOVÁNÍ → zkouška VZ-F1 běží. #652 uzavřeno: záruka v nabídce podle krycího listu, kód beze změny, 6. řádek ve Firmě na main zadávat netřeba."
+  ],
+  [
+   "19. 11. 10:37",
+   "TESTOVÁNÍ: plný zápis na test zatím nepotvrzen přímo v jeho okně → VZ-F1 nespuštěno, harness připraven."
+  ],
+  [
+   "19. 11. 10:37",
+   "J. V.: testovací sezení smí zapisovat do testu v plném rozsahu (main jen čtení, Pipedrive jen simulátor / deal TEST) → spuštěna zkouška VZ-F1 + úklid + C7 SoD DE. Sezení SP archivováno."
+  ],
+  [
+   "19. 11. 10:36",
+   "SP sloučeno do integrace a testu (9a0a386, v19.11.1, nasazeno): kolo VŠE ZELENÉ, SHODA 353/353; #667 hotovo, #668 rozhodnuto. J. V. k R3: administrátor smí cokoliv (bez zdroje zamknout může) — beze změny. Zkouška VZ-F1 testovacím sezením zatím NEPROBĚHLA (čeká na potvrzení J. V. v okně TESTOVÁNÍ)."
+  ],
+  [
+   "19. 11. 09:56",
+   "SP dorevize opravy hotové (efeed5b: R1 klon, R2 hláška, R4 zdroj); přečíslováno #667/#668, v19.11.1, sloučeno lokálně 9a0a386, kolo běží. Dorevize T1: SLOUČIT PO OPRAVĚ — N6 bez IČ organizace v Pipedrive vyjde „nesedí“ a do dealu jde nepravdivý řádek; N7–N10 drobné → vráceno T1."
+  ],
+  [
+   "19. 11. 08:58",
+   "Dorevize SP: SLOUČIT PO OPRAVĚ — R1 klon zamčené varianty → zámek 403, R2 nesrozumitelná hláška bez zdroje, R4 zdroj „.“; vráceno SP. R3 (admin zamkne bez zdroje) k rozhodnutí J. V. Kolo nad lokálním sloučením SP: 1 pád overit_zobrazeni (samostatně 159/0 — zátěž), znovu po opravách. T1 opravy hotové (eae28bb) → dorevize Fable běží."
+  ],
+  [
+   "19. 11. 08:58",
+   "Záloha main OK: otisk_main_2026-11-18_0300.json.gz (55,1 MB, ≥ předchozí 54,7 MB, stáří 1 den)."
+  ],
+  [
+   "18. 11. 17:37",
+   "SP opravy hotové (ab6b29c): N1 prázdná buňka maže záznam, N2 kopie záznamu ruční ceny při importu, N4 volba výchozí, N3 ruční cena bez zdroje nejde potvrdit → schválení. Přečíslováno #667/#668, v18.11.10, sloučeno lokálně (b247055); běží dorevize Fable a kolo."
+  ],
+  [
+   "18. 11. 16:51",
+   "T1: integrace d8e4fc1 sloučena (8c5f2cb), kolo VŠE ZELENÉ, SHODA 353/353; opravy z revize (N1–N5 + rozhodnutí J. V.) má v poště. Id #664 koliduje s UE → přečísluji při slučování."
+  ],
+  [
+   "18. 11. 16:51",
+   "UE sloučeno do integrace a testu (82cbd72, v18.11.9, nasazeno): kolo zelené po zkrácení PREDAVKA (statické 9/9), SHODA 353/353; #664 hotovo, #665 zmrazit „Vypracoval“ (úkol), #666 cena z nabídky lakovny. Roadmapa artefakt aktualizován. TESTOVÁNÍ: zkouška VZ-F1 čeká na souhlas J. V. v jeho okně."
+  ],
+  [
+   "18. 11. 16:42",
+   "J. V.: testy dělá testovací sezení → zadána zkouška VZ-F1 na testu + úklid zástupců ze zkoušky + C7 tisk SoD DE. Sezení UE archivováno (sloučení přebrala koordinace, kolo běží). Roadmapa se aktualizuje se sloučením UE."
+  ],
+  [
+   "18. 11. 16:27",
+   "Revize T1: SLOUČIT PO OPRAVĚ (N1 klient × server 409 při současné změně ukazatele a řídícího, N2 starý klient 409, N3 org. dealu odhadem, N4/N5 drobné). J. V.: potvrzení jen při změně řídícího zákazníka, práva autor + admin, ukládat skutečnou organizaci dealu. Vráceno dávce T1."
+  ],
+  [
+   "18. 11. 16:10",
+   "VZ-F1 sloučeno do integrace a testu (d8e4fc1, v18.11.8, nasazeno): kolo VŠE ZELENÉ, SHODA 353/353; #653–#659 hotovo, #651 hotovo, nové #660–#663 (VZ-F2). Sezení VZ-F1 archivováno. T1 dostala SHA. UE přečíslováno (#664/#665, v18.11.9), kolo běží."
+  ],
+  [
+   "18. 11. 16:07",
+   "T1 hotovo (29939e8, nad 2856345; evidence #645 koliduje s NS → přečíslovat): revize Fable běží. 5 předpokladů autora k potvrzení J. V. předložím s verdiktem."
+  ],
+  [
+   "18. 11. 15:52",
+   "Revize SP: SLOUČIT PO OPRAVĚ (N1 prázdná buňka = nula, N2 migrace bez záznamu ruční ceny → 403 při zámku, N4 nejde zpět na výchozí). J. V. k N3: ruční cena / nula z nabídky jen s vyplněným zdrojem, jinak schválení. Vráceno dávce SP. Audit: A2–B1 ponechat, B2 lakování samostatnou dávkou."
+  ],
+  [
+   "18. 11. 15:43",
+   "Kolo 49 úplné (K49-I7 ✅, zakázka TEST K49, sada 316; I6 doplněn: CN EN „Shaft 1“ ale „Šachta 2“, SoD EN/DE „Šachta“). SP hotovo → revize Fable běží. UE hotovo. J. V.: zmrazit „Vypracoval“ do snímku zámku (ano); audit SP: A2–B1 ponechat, B2 cena z nabídky lakovny přidat."
+  ],
+  [
+   "18. 11. 15:41",
+   "Revize poradce VZ-F1: SLOUČIT (N3 správně, žádná zbylá cesta úniku; test_vz_unik 174/0). Do VZ-F2: obchvat kontroly IČO (střední), smíšená obrazovka KL PROJ, test v prohlížeči, zmrazení zástupců dalšího zákazníka po jeho SoD (J. V.: ano, další dávkou). Čeká se na kolo nad sloučením."
+  ],
+  [
+   "18. 11. 15:31",
+   "J. V.: testovací sezení smí zapisovat na test (main dál jen čtení) → spuštěno K49-I7 #651: zakázka TEST K49 – víc šachet EUR, SoD × nabídka"
+  ],
+  [
+   "18. 11. 15:30",
+   "VZ-F1 hotovo (aca9e31): přečíslováno na #653–#659 a v18.11.8 (kolize s #646–#652 kola 49), sloučeno s integrací lokálně (795d571); běží revize poradce Fable a kolo --bez-mutaci. K rozhodnutí: zmrazit zástupce dalšího zákazníka po jeho SoD (doporučení dávky: ano, další dávka)."
+  ],
+  [
+   "18. 11. 15:17",
+   "TESTOVÁNÍ K49-I5: FR 6. řádek na testu OK (4 jazyky × 6 řádků); v nabídce se ale neobjeví — kód větu o záruce nahradí „Záruka: 60 měsíců“ z krycího listu (záměr). #652 snížena na nízkou."
+  ],
+  [
+   "18. 11. 15:17",
+   "Roadmapa aktualizována (fcdec38 v integraci i testu, artefakt v13): #618 a #632 hotovo, #614 čeká jen na pokyn do main; nové #646 harness overit_sod, #647 sada porovnání (přepnutí typu šachty), #648 „Šachta N“ v EN, #649/#650 texty správy šablon, #651 SoD víc šachet + sleva EUR (čeká na souhlas se zápisem), #652 6. řádek termínů na main"
+  ],
+  [
+   "18. 11. 15:15",
+   "J. V. doplnil na testu FR 6. řádek termínů (5 let záruka) → testovací sezení ověřuje čtením (4 jazyky × 6 řádků, náhled CN FR)"
+  ],
+  [
+   "18. 11. 15:13",
+   "J. V. (K49-I5): 6. řádek „5 let záruka“ ponechat, doplnit FR; FR znění připraveno, zadá J. V. na testu"
+  ],
+  [
+   "18. 11. 15:06",
+   "TESTOVÁNÍ: C7+NS na testu v18.11.7 ověřeno čtením — správa šablon pod přepínačem OCK|PROJ, tlačítko výroby z češtiny pryč. Drobnosti: K49-I8 zastaralá úvodní věta „Česká šablona je zdroj…“, K49-I9 popisek „chybí — tiskne se česky“ u SoD projekce EN/DE/FR neodpovídá zábraně. K49-I5: čeká se na text 6. řádku termínů."
+  ],
+  [
+   "18. 11. 14:55",
+   "C7+NS sloučeno do integrace a testu (c559baa + PREHLED a755d89, v18.11.7, nasazeno): #615 uzavřeno, #645; kolo dávky VŠE ZELENÉ, porovnání sestavení 353/353 SHODA. Sezení C7 archivováno. Kolo 49: porovnání výpočtů v UI 22 zakázek/24 variant — ceny a řádky shodné (rozdíl jen popis skla VSG). K49-I7 testovací sezení správně odmítlo zapsat bez souhlasu J. V."
+  ],
+  [
+   "18. 11. 14:43",
+   "Kolo 49 (claude/testovani 829c484): main přihlášen; #632 ceník main v37 × test v11 shodný kromě 10 nulových mustek* (#625) a 1 popisu skla; firma liší jen kapTerminy (test 6. řádek, K49-I5 → J. V.); plná moc OK (tečky žluté, firma vyplněna); SoD v6 OK (4 jazyky, žluté jen tečky); L3 1 šachta OK, víc šachet/sleva EUR → nová zakázka TEST K49; overit_sod 5/51 = harness; K49-I6 „Šachta N“ česky v EN CN"
+  ],
+  [
+   "18. 11. 14:36",
+   "J. V.: SoD realizace v6 (4 jazyky, 2. vydání) nahrána na test → sezení SL archivováno; testovací sezení ověří generování v6 (žluté jen tečky, jazyky, sleva/EUR)"
+  ],
+  [
+   "18. 11. 14:34",
+   "Sezení SL #589 obnoveno z archivu (J. V. stáhne šablony SoD realizace v6, 2. vydání); C9 archivováno. Pravidlo J. V.: sezení s vytvořenými dokumenty se archivuje až po potvrzení, že dokumenty byly použity."
+  ],
+  [
+   "18. 11. 14:31",
+   "J. V.: šablona plné moci nahrána a zveřejněna na testu → testovací sezení ověřuje (K49-I3: generování bez uložení, overit_sod body 4–5)"
+  ],
+  [
+   "18. 11. 14:29",
+   "Šablona plné moci dohledána na Disku (Output documents/Sablona_PLNA_MOC.docx, 14. 8., symboly {{PM_*}}/{{FIRMA_*}}); J. V. ji nahraje a zveřejní na testu"
+  ],
+  [
+   "18. 11. 14:27",
+   "TESTOVÁNÍ: #615 (K48-N1) na testu ověřeno — SoD ze 3 TEST zakázek CZ/EN/DE/FR (šablony sod_xx v2), česky jen jména/adresa/(IČ)/(DIČ), žádný nevyplněný symbol; bez uložení (claude/testovani 2535f5e). Uzavření #615 udělá dávka C7+NS."
+  ],
+  [
+   "18. 11. 14:27",
+   "J. V.: přístup na main opraven → testovací sezení zkouší přihlášení znovu; #618: 315 TEST zakázek je správný stav (nový základ), dorovnání C8 se nedělá"
+  ],
+  [
+   "18. 11. 14:26",
+   "Kolo 49 průběžně (claude/testovani 853bb39, STAV_KOLO49.md): main×test jen očekávané rozdíly (346/353 jen nahled-en, ceny shodné); K40-N1 test 75/0 vs main 47/28 jak má; overit_sod 5/51 = zastaralý harness (v1 očekávání, tečky od C3), ne vada; SoD v5 DE/EN/FR přeložené; na testu chybí zveřejněná plná moc (K49-I3). #632 čeká na přístup na main."
+  ],
+  [
+   "18. 11. 14:24",
+   "TESTOVÁNÍ kroky 1–3: proměnné KNG_* všechny existují; test přihlášen (Administrátor, Přehled 481 řádků); main přihlášení NEPROŠLO (špatný e-mail/heslo, 2 pokusy, nic nezapsáno); #618: 315 TEST zakázek místo 216, bez zdvojení, neobnovováno; TEST VZ akce 2. Pokračuje kolo 49 bez main."
+  ],
+  [
+   "18. 11. 14:49",
+   "Testovací sezení: hooky a Playwright zprovozněny, testengscalc odpovídá (v18.11.5); kontrola oprávnění blokuje kontrolu proměnných KNG_*, curl na ostrý web a přihlášení — čeká na potvrzení J. V. přímo v sezení; zatím žádný úkol z fronty nespuštěn"
+  ],
+  [
+   "18. 11. 14:39",
+   "J. V. zadal přístupy do prostředí kalkulator-testovani → testovací sezení restartováno (archiv + obnova kvůli načtení proměnných); úkol: zkouška přihlášení test a main, počet TEST zakázek, pak kolo 49"
+  ],
+  [
+   "18. 11. 14:28",
+   "J. V. schválil maketu T1 (řídící zákazník jen při 2+ zákaznících, řídící zákazník má vždy řídící variantu) → maketa uložena do podklady/T1_MAKETA_KALKULATOR.html (integrace 2856345), spuštěna dávka T1 (claude/vz-t1)"
+  ],
+  [
+   "18. 11. 14:24",
+   "J. V.: v Nastavení → Uživatelé nejde upravit existující účet → spuštěna UE. T1: J. V. potvrdil, že řídící zákazník jen při 2+ zákaznících (počítáno, zapíše se do zadání)"
+  ],
+  [
+   "18. 11. 14:14",
+   "Kontrola oprav SL (Fable): SLOUČIT → SL sloučena do integrace a testu v18.11.6 (41bbe99, nasazení ověřeno, PREHLED obnoven). 36 variant v4/v5/v6 × CZ/EN/DE/FR: žluté jen tečky, nabídky CN bajtově beze změny. J. V. může nahrát šablony v6 (2. vydání) do testu"
+  ],
+  [
+   "18. 11. 13:59",
+   "E-mail J. Laudy 18. 11. (statika opláštění: měnit cenu nebo vyjmout) — potvrzeno v kódu: obě statiky sdílí sazbu C.statikaKc a statika opláštění vzniká automaticky. Spuštěna SP (zaškrtávací, výchozí zaškrtnuto = dnešní ceny; vlastní sazba; audit všech položek se sdílenou cenou). T1: připravuji maketu ve vzhledu kalkulátoru"
+  ],
+  [
+   "18. 11. 13:54",
+   "Zkouška VZ (35 bodů) od J. V. uložena do podklady/kola/ (.gitignore pouští podklady/kola/STAV_*). Nálezy: N3 vysoká (zástupci dalšího zákazníka se zapíší řídícímu → v jeho SoD), N1 duplicitní IČO, N2, N4, N5 (plná moc: J. V. jen řídící; šablona plné moci v testu bez symbolů). Spuštěna VZ-F1. Založeno prostředí kalkulator-testovani a testovací sezení (main jen čtení). T1 návrh v artefaktu"
+  ],
+  [
+   "18. 11. 13:17",
+   "S6+S8 #613 → integrace a test v18.11.5 (ec5bbac, nasazení ověřeno): roadmap.json jako jediná evidence (55 živých položek, staré značky jako aliasy, C8 doplněn k #618), PREHLED.md (main v11.11.1, v testu navíc 20 položek, 1 vada ceny #614), NOVINKY. Nově #644: test_vz_unik občas selže (1× z 19), samostatně zelený"
+  ],
+  [
+   "18. 11. 13:07",
+   "Odpovědi J. V. na B1–B7 (artefakt + dialog): B1 SoD v5 DE/EN nahráno; tlačítko „vyrobit z české verze“ zrušit u VŠECH šablon + kontrola jazyka. B2 sloučení test → main zatím ne. B3 víc šachet na main vypnuto, ruční zkouška proběhla. B4 prověřit stav TEST sady. B5 SoD projekce v4 v main nahráno. B6 ověří kolo 49. B7 zatím nevím. Spuštěna C7+NS (pojistka jazyka + přesun sekce šablon v Nastavení mezi OCK/PROJ a platební podmínky)"
+  ],
+  [
+   "18. 11. 12:55",
+   "J. V.: ruční zkouška VZ (bod 1) funguje. Vydán prompt pro kompletní zkoušku VZ na testu (35 bodů: VYP regrese, přidání, varianty, tisk s kanárky, zámek, odstranění, výměna řídícího, Prodáno, Pipedrive vč. T1, Přehled, víc šachet, vypnutí)"
+  ],
+  [
+   "18. 11. 12:40",
+   "Dorevize SL: SLOUČIT PO OPRAVĚ — M1 v šablonách v6 EN/DE/FR zůstává žlutý i popisek a tabulátory (13 z 19 žlutých běhů), M2 test to nechytil, M3 pořadí highlight; L3 ověřen na 1200 zakázkách (součet = cena díla, EUR bez slevy bez řádku). Posláno SL"
+  ],
+  [
+   "18. 11. 12:17",
+   "SL opravy L1–L6 hotové (f8cee3e, v18.11.5, mutace 20/20; žluté jsou nově jen tečky „……“, i u SoD projekce a plné moci, kde dřív svítil i pevný text) → dorevize poradce. overit_sod.mjs padá i na čisté integraci (stará očekávání před tečkami) — kandidát na samostatnou opravu"
+  ],
+  [
+   "18. 11. 11:36",
+   "S7 hotová → integrace a test v18.11.4 (9bd6dc8, fast-forward, nasazení ověřeno): CLAUDE.md 10,3 kB podle schváleného textu, PREDAVKA 9,4 kB (archiv 557 kB beze ztráty v podklady/predavky/), ROZHODNUTI_LOG, kontrola podkladů ve staticke, release_odkaz jen pro main. Spuštěna S6+S8"
+  ],
+  [
+   "18. 11. 11:09",
+   "Revize SL (Fable): SLOUČIT PO OPRAVĚ — L1 plně vyplněná smlouva zůstane celá žlutá (vysoká), L2 smíšený běh ztratí žlutou u teček, L3 EUR „Rounding € 1“ (J. V.: šachty počítat jako nabídka), L4 znaménko, L5 dotisk; posláno SL"
+  ],
+  [
+   "18. 11. 10:58",
+   "SL hotová (claude/sl-sod-sleva d0f9af9): #589 řádek slevy v rozpisu šachet SoD, #609 SoD realizace v6 se žlutými tečkami + sejmutí podbarvení vyplněných symbolů (i SoD projekce a plná moc), #610 kontrola Chybí / Nepovinné; kolo zelené, mutace 16/16 → revize poradce (Fable)"
+  ],
+  [
+   "18. 11. 10:57",
+   "S3 hotová (nástroj porovnej_sestaveni, 353 kalkulací za ~11 s, kolo zelené vč. porovnání 353/353) → integrace a test v18.11.3 (fast-forward, nasazení ověřeno). Ukázka main × test: rozdíl jen v online náhledu EN nabídky (346, C1 #582); ceny statických kalkulací shodné — K40-N1 se projevuje až při přepnutí v obrazovce, to sada nezachytí"
+  ],
+  [
+   "18. 11. 10:58",
+   "R-K40N1 zastavena a archivována; větev claude/rychla-k40n1 nebyla pushnuta (nic se neztrácí, oprava je v testu). Zjištění pro informaci: v main × oprava se liší jen přepnutí s čelním sklem (dokumenty 1019/1019 shodné); u víc šachet main jinak importuje otevřenou variantu se sirotkem boků šachty 2+ — v testu opraveno (K40a), pro ověření main × test"
+  ],
+  [
+   "18. 11. 10:54",
+   "J. V.: rychlá cesta jde do TESTU, ne do main (rozdíly main × test ověřuje sám) → R-K40N1 zastavena (K40-N1 už v testu); S7 a S3 dostaly upřesnění. Kolegu administrátora jmenuje J. V. později. Automat smí číst z testovacího webu"
+  ],
+  [
+   "18. 11. 10:46",
+   "Návrh režie zpřehledněn s poradcem → stránka „Řízení vývoje a testování“ (co od J. V., cesty oprav, 3 stupně testů, kdo rozhoduje, zavádění S1–S8)"
+  ],
+  [
+   "18. 11. 10:44",
+   "Kolo --bez-mutaci nad v18.11.2 (5e21f89, v testu) doběhlo: VŠE ZELENÉ — sady 464/0/7 (poprvé i s Playwrightem), hodiny +400 dní 376/0/1, statické 6/6"
+  ],
+  [
+   "18. 11. 10:19",
+   "Na pokyn J. V. integrace v18.11.2 (5e21f89: C9 + víc zákazníků) → test, nasazení ověřeno /api/zdravi. Kolo v době pushe: sady 464/0 (7 přeskočeno, vč. prohlížečových), zbývaly serverové sady, hodiny a statické. Tag podle nového pravidla jen pro main — release odkaz se nevyrábí"
+  ],
+  [
+   "18. 11. 10:19",
+   "J. V.: návrh testování/režie je chaotický → poradce (Fable) ho zpřehledňuje; výsledkem bude přehledná stránka s tokem oprav, stupni testů a tím, co je potřeba od J. V."
+  ],
+  [
+   "18. 11. 10:11",
+   "Režie vývoje: návrh NAVRH_REZIE_2026-11-18.md (repo claude/navrh-rezie e6c1020 + Disk Testovani); J. V. rozhodl 12 otázek a schválil změny CLAUDE.md. Spuštěny: R-K40N1 (rychlá cesta do main), S7 (CLAUDE.md, PREDAVKA, log), S3 (nástroj porovnání sestavení). S6/S8 (evidence, přehled, NOVINKY) až po S7"
+  ],
+  [
+   "18. 11. 09:53",
+   "C9 #608 sloučena do integrace (v18.11.1) a víc zákazníků (cf53aeb) do integrace (v18.11.2, 5e21f89); běží kolo --bez-mutaci s Playwrightem. Posouzení režie vývoje (prompt J. V. 18. 11.) — analýza běží u podagenta (Fable)"
+  ],
+  [
+   "18. 11. 09:54",
+   "Ověření Pipedrive jen čtením (souhlas J. V.): hledání organizace podle IČO vrací data.items[].item {id, name, custom_fields[]} — shodné se simulátorem; server kandidáty znovu načte a ověří pole IČ. Pozor: jedno IČO našlo 2 organizace (u jedné patrně chybné IČO) — pro VZ by skončilo stavem „vice“"
+  ],
+  [
+   "18. 11. 09:34",
+   "Archivováno 7 hotových sezení (VZ-E2, E3, E4, E5b, E6, poradce VZ revize, poradce VZ návrh). C9 (zastavil 5h limit) a SL (viselo na schválení příkazu) obnoveny; poradce plán (Objednávka PROJ) čeká na odpovědi J. V."
+  ],
+  [
+   "18. 11. 08:57",
+   "Zálohy main: OK — nejnovější otisk_main_2026-11-16_0300 (54,7 MB, 2 dny); nová kopie vznikne po dalším přihlášení administrátora"
+  ],
+  [
+   "18. 11. 02:49",
+   "Dodatečná revize E1 a E5 (Fable): OK u obou; celá VZ E0–E6 zrevidovaná. T1 (poznámka v Pipedrive po výměně řídícího bez prodeje neuvádí nového řídícího) → otázka J. V. v artefaktu dotazů"
+  ],
+  [
+   "18. 11. 02:47",
+   "Revize E6: SLOUČIT → integrace VZ fast-forward 68e5eb8 → cf53aeb (v17.11.2, celá VZ E0–E6, celé kolo s mutacemi zelené). S1 (hledání vždy, štítek jen ZAP) rozhodla koordinace; poradce dodatečně reviduje E1 a E5"
+  ],
+  [
+   "18. 11. 02:44",
+   "VZ-E6 #606 hotová (claude/vz-e6 cf53aeb, v17.11.2): celé kolo ZELENÉ vč. mutací po částech (jádro 1035/1035, server 1613/1613) → revize Fable. Pozorování: kontrola „bez mutace“ v mutace.mjs občas spadne (test_funkce, test_577) — kandidát do roadmapy"
+  ],
+  [
+   "17. 11. 11:02",
+   "E4 R1 opraveno (65/0, mutace 9/9, kolo zelené) → integrace VZ fast-forward 7c80706 → 68e5eb8 (v17.11.1, + E4). Spuštěna závěrečná VZ-E6 #606 nad 68e5eb8"
+  ],
+  [
+   "17. 11. 10:24",
+   "Revize E4: SLOUČIT PO OPRAVĚ — R1 webhook při prázdném IČO na obou stranách doplní novému řídícímu údaje původního; R2 přiznat v B227; posláno E4"
+  ],
+  [
+   "17. 11. 10:21",
+   "VZ-E4 #603 hotová (claude/vz-e4 186c51b, v17.11.1, kolo bez mutací zelené, mutace 27/27 + 8/8, doplňky 1–7 splněny) → revize Fable"
+  ],
+  [
+   "17. 11. 09:01",
+   "Revize E3: SLOUČIT → integrace VZ fast-forward 70153e4 → 7c80706 (v16.11.6, kontrola údajů čistá). Spuštěna VZ-E4 #603 nad 7c80706 s doplňky z revizí (vzPoProdejiPd, prodOciste, výměna řídícího, Z1–Z3, E0 D1)"
+  ],
+  [
+   "17. 11. 08:58",
+   "VZ-E3 #602 hotová (claude/vz-e3 7c80706, v16.11.6, kolo bez mutací zelené, mutace 18/18 + 13/13) → revize Fable"
+  ],
+  [
+   "17. 11. 08:57",
+   "Zálohy main: OK — otisk_main_2026-11-16_0300 (54,7 MB, 1 den, ≥ 90 % předchozí 54,0 MB)"
+  ],
+  [
+   "16. 11. 17:14",
+   "Kolo --bez-mutaci nad integrací VZ 70153e4: VŠE ZELENÉ (prohlížečové harnessy přeskočeny — v kontejneru chybí Playwright)"
+  ],
+  [
+   "16. 11. 16:40",
+   "VZ-E3: V1 a V4 vyřešeny (ruční pole KL za otevřeného zákazníka, hodnotyZakaznika[id], kanárky 33/0); V2, V3 po mutacích; vyzvána ke sloučení integrace VZ 70153e4"
+  ],
+  [
+   "16. 11. 16:44",
+   "Dorevize E5b SLOUČIT → integrace VZ 70153e4 (v16.11.5, + E5b; testy VZ zelené, kontrola údajů čistá); běží kolo bez mutací. Pro E4: prodOciste musí propustit prodano.zakaznik a volat vzPoProdejiPd"
+  ],
+  [
+   "16. 11. 16:35",
+   "VZ-E5b opravy P1–P5 hotové (claude/vz-e5b dff6454, 47/0, mutace 26/26, kolo zelené) → dorevize Fable"
+  ],
+  [
+   "16. 11. 16:39",
+   "Artefakt dotazů: přidán D8 — automatický výpočet termínů krycího listu PROJ z lhůt v týdnech v nabídce (screenshot + 5 klikacích voleb)"
+  ],
+  [
+   "16. 11. 16:29",
+   "Dorevize E2: SLOUČIT → integrace VZ fast-forward b7ec485 → 18acb83 (v16.11.4, kontrola údajů čistá); V1–V4 (zápis KL za otevřeného zákazníka, sdílené texty, úklid stop) předány E3"
+  ],
+  [
+   "16. 11. 16:27",
+   "Přijat prompt řídícího sezení po kole 48: otázky B1–B7 v artefaktu dotazů (klikací), C9 (harnessy) spuštěna hned — nezávisí na odpovědích; C7, C8, C10 čekají na B1, B4, B2"
+  ],
+  [
+   "16. 11. 16:25",
+   "VZ-E2 #601 opravy U1–U6 hotové (claude/vz-e2 18acb83, kolo bez mutací zelené, mutace 58/58 + 17/17) → dorevize Fable; SHA poslán E3, která na E2 staví"
+  ],
+  [
+   "16. 11. 16:30",
+   "Artefakt dotazů: u D1–D7 klikací odpovědi s doporučenou volbou + poznámka; ukládají se hned (databáze artefaktu), koordinace je čte"
+  ],
+  [
+   "16. 11. 16:20",
+   "D6: „Test uložení“ byl jen pokus J. V., nejde o chybu → zůstává jen zpřehlednění ukládání"
+  ],
+  [
+   "16. 11. 16:14",
+   "Samostatný artefakt „Dotazy obchodu 16. 11.“ (D1–D7 se screenshoty a otázkami) — nahradil dvě položky v „Čeká na vás“"
+  ],
+  [
+   "16. 11. 16:01",
+   "Revize E5b (Fable): SLOUČIT PO OPRAVĚ — P1 vítěz ≠ řídící → 409, P2 neúspěšné stavy přepisují zakázku/strop neomezuje, P3 ARES „nenalezeno“ nesmí založit organizaci, P4–P5 drobné; posláno sezení E5b"
+  ],
+  [
+   "16. 11. 15:59",
+   "VZ-E5b #605 hotová (claude/vz-e5b 5236b4f, v16.11.4, kolo bez mutací zelené, mutace E5b 20/20) → poslána na revizi poradci Fable; vzPoProdejiPd propojí E4"
+  ],
+  [
+   "16. 11. 15:57",
+   "Poradce dokončil návrh Objednávky PROJ (artefakt + podklady/PROMPT_OBJ_PROJ.md v claude/obj-proj-navrh cad5cbe); roadmapa #607, odhad 8–10 h, čeká na 4 odpovědi J. V."
+  ],
+  [
+   "16. 11. 15:55",
+   "Přečteny 2 dnešní e-maily s dotazy k opláštění po stěnách (screenshot z main): rozbor „po celé výšce“ × „Opláštit i prohlubeň“ a pás „dodá stavba“ bez dělicí výšky → otázky J. V. v kokpitu"
+  ],
+  [
+   "16. 11. 15:50",
+   "J. V.: u projekce místo SoD často jen objednávka — poradce navrhuje šablonu „Objednávka PROJ“ podle dvou vzorů Přijaté objednávky z Heliosu (vizuál + prompt)"
+  ],
+  [
+   "16. 11. 15:34",
+   "Spuštěna VZ-E3 nad E2 (cbf5c57) souběžně s revizí E2"
+  ],
+  [
+   "16. 11. 15:32",
+   "VZ-E2 hotová (čísla s písmenem, tisk z pohledu zákazníka, test úniku 148/0; při testu opraven únik údajů řídícího přes zamčenou sdílenou variantu) → revize Fable"
+  ],
+  [
+   "16. 11. 14:51",
+   "Dorevize VZ-E0 (D1, D4) v integraci VZ b7ec485; hotová sezení E0, E1, E5 archivována"
+  ],
+  [
+   "16. 11. 14:48",
+   "VZ-E1 (obrazovka) v integraci VZ 26f3c26; spuštěna E5b (organizace dealu = vítěz) souběžně s E2"
+  ],
+  [
+   "16. 11. 14:44",
+   "VZ-E5 (poznámka „Další zákazníci“ v dealu) hotová a v integraci VZ 818a769"
+  ],
+  [
+   "16. 11. 14:15",
+   "VZ-E0 po opravách revize v integraci VZ (76ae631); E1, E2, E5 ji slučují k sobě; dorevize Fable"
+  ],
+  [
+   "16. 11. 13:38",
+   "VZ-E0 hotová (vypínač VYP, jádro, server, zlatá sada) → revize Fable; souběžně spuštěny E1, E2, E5 nad e29f2b1"
+  ],
+  [
+   "16. 11. 12:35",
+   "J. V.: SoD (a) žluté tečky ano → šablona v6; (b) rozdělit, DIČ/banka/účet/zástupce + kontakt povinné → zadáno do dávky SL"
+  ],
+  [
+   "16. 11. 12:30",
+   "Vizuál SoD v5 volby (a) žluté tečky, (b) rozdělení kontroly — https://claude.ai/artifact/3zKwM2bfCwv3YLQsKK1RtF"
+  ],
+  [
+   "16. 11. 12:25",
+   "J. V.: CN v17 nahrána i v main; souhlas s VZ — zatím jen do integrace (claude/integrace-vz), vypínač výchozí VYP. Spuštěna VZ-E0; poradce chystá vizuál k SoD v5"
+  ],
+  [
+   "16. 11. 12:38",
+   "J. V.: kontaktní osobu doplní obchodník v Pipedrive před Vyhráno; zápis ceny prodeje → roadmapa #597; „+“ nechat; SoD v5 a CN v17 nahrány v testu. Kokpit: info o main přesunuto do dlaždice"
+  ],
+  [
+   "16. 11. 12:15",
+   "Prototyp víc zákazníků v6: ARES a výběr z databáze i ve formuláři nového zákazníka"
+  ],
+  [
+   "16. 11. 11:59",
+   "J. V.: ARES i při zadávání nového zákazníka → poradce upravuje prototyp; otázky víc zákazníků přesunuty do Čeká na vás"
+  ],
+  [
+   "16. 11. 11:49",
+   "Prototyp víc zákazníků v4: tlačítko „Přidat zákazníka“ na řádku bez +, víc šachet proklikatelné"
+  ],
+  [
+   "16. 11. 11:44",
+   "Víc zákazníků v3: organizace = vítěz (hledání podle IČO / založení), poznámka „Další zákazníci“ zvlášť, odstranění po odeslání jen admin; prompty E0–E6. Tlačítko a víc šachet v prototypu se dodělávají"
+  ],
+  [
+   "16. 11. 11:38",
+   "J. V. k prototypu víc zákazníků: tlačítko bez „+“ na řádku vedle „Zákazník“, v prototypu i proklikávání víc šachet — předáno poradci"
+  ],
+  [
+   "16. 11. 11:28",
+   "Víc zákazníků v2 hotov; J. V.: písmeno, poznámka v dealu, organizace se přepíše na vítěze, odstranění po odeslání jen admin → poradce připravuje v3 a etapy"
+  ],
+  [
+   "16. 11. 11:10",
+   "J. V.: řádek slevy ve SoD → dávka SL spuštěna; víc zákazníků → návrh v2 (jen tlačítko Přidat zákazníka, odstranění). Kokpit: přidán oddíl Hotovo, Čeká na vás pročištěno"
+  ],
+  [
+   "16. 11. 9:34",
+   "J. V.: tagy v12.11.1–v12.11.7 vydány (ověřeno). Zálohy OK: otisk_main_2026-11-16_0300 (54,7 MB) i otisk_test_2026-11-16_0300 (27,8 MB) na Disku. Šablony CN v17 a SoD v5 se znovu vyrábějí ke stažení"
+  ],
+  [
+   "16. 11. 8:57",
+   "Kontrola záloh: VAROVÁNÍ — nejnovější otisk_main_2026-11-11_0300.json.gz (54,0 MB) je 5 dní starý; od 11. 11. žádná nová kopie"
+  ],
+  [
+   "13. 11. 8:57",
+   "Kontrola záloh: OK — nejnovější otisk_main_2026-11-11_0300.json.gz (54,0 MB), stáří 2 dny; od 11. 11. nová kopie nepřibyla (vzniká jen po přihlášení admina na engscalc)"
+  ],
+  [
+   "12. 11. 14:09",
+   "Kolo v12.11.7 VŠE ZELENÉ (441/0/7) → test 8462aea (testengscalc 12.11.7). Všechny dávky po kole 47 + K40 jsou v testu"
+  ],
+  [
+   "12. 11. 13:31",
+   "Kolo v12.11.6 VŠE ZELENÉ (440/0/7) → test 4acda93 (testengscalc 12.11.6). K40c sloučena jako v12.11.7, kolo běží"
+  ],
+  [
+   "12. 11. 12:58",
+   "Integrace v12.11.6 = + VSD (v12.11.5) + C2+C3 (v12.11.6); kolo bez mutací běží; K40c slučuje integraci k sobě"
+  ],
+  [
+   "12. 11. 12:48",
+   "C2+C3 revize LZE SLOUČIT; K40c opravy N1–N8 hotové; VSD opravy #588 hotové → dorevize. Pořadí sloučení: VSD → C2+C3 → K40c"
+  ],
+  [
+   "12. 11. 12:07",
+   "C5 po dorevizi sloučena (v12.11.4) a v testu; testengscalc hlásí 12.11.4"
+  ],
+  [
+   "12. 11. 11:55",
+   "Revize VSD: vsTvar a K43-T1 OK; poznámka do Pipedrive vrácena (volání v okně SEC-S1, bez časového limitu, převzetí existující poznámky). Rozhodnuto: zápis jen s právem crm.pipedrive"
+  ],
+  [
+   "12. 11. 11:51",
+   "VSD hotová (upozornění vsTvar, K43-T1, poznámka šachet do Pipedrive) → revize Fable"
+  ],
+  [
+   "12. 11. 11:27",
+   "Revize K40c: SLOUČIT PO OPRAVĚ (N1 výpadek ARES by byl trvalý; N2–N8 drobnosti, u zakázky bez autora práva jen admin). Opravy zadány"
+  ],
+  [
+   "12. 11. 11:24",
+   "Revize C5: vráceno — heslo se v terminálu zobrazovalo (B1), prodané TEST zakázky s prodejem starším 7 dní server po K40b odmítne (B2; rozhodnuto: vypsat + obnovit přes Obnovit ze zálohy)"
+  ],
+  [
+   "12. 11. 11:17",
+   "Kolo v12.11.3 VŠE ZELENÉ (436/0/7) → test 1a08186, testengscalc hlásí 12.11.3"
+  ],
+  [
+   "12. 11. 11:15",
+   "K40c hotová (webhook b, ARES, oprava firmy v Pipedrive), předána k revizi Fable"
+  ],
+  [
+   "12. 11. 11:13",
+   "C5 (nástroj obnovy TEST sady) hotová, předána k revizi Fable. Zamčené TEST zakázky, které server odmítne, nástroj jen vypíše (rozhodnutí koordinace)"
+  ],
+  [
+   "12. 11. 10:37",
+   "Integrace v12.11.3 = K40a (po opravách D1–D7) + K40b + C1; kolo bez mutací běží. Spuštěna K40c nad 1a08186"
+  ],
+  [
+   "12. 11. 9:59",
+   "C1 hotová a schválená poradcem (LZE SLOUČIT). Návrh víc zákazníků hotový (prototyp). Obnoveny C2+C3 a C5"
+  ],
+  [
+   "12. 11. 9:04",
+   "Revize K40a: SLOUČIT PO OPRAVĚ — D1 import by u zamčené víc-šachtové varianty změnil cenu (oprava: zamčenou nemigrovat). Opravy D1–D7 zadány do K40a"
+  ],
+  [
+   "12. 11. 9:00",
+   "Šest paralelních sezení se 11. 11. ve 14:38 zastavilo na 5h limitu účtu. Obnovena revize K40a, C1, VSD a návrh víc zákazníků; C2+C3 a C5 za hodinu (rozložení zátěže)"
+  ],
+  [
+   "12. 11. 8:57",
+   "Kontrola záloh: OK — nejnovější otisk_main_2026-11-11_0300.json.gz (54,0 MB, předchozí 52,0 MB), stáří 1 den"
+  ],
+  [
+   "11. 11. 15:39",
+   "K40b hotovo (zámek: razítko přijetí, mez data prodeje, diagnostika). Revize u poradce K40"
+  ],
+  [
+   "11. 11. 15:35",
+   "J. V.: K40c schváleno (autor+admin mění deal, DIČ přeskočit), EN nadpisy sjednotit, tečky i v plné moci, šachty do Pipedrive jako poznámka, TEST sada ze souboru. Spuštěny dávky C1, C2+C3, C5, VSD (plán Fable f0fcffc)"
+  ],
+  [
+   "11. 11. 15:26",
+   "Zadán poradce Fable: návrh a prototyp zkušební funkce víc zákazníků na jedné zakázce. Zadání K40c v3 + prototyp v4 hotovo (9e0c79b)"
+  ],
+  [
+   "11. 11. 15:28",
+   "Archivována hotová sezení VS-S2, DZ #571 a VS téma 2 (vše v main v11.11.1). J. V.: do testu dál slučovat samostatně po zeleném kole"
+  ],
+  [
+   "11. 11. 15:16",
+   "Na pokyn J. V. test v11.11.1 → main (fast-forward e2c2137..6c4bc80), engscalc hlásí 11.11.1"
+  ],
+  [
+   "11. 11. 15:14",
+   "Prompt po kole 47: odpovědi B1–B10 zapsány do PREDAVKA (aa445a1); poradce Fable plánuje dávky C1, C2+C3, C5, drobnosti VS"
+  ],
+  [
+   "11. 11. 14:14",
+   "K40a hotovo (v11.11.2, kolo zelené). Spuštěna revize Fable v samostatném sezení; první poradce dál chystá zadání K40c a prototyp v4"
+  ],
+  [
+   "11. 11. 13:38",
+   "J. V. K40c: varianta b), práva autor+admin, ARES ověření IČO a hlavička z ARES, zápis firmy do Pipedrive jen s potvrzením. Poradce připravuje zadání v3 a prototyp v4"
+  ],
+  [
+   "11. 11. 12:08",
+   "Poradce Fable dokončil klikací prototyp webhooku K40-W1 (varianty a/b) — odkaz J. V."
+  ],
+  [
+   "11. 11. 12:00",
+   "Posudek K40 (Fable): 19/19 bodů platí, nový nález sklo šachet 2+, oprava N1 bez změny cen uložených nabídek. J. V.: K40a + K40b spustit s doporučenými volbami (X4 i ve skriptu AS); webhook K40c — nejdřív prototyp obou variant. Přípravné sezení K40 archivováno"
+  ],
+  [
+   "11. 11. 11:50",
+   "J. V.: main zatím počká; nové pravidlo — poradce Fable 5.2 u složitých úkolů (plán + revize, Opus programuje). Spuštěn první poradce: revize plánu K40"
+  ],
+  [
+   "11. 11. 8:10",
+   "Releasy v10.11.2–v11.11.1 vydány — všechny verze mají tag"
+  ],
+  [
+   "11. 11. 7:56",
+   "Kontrola záloh: OK — nejnovější otisk_main_2026-11-10_0300.json.gz (1 den, 52,0 MB = 100 % předchozí)"
+  ],
+  [
+   "11. 11. 7:40",
+   "Kolo v11.11.1 VŠE ZELENÉ (426/0/7, hodiny 343/0/1) → do test (6c4bc80), testengscalc 11.11.1. Víc šachet #570 kompletní za vypínačem"
+  ],
+  [
+   "11. 11. 7:00",
+   "VS-E6 hotovo (#596, #570 hotovo): překlady SoD, štítek šachet v rejstříku, příručky kap. 25 + A4/A5, CELÉ mutace jádro 820/820 a server 1387/1387 (opraveno zadání O9 K4-N15, přežívalo už na b751e57). Sloučeno jako v11.11.1 (6c4bc80), běží kolo → test"
+  ],
+  [
+   "11. 11. 5:00",
+   "Kontrola běhu: VS-E6 pracuje — mutace serveru části 11–14/16, zatím vše chyceno. Další kontrola ~8:00"
+  ],
+  [
+   "11. 11. 2:00",
+   "Kontrola běhu: VS-E6 pracuje (mutace jádra 3/4 částí 205/205), nic neuvízlo. Další kontrola ~5:00"
+  ],
+  [
+   "11. 11. 0:35",
+   "Kolo v10.11.6 VŠE ZELENÉ (425/0/7, hodiny 342/0/1, mutace E5 18/18) → do test (b751e57), testengscalc 10.11.6. VS-S3 archivováno"
+  ],
+  [
+   "11. 11. 0:05",
+   "Spuštěna VS-E6 (dokumentace, překlady, rejstřík se štítkem šachet, celé mutace po částech). Otázky J. V. k E5 (pole PD pro šachty, ATYP/Typ produktu) v Čeká na vás — do odpovědi výchozí řešení"
+  ],
+  [
+   "11. 11. 0:00",
+   "VS-E5 (#595: krycí list se šachtami, SoD, objednané, controlling, PD náhled, zámek, kontroly) sloučena jako v10.11.6 (b751e57); běží kolo + mutace E5"
+  ],
+  [
+   "10. 11. 23:55",
+   "Kolo v10.11.5 VŠE ZELENÉ (420/0/7, hodiny 338/0/1, mutace E3 12/12) → do test (d3ee6db), testengscalc 10.11.5. VS-S1 archivováno"
+  ],
+  [
+   "10. 11. 23:15",
+   "VS-E3 (kalkulace šachta/Součet, rozpis ceny, rozpočet zaokrouhlení, sleva ze součtu, přehledy, #593) sloučena jako v10.11.5 (d3ee6db); běží kolo. Zbývá E5 (S3) a E6"
+  ],
+  [
+   "10. 11. 23:35",
+   "Kolo v10.11.4 VŠE ZELENÉ (417/0/7, hodiny 336/0/1, mutace E2 12/12, E4 15/15) → do test (aaac150), testengscalc 10.11.4"
+  ],
+  [
+   "10. 11. 22:58",
+   "Kontrola běhu: VS-S1 (E3, kolo v běhu), VS-S3 (E5, sloučila integraci, harnessy + kolo) pracují; nic neuvízlo. Další kontrola ~2:00"
+  ],
+  [
+   "10. 11. 22:45",
+   "VS-E2 (zadání, #592) sloučena jako v10.11.3, VS-E4 (CN tabulka variant, Word v17, specifikace po šachtách, překlady, #594) jako v10.11.4 (aaac150); zlatá sada 319/319; běží kolo"
+  ],
+  [
+   "10. 11. 22:40",
+   "Kolo v10.11.2 VŠE ZELENÉ (411/0/7, hodiny 332/0/1, mutace 26/26) → podle pokynu J. V. do test (16c910c), testengscalc 10.11.2"
+  ],
+  [
+   "10. 11. 21:20",
+   "VS-E0/E1 hotovo (zlatá sada 319/319, jádro, server, vypínač VYP; mutace 26/26) a sloučeno jako v11.11.1 (079cfc6); běží kolo. Spuštěny paralelně VS-S1 (E2+E3), VS-S2 (E4), VS-S3 (E5). Koordinace rozhodla: klíč funkce = výjimka zálohy"
+  ],
+  [
+   "10. 11. 20:00",
+   "Pokyny J. V. na 2 dny: po zeleném kole integrace do test bez ptaní (main jen na pokyn); po E0/E1 spustit E2–E5 ve 3 sezeních; K40 až po víc šachet; drobné otázky rozhoduje koordinace doporučenou variantou (zápis do kokpitu). Kontroly běhu každé ~3 h"
+  ],
+  [
+   "10. 11. 20:00",
+   "Release v10.11.1 vydán (všechny verze mají tag). Roadmapa přegenerována a zveřejněna na původní odkaz (stav integrace v10.11.1)"
+  ],
+  [
+   "10. 11. 19:45",
+   "J. V.: zakázka s víc šachtami při vypnutém vypínači = cena a dokumenty podle dat, editace šachet zamčená (R21). Téma VS přeneseno do nového sezení (staré 76 % kontextu, archivováno)"
+  ],
+  [
+   "10. 11. 19:35",
+   "J. V.: AS do test (3ff5403, testengscalc 10.11.1), spouštěč 6:00; O15 = a (R20); VS vést v integraci za vypínačem (výchozí VYP, s vypnutým beze změny) a testovat na testu → spuštěna realizace VS-E0/E1"
+  ],
+  [
+   "10. 11. 16:30",
+   "AS #577 hotovo a sloučeno jako v10.11.1 (3ff5403): /api/zaloha_disk s tokenem, Apps Script po kusech 3 MiB, retence, e-mail při chybě; testy 53/31/15, mutace 33/33. VS: prototyp v8 + plán realizace E0–E6"
+  ],
+  [
+   "10. 11. 16:00",
+   "Kokpit: odstraněn duplicitní bod „Po nasazení MU: ceník + šablony v16“ (ceník je bod 1, šablony nahrané)"
+  ],
+  [
+   "10. 11. 15:45",
+   "J. V. k prototypu: pole „Počet variant šachet v nabídce“, v záhlaví šachty ks dané šachty, v kartě Šachty varianty „Počet šachet celkem“ (Σ ks) → VS R19 + plán realizace (komplexní balíček do test)"
+  ],
+  [
+   "10. 11. 15:30",
+   "Záloha ostré OK: otisk_main_2026-11-10_0300.json.gz (52,0 MB = 100 % předchozí) po povolení zápisu J. V. Šablony CN v16 na ostrém nahrané. Roadmapa #578 GD smlouva (vlna F); K40 od #579"
+  ],
+  [
+   "10. 11. 15:20",
+   "Release v7.11.1 vydán — všechny verze mají tag"
+  ],
+  [
+   "10. 11. 15:05",
+   "J. V.: v6.11.5 na MAIN (e2c2137, FF z v4.11.8) — engscalc hlásí 6.11.5; integrace v7.11.1 do test (59c56b3) — testengscalc 7.11.1. MU archivováno, šablony CN v16 u J. V."
+  ],
+  [
+   "10. 11. 9:30",
+   "J. V.: kopie ostré po přihlášení nevznikla (přihlášen od rána → žádné nové přihlášení), chce plnou automatiku → dávka AS #577 (Apps Script v jeho Google účtu); K40 od #578"
+  ],
+  [
+   "10. 11. 7:57",
+   "Kontrola záloh: VAROVÁNÍ — nejnovější záloha ostré otisk_main_2026-11-06_0300.json.gz je 4 dny stará (52,0 MB); od 6. 11. žádná nová kopie"
+  ],
+  [
+   "9. 11. 7:57",
+   "Kontrola záloh: OK na hraně — nejnovější otisk_main_2026-11-06_0300.json.gz (3 dny, 52,0 MB = 92 % předchozí 56,7 MB); zítra bez nové kopie VAROVÁNÍ (kopie vznikne po přihlášení admina na engscalc)"
+  ],
+  [
+   "7. 11. 19:00",
+   "FL #576: kolísání #523 = harness četl stav během rozbalování .gz (aplikace v pořádku); před 11/20 FAIL pod zátěží, po 0/20. Sloučeno jako v7.11.1 (59c56b3)"
+  ],
+  [
+   "7. 11. 18:40",
+   "Release v5.11.3 vydán — všechny verze do v6.11.5 mají tag"
+  ],
+  [
+   "7. 11. 18:30",
+   "Releasy v5.11.1, v5.11.2, v6.11.1–v6.11.5 vydány (tagy ověřeny); v5.11.3 bez tagu. Prototyp VS v7 na v6.11.5, K40 aktualizována nad e2c2137 (vše trvá)"
+  ],
+  [
+   "7. 11. 18:10",
+   "J. V.: v6.11.5 do test — pushnuto e2c2137, testengscalc 6.11.5; spuštěna FL #576 (kolísání #523); K40 od #577"
+  ],
+  [
+   "7. 11.",
+   "Kolo v6.11.5: 403/1 — overit_online #523 obnova z .gz (známý kolísavý bod, 2. 11. taky); samostatně 3× 275/0. Mutace #575 16/16, MU3 9/9. J. V.: ↑/↓ v polích vypnuté, mezera v tisících i u 4 číslic OK"
+  ],
+  [
+   "6. 11. 23:35",
+   "CA #575 hotovo (61 polí = jeden prvek, en-US i cs-CZ 56/0, mutace 16/16) a sloučeno jako v6.11.5 (e2c2137); běží kolo; AKTUALIZUJ VS a K40"
+  ],
+  [
+   "6. 11. 23:30",
+   "Kolo v6.11.4 VŠE ZELENÉ, mutace MU3 9/9; prototyp VS v6 na v6.11.4 (ceny = v6.11.4 na korunu); K40 od #576"
+  ],
+  [
+   "6. 11. 22:45",
+   "Kolo v6.11.3 + mutace #574/#571/#554 34/34 zelené. J. V.: výška sloupů = jako rohový sloupek (H − 0,2 m) OK; čárka ve všech polích → dávka CA #575 (K40 od #576). MU3 sloučeno jako v6.11.4 (0f16310), běží kolo; VS přestavuje prototyp"
+  ],
+  [
+   "6. 11. 11:15",
+   "J. V.: výška sloupů můstků ≠ zdvih (má být výška šachty), tečka místo čárky → dávka MU3; prototyp VS se přestaví po sloučení"
+  ],
+  [
+   "6. 11. 11:10",
+   "J. V.: prototyp na dobré cestě, chce v něm funkční kartu Můstky → v5 na základu integrace v6.11.3"
+  ],
+  [
+   "6. 11. 11:00",
+   "Kolo v6.11.2 VŠE ZELENÉ, mutace 29/29. DZ2 #574 hotovo a sloučeno jako v6.11.3 (7632ca5); běží kolo. Prototyp víc šachet v4 postaven na skutečné aplikaci z main (shoda pixelů mimo nové pole a štítek)"
+  ],
+  [
+   "6. 11. 10:40",
+   "Víc šachet R16 (1 šachta = standard, režim víc šachet až od 2) v prototypu v2; J. V.: O13 = a (pole „Počet šachet v nabídce“ v Zadání šachty), O14 = a (potvrzení a smazání)"
+  ],
+  [
+   "6. 11. 10:13",
+   "Záloha ostré na Disku OK: otisk_main_2026-11-06_0300.json.gz (52,0 MB = 92 % předchozí 56,7 MB) + posledni_kopie_main.json — ruční postup J. V. (smazání zastaralé složky) zabral"
+  ],
+  [
+   "6. 11. 10:30",
+   "J. V. k prototypu: jedna šachta = standardní zobrazení, režim víc šachet až od 2; kde se nastavuje počet šachet → VS (R16)"
+  ],
+  [
+   "6. 11. 10:25",
+   "MU2 hotovo a sloučeno jako v6.11.2 (a86f48f): lišta upozornění nad tabulkou, „+ další provedení“ pod ní, záhlaví nad poli, výpočet beze změny; snímky poslány J. V. Prototyp víc šachet hotov. Běží kolo v6.11.2"
+  ],
+  [
+   "6. 11. 10:15",
+   "J. V.: klikací prototyp kalkulátoru pro víc šachet (vzhled finální verze, všechny prvky R1–R15) → sezení VS"
+  ],
+  [
+   "6. 11. 10:10",
+   "DP #573 hotovo a sloučeno do integrace jako v6.11.1 (b179acb): věta stávajícího stavu a termín DPZ bez zaměření, odeslané nabídky beze změny; kolo dávky 399/0, mutace #573 9/9, #569 12/12, D1 5/5"
+  ],
+  [
+   "6. 11. 8:40",
+   "Víc šachet: O11 = b (u víc šachet můstky v ceně šachty, R14), O12 = a (jedna šachta jako dnes); K40 prompt přečíslován (#567, od #575)"
+  ],
+  [
+   "6. 11. 8:30",
+   "J. V.: karta Můstky nečitelná (překrývající se tlačítko a upozornění, useknuté selecty) → MU2 v sezení MU (větev claude/mu2-karta-vzhled)"
+  ],
+  [
+   "6. 11. 8:20",
+   "J. V.: kopie na Disk z ostrého padá na „requested file or directory could not be found“ (zastaralý odkaz na složku) → dávka DZ2 #574 jen do integrace; J. V. dostal postup na ruční kopii hned. K40 nová čísla od #575"
+  ],
+  [
+   "6. 11. 8:16",
+   "J. V.: v5.11.3 do test (pushnuto 6b70cc3); O11 = b (můstky v ceně šachty); sloupy můstků výška = zdvih ponechat; DPZ také bez zaměření → dávka DP #573"
+  ],
+  [
+   "6. 11. 7:56",
+   "Kontrola záloh: VAROVÁNÍ — nejnovější záloha ostré otisk_2026-11-02.json.gz (4 dny, 56,7 MB ≥ 90 % z 41,0 MB); otisk_main_ žádný (kopie po přihlášení 5. 11. neproběhla — DZ #571)"
+  ],
+  [
+   "5. 11. 17:39",
+   "K40 aktualizována nad 6b70cc3 (N2 dopad i na nosnou konstrukci můstků, N5 i nové klíče mustek*); VS návrh v6 (můstky po šachtách, šablona v17, otázka O11)"
+  ],
+  [
+   "5. 11.",
+   "Kolo v5.11.3 VŠE ZELENÉ (398/0/7, hodiny 320/0/1), mutace 76/76 (#564 serveru napoprvé přerušeno jedním selháním test_vyjimky bez mutace, 3× pak 79/0, opakování 3/3); K40 a VS dostaly AKTUALIZUJ nad 6b70cc3"
+  ],
+  [
+   "5. 11.",
+   "Kolo v5.11.2: zlatá pojistka #560 (otisk 000924e) nesedla o razítko PH → přegenerována ze 5da7a2d. DZ #571 sloučeno jako v5.11.3; běží kolo + mutace #560 #564 #571 #554"
+  ],
+  [
+   "5. 11.",
+   "MU #560 hotovo (kolo dávky zelené, mutace jádra 38/38, serveru 15/15) a sloučeno do integrace jako v5.11.2; mutace SV přečíslovány na #564; běží kolo integrace"
+  ],
+  [
+   "5. 11.",
+   "Kolo v5.11.1 VŠE ZELENÉ (392/0/7), mutace 20/20"
+  ],
+  [
+   "5. 11.",
+   "PH hotovo a sloučeno do integrace jako v5.11.1 (#568, #569, #572 — přečíslováno z #570); kolo dávky 392/0, mutace 20/20; běží kolo integrace"
+  ],
+  [
+   "5. 11.",
+   "Víc šachet: O9 cena za všechny kusy, O10 sloučený příplatek = jedna volba; sezení VS přejmenováno na trvalé sezení tématu (řízené z koordinace)"
+  ],
+  [
+   "5. 11.",
+   "J. V.: po přihlášení na ostrém nevznikla kopie otisk_main_ (test 10:59 ano) → dávka DZ"
+  ],
+  [
+   "5. 11.",
+   "Víc šachet #570: J. V. odpověděl O1–O8 (tabulka v CN, controlling jen za zakázku, PD hodnota + seznam, rozdíl rozpočítat, příplatky sloučit, 1 KL, max 10, ruční cena společná)"
+  ],
+  [
+   "5. 11.",
+   "Víc šachet: A, vše po šachtách, zaokrouhlení jen na součtu, jedna sleva, jen Model 2; výstupy (bod 4) vysvětlit; jen komplexní návrh, spustit na pokyn"
+  ],
+  [
+   "5. 11.",
+   "Spuštěna dávka MU #560 (můstky) — měla navázat hned po RC #561, opomenuto"
+  ],
+  [
+   "5. 11.",
+   "J. V.: co potřeba ke spuštění #500 (blokováno — podklady controllingu); návrh více šachet → dávka VS"
+  ],
+  [
+   "5. 11. 13:21",
+   "Dávka PH nenaběhla (zkrácený SHA) — založena znovu session_018mwHQHtQ…; K40 aktualizována nad 000924e (vše trvá)"
+  ],
+  [
+   "5. 11. 12:14",
+   "v4.11.8 na MAIN (000924e, FF z v4.11.4); engscalc hlásí 4.11.8"
+  ],
+  [
+   "5. 11.",
+   "J. V.: hlavička PROJ jako OCK; e-mail D. Sikory 2. 11. (zaměření pryč ze studie — NEzapracováno; sklo 4.4.1 bez světlíků) → dávka PH"
+  ],
+  [
+   "5. 11. 11:03",
+   "v4.11.8 nasazena na test (nový commit nasazení odblokoval)"
+  ],
+  [
+   "5. 11.",
+   "J. V.: přihlášen na ostrém (kopie otisk_main_ by měla vzniknout), tagy v4.11.5–8 vydány. Test = integrace; pushnut 000924e (PREDAVKA) kvůli nenasazenému buildu. Kokpit: drobnosti na konec, dokumentace mezi drobnosti"
+  ],
+  [
+   "5. 11. 8:56",
+   "Kontrola záloh: OK na hraně — nejnovější záloha ostré je stále starý tvar otisk_2026-11-02.json.gz (3 dny, 56,7 MB ≥ 90 % z 41,0 MB); otisk_main_… zatím žádný (kopie proběhne po přihlášení admina na engscalc). Zítra by byla VAROVÁNÍ."
+  ],
+  [
+   "4. 11. 18:38",
+   "test: nasazení v4.11.8 neproběhlo ani po 50 min; čistý build lokálně OK — čeká na kontrolu Netlify J. V."
+  ],
+  [
+   "4. 11.",
+   "Kolo v4.11.8 VŠE ZELENÉ (389/0, mutace 23/23); 9a16ff5 pushnuto do test — Netlify zatím nenasadil (po 15 min 4.11.4)"
+  ],
+  [
+   "4. 11.",
+   "Kolo v4.11.6 VŠE ZELENÉ (384/0, mutace 45/45). Sloučeno PR (v4.11.7 #563), IK (v4.11.8 #565), MV4 (#566). Běží kolo v4.11.8 → pak test. K40 dostala AKTUALIZUJ nad 9a16ff5"
+  ],
+  [
+   "4. 11.",
+   "Prompt K40 upraven (výchozí commit z pokynu, B199–B202, souběh s dávkami 4. 11.) a založeno přípravné sezení K40 (session_018mwHQEeB…) — opravy nespouští, jen drží prompt aktuální"
+  ],
+  [
+   "4. 11.",
+   "Přijat prompt K40 opravy v2 + koordinace Zefektivnění + stav kola 40 — připraveno, nespouštět do pokynu J. V."
+  ],
+  [
+   "4. 11.",
+   "IK hotovo (f7d3ef6): interní poznámky na krycím listu OCK/PROJ mezi Základní údaje a Dodavatel, min. 5 řádků, tisk BO+Tech; čeká na sloučení"
+  ],
+  [
+   "4. 11.",
+   "PR hotovo (9d46419): prodaná varianta = řídící (server srovná), ruční přepnutí po prodeji zakázané; čeká na sloučení"
+  ],
+  [
+   "4. 11.",
+   "Manuál výpočtu OCK 4. vydání (v4.11.4, 22 stran) hotov — větev claude/mv4-manual-vypocet d8feaa6, HTML+PDF poslány J. V.; sloučit do integrace (jen dokumentace)"
+  ],
+  [
+   "4. 11.",
+   "Do integrace sloučeny RC #561 (v4.11.5) a SV #564 (v4.11.6, vč. materiálu „bez — dodá stavba“ = bez); pravidel kontrol 46; běží kolo. RC a SV archivovány"
+  ],
+  [
+   "4. 11.",
+   "Archivována sezení SEC-M16, PW #553, ZO2, K39 (sloučená, na main)"
+  ],
+  [
+   "4. 11.",
+   "Pokyn sezení Pipedrive API: podklady PD bez zmínky o Make, upomínka překonaná, #553 podklad odeslán — 858e30a v integraci"
+  ],
+  [
+   "4. 11.",
+   "J. V.: prodaná varianta = vždy řídící → dávka PR"
+  ],
+  [
+   "4. 11.",
+   "Release v4.11.4 vydán (tag ověřen na b751c91)"
+  ],
+  [
+   "4. 11.",
+   "Obě naplánované kontroly záloh přepnuty na otisk_main_… (starý tvar přechodně, otisk_test_ ignorují) — souhlas J. V."
+  ],
+  [
+   "4. 11.",
+   "v4.11.4 na MAIN (b751c91, FF z v27.10.6), engscalc hlásí 4.11.4. Spuštěno 4. vydání manuálu výpočtu"
+  ],
+  [
+   "4. 11.",
+   "v4.11.4 (PS) v test — kolo VŠE ZELENÉ, mutace 22/22"
+  ],
+  [
+   "4. 11.",
+   "RC #561 hotovo (2e88677): ruční nákupní cena s potvrzením, kolo zelené, mutace 19/19. SV hotovo b9cec72, doplňuje rozhodnutí: světlík z opláštění „bez — dodá stavba“ = bez"
+  ],
+  [
+   "4. 11.",
+   "J. V. k IK: jen jedno textové pole = stávající „Interní poznámky k zakázce“, sdílené, nahoře na krycím listu OCK i PROJ, tisk BO+Tech, zakázka, doplňovat vždy → dávka IK"
+  ],
+  [
+   "4. 11.",
+   "J. V.: v4.11.4 po zeleném kole do test; nový návrh IK (interní klíčové informace na krycím listu)"
+  ],
+  [
+   "4. 11.",
+   "PS hotovo (5a30c83): štítek „Nabídka prodána“ tmavě modrý, lišta ceníku až po ověření; sloučeno do integrace jako v4.11.4 (#562), běží kolo"
+  ],
+  [
+   "4. 11.",
+   "Rozhodnutí J. V. k NV: ruční cena (nákupní + přirážka, všechny položky, jen potvrzení) → dávka RC #561; můstky (karta, skupiny, pochozí plech, beton stavba, sloupy jako jakly šachty, skladebně, Model 1 beze změny, CN v16) až po RC"
+  ],
+  [
+   "4. 11.",
+   "J. V. potvrdil tisk klonu na test (ZO/ZO2 hotové) — položky ověření odstraněny; main dál v27.10.6"
+  ],
+  [
+   "4. 11.",
+   "Releasy v4.11.1–3 vydány. J. V.: „zajistí stavba“ u světlíků zrušit (= bez), upozornění u bez pryč → dávka SV"
+  ],
+  [
+   "4. 11.",
+   "v4.11.3 v test (kolo VŠE ZELENÉ 378/0, mutace 35/35). Spuštěn návrh NV (můstky v CN, potvrzení ruční ceny)"
+  ],
+  [
+   "4. 11.",
+   "Integrace 6109e39 (v4.11.3): K39 #558, SEC-M16 #559, PW #553 sloučeny; běží kolo + cílené mutace"
+  ],
+  [
+   "4. 11.",
+   "J. V.: tisk klonu na test funguje; release v3.11.4 vydán. Hlášení: štítek „Nabídka prodána“, hláška o chybějícím ceníku → dávka PS. K39 sloučeno jako v4.11.1"
+  ],
+  [
+   "4. 11.",
+   "v3.11.4 (ZO2) v test, testengscalc hlásí 3.11.4"
+  ],
+  [
+   "4. 11.",
+   "K39 hotovo (b0985e8): kolo zelené, mutace jádra 641/641; čeká na sloučení"
+  ],
+  [
+   "4. 11. 8:56",
+   "Kontrola záloh na Disku: OK — nejnovější otisk_2026-11-02.json.gz (2 dny, 56,7 MB ≥ 90 % předchozí 41,0 MB)"
+  ],
+  [
+   "3. 11.",
+   "ZO2 hotovo: FF do integrace 7a23c50 (v3.11.4), kolo dávky zelené 373/0, mutace 11/11; čeká na pokyn J. V. k test"
+  ],
+  [
+   "3. 11.",
+   "PW #553 hotovo (cf09f2c), 2. kolo VŠE ZELENÉ; výsledek přeposlán sezení Pipedrive API integrace"
+  ],
+  [
+   "3. 11.",
+   "SEC-M16 (#557) hotovo, 7ac6ddb: kolo zelené, mutace 11/11; fotky z webové adresy v uložených zakázkách zmizí při otevření (nutno nahrát znovu)"
+  ],
+  [
+   "3. 11.",
+   "PW #553 1. kolo: 364 prošlo / 1 selhalo (dokumentace, už opravená), hodiny 300/0, statické 5/5; běží 2. kolo nad 7e03880"
+  ],
+  [
+   "3. 11.",
+   "Stav Pipedrive (PO #509 sloučeno, rozhodnutí #553 A, PW #553 běží) předán sezení „Pipedrive API integrace“ (session_01HpevFD…); integraci PD koordinuje J. V. tam, slučování dál zde"
+  ],
+  [
+   "3. 11.",
+   "PW #553 opravilo hlášení: běží teprve 1. kolo, hodiny a statické kontroly ještě neproběhly"
+  ],
+  [
+   "3. 11.",
+   "PW #553 pushnuto (7e03880): webhook 76/0, mutace #553 20/20; čeká se na 2. kolo dávky"
+  ],
+  [
+   "3. 11.",
+   "J. V.: #525 přeuspořádání ceníku odloženo celé; Manuál výpočtu OCK 4. vydání až po nasazení do main (po ZO2 + K39)"
+  ],
+  [
+   "3. 11.",
+   "Rozhodnutí J. V.: historii gitu (MS #548) nepřepisovat, ceník test v10 nechat, TEST sadu K28/K29/K36 neobnovovat, staré zálohy na Disku neřešit. MS #548 archivováno"
+  ],
+  [
+   "3. 11.",
+   "Archivováno 8 hotových sezení (DK, SF, ZO, PO, ZN, T3, PB, K37); MS #548 ponecháno (čeká na J. V.)"
+  ],
+  [
+   "3. 11.",
+   "Rozhodnutí J. V.: #553 varianta A, SEC-M16 jen data:image, zápis PD z testovacího webu, staré tagy ne. Spuštěny dávky PW #553 a SEC-M16"
+  ],
+  [
+   "3. 11.",
+   "Releasy v3.11.1–v3.11.3 vydány (tagy ověřeny); bez tagu zůstává v1.11.1, v2.11.1–v2.11.9"
+  ],
+  [
+   "3. 11.",
+   "J. V.: tisk klonu na v3.11.3 stále odmítnut — důvod „první rozdíl v datech: cenik“ (Varianta 1). Spuštěna dávka ZO2"
+  ],
+  [
+   "3. 11.",
+   "Spuštěna dávka K39 (session_018mwHQF…), základ v3.11.3"
+  ],
+  [
+   "3. 11.",
+   "v3.11.3 (DK + SF + ZO) v test — kolo zelené, mutace 34/34; čeká na test J. V., pak doporučeno do main (ZO se týká ostrého)"
+  ],
+  [
+   "út 15:10",
+   "ZO #555 hotová (týká se i ostrého) → integrace v3.11.3 (198ed4c). Kolo pro DK+SF zastaveno, běží jedno kolo pro v3.11.3."
+  ],
+  [
+   "út 14:25",
+   "SF #556 hotová → FF integrace v3.11.2 (d4b1361). Kolo v3.11.1 zastavil limit 30 min — pouštím jedno kolo pro DK + SF s limitem 2 h."
+  ],
+  [
+   "út 13:50",
+   "J. V. nahrál SoD realizace v4 na test — rozpis příplatků špatně formátovaný → spuštěna SF #556."
+  ],
+  [
+   "út 13:46",
+   "J. V.: tisk klonu odeslané nabídky hlásí „změnila by se data uzamčené nabídky“ → spuštěna ZO #555 nad v3.11.1 (6e4bf49). J. V. potvrdil heslo z přihlášení pro DK a pokyn do test."
+  ],
+  [
+   "út 13:10",
+   "DK #554 hotová → FF integrace v3.11.1 (6e4bf49). Zjištěno: v koordinaci se 51–52 prohlížečových sad přeskakovalo (rozbitý odkaz node_modules) — opraveno, kolo běží úplné."
+  ],
+  [
+   "út 11:26",
+   "J. V.: samočinná kopie na Disk každý den → spuštěna DK #554 nad v2.11.9 (1bf1a3a)."
+  ],
+  [
+   "út 11:20",
+   "ZN ověřena na testu: na Disku otisk_test_2026-11-03_0300.json.gz (43,3 MB) + posledni_kopie_test.json; soubory main nedotčené."
+  ],
+  [
+   "út 09:10",
+   "J. V.: úkoly po nasazení v27.10.6 na engscalc hotové (záloha, ceník můstku, obchodníci); testuje ZN na testu."
+  ],
+  [
+   "út 08:57",
+   "Kontrola záloh na Disku: OK — nejnovější otisk_2026-11-02.json.gz (2. 11. 11:43, 56,7 MB, 1 den; předchozí .gz 41,0 MB)."
+  ],
+  [
+   "23:12",
+   "v2.11.9 (ZN #552) → test (1bf1a3a), testengscalc 2.11.9. Kolo VŠE ZELENÉ, mutace #552 34/34."
+  ],
+  [
+   "21:40",
+   "ZN #552 hotová → integrace v2.11.9 (1bf1a3a), kolo běží."
+  ],
+  [
+   "20:35",
+   "v2.11.8 (K37 + PO) → test (abffb1b). Po sloučení padal test_k37_sklo_prepnuti (sandbox bez leseniHlavaPodleTypu z LH) — opraveno."
+  ],
+  [
+   "20:05",
+   "K37 hotová (mutace 609/609 + 1102/1102) → integrace v2.11.8 (777250b), kolo běží. ZN stála od 13:09 na povolení příkazu — postrčena."
+  ],
+  [
+   "17:10",
+   "PO #509/#553 hotová → integrace v2.11.7 (FF, 5b9a58c)."
+  ],
+  [
+   "16:05",
+   "J. V.: K37 po mutacích sloučit a poslat do test."
+  ],
+  [
+   "16:00",
+   "K37 prověřena: všechny body hotové, mutace serveru 4/8, nic nepřežilo; dotaz J. V. na sloučení."
+  ],
+  [
+   "15:55",
+   "PO #509/#553 spuštěna (zadání J. V. — Pipedrive po odpovědi integrátora), nad v2.11.6 54a39fe."
+  ],
+  [
+   "13:35",
+   "Kolo v2.11.6 zelené (317/0/51; overit_online #523 tentokrát prošlo) → pushnuto do test (54a39fe). Odkazy na releasy v1.11.1, v2.11.1–v2.11.6 připraveny."
+  ],
+  [
+   "13:05",
+   "T3 → v2.11.5, PB (+K37-N4 mez data, K37-N2 pole SoD) → v2.11.6. Kolo v2.11.4: 2 FAIL — test_548 (staré lokální buildy v dist, smazány → OK) a overit_online #523 (prověřuje se); běží kolo nad v2.11.6."
+  ],
+  [
+   "12:50",
+   "MS #548 hotová → sloučena jako v2.11.4 (9a13ffb). ZN přečíslována na #552 (#550/#551 obsadila MS)."
+  ],
+  [
+   "11:50",
+   "ZN #550 spuštěna — zálohy main a test se na Disku přepisovaly (stejný název otisk_RRRR-MM-DD)."
+  ],
+  [
+   "po 10:41",
+   "engscalc nasazen: /api/zdravi hlásí 27.10.6 (ostre), main = 3a255d7. Integrace v2.11.3 (LH): kolo 310/0/51, mutace #546 7/7."
+  ],
+  [
+   "po 10:36",
+   "J. V.: hned v27.10.6 do main (ostrý bez funkčních záloh). main = 3a255d7 pushnut, čeká se na nasazení Netlify."
+  ],
+  [
+   "po 10:35",
+   "Actions v2.11.1: vše zelené kromě 1 mutace (B28) → T3 #549. Kolo PF 309/0/51 + mutace #545 11/11. LH sloučena (v2.11.3, b22f5df), běží kolo."
+  ],
+  [
+   "po 10:20",
+   "Rozhodnutí J. V.: K10 S1+S2 opravit před main (S1 → PB, S2 → MS #548); v1.11.1+K37 jdou s v27.10.6; K37-N2 pole SoD do 1. tisku (PB), N6 a I4 nechat, K36-N2 vlastní zahr. sazba a I2 přeložit IČ (MS)."
+  ],
+  [
+   "po 10:07",
+   "PF #545 sloučena (v2.11.2, 141b92f), kolo běží. LH #546 hotová. J. V. našel chybu Prodáno (klon u odeslané nabídky, prodej se neuloží) → PB #547."
+  ],
+  [
+   "po 09:13",
+   "Spuštěna LH #546 podle e-mailu obchodu z 29. 10. (lešení hlavy šachty jen interiér)."
+  ],
+  [
+   "po 08:30",
+   "T2 #543 hotová a v integraci (v2.11.1, 1fb09b2): K6-S6 chycená, Actions 16 serverových částí po 100 min; kolo 353/0/7. Celé Actions znovu spuštěny (~10:15 UTC)."
+  ],
+  [
+   "po 08:13",
+   "J. V.: Prodáno má v Pipedrive měnit jen fázi „Vyhrané k podpisu SoD“, ne stav → spuštěna PF #545."
+  ],
+  [
+   "po 07:58",
+   "Kontrola záloh na Disku: VAROVÁNÍ — nejnovější otisk_2026-10-27.json.gz (39,1 MB) je 6 dní starý."
+  ],
+  [
+   "po 08:00",
+   "Actions nad integrací: jádro 3/3 OK, server 6/10 OK, část 6 přežila K6-S6, části 1/2/5 limit 90 min → T2 #543. Spuštěn K37 #544 podle promptu J. V."
+  ],
+  [
+   "po 05:05",
+   "Noc: K10 hotov (lze do main, 0K/0V/2S/2N/6I), O-SECM sloučena (v1.11.1, kolo 353/0/7), Actions nad test selhaly na časované pasti testu (ne aplikace) → znovu nad integrací."
+  ],
+  [
+   "pá 07:59",
+   "Kontrola záloh na Disku: OK na hraně — nejnovější otisk_2026-10-27.json.gz (39,1 MB, 3 dny); zítra bude VAROVÁNÍ, pokud nepřibude nová kopie."
+  ],
+  [
+   "čt 08:00",
+   "Kontrola záloh na Disku: OK — nejnovější otisk_2026-10-27.json.gz (39,1 MB, 2 dny); novější kopie zatím není (stáří ≤ 3 dny je v pořádku)."
+  ],
+  [
+   "st 07:57",
+   "Kontrola záloh na Disku: OK — nejnovější otisk_2026-10-27.json.gz (39,1 MB, 1 den); jediná kopie ve formátu .gz, velikost zatím není s čím porovnat."
+  ],
+  [
+   "út 22:20",
+   "SEC-M #538 hotov: main VYHOVUJE S VÝHRADOU (S1 proces: kontrola údajů před pushem; N12; I9); ostrý pasivně OK, zaloha_nocni → 403 (K9-I9 uzavřen). Zpráva sloučena (0cc9335)."
+  ],
+  [
+   "út 20:02",
+   "Spuštěn SEC-M #538 nad main efa61c1 (schváleno J. V.)."
+  ],
+  [
+   "po 16:35",
+   "test = v27.10.6 (3a255d7): kolo VŠE ZELENÉ, mutace #529 3/3+23/23, #354 13/13, #540 10/10+12/12 (běh #522+ přerušen limitem 2 h, ověřeno v O-T). Dávky dne archivovány. SEC-M 21:00 Praha."
+  ],
+  [
+   "po 14:30",
+   "test = v27.10.4 (kolo 347/0/7). Sloučeny O-T (v27.10.5) a C4+C3 (v27.10.6), integrace 3a255d7; běží kolo + mutace #529 #354 #540 #522 #523 #527 #528."
+  ],
+  [
+   "po 13:55",
+   "Kompletní dokumentace (173 s.) a 3 manuály poslány J. V. Kolo v27.10.4: 1 prohlížečový test čekal starý název CSV → opraveno (e54596e), kolo znovu. Mutace #536 17/17."
+  ],
+  [
+   "po 12:20",
+   "test = v27.10.3 (ZA; kolo 342/0/7, mutace #539 8/8). Sloučeny M9, D1, P3 → v27.10.4 (bb01c2e), běží kolo. #115 rozhodnuto."
+  ],
+  [
+   "po 11:45",
+   "test = v27.10.2 (60f8fd2): kolo 340/0/7 VŠE ZELENÉ, mutace #533 4/4 chycené. Release odkazy v27.10.1 a v27.10.2 poslány."
+  ],
+  [
+   "po 11:30",
+   "K9, #525 (vlna F) a M8 uzavřeny z pohledu J. V. Controlling: 12 rozhodnutí v dialogu, spuštěna C4 #540. E1 sloučena (v27.10.2), běží kolo."
+  ],
+  [
+   "po 11:15",
+   "Roadmapa: odstraněny #20, #30, #259; vlny A, B schované, nová vlna G. E1 schválena J. V. a sloučena (v27.10.2), běží kolo."
+  ],
+  [
+   "po 10:54",
+   "Spuštěna ZA #539 — sloupec Administrátor v Zobrazení, po dokončení rovnou do test."
+  ],
+  [
+   "po 10:55",
+   "K9: S1 a I7 beze změny, I3 → automaticky po 6 měsících (předáno O-T). Spuštěny M9, D1, P3, C3. SEC-M nad main naplánován na 21:00."
+  ],
+  [
+   "po 10:50",
+   "Roadmapa #159 Model 3 zrušen (J. V.). Založena E1 #533 — konvence názvů exportovaných souborů."
+  ],
+  [
+   "po 10:36",
+   "M8 hotová (příručka administrátora: 15 kapitol A, 62 kroků, 32 snímků + celá příručka obchodníka; 134 stran) → sloučena (roadmapa #532), PDF + HTML poslány J. V. v koordinaci. Archivována."
+  ],
+  [
+   "po 10:20",
+   "M7 hotová: 3. vydání „Jak kalkulačka počítá OCK“ pro v26.10.12 (28 stran, HTML + PDF poslány J. V. v sezení M7); generátor manual_vypocet/ + test (pojistka: změna výpočtu → test spadne) sloučeny do integrace 14dacaa, roadmapa #531. Archivována."
+  ],
+  [
+   "po 10:10",
+   "A1 #530 hotová (51f68a7): „Autor programu Jaroslav Vendl (2026)“ v AUTORSTVI.md, 6 hlavičkách a HTML komentáři sestavené aplikace; test 12/0 (pojistka 0/12), mutace #530 1/1 + 1/1. FF do integrace (v27.10.1). Archivována."
+  ],
+  [
+   "po 09:55",
+   "J. V.: poznámka o původním autorství v kódu → založena A1 #530 (hlídaná testem a mutacemi)."
+  ],
+  [
+   "po 09:48",
+   "Založena M8 — rozšířená příručka pro administrátora (kompletní provozní balíček)."
+  ],
+  [
+   "po 09:45",
+   "J. V.: ceník můstků na testu opraven na 28 600 (sedí s dohodou); migrace 25 000 předána O-T. Založena M7 — 3. vydání manuálu výpočtu OCK (podklad 2. vydání v soukromém artefaktu)."
+  ],
+  [
+   "po 09:00",
+   "J. V. test v26.10.12: kopie na Disk OK (39,1 MB .json.gz), náhled obnovy OK, tagy v26.10.8–12 vydány, 6. testování spuštěno. Z náhledu: záloha 9:42:54 je „-auto“ (přehled ji ukazuje jako „ručně“ → příčina falešné hlášky); podezření, že otisk nenese controlling („záloha tuto část nenese“); rejstřík 1 492 vs. 1 420 zakázek — vše předáno O-T #529."
+  ],
+  [
+   "po 08:05",
+   "J. V. test v26.10.12: Stáhnout zálohu OK (1 420 zakázek), noční 3:00 OK; jedno „Zálohovat teď“ → falešná hláška o selhání (limit 10 min), záloha přitom vznikla → založena O-T #529 (+ fail-open, texty)."
+  ],
+  [
+   "po 07:58",
+   "Kontrola záloh na Disku: KRITICKÉ — ve složce _Zaloha Netlify DB žádný otisk (oprava záloh ještě není v main; mimo složku existuje otisk_2026-10-15.json ve „Zaloha/Netlify“)."
+  ],
+  [
+   "po 05:12",
+   "Ranní souhrn 27. 10. vydán (https://claude.ai/artifact/D7HatWBFqe5K64C7LQSMpj), předávka koordinace doplněna. Žádné dávky neběží."
+  ],
+  [
+   "po 03:55",
+   "T1 #528 hotová (2c0d71a): testy na 3 přeživší mutace (příčina: O-K9 překryl hlídané úseky), #522 16/16 2×, O11 10/10 2×, #527 49/49; FF do integrace a test. Postřeh: retenceDrzena u poškozeného záznamu varování = fail-open (jen chybou zápisu)."
+  ],
+  [
+   "po 22:10",
+   "Actions #198 (úplné mutace nad test v26.10.12): sady OK, jádro OK, server 1034/1037 — 3 přeživší mutace (mezery v testech záloh, ne chyby chování) → založena T1 #528."
+  ],
+  [
+   "po 20:20",
+   "v26.10.12 OVĚŘENA (kolo 336/0/6, mutace #354 OK) → test fast-forward d2de07b. Actions testy.yml (úplné mutace) spuštěny nad test. Odkazy na releasy v26.10.8–12 v kokpitu."
+  ],
+  [
+   "po 19:08",
+   "O-K9 #527 hotová (c597476; testy 55/0, mutace 49/49). Sloučeno #354 (v26.10.11) + O-K9 (přečíslováno v26.10.12) → integrace d2de07b. Kolo v26.10.12 až po doběhnutí mutací #523/#524. #354 a O-K9 archivovány."
+  ],
+  [
+   "po 18:22",
+   "#354 M6 hotová (bc87f78): test 62/0 (pojistka 14 FAIL), mutace jádro #354 13/13, server 3/3, starý ceník bajt po bajtu stejně; po nasazení nutné jednou zveřejnit ceník. Čeká na sloučení po doběhnutí mutací v26.10.10. Archivována."
+  ],
+  [
+   "po 17:33",
+   "Z2 #523 hotová (864d02e, retence + komprese + pojistka úbytku; mutace #523 64/64, #522 16/16 — test doplněn); K9-V1 nezahrnula → O-K9. Sloučeno Z2 + K9 + M5 → integrace bab9a7c (v26.10.10), kolo běží. Založena O-K9 #527. Z2 a M5 archivovány."
+  ],
+  [
+   "po 16:56",
+   "#354 se nespustila (zkrácené SHA základu – ref_not_found) → založena znovu s plným SHA (session_01LYeHDEXsJnddhwaGRw6yFb), +1 h. Z2 dokončuje mutace a opravu K9-V1."
+  ],
+  [
+   "po 16:25",
+   "K9 #526 hotová (bcf86dd): 0 K / 1 V / 6 S / 7 N / 9 I; retence nesmaže nejnovější ani „před obnovou“ (simulace 15 měsíců). V1 předán Z2; S1–S6 + N → opravná dávka O-K9 po finální Z2. Archivována."
+  ]
+ ],
+ "celkem": {
+  "eta": "≈ 4 h",
+  "detail": "kolo 77 po main ≈ 15:45 · ZT zrychlení testů ≈ 17:45"
+ },
+ "releasyOdkazy": [],
+ "hotovo": [
+  "21. 11. — Bezpečnostní audit hotový (claude/audit-2026-11-20 abb4311): 0 kritických, 1 vysoká B231, 5 středních — J. V. rozhodl, dávka BZ běží",
+  "21. 11. 20:40 — Rozhodnutí J. V. k auditu: B231+B232 dávka hned, pondělní main beze změny; B235/B236 opravit, zápis do Pipedrive do opravy vypnutý; B233+B234 opravit (karta zákazníka autor/správce + historie); B195 nula povolena jen se zdrojem",
+  "21. 11. — Balíček kola nahrán do TESTOVÁNÍ 2 (J. V. 21. 11.)",
+  "21. 11. 20:28 — Rozhodnutí J. V.: připomínky ANO (ostrý i test, každou hodinu 7–19 h, klíč jen čtení + stav, zdůvodnění vidí autor vždy); světlíky do Wordu ne (náhled je vynechá, cena se počítá); IČ/Tel. přeložit i ve Wordu; DO-N1 oddíl Návrhy mimo číselník; šablony v18/v9 vyrobí dávka",
+  "19. 11. — Souhlas se zápisem na test potvrzen v sezení TESTOVÁNÍ 2",
+  "19. 11. 16:16 — Náhled podkladů OCK: J. V. rozhodl — vzhled Wordu dostane Kompletní náhled podkladů; online editor pro tisk zůstane netknutý → dávka NP",
+  "19. 11. — Dotazy obchodu D3 a D8 zodpovězeny a doplněny (vzor objednávky nahrán, lhůty do Nastavení, DALŠÍ UJEDNÁNÍ i v PROJ) → dávky D3, D8, PG",
+  "19. 11. — Víc zákazníků: VZ-F1 ✅, T1 ✅, VZ-F2 ✅ ověřeny na testu (v19.11.5)",
+  "19. 11. — Po kole 47 (B0): SoD projekce v4 zveřejněna v main 18. 11. (CZ/EN/DE/FR; ověřeno snímkem J. V. 19. 11.)",
+  "19. 11. — Řízení vývoje: nový CLAUDE.md schválen J. V. 19. 11. (doplnění zápisu na test a skillu v repu přijde se sloučením T1)",
+  "19. 11. — Kolo 48 — zbývá: B4 obnova TEST sady — J. V. „něco obnovoval“, stav ověří kolo 49 / testovací sezení (koordinace do databáze testu nevidí, zálohy jen metadata); B6 termíny firmy — ověří kolo 49; B7 sazby můstků — termín zatím neznámý",
+  "16. 11. — SoD: rozhodnuto (a) žluté tečky → šablona SoD realizace v6, (b) kontrola rozdělena Chybí / Nepovinné; DIČ, banka, účet, zástupce + kontakt jsou povinné",
+  "16. 11. — CN v17 nahrána i v MAIN (J. V.)",
+  "16. 11. — Víc zákazníků: J. V. dal souhlas; založena integrační větev claude/integrace-vz (VZ zatím jen tam, ne v testu); spuštěna E0",
+  "16. 11. — SoD realizace v5 (4 jazyky) a CN v17 (4 jazyky) nahrány v TESTU (J. V.)",
+  "16. 11. — Víc zákazníků: rozhodnuto — písmeno v čísle CN, poznámka v dealu, organizace = vítěz, kontaktní osobu doplní obchodník v Pipedrive před Vyhráno, odstranění po odeslání jen admin, „+“ v přepínači zatím nechat; zápis ceny prodeje do dealu = roadmapa #597",
+  "16. 11. — Prototyp víc zákazníků v6 (tlačítko na řádku, víc šachet, ARES ve formuláři)",
+  "16. 11. — Víc zákazníků: návrh a prototyp v2 (jen tlačítko „Přidat zákazníka“, odstranění, návrat do standardního pohledu); odpovědi J. V. na 4 otázky",
+  "16. 11. — Releasy v12.11.1–v12.11.7 vydány (J. V.); zálohy main i test z 16. 11. na Disku",
+  "16. 11. — Šablony CN v17 ×4, opravená v16 DE/EN a SoD realizace v5 ×4 vyrobeny znovu ze šablon na Disku a poslány J. V.",
+  "12. 11. — K40c #581 webhook Pipedrive (varianta b, ARES na serveru, Opravit firmu v Pipedrive se shodou IČO) → test v12.11.7",
+  "12. 11. — C2+C3 #583/#584 SoD realizace v5 se šachtami, tečky ve smlouvách a plné moci → test v12.11.6",
+  "12. 11. — VSD #586–#588 upozornění vsTvar, K43-T1, poznámka šachet do Pipedrive (jen s právem) → test v12.11.5",
+  "12. 11. — C5 #585 nástroj obnovy TEST sady → test v12.11.4",
+  "12. 11. — C1 #582 šablona CN v17 + nadpisy usazení DE/EN → test v12.11.3",
+  "12. 11. — K40b #580 razítko přijetí zámku, mez data prodeje → test v12.11.2",
+  "12. 11. — K40a #579 sklo šachet 2+, můstky, ořezy, retence záloh na Disku → test v12.11.1",
+  "11. 11. — test v11.11.1 → MAIN (víc šachet VYP); rozhodnutí J. V. B1–B10 po kole 47 zapsána",
+  "11. 11. — šablony CN v16 nahrány v ostré verzi; záloha z prohlížeče na main funguje",
+  "11. 11. — webhook K40c rozhodnut (b, ARES, práva autor+admin, DIČ přeskočit)"
+ ],
+ "spusteniPD": [
+  {
+   "skupina": "A. Ověřit na testu",
+   "kroky": [
+    {
+     "id": "A1",
+     "t": "PIPEDRIVE_ZAPIS = ano na testengscalc",
+     "kdo": "J. V.",
+     "s": "ok"
+    },
+    {
+     "id": "A2",
+     "t": "Webhook založí kalkulaci a zapíše „Odkaz na kalkulaci“ do dealu 432",
+     "kdo": "testování",
+     "s": "ok"
+    },
+    {
+     "id": "A3",
+     "t": "Poznámky šachet a zákazníků do dealu, ochrany (cizí zakázka, staré razítko, organizace bez IČO)",
+     "kdo": "testování",
+     "s": "ok"
+    },
+    {
+     "id": "A4",
+     "t": "Automatizace do Make vypnuta",
+     "kdo": "J. V.",
+     "s": "ok"
+    },
+    {
+     "id": "A5",
+     "t": "RA na test: „V pořádku“ jen administrátor (č. 723), log webhooku",
+     "kdo": "koordinace · v23.11.2, v main",
+     "s": "ok"
+    },
+    {
+     "id": "A5b",
+     "t": "Kalkulace z Pipedrive má správnou marži a výchozí zaškrtnutí (č. 733, nález K53-N2)",
+     "kdo": "dávka PD · v23.11.5, kolo 55: marže z ceníku",
+     "s": "ok"
+    },
+    {
+     "id": "A6",
+     "t": "Kalkulace z Pipedrive se otevře rovnou k úpravám (č. 728)",
+     "kdo": "dávka PD · v23.11.5",
+     "s": "ok"
+    },
+    {
+     "id": "A6b",
+     "t": "Autor kalkulace z webhooku = vlastník dealu (č. 734)",
+     "kdo": "dávka → test · v23.11.7",
+     "s": "ok"
+    },
+    {
+     "id": "A7",
+     "t": "Kontaktní osoba z dealu jen jméno (č. 729)",
+     "kdo": "dávka PD · v23.11.5, K56-D ověřeno",
+     "s": "ok"
+    },
+    {
+     "id": "A8",
+     "t": "Vazba „čeká / V pořádku“ a vypnutý zápis",
+     "kdo": "testování · kolo 60 OK (25. 11.)",
+     "s": "ok"
+    },
+    {
+     "id": "A9",
+     "t": "Plný průchod deal → kalkulace → nabídka → Prodáno (→ zápis prodeje č. 597)",
+     "kdo": "J. V. + testování · kola 55 a 58: deal 432 OCK i 437 PROJ",
+     "s": "ok"
+    },
+    {
+     "id": "A9b",
+     "t": "Odeslání nabídky do dealu (#116): tabulka dnes/nově, pole KL, CN, hodnota, fáze 22→23, poznámka, Word",
+     "kdo": "testování · kolo 55 a 58 OK",
+     "s": "ok"
+    },
+    {
+     "id": "A10",
+     "t": "Doplnění polí: Datum nabídky (#763), K58-N1/N2 (dávka MD); kontakty, podpisy, Informováno, Platba 1–8, Nabídku vypracoval (dávka PD2)",
+     "kdo": "MD v25.11.3 a PD2 v25.11.6 v testu; ověřuje kolo 64",
+     "s": "run"
+    }
+   ]
+  },
+  {
+   "skupina": "B. Rozhodnutí J. V.",
+   "kroky": [
+    {
+     "id": "B1",
+     "t": "Zápis prodeje (#597): rozsah dohledán v dřívějších rozhodnutích (mapa polí 23. 10., #545, hodnota = řídící varianta bez DPH) → dávka",
+     "kdo": "J. V.",
+     "s": "ok"
+    },
+    {
+     "id": "B2",
+     "t": "Token: rozhodnuto 23. 10. — účet J. V. (vidí všechny dealy)",
+     "kdo": "J. V.",
+     "s": "ok"
+    },
+    {
+     "id": "B3",
+     "t": "Funkce na main: poznámka šachet hned; „Víc zákazníků“ (poznámka + vítěz) až po A9",
+     "kdo": "J. V.",
+     "s": "ok"
+    }
+   ]
+  },
+  {
+   "skupina": "C. Den spuštění na main",
+   "kroky": [
+    {
+     "id": "C1",
+     "t": "Test s A5–A10, celé kolo zelené, zkoušky bez vysokých nálezů",
+     "kdo": "koordinace · test v25.11.1 kola 55/57/58 OK, čeká MD + PD2",
+     "s": "run"
+    },
+    {
+     "id": "C2",
+     "t": "Sloučení test → main (s KLP, FO a #850), tag a release",
+     "kdo": "J. V. · main v30.11.1 už nese #116, PD2, PD3, NAV-A",
+     "s": "wait"
+    },
+    {
+     "id": "C3",
+     "t": "Netlify engscalc: PIPEDRIVE_TOKEN (B2), PIPEDRIVE_DOMENA, nový PIPEDRIVE_WEBHOOK_KLIC, PIPEDRIVE_ZAPIS = ano",
+     "kdo": "J. V.",
+     "s": "wait"
+    },
+    {
+     "id": "C4",
+     "t": "Automatizace „Vygenerovat nabídku → kalkulátor“: adresa webhooku na engscalc, klíč z C3",
+     "kdo": "J. V.",
+     "s": "wait"
+    },
+    {
+     "id": "C5",
+     "t": "Automatizace: zrušit omezení „Systémové pole - filtr - nemazat = 432“, nebo nahradit pravidlem (pipeline / fáze)",
+     "kdo": "J. V.",
+     "s": "wait"
+    },
+    {
+     "id": "C6",
+     "t": "Automatizace do Make zůstává vypnutá",
+     "kdo": "J. V.",
+     "s": "wait"
+    },
+    {
+     "id": "C7",
+     "t": "Nasazení engscalc po nastavení proměnných, /api/zdravi = nová verze",
+     "kdo": "J. V. / koordinace",
+     "s": "wait"
+    },
+    {
+     "id": "C8",
+     "t": "Kouřová zkouška na jednom skutečném dealu (odkaz, kalkulace, log webhooku)",
+     "kdo": "J. V. + koordinace",
+     "s": "wait"
+    },
+    {
+     "id": "C9",
+     "t": "Testovací web: zápis vypnout, nebo nechat jen pro deal TEST (ostrý účet Pipedrive!)",
+     "kdo": "J. V.",
+     "s": "wait"
+    }
+   ]
+  }
+ ]
+}

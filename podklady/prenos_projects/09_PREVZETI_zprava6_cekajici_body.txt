@@ -1,0 +1,2 @@
+Do „Čeká na vás“ v kokpitu ponech/doplň: tag v7.12.2 + release; šablony CN v20 / PROJ v10 / SoD PROJ v5 na main; smazat sloučené větve (Actions); deal TEST 464 „Vygenerovat nabídku“ (ověření webhooku K75-I3) a mez PN2 před #730 Pipedrive na main; úklid dat TEST (seznam v PREDAVKA); NÁVRH ATA; PDF Doprava a přesun hmot (OCK) — na konec; #630/#643. #629 jen v roadmapě (9.–11. 12.).
+Pak mi pošli souhrn: co běží s časy dokončení a co ode mě potřebuješ.

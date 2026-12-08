@@ -1,0 +1,3 @@
+Naplánované úlohy:
+- „Kontrola záloh engscalc na Disku“ (trig_01SLSGBgEoerzCAAv9DEPcWZ, pracovní dny 8:56 Praha) posílá výsledek do starého sezení session_01TMQ5bLDJuS5k5NWWYy7jLx. Navrhni přesměrování na projekt (nebo novou úlohu projektu se stejným textem + zápis do kokpitu) a po mém souhlasu proveď; starou pak vypni (ne smaž).
+- „Upozornění: záloha engscalc starší 5 dní“ (trig_01LjWRTuBgWJ35jFjfijmreU, denně 8:47, vlastní sezení, push+e-mail) nech beze změny.
