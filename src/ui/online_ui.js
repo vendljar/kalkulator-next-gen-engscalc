@@ -1897,8 +1897,12 @@ function onlineObnovPosledni() {
    * nepřepíše. */
   if (ONLINE_STAV.zmenaUzivatele) return Promise.resolve(false);
   return onlineOtevri(soubor, { zOdkazu: !!zOdkazu }).then(v => {
-    if (v) onlineZprava(zOdkazu ? 'Otevřena kalkulace z odkazu Pipedrive: ' + soubor + '.'
-      : 'Otevřena zakázka, na které jste naposledy pracoval: ' + soubor + '.');
+    /* Revize #878 N1: varování z otevření (čeká se na platný ceník, vadná data
+     * zákazníků…) se úvodní větou nepřepíše — připojí se za ni a zůstane varováním. */
+    const varovani = (v && ONLINE_STAV.hlaskaTyp === 'varovani') ? ONLINE_STAV.hlaska : '';
+    if (v) onlineZprava((zOdkazu ? 'Otevřena kalkulace z odkazu Pipedrive: ' + soubor + '.'
+      : 'Otevřena zakázka, na které jste naposledy pracoval: ' + soubor + '.')
+      + (varovani ? ' ' + varovani : ''), varovani ? 'varovani' : '');
     return v;
   }).catch(() => false);
 }
@@ -2032,7 +2036,8 @@ async function onlineOtevri(soubor, volby) {
       + (cerstva && !pripraveno ? ' Kalkulace z Pipedrive čeká na platný ceník — zůstává jen ke čtení; připraví se, jakmile se ceník načte (jinak obnovte stránku F5).' : '')
       + (prep && (prep.prepocteno || prep.svetlikyStavba || prep.svetlikyMaterialBez) && typeof uloPrepocetVeta === 'function' ? ' ' + uloPrepocetVeta(prep) : '')
       /* K77-N1: bez platného ceníku se nepřepočítává — říct to nahlas. */
-      + (prep && prep.cekaNaCenik && !(cerstva && !pripraveno) ? ' Platný ceník se zatím nenačetl — ceny rozpracovaných variant se nepřepočítaly (obnovte stránku F5).' : ''));
+      + (prep && prep.cekaNaCenik && !(cerstva && !pripraveno) ? ' Platný ceník se zatím nenačetl — ceny rozpracovaných variant se nepřepočítaly (obnovte stránku F5).' : ''),
+      (prep && prep.cekaNaCenik) || (cerstva && !pripraveno) ? 'varovani' : '');
     /* VS #570 (R21): zakázka s víc šachtami a vypnutá funkce — lišta; vypínač
      * se ze serveru čte jen u takové zakázky. */
     /* VZ-E1 #600: totéž pro víc zákazníků (lišta R21, otevřený = řídící). */

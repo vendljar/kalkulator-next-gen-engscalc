@@ -57,11 +57,12 @@ function pripravit(volby) {
     zamekCteniSmiOdemknout: () => false,
     zamekCteniZapni: () => {}, zamekCteniVypni: () => {}, zamekCteniJe: () => true,
     syncVarianta: () => {}, onlinePoslednizapamatuj: () => {}, onlinePodpisZamkuPriprav: () => {},
-    onlineZprava: (t) => log.push('zprava:' + t), renderOnlinePanel: () => {}, zavriOnline: () => {}, render: () => {},
+    onlineZprava: (t, typ) => { log.push('zprava:' + t); ctx.ONLINE_STAV.hlaska = t || ''; ctx.ONLINE_STAV.hlaskaTyp = typ || ''; }, renderOnlinePanel: () => {}, zavriOnline: () => {}, render: () => {},
     onlinePosledniZapamatovana: () => '', onlineOdkazZakazka: () => 'CN-1.json', pdStavObnovUI: () => {},
     uloSrovnejSPlatnymCenikem: () => {
       log.push('srovnej:' + (ctx.PROG_STAV.pouzita ? ctx.PROG_STAV.pouzita.verze : 'sestaveni'));
-      return null;
+      /* jako skutečná funkce: přihlášený bez nasazené verze nepřepočítává */
+      return ctx.PROG_STAV.pouzita ? null : { prepocteno: 0, cekaNaCenik: true, svetlikyStavba: 0, svetlikyMaterialBez: 0 };
     },
   };
   vm.createContext(ctx);
@@ -90,6 +91,18 @@ function pripravit(volby) {
   c = pripravit({ slozka: true });
   await vm.runInContext("onlineOtevri('CN-1.json')", c);
   test('vládne-li složka, online ceník se nenasazuje', !c.log.some(x => x.startsWith('progPouzij')), c.log);
+
+  /* Revize #878 N1: bez platného ceníku (výpadek /api/program, nic nezveřejněno)
+   * musí věta o čekání na ceník v liště ZŮSTAT i po úvodní větě onlineObnovPosledni. */
+  c = pripravit({ platny: false });
+  await vm.runInContext('onlineObnovPosledni()', c);
+  test('revize N1: odkaz bez platného ceníku — v liště zůstane věta, že ceny čekají na platný ceník',
+    /Otevřena kalkulace z odkazu Pipedrive/.test(c.ONLINE_STAV.hlaska) && /nepřepočítaly/.test(c.ONLINE_STAV.hlaska), c.ONLINE_STAV.hlaska);
+  test('revize N1: … jako varování', c.ONLINE_STAV.hlaskaTyp === 'varovani', c.ONLINE_STAV.hlaskaTyp);
+  c = pripravit({});
+  await vm.runInContext('onlineObnovPosledni()', c);
+  test('revize N1: s platným ceníkem obyčejná hláška bez varování', c.ONLINE_STAV.hlaskaTyp === ''
+    && !/nepřepočítaly/.test(c.ONLINE_STAV.hlaska), [c.ONLINE_STAV.hlaska, c.ONLINE_STAV.hlaskaTyp]);
 
   /* ---------- 2. uloSrovnejSPlatnymCenikem bez platné verze nepřepočítává ---------- */
   const ulo = fs.readFileSync(__dirname + '/ui/uloziste_ui.js', 'utf8');
