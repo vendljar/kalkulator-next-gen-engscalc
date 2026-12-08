@@ -330,5 +330,40 @@ test('10 duplikace zakázky pdZakaznici nepřenáší', !('pdZakaznici' in (zk.d
     && pn2.length === 1 && pn2[0].stav !== 'otevreny', [z3b, pn2]);
 }
 
+/* 13) revize N1: dva souběžné zápisy se stejným otiskem při zpožděném indexu hledání
+ * → druhý čeká na zámek dealu, znovu přečte zakázku (id založené prvním) a osobu
+ * podruhé nezaloží. */
+{
+  const D13 = dealNovy();
+  const S13 = zakazkaB(D13, { ico: '', zastupci: { smluvniJmeno: 'Třináctá Souběžná', smluvniEmail: 'trinact849@priklad.cz' } });
+  const n = await zak(S13, 'nahled', cAutor);
+  D().hledaniOsobSkrytOd = Math.max(0, ...D().osoby.map((o) => o.id)) + 1;
+  const [a, b] = await Promise.all([zak(S13, 'zapis', cAutor, { otisk: n.otisk }), zak(S13, 'zapis', cAutor, { otisk: n.otisk })]);
+  D().hledaniOsobSkrytOd = 0;
+  const pocet = osobaEmail('trinact849@priklad.cz').length;
+  test('13 souběh dvou zápisů: osoba založena jen jednou', radek(n, 'smluvni').stav === 'zalozi' && pocet === 1
+    && [a.status, b.status].includes(200), [pocet, a.status, b.status, a.chyba, b.chyba]);
+}
+
+/* 14) revize N2: text odmítnutí z Pipedrive (může nést e-mail) jde jen do odpovědi,
+ * do stavu, protokolu a záznamu PN jen obecná věta s kódem. */
+{
+  const D14 = dealNovy();
+  const S14 = zakazkaB(D14, { ico: '', zastupci: { smluvniJmeno: 'Čtrnáctá Odmítnutá', smluvniEmail: 'ctrnact849@priklad.cz' } });
+  const n = await zak(S14, 'nahled', cAutor);
+  D().chybaOsoby = 'Person ctrnact849@priklad.cz Čtrnáctá Odmítnutá rejected';
+  const z = await zak(S14, 'zapis', cAutor, { otisk: n.otisk });
+  delete D().chybaOsoby;
+  const u = zakazka(S14);
+  const pn = ((u.pdNeprenes && u.pdNeprenes.zaznamy) || []).filter((x) => x.druh === 'zakaznik');
+  const ulozene = JSON.stringify([u.pdZakaznici, u.protokol, pn]);
+  test('14 odmítnutí s e-mailem: 502, ve stavu, protokolu ani PN e-mail ani jméno není', z.status === 502 && pn.length === 1
+    && u.pdZakaznici.z2.stav === 'chyba' && /kód 400/.test(u.pdZakaznici.z2.duvod || '') && !/ctrnact849|Čtrnáctá/.test(ulozene), [z.status, ulozene.slice(0, 600)]);
+  test('14 odpověď prohlížeči důvod nese (kdo zakládá, ho vidí)', /rejected/.test(z.chyba || ''), z.chyba);
+}
+
+/* 15) revize N3: limit volání Pipedrive nechá rezervu na zápis stavu do limitu funkce (10 s) */
+test('15 celkový limit volání Pipedrive nejvýš 7 s', PZ.PD_ZAK_CELKEM_MS > 0 && PZ.PD_ZAK_CELKEM_MS <= 7000, PZ.PD_ZAK_CELKEM_MS);
+
 console.log('\n#849 další zákazník v Pipedrive: ' + ok + ' OK, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);

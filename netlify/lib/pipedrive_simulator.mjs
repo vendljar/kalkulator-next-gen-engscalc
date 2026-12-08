@@ -520,7 +520,8 @@ async function pdSimFetchVnitrni(url, init = {}) {
     const limit = Math.min(Math.max(parseInt(u.searchParams.get('limit'), 10) || 100, 1), 100);
     const sedi = (v) => { const t = String(v == null ? '' : v).toLowerCase(); const q = term.toLowerCase(); return presne ? t === q : t.includes(q); };
     const skrytO = Array.isArray(D.hledaniOsobSkryt) ? D.hledaniOsobSkryt : [];   // #849: zpožděný index hledání osob (test)
-    const nalez = D.osoby.filter((o) => o.active_flag !== false && !skrytO.includes(o.id) && (!(org > 0) || o.org_id === org)
+    const skrytOd = Number(D.hledaniOsobSkrytOd) || 0;   // #849 revize N1: index nevidí osoby od tohoto id
+    const nalez = D.osoby.filter((o) => o.active_flag !== false && !skrytO.includes(o.id) && !(skrytOd && o.id >= skrytOd) && (!(org > 0) || o.org_id === org)
       && ((pole.includes('name') && sedi(o.name)) || (pole.includes('email') && (o.emails || []).some((e) => sedi(e.value)))));
     const navic = (Array.isArray(D.hledaniOsobNavic) ? D.hledaniOsobNavic : []).map((id) => D.osoby.find((o) => o.id === id))
       .filter((o) => o && !nalez.includes(o));
@@ -629,6 +630,7 @@ async function pdSimFetchVnitrni(url, init = {}) {
   if (metoda === 'POST' && cesta === '/api/v2/persons') {
     let telo;
     try { telo = JSON.parse(init.body || '{}'); } catch (e) { return chyba(400, 'Invalid JSON'); }
+    if (typeof D.chybaOsoby === 'string') return chyba(400, D.chybaOsoby);   // #849 revize N2: odmítnutí s textem (test)
     if (typeof telo.name !== 'string' || !telo.name.trim() || telo.name.length > 255) return chyba(400, 'Invalid name');
     if (telo.owner_id !== undefined && !D.uzivatele.some((x) => x.id === telo.owner_id)) return chyba(400, 'Invalid owner_id');
     if (telo.org_id !== undefined && telo.org_id !== null && !D.organizace.some((o) => o.id === telo.org_id && o.is_deleted !== true)) return chyba(400, 'Invalid org_id');

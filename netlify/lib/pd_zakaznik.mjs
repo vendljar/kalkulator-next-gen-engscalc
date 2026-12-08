@@ -54,7 +54,7 @@ const ROLE = PD_ZAK_ROLE.map((r) => r.role);
 /* Původní zákazník zakázky (VZ_RIDICI_ID v src/vice_zakazniku.js). */
 export const PD_ZAK_PUVODNI = 'z1';
 export const PD_ZAK_VOLANI_MS = 2500;
-export const PD_ZAK_CELKEM_MS = 9000;
+export const PD_ZAK_CELKEM_MS = 7000;   // revize N3: rezerva na zápis stavu do limitu funkce
 export const PD_ZAK_STROP_NAHLED = 30;   // náhledů za hodinu na uživatele
 export const PD_ZAK_STROP_ZAPIS = 10;    // zápisů za hodinu na deal
 export const PD_ZAK_ZAKAZNIKU_MAX = 10;  // záznamů ve stavu zakázky (strop VZ je 9 dalších)
@@ -397,7 +397,16 @@ export async function pdZakaznikAkce(ctx) {
       const st = String(dealData.status || '');
       if (st === 'lost' || st === 'deleted') return odpoved(409, { ok: false, kod: 'zastaveno', chyba: PD_ZAK_VETY.dealKonec });
       if (cil.rezim === 'prodej' && idCislo(dealData.org_id) !== cil.org) return odpoved(409, { ok: false, kod: 'orgNeniVitez', chyba: PD_ZAK_VETY.orgNeniVitez });
-      plan = await planuj({ cil, pod, mapaOrg, dealData, zavolej, minule: minuleDeal });
+      /* Revize N1: zápis plánuje s `minule` přečteným ZNOVU uvnitř zámku dealu — druhý
+       * zápis (jiná karta, kolega), který čekal na zámek, tak vidí id založená prvním
+       * a při zpožděném indexu hledání je nezaloží podruhé. */
+      let minuleTed = minuleDeal;
+      if (zapis) {
+        const znovu = await s.cti('z/' + soubor);
+        const m = (pdZakaznikNorm(znovu && znovu[PD_ZAK_POLE]) || {})[cil.z.id];
+        minuleTed = m && m.deal === deal ? m : null;
+      }
+      plan = await planuj({ cil, pod, mapaOrg, dealData, zavolej, minule: minuleTed });
     } catch (e) {
       if (!(e instanceof PdChyba)) throw e;
       return odpoved(e.stav === 504 ? 504 : e.stav === 404 ? 404 : 502, { ok: false, chyba: 'Pipedrive: ' + e.message });
@@ -417,41 +426,45 @@ export async function pdZakaznikAkce(ctx) {
     const zaznam = { deal, stav: 'zapsano', org: { id: plan.org.id || 0, zdroj: plan.org.stav === 'deal' ? 'deal' : plan.org.stav === 'nalezena' ? 'nalezena' : '' }, osoby: {} };
     for (const o of plan.osoby) zaznam.osoby[o.role] = { id: o.id || 0, stav: o.stav === 'zalozi' ? 'bez' : o.stav };
     const zalozeno = [];
-    let chyba = '';
+    let chyba = '', chybaObecna = '';
+    const vlastni = (zprava, stav) => Object.assign(new PdChyba(zprava, stav), { vlastni: true });
     try {
       if (plan.org.stav === 'zalozi') {
         const u = await udajeNove(pod.hlavicka, plan.org.ico, termin, ctx.aresFetch || ARES_SIT.fetch);
-        if (!u.nazev) throw new PdChyba('Zákazník nemá název (ARES neodpověděl, hlavička je prázdná) — organizaci nejde založit.', 409);
+        if (!u.nazev) throw vlastni('Zákazník nemá název (ARES neodpověděl, hlavička je prázdná) — organizaci nejde založit.', 409);
         const cf = { [mapaOrg.ico]: Number(plan.org.ico) };
         if (mapaOrg.dic && u.dic) cf[mapaOrg.dic] = u.dic;
         const telo = { name: u.nazev, custom_fields: cf };
         if (vlastnik) telo.owner_id = vlastnik;
         if (u.adresa) telo.address = { value: u.adresa };
         const o = await zavolej('/api/v2/organizations', { metoda: 'POST', telo });
-        if (!o || !(Number(o.id) > 0)) throw new PdChyba('Pipedrive nevrátil id nové organizace.', 502);
+        if (!o || !(Number(o.id) > 0)) throw vlastni('Pipedrive nevrátil id nové organizace.', 502);
         zaznam.org = { id: Number(o.id), zdroj: 'zalozena' };
         zalozeno.push('organizace „' + txt(o.name || u.nazev, 200) + '“');
       }
       for (const o of plan.osoby) {
         if (o.stav !== 'zalozi') continue;
         const p = await zavolej('/api/v2/persons', { metoda: 'POST', telo: pdZakaznikOsobaTelo(o, zaznam.org.id, vlastnik) });
-        if (!p || !(Number(p.id) > 0)) throw new PdChyba('Pipedrive nevrátil id nové osoby.', 502);
+        if (!p || !(Number(p.id) > 0)) throw vlastni('Pipedrive nevrátil id nové osoby.', 502);
         zaznam.osoby[o.role] = { id: Number(p.id), stav: 'zalozena' };
         zalozeno.push('osoba ' + ROLE_TEXT[o.role]);
       }
     } catch (e) {
       if (!(e instanceof PdChyba)) throw e;
       chyba = e.message;
+      /* Revize N2: text odpovědi Pipedrive (u 400 může nést e-mail nebo jméno) jde jen
+       * do odpovědi prohlížeči; do stavu, protokolu a PN jen obecná věta podle kódu. */
+      chybaObecna = e.vlastni ? e.message : 'Pipedrive zápis odmítl' + (e.stav ? ' (kód ' + e.stav + ')' : '') + '.';
     }
     const chybi = plan.osoby.filter((o) => o.stav === 'zalozi' && !(zaznam.osoby[o.role] && zaznam.osoby[o.role].stav === 'zalozena'));
     for (const o of chybi) zaznam.osoby[o.role] = { id: 0, stav: 'chyba' };
-    if (chyba) { zaznam.stav = zalozeno.length ? 'castecne' : 'chyba'; zaznam.duvod = chyba; }
+    if (chyba) { zaznam.stav = zalozeno.length ? 'castecne' : 'chyba'; zaznam.duvod = chybaObecna; }
     const varovani = plan.osoby.filter((o) => ['jina-org', 'bez-org', 'vice', 'chyba'].includes(o.stav))
       .map((o) => o.nazev + ': ' + o.duvod);
     const kdoZak = 'dalšího zákazníka ' + (cil.z.pismeno || cil.z.id);
     const veta = cil.rezim === 'prodej' ? 'V Pipedrive u organizace vítěze (deal ' + deal + ') ' : 'V Pipedrive pro ' + kdoZak + ' (deal ' + deal + ') ';
-    const text = veta + (zalozeno.length ? 'založeno: ' + zalozeno.join(', ') : 'nebylo co zakládat') + (chyba ? '; nepovedlo se: ' + chyba : '') + '.';
-    const pnU = chyba ? { zaloz: Object.assign({ druh: 'zakaznik', duvod: zalozeno.length ? 'castecne' : 'pipedrive', veta: chyba }, pnZaklad) }
+    const text = veta + (zalozeno.length ? 'založeno: ' + zalozeno.join(', ') : 'nebylo co zakládat') + (chyba ? '; nepovedlo se: ' + chybaObecna : '') + '.';
+    const pnU = chyba ? { zaloz: Object.assign({ druh: 'zakaznik', duvod: zalozeno.length ? 'castecne' : 'pipedrive', veta: chybaObecna }, pnZaklad) }
       : { uzavri: [{ druh: 'zakaznik', varianta: pnZaklad.varianta, zamekKdy: pnZaklad.zamekKdy }] };
     const ul = await zapisStav(ctx, cil.z.id, zaznam, text, pnU);
     if (chyba) return odpoved(502, { ok: false, stav: zaznam.stav, chyba: 'Zakládání v Pipedrive se nedokončilo: ' + chyba

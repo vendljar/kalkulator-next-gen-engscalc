@@ -3110,6 +3110,7 @@ i autor“ — **schváleno J. V. 7. 12. 2026: autor ZAKÁZKY** (pole `zak.autor
   u zámku typu nabídka), nebo (b) záchrana při prodeji: vítěz = řídící po prodeji jinému zákazníkovi, organizaci dealu
   přepojil server (`pdOrgVitez` „zapsano“, nebo „shoda“ u zákazníka, který není původní `z1`) a deal ji pořád má.
   **Kdo:** administrátor, vedoucí, autor zakázky, kdo nabídku odeslal (zpracovatel zámku), u (b) i kdo prodal.
+  (Širší než B226 — tam jen kdo prodal, autor a administrátor; ke schválení J. V., návrh P11.)
   **Co:** (a) organizace podle IČO zákazníka (jedna ověřená → použije, žádná → založí z ARES, při výpadku ARES
   z hlavičky zákazníka; víc → nezaloží se NIC, ani osoby; bez platného IČO se organizace nezakládá a osoby vzniknou
   bez ní; účet bez pole IČ = nic); (b) organizace se nezakládá (= organizace dealu). Osoby krycího listu zákazníka
@@ -3123,7 +3124,12 @@ i autor“ — **schváleno J. V. 7. 12. 2026: autor ZAKÁZKY** (pole `zak.autor
   „Další zákazníci na zakázce“ VZ-E5 zůstává), nespouští se samo ani z webhooku.
   **Zbytkové riziko (jako B226):** souběh dvou instancí funkce nebo zpožděný index hledání Pipedrive může osobu či
   organizaci založit dvakrát; id založených se pamatují a opakování je nejdřív ověří čtením (`GET /persons/{id}`,
-  organizace jako `pd_org_vitez`). Pád mezi `POST` a zápisem stavu id neuloží. Tvar `POST /api/v2/persons`
+  organizace jako `pd_org_vitez`); zápis čte zakázku znovu uvnitř zámku dealu (revize N1), takže druhý zápis
+  v téže instanci použije id založená prvním. Pád funkce mezi `POST` a zápisem stavu id neuloží — volání Pipedrive
+  mají dohromady nejvýš 7 s, aby zbyla rezerva do limitu funkce (revize N3). Text odmítnutí z Pipedrive (může
+  nést e-mail či jméno) jde jen do odpovědi prohlížeči; do stavu, protokolu a záznamu PN jen obecná věta s kódem
+  (revize N2). Náhled ukazuje jméno a organizaci existující osoby nalezené podle e-mailu každému, kdo smí
+  zakládat — stejně jako Pipedrive uživateli s právem crm.pipedrive (revize N4). Tvar `POST /api/v2/persons`
   (`emails` / `phones` = `[{ value, primary, label }]`, `org_id`, `owner_id`) je podle dokumentace v2 a simulátoru —
   **ověřit na testu proti skutečnému Pipedrive (deal TEST) se souhlasem J. V.** Správce Pipedrive ověřil
   automatizace na novou osobu a organizaci 1. 12. 2026.
