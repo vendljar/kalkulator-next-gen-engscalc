@@ -47,6 +47,34 @@ const zkus = (popis, podminka, detail) => {
 
 const b = await chromium.launch({ args: ['--no-sandbox'] });
 
+/* ZT (8. 12. 2026): POKUSY BĚŽÍ SOUBĚŽNĚ. Každý pokus má dál vlastní čerstvou
+ * stránku ve vlastním kontextu prohlížeče (b.newPage = nový kontext, tedy i
+ * vlastní localStorage) a stejná čekání jako dřív — mění se jen to, že se
+ * nečeká jeden na druhý. Výsledky se vypíšou v původním pořadí, takže výpis
+ * i počet kontrol (402) zůstávají stejné. Počet souběžných stránek:
+ * KNG_XSS_SOUBEH (výchozí = počet jader, nejvýš 4; 1 = postaru za sebou).
+ * Strop 4 s na tiskový náhled zůstává — při souběhu na pomalém stroji je
+ * proto souběh omezený počtem jader. */
+const SOUBEH = Math.max(1, Math.min(4, Number(process.env.KNG_XSS_SOUBEH) || (await import('os')).cpus().length || 1));
+/* ulohy: pole funkcí async (zk) => …; zk(popis, podminka, detail) sbírá
+ * kontroly do výsledku úlohy. Vrací se po úlohách v zadaném pořadí. */
+async function soubezne(ulohy) {
+  const vysledky = new Array(ulohy.length);
+  let dalsi = 0;
+  async function pracovnik() {
+    while (dalsi < ulohy.length) {
+      const i = dalsi++;
+      const out = [];
+      try { await ulohy[i]((popis, podminka, detail) => out.push([popis, podminka, detail])); }
+      catch (e) { out.push(['úloha ' + (i + 1) + ' doběhla bez výjimky', false, String(e && e.stack || e).slice(0, 400)]); }
+      vysledky[i] = out;
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(SOUBEH, ulohy.length) }, pracovnik));
+  return vysledky;
+}
+const vypis = (vysledky) => { for (const out of vysledky) for (const [popis, podminka, detail] of out) zkus(popis, podminka, detail); };
+
 /* Jeden pokus = čerstvá stránka, zakázka s payloadem, import, vykreslení
  * zadaných záložek, případně akce uživatele (změna ceny). */
 async function pokus(nastav, { admin, zalozky, akce }) {
@@ -93,12 +121,10 @@ const POLE = [
 ];
 
 console.log('B69 — hodnoty ze zakázky v HTML');
-for (const admin of [false, true]) {
-  for (const [popis, nastav] of POLE) {
-    const r = await pokus(nastav, { admin, zalozky: VSE });
-    zkus(`${admin ? 'administrátor' : 'obchodník'}: ${popis} se nespustí`, r.xss.length === 0, JSON.stringify(r));
-  }
-}
+vypis(await soubezne([false, true].flatMap(admin => POLE.map(([popis, nastav]) => async (zk) => {
+  const r = await pokus(nastav, { admin, zalozky: VSE });
+  zk(`${admin ? 'administrátor' : 'obchodník'}: ${popis} se nespustí`, r.xss.length === 0, JSON.stringify(r));
+}))));
 
 console.log('\nB70 — typ pásu opláštění');
 const OPL = (typ) => `d.ock.fixes = false; Object.assign(d.ock.zadani, { zdvih: 17, prejezd: 2.7, sirka: 1.5, hloubka: 1.5, prohluben: 1 });
@@ -106,12 +132,12 @@ const OPL = (typ) => `d.ock.fixes = false; Object.assign(d.ock.zadani, { zdvih: 
 /* Změna ceny u řádku opláštění — přesně to, co spustilo obsluhu onchange. */
 const ZMEN = `for (const inp of document.querySelectorAll('#page-kalk input[onchange^="set("]')) {
   inp.value = '7'; inp.dispatchEvent(new Event('change', { bubbles: true })); }`;
-for (const [popis, typ] of [['JavaScript v typu pásu', "C.x');window.__XSS.push('B70');//"],
-                            ['cesta C.__proto__.znecisteno', 'C.__proto__.znecisteno']]) {
+vypis(await soubezne([['JavaScript v typu pásu', "C.x');window.__XSS.push('B70');//"],
+                      ['cesta C.__proto__.znecisteno', 'C.__proto__.znecisteno']].map(([popis, typ]) => async (zk) => {
   const r = await pokus(OPL(typ), { admin: true, zalozky: ['kalk'], akce: ZMEN });
-  zkus('administrátor: ' + popis + ' se nespustí a prototyp zůstane čistý',
+  zk('administrátor: ' + popis + ' se nespustí a prototyp zůstane čistý',
     r.xss.length === 0 && r.proto === undefined, JSON.stringify(r));
-}
+})));
 
 console.log('\nB82 — příloha s javascript: adresou');
 {
@@ -119,11 +145,11 @@ console.log('\nB82 — příloha s javascript: adresou');
     data: "javascript:window.__XSS.push('B82')" }];`;
   const KLIK = `const b = [...document.querySelectorAll('button')].find(x => /prilohyStahni/.test(x.getAttribute('onclick') || ''));
     if (!b) throw new Error('tlačítko Stáhnout nenalezeno'); b.click();`;
-  for (const admin of [false, true]) {
+  vypis(await soubezne([false, true].map(admin => async (zk) => {
     const r = await pokus(PRIL, { admin, zalozky: ['kalk'], akce: KLIK });
-    zkus(`${admin ? 'administrátor' : 'obchodník'}: Stáhnout přílohu s javascript: nic nespustí`,
+    zk(`${admin ? 'administrátor' : 'obchodník'}: Stáhnout přílohu s javascript: nic nespustí`,
       r.xss.length === 0 && !r.chyby.length, JSON.stringify(r));
-  }
+  })));
 }
 
 /* ================================================================
@@ -447,8 +473,7 @@ async function a2Pokus(oblast, admin) {
   const p = await b.newPage(); await p.goto(KDE); await p.waitForTimeout(300);
   const seznamy = await p.evaluate((kod) => { const o = (new Function(kod))(); return { OBLASTI: o.OBLASTI, DALSI: o.DALSI }; }, KOD_STRANKY);
   await p.close();
-  for (const admin of [false, true]) {
-    for (const oblast of [...seznamy.OBLASTI, ...seznamy.DALSI]) {
+  vypis(await soubezne([false, true].flatMap(admin => [...seznamy.OBLASTI, ...seznamy.DALSI].map(oblast => async (zkus) => {
       const r = await a2Pokus(oblast, admin);
       const role = admin ? 'administrátor' : 'obchodník';
       zkus(`${role}: ${oblast} — nic se nespustilo`, r.xss.length === 0, 'spustilo se: ' + r.xss.join(', '));
@@ -469,8 +494,7 @@ async function a2Pokus(oblast, admin) {
       /* B187: sazby, dopad a světlíky vidí jen ten, kdo smí rozhodnout (administrátor). */
       if (r.overeno !== null && (admin || !/Kontakt|B187/.test(oblast)))
         zkus(`${role}: ${oblast} — otrávená pole se opravdu vykreslila`, r.overeno === true, r.overeno);
-    }
-  }
+  }))));
 }
 
 /* B166 (audit 25, 16. 10. 2026): ŽLUTÁ LIŠTA #404 SE ZÁLOHOU Z LOCALSTORAGE.

@@ -21,6 +21,10 @@
 #                          (sestavení, všechny sady v Node i na serveru,
 #                          smoke + VŠECHNY overit_*.mjs globem)
 #   job „hodiny"         = testovaci_kolo.sh --jen build,hodiny (sady +400 dní)
+#                          ZT (J. V. 7. 12. 2026): jen před main — běh na main
+#                          nebo test (ruční spuštění nad test) — a 1× týdně;
+#                          na jiné větvi jen s volbou „hodiny" při ručním spuštění.
+#                          Týdenní cron zatím NENÍ (rozhodnutí J. V.; návrh v PREDAVKA).
 #   job „staticke"       = testovaci_kolo.sh --jen staticke (verze = den commitu,
 #                          CRLF, osobní údaje a tajemství, nástroje kola)
 #   (Z1a #628, 1. 12. 2026: dřív jeden job --bez-mutaci, teď tři souběžně;
@@ -44,6 +48,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      hodiny:
+        description: 'Pustit i krok hodiny (+400 dní) mimo main a test'
+        type: boolean
+        default: false
 
 # B125 (audit 2. 10. 2026): workflow jen čte repozitář — token GITHUB_TOKEN
 # nesmí víc. Akce jsou připnuté na celý SHA commitu (značka v komentáři):
@@ -109,7 +118,10 @@ jobs:
   # Node a serverové sady s hodinami +400 dní (K37-N5). Prohlížeč nepotřebuje
   # (spust_testy.sh bez --smoke); sestavení před nimi, aby sady viděly dist/
   # jako v jobu testy (trvá 1 s).
+  # ZT (J. V. 7. 12. 2026): hodiny jen před main (main, test) a 1× týdně (schedule,
+  # až ho J. V. zapne); na jiné větvi jen s volbou „hodiny" ručního spuštění.
   hodiny:
+    if: github.ref_name == 'main' || github.ref_name == 'test' || github.event_name == 'schedule' || inputs.hodiny == true
     runs-on: ubuntu-24.04  # pevně: ubuntu-latest = 26.04 od 19. 10. 2026, Playwright tam Chromium neinstaluje
     timeout-minutes: 25   # 7,0 min (Testy #229)
     env:

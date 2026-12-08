@@ -190,7 +190,11 @@ const SADY = process.env.KNG_MUTACE_SADY
      '../src/test_k40b_zamek_prodej.js', 'test_k40b_prodej_mez.mjs',
      /* K40c #581 (12. 11. 2026): vazba z webhooku, ARES na serveru, oprava firmy v Pipedrive — rychlá sada. */
      'test_k40c_webhook.mjs',
-     'test_prava.mjs', 'test_funkce.mjs', 'test_obnova.mjs',
+     /* ZT (8. 12. 2026): matice oprávnění rozdělená podle oblastí (dřív jedna
+      * test_prava.mjs ~16 s) — mutace pouští jen část, která ji chytá (mapa). */
+     'test_prava_matice.mjs', 'test_prava_relace.mjs', 'test_prava_zamek.mjs', 'test_prava_cena.mjs',
+     'test_prava_audit.mjs', 'test_prava_ucty.mjs', 'test_prava_data.mjs',
+     'test_funkce.mjs', 'test_obnova.mjs',
      /* F1 (24. 9. 2026): pojistky N43, N44 a B73 hlídají vlastní sady. */
      'test_stary_tvar.mjs', 'test_klon_sleva.mjs', 'test_autor.mjs',
      /* G1 (24. 9. 2026): zdroj jazykové verze a vrácení šablony. */
@@ -297,7 +301,9 @@ const SADY = process.env.KNG_MUTACE_SADY
      /* #522 Z1 (26. 10. 2026): otisk po částech a záloha po stránkách při objemu
       * ostrého provozu (simulovaný limit funkce). Na konci: chytá jen to, co
       * předchozí sady pustí (mutace #522), ostatním běh neprodlouží. */
-     'test_zalohy_objem.mjs', '../src/test_zaloha_strany.js',
+     /* ZT (8. 12. 2026): rychlá varianta objemové sady (300 zakázek, ~9 s) jde před
+      * plnou (~50 s) — mutace #522/#527, které dřív chytala jen plná, chytá i ona. */
+     'test_zalohy_objem_rychly.mjs', 'test_zalohy_objem.mjs', '../src/test_zaloha_strany.js',
      /* #523 Z2 (26. 10. 2026): retence záloh v Blobs a na Disku, komprese otisku. */
      'test_z2_retence.mjs', '../src/test_z2_disk_retence.js',
      /* #552 ZN (2. 11. 2026): jména kopií na Disku s prostředím a časem. */
@@ -10910,8 +10916,20 @@ async function spustSady(poradi = SADY) {
  * změněných proti <ref>; cesta mutace od kořene repa (soubor je od netlify/). */
 const { zmeneneSoubory } = await import('../nastroje/mutace_cast.mjs');
 const ZMENENE = zmeneneSoubory(resolve(KOREN, '..'), process.argv.slice(2), process.env);
-const vyber = mutaceCast(MUTACE, process.argv.slice(2), process.env, (m) => !filtr
-  || m.nazev.toLowerCase().includes(filtr) || m.soubor.toLowerCase().includes(filtr),
+/* ZT (8. 12. 2026): KNG_MUTACE_NAZVY=<soubor> — jen mutace, jejichž název je
+ * v souboru (jeden na řádek, celý název; prázdné řádky se přeskočí — názvy
+ * samy začínají „#", komentáře proto nejsou). Pro cílené
+ * ověření (např. mutace, které chytala rozdělená sada); s filtrem i --cast
+ * se kombinuje (průnik). Název, který mezi mutacemi není, = chyba (kód 2). */
+const NAZVY = process.env.KNG_MUTACE_NAZVY
+  ? new Set(readFileSync(resolve(process.env.KNG_MUTACE_NAZVY), 'utf8').split('\n').map(r => r.trim()).filter(Boolean))
+  : null;
+if (NAZVY) {
+  const nezname = [...NAZVY].filter(n => !MUTACE.some(m => m.nazev === n));
+  if (nezname.length) { console.log('CHYBA VOLBY: KNG_MUTACE_NAZVY — neznámé názvy mutací (' + nezname.length + '): ' + nezname.slice(0, 5).join(' | ')); process.exit(2); }
+}
+const vyber = mutaceCast(MUTACE, process.argv.slice(2), process.env, (m) => (!NAZVY || NAZVY.has(m.nazev)) && (!filtr
+  || m.nazev.toLowerCase().includes(filtr) || m.soubor.toLowerCase().includes(filtr)),
   { zmenene: ZMENENE, cesta: (m) => relative(resolve(KOREN, '..'), resolve(KOREN, m.soubor)).split(sep).join('/') });
 /* KNG_MUTACE_JEN_VYCHOZI=1: jen výchozí běh sad pod zámkem, žádná mutace
  * (test zámku netlify/test_mutace_zamek.mjs) — jediný případ, kdy prázdný

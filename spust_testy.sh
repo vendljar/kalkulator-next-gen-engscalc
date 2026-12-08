@@ -57,6 +57,12 @@ fi
 # vyrobil falešný pád, ne odhalil bombu.
 #   test_mutace_zamek.mjs — stáří zámku = Date.now() − mtime (nastroje/mutace_zamek.mjs)
 BEZ_POSUNU=" test_mutace_zamek.mjs "
+# Sady, které se s posunutými hodinami VŮBEC nepouštějí (ZT, J. V. 7. 12. 2026;
+# návrh podklady/revize/NAVRH_REDUKCE_TESTU.md): objemové sady měří objem dat,
+# ne datum — druhý průchod by jen stál ~2,3 min. V kroku sady běží dál celé.
+#   test_zalohy_objem.mjs, test_controlling_objem.mjs, test_vz_zlata.js
+BEZ_HODIN=" test_zalohy_objem.mjs test_controlling_objem.mjs test_vz_zlata.js "
+vynechano_hodiny=()
 
 selhalo=0
 proslo=0
@@ -82,18 +88,32 @@ preskoceni_casti() {
     printf '    – část přeskočena: %s\n' "${l#PRESKOCENO_CAST: }"
   done < <(grep '^PRESKOCENO_CAST: ' "$2" 2>/dev/null)
 }
-spust() {
-  local f="$1"
+# Výstupy sad jdou do vlastní dočasné složky běhu (ZT, 8. 12. 2026) — dřív do
+# pevného /tmp/kng_test_out.txt, který si dva souběžné běhy (dvě pracovní
+# kopie, souběh sad) navzájem přepisovaly.
+VYST="$(mktemp -d "${TMPDIR:-/tmp}/kng_sady.XXXXXX")"
+trap 'rm -rf "$VYST"' EXIT
+v_hodinach_vynechat() { [ -n "${KNG_POSUN_DNU:-}" ] && [[ "$BEZ_HODIN" == *" $(basename "$1") "* ]]; }
+# spust_beh <sada> <výstup> — jen spustí sadu; kód zapíše do <výstup>.kod.
+spust_beh() {
+  local f="$1" out="$2"
   if [ -n "${KNG_POSUN_DNU:-}" ] && [[ "$BEZ_POSUNU" == *" $(basename "$f") "* ]]; then
-    NODE_OPTIONS="${NODE_OPTIONS//--require *posun_hodin.cjs/}" node "$f" > /tmp/kng_test_out.txt 2>&1
+    NODE_OPTIONS="${NODE_OPTIONS//--require *posun_hodin.cjs/}" node "$f" > "$out" 2>&1
   else
-    node "$f" > /tmp/kng_test_out.txt 2>&1
+    node "$f" > "$out" 2>&1
   fi
   local kod=$?
+  echo "$kod" > "$out.kod"
+  return "$kod"
+}
+# vyhodnot <sada> <výstup> — započte a vypíše výsledek doběhlé sady.
+vyhodnot() {
+  local f="$1" out="$2" kod
+  kod="$(cat "$out.kod" 2>/dev/null || echo 1)"
   if [ "$kod" -eq 0 ]; then
     proslo=$((proslo + 1))
     printf '  ✓ %s\n' "$f"
-    preskoceni_casti "$f" /tmp/kng_test_out.txt
+    preskoceni_casti "$f" "$out"
   elif [ "$kod" -eq 3 ]; then
     preskoceno=$((preskoceno + 1))
     seznam_preskocenych+=("$f (chybí skutečný ceník)")
@@ -102,8 +122,57 @@ spust() {
     selhalo=$((selhalo + 1))
     seznam_selhani+=("$f")
     printf '  ✗ %s\n' "$f"
-    sed 's/^/      /' /tmp/kng_test_out.txt
+    sed 's/^/      /' "$out"
   fi
+}
+vynechat_v_hodinach() {
+  vynechano_hodiny+=("$(basename "$1")")
+  printf '  – %s (v hodinách vynecháno – objemová sada, běží v kroku sady)\n' "$1"
+}
+spust() {
+  local f="$1"
+  if v_hodinach_vynechat "$f"; then vynechat_v_hodinach "$f"; return 0; fi
+  spust_beh "$f" "$VYST/sada.out"
+  vyhodnot "$f" "$VYST/sada.out"
+}
+
+# SOUBĚH SAD NODE (ZT, 8. 12. 2026): KNG_SOUBEH=N pustí sady jádra a serveru
+# po N procesech najednou (výchozí 1 = za sebou, jako dřív). Výsledky se
+# vypíšou v původním pořadí a počty jsou tytéž. Sady, které sahají na
+# PRACOVNÍ KOPII nebo na zámek mutací, běží vždy samy, až po ostatních:
+#   test_mutace.mjs, test_mutace_mapa.mjs — pouštějí skutečné mutační běhy
+#     (na chvíli přepíšou zdroják v src/ nebo netlify/; souběžná sada by
+#     četla mutanta — tak nejspíš vznikly ojedinělé pády test_autorstvi.js
+#     a test_zamek_historie.js při měření 7. 12.);
+#   test_mutace_zamek.mjs — zámek mutací a stáří souboru (mtime).
+SOUBEH="${KNG_SOUBEH:-1}"
+case "$SOUBEH" in ''|*[!0-9]*|0) SOUBEH=1 ;; esac
+SAMOSTATNE=" test_mutace.mjs test_mutace_mapa.mjs test_mutace_zamek.mjs "
+# spust_skupinu <sady…> — za sebou, nebo souběžně (KNG_SOUBEH > 1).
+spust_skupinu() {
+  if [ "$SOUBEH" -le 1 ]; then
+    local f; for f in "$@"; do spust "$f"; done; return 0
+  fi
+  local i=0 f
+  for f in "$@"; do
+    i=$((i + 1))
+    v_hodinach_vynechat "$f" && continue
+    [[ "$SAMOSTATNE" == *" $(basename "$f") "* ]] && continue
+    spust_beh "$f" "$VYST/$i.out" &
+    while [ "$(jobs -rp | wc -l)" -ge "$SOUBEH" ]; do wait -n 2>/dev/null || true; done
+  done
+  wait
+  i=0
+  for f in "$@"; do
+    i=$((i + 1))
+    [[ "$SAMOSTATNE" == *" $(basename "$f") "* ]] && ! v_hodinach_vynechat "$f" && spust_beh "$f" "$VYST/$i.out"
+  done
+  i=0
+  for f in "$@"; do
+    i=$((i + 1))
+    if v_hodinach_vynechat "$f"; then vynechat_v_hodinach "$f"; continue; fi
+    vyhodnot "$f" "$VYST/$i.out"
+  done
 }
 
 echo "Testy jádra (shoda s Excelem):"
@@ -118,10 +187,9 @@ else
 fi
 
 echo "Ostatní sady:"
-for f in test_*.js; do
-  [ -e "$f" ] || continue
-  spust "$f"
-done
+[ "$SOUBEH" -gt 1 ] && echo "  (souběh: $SOUBEH procesy — KNG_SOUBEH; sady $SAMOSTATNE běží samy)"
+sady_src=(); for f in test_*.js; do [ -e "$f" ] && sady_src+=("$f"); done
+spust_skupinu "${sady_src[@]}"
 
 # Serverové sady (netlify/test_*.mjs) běží proti náhradnímu úložišti v paměti
 # a náhradnímu `fetch`, takže nepotřebují ani Netlify, ani síť. Do 9. 8. 2026
@@ -129,27 +197,25 @@ done
 # Mutační testování (netlify/mutace.mjs) tu schválně NENÍ: trvá přes minutu
 # a pouští tyhle sady znovu, takže patří do samostatného běhu.
 echo "Serverové sady (online databáze a napojení na CRM):"
-for f in ../netlify/test_*.mjs; do
-  [ -e "$f" ] || continue
-  spust "$f"
-done
+sady_srv=(); for f in ../netlify/test_*.mjs; do [ -e "$f" ] && sady_srv+=("$f"); done
+spust_skupinu "${sady_srv[@]}"
 
 # Samotný mutační běh tu schválně není (viz výš), ale RYCHLÁ KONTROLA ZADÁNÍ
 # ano: za vteřinu ověří, že každá mutace svůj úsek v kódu vůbec najde.
 # Bez ní se změněný řádek pozná až po sedmnácti minutách v CI — a je to
 # přitom chyba v zadání mutace, ne v kódu (22. 9. 2026, dávka 4).
-if ( cd .. && node netlify/mutace.mjs --kontrola ) > /tmp/kng_mutace_kontrola.txt 2>&1; then
+if ( cd .. && node netlify/mutace.mjs --kontrola ) > "$VYST/mutace_kontrola.txt" 2>&1; then
   proslo=$((proslo + 1)); printf '  ✓ %s\n' "zadání mutací sedí na kód"
 else
   selhalo=$((selhalo + 1)); seznam_selhani+=("zadání mutací"); printf '  ✗ %s\n' "zadání mutací nesedí na kód"
-  sed 's/^/      /' /tmp/kng_mutace_kontrola.txt
+  sed 's/^/      /' "$VYST/mutace_kontrola.txt"
 fi
 # Totéž pro mutace výpočetního jádra (N19, 23. 9. 2026).
-if ( cd .. && node mutace_jadro.mjs --kontrola ) > /tmp/kng_mutace_jadro_kontrola.txt 2>&1; then
+if ( cd .. && node mutace_jadro.mjs --kontrola ) > "$VYST/mutace_jadro_kontrola.txt" 2>&1; then
   proslo=$((proslo + 1)); printf '  ✓ %s\n' "zadání mutací jádra sedí na kód"
 else
   selhalo=$((selhalo + 1)); seznam_selhani+=("zadání mutací jádra"); printf '  ✗ %s\n' "zadání mutací jádra nesedí na kód"
-  sed 's/^/      /' /tmp/kng_mutace_jadro_kontrola.txt
+  sed 's/^/      /' "$VYST/mutace_jadro_kontrola.txt"
 fi
 
 # Sada v prohlížeči: běží z kořene (harnessy si dist/ hledají odtud), s
@@ -162,8 +228,8 @@ fi
 # vždycky jen přeskočil — třináct kontrol, které nikdy neběžely. Generátor
 # je od 22. 9. v repozitáři, takže si je sada umí vyrobit sama.
 if [ -f ../roadmapa/roadmapa.py ]; then
-  ( cd .. && python3 roadmapa/roadmapa.py ) > /tmp/kng_roadmapa.txt 2>&1 \
-    || { echo "  – roadmapa se nevygenerovala (harness ji přeskočí):"; sed 's/^/      /' /tmp/kng_roadmapa.txt; }
+  ( cd .. && python3 roadmapa/roadmapa.py ) > "$VYST/roadmapa.txt" 2>&1 \
+    || { echo "  – roadmapa se nevygenerovala (harness ji přeskočí):"; sed 's/^/      /' "$VYST/roadmapa.txt"; }
 fi
 
 # PŘESKOČENÍ SE POČÍTÁ ZVLÁŠŤ A S DŮVODEM (nálezy T3 a T5 revize v22.9.9).
@@ -184,22 +250,22 @@ spust_prohlizec() {
   # (macOS) běží harness bez vnějšího stropu (revize 13. 10.).
   local f="$1" HARNESS_LIMIT="${KNG_HARNESS_LIMIT:-1500}" strop=()
   command -v timeout >/dev/null 2>&1 && strop=(timeout --kill-after=15 "$HARNESS_LIMIT")
-  ( cd .. && NODE_PATH="$(npm root -g 2>/dev/null)" "${strop[@]}" node "$f" ) > /tmp/kng_prohlizec_out.txt 2>&1
+  ( cd .. && NODE_PATH="$(npm root -g 2>/dev/null)" "${strop[@]}" node "$f" ) > "$VYST/prohlizec.out" 2>&1
   local kod=$?
   if [ "$kod" -eq 124 ] || [ "$kod" -eq 137 ]; then
-    echo "HARNESS VISEL: ukončen po ${HARNESS_LIMIT} s (KNG_HARNESS_LIMIT) — kód $kod" >> /tmp/kng_prohlizec_out.txt
+    echo "HARNESS VISEL: ukončen po ${HARNESS_LIMIT} s (KNG_HARNESS_LIMIT) — kód $kod" >> "$VYST/prohlizec.out"
     kod=1
   fi
   if [ "$kod" -ne 0 ] && [ "$kod" -ne 4 ] \
-     && grep -q "ERR_MODULE_NOT_FOUND" /tmp/kng_prohlizec_out.txt \
-     && grep -q "'playwright'" /tmp/kng_prohlizec_out.txt; then
+     && grep -q "ERR_MODULE_NOT_FOUND" "$VYST/prohlizec.out" \
+     && grep -q "'playwright'" "$VYST/prohlizec.out"; then
     kod=2
   fi
   pr_celkem=$((pr_celkem + 1))
   case "$kod" in 0) pr_proslo=$((pr_proslo + 1)) ;; 2|4) pr_presk=$((pr_presk + 1)) ;; *) pr_selhalo=$((pr_selhalo + 1)) ;; esac
   if [ "$kod" -eq 0 ]; then
     proslo=$((proslo + 1)); printf '  ✓ %s\n' "$f"
-    preskoceni_casti "$f" /tmp/kng_prohlizec_out.txt
+    preskoceni_casti "$f" "$VYST/prohlizec.out"
   elif [ "$kod" -eq 4 ]; then
     preskoceno=$((preskoceno + 1)); seznam_preskocenych+=("$f (chybí firemní podklad – KNG_PODKLADY)")
     printf '  – %s (přeskočeno: chybí firemní podklad mimo repozitář – KNG_PODKLADY=/cesta)\n' "$f"
@@ -208,7 +274,7 @@ spust_prohlizec() {
     printf '  – %s (přeskočeno: playwright se nenačetl – v kořeni: npm i playwright)\n' "$f"
   else
     selhalo=$((selhalo + 1)); seznam_selhani+=("$f"); printf '  ✗ %s\n' "$f"
-    sed 's/^/      /' /tmp/kng_prohlizec_out.txt
+    sed 's/^/      /' "$VYST/prohlizec.out"
   fi
 }
 
@@ -260,6 +326,7 @@ else
   echo "Harnessy v prohlížeči: neběžely (bez --smoke)."
 fi
 echo "Souhrn: $proslo prošlo, $selhalo selhalo, $preskoceno přeskočeno (celkem $((proslo + selhalo + preskoceno)) sad)."
+[ "${#vynechano_hodiny[@]}" -gt 0 ] && echo "V hodinách vynecháno (objemové sady, běží v kroku sady): ${vynechano_hodiny[*]}."
 [ "$castecne" -gt 0 ] && echo "Částečně přeskočeno: $castecne (sada prošla, část kontrol neběžela — viz seznam)."
 if [ "${#seznam_preskocenych[@]}" -gt 0 ]; then
   echo "Přeskočeno (nic neověřily):"

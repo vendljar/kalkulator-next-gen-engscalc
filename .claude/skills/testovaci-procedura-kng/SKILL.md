@@ -130,7 +130,8 @@ citací soubor:řádek, bez spekulací".
   schvalování; střední = integrita dat, supply chain; nízká = DoS, hygiena;
   informativní = doporučení. Vysoké a kritické nahoře ve STAV.
 
-Auditním subagentům vždy dát `netlify/test_prava.mjs` a `netlify/mutace.mjs`
+Auditním subagentům vždy dát matici práv `netlify/test_prava_*.mjs` (od ZT 8. 12. 2026 sedm
+částí + příprava `netlify/pomoc_prava.mjs`, dřív jeden `test_prava.mjs`) a `netlify/mutace.mjs`
 s pokynem „uveď, co test NEhlídá"; vysoké nálezy ověřit druhým nezávislým čtením.
 
 ## Známé zrady

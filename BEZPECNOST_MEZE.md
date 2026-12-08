@@ -8,6 +8,10 @@ horší než žádná.
 Založeno 23. 9. 2026 z revize změn v22.9.9 (nálezy B65–B68). Každá položka
 říká, co pojistka dělá, co nedělá a proč to tak zůstává.
 
+Odkazy na `netlify/test_prava.mjs` níž: od ZT (8. 12. 2026) je matice práv rozdělená
+na `netlify/test_prava_*.mjs` (matice, relace, zámek, cena, audit, účty, data; příprava
+`netlify/pomoc_prava.mjs`) — tytéž kontroly, jen po oblastech.
+
 ---
 
 ## B65 — pojistka zveřejnění ceníku (B55) je práh, ne zábrana
