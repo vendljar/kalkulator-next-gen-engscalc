@@ -10321,13 +10321,15 @@
       "id": "840",
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "XS",
       "dopadCena": "ne",
       "nazev": "Před sloučením test → main (S2): jen čtením spočítat na ostrých datech nezamčené varianty se šachtou 2+ a profilem mimo katalog",
       "proc": "Revize FABLE 2 S2 N1 30. 11.: taková zakázka by po nasazení nešla uložit (při vypnutém víc šachet ani opravit). Očekáváno 0.",
-      "cekaNa": "koordinace: zadat testovacímu sezení před main"
+      "hotovoV": "kontrola dat 8. 12. 2026",
+      "verze": "v7.12.2",
+      "vysledek": "8. 12. 2026, jen čtením (GET /api/zakazky, účet KNG_MAIN, role Obchodník — vidí vše kromě kalkulací TEST) na engscalc v7.12.2: 81 zakázek, 107 variant (73 zamčených). Víc šachet má 1 varianta (1 šachta 2+) a ta je zamčená; nezamčených variant se šachtou 2+ je 0, šachta 2+ s profilem mimo katalog jeklů (profilyNezname, katalog src/jekly.json shodný v main/test/integraci) 0 — ani u zamčených. Navíc ani šachta 1 nezamčené varianty nemá profil mimo katalog (0). Kontrola S2 je už v main (v7.12.2) — žádná ostrá zakázka kvůli ní nepřestane jít uložit; pro další sloučení test → main bez opatření."
     },
     {
       "id": "841",
