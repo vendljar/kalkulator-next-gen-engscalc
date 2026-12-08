@@ -1,12 +1,13 @@
-# Novinky v2.12.5
+# Novinky v7.12.2
 
-Oproti v30.11.1. Podrobně: CHANGELOG.md.
+Oproti v2.12.5. Podrobně: CHANGELOG.md.
 
-- Nové: porovnání variant má filtr — vyberete, které varianty porovnat a vůči které počítat rozdíl; výchozí jsou dvě naposledy vytvořené. Tisk / PDF porovnání tiskne jen výběr.
-- Nové: hlavička kalkulace — větší a tučné číslo nabídky a název akce, širší pole čísla nabídky.
-- Nové: kontrola před odesláním se u nízké světlé výšky podlaží ptá „Jde o výtah přes roh?“.
-- Nové: po prodeji jdou v krycím listu doplnit údaje smlouvy o dílo (číslo SoD, datum podpisu, DPH, místo plnění, pokuta, podpisy, kopie) a kontakt zákazníka, zástupci zákazníka do tisku SoD; ceny a plán plateb zůstávají zamčené.
-- Nové: administrátor a vedoucí smí přepojit zakázku na jiný deal Pipedrive (projeví se po zapnutí propojení na ostrém webu).
-- Nové: noční záloha databáze se kopíruje na Disk automaticky skriptem.
-- Opraveno: Prodáno u víc zákazníků funguje i v zakázce otevřené jen ke čtení; server kontroluje zadání i u druhé a další šachty.
-- Udělejte: po nasazení obnovte stránku (Ctrl+F5). Zápis do Pipedrive na ostrém webu zůstává vypnutý.
+- Nové: ZK2: dialog „Uložit i do karty zákazníka“ se vracel po každém uložení (vada z ostrého provozu).
+- Nové: PN2: rozhraní „Pipedrive – nepřeneseno“ — volba při tisku bez dealu, informační okno, filtr v připomínkách, značka v Přehledu, ruční „Dohrát do Piped…
+- Nové: Nabídka OCK: ruční položka v ceně šachty (samostatně jen na přání), zápis do řádku specifikace, kapitola VI. ZÁRUKA.
+- Nové: Minimální marže po slevě jako hranice schvalování (pod ní rozhoduje jen vedoucí nebo administrátor; tvrdá pojistka jen pro ztrátu).
+- Nové: /api/schvalovani na ostrém webu vypisoval žádosti kalkulací TEST i ostatním rolím.
+- Opraveno: Potvrzení prodeje vítězi hlásí jako prázdná pole, která krycí list vítěze ukazuje vyplněná.
+- Opraveno: Kontakty dealu se nepřepíší na vítěze, když organizace dealu už vítěz je („shoda“).
+- Opraveno: Po KLP si odporují texty o kontaktech dealu vítěze: potvrzení prodeje (přepíše zápis prodeje) × blok po zápisu organizace a protokol (doplnit ručně p…
+- Jinak: vytištěnou nabídku smí autor do 30 minut od prvního tisku sám opravit („Opravit nabídku“); u tisku nabídky bez dealu se aplikace zeptá, zda deal doplníte později. Po nasazení obnovte stránku (Ctrl+F5); zápis do Pipedrive na ostrém webu zůstává vypnutý.

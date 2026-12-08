@@ -1,4 +1,4 @@
-# PREDAVKA — živý stav (4. 12. 2026 16:00)
+# PREDAVKA — živý stav (8. 12. 2026 09:10)
 
 Jen živý stav: větve a verze, běžící dávky, co čeká na J. V., další krok. Nejvýš 15 kB (krok `staticke`).
 Předávky dávek: `podklady/predavky/RRRR-MM.md` (nejnovější nahoře). Rozhodnutí J. V.: `podklady/ROZHODNUTI_LOG.md`.
@@ -8,8 +8,8 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 
 | větev | commit | verze | poznámka |
 |---|---|---|---|
-| `main` | b044a32 | v2.12.5 | ostrý web; PIPEDRIVE_ZAPIS vypnutý; tag a release vydány |
-| `test` | 4145f7d | v4.12.3 | = integrace; vše z 3. 12. a noci (KLP2/3, PN1, NZ, OP30, MD5, SM8, #862, #863, ZL, MAN); plné kolo 75 BEZ VADY (STAV_KOLO75 70e450b6 na claude/testovani-4), ceny 0 rozdílů |
+| `main` | 6dd182f | v7.12.2 | ostrý web; nasazeno 8. 12. (J. V.); PIPEDRIVE_ZAPIS vypnutý; tag a release dělá J. V. |
+| `test` | 6dd182f | v7.12.2 | = main; kolo 76 ZELENÉ, Actions zelené |
 | `claude/integrace-16-10` | v7.12.2 | v7.12.2 | + KLP2 v3.12.7, PN1 v3.12.8, NZ v3.12.9, KLP3 v3.12.10, OP30 v4.12.1, MD5 v4.12.2, SM8 v4.12.3, UR2 v4.12.4, PN2 v4.12.5, MT5 v7.12.1, ZK2 v7.12.2; `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
@@ -19,19 +19,17 @@ Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradensk�
 
 Koordinace = session_01TMQ5bLDJuS5k5NWWYy7jLx. Kontext hlídat po KAŽDÉ události (4. 12. 15:30 proběhl souhrn bez předávky — chyba koordinace).
 
-- **TESTOVÁNÍ 4** dověřuje naživo OP30, KLP2/3, MD5 409 na dealu „CN-458 TEST K70 s.r.o. -“ (≈ 16:25). K75-I3: webhook u dealu TEST 464 kalkulaci nezaložil.
+- Nic neběží. Další: dávka zrychlení testů (J. V. 7. 12.: hodiny jen před main a týdně, #571 zůstává; návrh `podklady/revize/NAVRH_REDUKCE_TESTU.md` na claude/navrh-redukce-testu) a kolo po main.
+- Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.); TESTOVÁNÍ 4 je na 76 % kontextu → další úkoly TESTOVÁNÍ 5 nebo nové testovací sezení.
+- Podklady k přenosu koordinace do Claude Code Projects: Disk, Kalkulator NextGen/_Prenos do Claude Code Projects (00_POSTUP.md); přenos zatím ne (J. V.).
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
-
-### Plán do pondělí 7. 12.
-
-- So: sloučení MT5, UR2, PN2; Actions zelené vč. všech částí mutací.
-- Ne dopoledne: plné kolo nad finálním testem; čtení ostrého webu (minMarze; žádné ostré číslo „TEST-“ — souhlas J. V. v testovacím sezení).
-- **Ne večer: test → main** (J. V. 4. 12.), jen na jeho výslovné slovo; pak release_odkaz, NOVINKY, kolo po main.
-- Po main J. V.: šablony CN v20 (`podklady/NAVOD_SABLONA_CN_NZ.md`), PROJ v10, SoD PROJ v5 z testu; tag, release, mazání větví. Pak smazat data TEST (test 9974/9975/9977/9985/9987/9988, dealy TEST 439–464), Z4a, #730.
 
 ### Čeká na J. V.
 
-- Před main: na ostrém webu ověřit, že je nastavená `minMarze` (SM8 I1), a že žádná ostrá kalkulace nemá číslo „TEST-…“ (MD5 D2).
+- Po main: šablony CN v20 (`podklady/NAVOD_SABLONA_CN_NZ.md`), PROJ v10, SoD PROJ v5 z testu; tag `v7.12.2` + release (odkaz z `release_odkaz.py`), smazat sloučené větve (Actions).
+- Deal TEST 464: ručně „Vygenerovat nabídku“ = Ano (ověření webhooku K75-I3) — před zapnutím Pipedrive na main (#730), kde se schvaluje i mez PN2.
+- Pak úklid dat TEST (test 9974/9975/9977/9985/9987/9988/9989/9990/9996/9998/9999, karta „TEST K76 Zkušební s.r.o.“, dealy TEST 439–464), Z4a.
+- NÁVRH ATA; PDF Doprava a přesun hmot (OCK); #630/#643. #629 jen v roadmapě (9.–11. 12.).
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
 (`python3 roadmapa/roadmapa.py --zive`, oddíl „čeká na: J. V.“, a `PREHLED.md`); tabulka níž je přechodná kopie.
