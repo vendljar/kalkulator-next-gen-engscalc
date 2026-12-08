@@ -11052,8 +11052,9 @@
       "nazev": "Má aplikace v Nastavení ukazovat vydání manuálu výpočtu (teď 5. vydání jen v manual_vypocet/cisla_vydani.json)?",
       "proc": "Kolo 77 bod 3c: Nastavení manuál výpočtu ani číslo vydání nezobrazuje, ověřit šlo jen soubor a 57 kontrol.",
       "otazka": "Zobrazovat číslo vydání manuálu výpočtu v aplikaci? Doporučení: ne, stačí PDF na Disku.",
-      "hotovoV": "8. 12. 2026 (rozhodnutí J. V.)",
-      "pozn": "J. V. 8. 12. 2026: ne, neukazovat (ROZHODNUTI_LOG). Kód beze změny."
+      "hotovoV": "v7.12.2 (rozhodnutí J. V. 8. 12. 2026, kód beze změny)",
+      "pozn": "J. V. 8. 12. 2026: ne, neukazovat (ROZHODNUTI_LOG). Kód beze změny.",
+      "verze": "v7.12.2"
     }
   ],
   "meta": {

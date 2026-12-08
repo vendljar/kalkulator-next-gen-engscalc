@@ -41,10 +41,9 @@ Nic — test a main nesou stejné položky evidence.
 | #643 | úkol | Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6) | nahrát upravený skill (mimo repo) |
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | před zapnutím schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2), deal TEST 464 „Vygenerovat nabídku“ = Ano (ověření webhooku K75-I3), pak kroky C3–C9 (proměnné N… |
 | #880 | úkol | Šablona CN v20 (OCK CZ + EN/DE/FR) na test, pak na main; spolu s ní na main Nabídka PROJ …_v10 a SoD PROJ …_v5 z testu | souhlas se zápisem šablon na test v testovacím vlákně; nahrání na main (J. V.) |
-| #882 (dřív K77-I2) | otázka | Má aplikace v Nastavení ukazovat vydání manuálu výpočtu (teď 5. vydání jen v manual_vypocet/cisla_vydani.json)? | rozhodnout (doporučení ne) |
 
 K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 41: J. V. 30, kolega 4, koordinace 7. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 40: J. V. 29, kolega 4, koordinace 7. Výpis: `python3 roadmapa/roadmapa.py --zive`.

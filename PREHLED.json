@@ -128,22 +128,13 @@
    "typ": "ukol",
    "nazev": "Šablona CN v20 (OCK CZ + EN/DE/FR) na test, pak na main; spolu s ní na main Nabídka PROJ …_v10 a SoD PROJ …_v5 z testu",
    "cekaNa": "souhlas se zápisem šablon na test v testovacím vlákně; nahrání na main (J. V.)"
-  },
-  {
-   "id": "882",
-   "typ": "otazka",
-   "nazev": "Má aplikace v Nastavení ukazovat vydání manuálu výpočtu (teď 5. vydání jen v manual_vypocet/cisla_vydani.json)?",
-   "alias": [
-    "K77-I2"
-   ],
-   "cekaNa": "rozhodnout (doporučení ne)"
   }
  ],
  "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 30,
+  "J. V.": 29,
   "kolega": 4,
   "koordinace": 7
  },
- "nehotovych": 41
+ "nehotovych": 40
 }
