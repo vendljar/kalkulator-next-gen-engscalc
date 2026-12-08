@@ -137,7 +137,7 @@ spust() {
 }
 
 # SOUBĚH SAD NODE (ZT, 8. 12. 2026): KNG_SOUBEH=N pustí sady jádra a serveru
-# po N procesech najednou (výchozí 1 = za sebou, jako dřív). Výsledky se
+# po N procesech najednou (výchozí viz ZT-9 níž; 1 = za sebou, jako dřív). Výsledky se
 # vypíšou v původním pořadí a počty jsou tytéž. Sady, které sahají na
 # PRACOVNÍ KOPII nebo na zámek mutací, běží vždy samy, až po ostatních:
 #   test_mutace.mjs, test_mutace_mapa.mjs — pouštějí skutečné mutační běhy
@@ -145,7 +145,11 @@ spust() {
 #     četla mutanta — tak nejspíš vznikly ojedinělé pády test_autorstvi.js
 #     a test_zamek_historie.js při měření 7. 12.);
 #   test_mutace_zamek.mjs — zámek mutací a stáří souboru (mtime).
-SOUBEH="${KNG_SOUBEH:-1}"
+# Výchozí (ZT-9, 8. 12. 2026): počet jader, nejvýš 4 — po třech shodných
+# bězích se 4 procesy (518/0, výpis sad shodný s během za sebou, 9:33 → 4:14).
+# KNG_SOUBEH=1 = postaru za sebou.
+_jadra=$(nproc 2>/dev/null || echo 1); [ "$_jadra" -gt 4 ] && _jadra=4
+SOUBEH="${KNG_SOUBEH:-$_jadra}"
 case "$SOUBEH" in ''|*[!0-9]*|0) SOUBEH=1 ;; esac
 SAMOSTATNE=" test_mutace.mjs test_mutace_mapa.mjs test_mutace_zamek.mjs "
 # spust_skupinu <sady…> — za sebou, nebo souběžně (KNG_SOUBEH > 1).
