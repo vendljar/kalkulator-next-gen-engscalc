@@ -57,6 +57,13 @@ Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.)
 | Jmenovat kolegu s rolí administrátora | J. V. jmenuje | jen test |
 | Netlify testengscalc: kontrola Deploys, když po pushi nenasadí | — | zaznamenáno 4. 11. |
 
+### Dávka ZT #878 — zrychlení testů (větev claude/zt-zrychleni-testu, PŘEDÁNO projektu)
+
+Stav 8. 12. 13:45, WIP, nesloučeno. Sezení dávky nedosáhne na vlákno projektu (send_message „not found“) — stav je tady.
+- Hotovo: hodiny jen před main (`--bez-mutaci` bez hodin, `--hodiny`, testy.yml `if:` main/test/schedule/volba; cron jen návrh pro J. V.); `nastroje/test_kolo_hodiny.sh` ve staticke (16); overit_xss souběh 6:19 → 2:19 (402 = 402); kryci_po_tisku 2:43 → 13 s; test_prava → 7 částí + pomoc_prava.mjs (1091 = 1091 kontrol, všechny zelené); test_zalohy_objem_rychly.mjs (~9 s, 12 ze 13 mutací, 13. chytá plná); objemové sady mimo hodiny; k70n1 z kopie slovníku; spust_testy KNG_SOUBEH (výchozí 1) a vlastní tmp; mutace.mjs KNG_MUTACE_NAZVY; SVERENA ZT-1…8; roadmapa #878.
+- Zbývá: (a) 214 mutací po rozdělení test_prava: `KNG_MUTACE_MAPA=0 KNG_MUTACE_SADY=test_prava_matice.mjs,…,test_prava_data.mjs KNG_MUTACE_NAZVY=<názvy z mapy s test_prava.mjs + 3 s ním v poli sady> node netlify/mutace.mjs`, nechycené proti plným SADY; obnovit mapu `node nastroje/mutace_mapa.mjs --z-logu <log> --zapsat` (+ log objemové); 3 pole `sady` s 'test_prava.mjs' přepsat na část. (b) ZT-9: 3 kola `KNG_SOUBEH=4 bash spust_testy.sh`, zapnout jen při shodě. (c) Měření: základ 54 min 35 s (pod zátěží; sady 39:21, hodiny 8:54, statické 5:08, porovnání 1:11), větev neměřena (odhad 38–40 min). (d) Kolo větve `--bez-mutaci --proti origin/test` (SHODA) + `--zmenene origin/test`, CHANGELOG „## ZT #878“.
+- Nálezy: 6 harnessů z měření Fable 3 padalo jen bez ADMIN_EMAIL; test_autorstvi/test_zamek_historie nejspíš souběh se skutečnou mutací pracovní kopie (test_mutace*.mjs).
+
 ## Trvalé pokyny mimo CLAUDE.md
 
 - Kokpit (J. V. 2. 12.): testovací a poradenská sezení NEzobrazovat; jedna položka „Co se právě testuje“ (co běží, fronta, zbývající čas). Pole „Zbývá“ = vždy délka (≈ 1 h 20 min) + konec, ne čas ani pomlčka (kp.py hlídá).
