@@ -1977,9 +1977,14 @@ async function onlineOtevri(soubor, volby) {
      * Nová zakázka — nad PLATNÝM ceníkem, proto se nasadí dřív než import
      * (onlineTik ho nasazuje odloženě a jinak by se doplnil ceník ze sestavení). */
     const cerstva = !!(o && o.zakazka && o.zakazka.pdCerstva === true);
-    const cenikNasazen = cerstva && onlineCenikNasadHned();
+    /* K77-N1 (kolo 77, 8. 12. 2026): platný ceník se nasazuje HNED u KAŽDÉ
+     * zakázky, ne jen u čerstvé. Otevření odkazem ?zakazka= (i návrat
+     * k poslední) běží hned po přihlášení a závodilo s odloženým nasazením
+     * v onlineTik — v 5 z 6 běhů se rozpracované varianty srovnaly
+     * s ceníkem ze sestavení a dialog nabídl cenu o čtyři pětiny nižší. */
+    const cenikNasazen = onlineCenikNasadHned();
     ZAK = importZakazka(o.zakazka);
-    const pripraveno = cenikNasazen && typeof pdCerstvaPriprav === 'function'
+    const pripraveno = cerstva && cenikNasazen && typeof pdCerstvaPriprav === 'function'
       ? pdCerstvaPriprav(ZAK, { vychozi: (ock, proj) => {
         if (typeof zobrazeniVychoziAplikuj === 'function' && typeof NAST !== 'undefined') zobrazeniVychoziAplikuj(NAST.zobrazeni, ock, proj);
       } }) : 0;
@@ -2025,7 +2030,9 @@ async function onlineOtevri(soubor, volby) {
     onlineZprava('Otevřeno online: ' + soubor + '.'
       + (pripraveno ? ' Kalkulace z Pipedrive připravena jako nová zakázka (platný ceník a výchozí zaškrtnutí).' : '')
       + (cerstva && !pripraveno ? ' Kalkulace z Pipedrive čeká na platný ceník — zůstává jen ke čtení; připraví se, jakmile se ceník načte (jinak obnovte stránku F5).' : '')
-      + (prep && (prep.prepocteno || prep.svetlikyStavba || prep.svetlikyMaterialBez) && typeof uloPrepocetVeta === 'function' ? ' ' + uloPrepocetVeta(prep) : ''));
+      + (prep && (prep.prepocteno || prep.svetlikyStavba || prep.svetlikyMaterialBez) && typeof uloPrepocetVeta === 'function' ? ' ' + uloPrepocetVeta(prep) : '')
+      /* K77-N1: bez platného ceníku se nepřepočítává — říct to nahlas. */
+      + (prep && prep.cekaNaCenik && !(cerstva && !pripraveno) ? ' Platný ceník se zatím nenačetl — ceny rozpracovaných variant se nepřepočítaly (obnovte stránku F5).' : ''));
     /* VS #570 (R21): zakázka s víc šachtami a vypnutá funkce — lišta; vypínač
      * se ze serveru čte jen u takové zakázky. */
     /* VZ-E1 #600: totéž pro víc zákazníků (lišta R21, otevřený = řídící). */

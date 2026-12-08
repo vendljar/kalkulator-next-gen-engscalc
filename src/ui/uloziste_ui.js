@@ -361,6 +361,19 @@ function uloSrovnejSPlatnymCenikem() {
   const materialBez = (typeof svetlikyMaterialBezPocet === 'function' && typeof JEKLY !== 'undefined')
     ? svetlikyMaterialBezPocet(ZAK, JEKLY) : 0;
 
+  /* K77-N1 (kolo 77, 8. 12. 2026): PŘIHLÁŠENÝ BEZ NASAZENÉ PLATNÉ VERZE
+   * NEPŘEPOČÍTÁVÁ. Ceník ze sestavení není „ceník, který platí dnes" — přepočet
+   * nad ním (verze null) dával dialog s nesmyslnou cenou a po přijetí a uložení
+   * špatnou nabídku. Až se platný ceník nasadí, rozpracované varianty srovná
+   * progPouzij → progSrovnejNedotcene. Bez přihlášení (složka, soubor) beze
+   * změny. Stará záloha pro dialog se zahodí, ať „Vrátit" nesáhne do cizích dat. */
+  if (info.verze == null && typeof ONLINE_STAV !== 'undefined' && ONLINE_STAV && ONLINE_STAV.ja) {
+    ULO_PREPOCET.zaloha = null;
+    ULO_PREPOCET.zakazka = ZAK;
+    ULO_PREPOCET.verze = null;
+    return { prepocteno: 0, cekaNaCenik: true, svetlikyStavba: stavba, svetlikyMaterialBez: materialBez };
+  }
+
   /* ZÁLOHA PŘED PŘEPOČTEM (#284). Bez ní by nabídka „ponechat původní ceník"
    * byla prázdný slib: přepočet přepisuje ceny na místě a zpátky se z toho
    * nedá dopočítat. Pořizuje se při KAŽDÉM otevření — jestli bude k čemu,

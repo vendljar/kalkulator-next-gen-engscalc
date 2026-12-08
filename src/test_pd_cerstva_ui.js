@@ -127,7 +127,10 @@ const zamek = (log) => log.filter(x => x.startsWith('zamek:')).join();
   c = pripravit({ ja: ADMIN, zakazka: BEZNA, odkaz: true });
   await vm.runInContext('onlineObnovPosledni()', c);
   test('#728 odkaz z dealu na kalkulaci, kterou už někdo uložil → jen ke čtení', zamek(c.log) === 'zamek:zapni', c.log);
-  test('#733 … a nic se nepřipravuje ani nenasazuje navíc', !c.log.includes('priprav') && !c.log.some(x => x.startsWith('progPouzij')), c.log);
+  /* K77-N1 (8. 12. 2026): platný ceník se nově nasazuje u KAŽDÉ otevřené zakázky
+   * (src/test_k77n1_odkaz_cenik.js); příprava jako Nová zakázka dál jen u čerstvé. */
+  test('#733 … a nic se nepřipravuje (ceník se nasadí před srovnáním, K77-N1)', !c.log.includes('priprav')
+    && c.log.indexOf('progPouzij:9') >= 0 && c.log.indexOf('progPouzij:9') < c.log.indexOf('srovnej'), c.log);
 
   c = pripravit({ ja: CIZI, zakazka: CERSTVA, odkaz: true });
   await vm.runInContext('onlineObnovPosledni()', c);
