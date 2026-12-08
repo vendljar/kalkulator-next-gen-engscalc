@@ -1,7 +1,7 @@
 # STAV — šablona cenové nabídky OCK CN v20 (CZ/EN/DE/FR) na test, 8. 12. 2026
 
 - **Sezení:** TESTOVÁNÍ 6 (session_018mwHQJbuYmmEXB7zq2KAmo), větev `claude/testovani-6`. Úkol J. V. 8. 12., návod `podklady/NAVOD_SABLONA_CN_NZ.md` (NZ #869).
-- **Stav:** ZASTAVENO na pokyn staré koordinace (13:23: úkol převzal projekt v Claude Code Projects, vlákno #880 „Dokončit šablonu CN v20 na testu“). Šablony **jsou na testu zveřejněné** (13:0x, před pokynem); body 4 částečně, bod 5 (Disk) neproveden.
+- **Stav:** **HOTOVO, ZELENÁ** (13:45). Ve 13:23 zastaveno pokynem staré koordinace, ve 13:32 obnoveno vláknem projektu #880 (session_018mwHQJSiQnon2ms6pJnuiu) v rozsahu dnešního souhlasu J. V. Podle #880 nahrál J. V. CN v20 i na main a otisky souhlasí s testem.
 - **Souhlas se zápisy na test:** J. V. přímo v sezení 8. 12. („Souhlasím“: zveřejnit CN v20 CZ/EN/DE/FR, zakázka TEST, Word CZ/EN, záruka v KL, dotisk).
 - Test `/api/zdravi` = 7.12.2. Režim šablon: přísný.
 
@@ -40,16 +40,22 @@
 |---|---|---|
 | nová nabídka OCK, Word CZ | **OK** | zakázka **TEST - 2026 - OPR - CN - 9997** (nová, admin, bez dealu → O5 „Zakázka deal mít nebude“), var. 1: „V. TERMÍNY…“ → **„VI. ZÁRUKA:“** + „Záruka na dílo: 60 měsíců od předání a převzetí díla.“ → **„VII. PŘEDÁNÍ DÍLA:“**; žádné „Záruka: 60 měsíců“, žádný zbylý `{{` |
 | Word EN | **OK** | var. 2 (9997.2): „VI. WARRANTY“ + „Warranty on the work: 60 months from the handover and acceptance of the work.“ → „VII. HANDOVER OF COMPLETE INSTALLATION“ |
-| prázdná záruka v KL → kapitola zmizí, „VI. PŘEDÁNÍ“ | **NEOVĚŘENO naživo** (lokálně OK) | var. 3 (9997.3): smazání pole záruky v KL hodnotu jen odstraní a dosadí se předvyplněných 60 z Firmy → Word stejný jako var. 1 (viz K-SV20-I1). Druhý pokus (var. 4, mezera v poli) přerušen pokynem koordinace — nic se neuložilo (na serveru jen var. 1–3). Lokálně jádrem aplikace s `zarukaMesicu: ' '`: kapitola zmizí, „VI. PŘEDÁNÍ…“ (CZ/EN/DE/FR). |
-| dotisk nabídky odeslané před NZ | **NEPROVEDENO** (zastaveno) | kandidát: TEST - 2026 - OPR - CN - 9974 (zámek 2. 12., bez `nzTisk`) |
+| prázdná záruka v KL → kapitola zmizí, „VI. PŘEDÁNÍ“ | **OK** | var. 4 (9997.4), v KL do pole „Doba trvání záruky“ zapsaná mezera → Word CZ: za kap. V. **rovnou „VI. PŘEDÁNÍ DÍLA:“**, žádná „ZÁRUKA“, žádné „Záruka: 60“. EN (dotisk téže var.): „VI. HANDOVER OF COMPLETE INSTALLATION“. Var. 3 (9997.3) mazáním pole: záruka zůstala 60 (K-SV20-I1). |
+| dotisk nabídky odeslané před NZ | **OK** | TEST - 2026 - OPR - CN - 9974 (zámek 2. 12., bez `nzTisk`), Word CZ se šablonou v20: „Záruka: 60 měsíců“ za kap. V. jako dřív, **žádná kapitola**, „VI. PŘEDÁNÍ DÍLA:“. Zámek beze změny. |
 
 ### K-SV20-I1 (INFO) — „prázdná záruka“ v krycím listu nejde udělat smazáním pole
 
 - `klSet('zarukaMesicu', '')` hodnotu smaže a krycí list ji předvyplní z Firmy (60). Prázdnou záruku dá jen mezera (tak to dělá i `src/test_nz_nabidka.js`).
 - Pro uživatele to znamená: kapitolu VI. ZÁRUKA z nabídky nejde vypustit vymazáním pole. Jestli to tak má být (záruka vždy), rozhodne J. V.; návod §3 bod 4 by pak měl říkat „mezera“ nebo jiný postup.
 
+### K-SV20-I2 (INFO) — krycí list zamčené (odeslané) varianty jde upravit a uložit
+
+- Při ladění harnessu se omylem zapsala mezera do záruky KL **zamčené** var. 9997.3 a server změnu uložil (`kryci.hodnoty.zarukaMesicu = " "`). Pole bylo v UI viditelné a editovatelné.
+- Na dotisk to vliv nemělo (podmínky jsou zmrazené při odeslání, Word var. 3 dál „VI. ZÁRUKA 60“). Změnu jsem vrátil (pole smazáno, na serveru zase bez hodnoty).
+- Nejspíš záměr (krycí list je interní a podmínky se zmrazují), ale ať to J. V. / projekt potvrdí.
+
 ## 6. Data TEST ke smazání / co zůstalo
 
-- Zakázka **TEST-2026-OPR-CN-9997.json** (3 varianty, všechny zamčené tiskem 8. 12.; bez dealu, volba „deal mít nebude“).
+- Zakázka **TEST-2026-OPR-CN-9997.json** (4 varianty, všechny zamčené tiskem 8. 12.; bez dealu, volba „deal mít nebude“, nic v Pipedrive). 9974 jen dotisk, beze změny.
 - Šablony CN v10 (+EN/DE/FR v9) zůstávají zveřejněné na testu — o dalším rozhoduje projekt / J. V.
-- Soubory v20 a vytištěné Wordy jsou jen ve scratchpadu sezení; na Disk („_Vystupni dokumenty aktualni“) **nenahrány** (čeká na pokyn). Ze serveru testu jdou kdykoli stáhnout (Nastavení → Šablony → Stáhnout).
+- **Disk:** 4 soubory v20 nahrány do „_Vystupni dokumenty aktualni“ (1TQQ4Pz13ybPqE8gn4UpqYcv_8nrQ9JQn) 8. 12. 13:44 — ID: CZ 1uVmklUSC65VIPkAEZ7VdCRa_toAaK-Sy, EN 1Ad6Ybfyrq03AkyDR7_bfnd6J6cTa8QBI, DE 189yvCnijetFOhBuuGDkylOwSazZ1hF23, FR 1zp5OcLUgP8xj1HJCyK32VRYKmyaCqGoI (velikosti = nahrané na test). Vytištěné Wordy jen ve scratchpadu.
