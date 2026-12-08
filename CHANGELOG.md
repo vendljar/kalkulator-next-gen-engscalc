@@ -8,6 +8,26 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## ZT #879 — zrychlení testů bez ztráty pokrytí, větev claude/zt-zrychleni-testu (dokončeno v claude/project-thread-f974il)
+
+Jen testy a nástroje kola (rozhodnutí J. V. 7. 12. 2026, návrh Fable 3 `podklady/revize/NAVRH_REDUKCE_TESTU.md`).
+Aplikace, cena, text dokumentů ani data se nemění. Žádný test se nemaže. Verzi přidělí koordinace.
+- **Hodiny +400 dní jen před main a týdně**: kolo dávky (`--bez-mutaci`) je vynechá, `--hodiny` je zapne; v Actions
+  job hodiny jen na `main`/`test`, při `schedule` a ruční volbou (týdenní cron rozhodne J. V.). Test
+  `nastroje/test_kolo_hodiny.sh` v kroku `staticke`.
+- **Prohlížeč**: `overit_xss.mjs` pouští pokusy souběžně (402 = 402 kontrol, 6:19 → 2:19), `overit_kryci_po_tisku.mjs`
+  bez 30s čekání (2:43 → 13 s).
+- **Matice práv po částech**: `netlify/test_prava.mjs` → 7 částí `test_prava_*.mjs` + `pomoc_prava.mjs`
+  (1 091 = 1 091 kontrol). Všech 214 mutací, které chytala, chytají části (jednu díru — ceník z oddílu #181 před B56 —
+  si část data připraví sama); mapa chycení obnovena, bez mapy a bez `sady` 230 → 19.
+- **Objemové sady**: rychlá `test_zalohy_objem_rychly.mjs` (~9 s) před plnou v mutacích; objemové sady se v hodinách
+  nepouštějí.
+- **Souběh sad**: `spust_testy.sh` pouští sady Node a serveru výchozí po počtu jader (nejvýš 4), výsledky v původním
+  pořadí; 3 běhy shodné s během za sebou, 9:33 → 4:14. `KNG_SOUBEH=1` = postaru.
+- `src/test_k70n1_rozdil_main.js` čte slovník main z uložené kopie — běží i v mělkém klonu (dřív přeskočen).
+- `netlify/mutace.mjs`: `KNG_MUTACE_NAZVY=<soubor>` pro cílené ověření vybraných mutací.
+- Svěřená rozhodnutí ZT-1 až ZT-9 (`podklady/SVERENA_ROZHODNUTI.md`).
+
 ## v7.12.2 — ZK2 #877 — dialog „Uložit i do karty zákazníka“, větev claude/zk2-karta-dialog
 
 Oprava vady z ostrého provozu (J. V. 7. 12. 2026). Cena, text dokumentů, Pipedrive ani pravidlo TEST se nemění.
