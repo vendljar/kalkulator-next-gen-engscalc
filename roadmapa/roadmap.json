@@ -8769,9 +8769,9 @@
       "proc": "J. V. 23. 11. 2026: připravit celou spouštěcí proceduru a vést ji v kokpitu (zrušit filtr 432 v automatizaci, PIPEDRIVE_ZAPIS na engscalc po RA, zápis prodeje #597, token pro ostrý provoz).",
       "detail": "Kontrolní seznam A (ověřeno na testu), B (rozhodnutí J. V.), C (den spuštění) v podklady/PIPEDRIVE_SPUSTENI.md; koordinace ho zrcadlí v kokpitu.",
       "hotovoKdyz": "všechny kroky C ☑, kouřová zkouška na skutečném dealu OK",
-      "cekaNa": "J. V.: před zapnutím schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2), deal TEST 464 „Vygenerovat nabídku“ = Ano (ověření webhooku K75-I3), pak kroky C3–C9 (proměnné Netlify, webhook, kouřová zkouška)",
+      "cekaNa": "J. V.: schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2); den spuštění: C3–C4, C5 zrušit nebo nahradit podmínku 432 v automatizaci „Vygenerovat nabídku“, C6–C9 (kouřová zkouška)",
       "bezi": "test v25.11.1 ověřen; dávky MD a PD2 (A10), 25. 11. 2026",
-      "pozn": "2. 12.: zapnout až s #850 a #857 (Nepřenesené do Pipedrive). 8. 12.: #850 a #857 jsou v main v7.12.2 — zbývá schválení a den spuštění."
+      "pozn": "2. 12.: zapnout až s #850 a #857 (Nepřenesené do Pipedrive). 8. 12.: #850 a #857 jsou v main v7.12.2 — zbývá schválení a den spuštění. 8. 12. 15:08: K75-I3 vyřešeno — webhook „Vygenerovat nabídku“ na testu funguje (deal TEST 464 s filtrem 432 → Odkaz na kalkulaci zapsán); příčinou byla jen podmínka automatizace na deal 432 (krok C5). Reaguje i na změnu přes API."
     },
     {
       "id": "737",
@@ -10321,13 +10321,15 @@
       "id": "840",
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "XS",
       "dopadCena": "ne",
       "nazev": "Před sloučením test → main (S2): jen čtením spočítat na ostrých datech nezamčené varianty se šachtou 2+ a profilem mimo katalog",
       "proc": "Revize FABLE 2 S2 N1 30. 11.: taková zakázka by po nasazení nešla uložit (při vypnutém víc šachet ani opravit). Očekáváno 0.",
-      "cekaNa": "koordinace: zadat testovacímu sezení před main"
+      "hotovoV": "kontrola dat 8. 12. 2026",
+      "verze": "v7.12.2",
+      "vysledek": "8. 12. 2026, jen čtením (GET /api/zakazky, účet KNG_MAIN, role Obchodník — vidí vše kromě kalkulací TEST) na engscalc v7.12.2: 81 zakázek, 107 variant (73 zamčených). Víc šachet má 1 varianta (1 šachta 2+) a ta je zamčená; nezamčených variant se šachtou 2+ je 0, šachta 2+ s profilem mimo katalog jeklů (profilyNezname, katalog src/jekly.json shodný v main/test/integraci) 0 — ani u zamčených. Navíc ani šachta 1 nezamčené varianty nemá profil mimo katalog (0). Kontrola S2 je už v main (v7.12.2) — žádná ostrá zakázka kvůli ní nepřestane jít uložit; pro další sloučení test → main bez opatření."
     },
     {
       "id": "841",
@@ -10980,10 +10982,32 @@
       "kolo": 77,
       "nazev": "Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena snížena“",
       "proc": "Kolo 77 po main (TESTOVÁNÍ 5, 8. 12. 2026, STAV_KOLO77 na claude/testovani-5): v 5 z 6 běhů ULO_PREPOCET.verze = null, přepočet nad výchozím ceníkem místo platného v38; vada už ve v2.12.5. Cena se pokazí jen, když uživatel přepočet přijme a uloží.",
-      "kde": "src/ui/online_ui.js (onlineObnovPosledni, onlineOdkazZakazka), src/ui/uloziste_ui.js (uloSrovnejSPlatnymCenikem)",
-      "cekaNa": "koordinace: rychlá cesta (claude/rychla-K77-N1) → revize poradce → integrace → test; do main jen na pokyn J. V.",
-      "bezi": "8. 12. 2026: oprava rozběhnutá ve vlákně „Opravit ceník u zakázky z odkazu“",
-      "pozn": "Do opravy na ostrém webu dialog NEpotvrzovat — zavřít a stránku obnovit (Ctrl+F5)."
+      "kde": "src/ui/online_ui.js (onlineOtevri: platný ceník nasadit hned u každé zakázky), src/ui/uloziste_ui.js (uloSrovnejSPlatnymCenikem: po přihlášení bez platné verze nepřepočítávat)",
+      "cekaNa": "J. V.: pokyn k main (ověřeno na testu 8. 12.)",
+      "bezi": "8. 12. 2026: v8.12.1 sloučena do integrace a test (pokyn J. V. 8. 12. na kartě); revize poradce OK, kolo zelené, porovnání SHODA 401/401; ověřeno na testu 8. 12. (STAV_TEST_878): 0 přepočtů vestavěným ceníkem ze 103 otevření, v7.12.2 vadu ukáže 11/12; drobný nález K878-I1 (správce nevidí varování bez platného ceníku)",
+      "pozn": "Do opravy na ostrém webu dialog NEpotvrzovat — zavřít a stránku obnovit (Ctrl+F5).",
+      "vetev": "claude/project-thread-67ko5l",
+      "testy": "src/test_k77n1_odkaz_cenik.js (20; před opravou 9 FAIL, revize N1 2 FAIL), src/test_pd_cerstva_ui.js (1 kontrola upravena — vědomá změna), mutace [K77] 6",
+      "verze": "v8.12.1"
+    },
+    {
+      "id": "883",
+      "alias": [
+        "K878-I1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Správce nevidí varování „Platný ceník se zatím nenačetl“ — lištu přepíše hláška o záloze na Disk",
+      "proc": "Ověření #878 na testu 8. 12. 2026 (STAV_TEST_878): bez platného ceníku se ceny správně nepřepočítají, obchodník varování vidí, u správce bez vybrané složky zálohy ho přepíše „Denní kopie zálohy na Disk čeká…“. Cena beze změny.",
+      "kde": "src/ui/online_ui.js (onlineZprava po otevření × hláška zálohy na Disk)",
+      "hotovoKdyz": "Varování o čekání na platný ceník je u správce vidět (přednost před hláškou zálohy, nebo obě).",
+      "cekaNa": "koordinace: zařadit do dávky (neblokuje main)",
+      "kolo": 77,
+      "pozn": "Kolo 77 = navazující ověření opravy K77-N1 na testu (ne samostatné kolo)."
     },
     {
       "id": "879",

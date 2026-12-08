@@ -8,19 +8,26 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v7.12.2** (`6dd182f5`, 7. 12. 2026) |
-| testovací web (`test`) | **v7.12.2** (`6dd182f5`, 7. 12. 2026) |
+| testovací web (`test`) | **v8.12.1** (`7a6261a9`, 8. 12. 2026) |
 
-Test je proti main napřed o 0 commitů.
+Test je proti main napřed o 21 commitů.
 
 ## V testu, ještě ne v main
 
-Nic — test a main nesou stejné položky evidence.
+| # | typ | co | verze |
+|---|---|---|---|
+| #878 (dřív K77-N1) | nález | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | v8.12.1 |
 
 ## Otevřené vady s dopadem na cenu
 
 | # | co | kolo | stav | čeká na |
 |---|---|---|---|---|
-| #878 (dřív K77-N1) | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | 77 | otevřená | koordinace: rychlá cesta (claude/rychla-K77-N1) → revize poradce → integrace → test; do main jen na pokyn J. V. |
+| #614 (dřív K40-N1) | Vada ceny v main: po přepnutí typu šachty se čelní sklo přejmenuje a zůstane vyřazené (opraveno v testu v12.11.1) | 40 | oprava ve verzi v12.11.1, v testu ještě ne | — |
+| #670 (dřív K50-N1) | K50-N1: statika opláštění u zahraniční řady ceníku počítána českou sazbou (od v19.11.1) | 50 | oprava ve verzi v19.11.3, v testu ještě ne | — |
+| #696 (dřív B231, AZ-1) | B231: příznak strany zakázky (jenProj/jenOck) po zámku a Prodáno zmrazený | 50 | oprava ve verzi v22.11.3, v testu ještě ne | — |
+| #733 (dřív K53-N2) | Kalkulace založená webhookem Pipedrive má marži 0 % a ceny dle nabídky 0 | 53 | oprava ve verzi v23.11.5, v testu ještě ne | — |
+| #775 (dřív K58-I2) | Nová kalkulace: šachta bez opláštění bez plastových kotev, cestovného a čištění | 58 | oprava ve verzi v25.11.3, v testu ještě ne | — |
+| #878 (dřív K77-N1) | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | 77 | opraveno v testu (v8.12.1), v main ne | dávka: ověření na testu (odkaz ?zakazka=); pak J. V.: pokyn k main |
 
 ## Čeká na J. V.
 
@@ -39,11 +46,10 @@ Nic — test a main nesou stejné položky evidence.
 | #630 | úkol | Nahrát skill testovaci-procedura-kng podle osnovy; zkrátit skill kalkulator-next-gen do 25 kB | nahrát skilly (mimo repo) |
 | #633 (dřív N46) | otázka | Nástupiště A ↔ C u zrcadlové šachty — opravit? | pokyn (bez něj se neopravuje, fuzz hlásí jen INFO) |
 | #643 | úkol | Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6) | nahrát upravený skill (mimo repo) |
-| #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | před zapnutím schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2), deal TEST 464 „Vygenerovat nabídku“ = Ano (ověření webhooku K75-I3), pak kroky C3–C9 (proměnné N… |
-| #880 | úkol | Šablona CN v20 (OCK CZ + EN/DE/FR) na test, pak na main; spolu s ní na main Nabídka PROJ …_v10 a SoD PROJ …_v5 z testu | souhlas se zápisem šablon na test v testovacím vlákně; nahrání na main (J. V.) |
+| #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2); den spuštění: C3–C4, C5 zrušit nebo nahradit podmínku 432 v automatizaci „Vygenerovat nabídku“, C6–C9 (kouřová… |
 
 K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 40: J. V. 29, kolega 4, koordinace 7. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 39: J. V. 28, kolega 4, koordinace 6, dávka 1. Výpis: `python3 roadmapa/roadmapa.py --zive`.
