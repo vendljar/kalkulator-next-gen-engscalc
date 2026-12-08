@@ -6756,7 +6756,8 @@
       ],
       "nazev": "Kokpit: dlaždice „vady ceny v main“ a „Čeká na vás“ z PREHLED.json",
       "cekaNa": "koordinace: napojit kokpit (artefakt) na PREHLED.json",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z návrhu režie S6/S8 (d)."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z návrhu režie S6/S8 (d).",
+      "pozn": "8. 12. 2026: kokpit (artefakt 9c909637…, stejná URL) převzat koordinací v Claude Code Projects; dlaždice z PREHLED.json zatím nenapojeny."
     },
     {
       "id": "642",
@@ -8768,9 +8769,9 @@
       "proc": "J. V. 23. 11. 2026: připravit celou spouštěcí proceduru a vést ji v kokpitu (zrušit filtr 432 v automatizaci, PIPEDRIVE_ZAPIS na engscalc po RA, zápis prodeje #597, token pro ostrý provoz).",
       "detail": "Kontrolní seznam A (ověřeno na testu), B (rozhodnutí J. V.), C (den spuštění) v podklady/PIPEDRIVE_SPUSTENI.md; koordinace ho zrcadlí v kokpitu.",
       "hotovoKdyz": "všechny kroky C ☑, kouřová zkouška na skutečném dealu OK",
-      "cekaNa": "J. V.: seznam polí pro #597 a uživatel tokenu (B1, B2)",
+      "cekaNa": "J. V.: před zapnutím schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2), deal TEST 464 „Vygenerovat nabídku“ = Ano (ověření webhooku K75-I3), pak kroky C3–C9 (proměnné Netlify, webhook, kouřová zkouška)",
       "bezi": "test v25.11.1 ověřen; dávky MD a PD2 (A10), 25. 11. 2026",
-      "pozn": "2. 12.: zapnout až s #850 a #857 (Nepřenesené do Pipedrive)."
+      "pozn": "2. 12.: zapnout až s #850 a #857 (Nepřenesené do Pipedrive). 8. 12.: #850 a #857 jsou v main v7.12.2 — zbývá schválení a den spuštění."
     },
     {
       "id": "737",
@@ -10607,7 +10608,7 @@
       ],
       "typ": "davka",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "vysoka",
       "slozitost": "M",
       "dopadCena": "ne",
@@ -10620,8 +10621,9 @@
           "proc": "po #850, před zapnutím Pipedrive na main (#730)"
         }
       ],
-      "cekaNa": "koordinace: revize PN1 u poradce a sloučení; PN2 #870; mez schválí J. V. před zapnutím Pipedrive na main",
-      "pozn": "PN1 (claude/pn1-nepreneseno, 3. 12. 2026): server a jádro — záznam zak.pdNeprenes, zrcadlo typu pipedrive v připomínkách, spouštěče (odeslání, prodej, organizace a kontakty vítěze, fáze, webhookový odkaz, tisk a prodej bez dealu, odvozené po 30 min), akce „Nezapisovat“, /api/pd/neprenes (seznam, zrušení), U1–U4; mez ke schválení J. V. v BEZPECNOST_MEZE (PN1). Navazuje PN2 #870 (rozhraní a ruční dohrání). PN1 sloučena v3.12.8 (3. 12.); PN2 = #870."
+      "pozn": "PN1 (claude/pn1-nepreneseno, 3. 12. 2026): server a jádro — záznam zak.pdNeprenes, zrcadlo typu pipedrive v připomínkách, spouštěče (odeslání, prodej, organizace a kontakty vítěze, fáze, webhookový odkaz, tisk a prodej bez dealu, odvozené po 30 min), akce „Nezapisovat“, /api/pd/neprenes (seznam, zrušení), U1–U4; mez ke schválení J. V. v BEZPECNOST_MEZE (PN1). Navazuje PN2 #870 (rozhraní a ruční dohrání). PN1 sloučena v3.12.8 (3. 12.); PN2 = #870. 8. 12. 2026: PN1 (v3.12.8) i PN2 #870 (v4.12.5) jsou v main v7.12.2; zbývající schválení meze PN2 vede #730.",
+      "verze": "v7.12.2",
+      "hotovoV": "v7.12.2"
     },
     {
       "id": "858",
@@ -10963,6 +10965,94 @@
       "testy": "netlify/test_zk2_karta_autor.mjs (28; před opravou 4 FAIL, Z1 3 FAIL, Z2 výjimka), src/test_zk2_karta_dialog.js (15; před opravou 8 FAIL + výjimka, Z2 1 FAIL), overit_online.mjs, mutace [ZK2] 12",
       "pozn": "Meze ZK2-1/2/3 v BEZPECNOST_MEZE.md (výklad autor zakázky schválen J. V. 7. 12.). Revize Fable 4 OK; doplněno Z1 (pravidlo TEST) a Z2 (očista odpovědi). Verzi přidělí koordinace.",
       "verze": "v7.12.2"
+    },
+    {
+      "id": "878",
+      "alias": [
+        "K77-N1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "vysoka",
+      "slozitost": "S",
+      "dopadCena": "ano",
+      "kolo": 77,
+      "nazev": "Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena snížena“",
+      "proc": "Kolo 77 po main (TESTOVÁNÍ 5, 8. 12. 2026, STAV_KOLO77 na claude/testovani-5): v 5 z 6 běhů ULO_PREPOCET.verze = null, přepočet nad výchozím ceníkem místo platného v38; vada už ve v2.12.5. Cena se pokazí jen, když uživatel přepočet přijme a uloží.",
+      "kde": "src/ui/online_ui.js (onlineObnovPosledni, onlineOdkazZakazka), src/ui/uloziste_ui.js (uloSrovnejSPlatnymCenikem)",
+      "cekaNa": "koordinace: rychlá cesta (claude/rychla-K77-N1) → revize poradce → integrace → test; do main jen na pokyn J. V.",
+      "bezi": "8. 12. 2026: oprava rozběhnutá ve vlákně „Opravit ceník u zakázky z odkazu“",
+      "pozn": "Do opravy na ostrém webu dialog NEpotvrzovat — zavřít a stránku obnovit (Ctrl+F5)."
+    },
+    {
+      "id": "879",
+      "alias": [
+        "ZT"
+      ],
+      "typ": "davka",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "ZT: zrychlení testů — hodiny jen před main a 1× týdně, rychlejší xss harness, rozdělení test_prava, objemové sady mimo hodiny, souběh po opravě pořadových závislostí",
+      "proc": "Rozhodnutí J. V. 7. 12. 2026 (ROZHODNUTI_LOG) podle návrhu Fable 3 podklady/revize/NAVRH_REDUKCE_TESTU.md na claude/navrh-redukce-testu: testy se nemažou, zrychlují; #571 zůstává.",
+      "zavisi": [
+        {
+          "id": "628",
+          "typ": "doporuceno",
+          "proc": "navazuje na zefektivnění programu"
+        }
+      ],
+      "cekaNa": "koordinace: dávka běží → revize → integrace → test",
+      "bezi": "8. 12. 2026: spuštěna (dřív sezení ZT), převzata vláknem „Dokončit zrychlení testů“ v projektu"
+    },
+    {
+      "id": "880",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Šablona CN v20 (OCK CZ + EN/DE/FR) na test, pak na main; spolu s ní na main Nabídka PROJ …_v10 a SoD PROJ …_v5 z testu",
+      "proc": "Po main v7.12.2 (8. 12. 2026): CN v20 na testu chyběla (kolo 75 tisklo Word z v19), main nemá PROJ v10 ani SoD PROJ v5. Návod podklady/NAVOD_SABLONA_CN_NZ.md.",
+      "cekaNa": "J. V.: souhlas se zápisem šablon na test v testovacím vlákně; nahrání na main (J. V.)",
+      "bezi": "8. 12. 2026: TESTOVÁNÍ 6 šablonu vyrobilo (claude/testovani-6, STAV_SABLONA_CN_V20.md), převzato vláknem „Dokončit šablonu CN v20 na testu“"
+    },
+    {
+      "id": "881",
+      "alias": [
+        "K77-I1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "kolo": 77,
+      "nazev": "Pevná sada porovnání nemá zakázku s popiskem úvodní fotky — seznam ocekavane_main_2026-12-06.txt nepokrývá RYCHLOU #863",
+      "proc": "Kolo 77: #863 se na ostrých datech projevil u 3 neodeslaných variant (SoD a popis v náhledu), porovnání sestavení ho nevidí.",
+      "cekaNa": "koordinace: přibalit k nejbližší dávce testů (např. ZT #879) — fixtura s popiskem + pravidlo sod,sod-en,sod-de,nahled-np-*/popis"
+    },
+    {
+      "id": "882",
+      "alias": [
+        "K77-I2"
+      ],
+      "typ": "otazka",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "kolo": 77,
+      "nazev": "Má aplikace v Nastavení ukazovat vydání manuálu výpočtu (teď 5. vydání jen v manual_vypocet/cisla_vydani.json)?",
+      "proc": "Kolo 77 bod 3c: Nastavení manuál výpočtu ani číslo vydání nezobrazuje, ověřit šlo jen soubor a 57 kontrol.",
+      "otazka": "Zobrazovat číslo vydání manuálu výpočtu v aplikaci? Doporučení: ne, stačí PDF na Disku.",
+      "cekaNa": "J. V.: rozhodnout (doporučení ne)"
     }
   ],
   "meta": {

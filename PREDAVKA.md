@@ -1,4 +1,4 @@
-# PREDAVKA — živý stav (8. 12. 2026 09:10)
+# PREDAVKA — živý stav (8. 12. 2026 14:30 SEČ, koordinace v Claude Code Projects)
 
 Jen živý stav: větve a verze, běžící dávky, co čeká na J. V., další krok. Nejvýš 15 kB (krok `staticke`).
 Předávky dávek: `podklady/predavky/RRRR-MM.md` (nejnovější nahoře). Rozhodnutí J. V.: `podklady/ROZHODNUTI_LOG.md`.
@@ -8,25 +8,28 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 
 | větev | commit | verze | poznámka |
 |---|---|---|---|
-| `main` | 6dd182f | v7.12.2 | ostrý web; nasazeno 8. 12. (J. V.); PIPEDRIVE_ZAPIS vypnutý; tag a release dělá J. V. |
-| `test` | 6dd182f | v7.12.2 | = main; kolo 76 ZELENÉ, Actions zelené |
-| `claude/integrace-16-10` | v7.12.2 | v7.12.2 | + KLP2 v3.12.7, PN1 v3.12.8, NZ v3.12.9, KLP3 v3.12.10, OP30 v4.12.1, MD5 v4.12.2, SM8 v4.12.3, UR2 v4.12.4, PN2 v4.12.5, MT5 v7.12.1, ZK2 v7.12.2; `main` je předkem |
+| `main` | 6dd182f | v7.12.2 | ostrý web; nasazeno 8. 12. (J. V.); tag v7.12.2 + release vydány 8. 12.; PIPEDRIVE_ZAPIS vypnutý |
+| `test` | 6dd182f | v7.12.2 | = main; kolo 76 ZELENÉ; kolo 77 po main ZELENÉ (0 rozdílů ceny, 72 odeslaných beze změny), nález K77-N1 #878 |
+| `claude/integrace-16-10` | v7.12.2 | v7.12.2 | = test + podklady k přenosu a evidence; `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
 
 ## Běžící dávky
 
-Koordinace = session_01TMQ5bLDJuS5k5NWWYy7jLx. Kontext hlídat po KAŽDÉ události (4. 12. 15:30 proběhl souhrn bez předávky — chyba koordinace).
+Koordinace od 8. 12. 2026 = projekt „Code - Kalkulator Next Gen“ v Claude Code Projects (dřív session_01TMQ5bLDJuS5k5NWWYy7jLx).
+Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný artefakt https://claude.ai/artifact/LLLBVLxKcWDHhd8axapiU2.
 
-- Nic neběží. Další: dávka zrychlení testů (J. V. 7. 12.: hodiny jen před main a týdně, #571 zůstává; návrh `podklady/revize/NAVRH_REDUKCE_TESTU.md` na claude/navrh-redukce-testu) a kolo po main.
-- Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.); TESTOVÁNÍ 4 je na 76 % kontextu → další úkoly TESTOVÁNÍ 5 nebo nové testovací sezení.
-- Podklady k přenosu koordinace do Claude Code Projects: Disk, Kalkulator NextGen/_Prenos do Claude Code Projects (00_POSTUP.md); přenos zatím ne (J. V.).
+- RYCHLÁ K77-N1 #878 (vysoká, cena): přepočet zakázky z odkazu `?zakazka=` před nasazením platného ceníku → rychlá cesta do test. Do opravy na ostrém webu dialog „Ceník se změnil… cena snížena“ NEpotvrzovat.
+- ZT #879 zrychlení testů (J. V. 7. 12.; návrh `podklady/revize/NAVRH_REDUKCE_TESTU.md` na claude/navrh-redukce-testu) → revize → integrace → test.
+- Šablona CN v20 #880 na test (TESTOVÁNÍ 6, `claude/testovani-6`, čeká na souhlas J. V. se zápisem), pak J. V. na main spolu s PROJ v10 a SoD PROJ v5.
+- Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
 
 ### Čeká na J. V.
 
-- Po main: šablony CN v20 (`podklady/NAVOD_SABLONA_CN_NZ.md`), PROJ v10, SoD PROJ v5 z testu; tag `v7.12.2` + release (odkaz z `release_odkaz.py`), smazat sloučené větve (Actions).
+- Po main: šablony CN v20 #880 (`podklady/NAVOD_SABLONA_CN_NZ.md`), PROJ v10, SoD PROJ v5 z testu; smazat sloučené větve (Actions). Tag a release v7.12.2 hotové.
+- K77-I2 #882: zobrazovat vydání manuálu výpočtu v aplikaci? (doporučení ne).
 - Deal TEST 464: ručně „Vygenerovat nabídku“ = Ano (ověření webhooku K75-I3) — před zapnutím Pipedrive na main (#730), kde se schvaluje i mez PN2.
 - Pak úklid dat TEST (test 9974/9975/9977/9985/9987/9988/9989/9990/9996/9998/9999, karta „TEST K76 Zkušební s.r.o.“, dealy TEST 439–464), Z4a.
 - NÁVRH ATA; PDF Doprava a přesun hmot (OCK); #630/#643. #629 jen v roadmapě (9.–11. 12.).
