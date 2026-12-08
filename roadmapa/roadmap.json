@@ -10963,6 +10963,22 @@
       "testy": "netlify/test_zk2_karta_autor.mjs (28; před opravou 4 FAIL, Z1 3 FAIL, Z2 výjimka), src/test_zk2_karta_dialog.js (15; před opravou 8 FAIL + výjimka, Z2 1 FAIL), overit_online.mjs, mutace [ZK2] 12",
       "pozn": "Meze ZK2-1/2/3 v BEZPECNOST_MEZE.md (výklad autor zakázky schválen J. V. 7. 12.). Revize Fable 4 OK; doplněno Z1 (pravidlo TEST) a Z2 (očista odpovědi). Verzi přidělí koordinace.",
       "verze": "v7.12.2"
+    },
+    {
+      "id": "878",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "ZT: zrychlení testů bez ztráty pokrytí (hodiny jen před main, xss a krycí list, matice práv po částech, rychlá objemová sada, k70n1, souběh sad)",
+      "proc": "J. V. 7. 12.: testy nemazat, zrychlit; hodiny +400 dní jen před main a 1× týdně. Návrh Fable 3 podklady/revize/NAVRH_REDUKCE_TESTU.md.",
+      "kde": "nastroje/testovaci_kolo.sh, spust_testy.sh, .github/workflows/testy.yml, overit_xss.mjs, overit_kryci_po_tisku.mjs, netlify/test_prava_*.mjs, netlify/pomoc_prava.mjs, netlify/test_zalohy_objem*.mjs, netlify/mutace.mjs, nastroje/mutace_mapa.json, src/test_k70n1_rozdil_main.js",
+      "vetev": "claude/zt-zrychleni-testu",
+      "testy": "nastroje/test_kolo_hodiny.sh (13; před ZT 7 FAIL), matice práv 1 091 = 1 091 kontrol, overit_xss 402 = 402, k70n1 5 OK místo přeskočení",
+      "pozn": "Svěřená rozhodnutí ZT-1 až ZT-9. Týdenní cron hodin v Actions jen návrh (rozhodne J. V.). Verzi přidělí koordinace.",
+      "verze": "ZT"
     }
   ],
   "meta": {
