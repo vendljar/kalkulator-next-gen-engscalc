@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 8. 12. 2026 | Kapitola VI. ZÁRUKA v nabídce OCK nejde vypustit vymazáním pole záruky v krycím listu — smazané pole se předvyplní z Firmy (60 měsíců), záruka se tiskne vždy; vypustí ji jen mezera v poli. Kód se nemění, upraven návod (K-SV20-I1). | CN v20, #880, NZ #869, krycí list |
 | 7. 12. 2026 | Redukce testů (návrh Fable 3, podklady/revize/NAVRH_REDUKCE_TESTU.md na claude/navrh-redukce-testu): testy se nemažou, zrychlují; krok „hodiny +400 dní“ jen před main a 1× týdně (ne v kole dávky); denní kopie z prohlížeče #571 zůstává, dokud noční kopie #577 neběží měsíc bez výpadku; dávka zrychlení (xss harness, rozdělení test_prava, objemové sady mimo hodiny, nástroje do staticke, souběh po opravě pořadových závislostí) až po sloučení do main 7. 12. | testy, kolo, #571, #577 |
 | 7. 12. 2026 | Vada „Uložit do karty zákazníka“ (opakovaný dialog po Ano/Ne, hlášeno D. Sikorou 4. 12.) opravit dávkou ZK2 a poslat do dnešního sloučení do main. Kartu zákazníka smí z dialogu měnit i autor zakázky (potvrzeno J. V.), vedle autora karty a administrátora; ostatní dál návrh změny; mez ZK2 ke schválení. | ZK2, karta zákazníka, B234 |
 | 7. 12. 2026 | Manuál výpočtu OCK: vydat 5. vydání (počet kontrol 56 → 57 kvůli varování rucniPolozkaMustky z #871). | MT5, #871, manuál výpočtu |
