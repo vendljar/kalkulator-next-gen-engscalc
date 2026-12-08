@@ -121,20 +121,14 @@
    "id": "730",
    "typ": "davka",
    "nazev": "Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md)",
-   "cekaNa": "před zapnutím schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2), deal TEST 464 „Vygenerovat nabídku“ = Ano (ověření webhooku K75-I3), pak kroky C3–C9 (proměnné N…"
-  },
-  {
-   "id": "880",
-   "typ": "ukol",
-   "nazev": "Šablona CN v20 (OCK CZ + EN/DE/FR) na test, pak na main; spolu s ní na main Nabídka PROJ …_v10 a SoD PROJ …_v5 z testu",
-   "cekaNa": "souhlas se zápisem šablon na test v testovacím vlákně; nahrání na main (J. V.)"
+   "cekaNa": "schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2); den spuštění: C3–C4, C5 zrušit nebo nahradit podmínku 432 v automatizaci „Vygenerovat nabídku“, C6–C9 (kouřová…"
   }
  ],
  "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 29,
+  "J. V.": 28,
   "kolega": 4,
   "koordinace": 7
  },
- "nehotovych": 40
+ "nehotovych": 39
 }

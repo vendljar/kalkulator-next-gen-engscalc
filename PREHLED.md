@@ -39,11 +39,10 @@ Nic — test a main nesou stejné položky evidence.
 | #630 | úkol | Nahrát skill testovaci-procedura-kng podle osnovy; zkrátit skill kalkulator-next-gen do 25 kB | nahrát skilly (mimo repo) |
 | #633 (dřív N46) | otázka | Nástupiště A ↔ C u zrcadlové šachty — opravit? | pokyn (bez něj se neopravuje, fuzz hlásí jen INFO) |
 | #643 | úkol | Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6) | nahrát upravený skill (mimo repo) |
-| #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | před zapnutím schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2), deal TEST 464 „Vygenerovat nabídku“ = Ano (ověření webhooku K75-I3), pak kroky C3–C9 (proměnné N… |
-| #880 | úkol | Šablona CN v20 (OCK CZ + EN/DE/FR) na test, pak na main; spolu s ní na main Nabídka PROJ …_v10 a SoD PROJ …_v5 z testu | souhlas se zápisem šablon na test v testovacím vlákně; nahrání na main (J. V.) |
+| #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2); den spuštění: C3–C4, C5 zrušit nebo nahradit podmínku 432 v automatizaci „Vygenerovat nabídku“, C6–C9 (kouřová… |
 
 K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 40: J. V. 29, kolega 4, koordinace 7. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 39: J. V. 28, kolega 4, koordinace 7. Výpis: `python3 roadmapa/roadmapa.py --zive`.

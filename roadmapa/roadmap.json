@@ -8769,9 +8769,9 @@
       "proc": "J. V. 23. 11. 2026: připravit celou spouštěcí proceduru a vést ji v kokpitu (zrušit filtr 432 v automatizaci, PIPEDRIVE_ZAPIS na engscalc po RA, zápis prodeje #597, token pro ostrý provoz).",
       "detail": "Kontrolní seznam A (ověřeno na testu), B (rozhodnutí J. V.), C (den spuštění) v podklady/PIPEDRIVE_SPUSTENI.md; koordinace ho zrcadlí v kokpitu.",
       "hotovoKdyz": "všechny kroky C ☑, kouřová zkouška na skutečném dealu OK",
-      "cekaNa": "J. V.: před zapnutím schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2), deal TEST 464 „Vygenerovat nabídku“ = Ano (ověření webhooku K75-I3), pak kroky C3–C9 (proměnné Netlify, webhook, kouřová zkouška)",
+      "cekaNa": "J. V.: schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2); den spuštění: C3–C4, C5 zrušit nebo nahradit podmínku 432 v automatizaci „Vygenerovat nabídku“, C6–C9 (kouřová zkouška)",
       "bezi": "test v25.11.1 ověřen; dávky MD a PD2 (A10), 25. 11. 2026",
-      "pozn": "2. 12.: zapnout až s #850 a #857 (Nepřenesené do Pipedrive). 8. 12.: #850 a #857 jsou v main v7.12.2 — zbývá schválení a den spuštění."
+      "pozn": "2. 12.: zapnout až s #850 a #857 (Nepřenesené do Pipedrive). 8. 12.: #850 a #857 jsou v main v7.12.2 — zbývá schválení a den spuštění. 8. 12. 15:08: K75-I3 vyřešeno — webhook „Vygenerovat nabídku“ na testu funguje (deal TEST 464 s filtrem 432 → Odkaz na kalkulaci zapsán); příčinou byla jen podmínka automatizace na deal 432 (krok C5). Reaguje i na změnu přes API."
     },
     {
       "id": "737",
