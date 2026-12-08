@@ -10981,11 +10981,11 @@
       "nazev": "Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena snížena“",
       "proc": "Kolo 77 po main (TESTOVÁNÍ 5, 8. 12. 2026, STAV_KOLO77 na claude/testovani-5): v 5 z 6 běhů ULO_PREPOCET.verze = null, přepočet nad výchozím ceníkem místo platného v38; vada už ve v2.12.5. Cena se pokazí jen, když uživatel přepočet přijme a uloží.",
       "kde": "src/ui/online_ui.js (onlineOtevri: platný ceník nasadit hned u každé zakázky), src/ui/uloziste_ui.js (uloSrovnejSPlatnymCenikem: po přihlášení bez platné verze nepřepočítávat)",
-      "cekaNa": "koordinace: revize poradce → integrace → test (rychlá cesta); do main jen na pokyn J. V.",
-      "bezi": "8. 12. 2026: oprava hotová ve větvi claude/project-thread-67ko5l (vlákno „Opravit ceník u zakázky z odkazu“); kolo bez mutací zelené, mutace změněných souborů",
+      "cekaNa": "koordinace: integrace → test (rychlá cesta); do main jen na pokyn J. V.",
+      "bezi": "8. 12. 2026: oprava + revize poradce (Opus 5.5, OK s podmínkou N1 — doplněno a2c35deb) ve větvi claude/project-thread-67ko5l; kolo zelené kromě kontroly verze (přidělí koordinace), porovnání SHODA 401/401",
       "pozn": "Do opravy na ostrém webu dialog NEpotvrzovat — zavřít a stránku obnovit (Ctrl+F5).",
       "vetev": "claude/project-thread-67ko5l",
-      "testy": "src/test_k77n1_odkaz_cenik.js (17; před opravou 9 FAIL), src/test_pd_cerstva_ui.js (1 kontrola upravena — vědomá změna), mutace [K77] 4"
+      "testy": "src/test_k77n1_odkaz_cenik.js (20; před opravou 9 FAIL, revize N1 2 FAIL), src/test_pd_cerstva_ui.js (1 kontrola upravena — vědomá změna), mutace [K77] 6"
     },
     {
       "id": "879",
