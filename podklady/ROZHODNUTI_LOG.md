@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 9. 12. 2026 | #894 UA1 (karta ve vlákně): do horní lišty administrátora tlačítko „Úkoly“ s počtem hned za jménem (varianta A); sloučí samostatná tlačítka Připomínky a Pipedrive – nepřeneseno. Počítá schválení slev a cenových výjimek, nepřečtené připomínky, Pipedrive – nepřeneseno a zálohy (kopie na Disk, retence, chyba otisku). | #894, lišta |
 | 9. 12. 2026 | Dávku ZT (#879 + #881) sloučit do integrace i do testu — do main pak půjde spolu s #878. Týdenní automatický běh kroku hodiny (+400 dní) v Actions NEzapínat: hodiny jen ručně před main (Actions „Testy“ ručně na `test`, nebo celé kolo / `--hodiny`). | test, Actions, #879 |
 | 9. 12. 2026 | #885 KO885 (karty ve vlákně): novou kontaktní osobu zákazníka dealu kalkulátor po náhledu a potvrzení založí pod organizací dealu a přidá jako ÚČASTNÍKA dealu; hlavní osobou dealu se stane jen zaškrtnutím v náhledu (jen s e-mailem i telefonem — automatizace „Povinný kontakt v5“), původní osoba se nemaže. Potvrdit smí jako u #849 P11: autor zakázky, kdo nabídku odeslal, vedoucí obchodu, administrátor (s právem zápisu do Pipedrive). Dávka až po #849. | #885, #849, B288 |
 | 8. 12. 2026 | Změny jen v podkladech a evidenci (roadmapa, ROZHODNUTI_LOG, návody, STAV; bez `src/`, `netlify/` a nástrojů kola) smí vlákno projektu sloučit do integrace samo, bez ptaní, a jen to ohlásí. Změny kódu dál podle CLAUDE.md (revize, kolo, koordinace). | integrace, vlákna Claude Code Projects |

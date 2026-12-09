@@ -11124,6 +11124,23 @@
       "proc": "J. V. 9. 12. 2026: obchodník v kalkulátoru změní kontaktní osobu, Pipedrive se to nedozví (PD2 osoby nezakládá, #849 zakládá jen dalšího zákazníka).",
       "cekaNa": "koordinace: dávka po sloučení #849",
       "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG)."
+    },
+    {
+      "id": "894",
+      "alias": [
+        "UA1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Tlačítko „Úkoly“ s počtem v horní liště administrátora — schválení slev a výjimek, připomínky, Pipedrive – nepřeneseno, zálohy",
+      "proc": "J. V. 9. 12. 2026: informativní ikona s počtem úkolů, které na administrátora čekají na schválení nebo zpracování. Zvolil variantu A (tlačítko za jménem, sloučí Připomínky a PN).",
+      "kde": "src/ukoly_admin.js, src/ui/ukoly_ui.js, src/ui/online_ui.js (renderOnlineLista)",
+      "cekaNa": "koordinace: revize a sloučení do integrace po souhlasu J. V.",
+      "pozn": "Návrh podklady/navrhy/NAVRH_894_UKOLY_ADMIN_2026-12-09.md. Větev claude/project-thread-48zavy. Kopie na Disk zůstává i v liště (kopii smí prohlížeč pustit jen z kliku)."
     }
   ],
   "meta": {
