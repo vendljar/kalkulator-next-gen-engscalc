@@ -11145,6 +11145,24 @@
       "proc": "J. V. 9. 12. 2026: obchodník v kalkulátoru změní kontaktní osobu, Pipedrive se to nedozví (PD2 osoby nezakládá, #849 zakládá jen dalšího zákazníka).",
       "cekaNa": "koordinace: dávka po sloučení #849",
       "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG)."
+    },
+    {
+      "id": "897",
+      "alias": [
+        "OBJP"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Šablona tisku objednávky PROJ podle úprav J. V.: bez sloupce Označení (zkratka v názvu činnosti), vzdušnější rozvržení, souhrnná tabulka odsazená od horního okraje strany",
+      "proc": "J. V. 9. 12. 2026: úpravy zapsané do PDF OBJEDNAVKA_2026-OVP-OBJ-434-PROJ a snímek (rámeček Celkem Kč na začátku strany málo odsazený). Postup: náhled → odsouhlasení J. V. → teprve pak změna šablony.",
+      "kde": "src/ui/objednavka_proj_ui.js (tisk), src/objednavka_proj.js (data, Word)",
+      "cekaNa": "J. V.: odsouhlasení náhledu",
+      "bezi": "9. 12. 2026: náhled ve vlákně #897 OBJP; staví na #893 (větev claude/project-thread-82lc3c)",
+      "vetev": "claude/project-thread-6wuq6s"
     }
   ],
   "meta": {
