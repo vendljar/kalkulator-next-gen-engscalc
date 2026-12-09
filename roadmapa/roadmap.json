@@ -11172,16 +11172,16 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
-      "nazev": "Šablona tisku objednávky PROJ podle úprav J. V.: bez sloupce Označení (zkratka v názvu činnosti), vzdušnější rozvržení, souhrnná tabulka odsazená od horního okraje strany",
+      "nazev": "Šablona tisku objednávky PROJ podle úprav J. V.: bez sloupce Označení (zkratka v nadpisu činnosti), popis u čísla položky, vzdušnější rozvržení, souhrnná tabulka odsazená od horního okraje strany; název firmy černě ve všech tiscích; termín zaměření malými písmeny (nabídka i objednávka)",
       "proc": "J. V. 9. 12. 2026: úpravy zapsané do PDF OBJEDNAVKA_2026-OVP-OBJ-434-PROJ a snímek (rámeček Celkem Kč na začátku strany málo odsazený). Postup: náhled → odsouhlasení J. V. → teprve pak změna šablony.",
-      "kde": "src/ui/objednavka_proj_ui.js (tisk), src/objednavka_proj.js (data, Word)",
-      "cekaNa": "J. V.: odsouhlasení náhledu",
-      "bezi": "9. 12. 2026: náhled ve vlákně #897 OBJP; staví na #893 (větev claude/project-thread-82lc3c)",
-      "vetev": "claude/project-thread-6wuq6s"
+      "kde": "src/ui/objednavka_proj_ui.js (tisk), src/objednavka_proj.js (data, Word), src/ui/common.js (dokHlavickaCss), src/lhuty_proj.js + src/podminky.js (věta termínu zaměření)",
+      "testy": "src/test_897_objednavka_tisk.js (16; před úpravou 13 FAIL), test_objednavka_proj.js (Word bez Označení), zlatá sada VS přegenerována (jen pole sod — věta termínu), 4 mutace [OBJP]",
+      "verze": "v9.12.11",
+      "pozn": "Náhledy v1–v4 odsouhlaseny J. V. 9. 12. (karty: termín zaměření malými v nabídce i objednávce, název firmy černě ve všech tiscích; v4 „Ano, takto je to v pořádku… pošli rovnou do testu“). Větev claude/project-thread-6wuq6s, stojí na #893. v9.12.11 v integraci a test (pokyn J. V. 9. 12.); do main s během testů před main (karta J. V.). Očekávané rozdíly porovnání podklady/porovnani/ocekavane_897_2026-12-09.txt."
     },
     {
       "id": "886",
@@ -11365,6 +11365,24 @@
       "kde": "src/ukoly_admin.js, src/ui/ukoly_ui.js, src/ui/online_ui.js (renderOnlineLista)",
       "pozn": "Návrh podklady/navrhy/NAVRH_894_UKOLY_ADMIN_2026-12-09.md. Větev claude/project-thread-48zavy. Kopie na Disk zůstává i v liště (kopii smí prohlížeč pustit jen z kliku). v9.12.10 v integraci a test (pokyn J. V. 9. 12. na kartě); do main s ostatními.",
       "verze": "v9.12.10"
+    },
+    {
+      "id": "893",
+      "alias": [
+        "OBJ"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Tisk objednávky PROJ: bez záhlaví prohlížeče (datum a název souboru nad hlavičkou) a označení činností s velkým písmenem (Projednání)",
+      "proc": "J. V. 9. 12. 2026 (snímky OBJEDNAVKA_2026-OPR-OBJ-PROJ): řádek „09.12.26 11:01 … OBJEDNAVKA_…“ nad hlavičkou odstranit; ve sloupci Označení „projednání“ s malým písmenem.",
+      "kde": "src/ui/objednavka_proj_ui.js (@page: prázdný box @top-center potlačí záhlaví Chrome, okraj 10 mm kvůli Strana x / y zůstává), src/plan_plateb.js (PLAN_PROJ_ZKRATKY), src/kryci_proj.js (KRYCI_PROJ_PLAN_CINNOSTI)",
+      "testy": "src/test_893_objednavka_hlavicka.js (6; před opravou 4 FAIL)",
+      "verze": "v9.12.11",
+      "pozn": "Sloučeno do integrace a test spolu s #897 OBJP (v9.12.11, 9. 12.), na němž #897 stojí."
     }
   ],
   "meta": {

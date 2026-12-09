@@ -133,7 +133,8 @@ function lhutyProjDosad(text, lhuty, L) {
  * bez čísla z tabulky (kontrola je nehlásí jako pevné). */
 const LHUTY_PROJ_TEXTY = [
   { sekce: 'zamereni',
-    cz: 'ZAMĚŘENÍ na stavbě do {LHUTA_ZAMERENI} týdnů od objednání a předání plné moci; zpracování VÝSTUPŮ do {LHUTA_VYSTUPY} týdnů od zaměření',
+    /* #897 OBJP (J. V. 9. 12. 2026): „zaměření“ a „výstupů“ malými písmeny (nabídka i objednávka). */
+    cz: 'zaměření na stavbě do {LHUTA_ZAMERENI} týdnů od objednání a předání plné moci; zpracování výstupů do {LHUTA_VYSTUPY} týdnů od zaměření',
     en: 'On-site SURVEY within {LHUTA_ZAMERENI} weeks of the order and handover of the power of attorney; processing of the OUTPUTS within {LHUTA_VYSTUPY} weeks of the survey',
     de: 'AUFMASS vor Ort innerhalb von {LHUTA_ZAMERENI} Wochen nach Bestellung und Übergabe der Vollmacht; Auswertung der ERGEBNISSE innerhalb von {LHUTA_VYSTUPY} Wochen nach dem Aufmaß',
     fr: 'RELEVÉ sur site dans les {LHUTA_ZAMERENI} semaines suivant la commande et la remise de la procuration ; traitement des LIVRABLES dans les {LHUTA_VYSTUPY} semaines suivant le relevé' },
