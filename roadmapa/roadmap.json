@@ -11383,6 +11383,24 @@
       "testy": "src/test_893_objednavka_hlavicka.js (6; před opravou 4 FAIL)",
       "verze": "v9.12.11",
       "pozn": "Sloučeno do integrace a test spolu s #897 OBJP (v9.12.11, 9. 12.), na němž #897 stojí."
+    },
+    {
+      "id": "900",
+      "alias": [
+        "UIX2"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Informativní (nápovědné) texty pryč z obrazovek aplikace — kalkulace OCK, příplatky, zaokrouhlení, CN, podmínky, technická specifikace (* a **), CN OCK; „Ctrl+V“ k názvu fotky; stejné nápovědy i v PROJ",
+      "proc": "J. V. 9. 12. 2026 (8 snímků, podsekce UIX): texty překážejí; dokumenty (nabídky, smlouvy, Word) se měnit nesmí.",
+      "kde": "src/ui/kalk_ock.js, kalk_proj.js, zaokrouhleni_ui.js, zakazka_ui.js, kryci_ui.js, kryci_proj_ui.js, nabidka_proj_ui.js, techspec_ui.js",
+      "testy": "src/test_900_uix2_texty.js (24; před úpravou 18 FAIL), test_vychozi_po_refreshi.js, test_pg_tlacitka.js, test_priplatky_volitelne.js, overit_ock_cela_cesta.mjs, overit_priplatky.mjs",
+      "verze": "v9.12.12",
+      "pozn": "Poznámky * a ** techspec jen na obrazovce — dokument je nese z nahled_word.js a šablony Wordu, tisk stránky .note skrývá. Návrh se snímky (projektové soubory k900/) a volba J. V. na kartě „Ano, i s PROJ“. Větev claude/project-thread-yvssir. v9.12.12 v integraci a test (pokyn J. V. 9. 12.); do main s ostatními. Navazuje #901 UIX3."
     }
   ],
   "meta": {

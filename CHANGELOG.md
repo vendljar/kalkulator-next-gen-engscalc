@@ -8,6 +8,20 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.12 — #900 UIX2 — informativní texty pryč z obrazovek, větev claude/project-thread-yvssir
+
+Zadání J. V. 9. 12. 2026 (8 snímků), návrh se snímky před/po a volba na kartě „Ano, i s PROJ“. Cena ani text dokumentů
+se nemění. Kolo dávky nad integrací v9.12.10 + #900 ZELENÁ ČÁST (sady 639/0, prohlížeč 112/0, mutace změněných souborů
+jádro 71/71 a server 20/20, statické 16/16, porovnání proti testu SHODA 403/403); po dorovnání s v9.12.11 cílené sady
+a porovnání znovu (SHODA 403/403). Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Obrazovky OCK**: bez nápověd pod tabulkou kalkulace, pod příplatky, pod obchodním zaokrouhlením, úvodu karty CN,
+  úvodu Smluvních a platebních podmínek, poznámek o přestěhování tisku a SoD, vysvětlení tlačítek a „Při prvním použití…“.
+- **Technická specifikace OCK**: poznámky „* Uvažované rozměry…“ a „** parametry profilů…“ jen z obrazovky; nabídka a Word je nesou dál.
+- **Úvodní fotka**: „Fotku jde vložit klávesami Ctrl+V“ stojí u názvu souboru, zbytek odstavce pryč (OCK i PROJ).
+- **PROJ**: tytéž nápovědy (přetahování řádků, úvod podmínek, Word a náhled, přestěhování SoD a plné moci).
+- Testy: nová `src/test_900_uix2_texty.js` (24, před úpravou 18 FAIL); upraveny sady, které hlídaly zrušené texty.
+
+
 ## v9.12.11 — #897 OBJP — šablona tisku objednávky PROJ podle úprav J. V. (+ #893 OBJ), větev claude/project-thread-6wuq6s
 
 Úpravy J. V. 9. 12. 2026 zapsané do PDF objednávky, náhledy v1–v4 odsouhlaseny ve vlákně, volby na kartách. Cena se

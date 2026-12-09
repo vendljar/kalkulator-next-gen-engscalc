@@ -43,7 +43,8 @@ const tlacitka = blok => (blok.match(/<button[^>]*>[^<]*<\/button>/g) || []).map
   test('1 OCK: zábrany u svých tlačítek (Word ${zab}, tisk ${zabTisk}, náhled podkladů bez)',
     b.length === 3 && b[0].zab === '' && b[1].zab === 'zab' && b[2].zab === 'zabTisk', b);
   test('1 OCK: zábrany se počítají jako dřív', /ukazkoveZabranaAttr\('nabidkaTisk'\)/.test(blok) && /ukazkoveZabranaAttr\('nabidka'\)/.test(blok));
-  test('1 OCK: poznámka pod tlačítky popisuje nové pořadí a modré Word', /zleva v pořadí práce/.test(blok) && /modré <b>Vytvořit nabídku \(Word\)<\/b>/.test(blok));
+  /* #900 UIX2 (J. V. 9. 12. 2026): vysvětlující poznámka pod tlačítky je pryč. */
+  test('1 OCK: pod tlačítky už není vysvětlující poznámka (#900)', !/zleva v pořadí práce/.test(blok));
 }
 {
   const karta = funkce(cti('ui/nabidka_proj_ui.js'), 'nabidkaProjKarta');
