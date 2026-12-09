@@ -334,16 +334,27 @@ function renderInputs() {
       /* NOVÁ KALKULACE (ER, J. V. 24. 11. 2026, kalkNova): engineering je
        * v příplatcích (#757), výstup ze zaměření vždy a statika opláštění podle
        * opláštění (#761) — přepínače tu zůstávají jen u starých kalkulací. */
-      (kalkNova(Z)
-        ? '<div class="row"><label>Engineering</label><span class="note">v příplatkových položkách (sloupec Nabídka)</span></div>'
+      /* #899 UIX1: u nové kalkulace řádek „Engineering — v příplatkových
+       * položkách“ zmizel (je samostatným řádkem příplatků, #757). */
+      (kalkNova(Z) ? ''
         : inp('Z.engineeringKs', { type: 'anone', l: 'Engineering' }) +
           inp('Z.vystupZamereni', { type: 'anone', l: 'Výstup ze zaměření pro zákazníka' }) +
           statikaOplRadek(rAkt)) +
-      /* REZERVY v procentech (17. 8. večer): 30 = +30 %. Základ se počítá
-       * z celého základu kalkulace, příplatky z příplatků — jako dosud,
-       * mění se jen zadávání (v datech zůstává desetinný podíl). */
-      inp('Z.rezervaZakladPct', { type: 'pct', min: 0, l: 'REZERVA základ', klic: 'Z.rezervaZakladPct ← C.atypRezervaZakladPct' }) +
-      inp('Z.rezervaPriplatkyPct', { type: 'pct', min: 0, l: 'REZERVA příplatky', klic: 'Z.rezervaPriplatkyPct ← C.atypRezervaPriplatkyPct' }), 'ock-prace');
+      /* REZERVA (#899 UIX1, J. V. 9. 12. 2026): jedno pole pro základ
+       * i příplatky — zápis přes rezervaJednaNastav() plní obě pole dat. */
+      rezervaJednaRadek(), 'ock-prace');
+}
+
+/* JEDNA REZERVA (#899 UIX1). V datech dál dvě pole (engine, controlling,
+ * zámky a otisky je čtou beze změny); obrazovka má jedno, které zapíše obě. */
+function rezervaJednaRadek() {
+  const val = +(Z.rezervaZakladPct || 0);
+  const l = 'REZERVA (základ i příplatky)' + klicChip('Z.rezervaZakladPct');
+  return `<div class="row"><label>${l}</label><input ${CISLO_POLE} step="1" min="0" value="${Math.round(val * 10000) / 100}" onchange="rezervaJednaNastav((+this.value) / 100)"><span class="u">%</span></div>`;
+}
+function rezervaJednaNastav(v) {
+  set('Z.rezervaZakladPct', v);
+  if (Z.rezervaZakladPct === v) set('Z.rezervaPriplatkyPct', v);
 }
 
 /* STATICKÉ POSOUZENÍ OPLÁŠTĚNÍ — Ano / Ne (#667, J. V. 18. 11. 2026).
