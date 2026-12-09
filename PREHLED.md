@@ -8,17 +8,20 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v7.12.2** (`6dd182f5`, 7. 12. 2026) |
-| testovací web (`test`) | **v9.12.1** (`ea50adec`, 9. 12. 2026) |
+| testovací web (`test`) | **v9.12.3** (`15fa41c5`, 9. 12. 2026) |
 
-Test je proti main napřed o 42 commitů.
+Test je proti main napřed o 62 commitů.
 
 ## V testu, ještě ne v main
 
 | # | typ | co | verze |
 |---|---|---|---|
+| #887 (dřív K79-UI1) | úkol | Okno „Zakázky online“ jde viditelně posouvat; výpis „V základní ceně“ v příplatcích sbalený do jednoho řádku | v9.12.2 |
 | #881 (dřív K77-I1) | nález | Pevná sada porovnání nemá zakázku s popiskem úvodní fotky — seznam ocekavane_main_2026-12-06.txt nepokrývá RYCHLOU #863 | v9.12.1 |
 | #879 (dřív ZT) | dávka | ZT: zrychlení testů — hodiny jen před main a 1× týdně, rychlejší xss harness, rozdělení test_prava, objemové sady mimo hodiny, souběh po op… | v9.12.1 |
 | #878 (dřív K77-N1) | nález | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | v8.12.1 |
+| #849 | úkol | Víc zákazníků: organizaci a kontaktní osobu dalšího zákazníka založit (synchronizovat) v Pipedrive už při tisku / odeslání cenové nabídky | v9.12.3 |
+| #641 | úkol | Kokpit: dlaždice „vady ceny v main“ a „Čeká na vás“ z PREHLED.json | v9.12.2 |
 
 ## Otevřené vady s dopadem na cenu
 
@@ -45,9 +48,10 @@ Test je proti main napřed o 42 commitů.
 | #643 | úkol | Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6) | nahrát upravený skill (mimo repo) |
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2); den spuštění: C3–C4, C5 zrušit nebo nahradit podmínku 432 v automatizaci „Vygenerovat nabídku“, C6–C9 (kouřová… |
 | #878 (dřív K77-N1) | nález | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | pokyn k main (ověřeno na testu 8. 12.) |
+| #897 (dřív OBJP) | úkol | Šablona tisku objednávky PROJ podle úprav J. V.: bez sloupce Označení (zkratka v názvu činnosti), vzdušnější rozvržení, souhrnná tabulka od… | odsouhlasení náhledu |
 
 K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 39: J. V. 29, kolega 4, koordinace 6. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 38: J. V. 30, kolega 4, koordinace 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.
