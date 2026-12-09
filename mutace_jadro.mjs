@@ -317,6 +317,8 @@ const PRIORITA = [
   'test_886_select_fokus.js',
   /* #889 — vlastní řádek specifikace v kterékoli sekci (techspec.js, nabidka.js, rucni_polozky.js, nahled_word.js) */
   'test_889_extra_sekce.js',
+  /* #899 UIX1 — jedna rezerva pro základ i příplatky (zakazka.js, cenik.js) */
+  'test_899_jedna_rezerva.js',
   /* VS #570 — víc šachet (vice_sachet.js, obal ve vypocetZ, pole před zaokrouhlením v engine.js) */
   'test_vs_soucet.js', 'test_vs_rozpocet.js',
   /* C2 #583 / C3 #584 — SoD realizace v5 a tečky (sod.js, docxgen.js, vyrob_sablony.js) */
@@ -1300,6 +1302,18 @@ const MUTACE = [
   /* #889 (9. 12. 2026): vlastní řádek specifikace v kterékoli sekci, #886
    * „nevyplněno“ = ruční pomlčka. Hlídají src/test_889_extra_sekce.js,
    * src/test_pg_tlacitka.js a src/test_886_select_fokus.js. */
+  { nazev: 'UIX1: uložené dvě rezervy srovná přepočet ceníku [#899]', soubor: 'zakazka.js',
+    hledej: "    if (m.jednaRezerva && dveRezervy) return;   // #899: uložené dvě rezervy se samy nemění",
+    nahrad: "",
+    proc: 'zakázka ATYP s rezervami 10 % / 20 % by po přepočtu ceníku tiše změnila cenu příplatků', sady: ['test_899_jedna_rezerva.js'] },
+  { nazev: 'UIX1: příplatky zase z druhé sazby ceníku [#899]', soubor: 'zakazka.js',
+    hledej: "  { z: 'rezervaPriplatkyPct', c: 'atypRezervaZakladPct', popis: 'REZERVA příplatky', atyp: true, jednaRezerva: true },",
+    nahrad: "  { z: 'rezervaPriplatkyPct', c: 'atypRezervaPriplatkyPct', popis: 'REZERVA příplatky', atyp: true, jednaRezerva: true },",
+    proc: 'rezerva příplatků by šla z nečtené ceníkové položky a lišila se od pole REZERVA', sady: ['test_899_jedna_rezerva.js'] },
+  { nazev: 'UIX1: ceník zase ukazuje druhou sazbu rezervy [#899]', soubor: 'cenik.js',
+    hledej: "const CENIK_SKRYTE_RADKY = ['C.atypRezervaPriplatkyPct'];",
+    nahrad: "const CENIK_SKRYTE_RADKY = [];",
+    proc: 'administrátor by v ceníku nastavoval sazbu, kterou nic nečte', sady: ['test_899_jedna_rezerva.js'] },
   { nazev: 'TS: řádek sekce šachty u víc šachet ve své sekci [#889]', soubor: 'techspec.js',
     hledej: "  if (viceSachet && tsSekceSachty(s)) return TS_EXTRA_DALSI;",
     nahrad: "",

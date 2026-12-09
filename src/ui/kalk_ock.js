@@ -350,7 +350,14 @@ function renderInputs() {
 function rezervaJednaRadek() {
   const val = +(Z.rezervaZakladPct || 0);
   const l = 'REZERVA (základ i příplatky)' + klicChip('Z.rezervaZakladPct');
-  return `<div class="row"><label>${l}</label><input ${CISLO_POLE} step="1" min="0" value="${Math.round(val * 10000) / 100}" onchange="rezervaJednaNastav((+this.value) / 100)"><span class="u">%</span></div>`;
+  /* Uložená zakázka s dvěma různými rezervami (J. V. 9. 12. 2026: ceny se
+   * samy nemění) drží obě hodnoty, dokud obchodník pole nepřepíše; řádek to
+   * řekne, aby 10 % v poli nezakrylo jinou rezervu příplatků. */
+  const prip = +(Z.rezervaPriplatkyPct || 0);
+  const t = Math.abs(prip - val) > 1e-9
+    ? ` title="Uloženo dříve: rezerva příplatků ${Math.round(prip * 10000) / 100} %. Přepsáním pole platí jedna hodnota pro obojí."` : '';
+  const priplPct = String(Math.round(prip * 10000) / 100);
+  return `<div class="row"${t}><label>${l}</label><input ${CISLO_POLE} step="1" min="0" value="${Math.round(val * 10000) / 100}" onchange="rezervaJednaNastav((+this.value) / 100)"><span class="u">%${t ? ` · <span class="note">příplatky ${esc(priplPct)} %</span>` : ''}</span></div>`;
 }
 function rezervaJednaNastav(v) {
   set('Z.rezervaZakladPct', v);
@@ -526,7 +533,9 @@ function atypPrepni(zap, opts) {
       rezervaProfilyPct: 0.30,
       rezervaPlechyPct: 0.30,
       rezervaZakladPct: S('atypRezervaZakladPct'),
-      rezervaPriplatkyPct: S('atypRezervaPriplatkyPct'),
+      /* #899 UIX1 (J. V. 9. 12. 2026): jedna rezerva — i příplatky ze sazby
+       * „ATYP: rezerva“ (dříve C.atypRezervaPriplatkyPct, už se nečte). */
+      rezervaPriplatkyPct: S('atypRezervaZakladPct'),
       zamecnikAtypKc: S('atypZamecnikKc'),
       montazAtypHod: Math.round(S('atypMontazPct') * ((+Z.montazZakladHod || 0) + navic)),
       projekceAtypHod: Math.round(S('atypProjekcePct') * (+Z.projekceZakladHod || 0)),

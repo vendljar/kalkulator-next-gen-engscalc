@@ -37,8 +37,12 @@ const ZADANI_Z_CENIKU = [
   { z: 'projekceZakladHod', c: 'vychProjekceZakladHod', popis: 'Projekce – základ' },
   { z: 'oplechOstatniKg', c: 'vychOplechOstatniKg', popis: 'Oplechování ostatní – materiál' },
   { z: 'oplechOstatniHod', c: 'vychOplechOstatniHod', popis: 'Oplechování ostatní – práce' },
+  /* #899 UIX1: obě rezervy z jedné sazby ceníku. Příplatky se k ní srovnají
+   * jen u zakázky, která už má rezervy stejné (zadaniZCeniku, `jednaRezerva`);
+   * uložená zakázka s dvěma různými hodnotami je drží (J. V. 9. 12. 2026:
+   * „Ceny se samy nemění“), dokud obchodník pole REZERVA nepřepíše. */
   { z: 'rezervaZakladPct', c: 'atypRezervaZakladPct', popis: 'REZERVA základ', atyp: true },
-  { z: 'rezervaPriplatkyPct', c: 'atypRezervaPriplatkyPct', popis: 'REZERVA příplatky', atyp: true },
+  { z: 'rezervaPriplatkyPct', c: 'atypRezervaZakladPct', popis: 'REZERVA příplatky', atyp: true, jednaRezerva: true },
   { z: 'zamecnikAtypKc', c: 'atypZamecnikKc', popis: 'Zámečník atyp', atyp: true },
 ];
 /* Hodiny navíc se nepočítají z ceníku přímo (jsou to podíly ze základu), ale
@@ -260,8 +264,10 @@ function zadaniZCeniku(data) {
   if (!data || !data.ock || !data.ock.zadani || !data.cenik) return out;
   if (typeof cenikVychozi !== 'function') return out;
   const z = data.ock.zadani, c = data.cenik;
+  const dveRezervy = Math.abs((+z.rezervaZakladPct || 0) - (+z.rezervaPriplatkyPct || 0)) > 1e-9;
   ZADANI_Z_CENIKU.forEach(m => {
     if (m.atyp && !z.atyp) return;
+    if (m.jednaRezerva && dveRezervy) return;   // #899: uložené dvě rezervy se samy nemění
     if (zadaniRucniJe(data, m.z)) return;
     const nova = cenikVychozi(c, m.c, null);
     if (nova === null || nova === undefined) return;      // prázdná položka nic neřídí
