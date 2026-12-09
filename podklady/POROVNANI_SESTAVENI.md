@@ -23,6 +23,7 @@ Sada i ceník se berou ze stromu, kde leží nástroj, takže obě strany dostan
 | K56: LAK #666 | částka lakovny se záznamem / bez zdroje / nula / s vlastní položkou, Model 1 a 2 | 10 |
 | K56: víc šachet #648 | výchozí a ruční názvy šachet (SoD a Word EN/DE) | 2 |
 | K56: dotisk #665 | odeslaná nabídka se snímkem zpracovatele a bez něj | 2 |
+| popisek fotky #863 (#881) | úvodní fotka OCK i PROJ s popiskem a bez něj (nadpis „Pohled na objekt z ulice:“) | 2 |
 | K56: PROJ #683 / D8 | výchozí, sleva 30 / 100 %, studie vyřazená, prodaná s lhůtami (i se slevou 100 %) | 6 |
 | K56-D: víc zákazníků #673 / #674 | `vz:ridici`, `vz:ridici-vymena` (podklad Pipedrive z pohledu řídícího), `vz:ico-nula` (plná moc, hlídač, IČO 0…) | 3 |
 | ukázkové zakázky | smyšlené zakázky testovacího webu (`src/testdata.js`) | 12 |

@@ -9,8 +9,8 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 | větev | commit | verze | poznámka |
 |---|---|---|---|
 | `main` | 6dd182f | v7.12.2 | ostrý web; nasazeno 8. 12. (J. V.); tag v7.12.2 + release vydány 8. 12.; PIPEDRIVE_ZAPIS vypnutý |
-| `test` | 7a6261a |  v8.12.1 | = integrace; RYCHLÁ #878 K77-N1 sloučena 8. 12. (pokyn J. V.); kolo 77 po main ZELENÉ; main zůstává v7.12.2 |
-| `claude/integrace-16-10` | 7a6261a | v8.12.1 | = test; `main` je předkem |
+| `test` | (viz integrace) | v9.12.2 | = integrace; v8.12.1 RYCHLÁ #878 (8. 12.) + v9.12.1 ZT #879/#881 + v9.12.2 UI #887 (9. 12., pokyn J. V.); main zůstává v7.12.2 |
+| `claude/integrace-16-10` | (HEAD) | v9.12.2 | = test; `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
@@ -20,8 +20,9 @@ Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradensk�
 Koordinace od 8. 12. 2026 = projekt „Code - Kalkulator Next Gen“ v Claude Code Projects (dřív session_01TMQ5bLDJuS5k5NWWYy7jLx).
 Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný artefakt https://claude.ai/artifact/LLLBVLxKcWDHhd8axapiU2.
 
-- RYCHLÁ K77-N1 #878 (vysoká, cena): přepočet zakázky z odkazu `?zakazka=` před nasazením platného ceníku → rychlá cesta do test. Do opravy na ostrém webu dialog „Ceník se změnil… cena snížena“ NEpotvrzovat. Oprava hotová ve větvi `claude/project-thread-67ko5l` (8. 12.): `onlineOtevri` nasadí platný ceník hned u každé zakázky, `uloSrovnejSPlatnymCenikem` po přihlášení bez platné verze nepřepočítává; test `src/test_k77n1_odkaz_cenik.js` (pojistka 9 FAIL před opravou), mutace [K77] 6. Revize poradce OK (podmínka N1 — varování v liště — doplněna, a2c35deb), kolo zelené kromě kontroly verze. v8.12.1 v integraci a test (8. 12., pokyn J. V.); **ověřeno na testu 8. 12.** (`podklady/kola/STAV_TEST_878.md`: 0 přepočtů vestavěným ceníkem ze 103 otevření, správce i obchodník; drobný nález K878-I1 bez dopadu na cenu); čeká pokyn J. V. k main.
-- ZT #879 zrychlení testů (J. V. 7. 12.; návrh `podklady/revize/NAVRH_REDUKCE_TESTU.md` na claude/navrh-redukce-testu) → revize → integrace → test.
+- RYCHLÁ K77-N1 #878 (vysoká, cena): přepočet zakázky z odkazu `?zakazka=` před nasazením platného ceníku → rychlá cesta do test. Do opravy na ostrém webu dialog „Ceník se změnil… cena snížena“ NEpotvrzovat. Oprava hotová ve větvi `claude/project-thread-67ko5l` (8. 12.): `onlineOtevri` nasadí platný ceník hned u každé zakázky, `uloSrovnejSPlatnymCenikem` po přihlášení bez platné verze nepřepočítává; test `src/test_k77n1_odkaz_cenik.js` (pojistka 9 FAIL před opravou), mutace [K77] 6. Revize poradce OK (podmínka N1 — varování v liště — doplněna, a2c35deb), kolo zelené kromě kontroly verze. v8.12.1 v integraci a test (8. 12., pokyn J. V.); **ověřeno na testu 8. 12.** (`podklady/kola/STAV_TEST_878.md`: 0 přepočtů vestavěným ceníkem ze 103 otevření, správce i obchodník; drobný nález K878-I1 bez dopadu na cenu); čeká pokyn J. V. k main (s ní jde i ZT v9.12.1).
+- UI #887 K79-UI1 (J. V. 9. 12., cena beze změny): seznam v okně Zakázky online viditelně posouvatelný (stálý posuvník, hlavička stojí, okno nepřetéká) + výpis „V základní ceně“ v příplatcích sbalený do řádku (volba J. V. na kartě). Větev `claude/project-thread-8bcdqh`; testy `overit_887_zakazky_online_posun.mjs` (před 10 FAIL), `overit_ock_cela_cesta.mjs` (f) (před 4 FAIL). Plechy u CN-TEST-09_12_2026 prověřeny čtením: v pořádku (snímek byl dřívější stav). v9.12.2 v integraci a test (pokyn J. V. 9. 12.), porovnání SHODA 403/403; do main s ostatními.
+- ZT #879 + #881 zrychlení testů: v9.12.1 v integraci a test (9. 12., pokyn J. V.); do main půjde spolu s #878. Před main pustit hodiny ručně (Actions „Testy“ na `test`) — týdenní běh J. V. nezapnul. Předávka dávky v `podklady/predavky/2026-12.md`.
 - Šablona CN v20 #880 na test (TESTOVÁNÍ 6, `claude/testovani-6`, čeká na souhlas J. V. se zápisem), pak J. V. na main spolu s PROJ v10 a SoD PROJ v5.
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
