@@ -6743,7 +6743,7 @@
     {
       "id": "641",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "stredni",
       "slozitost": "S",
@@ -6755,7 +6755,9 @@
         }
       ],
       "nazev": "Kokpit: dlaždice „vady ceny v main“ a „Čeká na vás“ z PREHLED.json",
-      "cekaNa": "koordinace: napojit kokpit (artefakt) na PREHLED.json",
+      "cekaNa": "",
+      "verze": "v9.12.2",
+      "hotovoV": "v9.12.2 — 9. 12. 2026 (souhlas J. V.): kokpit nese data „prehled“ = výstup nastroje/prehled_stavu.py (vady ceny, čeká na J. V., počet odložených) a z nich kreslí dlaždici „vady ceny v main“ a rozbalovací seznam „V roadmapě čeká na vás“; při aktualizaci kokpitu se jen vloží čerstvý PREHLED.json, nic se nepřepisuje ručně. Aplikace beze změny.",
       "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z návrhu režie S6/S8 (d).",
       "pozn": "8. 12. 2026: kokpit (artefakt 9c909637…, stejná URL) převzat koordinací v Claude Code Projects; dlaždice z PREHLED.json zatím nenapojeny."
     },
