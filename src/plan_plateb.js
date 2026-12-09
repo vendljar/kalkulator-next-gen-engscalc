@@ -92,8 +92,8 @@ const PLAN_PROJ_VYCHOZI = {
 };
 /* Názvy činností pro člověka: zkratka do vět kontrol a „složení" plateb,
  * celý název do editoru plánu. */
-const PLAN_PROJ_ZKRATKY = { zamereni: 'ZA', studie: 'SP', projednani: 'projednání', dpz: 'DPZ', ic: 'IČ',
-  dps: 'DPS', ezc: 'EZC', kolaudace: 'kolaudace', geodet: 'geodet' };
+const PLAN_PROJ_ZKRATKY = { zamereni: 'ZA', studie: 'SP', projednani: 'Projednání', dpz: 'DPZ', ic: 'IČ',
+  dps: 'DPS', ezc: 'EZC', kolaudace: 'Kolaudace', geodet: 'Geodet' };
 const PLAN_PROJ_NAZVY = { zamereni: 'Zaměření', studie: 'Studie proveditelnosti', projednani: 'Projednání studie',
   dpz: 'Dokumentace pro povolení záměru (DPZ)', ic: 'Inženýrská činnost (IČ)',
   dps: 'Dokumentace pro provedení stavby (DPS)', ezc: 'Ekonomická zadávací část (EZC)',

@@ -2675,9 +2675,10 @@ function tiskListaSkript(hlasky, zamek) {
  * ============================================================================ */
 
 /* CSS loga a patičky do <style> tiskového náhledu */
+/* #897 OBJP (J. V. 9. 12. 2026): název firmy (bez nahraného loga) černě ve všech tiscích. */
 function dokHlavickaCss() {
   return `.logo{max-height:60px;max-width:250px;display:block;margin-bottom:10px}
-    .logo-text{font-size:17px;font-weight:700;letter-spacing:.04em;color:#1d4ed8;margin-bottom:10px}
+    .logo-text{font-size:17px;font-weight:700;letter-spacing:.04em;color:#000;margin-bottom:10px}
     .paticka{margin-top:22px;padding-top:8px;border-top:1px solid #e5e9f0;font-size:11px;color:#6b7686;text-align:center}`;
 }
 

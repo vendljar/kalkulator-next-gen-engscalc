@@ -114,7 +114,7 @@ const firmaS = lhuty => Object.assign(global.firmaDefault(), lhuty ? { lhutyProj
   const { z, v } = zakazka(VSE);
   const zaklad = {};
   ['cz', 'en', 'de', 'fr'].forEach(L => { zaklad[L] = NP.nabidkaProjData(z, v, L); });
-  test('2: výchozí tabulka = dnešní text (online cz)', terminy(zaklad.cz, 'cz').indexOf('ZAMĚŘENÍ na stavbě do 4 týdnů od objednání a předání plné moci; zpracování VÝSTUPŮ do 4–6 týdnů od zaměření') >= 0
+  test('2: výchozí tabulka = dnešní text (online cz)', terminy(zaklad.cz, 'cz').indexOf('zaměření na stavbě do 4 týdnů od objednání a předání plné moci; zpracování výstupů do 4–6 týdnů od zaměření') >= 0
     && terminy(zaklad.cz, 'cz').indexOf('do 10–12 týdnů od předání podkladů') >= 0, terminy(zaklad.cz, 'cz'));
   global.NAST = { firma: firmaS(JINE) };
   ['cz', 'en', 'de', 'fr'].forEach(L => {

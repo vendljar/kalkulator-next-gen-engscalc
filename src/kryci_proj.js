@@ -110,8 +110,8 @@ const KRYCI_PROJ_STUPNE = KRYCI_PROJ_CINNOSTI.map(([key, label]) => ({
  * z plan_plateb.js. Pevný seznam tady, ne odkaz: kryci_proj.js se v sadách
  * načítá i bez modulu plánu (pak platí dřívější pole krycího listu) a tisk
  * má mít pevný počet řádků. Shodu hlídá src/test_plan_plateb_kryci.js. */
-const KRYCI_PROJ_PLAN_CINNOSTI = [['zamereni', 'ZA'], ['studie', 'SP'], ['projednani', 'projednání'], ['dpz', 'DPZ'],
-  ['ic', 'IČ'], ['dps', 'DPS'], ['ezc', 'EZC'], ['kolaudace', 'kolaudace'], ['geodet', 'geodet']];
+const KRYCI_PROJ_PLAN_CINNOSTI = [['zamereni', 'ZA'], ['studie', 'SP'], ['projednani', 'Projednání'], ['dpz', 'DPZ'],
+  ['ic', 'IČ'], ['dps', 'DPS'], ['ezc', 'EZC'], ['kolaudace', 'Kolaudace'], ['geodet', 'Geodet']];
 
 /* TERMÍNY ZE LHŮT PROJ (D8, rozhodnutí J. V. 19. 11. 2026). Základ je datum
  * podpisu z tlačítka Prodáno (`v.prodano.datum`), lhůty jsou snímek tabulky
