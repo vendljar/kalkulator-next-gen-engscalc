@@ -11027,7 +11027,8 @@
       "cekaNa": "J. V.: pokyn ke sloučení do integrace a test",
       "vetev": "claude/project-thread-8bcdqh",
       "testy": "overit_887_zakazky_online_posun.mjs (23 kontrol; před opravou 10 FAIL); overit_ock_cela_cesta.mjs (f) 4 kontroly sbalení (před 4 FAIL)",
-      "pozn": "Jen vzhled obrazovky, cena ani dokument beze změny. Sbalení zvolil J. V. 9. 12. 2026 na kartě. K plechům („mám vybrané ve standardní konfiguraci šachty“): kód je do bloku dává, když jsou v základní ceně; v jeho kalkulaci v bloku chyběly → čeká se na číslo kalkulace k prověření."
+      "pozn": "Jen vzhled obrazovky, cena ani dokument beze změny. Sbalení zvolil J. V. 9. 12. 2026 na kartě. Plechy u 2026-OPR-CN-TEST-09_12_2026 prověřeny čtením na ostrém webu: v uložené variantě jsou v základní ceně, snímek byl dřívější stav (bez rozměrů) — vada není.",
+      "bezi": "9. 12. 2026: kolo dávky zelené kromě kontroly verze (verzi přiděluje koordinace) — sady 622/0, prohlížeč 111/0 (5 přeskočeno, podklady), hodiny +400 dní 511/0, mutace změněných souborů jádro 67/67 a server 134/134, porovnání proti origin/test SHODA 401/401."
     },
     {
       "id": "879",
