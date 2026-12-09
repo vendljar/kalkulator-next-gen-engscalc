@@ -10106,7 +10106,8 @@
       "cekaNa": "J. V.: výběr štítků A1–E7 z PDF porovnání (claude/navrh-ata) — přeneseno z kokpitu do roadmapy 1. 12.",
       "nazev": "Náměty z nabídky konkurence (ATA) do nabídky OCK — výběr J. V.",
       "proc": "J. V. 27. 11.: vše zapracovat do vzoru + PDF porovnání; co se použije, rozhodne potom.",
-      "kde": "claude/navrh-ata: podklady/navrhy/NAVRH_NABIDKA_OCK_ATA_2026-11-27.md, POROVNANI_NABIDKA_OCK_ATA_2026-11-27.pdf"
+      "kde": "claude/navrh-ata: podklady/navrhy/NAVRH_NABIDKA_OCK_ATA_2026-11-27.md, POROVNANI_NABIDKA_OCK_ATA_2026-11-27.pdf",
+      "pozn": "9. 12. 2026 J. V.: vést jen v roadmapě (odloženo, vlna F) — v kokpitu mezi „Čeká na vás“ ani mezi sezeními se neukazuje; výběr štítků až na jeho pokyn."
     },
     {
       "id": "828",
@@ -11291,6 +11292,29 @@
       "hotovoKdyz": "J. V. rozhodne, zda u takové varianty brát lhůtu od nejstaršího známého prijato (riziko: obejití lhůty) nebo nechat (jen správce).",
       "verze": "v9.12.5",
       "pozn": "J. V. 9. 12. 2026 na kartě: „Ne, nechat“ — staré varianty odemčené správcem před K40-S1 opravuje dál jen správce (B3). Uzavřeno bez změny kódu."
+    },
+    {
+      "id": "898",
+      "alias": [
+        "ZL2"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "zavisi": [
+        "865"
+      ],
+      "nazev": "Tlačítko „Načíst existující zakázku“ všude, kde je „Založit novou zakázku“ (i v pruhu odeslané nabídky)",
+      "proc": "J. V. 9. 12. 2026 (snímek pruhu odeslané nabídky): tlačítko z #865 nikde neviděl — bylo jen ve žluté liště neodeslané zakázky. Na kartě ve vlákně zvolil „Všude, kde je Založit novou“. Text rozhraní a příručky, ne cena ani dokument.",
+      "detail": "Pruh odeslané nabídky (zamekLista): za „Klonovat a pokračovat“ a „Založit novou zakázku“ přibylo „Načíst existující zakázku“ (listaNactiTlacitko → zakNactiUI, táž cesta jako #865). V tomto pruhu je modré (primary) jen „Založit novou zakázku“, Klonovat a Načíst šedé (J. V. 9. 12.: „Modře udělej jen tlačítko založit novou zakázku, zbývající dvě ať jsou šedá“). Totéž ve žluté liště rozpracované zakázky: modré jen Založit novou, Pokračovat a Načíst šedé (karta J. V. „Ano, i ve žluté liště“). Žlutá lišta (i cizí zakázka) ho už měla; modrý pruh Odemknout k úpravám ho nedostává (není v něm Založit novou). Příručka: kap. 8 a slovníček.",
+      "kde": "src/ui/zamek_ui.js (zamekLista), manual/obsah.json",
+      "hotovoKdyz": "src/test_zl2_898_nacti_odeslana.js (pojistka 4 OK / 5 FAIL před, 9 / 0 po); kolo dávky zelené.",
+      "vetev": "claude/project-thread-cb4vbe",
+      "verze": "v9.12.7",
+      "pozn": "Sloučeno do integrace a test 9. 12. 2026 (pokyn J. V. na kartě). Kolo: mutace změněných 19/19 + 3/3, porovnání SHODA 403/403. Do main s ostatními na pokyn J. V."
     }
   ],
   "meta": {
