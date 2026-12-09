@@ -1217,6 +1217,36 @@
   .modal.prip-panel { position:fixed; top:0; right:0; bottom:0; width:430px; max-width:100vw; z-index:61; border-radius:0;
     overflow-y:auto; box-shadow:-12px 0 40px rgba(0,0,0,.25); }
   .modal.prip-panel h2 { position:sticky; top:0; background:#fff; z-index:1; }
+  /* #894 UA1: úkoly administrátora — tlačítko v liště a panel pod ním (vpravo nahoře) */
+  header .ukoly-btn { font-weight:600; display:inline-flex; align-items:center; gap:5px; }
+  header .ukoly-btn.otevreno { box-shadow:0 0 0 2px rgba(122,167,245,.55); }
+  .ukoly-pocet { display:inline-block; min-width:18px; padding:0 5px; border-radius:9px; font-size:11px; line-height:17px; text-align:center; font-weight:700; }
+  .ukoly-pocet.ukoly-cerveny { background:#dc2626; color:#fff; }
+  .ukoly-pocet.ukoly-oranzovy { background:#f59e0b; color:#2b1a00; }
+  .ukoly-pocet.ukoly-sedy { background:#e2e8f0; color:#64748b; }
+  .modal.ukoly-panel { position:fixed; top:58px; right:16px; width:460px; max-width:calc(100vw - 24px); max-height:calc(100vh - 80px);
+    overflow:auto; z-index:62; display:flex; flex-direction:column; }
+  .modal.ukoly-panel h2 { position:sticky; top:0; background:#fff; z-index:1; }
+  .modal.ukoly-panel .body { padding:4px 0; }
+  .ukoly-skupina { border-bottom:1px solid #eef2f6; padding:6px 0 4px; }
+  .ukoly-sk-hlava { display:flex; align-items:center; gap:6px; padding:4px 16px; font-size:13px; flex-wrap:wrap; }
+  .ukoly-sk-hlava button.odkaz { background:none; border:none; color:var(--acc); padding:2px 4px; font-weight:600; }
+  .ukoly-cip { display:inline-block; min-width:20px; padding:0 5px; border-radius:5px; font-size:11.5px; line-height:18px; text-align:center; color:#fff; }
+  .ukoly-cip-schvalovani { background:#dc2626; } .ukoly-cip-pripominky { background:#1f5eff; }
+  .ukoly-cip-pipedrive { background:#d97706; } .ukoly-cip-databaze { background:#64748b; }
+  button.ukoly-radek { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1px 10px; width:100%; text-align:left; border:0; border-radius:0;
+    background:none; padding:6px 16px 6px 30px; cursor:pointer; color:var(--ink); }
+  button.ukoly-radek:hover, button.ukoly-radek:focus-visible { background:var(--sec); }
+  .ukoly-nadpis { font-size:13px; font-weight:600; }
+  .ukoly-popis { font-size:12px; color:var(--mut); grid-column:1; }
+  .ukoly-jdi { grid-row:1 / 3; grid-column:2; align-self:center; font-size:12px; color:var(--acc); font-weight:600; white-space:nowrap; }
+  .ukoly-stitek { display:inline-block; font-size:10.5px; font-weight:700; border-radius:4px; padding:0 5px; margin-right:5px; vertical-align:1px; }
+  .ukoly-stitek-r { background:#fee2e2; color:#991b1b; } .ukoly-stitek-o { background:#fff7e6; color:#92400e; }
+  .ukoly-stitek-b { background:#e0e7ff; color:#1e3a8a; } .ukoly-stitek-g { background:#e2e8f0; color:#334155; }
+  .ukoly-chyba, .ukoly-dalsi { padding:2px 16px 4px 30px; }
+  .ukoly-prazdno { padding:22px 16px; text-align:center; }
+  .ukoly-pata { display:flex; align-items:center; gap:8px; padding:8px 16px; background:#f8fafc; border-top:1px solid var(--line); }
+  @media print { .ukoly-panel { display:none !important; } }
   .prip-typy { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .prip-typ { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:10px 12px; border:1.5px solid var(--line);
     border-radius:10px; background:#fff; text-align:left; cursor:pointer; font-size:12px; color:var(--mut); }

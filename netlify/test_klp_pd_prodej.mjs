@@ -180,8 +180,12 @@ puvodniLog('\n===== 4. splátky PROJ =====\n');
   const oz = PP.pdProdejOznacRadky(z.radky, pole.mapa, zm).find((x) => x.klic === 'zaloha1Proc');
   test('PROJ: řádek posle = true', oz && oz.posle === true);
   const ock = { hodnoty: { zaloha1: '30 % – po podpisu smlouvy', faktura2: '60 % – po dodání', fakturaKonc: '10 %' } };
-  const k = PV.pdZamyslenyZapis(POLE_DEALU, { ock, proj }, pole, { deal, mena: 'CZK' });
-  test('kombinovaná OCK + PROJ: splátky podle OCK (žádné mazání)', k.patch && k.patch.custom_fields[hZ] === 30 && k.patch.custom_fields[hF] === 60, k.patch && k.patch.custom_fields);
+  /* #895: obě strany = zakázka bez čísla OPR / OVP → zápis se zastaví celý; převod
+   * pdZapisDealu splátky dál bere z OCK a nemaže je (pravidlo KL-I1 beze změny). */
+  const k = PV.pdZapisDealu(POLE_DEALU, { ock, proj }, pole, { deal, mena: 'CZK' });
+  test('obě strany: převod splátek podle OCK (žádné mazání)', k.custom_fields[hZ] === 30 && k.custom_fields[hF] === 60, k.custom_fields);
+  const kz = PV.pdZamyslenyZapis(POLE_DEALU, { ock, proj }, pole, { deal, mena: 'CZK' });
+  test('obě strany (bez čísla, #895): zápis zastaven, žádný PATCH', kz.patch === null && /nemá číslo OPR/.test(kz.zastaveno), kz.zastaveno);
   const o = PV.pdZamyslenyZapis(POLE_DEALU, { ock: { hodnoty: {} } }, pole, { deal, mena: 'CZK' });
   test('OCK bez splátek v KL: deal se nemaže', !(o.patch && o.patch.custom_fields && hZ in o.patch.custom_fields));
   const prazdny = PV.pdZamyslenyZapis(POLE_DEALU, { proj }, pole, { deal: { id: 1, custom_fields: {} }, mena: 'CZK' });

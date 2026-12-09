@@ -8,6 +8,86 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.12 — #900 UIX2 — informativní texty pryč z obrazovek, větev claude/project-thread-yvssir
+
+Zadání J. V. 9. 12. 2026 (8 snímků), návrh se snímky před/po a volba na kartě „Ano, i s PROJ“. Cena ani text dokumentů
+se nemění. Kolo dávky nad integrací v9.12.10 + #900 ZELENÁ ČÁST (sady 639/0, prohlížeč 112/0, mutace změněných souborů
+jádro 71/71 a server 20/20, statické 16/16, porovnání proti testu SHODA 403/403); po dorovnání s v9.12.11 cílené sady
+a porovnání znovu (SHODA 403/403). Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Obrazovky OCK**: bez nápověd pod tabulkou kalkulace, pod příplatky, pod obchodním zaokrouhlením, úvodu karty CN,
+  úvodu Smluvních a platebních podmínek, poznámek o přestěhování tisku a SoD, vysvětlení tlačítek a „Při prvním použití…“.
+- **Technická specifikace OCK**: poznámky „* Uvažované rozměry…“ a „** parametry profilů…“ jen z obrazovky; nabídka a Word je nesou dál.
+- **Úvodní fotka**: „Fotku jde vložit klávesami Ctrl+V“ stojí u názvu souboru, zbytek odstavce pryč (OCK i PROJ).
+- **PROJ**: tytéž nápovědy (přetahování řádků, úvod podmínek, Word a náhled, přestěhování SoD a plné moci).
+- Testy: nová `src/test_900_uix2_texty.js` (24, před úpravou 18 FAIL); upraveny sady, které hlídaly zrušené texty.
+
+
+## v9.12.11 — #897 OBJP — šablona tisku objednávky PROJ podle úprav J. V. (+ #893 OBJ), větev claude/project-thread-6wuq6s
+
+Úpravy J. V. 9. 12. 2026 zapsané do PDF objednávky, náhledy v1–v4 odsouhlaseny ve vlákně, volby na kartách. Cena se
+nemění; mění se text a vzhled dokumentů. Kolo dávky nad integrací v9.12.8 ZELENÁ ČÁST (sady 637/0, prohlížeč 111/0, mutace změněných souborů jádro 138/138 a server 17/17, statické 16/16); po dorovnání s v9.12.10 cílené sady a porovnání znovu; porovnání proti testu jen
+očekávané rozdíly (`podklady/porovnani/ocekavane_897_2026-12-09.txt`: SoD — věta termínu zaměření, objednávka PROJ).
+Sloučeno do integrace a test (pokyn J. V. 9. 12.); do main s během testů před main (karta J. V.).
+- **Objednávka PROJ (tisk i Word)**: bez sloupců Označení a C. cena bez DPH; zkratka v nadpisu činnosti
+  („ZA – ZAMĚŘENÍ“); popis hned u čísla položky, číselné sloupce sevřené vpravo u Celkem s DPH; Místo určení = jen
+  adresa stavby (bez názvu akce); vzdušnější odstupy, víc místa na podpis; rámeček Celkem Kč na začátku strany
+  odsazený od horního okraje (výplň místo okraje).
+- **Všechny tisky**: název firmy (bez nahraného loga) černě místo modré.
+- **Nabídka PROJ, SoD, objednávka**: termín „zaměření na stavbě … zpracování výstupů“ malými písmeny (nové
+  nabídky; odeslané si nechávají své znění, překlad slovníku platí dál).
+- **#893 OBJ** (přichází s touto dávkou): tisk objednávky bez záhlaví prohlížeče; Projednání, Kolaudace, Geodet
+  s velkým písmenem.
+- Testy `src/test_897_objednavka_tisk.js` (20; před úpravou 13 FAIL), úprava `test_objednavka_proj.js`, zlatá sada VS
+  přegenerována (jen pole sod), mutace [OBJP] 6.
+
+## v9.12.10 — #894 UA1 — tlačítko „Úkoly“ s počtem v liště administrátora, větev claude/project-thread-48zavy
+
+Zadání a volba J. V. 9. 12. 2026 na kartě (varianta A). Cena ani text dokumentů se nemění. Kolo dávky nad integrací
+v9.12.3 (sady 633/1 → harness doplněn, mutace změněných souborů jádro 45/45 a server 132/132, statické 16/16,
+porovnání proti testu SHODA 403/403); po dorovnání s v9.12.9 cílené sady a porovnání znovu (SHODA 403/403).
+Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Lišta administrátora**: hned za jménem tlačítko „Úkoly N“. Odznak červený, když čeká schválení slevy nebo
+  cenové výjimky (blokuje obchodníkovi tisk), jinak oranžový, šedá nula, když nic nečeká. Panel ukáže skupiny
+  (schválení slev a výjimek, nepřečtené připomínky, Pipedrive – nepřeneseno, zálohy) a z řádku vede na místo
+  vyřízení. Administrátorovi nahrazuje tlačítka Připomínky a Pipedrive – nepřeneseno; „Zkopírovat zálohu na Disk
+  teď“ zůstává. Obnova po přihlášení, při otevření panelu a každých 5 min. Server beze změny.
+  Test `test_ukoly_admin.js` (pojistka), harness `overit_ukoly_admin.mjs`, mutace [UA1] 15; harnessy
+  `overit_online`, `overit_on_online`, `overit_zk_zakaznici` znají `/api/schvalovani`.
+
+## v9.12.9 — #896 KK896 — kontakt zákazníka v krycím listu volný i hned po tisku cenové nabídky, větev claude/project-thread-ibx3w4
+
+Rozhodnutí J. V. 9. 12. 2026 na kartě („kontakt vždy volný“). Cena ani text dokumentů se nemění. Kolo dávky nad
+integrací v9.12.1 ZELENÁ ČÁST (sady 630/0, prohlížeč 110/0, mutace změněných souborů jádro 88/88 a server 85/85,
+porovnání proti testu SHODA 403/403); po dorovnání s v9.12.8 statické kontroly, mutace a porovnání znovu (SHODA
+403/403). Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Krycí list**: jméno, telefon a e-mail kontaktní osoby zákazníka (OCK i PROJ) šly po tisku CN měnit jen po
+  uložení zámku na server — do té doby (a když se uložení po tisku nepovedlo) byl zmrazený celý krycí list (K7-K2).
+  Teď jsou volné vždy; firma, IČO a podmínky nabídky beze změny. Změněný kontakt se před prvním uložením opíše do
+  snímku odeslané nabídky (server ho ověřuje beze změny pravidel). Test `test_kk896_kontakt_po_tisku.js` (před
+  opravou 10 FAIL), harness `overit_kryci_po_tisku.mjs` (+3), mutace [#896] 5. Zápis do Pipedrive řeší #885.
+
+## v9.12.8 — #895 PDR1 — zakázka bez čísla OPR / OVP nezapisuje do Pipedrive nic, větev claude/project-thread-426u0o
+
+Rozhodnutí J. V. 9. 12. 2026 na kartě („bez čísla nezapisovat nic“). Cena ani text dokumentů se nemění. Kolo dávky
+nad integrací v9.12.3 ZELENÁ ČÁST (sady 632/0, prohlížeč 111/0, mutace změněných souborů jádro 15/15 a server
+115/115, porovnání proti testu SHODA 403/403); po dorovnání s v9.12.7 cílené sady a porovnání znovu. Sloučeno do
+integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Pipedrive**: deal patří vždy jen k jedné řadě (OPR = realizace OCK, OVP = projekce PROJ). Zakázka s číslem
+  zapisuje dál jen svou stranu. Zakázka bez čísla dřív zapsala směs obou stran a u rozdílu vyhrála OCK („zapíše se
+  hodnota OCK“) — teď náhled hlásí „Zápis by se neprovedl“ a hodnoty ukáže jen pro informaci, odeslání nabídky
+  i Prodáno zápis zastaví (409). Testy `test_pd_nanecisto.mjs` (před opravou 5 FAIL) a `test_pd3_832_833.mjs`
+  (před opravou 2 FAIL — zápis do dealu bez CN prošel), mutace [PDR1] 3.
+
+## v9.12.7 — #898 ZL2 — „Načíst existující zakázku“ i v pruhu odeslané nabídky; modré jen „Založit novou zakázku“, větev claude/project-thread-cb4vbe
+
+Zadání J. V. 9. 12. 2026 (karty ve vlákně). Jen obrazovka a příručka, cena ani dokument se nemění. Kolo dávky nad
+integrací v9.12.1+ (sady 630/1 a prohlížeč 110/1 jen harness smoke.mjs, opraven → 50/0; mutace změněných jádro 19/19,
+server 3/3; porovnání proti testu SHODA 403/403). Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Pruh odeslané nabídky**: za „Klonovat a pokračovat“ a „Založit novou zakázku“ přibylo „Načíst existující zakázku“
+  (táž cesta jako ve žluté liště, #865).
+- **Barvy tlačítek**: v pruhu odeslané nabídky i ve žluté liště rozpracované zakázky je modré jen „Založit novou zakázku“,
+  ostatní tlačítka šedá. Test `src/test_zl2_898_nacti_odeslana.js` (pojistka 4 OK / 5 FAIL před, 9 / 0 po).
+
 ## v9.12.6 — oprava testu před main (Actions Testy #242), větev claude/project-thread-4o4j5k
 
 Jen test, aplikace, cena ani dokumenty beze změny. Pokyn J. V. 9. 12. 2026 na kartě („Ano, sloučit a pustit znovu“).

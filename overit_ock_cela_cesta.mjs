@@ -254,15 +254,14 @@ const vZakladu = await p.evaluate(() => {
   const admin = html().indexOf('V ZÁKLADNÍ CENĚ (sekce Volitelné)') >= 0;
   NAST.jeAdmin = false; NAST.nahledRole = 'Obchodník'; render();
   const obchodnik = html().indexOf('V ZÁKLADNÍ CENĚ (sekce Volitelné)') >= 0;
-  /* Věta pod tabulkou zůstává i obchodníkovi — je zalomená, takže se hledá
-   * jen její začátek, ne celý text. */
+  /* #900 UIX2 (J. V. 9. 12. 2026): vysvětlující věta pod tabulkou je pryč. */
   const veta = document.getElementById('page-kalk').innerText.indexOf('V příplatcích se nenabízí') >= 0;
   NAST.jeAdmin = true; NAST.nahledRole = ''; render();
   return { admin, obchodnik, veta };
 });
 zkus('správce vidí v příplatcích i to, co je v základní ceně', vZakladu.admin === true);
 zkus('obchodníkovi to v ceníku pro zákazníka nepřekáží', vZakladu.obchodnik === false);
-zkus('a vysvětlující věta pod tabulkou je', vZakladu.veta === true);
+zkus('#900: vysvětlující věta pod tabulkou už není', vZakladu.veta === false);
 
 /* (f) #887 (J. V. 9. 12. 2026 na kartě „Sbalit, rozbalit kliknutím"): výpis
  *     „V základní ceně" je ve výchozím stavu jen jeden řádek s počtem,

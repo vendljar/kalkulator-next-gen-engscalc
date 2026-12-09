@@ -134,7 +134,7 @@ const blok = (d, nadpis, L) => d.bloky.find(b => b.nadpis === PR.tr(nadpis, L ||
     (blok(d, 'TERMÍNY').radky[0] || [])[0] === T.terminy.cz[0][0]);
   test('prázdné Nastavení: doložky PROJ se netisknou', !blok(d, 'DOLOŽKY') && d.placeholders.PROJ_DOLOZKY === '');
   test('symbol {{PROJ_CENA_NEZAHRNUJE}} nese řádky', d.placeholders.PROJ_CENA_NEZAHRNUJE === T.cenaNezahrnuje.cz.join('\n'));
-  test('symbol {{PROJ_TERMINY}} nese „činnost – termín"', /^Provedení detailního zaměření .* – ZAMĚŘENÍ na stavbě/.test(d.placeholders.PROJ_TERMINY));
+  test('symbol {{PROJ_TERMINY}} nese „činnost – termín"', /^Provedení detailního zaměření .* – zaměření na stavbě/.test(d.placeholders.PROJ_TERMINY));
   JAZ.forEach(L => {
     const dL = NP.nabidkaProjData(z, z.varianty[0], L);
     const radky = ['CENA NEZAHRNUJE', 'POŽADOVÁNO OD INVESTORA', 'TERMÍNY'].map(n => blok(dL, n, L))
