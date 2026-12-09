@@ -7,12 +7,21 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "ea50adec",
-  "verze": "v9.12.1",
+  "sha": "15fa41c5",
+  "verze": "v9.12.3",
   "datum": "9. 12. 2026"
  },
- "test_navic_commitu": 42,
+ "test_navic_commitu": 62,
  "v_testu_ne_v_main": [
+  {
+   "id": "887",
+   "typ": "ukol",
+   "nazev": "Okno „Zakázky online“ jde viditelně posouvat; výpis „V základní ceně“ v příplatcích sbalený do jednoho řádku",
+   "alias": [
+    "K79-UI1"
+   ],
+   "verze": "v9.12.2"
+  },
   {
    "id": "881",
    "typ": "nalez",
@@ -39,6 +48,12 @@
     "K77-N1"
    ],
    "verze": "v8.12.1"
+  },
+  {
+   "id": "849",
+   "typ": "ukol",
+   "nazev": "Víc zákazníků: organizaci a kontaktní osobu dalšího zákazníka založit (synchronizovat) v Pipedrive už při tisku / odeslání cenové nabídky",
+   "verze": "v9.12.3"
   }
  ],
  "vady_ceny": [
@@ -161,13 +176,22 @@
    ],
    "verze": "v8.12.1",
    "cekaNa": "pokyn k main (ověřeno na testu 8. 12.)"
+  },
+  {
+   "id": "897",
+   "typ": "ukol",
+   "nazev": "Šablona tisku objednávky PROJ podle úprav J. V.: bez sloupce Označení (zkratka v názvu činnosti), vzdušnější rozvržení, souhrnná tabulka od…",
+   "alias": [
+    "OBJP"
+   ],
+   "cekaNa": "odsouhlasení náhledu"
   }
  ],
  "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 29,
+  "J. V.": 30,
   "kolega": 4,
-  "koordinace": 6
+  "koordinace": 5
  },
  "nehotovych": 39
 }
