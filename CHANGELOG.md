@@ -8,6 +8,17 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.2 — #887 K79-UI1 — posouvání v okně Zakázky online a sbalený výpis „V základní ceně“, větev claude/project-thread-8bcdqh
+
+Jen vzhled obrazovky (J. V. 9. 12. 2026). Cena, text dokumentů ani data se nemění. Kolo dávky zelené kromě kontroly verze
+(sady 622/0, prohlížeč 111/0, mutace změněných souborů jádro 67/67 a server 134/134), po dorovnání s v9.12.1 porovnání
+SHODA 403/403. Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Zakázky online**: seznam vyplní výšku okna (okno nepřetéká ani na 1366 × 600), svislý posuvník je vidět vždy,
+  hlavička sloupců zůstává nahoře, po kliknutí do seznamu jde rolovat i PgDn a šipkami. Test
+  `overit_887_zakazky_online_posun.mjs` (23 kontrol; před opravou 10 FAIL).
+- **Příplatky**: výpis „V ZÁKLADNÍ CENĚ (sekce Volitelné)“ pro správce je ve výchozím stavu jeden řádek s počtem
+  položek, rozbalí se kliknutím (volba J. V. na kartě). Test `overit_ock_cela_cesta.mjs` (f), před změnou 4 FAIL.
+
 ## v9.12.1 — ZT #879 + #881 — zrychlení testů bez ztráty pokrytí, větev claude/project-thread-f974il (dřív claude/zt-zrychleni-testu)
 
 Jen testy a nástroje kola (rozhodnutí J. V. 7. 12. 2026, návrh Fable 3 `podklady/revize/NAVRH_REDUKCE_TESTU.md`).

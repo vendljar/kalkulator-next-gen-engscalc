@@ -4850,7 +4850,7 @@ function renderOnlineZakTelo() {
   if (!el) return;
   const radky = uloHledej(ONLINE_STAV.rejstrik, ONLINE_STAV.hledat);
   el.innerHTML = radky.length
-    ? `<div class="tab-scroll"><table class="vartbl archtbl">${onlineHlavickaZakazek(false)}
+    ? `<div class="tab-scroll" tabindex="0" aria-label="Seznam zakázek (roluje se)"><table class="vartbl archtbl">${onlineHlavickaZakazek(false)}
         ${radky.map(z => onlineRadekZakazky(z, false)).join('')}</table></div>`
     : `<div class="seznam-prazdno">${ONLINE_STAV.rejstrik.length
       ? 'Hledání „' + esc(ONLINE_STAV.hledat) + '" nic nenašlo.'

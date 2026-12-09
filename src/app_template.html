@@ -893,7 +893,17 @@
      Obchodník a Druh a devět sloupců se do 760 px nevejde. Tabulka se
      uvnitř roluje vodorovně i svisle, takže okno nikdy nepřeteče. */
   #online-panel { max-width:1320px; }
-  #online-panel .tab-scroll { overflow:auto; max-height:58vh; }
+  /* #887 (J. V. 9. 12. 2026: „potřeboval bych mít možnost scrolovat
+     v nabídkách"). Seznam rolovat uměl, ale nebylo to poznat: posuvník se
+     ukázal až nad tabulkou, hlavička odjela s prvním řádkem a při 58vh
+     přetékalo celé okno o kus dolů, takže kolečko na okraji okna hýbalo
+     stránkou pod ním. Teď seznam vyplní výšku okna (okno samo nepřetéká),
+     posuvník je vidět vždy, hlavička sloupců stojí nahoře a roluje se
+     i klávesnicí (PgDn/šipky po kliknutí do seznamu). */
+  #online-panel .tab-scroll { overflow-x:auto; overflow-y:scroll; overscroll-behavior:contain;
+    max-height:max(240px, calc(100vh - 340px)); border:1px solid var(--line); border-radius:8px; }
+  #online-panel .tab-scroll > table { margin:0; }
+  #online-panel .tab-scroll tr:first-child th { position:sticky; top:0; background:#f3f6fa; z-index:1; }
   /* Seznam nalezených nabídek v Přehledu: pět řádků a pak posuvník vpravo
      (zadání J. V.) — karta by jinak odsunula souhrn řídící varianty pod
      okraj obrazovky. Výška je v em, aby držela i při jiné velikosti písma. */

@@ -264,6 +264,33 @@ zkus('správce vidí v příplatcích i to, co je v základní ceně', vZakladu.
 zkus('obchodníkovi to v ceníku pro zákazníka nepřekáží', vZakladu.obchodnik === false);
 zkus('a vysvětlující věta pod tabulkou je', vZakladu.veta === true);
 
+/* (f) #887 (J. V. 9. 12. 2026 na kartě „Sbalit, rozbalit kliknutím"): výpis
+ *     „V základní ceně" je ve výchozím stavu jen jeden řádek s počtem,
+ *     položky se ukážou po kliknutí a dalším kliknutím zase schovají. */
+const sbaleni = await p.evaluate(() => {
+  NAST.jeAdmin = true; NAST.nahledRole = '';
+  if (typeof PRIP_ZAKLAD_ROZBALENO !== 'undefined') PRIP_ZAKLAD_ROZBALENO = false;
+  render();
+  const pg = () => document.getElementById('page-kalk');
+  const radku = () => pg().querySelectorAll('span.pill[title^="položka je zaškrtnutá v sekci Volitelné"]').length;
+  const hlava = () => pg().querySelector('tr.prip-zaklad-hlava');
+  const pocetVZakladu = (vypocetAkt().volitelneKatalog || []).filter(x => x.zahrnuto && x.prip).length;
+  const sbal = { hlav: pg().querySelectorAll('tr.prip-zaklad-hlava').length, radku: radku(),
+    text: hlava() ? hlava().innerText : '', exp: hlava() && hlava().getAttribute('aria-expanded') };
+  if (hlava()) hlava().click();
+  const rozb = { radku: radku(), exp: hlava() && hlava().getAttribute('aria-expanded') };
+  if (hlava()) hlava().click();
+  const zpet = { radku: radku() };
+  return { pocetVZakladu, sbal, rozb, zpet };
+});
+zkus('#887 výpis „V základní ceně" je ve výchozím stavu sbalený do jednoho řádku',
+  sbaleni.sbal.hlav === 1 && sbaleni.sbal.radku === 0 && sbaleni.sbal.exp === 'false', sbaleni);
+zkus('#887 sbalený řádek říká, kolik položek je v základní ceně',
+  sbaleni.pocetVZakladu > 0 && sbaleni.sbal.text.indexOf(': ' + sbaleni.pocetVZakladu + ' ') >= 0, sbaleni);
+zkus('#887 kliknutím se položky rozbalí',
+  sbaleni.rozb.radku === sbaleni.pocetVZakladu && sbaleni.rozb.exp === 'true', sbaleni);
+zkus('#887 dalším kliknutím se zase sbalí', sbaleni.zpet.radku === 0, sbaleni);
+
 oddil('5) výpočet dá smysluplnou cenu');
 const cena = await p.evaluate(() => {
   const r = vypocetAkt();
