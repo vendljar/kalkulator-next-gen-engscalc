@@ -8,6 +8,16 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.5 — #890 OP30-N1 — oprava do 30 min: pruh „Opravit nabídku“ i u nové zakázky hned po tisku, větev claude/project-thread-fa3i9x
+
+Rychlá oprava (J. V. 9. 12. 2026). Cena, text dokumentů ani data se nemění. Kolo dávky nad v9.12.1 zelené (sady 629/0,
+prohlížeč 110/0, mutace změněných souborů jádro 28/28 a server 186/186, statické 16/16), po sloučení s v9.12.2 sady 630/0,
+prohlížeč 111/0, statické 16/16, porovnání proti testu SHODA 403/403. Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Oprava odeslané nabídky do 30 min (OP30 #853)**: autor nové zakázky neviděl po prvním tisku pruh „Opravit nabídku“,
+  dokud zakázku znovu neotevřel (F5) — odpověď uložení nevracela autora. Server teď autora (a jeho jméno) v odpovědi
+  vrací a prohlížeč si ho převezme; rozhoduje dál jen server. Test `netlify/test_op30_oprava.mjs` (#890, před opravou 7 FAIL).
+- Roadmapa: #891 (důvod v liště) a #892 (staré varianty odemčené správcem) J. V. 9. 12. uzavřel bez změny.
+
 ## v9.12.4 — #886 TS + #888 + #889 — technická specifikace: seznamy, „nevyplněno“, vlastní řádky v kterékoli sekci, větev claude/project-thread-rqljqb
 
 Podněty J. V. 9. 12. 2026. Cena se nemění; text nabídky jen u nových voleb (nevyplněno, sekce vlastního řádku). Revize
