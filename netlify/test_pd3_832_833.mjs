@@ -306,6 +306,26 @@ test('webhook po zápisu „….2“ (varianta 2 řídící) projde (#832)', (aw
 test('pdOdeslaniRidici: bez flagu = první varianta; prázdná zakázka = null', (await import('./functions/pd_odeslani.mjs')).pdOdeslaniRidici({ varianty: [{ id: 'a' }, { id: 'b' }] }).id === 'a'
   && (await import('./functions/pd_odeslani.mjs')).pdOdeslaniRidici({ varianty: [] }) === null);
 
+/* ---------- #895 PDR1: zakázka bez čísla OPR / OVP — odeslání nezapíše nic ---------- */
+puvodniLog('\n===== #895 ODESLÁNÍ BEZ ČÍSLA =====\n');
+{
+  const C = await prodanaZakazka(false);
+  const puvodni = pamet.get('zakazky/z/' + C.soubor);
+  const g = zakazka(C.soubor);
+  g.cislo = ''; delete g.jenOck; delete g.jenProj;
+  if (g.projHlavicka) g.projHlavicka.cislo = '';
+  zapisZakazku(C.soubor, g);
+  nastavCn(C.deal.id, '');
+  const v = zakazka(C.soubor).varianty[0];
+  const predP = patche().length;
+  const n5 = await odeslani({ soubor: C.soubor, varianta: v.id, zamekKdy: v.zamek.kdy, akce: 'nahled' });
+  test('#895: náhled odeslání zakázky bez čísla (deal bez CN) → zastaveno „nemá číslo OPR ani OVP“', n5.status === 200
+    && /nemá číslo OPR \(realizace\) ani OVP \(projekce\)/.test(n5.zastaveno || ''), [n5.status, n5.zastaveno, n5.chyba]);
+  const r5 = await odeslani({ soubor: C.soubor, varianta: v.id, zamekKdy: v.zamek.kdy, akce: 'zapis', otisk: n5.otisk });
+  test('#895: zápis odeslání bez čísla → 409 zastaveno, žádný PATCH', r5.status === 409 && r5.kod === 'zastaveno' && patche().length === predP, [r5.status, r5.kod]);
+  pamet.set('zakazky/z/' + C.soubor, puvodni);
+}
+
 test('do sítě za celý běh nic', venku.length === 0, venku);
 puvodniLog('\n' + ok + ' OK, ' + fail + ' FAIL');
 if (fail) { puvodniLog('Selhalo:\n  ' + selhalo.join('\n  ')); process.exit(1); }

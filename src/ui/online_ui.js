@@ -485,6 +485,20 @@ function onlinePrijatoZeServeru(zak, mapa) {
   return n;
 }
 
+/* AUTOR ZE SERVERU (#890 OP30-N1, 9. 12. 2026). Autora zakázky (a jeho jméno)
+ * píše jen server — u nové zakázky z relace při prvním uložení. Odpověď uložení
+ * ho vrací a prohlížeč si ho převezme; bez toho zůstal ZAK.autor prázdný a autor
+ * nové zakázky neviděl po tisku pruh „Opravit nabídku“ (op30Posud) až do
+ * znovuotevření. Starší server pole neposílá → nic. Vrací true, když se něco změnilo. */
+function onlineAutorZeServeru(zak, o) {
+  if (!zak || typeof zak !== 'object' || !o || typeof o !== 'object' || typeof o.autor !== 'string') return false;
+  let zmena = false;
+  if (zak.autor !== o.autor) { zak.autor = o.autor; zmena = true; }
+  if (typeof o.autorJmeno === 'string') { if (zak.autorJmeno !== o.autorJmeno) { zak.autorJmeno = o.autorJmeno; zmena = true; } }
+  else if ('autorJmeno' in zak) { delete zak.autorJmeno; zmena = true; }
+  return zmena;
+}
+
 /* B171 (audit 15. 10. 2026, dávka H1): odhlášení zvedá verzi hesla
  * (B6, functions/odhlaseni.mjs), takže ukončí relace tohoto účtu na VŠECH
  * zařízeních. Tlačítko to říká v nápovědě a panel online i větou — jinak
@@ -1445,10 +1459,11 @@ const ONLINE_TISK_NAHLED = 'díváte se na aplikaci v náhledu — ukončete ná
 /* Otisk odeslané zakázky doplněný o razítko, které vrátil server (K7-K1) —
  * stejně, jako ho onlineUloz vtiskne do ZAK. Zbytek změn provedených během
  * zápisu tak zůstane rozdílem a autosave ho zapíše příště. */
-function onlineOdeslanoSRazitkem(text, razitko, zamkyPrijato) {
+function onlineOdeslanoSRazitkem(text, razitko, zamkyPrijato, odpoved) {
   if (!razitko) return text;
   try { const z = JSON.parse(text); z.uloRazitko = razitko;
     if (typeof onlinePrijatoZeServeru === 'function') onlinePrijatoZeServeru(z, zamkyPrijato);
+    if (typeof onlineAutorZeServeru === 'function') onlineAutorZeServeru(z, odpoved);   // #890
     return JSON.stringify(z); }
   catch (e) { return text; }
 }
@@ -1600,6 +1615,7 @@ function onlineUloz(opts) {
     if (typeof zamekSnimkyUlozeno === 'function') zamekSnimkyUlozeno(snimkyNove);
     onlineSlevyZeServeru(o.slevy, slevyOdeslane);
     if (typeof onlinePrijatoZeServeru === 'function') onlinePrijatoZeServeru(ZAK, o.zamkyPrijato);   // K40-S1
+    if (typeof onlineAutorZeServeru === 'function') onlineAutorZeServeru(ZAK, o);   // #890 OP30-N1: pruh opravy u nové zakázky
     /* Razítko i do zakázky samé, ať kopie v okně odpovídá tomu, co leží na
      * serveru — a ať se počítá do „naposledy zapsaného" o řádek níž. */
     if (o.razitko) ZAK.uloRazitko = o.razitko;
@@ -1608,7 +1624,7 @@ function onlineUloz(opts) {
     ONLINE_STAV.kolize = null;
     ONLINE_STAV.smazana = ''; ONLINE_STAV.smazanaText = '';   // dorevize D4: uloženo = značka neplatí
     onlinePoslednizapamatuj(o.soubor);   // po refreshi se sem vrátíme
-    ONLINE_STAV.posledni = zmenaBehem ? onlineOdeslanoSRazitkem(odeslanoText, o.razitko, o.zamkyPrijato) : JSON.stringify(ZAK);
+    ONLINE_STAV.posledni = zmenaBehem ? onlineOdeslanoSRazitkem(odeslanoText, o.razitko, o.zamkyPrijato, o) : JSON.stringify(ZAK);
     ONLINE_STAV.kdyUlozeno = new Date();
     /* Server může uložení přijmout s varováním — typicky rozpor zmrazeného
      * výsledku nově odeslané nabídky s jeho přepočtem (B59). Takové varování
@@ -4850,7 +4866,7 @@ function renderOnlineZakTelo() {
   if (!el) return;
   const radky = uloHledej(ONLINE_STAV.rejstrik, ONLINE_STAV.hledat);
   el.innerHTML = radky.length
-    ? `<div class="tab-scroll"><table class="vartbl archtbl">${onlineHlavickaZakazek(false)}
+    ? `<div class="tab-scroll" tabindex="0" aria-label="Seznam zakázek (roluje se)"><table class="vartbl archtbl">${onlineHlavickaZakazek(false)}
         ${radky.map(z => onlineRadekZakazky(z, false)).join('')}</table></div>`
     : `<div class="seznam-prazdno">${ONLINE_STAV.rejstrik.length
       ? 'Hledání „' + esc(ONLINE_STAV.hledat) + '" nic nenašlo.'

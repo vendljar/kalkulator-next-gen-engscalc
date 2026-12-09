@@ -67,7 +67,7 @@ function prostredi(volby = {}) {
   const ctx = {
     ZAK: zak, aktivniVarianta: z => z.varianty[0], ONLINE_STAV: { soubor: 'Z-0116.json', ja: { email: 'a@priklad.cz' } },
     pdnUiOnline: () => volby.online !== false, pdnUiSmi: () => volby.pravo !== false, pdnPodklad: () => ({ ok: true, zdroje: { ock: { x: 'X' } } }),
-    render: () => { ctx.vykresleno++; }, vykresleno: 0, esc: t => String(t), JEKLY: null, PDN_REZIM: { simulator: 'simulátor' },
+    render: () => { ctx.vykresleno++; }, vykresleno: 0, esc: t => String(t), escJs: t => String(t), JEKLY: null, PDN_REZIM: { simulator: 'simulátor' },
     onlineApi: (cesta, telo) => { volani.push([cesta, telo]); return volby.api ? volby.api(telo, volani.length) : Promise.resolve({}); },
     setTimeout: (f) => setTimeout(f, 1), Promise, Object, Array, String, JSON, Uint8Array, btoa: s => Buffer.from(s, 'binary').toString('base64'),
   };
@@ -158,8 +158,10 @@ const NAHLED = { ok: true, rezim: 'simulator', deal: { id: 1234, nazev: 'Deal TE
     ctx.odeslPdPoZamku(v, 'nabidka', Promise.resolve(true));
     await cekej(5);
     const html = ctx.odeslPdKarta();
-    test('R4: CN pro dalšího zákazníka → hláška, bez API, karta bez tlačítek zápisu', volani.length === 0 && /dalšímu zákazníkovi/.test(ctx.ODESL_PD.info)
-      && /odeslPdJiny/.test(html) && !/odeslPdNahled|odeslPdZapsat/.test(html), [volani.length, html.slice(0, 200)]);
+    /* #849: místo zápisu odeslání karta načte jen náhled zakládání zákazníka (/api/pd/zakaznik). */
+    test('R4: CN pro dalšího zákazníka → hláška, do /api/pd/odeslani nic, karta bez tlačítek zápisu odeslání', !volani.some((x) => x[0] === '/api/pd/odeslani')
+      && volani.every((x) => x[0] === '/api/pd/zakaznik' && x[1].akce === 'nahled') && /dalšímu zákazníkovi/.test(ctx.ODESL_PD.info)
+      && /odeslPdJiny/.test(html) && !/odeslPdNahled|odeslPdZapsat/.test(html), [volani, html.slice(0, 200)]);
   }
   {
     const { ctx, zak } = prostredi();

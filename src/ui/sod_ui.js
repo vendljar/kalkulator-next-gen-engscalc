@@ -559,8 +559,16 @@ function prodPdUiHtml(p) {
     ${d.rezim === 'simulator' ? '<div class="note" style="color:var(--red, #c0392b)"><b>SIMULÁTOR PIPEDRIVE</b> — smyšlená data.</div>' : ''}
     ${d.podkladZmenen ? `<div class="note" id="prodPdPodkladZmenen"><b>Krycí list se od posledního zápisu prodeje změnil</b> — zkontrolujte řádky „zapíše se“ a zapište znovu.</div>` : ''}
     ${cizi}${nelze ? `<div class="note" id="prodPdNelze" style="color:var(--red, #c0392b)"><b>${esc(nelze)}</b></div>` : ''}${chybaBlok}
-    ${prodPdUiTabulka(d)}${mena}
+    ${prodPdUiTabulka(d)}${mena}${typeof prodPdZakaznikHtml === "function" ? prodPdZakaznikHtml(d) : ""}
     <div class="btns" style="margin:6px 0">${potvrdit} ${btnNahled}</div>`;
+}
+/* #849 (záchrana při prodeji): osoba vítěze v Pipedrive chybí → blok „Zákazník v Pipedrive“
+ * z karty odeslání (odeslani_pd_ui.js zakPdHtml) pro vítěze; po založení se náhled prodeje načte znovu. */
+function prodPdZakaznikHtml(d) {
+  const zid = d && typeof d.zakaznikZalozit === 'string' ? d.zakaznikZalozit : '';
+  if (!zid || typeof zakPdHtml !== 'function') return '';
+  return `<div class="note" id="prodPdZakaznik"><b>Osoba vítěze v Pipedrive chybí</b> — kontakty dealu by se vymazaly.
+    Založte osoby vítěze v Pipedrive a pak načtěte náhled zápisu znovu.</div>${zakPdHtml(zid)}`;
 }
 function prodPdMena(ano) { if (PROD_PD.data) { PROD_PD.data.menaPotvrzena = !!ano; render(); } }   // PDE #830
 function prodejKarta(strana) {

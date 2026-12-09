@@ -249,7 +249,7 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   const chybi = cnDealu ? pdWebhookCisloVariantaChybi(cisloZak, cnDealu, ulozena) : 0;
   const cizi = cnDealu && !chybi && !pdProdejCnSedi(cisloZak, cnDealu, ulozena) ? cnDealu : '';
   const jinyZakaznik = pdOdeslaniJinyZakaznik(ulozena, v, G);
-  const zastaveno = pdOdeslaniZastaveni(dealData, cizi, jinyZakaznik) || (chybi ? pdWebhookVariantaChybiText(cnDealu, chybi, cisloZak) : '');
+  let zastaveno = pdOdeslaniZastaveni(dealData, cizi, jinyZakaznik) || (chybi ? pdWebhookVariantaChybiText(cnDealu, chybi, cisloZak) : '');
   const rec = ulozena[PD_ODESLANI_POLE] && ulozena[PD_ODESLANI_POLE].deal === deal ? ulozena[PD_ODESLANI_POLE] : null;
   const recTento = rec ? pdOdeslaniVariantaStav(rec, varId, zamekKdy) : null;
 
@@ -283,6 +283,8 @@ async function zpracuj({ req, relace, s, soubor, varId, zamekKdy, akce, otiskKli
   const dohl = await pdDohledej(definice, podklad.strany, pole, dealData, (c, o) => zavolej(c, o));
   const z = pdZamyslenyZapis(definice, podklad.strany, pole,
     { uzivatele, mena: 'CZK', deal: dealData, dohledano: dohl.dohledano, dnes: pdDnesPraha() }, {}, zdroje);
+  /* #895: zakázka bez čísla OPR / OVP — nezapíše se nic (ani poznámka a Word). */
+  if (!zastaveno && z.zastaveno) zastaveno = 'Z' + z.zastaveno.slice(1);
   const faze = pdOdeslaniFaze(fazeSeznam, dealData, pdOdeslaniFazeKonfigurace(), pdFazeNajdi);
   /* R3 (doporučení revize, rozhodne J. V. #765): prodaná zakázka nebo vyhraný
    * deal — hodnotu ani pole krycího listu NEPOSÍLAT (deal nese prodej / SoD),
