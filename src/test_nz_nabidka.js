@@ -246,6 +246,19 @@ function odesli(zak, nz) {
     test('B bez volby: právě jeden vlastní řádek ruční položky', vyskytu(tb, /^PROSKLENÁ PŘÍČKA VEDLE ŠACHTY V NEJVYŠŠÍM NÁSTUPIŠTI$/) === 1, tb.filter(x => /PŘÍČKA/.test(x)));
   }
   {
+    /* #886 N1 (J. V. 9. 12. 2026): řádek „— nevyplněno —“ (ruční pomlčka, i starší
+     * ruční „-“) položce nebrání — v řádku je jen text položky, vlastní řádek ne */
+    for (const prazdne of [' -', '-', '–']) {
+      const a = zakazka({ ts: { prosklenaPricka: prazdne } });
+      vol(a.v, p => { p.radekTs = 'prosklenaPricka'; });
+      const d = nabidkaData(a.zak, a.v, J, 'cz');
+      test('B #886 N1 řádek „nevyplněno“ (' + JSON.stringify(prazdne) + '): text položky se propíše',
+        d.placeholders.TS_PROSKLENA_PRICKA === '1 ks, v nejvyšším nástupišti, čiré bezpečnostní sklo'
+        && !((d.rucni && d.rucni.tsRadky) || []).some(x => /PŘÍČKA/.test(x.nazev)), [d.placeholders.TS_PROSKLENA_PRICKA, d.rucni]);
+    }
+    test('B #886 N1 rpRadekPrazdny', rpRadekPrazdny(' -') && rpRadekPrazdny('') && rpRadekPrazdny(' – ') && !rpRadekPrazdny('x') && !rpRadekPrazdny('-x'));
+  }
+  {
     /* předvyplněný řádek: „předvyplnění; text položky" */
     const a = zakazka();
     vol(a.v, p => { p.radekTs = 'odvetrani'; });

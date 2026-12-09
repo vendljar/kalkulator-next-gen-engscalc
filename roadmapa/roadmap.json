@@ -6743,7 +6743,7 @@
     {
       "id": "641",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "stredni",
       "slozitost": "S",
@@ -6755,7 +6755,9 @@
         }
       ],
       "nazev": "Kokpit: dlaždice „vady ceny v main“ a „Čeká na vás“ z PREHLED.json",
-      "cekaNa": "koordinace: napojit kokpit (artefakt) na PREHLED.json",
+      "cekaNa": "",
+      "verze": "v9.12.2",
+      "hotovoV": "v9.12.2 — 9. 12. 2026 (souhlas J. V.): kokpit nese data „prehled“ = výstup nastroje/prehled_stavu.py (vady ceny, čeká na J. V., počet odložených) a z nich kreslí dlaždici „vady ceny v main“ a rozbalovací seznam „V roadmapě čeká na vás“; při aktualizaci kokpitu se jen vloží čerstvý PREHLED.json, nic se nepřepisuje ručně. Aplikace beze změny.",
       "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z návrhu režie S6/S8 (d).",
       "pozn": "8. 12. 2026: kokpit (artefakt 9c909637…, stejná URL) převzat koordinací v Claude Code Projects; dlaždice z PREHLED.json zatím nenapojeny."
     },
@@ -11163,6 +11165,71 @@
       "cekaNa": "J. V.: odsouhlasení náhledu",
       "bezi": "9. 12. 2026: náhled ve vlákně #897 OBJP; staví na #893 (větev claude/project-thread-82lc3c)",
       "vetev": "claude/project-thread-6wuq6s"
+    },
+    {
+      "id": "886",
+      "alias": [
+        "TS886"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "vysoka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "kolo": 77,
+      "nazev": "Rozbalovací seznam po překreslení ukazuje starý výběr místo uložené hodnoty („nevyplněno“ u Ohrazení šachty proti pádu)",
+      "proc": "J. V. 9. 12. 2026 (technická specifikace, Stavební a přípravné práce): po volbě „— nevyplněno —“ seznam ukazoval nevyplněno, data přitom vrátila automatiku (text z kalkulace); po dalším překreslení naskočila skutečná hodnota. renderSFokusem bral každý zaostřený <select> za rozepsaný (select nemá defaultValue) — týká se všech seznamů aplikace, i zamčené nabídky (odmítnutá změna vypadala jako přijatá). Data, uložené zakázky a tisk beze změny (čtou uloženou hodnotu). Přeskok na řádek Úprava a oprava schodnic se nepodařilo zopakovat.",
+      "kde": "src/ui/common.js (renderSFokusem)",
+      "vetev": "claude/project-thread-rqljqb",
+      "testy": [
+        "src/test_886_select_fokus.js"
+      ],
+      "pozn": "J. V. 9. 12. (karta): „— nevyplněno —“ = ruční pomlčka, řádek prázdný, nabídka ho vynechá; automatiku vrací ↺. Prázdné pole ukazuje „— nevyplněno —“ místo „ - (vlastní)“. Revize N1 → J. V. 9. 12. (karta „Ano, propsat do prázdného řádku“): prázdný ruční řádek (pomlčka, i starší „-“) ruční položce do řádku (#869) nebrání, propíše se (rpRadekPrazdny).",
+      "verze": "v9.12.4",
+      "bezi": "9. 12. 2026: kolo dávky zelené (sady 631/0, prohlížeč 110/0, mutace změněných 182/182 + 22/22, statické 16/16), porovnání proti test SHODA 403/403; v9.12.4 sloučena do integrace a test (pokyn J. V. 9. 12. na kartě)."
+    },
+    {
+      "id": "888",
+      "alias": [
+        "TS888"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "kolo": 77,
+      "nazev": "Vlastní řádek technické specifikace: křížek ✕ se nevejde vedle výběru sekce a spadne pod něj",
+      "proc": "J. V. 9. 12. 2026. Výběr sekce (PG #2) dědil width:100 % a vyplnil sloupec. Jen obrazovka (noprint), dokument beze změny.",
+      "kde": "src/ui/techspec_ui.js, src/app_template.html (.ts-extra-akce)",
+      "vetev": "claude/project-thread-rqljqb",
+      "verze": "v9.12.4",
+      "bezi": "9. 12. 2026: kolo dávky zelené (sady 631/0, prohlížeč 110/0, mutace změněných 182/182 + 22/22, statické 16/16), porovnání proti test SHODA 403/403; v9.12.4 sloučena do integrace a test (pokyn J. V. 9. 12. na kartě)."
+    },
+    {
+      "id": "889",
+      "alias": [
+        "TS889"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Vlastní položky technické specifikace přiřazovat do kterékoli sekce, ne jen DALŠÍ UJEDNÁNÍ a SOUČÁSTÍ DODÁVKY NENÍ",
+      "proc": "J. V. 9. 12. 2026. J. V. na kartě 9. 12. zvolil „Do kterékoli sekce, na konec“.",
+      "kde": "src/ui/techspec_ui.js, src/techspec.js, src/nabidka.js, src/rucni_polozky.js",
+      "pozn": "Řádek na konci zvolené sekce na obrazovce, v náhledu, tisku i ve Wordu (kotvy RP_KOTVY, nově ZÁKLADNÍ a STAVEBNÍ); šablony beze změny. Do DALŠÍ UJEDNÁNÍ zůstane: víc šachet + sekce šachty, MŮSTKY mimo skladebný model, šablona bez kotvy.",
+      "vetev": "claude/project-thread-rqljqb",
+      "testy": [
+        "src/test_889_extra_sekce.js",
+        "src/test_pg_tlacitka.js"
+      ],
+      "verze": "v9.12.4",
+      "bezi": "9. 12. 2026: kolo dávky zelené (sady 631/0, prohlížeč 110/0, mutace změněných 182/182 + 22/22, statické 16/16), porovnání proti test SHODA 403/403; v9.12.4 sloučena do integrace a test (pokyn J. V. 9. 12. na kartě)."
     }
   ],
   "meta": {
