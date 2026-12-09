@@ -40,11 +40,11 @@ const pole = await p.evaluate(() => {
   const html = document.getElementById('page-kalk').innerHTML;
   return {
     maPole: /onchange="mnozstviSet\('ZÁBRANY DO DVEŘNÍCH VSTUPŮ'/.test(html),
-    pozn: /Název, množství i jedn\. cenu lze přepsat/.test(html),
+    pozn: /Název, množství i jedn\. cenu lze přepsat/.test(html),   // #900 UIX2: poznámka zrušena
   };
 });
 zkus('u příplatku je pole pro množství, ne jen text', pole.maPole);
-zkus('poznámka pod tabulkou o přepisu množství ví', pole.pozn);
+zkus('#900: poznámka pod tabulkou příplatků už není', !pole.pozn);
 
 /* ---------- 2) přepis se propíše do nákladu ---------- */
 const prepis = await p.evaluate(() => {
