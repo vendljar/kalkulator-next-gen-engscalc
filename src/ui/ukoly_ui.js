@@ -172,7 +172,9 @@ function ukolyPoPrihlaseni() {
     if (typeof document !== 'undefined' && document.visibilityState && document.visibilityState !== 'visible') return;
     if (ukolySmi()) ukolyNacti(true);
   }, UKOLY_OBNOVA_MS);
-  return ukolyNacti(false);
+  /* Přihlášení na rejstřík nečeká: projde až 500 zakázek a odznak se doplní sám. */
+  ukolyNacti(false);
+  return Promise.resolve(true);
 }
 function ukolyCasovacStop() { if (UKOLY.casovac && typeof clearInterval === 'function') clearInterval(UKOLY.casovac); UKOLY.casovac = null; }
 function ukolyReset() {

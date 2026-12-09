@@ -160,6 +160,14 @@ const cekej = ms => new Promise(h => setTimeout(h, ms));
   const onl = cti('ui/online_ui.js'), sui = cti('ui/schvalovani_ui.js');
   test('online_ui: tlačítko Úkoly nahrazuje Připomínky a PN, kopie na Disk zůstává',
     /const pripTl = !ukolyTl && /.test(onl) && /const pnTl = !ukolyTl && /.test(onl) && /jmenoHtml \+ nahledMenuHtml\(\) \+ ukolyTl \+ kopieTl \+ pripTl \+ pnTl/.test(onl));
+  {
+    let pust;
+    const r = prostredi({});
+    r.ctx.onlineApi = () => new Promise(h => { pust = h; });
+    const vysl = await Promise.race([r.ctx.ukolyPoPrihlaseni().then(() => 'hotovo'), cekej(50).then(() => 'ceka')]);
+    test('přihlášení nečeká na rejstřík schvalování (pomalý server)', vysl === 'hotovo' && !!r.ctx.UKOLY.nacita, vysl);
+    pust({ zadosti: [] });
+  }
   test('online_ui: načtení po přihlášení a úklid při odhlášení', /ukolyPoPrihlaseni\(\)\.catch/.test(onl) && /ukolyReset\(\)/.test(onl));
   test('schvalovani_ui: přehled srovná počet v liště', /ukolySchvalovaniPrevezmi\(d\.zadosti/.test(sui));
 
