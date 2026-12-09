@@ -706,9 +706,9 @@ function listaZakazkyHtml(r) {
   return `<span>✎ <b>Rozpracovaná zakázka</b> ${esc(r.co)}${zdroj}${kdy ? ', naposledy ' + esc(kdy) : ''}.${
       r.cizi ? ' ' + esc(r.cizi) : ''}</span>
     <span class="sp"></span>
-    ${r.pokracovat ? `<button class="primary cteni-ok" onclick="listaPokracujUI()"
+    ${r.pokracovat ? `<button class="cteni-ok" onclick="listaPokracujUI()"
       title="${r.obnovit ? 'obnovit rozpracovanou práci z prohlížeče a pokračovat v ní' : 'odemknout zakázku k úpravám — změny se pak zase ukládají samy'}">Pokračovat v rozpracované zakázce</button>` : ''}
-    <button class="cteni-ok" onclick="listaZalozNovouUI()" title="začít novou prázdnou zakázku">Založit novou zakázku</button>
+    <button class="primary cteni-ok" onclick="listaZalozNovouUI()" title="začít novou prázdnou zakázku">Založit novou zakázku</button>
     ${listaNactiTlacitko()}
     ${jina}
     ${r.zahodit ? '<button class="odkaz" onclick="historieZahodZalohu()" title="smazat zálohu rozpracované kalkulace uloženou v prohlížeči">Zahodit zálohu</button>' : ''}`;

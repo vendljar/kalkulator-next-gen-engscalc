@@ -3,11 +3,11 @@
  * tlačítko „Načíst existující zakázku“ (#865) je všude, kde je „Založit
  * novou zakázku“: ve žluté liště rozpracované zakázky (i cizí) a nově
  * i v pruhu odeslané nabídky (zamekLista). V tom pruhu je modré (primary)
- * jen „Založit novou zakázku“ (J. V. 9. 12.), ostatní šedá. Vede TOUŽ cestou (zakNactiUI)
+ * jen „Založit novou zakázku“ (J. V. 9. 12.), ostatní šedá; totéž ve žluté liště. Vede TOUŽ cestou (zakNactiUI)
  * a kde zakNactiUI v sestavení není, nekreslí se (listaNactiTlacitko).
  *
  * vm nad úseky src/ui/zamek_ui.js.
- * Pojistka: na e1b4dada (integrace před ZL2) 3 OK / 4 FAIL; po úpravě 7 / 0.
+ * Pojistka: na e1b4dada (integrace před ZL2) 4 OK / 5 FAIL; po úpravě 9 / 0.
  * Spuštění: node src/test_zl2_898_nacti_odeslana.js
  * ============================================================ */
 const fs = require('fs');
@@ -63,6 +63,19 @@ const prvniPruh = (html) => html.slice(0, html.indexOf('</div>'));
 {
   const html = vykresli({ nacti: false });
   test('bez zakNactiUI v sestavení se tlačítko nekreslí', !/Načíst existující zakázku/.test(html) && /Založit novou zakázku/.test(html));
+}
+
+{ /* Žlutá lišta rozpracované zakázky — J. V. 9. 12. (karta „Ano, i ve žluté liště“). */
+  const kod = usek(ZAMEK, 'function listaKdyText(kdy) {', 'function renderListaZakazky() {');
+  const c = { Date, Number, String, esc: (s) => String(s), zamekCteniJe: () => false, zakNactiUI: () => {} };
+  vm.createContext(c); vm.runInContext(kod, c);
+  const html = vm.runInContext('listaZakazkyHtml', c)({ lista: 'rozpracovana', co: 'TEST', kdy: '', pokracovat: true,
+    obnovit: false, zahodit: false, jinaZaloha: null, cizi: '' });
+  const t = tlacitka(html);
+  test('žlutá lišta: tři tlačítka v pořadí Pokračovat, Založit novou, Načíst',
+    JSON.stringify(t.map(x => x.text)) === JSON.stringify(['Pokračovat v rozpracované zakázce', 'Založit novou zakázku', 'Načíst existující zakázku']), t);
+  test('žlutá lišta: modré (primary) je jen „Založit novou zakázku“',
+    JSON.stringify(t.filter(x => /\bprimary\b/.test(x.trida)).map(x => x.text)) === JSON.stringify(['Založit novou zakázku']), t);
 }
 
 console.log(`\nZL2 #898: ${ok} OK, ${fail} FAIL`);

@@ -11180,9 +11180,9 @@
       ],
       "nazev": "Tlačítko „Načíst existující zakázku“ všude, kde je „Založit novou zakázku“ (i v pruhu odeslané nabídky)",
       "proc": "J. V. 9. 12. 2026 (snímek pruhu odeslané nabídky): tlačítko z #865 nikde neviděl — bylo jen ve žluté liště neodeslané zakázky. Na kartě ve vlákně zvolil „Všude, kde je Založit novou“. Text rozhraní a příručky, ne cena ani dokument.",
-      "detail": "Pruh odeslané nabídky (zamekLista): za „Klonovat a pokračovat“ a „Založit novou zakázku“ přibylo „Načíst existující zakázku“ (listaNactiTlacitko → zakNactiUI, táž cesta jako #865). V tomto pruhu je modré (primary) jen „Založit novou zakázku“, Klonovat a Načíst šedé (J. V. 9. 12.: „Modře udělej jen tlačítko založit novou zakázku, zbývající dvě ať jsou šedá“). Žlutá lišta (i cizí zakázka) ho už měla; modrý pruh Odemknout k úpravám ho nedostává (není v něm Založit novou). Příručka: kap. 8 a slovníček.",
+      "detail": "Pruh odeslané nabídky (zamekLista): za „Klonovat a pokračovat“ a „Založit novou zakázku“ přibylo „Načíst existující zakázku“ (listaNactiTlacitko → zakNactiUI, táž cesta jako #865). V tomto pruhu je modré (primary) jen „Založit novou zakázku“, Klonovat a Načíst šedé (J. V. 9. 12.: „Modře udělej jen tlačítko založit novou zakázku, zbývající dvě ať jsou šedá“). Totéž ve žluté liště rozpracované zakázky: modré jen Založit novou, Pokračovat a Načíst šedé (karta J. V. „Ano, i ve žluté liště“). Žlutá lišta (i cizí zakázka) ho už měla; modrý pruh Odemknout k úpravám ho nedostává (není v něm Založit novou). Příručka: kap. 8 a slovníček.",
       "kde": "src/ui/zamek_ui.js (zamekLista), manual/obsah.json",
-      "hotovoKdyz": "src/test_zl2_898_nacti_odeslana.js (pojistka 3 OK / 4 FAIL před, 7 / 0 po); kolo dávky zelené.",
+      "hotovoKdyz": "src/test_zl2_898_nacti_odeslana.js (pojistka 4 OK / 5 FAIL před, 9 / 0 po); kolo dávky zelené.",
       "cekaNa": "koordinace: kolo dávky, revize a sloučení do integrace; do test na pokyn J. V.",
       "bezi": "9. 12. 2026: vlákno #898 ZL2",
       "vetev": "claude/project-thread-cb4vbe"
