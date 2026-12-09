@@ -282,6 +282,8 @@ const PRIORITA = [
   'test_cenik_verze_online.js',
   /* tisk během ukládání a snímek odeslané nabídky (#507) — chytají mutace ui/online_ui.js a ui/zamek_ui.js */
   'test_tisk_behem_ulozeni.js', 'test_snimek_po_tisku.js', 'test_ares_po_sod.js',
+  /* kontakt zákazníka po tisku CN (#896 KK896) */
+  'test_kk896_kontakt_po_tisku.js',
   /* plán plateb PROJ po CN (#516) — chytá mutace plan_plateb.js a ui/plan_plateb_ui.js */
   'test_zmrazeni_kl.js',
   /* zvýraznění nepřeložených textů (#518) — rychlá sada, chytá mutace preklad.js a bloku #518 v ui/common.js */
@@ -4980,7 +4982,7 @@ const MUTACE = [
     proc: 'odemčená varianta by nesla razítko cizího zámku', sady: ['test_k40b_zamek_prodej.js'] },
   /* #507 K7-K2: snímek odeslané nabídky do prvního uložení. Hlídá src/test_snimek_po_tisku.js. */
   { nazev: '#507 K7-K2: pole snímku volná před uložením zámku', soubor: 'zamek.js',
-    hledej: "  if (typeof zamekSnimekCekaNaServer === 'function' && zamekSnimekCekaNaServer(v)) return 'zmrazeno';",
+    hledej: "  if (typeof zamekSnimekCekaNaServer === 'function' && zamekSnimekCekaNaServer(v)\n      && !zamekKryciKontaktPole(list, id)) return 'zmrazeno';   // KK896: kontakt i před uložením zámku",
     nahrad: "",
     proc: 'DPH a podmínky by šly změnit dřív, než server snímek přijme' },
   { nazev: '#507 K7-K2: po obnovení stránky se nečeká', soubor: 'ui/zamek_ui.js',
@@ -4996,13 +4998,35 @@ const MUTACE = [
     nahrad: "",
     proc: 'rozešlá data by server odmítl 409' },
   { nazev: '#507 K7-K2: snímek se před odesláním přepočte', soubor: 'ui/zamek_ui.js',
-    hledej: "    if (JSON.stringify(zamekSnimekSpocti(v)) === JSON.stringify(s)) return;",
-    nahrad: "    v.zamek.snimek = zamekSnimekSpocti(v); return;",
+    hledej: "    if (JSON.stringify(cerstvy) === JSON.stringify(s)) return;",
+    nahrad: "    v.zamek.snimek = cerstvy; return;",
     proc: 'dotisk CN by nesl DPH a podmínky změněné po tisku' },
   { nazev: '#507 K7-K2: SoD před uložením nedoplní snímek', soubor: 'ui/zamek_ui.js',
     hledej: "    if (!prvni && zamekSnimekCekaNaServer(v)) zamekSnimekDoplnSod(v);",
     nahrad: "",
     proc: 'smlouva vytištěná před uložením zámku by skončila 409' },
+  /* #896 KK896 (J. V. 9. 12. 2026): kontakt zákazníka volný i před uložením zámku.
+   * Hlídá src/test_kk896_kontakt_po_tisku.js. */
+  { nazev: '#896 KK896: kontakt před uložením zámku zmrazený', soubor: 'zamek.js',
+    hledej: "      && !zamekKryciKontaktPole(list, id)) return 'zmrazeno';",
+    nahrad: "      && true) return 'zmrazeno';",
+    proc: 'jméno, telefon a e-mail kontaktu by po tisku zamrzly, dokud se zámek neuloží', sady: ['test_kk896_kontakt_po_tisku.js'] },
+  { nazev: '#896 KK896: kontaktní pole i firma', soubor: 'zamek.js',
+    hledej: "  return (list === 'kryci' || list === 'kryciProj') && ZAMEK_KRYCI_PO_SOD_VOLNE.indexOf(String(id == null ? '' : id)) >= 0;",
+    nahrad: "  return (list === 'kryci' || list === 'kryciProj');",
+    proc: 'před uložením zámku by šly měnit i firma, IČO a podmínky nabídky', sady: ['test_kk896_kontakt_po_tisku.js'] },
+  { nazev: '#896 KK896: kontakt se ve snímku neodmaže', soubor: 'zamek.js',
+    hledej: "    ZAMEK_KRYCI_PO_SOD_VOLNE.forEach(id => { delete o[id]; });",
+    nahrad: "",
+    proc: 'změna kontaktu před uložením by se vrátila na stav z tisku', sady: ['test_kk896_kontakt_po_tisku.js'] },
+  { nazev: '#896 KK896: hodnoty po zákaznících se neodmažou', soubor: 'zamek.js',
+    hledej: "      Object.keys(hz).forEach(sid => { bez(hz[sid]);",
+    nahrad: "      Object.keys(hz).forEach(sid => {",
+    proc: 'u víc zákazníků by se kontakt dalšího zákazníka vrátil', sady: ['test_kk896_kontakt_po_tisku.js'] },
+  { nazev: '#896 KK896: kontakt se do snímku neopíše', soubor: 'ui/zamek_ui.js',
+    hledej: "      v.zamek.snimek = cerstvy;\n      return;",
+    nahrad: "      return;",
+    proc: 'server by zámek se změněným kontaktem odmítl 409', sady: ['test_kk896_kontakt_po_tisku.js'] },
   /* #516 (O1, J. V. 26. 10. 2026): K8-K1 — zámek, který už je na serveru, se
    * nebere jako čekající; K8-K6 — SoD přepíše ve snímku jen opsaná pole;
    * K8-K7 — deal se pamatuje normalizovaně. Hlídají src/test_snimek_po_tisku.js
@@ -5081,8 +5105,8 @@ const MUTACE = [
     nahrad: "    { /* potichu */ }",
     proc: 'obchodník by nevěděl, že se krycí list vrátil na stav z tisku CN' },
   { nazev: '#516 K8-K1: číslo nabídky jen pro správce při čekání volné', soubor: 'zamek.js',
-    hledej: "  if (typeof zamekSnimekCekaNaServer === 'function' && zamekSnimekCekaNaServer(v)) return 'zmrazeno';\n  if (tab && tab.jenAdmin.indexOf(id) >= 0) return 'jen_admin';",
-    nahrad: "  if (tab && tab.jenAdmin.indexOf(id) >= 0) return 'jen_admin';\n  if (typeof zamekSnimekCekaNaServer === 'function' && zamekSnimekCekaNaServer(v)) return 'zmrazeno';",
+    hledej: "  if (typeof zamekSnimekCekaNaServer === 'function' && zamekSnimekCekaNaServer(v)\n      && !zamekKryciKontaktPole(list, id)) return 'zmrazeno';   // KK896: kontakt i před uložením zámku\n  if (tab && tab.jenAdmin.indexOf(id) >= 0) return 'jen_admin';",
+    nahrad: "  if (tab && tab.jenAdmin.indexOf(id) >= 0) return 'jen_admin';\n  if (typeof zamekSnimekCekaNaServer === 'function' && zamekSnimekCekaNaServer(v)\n      && !zamekKryciKontaktPole(list, id)) return 'zmrazeno';   // KK896: kontakt i před uložením zámku",
     proc: 'změnu čísla nabídky správcem by srovnání podle snímku před odesláním tiše vrátilo' },
   { nazev: '#516 K8-K6: SoD před uložením přepočte celý snímek', soubor: 'ui/zamek_ui.js',
     hledej: "    if (!prvni && zamekSnimekCekaNaServer(v)) zamekSnimekDoplnSod(v);",

@@ -470,7 +470,15 @@ function zamekSnimkyVrat() {
     if (!zamekSnimekCekaNaServer(v)) { if (v) ZAMEK_SNIMEK_NEULOZENY.delete(v.id); return; }
     ids.push(v.id);
     const s = v.zamek.snimek;
-    if (JSON.stringify(zamekSnimekSpocti(v)) === JSON.stringify(s)) return;
+    const cerstvy = zamekSnimekSpocti(v);
+    if (JSON.stringify(cerstvy) === JSON.stringify(s)) return;
+    /* KK896 (#896): liší-li se data od snímku JEN kontaktní osobou zákazníka
+     * (volná i před uložením zámku), opíše se kontakt do snímku — nic se
+     * nevrací a server snímek přijme (ověřuje ho proti týmž datům). */
+    if (typeof zamekSnimekBezKontaktu === 'function' && zamekSnimekBezKontaktu(cerstvy) === zamekSnimekBezKontaktu(s)) {
+      v.zamek.snimek = cerstvy;
+      return;
+    }
     const kopie = x => JSON.parse(JSON.stringify(x));
     vraceno.push(v.nazev || v.id);
     v.data = v.data || {};

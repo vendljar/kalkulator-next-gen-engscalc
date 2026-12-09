@@ -11150,6 +11150,22 @@
       "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG)."
     },
     {
+      "id": "896",
+      "alias": [
+        "KK896"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Kontakt zákazníka (jméno, telefon, e-mail) v krycím listu měnit i hned po tisku cenové nabídky",
+      "proc": "J. V. 9. 12. 2026 (snímek): po tisku CN byla pole sekce Zákazník zmrazená. Pravidla Z1-3 / KL-N2 je nechávají volná, ale K7-K2 zmrazí celý krycí list, dokud zámek neleží na serveru (a když se uložení po tisku nepovede, zůstane tak).",
+      "pozn": "J. V. 9. 12. (karta): kontakt vždy volný, firma a IČO beze změny. Kód: zamekKryciKontaktPole + zamekSnimekBezKontaktu (src/zamek.js), zamekSnimkyVrat opíše kontakt do snímku (ui/zamek_ui.js); server beze změny. Test src/test_kk896_kontakt_po_tisku.js, harness overit_kryci_po_tisku.mjs. Navazuje #885 (zápis změněného kontaktu do Pipedrive). v9.12.9 v integraci a test (pokyn J. V. 9. 12. na kartě).",
+      "verze": "v9.12.9"
+    },
+    {
       "id": "897",
       "alias": [
         "OBJP"
