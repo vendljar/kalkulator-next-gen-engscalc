@@ -396,7 +396,7 @@ function renderTechspec() {
     `<div class="spec-row"><div class="lbl"><input type="text" style="font-weight:600" value="${esc(e.label)}"
         onchange="tsExtraSet(${i}, 'label', this.value)"></div>
      <div><input type="text" value="${esc(e.hodnota)}" onchange="tsExtraSet(${i}, 'hodnota', this.value)"></div>
-     <div><select class="mini noprint tsExtraSekce" title="Sekce, do které vlastní řádek patří"
+     <div class="ts-extra-akce"><select class="mini noprint tsExtraSekce" title="Sekce, do které vlastní řádek patří"
         onchange="tsExtraSet(${i}, 'sekce', this.value)">
         <option value="dalsi"${e.sekce === 'neni' ? '' : ' selected'}>DALŠÍ UJEDNÁNÍ</option>
         <option value="neni"${e.sekce === 'neni' ? ' selected' : ''}>SOUČÁSTÍ DODÁVKY NENÍ</option>

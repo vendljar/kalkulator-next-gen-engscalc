@@ -313,6 +313,8 @@ const PRIORITA = [
   'test_sec_m16_foto.js',
   /* CA #575 — číselná pole s desetinnou čárkou (format.js, ui/cislo_pole.js, ui/common.js) */
   'test_575_cislo_pole.js', 'test_tabulator.js',
+  /* #886 TS — rozbalovací seznam po překreslení ukazuje data (ui/common.js) */
+  'test_886_select_fokus.js',
   /* VS #570 — víc šachet (vice_sachet.js, obal ve vypocetZ, pole před zaokrouhlením v engine.js) */
   'test_vs_soucet.js', 'test_vs_rozpocet.js',
   /* C2 #583 / C3 #584 — SoD realizace v5 a tečky (sod.js, docxgen.js, vyrob_sablony.js) */
@@ -1961,6 +1963,13 @@ const MUTACE = [
     hledej: '    return \'otisk_\' + prostredi + \'_\' + den + \'_\' + c.hour + c.minute + \'.json.gz\';',
     nahrad: '    return \'otisk_\' + prostredi + \'_\' + den + \'_\' + c.hour + c.minute + \'.json\';',
     proc: 'obnova ze souboru by komprimovanou kopii nerozbalila', sady: ['test_577_jmeno_kopie.js'] },
+  /* #886 TS (9. 12. 2026): zaostřený <select> se po překreslení nebere za
+   * rozepsaný — ukazuje uloženou hodnotu. Hlídá src/test_886_select_fokus.js. */
+  { nazev: 'TS: seznam se bere za rozepsaný [#886]', soubor: 'ui/common.js',
+    hledej: "  const rozepsano = hodnota !== a.defaultValue && String(a.tagName || '').toUpperCase() !== 'SELECT';   // #886",
+    nahrad: "  const rozepsano = hodnota !== a.defaultValue;   // #886",
+    proc: 'po volbě „nevyplněno“ nebo odmítnuté změně (zámek) by seznam ukazoval jinou hodnotu, než je uložená',
+    sady: ['test_886_select_fokus.js'] },
   /* CA #575 (6. 11. 2026, rozhodnutí J. V.): všechna číselná pole přijmou
    * čárku i tečku a ukážou českou čárku nezávisle na jazyku prohlížeče.
    * Hlídá src/test_575_cislo_pole.js (a test_tabulator.js). */

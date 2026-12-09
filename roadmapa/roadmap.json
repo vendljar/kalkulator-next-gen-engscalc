@@ -11098,6 +11098,63 @@
       "otazka": "Co s dealem (účastník / hlavní osoba / jen založit) a kdo smí potvrdit — karty ve vlákně 9. 12.",
       "cekaNa": "J. V.: rozhodnutí karet; dávka až po sloučení #849",
       "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288)."
+    },
+    {
+      "id": "886",
+      "alias": [
+        "TS886"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "vysoka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "kolo": 77,
+      "nazev": "Rozbalovací seznam po překreslení ukazuje starý výběr místo uložené hodnoty („nevyplněno“ u Ohrazení šachty proti pádu)",
+      "proc": "J. V. 9. 12. 2026 (technická specifikace, Stavební a přípravné práce): po volbě „— nevyplněno —“ seznam ukazoval nevyplněno, data přitom vrátila automatiku (text z kalkulace); po dalším překreslení naskočila skutečná hodnota. renderSFokusem bral každý zaostřený <select> za rozepsaný (select nemá defaultValue) — týká se všech seznamů aplikace, i zamčené nabídky (odmítnutá změna vypadala jako přijatá). Data, uložené zakázky a tisk beze změny (čtou uloženou hodnotu). Přeskok na řádek Úprava a oprava schodnic se nepodařilo zopakovat.",
+      "kde": "src/ui/common.js (renderSFokusem)",
+      "vetev": "claude/project-thread-rqljqb",
+      "testy": [
+        "src/test_886_select_fokus.js"
+      ],
+      "cekaNa": "koordinace: revize a sloučení dávky (kód — sloučení jen na pokyn J. V.)",
+      "pozn": "Volba „nevyplněno“ = co má udělat (vyprázdnit řádek, nebo automatika s přejmenováním) — karta J. V. ve vlákně 9. 12."
+    },
+    {
+      "id": "888",
+      "alias": [
+        "TS888"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "kolo": 77,
+      "nazev": "Vlastní řádek technické specifikace: křížek ✕ se nevejde vedle výběru sekce a spadne pod něj",
+      "proc": "J. V. 9. 12. 2026. Výběr sekce (PG #2) dědil width:100 % a vyplnil sloupec. Jen obrazovka (noprint), dokument beze změny.",
+      "kde": "src/ui/techspec_ui.js, src/app_template.html (.ts-extra-akce)",
+      "vetev": "claude/project-thread-rqljqb",
+      "cekaNa": "koordinace: revize a sloučení dávky (kód — sloučení jen na pokyn J. V.)"
+    },
+    {
+      "id": "889",
+      "alias": [
+        "TS889"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Vlastní položky technické specifikace přiřazovat do kterékoli sekce, ne jen DALŠÍ UJEDNÁNÍ a SOUČÁSTÍ DODÁVKY NENÍ",
+      "proc": "J. V. 9. 12. 2026. Návrh: výběr sekce u vlastního řádku nabídne všechny sekce; řádek na konci sekce na obrazovce, v náhledu, tisku i Wordu přes kotvy ručních položek (#869, RP_KOTVY), šablony beze změny.",
+      "kde": "src/ui/techspec_ui.js, src/techspec.js, src/nabidka.js, src/rucni_polozky.js",
+      "otazka": "Do kterékoli sekce na konec / i za vybraný řádek / teď ne — karta ve vlákně 9. 12.",
+      "cekaNa": "J. V.: volba varianty na kartě ve vlákně 9. 12."
     }
   ],
   "meta": {
