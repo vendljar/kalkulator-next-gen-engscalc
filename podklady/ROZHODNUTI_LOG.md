@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 9. 12. 2026 | #896 KK896 (karta ve vlákně): jméno, telefon a e-mail kontaktní osoby zákazníka v krycím listu (OCK i PROJ) jdou měnit po tisku cenové nabídky VŽDY — i v chvíli, kdy se zámek nabídky ještě neuložil na server (dřív K7-K2 zmrazil celý krycí list); firma (zákazník) a IČO zůstávají podle dosavadních pravidel. Do Pipedrive změnu kontaktu řeší #885. | #896, Z1-3, K7-K2, #885 |
 | 9. 12. 2026 | #895 PDR1 (karta ve vlákně): zakázka bez čísla OPR ani OVP nezapisuje do Pipedrive nic — náhled ukáže hodnoty obou stran jen pro informaci a odeslání i Prodáno zápis zastaví. Pravidlo „u stejného pole vyhrává OCK“ v zápisu do dealu končí; zakázka s číslem dál zapisuje jen svou stranu (OPR = OCK, OVP = PROJ; deal = jedna řada, #850). | #895, #850, Pipedrive |
 | 9. 12. 2026 | Oprava do 30 min (OP30): vadu „u nové zakázky pruh až po F5“ opravit rychle a sloučit do integrace a testu (v9.12.5); lišta nemá ukazovat důvod, proč oprava nejde (pruh se jen nezobrazí); staré varianty odemčené správcem bez času serveru se nemění (opravuje jen správce). Karty ve vlákně #890. | #890, #891, #892 |
 | 9. 12. 2026 | Dávku ZT (#879 + #881) sloučit do integrace i do testu — do main pak půjde spolu s #878. Týdenní automatický běh kroku hodiny (+400 dní) v Actions NEzapínat: hodiny jen ručně před main (Actions „Testy“ ručně na `test`, nebo celé kolo / `--hodiny`). | test, Actions, #879 |
