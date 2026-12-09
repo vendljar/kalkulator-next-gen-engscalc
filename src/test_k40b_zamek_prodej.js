@@ -188,7 +188,7 @@ console.log('--- onlinePrijatoZeServeru (prohlížeč) ---');
   }
   test('uložení předává zamkyPrijato do okna i do „naposledy uloženo"', /onlinePrijatoZeServeru\(ZAK, o\.zamkyPrijato\)/.test(ui)
     && /onlinePrijatoZeServeru\(z, zamkyPrijato\)/.test(ui)
-    && /onlineOdeslanoSRazitkem\(odeslanoText, o\.razitko, o\.zamkyPrijato\)/.test(ui));
+    && /onlineOdeslanoSRazitkem\(odeslanoText, o\.razitko, o\.zamkyPrijato(, o)?\)/.test(ui));
 }
 
 console.log('--- K40-S2: rozdíl zamčených dat ---');

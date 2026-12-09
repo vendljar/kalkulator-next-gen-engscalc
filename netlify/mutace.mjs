@@ -335,6 +335,24 @@ const filtr = filtrZArgv(process.argv.slice(2));
 const MUTACE = [
   /* OP30 #853 (3. 12. 2026): oprava odeslané nabídky autorem do 30 min, Pipedrive po novém tisku
    * (netlify/test_op30_oprava.mjs). [OP30] */
+  /* #890 OP30-N1 (9. 12. 2026): autor nové zakázky vidí pruh opravy hned po tisku —
+   * odpověď uložení nese autora, prohlížeč ho převezme. [OP30] */
+  { nazev: 'OP30-N1: odpověď uložení bez autora [OP30]', soubor: 'functions/zakazky.mjs',
+    hledej: "  const autorP = typeof zak.autor === 'string' ? { autor: zak.autor } : {};",
+    nahrad: "  const autorP = {};",
+    proc: 'autor nové zakázky by pruh „Opravit nabídku“ do znovuotevření neviděl', sady: ['test_op30_oprava.mjs'] },
+  { nazev: 'OP30-N1: odpověď nese autora z relace místo uloženého [OP30]', soubor: 'functions/zakazky.mjs',
+    hledej: "  const autorP = typeof zak.autor === 'string' ? { autor: zak.autor } : {};",
+    nahrad: "  const autorP = { autor: relace.email };",
+    proc: 'správci by prohlížeč ukázal cizí zakázku jako jeho a nabídl opravu, kterou server odmítne', sady: ['test_op30_oprava.mjs'] },
+  { nazev: 'OP30-N1: prohlížeč autora z odpovědi nepřevezme [OP30]', soubor: '../src/ui/online_ui.js',
+    hledej: "  if (zak.autor !== o.autor) { zak.autor = o.autor; zmena = true; }",
+    nahrad: "  if (false) { zak.autor = o.autor; zmena = true; }",
+    proc: 'pruh opravy u nové zakázky dál chybí (původní vada #890)', sady: ['test_op30_oprava.mjs'] },
+  { nazev: 'OP30-N1: onlineUloz odpověď do okna nepředá [OP30]', soubor: '../src/ui/online_ui.js',
+    hledej: "    if (typeof onlineAutorZeServeru === 'function') onlineAutorZeServeru(ZAK, o);   // #890 OP30-N1: pruh opravy u nové zakázky",
+    nahrad: "",
+    proc: 'převzetí autora by se po uložení nikdy nezavolalo', sady: ['test_op30_oprava.mjs'] },
   { nazev: 'OP30 R4: souběh přepíše zapsané „smazano“ [OP30]', soubor: 'functions/pd_odeslani.mjs',
     hledej: 'return x && p.stav !== \'smazano\' ? Object.assign(',
     nahrad: 'return x ? Object.assign(',
@@ -5517,8 +5535,8 @@ const MUTACE = [
     nahrad: "      if (false)",
     proc: 'stav „xyz" obejde větve kontroly rozhodnutí (revize B101)' },
   { nazev: 'revize B105: server nevrací slevy, prohlížeč drží jiný stav', soubor: 'functions/zakazky.mjs',
-    hledej: "  return json(varovani ? { ok: true, soubor: jmeno, razitko, varovani, slevy, zamkyPrijato, ...pdP }\n    : { ok: true, soubor: jmeno, razitko, slevy, zamkyPrijato, ...pdP });",
-    nahrad: "  return json(varovani ? { ok: true, soubor: jmeno, razitko, varovani, zamkyPrijato, ...pdP }\n    : { ok: true, soubor: jmeno, razitko, zamkyPrijato, ...pdP });",
+    hledej: "  return json(varovani ? { ok: true, soubor: jmeno, razitko, varovani, slevy, zamkyPrijato, ...autorP, ...pdP }\n    : { ok: true, soubor: jmeno, razitko, slevy, zamkyPrijato, ...autorP, ...pdP });",
+    nahrad: "  return json(varovani ? { ok: true, soubor: jmeno, razitko, varovani, zamkyPrijato, ...autorP, ...pdP }\n    : { ok: true, soubor: jmeno, razitko, zamkyPrijato, ...autorP, ...pdP });",
     proc: 'tisk hned po schválení → další uložení 409 (revize B105)' },
   { nazev: 'B35: počet klíčů cas/ v analytice bez stropu', soubor: 'functions/analytika.mjs',
     hledej: "          if (!existujici.has(klic) && existujici.size >= g.ANALYTIKA_MAX_CASU) continue;   // B35",

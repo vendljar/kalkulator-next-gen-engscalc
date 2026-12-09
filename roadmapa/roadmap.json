@@ -11097,6 +11097,65 @@
       "proc": "J. V. 9. 12. 2026: obchodník v kalkulátoru změní kontaktní osobu, Pipedrive se to nedozví (PD2 osoby nezakládá, #849 zakládá jen dalšího zákazníka).",
       "cekaNa": "koordinace: dávka po sloučení #849",
       "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG)."
+    },
+    {
+      "id": "890",
+      "alias": [
+        "OP30-N1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dopadCena": "ne",
+      "kolo": 77,
+      "dulezitost": "vysoka",
+      "slozitost": "XS",
+      "nazev": "Oprava do 30 min (#853 OP30): u NOVÉ zakázky se pruh „Opravit nabídku“ po tisku neukáže, dokud autor zakázku znovu neotevře (F5)",
+      "proc": "J. V. 9. 12. 2026: kolega (autor) na ostrém webu v7.12.2 u nové zakázky opravu neviděl. Autora píše jen server při prvním uložení, odpověď uložení ho prohlížeči nevracela → ZAK.autor prázdný → op30Posud v prohlížeči „smí jen autor“, pruh se nevykreslil (server by odemčení přijal). Zopakováno na testu v8.12.1: TEST-9979 (nová) pruh chybí, po znovuotevření „zbývá 30 min“; TEST-9996 (dřív uložená) OK.",
+      "kde": "netlify/functions/zakazky.mjs (odpověď uložení: autor, autorJmeno), src/ui/online_ui.js (onlineAutorZeServeru)",
+      "hotovoKdyz": "Autor nové zakázky vidí pruh hned po prvním tisku bez obnovení stránky; test s pojistkou v netlify/test_op30_oprava.mjs (před opravou 7 FAIL), mutace [OP30] OP30-N1.",
+      "vetev": "claude/project-thread-fa3i9x",
+      "testy": [
+        "netlify/test_op30_oprava.mjs"
+      ],
+      "cekaNa": "koordinace: rychlá oprava do test (J. V. 9. 12. na kartě „Ano, rychlou opravou do testu“); main jen na pokyn J. V.",
+      "pozn": "Obchvat do nasazení: po tisku F5 / znovu otevřít zakázku. Vlákno „#890 OP30-N1: Ukázat opravu do 30 min u nové zakázky“."
+    },
+    {
+      "id": "891",
+      "alias": [
+        "OP30-N2"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dopadCena": "ne",
+      "kolo": 77,
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "nazev": "Oprava do 30 min: když se pruh „Opravit nabídku“ nenabídne, obrazovka neřekne proč",
+      "proc": "Ověření #890 (9. 12. 2026): pruh se jen nevykreslí (cizí zakázka, lhůta uplynula, prodaná, po SoD, zámek bez času serveru). Obchodník nepozná, zda jde o vadu. op30Posud důvod zná (zamekOp30Posud), lišta ho neukazuje.",
+      "kde": "src/ui/zamek_ui.js (zamekLista)",
+      "hotovoKdyz": "Autorovi (případně všem) se u odeslané varianty v lhůtě nebo krátce po ní ukáže krátký důvod, proč oprava nejde; text schválí J. V.",
+      "cekaNa": "J. V.: komu a jakým textem důvod ukazovat (mění text obrazovky), pak dávka"
+    },
+    {
+      "id": "892",
+      "alias": [
+        "OP30-N3"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dopadCena": "ne",
+      "kolo": 77,
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "nazev": "Oprava do 30 min: varianta, kterou dřív odemkl správce zámkem bez času serveru, okno opravy nedostane nikdy",
+      "proc": "Ověření #890 (9. 12. 2026), ostrá data jen čtením: 2026-OPR-CN-0416 vytištěna 7. 12. s prijato, ale v historii odemčení je zámek ze 4. 11. bez `prijato` → op30LhutaOd = NaN → „server čas prvního tisku nezná“. Pravidlo B3 (zámek bez prijato = lhůta neplatí) je záměrné, týká se jen variant odemčených správcem před K40-S1 (#580).",
+      "kde": "src/zamek.js (op30LhutaOd), netlify/lib/zakazka_kontrola.mjs",
+      "hotovoKdyz": "J. V. rozhodne, zda u takové varianty brát lhůtu od nejstaršího známého prijato (riziko: obejití lhůty) nebo nechat (jen správce).",
+      "cekaNa": "J. V.: rozhodnout, zda měnit (doporučeno nechat, týká se jen starých variant)"
     }
   ],
   "meta": {
