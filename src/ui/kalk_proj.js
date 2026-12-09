@@ -552,9 +552,7 @@ function renderProj() {
     card('Souhrn projekčních prací', souhrnTbl, false, 'proj-souhrn') +
     (typeof slevaKarta === 'function' ? slevaKarta('proj') : '') +
     (typeof nabidkaProjKarta === 'function' ? card('Cenová nabídka (PROJ)', nabidkaProjKarta(), false, 'proj-nabidka') : '') +
-    `<div class="note">Globální přirážku PROJ zadáte přímo v hlavičce nahoře (stejně jako v Kalkulaci OCK); platí pro všechny sekce a je proto započtená i u sekcí, které se u téhle stavby nepoužijí. Slevu a obchodní zaokrouhlení najdete v sekcích pod výpočtem. Sazby (projektant/statik/zaměření), fixní ceny subdodávek a sazbu dopravy nastavíte v záložce <b>Ceník nákladů PROJ</b> — ty platí pro všechny zakázky.
-     Doprava vstupuje do základu přirážky sekce — cena sekce = (náklad + doprava) × (1 + % sekce), jako v předloze (od 8. 9. 2026); sloupec Přirážka v souhrnu proto zahrnuje i přirážku z dopravy.</div>`
-    + `</div>`;
+    `</div>`;
   if (typeof zamekStranyNasad === 'function') zamekStranyNasad('proj');
   if (typeof zamekCteniNasad === 'function') zamekCteniNasad('proj');
 }

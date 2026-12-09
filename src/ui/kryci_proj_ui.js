@@ -192,11 +192,6 @@ function renderKryciProj() {
 
   el.innerHTML = `<div class="kl-doc">
     <h1>Krycí list zakázky PROJ</h1>
-    <div class="note" style="margin-bottom:6px">Podklad pro objednávku / smlouvu o dílo na <b>projekční a inženýrskou činnost</b>.
-    Vyčíslené položky se berou z <b>Kalkulace PROJ</b> (rozsah činností i hodnota zakázky), zbytek z hlavičky zakázky
-    a z Nastavení → Firma; ruční přepis má přednost (↺ vrátí automatiku). Činnost, která v kalkulaci nemá cenu,
-    se vypíše jako <b>„není součástí nabídky“</b> – nikdy nulou ani odhadem. Štítky <b>BO</b> / <b>Tech</b> / <b>BO+Tech</b>
-    ukazují, do které verze výstupu pole patří.</div>
     ${typeof zamekKryciPoznamka === 'function' ? zamekKryciPoznamka((typeof KRYCI_PROJ_NABIDKA_SEKCE !== 'undefined' ? KRYCI_PROJ_NABIDKA_SEKCE.concat(['plán plateb']) : [])) : ''}${typeof vzKlSdilenaPozn === 'function' ? vzKlSdilenaPozn() : ''}
     ${typeof ukazkoveZabranaPanel === 'function' ? ukazkoveZabranaPanel() : ''}
     ${sekceHtml}
