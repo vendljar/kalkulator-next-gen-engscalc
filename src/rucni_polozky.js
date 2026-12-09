@@ -57,6 +57,9 @@ const RP_KOTVY = {
   'DOPLŇKOVÉ KONSTRUKCE': ['TS_SOKL', 'TS_PRECHODOVE_PLECHY'],
   'MŮSTKY MEZI BUDOVOU A OCK': ['TS_MUSTKY_SLOUPY', 'TS_SOKL', 'TS_PRECHODOVE_PLECHY'],
   'PROJEKČNÍ A PŘÍPRAVNÉ PRÁCE': ['TS_STATIKA', 'TS_DILENSKA_DOK'],
+  /* #889: jen vlastní řádky specifikace (ruční položky kalkulace sem nemíří) */
+  'ZÁKLADNÍ PARAMETRY ŠACHTY': ['TS_USAZENI_ZADNI', 'TS_USAZENI_PRAVA', 'TS_USAZENI_CELNI', 'TS_PUDORYS'],
+  'STAVEBNÍ A PŘÍPRAVNÉ PRÁCE': ['TS_ZABRANY_VSTUPY', 'TS_LESENI_VNE'],
 };
 function rpKotva(sekceTs, symboly) {
   const k = RP_KOTVY[sekceTs] || [];
@@ -132,6 +135,7 @@ function rpOverDoRadku(rozdel, ph, L, P) {
   }));
   return out;
 }
+function rpRadekPrazdny(t) { return /^\s*[-–—]?\s*$/.test(String(t == null ? '' : t)); }
 function rpRozdelDoRadku(polozky, hodnoty, symboly, o) {
   o = o || {};
   const h = hodnoty || {};
@@ -143,7 +147,9 @@ function rpRozdelDoRadku(polozky, hodnoty, symboly, o) {
       && (p.sekceTs !== 'MŮSTKY MEZI BUDOVOU A OCK' || !!o.mustkySekce)
       && (!symboly || !symboly.size || symboly.has(sym));
     if (!lze) { out.vlastni.push(p); return; }
-    if (h[p.radekTs] != null) { out.prepsane.push(p); return; }
+    /* #886 N1 (J. V. 9. 12. 2026): prázdný ruční řádek („— nevyplněno —“ = pomlčka,
+     * i starší ruční „-“) položce nebrání — její text se do řádku propíše. */
+    if (h[p.radekTs] != null && !rpRadekPrazdny(h[p.radekTs])) { out.prepsane.push(p); return; }
     (out.doRadku[p.radekTs] = out.doRadku[p.radekTs] || []).push(p);
   });
   return out;
@@ -360,5 +366,5 @@ function rpMustkyOsireleVeta(nazvy) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { rpMustkyOsirele, rpMustkyOsireleVeta, RP_RADKY_TS, rpRadekSymbol, rpRadkyNetisknute, rpOverDoRadku, rpTextDoRadku, rpRozdelDoRadku, rpHodnotaRadku, RP_RADEK_HRUBE, rpRadekHrube, rpPomerPrepsany, RP_JEDNOTKY, RP_SEKCE_TS, RP_SEKCE_KALK, RP_SEKCE_SACHTY, RP_KOTVY, rpKotva, rpJednotka, rpZdroj,
+  module.exports = { rpRadekPrazdny, rpMustkyOsirele, rpMustkyOsireleVeta, RP_RADKY_TS, rpRadekSymbol, rpRadkyNetisknute, rpOverDoRadku, rpTextDoRadku, rpRozdelDoRadku, rpHodnotaRadku, RP_RADEK_HRUBE, rpRadekHrube, rpPomerPrepsany, RP_JEDNOTKY, RP_SEKCE_TS, RP_SEKCE_KALK, RP_SEKCE_SACHTY, RP_KOTVY, rpKotva, rpJednotka, rpZdroj,
     rucniPolozkyVysledku, rpText, rpRadekTs, rpRadkyWord, rpRozpisCeny, rpKryciText, rpCeskeVCiziNabidce, rpChybiVeWordu };

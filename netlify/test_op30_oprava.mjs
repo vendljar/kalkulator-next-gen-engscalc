@@ -498,6 +498,50 @@ puvodniLog('\n===== 8. DOREVIZE D1, D2 =====\n');
     && JSON.stringify(ted[0]) === JSON.stringify(puvodni[0]), ted);
 }
 
+{ /* #890 OP30-N1 (9. 12. 2026): NOVÁ zakázka založená v prohlížeči nemá autora — server ho
+   * zapíše z relace a odpověď uložení ho musí vrátit, jinak prohlížeč do znovuotevření
+   * nepozná, že pruh „Opravit nabídku“ patří přihlášenému (op30Posud porovnává autora). */
+  const fs = await import('node:fs');
+  const ui = fs.readFileSync(new URL('../src/ui/online_ui.js', import.meta.url), 'utf8');
+  const i = ui.indexOf('function onlineAutorZeServeru(');
+  const prevezmi = i >= 0 ? new Function(ui.slice(i, ui.indexOf('\n}\n', i) + 2) + '\nreturn onlineAutorZeServeru;')() : () => false;
+  test('#890: onlineAutorZeServeru je v online_ui.js', i >= 0);
+  G.cenikDnesniProVariantu = () => ({ cenik: kopie(platny().cenik), proj: { cenik: kopie(platny().cenikProj) } });
+  const z = zk.novaZakazka();
+  delete G.cenikDnesniProVariantu;
+  z.cislo = '2026 - OPR - CN - 0890'; z.nazevAkce = 'Nová zakázka OP30-N1';
+  const v = z.varianty[0];
+  v.data.cenik = kopie(platny().cenik); v.data.proj.cenik = kopie(platny().cenikProj);   // přepočteno podle platného ceníku
+  Object.assign(v.data.ock.zadani, { sirka: 1.6, hloubka: 1.8, zdvih: 9, prejezd: 3.2, prohluben: 1.2, nastupiste: 4 });
+  test('#890: nová zakázka v prohlížeči autora nemá', !z.autor, z.autor);
+  zamkni(z, v);
+  const r = await post(zakazky, 'http://x/api/zakazky', { zakazka: z }, cP);
+  const o = { status: r.status, ...(await r.json()) };
+  const ulozena = o.soubor ? zakazka(o.soubor) : null;
+  test('#890: nová zakázka s prvním tiskem se uloží (200)', o.status === 200 && ulozena && ulozena.autor === PETRA, [o.status, o.chyba]);
+  test('#890: odpověď uložení nese autora a jeho jméno z relace', o.autor === PETRA && o.autorJmeno === 'Petra Ukázková', { autor: o.autor, autorJmeno: o.autorJmeno });
+  const zv = z.varianty[0];
+  if (o.zamkyPrijato && o.zamkyPrijato[zv.id]) zv.zamek.prijato = o.zamkyPrijato[zv.id];
+  const pred = zam.op30Posud(z, zv, { email: PETRA }, Date.now());
+  test('#890: bez převzetí autora prohlížeč pruh opravy nenabídne (původní vada)', !pred.smi && /jen její autor/.test(pred.duvod), pred);
+  const zmena = prevezmi(z, o);
+  const po = zam.op30Posud(z, zv, { email: PETRA }, Date.now());
+  test('#890: po převzetí autora ze serveru autor pruh opravy hned vidí', zmena === true && z.autor === PETRA && po.smi && po.zbyvaMs > 29 * MIN, po);
+  test('#890: cizí uživatel pruh nevidí ani po převzetí', !zam.op30Posud(z, zv, { email: 'obch.cizi.op30@priklad.cz' }, Date.now()).smi);
+  /* Uloží-li cizí obchodník (smí-li vůbec), odpověď nese dál PŮVODNÍHO autora, ne jeho. */
+  const zc = klient(o.soubor);
+  const rc = await uloz(o.soubor, zc, cC);
+  test('#890: odpověď nikdy nevrátí jako autora toho, kdo ukládá cizí zakázku', rc.status !== 200 || rc.autor === PETRA, [rc.status, rc.autor, rc.chyba]);
+  const za = klient(o.soubor);
+  const ra = await uloz(o.soubor, za, cA);
+  test('#890: správce uloží cizí zakázku — odpověď nese autora zakázky', ra.status === 200 && ra.autor === PETRA, [ra.status, ra.autor, ra.chyba]);
+  test('#890: starší server bez pole → prohlížeč nic nemění', prevezmi({ autor: 'x@priklad.cz' }, { ok: true }) === false && prevezmi(null, { autor: 'a' }) === false);
+  const zj = { autor: 'a@priklad.cz', autorJmeno: 'Staré' };
+  test('#890: jméno autora převezme, chybějící smaže', prevezmi(zj, { autor: 'a@priklad.cz' }) === true && !('autorJmeno' in zj));
+  test('#890: uložení předává odpověď do okna i do „naposledy uloženo“', /onlineAutorZeServeru\(ZAK, o\)/.test(ui)
+    && /onlineAutorZeServeru\(z, odpoved\)/.test(ui) && /onlineOdeslanoSRazitkem\(odeslanoText, o\.razitko, o\.zamkyPrijato, o\)/.test(ui));
+}
+
 test('do sítě za celý běh nic', venku.length === 0, venku);
 puvodniLog('\n' + ok + ' OK, ' + fail + ' FAIL' + (fail ? '\nSelhalo:\n  ' + selhalo.join('\n  ') : ''));
 process.exit(fail ? 1 : 0);

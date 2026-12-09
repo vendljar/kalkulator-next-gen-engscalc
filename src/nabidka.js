@@ -239,7 +239,7 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
    * `rozpisRucni` = null a všechny symboly ceny jsou jako dosud. */
   const RP = (typeof rucniPolozkyVysledku === 'function')
     ? { rucniPolozkyVysledku, rpRozpisCeny, rpRadkyWord, rpRadekTs, RP_SEKCE_SACHTY, rpRozdelDoRadku, rpHodnotaRadku,
-        rpRadkyNetisknute, rpOverDoRadku }
+        rpRadkyNetisknute, rpOverDoRadku, rpKotva }
     : require('./rucni_polozky.js');
   /* K70-I3 (J. V. 27. 11. 2026): odeslaná nabídka bez značky `rpTisk` ve
    * snímku podmínek (odešla před opravou K70-I3) se dotiskne BEZE ZMĚNY, jak
@@ -737,10 +737,26 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
    * UJEDNÁNÍ. Řádek bez pole `sekce` (starší zakázky) zůstává v DALŠÍ
    * UJEDNÁNÍ beze změny. */
   const jeNeni = typeof tsExtraNeni === 'function' ? tsExtraNeni : (e => !!e && e.sekce === 'neni');
+  /* #889 (J. V. 9. 12. 2026): řádek se sekcí = název jiné sekce specifikace
+   * jde na KONEC té sekce — v datech `sekceTs` (náhled: nabidkaNahledSekce),
+   * ve Wordu klon za kotvu sekce (RP_KOTVY, jako ruční položky #869). Kde to
+   * nejde — víc šachet a sekce šachty, sekce v dokumentu není (MŮSTKY mimo
+   * skladebný model), šablona nemá kotvu —, zůstane v DALŠÍ UJEDNÁNÍ: řádek
+   * se nikdy neztratí. Bez `sekce` a s 'neni' beze změny (i odeslané nabídky). */
+  const tsExtraCilF = typeof tsExtraCil === 'function' ? tsExtraCil : require('./techspec.js').tsExtraCil;
+  const symbolySab = sablona && sablona.symboly;
+  const extraSekce = e => {
+    if (jeNeni(e)) return null;
+    const cil = tsExtraCilF(e, !!vs.sachty, n => n !== 'MŮSTKY MEZI BUDOVOU A OCK' || !!placeholders.TS_MUSTKY_ROZMER);
+    if (cil === 'DALŠÍ UJEDNÁNÍ') return null;
+    const kotva = RP.rpKotva ? RP.rpKotva(cil, symbolySab) : null;
+    return kotva ? { sekceTs: cil, kotvaSekce: kotva } : null;
+  };
   const tsExtra = ((TSv && TSv.extra) || [])
     .filter(e => e && (String(e.label || '').trim() || String(e.hodnota || '').trim()))
-    .map(e => Object.assign({ nazev: P(String(e.label || '')), hodnota: P(String(e.hodnota || '')) }, jeNeni(e) ? { neni: true } : {}));
-  const tsExtraDalsi = tsExtra.filter(e => !e.neni);
+    .map(e => Object.assign({ nazev: P(String(e.label || '')), hodnota: P(String(e.hodnota || '')) },
+      jeNeni(e) ? { neni: true } : (extraSekce(e) || {})));
+  const tsExtraDalsi = tsExtra.filter(e => !e.neni && !e.sekceTs);
   /* RP: jedna šachta = všechny ruční řádky globálně; víc šachet = jen
    * společná sekce (PROJEKČNÍ…) s názvem šachty, ostatní nese smyčka šachet
    * (`vs.word.polozky[i].__radkyNavic`, docxSmyckaSachet). Texty už v jazyce
@@ -761,6 +777,8 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
     /* RP: ruční položky do sekcí specifikace (před klony můstků — sekce
      * MŮSTKY ze šablony v15 se klonuje za tutéž kotvu) a do cenového bloku */
     ...rucniWord.filter(x => !nabidkaRucniZaMustky(x)),
+    /* #889: vlastní řádky specifikace na konec zvolené sekce (za ruční položky té sekce) */
+    ...tsExtra.filter(e => e.kotvaSekce).map(e => ({ kotva: e.kotvaSekce, vzdy: true, nazev: e.nazev, hodnota: e.hodnota, sekceTs: e.sekceTs })),
     ...nabidkaMustkyKlon(placeholders, P, sablona),
     /* revize N4: šablona bez sekce MŮSTKY (v15) — ruční řádek Můstků až za
      * naklonovanou sekci MŮSTKY (tatáž kotva, pořadí klonů = pořadí seznamu) */
@@ -1018,8 +1036,10 @@ function nabidkaNahledSekce(ph, lang, platby, extra, sachty, rucni, volby) {
   const rucniTs = (rucni && Array.isArray(rucni.tsRadky)) ? rucni.tsRadky : [];
   const rucniCeny = (rucni && Array.isArray(rucni.ceny)) ? rucni.ceny : [];
   /* doplní ruční řádky do sekce `nazev` (česky) */
+  /* #889: vlastní řádky specifikace se sekcí (`sekceTs`, nabidkaData) — na konec sekce za ruční položky */
+  const extraTs = (extra || []).filter(e => e && !e.neni && e.sekceTs);
   const sRucnimi = (sekce, radkyTs) => {
-    const a = (radkyTs || []).filter(t => t.sekceTs === sekce.sekce).map(t => [{ hotovo: t.nazev }, t.hodnota]);
+    const a = (radkyTs || []).concat(extraTs).filter(t => t.sekceTs === sekce.sekce).map(t => [{ hotovo: t.nazev }, t.hodnota]);
     return a.length ? Object.assign({}, sekce, { radky: sekce.radky.concat(a) }) : sekce;
   };
   /* Sekce technické části, které popisují šachtu (VS-E4: u víc šachet za
@@ -1085,9 +1105,9 @@ function nabidkaNahledSekce(ph, lang, platby, extra, sachty, rucni, volby) {
       ['Objednatel', ph.OBJEDNATEL], ['Kontaktní osoba', ph.OBJEDNATEL_KONTAKT], ['Datum', ph.DATUM],
       ['Název akce', ph.NAZEV_AKCE], ['Číslo nabídky', ph.CISLO_NABIDKY], ['Adresa stavby', ph.ADRESA]] },
     ...sachtySekce,
-    { sekce: 'STAVEBNÍ A PŘÍPRAVNÉ PRÁCE', radky: [
+    sRucnimi({ sekce: 'STAVEBNÍ A PŘÍPRAVNÉ PRÁCE', radky: [
       ['LEŠENÍ – UVNITŘ ŠACHTY', ph.TS_LESENI_UVNITR], ['LEŠENÍ – VNĚ ŠACHTY', ph.TS_LESENI_VNE],
-      ['ZÁBRANY DO DVEŘNÍCH VSTUPŮ', ph.TS_ZABRANY_VSTUPY]] },
+      ['ZÁBRANY DO DVEŘNÍCH VSTUPŮ', ph.TS_ZABRANY_VSTUPY]] }, []),   // #889: vlastní řádky sekce
     sRucnimi({ sekce: 'PROJEKČNÍ A PŘÍPRAVNÉ PRÁCE', radky: [
       ['ZAMĚŘENÍ PROSTORŮ 3D SKENEREM', ph.TS_SKEN3D], ['VÝSTUP ZE ZAMĚŘENÍ PRO OBJEDNATELE', ph.TS_VYSTUP_ZAMERENI],
       ['ZPRACOVÁNÍ DÍLENSKÉ DOKUMENTACE', ph.TS_DILENSKA_DOK], ['OVĚŘOVACÍ STATICKÝ VÝPOČET KONSTRUKCE', ph.TS_STATIKA]] }, rucniTs),
@@ -1107,8 +1127,8 @@ function nabidkaNahledSekce(ph, lang, platby, extra, sachty, rucni, volby) {
       /* PG #2: vlastní řádky se sekcí 'neni' na konci sekce (popisek už přeložený) */
       ...(extra || []).filter(e => e && e.neni).map(e => [{ hotovo: e.nazev }, e.hodnota])] },
     /* vlastní řádky specifikace (bod 3); popisek už je přeložený → { hotovo } */
-    ...((extra || []).some(e => e && !e.neni) ? [{ sekce: 'DALŠÍ UJEDNÁNÍ',
-      radky: extra.filter(e => e && !e.neni).map(e => [{ hotovo: e.nazev }, e.hodnota]) }] : []),
+    ...((extra || []).some(e => e && !e.neni && !e.sekceTs) ? [{ sekce: 'DALŠÍ UJEDNÁNÍ',
+      radky: extra.filter(e => e && !e.neni && !e.sekceTs).map(e => [{ hotovo: e.nazev }, e.hodnota]) }] : []),
     { sekce: 'B. OBCHODNÍ ČÁST – CENOVÁ NABÍDKA', radky: [
       /* VS-E4 (R4, R12, R14): u víc šachet řádek za každou variantu šachty
        * (cena všech kusů, můstky v ceně své šachty), sleva a součet s počtem

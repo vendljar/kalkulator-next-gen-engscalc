@@ -126,7 +126,10 @@ function funkceZeSkriptu() {
     fs.mkdirSync(path.join(dir, 'src'));
     podstrcHarnessy(dir, { 'overit_ok.mjs': 0, 'overit_podklad.mjs': 4, 'overit_pw.mjs': 2,
                            'overit_esm.mjs': 'playwright', 'overit_chyba.mjs': 1, 'overit_visi.mjs': 'visi' });
-    const skript = 'KNG_HARNESS_LIMIT=2; proslo=0; selhalo=0; preskoceno=0; seznam_selhani=(); seznam_preskocenych=()\n'
+    /* #879 ZT přesunul výstup harnessu do $VYST/prohlizec.out (VYST nastavuje
+     * spust_testy.sh). Bez něj se psalo do /prohlizec.out: jako root (cloud)
+     * prošlo, na runneru GitHubu (bez práv k /) selhalo (Testy #242, 9. 12.). */
+    const skript = 'VYST=\'' + dir + '\'; KNG_HARNESS_LIMIT=2; proslo=0; selhalo=0; preskoceno=0; seznam_selhani=(); seznam_preskocenych=()\n'
       + fce + '\n'
       + 'for f in overit_ok.mjs overit_podklad.mjs overit_pw.mjs overit_esm.mjs overit_chyba.mjs overit_visi.mjs; do spust_prohlizec "$f"; done\n'
       + 'echo "SOUCET $proslo/$selhalo/$preskoceno"\n'

@@ -79,6 +79,7 @@ import { pdVazbaDrz, PD_VAZBA_ROLE_SPRAVCE } from './pd_vazba.mjs';
 import { pdOrgVitezDrz, pdOrgDealuDrz } from './pd_org_vitez.mjs';
 import { pdDealNazevDrz } from './pd_overeni.mjs';
 import { pdOdeslaniDrz } from './pd_odeslani.mjs';
+import { pdZakaznikDrz } from './pd_zakaznik.mjs';   // #849
 import { pdNeprenesDrz, pdNeprenesPriUlozeni } from './pd_neprenes.mjs';
 import { razitkoKdo } from './sdilene.mjs';
 
@@ -532,6 +533,8 @@ export function zakazkaServerKontrola(stara, zak, relace, ctx) {
   pdDealNazevDrz(stara, zak, { obnova, zeSouboru });
   /* PO #116: stav zápisu odeslání nabídky do dealu `pdOdeslani` — jen server, z uložené verze. */
   pdOdeslaniDrz(stara, zak, { obnova, zeSouboru });
+  /* #849: další zákazník v Pipedrive `pdZakaznici` — jen server, z uložené verze. */
+  pdZakaznikDrz(stara, zak, { obnova, zeSouboru });
   /* #857 PN1: „Pipedrive – nepřeneseno“ `pdNeprenes` — jen server, z uložené verze
    * (obnova z otisku ano, ze souboru ne); volba O5 z těla jen u nového zámku (U1). */
   const pnVolba = pdNeprenesDrz(stara, zak, { obnova, zeSouboru });

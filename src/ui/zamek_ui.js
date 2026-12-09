@@ -635,13 +635,17 @@ function zamekLista() {
         ? `<span class="zamek-overeni">⚠ ${esc(overeni)}</span>` : ''}${dnesText
         ? `<span class="zamek-overeni zamek-dnes">⚠ ${esc(dnesText)}</span>` : ''}</span>
     <span class="sp"></span>
-    <button class="primary cteni-ok" onclick="zamekKlonUI('${escJs(v.id)}')"
+    <button class="cteni-ok" onclick="zamekKlonUI('${escJs(v.id)}')"
       title="založit novou variantu jako kopii odeslané a pokračovat v ní — odeslaná zůstane, jak odešla">Klonovat a pokračovat</button>
     <!-- Založit novou zakázku (8. 9. 2026, zadání J. V.: „když chci začít novou
          zakázku, musím nejprve klonovat tu starou, což je hloupost"). Táž cesta
          jako tlačítko ✚ Nová zakázka v liště — potvrzení, prázdná zakázka. -->
-    <button class="cteni-ok" onclick="novaZakazkaUI()"
+    <!-- ZL2 #898 (J. V. 9. 12. 2026): modré (primary) je jen Založit novou, ostatní šedá. -->
+    <button class="primary cteni-ok" onclick="novaZakazkaUI()"
       title="začít novou prázdnou zakázku — tahle zůstane uložená tak, jak odešla">Založit novou zakázku</button>
+    <!-- ZL2 #898 (J. V. 9. 12. 2026): tlačítko načtení zakázky všude, kde je
+         založení nové — táž cesta jako ve žluté liště (#865). -->
+    ${listaNactiTlacitko()}
   </div>${modra ? `
   <div class="zamek-lista zamek-cteni zamek-odemknout">
     <span class="ikona">🔓</span>
@@ -702,9 +706,9 @@ function listaZakazkyHtml(r) {
   return `<span>✎ <b>Rozpracovaná zakázka</b> ${esc(r.co)}${zdroj}${kdy ? ', naposledy ' + esc(kdy) : ''}.${
       r.cizi ? ' ' + esc(r.cizi) : ''}</span>
     <span class="sp"></span>
-    ${r.pokracovat ? `<button class="primary cteni-ok" onclick="listaPokracujUI()"
+    ${r.pokracovat ? `<button class="cteni-ok" onclick="listaPokracujUI()"
       title="${r.obnovit ? 'obnovit rozpracovanou práci z prohlížeče a pokračovat v ní' : 'odemknout zakázku k úpravám — změny se pak zase ukládají samy'}">Pokračovat v rozpracované zakázce</button>` : ''}
-    <button class="cteni-ok" onclick="listaZalozNovouUI()" title="začít novou prázdnou zakázku">Založit novou zakázku</button>
+    <button class="primary cteni-ok" onclick="listaZalozNovouUI()" title="začít novou prázdnou zakázku">Založit novou zakázku</button>
     ${listaNactiTlacitko()}
     ${jina}
     ${r.zahodit ? '<button class="odkaz" onclick="historieZahodZalohu()" title="smazat zálohu rozpracované kalkulace uloženou v prohlížeči">Zahodit zálohu</button>' : ''}`;

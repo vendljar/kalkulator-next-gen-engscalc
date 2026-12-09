@@ -92,21 +92,29 @@ async function tsSelect(id, sel) {
     if (t != null && t.trim() !== '') tsSet(id, t); else render();
     return;
   }
-  tsSet(id, sel.value);
+  /* #886 (J. V. 9. 12. 2026, karta „Opravdu vyprázdnit řádek“): „— nevyplněno —“
+   * uloží ruční prázdnou hodnotu (pomlčku, jako číselníky) — řádek je prázdný,
+   * štítek „ručně“, nabídka ho vynechá. Automatiku vrací jen ↺ (tsReset). */
+  tsSet(id, sel.value === '' ? TS_NEVYPLNENO : sel.value);
 }
+const TS_NEVYPLNENO = ' -';
 function tsExtraAdd() { TS.extra.push({ label: 'NOVÁ POLOŽKA', hodnota: '' }); render(); }
 function tsExtraDel(i) { TS.extra.splice(i, 1); render(); }
 function tsExtraSet(i, k, val) {
   /* PG #2: sekce vlastního řádku. Výchozí (bez klíče) = DALŠÍ UJEDNÁNÍ —
    * starší zakázky pole nemají a zůstávají beze změny; 'neni' = řádek patří
    * na konec sekce SOUČÁSTÍ DODÁVKY NENÍ. Výchozí volba klíč smaže. */
-  if (k === 'sekce') { if (val === 'neni') TS.extra[i].sekce = 'neni'; else delete TS.extra[i].sekce; }
+  /* #889: i název kterékoli sekce specifikace (tsExtraSekceUloz). */
+  if (k === 'sekce') { const v = tsExtraSekceUloz(val); if (v) TS.extra[i].sekce = v; else delete TS.extra[i].sekce; }
   else TS.extra[i][k] = val;
   render();
 }
-/* PG #2: řádky jedné sekce s původním indexem (kvůli tsExtraSet/tsExtraDel). */
-function tsExtraSekce(neni) {
-  return TS.extra.map((e, i) => ({ e, i })).filter(x => (typeof tsExtraNeni === 'function' ? tsExtraNeni(x.e) : x.e.sekce === 'neni') === !!neni);
+/* PG #2, #889: řádky jedné cílové sekce (název, nebo TS_EXTRA_DALSI) s původním
+ * indexem (kvůli tsExtraSet/tsExtraDel). U víc šachet jdou řádky sekcí šachty
+ * do DALŠÍ UJEDNÁNÍ (tsExtraCil) — stejně jako v dokumentech. */
+function tsExtraSekce(nazev, jeSekce) {
+  const vs = !!tsVsKontext();
+  return TS.extra.map((e, i) => ({ e, i })).filter(x => tsExtraCil(x.e, vs, jeSekce) === nazev);
 }
 
 /* ---------- jazykové mutace (N1) ----------
@@ -241,9 +249,11 @@ function renderTechspecPreklad() {
   const row = (lbl, val, hotovo) => `<div class="spec-row ro"><div class="lbl">${tsPrelozText(lbl)}</div>
     <div>${hotovo ? esc(val) : tsPrelozText(val)}</div><div></div></div>`;
 
-  const extra = tsExtraSekce(false).map(x => row(x.e.label, x.e.hodnota)).join('');
-  const extraNeni = tsExtraSekce(true).map(x => row(x.e.label, x.e.hodnota)).join('');
-  const sekce = TECHSPEC_DEF.filter(sk => !sk.jen || sk.jen(r, Z)).map(sk =>
+  const kreslene = TECHSPEC_DEF.filter(sk => !sk.jen || sk.jen(r, Z));
+  const jeSekce = n => kreslene.some(sk => sk.sekce === n);
+  const extra = tsExtraSekce(TS_EXTRA_DALSI, jeSekce).map(x => row(x.e.label, x.e.hodnota)).join('');
+  const extraSekce = nazev => tsExtraSekce(nazev, jeSekce).map(x => row(x.e.label, x.e.hodnota)).join('');
+  const sekce = kreslene.map(sk =>
     `<h3>${tsPrelozText(sk.sekce)}</h3>` +
     /* BO #837: šachta bez opláštění — jen typ (jako nabídka, #800). */
     ((sk.sekce === 'OPLÁŠTĚNÍ ŠACHTY' && tsOplBezUi(r, Z))
@@ -255,7 +265,7 @@ function renderTechspecPreklad() {
       if (h.odvozeno && h.text === '') return '';
       return row(p.label, h.text, h.prelozeno);
     }).join('')) +
-    (sk.sekce === 'SOUČÁSTÍ DODÁVKY NENÍ' ? extraNeni : '') +   // PG #2: vlastní řádky na konci sekce
+    extraSekce(sk.sekce) +   // PG #2, #889: vlastní řádky na konci sekce
     (sk.pozn ? `<div class="note">${tsPrelozText(sk.pozn)}</div>` : '')
   ).join('');
 
@@ -357,7 +367,8 @@ function renderTechspec() {
     if (pole.ciselnik) {
       /* <select> vždy nabídne kompletní číselník (na rozdíl od <datalist>,
        * který Chrome filtruje podle aktuální hodnoty a část variant skryl). */
-      const cur = h.text || '';
+      /* #886: prázdná hodnota (i ruční pomlčka z „nevyplněno“) = „— nevyplněno —“, ne „ - (vlastní)“. */
+      const cur = tsPrazdna(h.text) ? '' : h.text;
       const vlastni = cur !== '' && !pole.ciselnik.includes(cur);
       const opts = ['<option value="">— nevyplněno —</option>']
         .concat(pole.ciselnik.map(o =>
@@ -375,7 +386,9 @@ function renderTechspec() {
     /* NZ #869 bod 2: ruční položky kalkulace zapsané do tohoto řádku — u ručního
      * textu upozornění (ruční text má přednost), jinak co se k řádku připíše. */
     const rpSem = tsRpDoRadku(Zx, pole.id);
-    const rpPozn = !rpSem.length ? '' : `<div class="note noprint rp-do-radku" style="margin:2px 0 0${rucne ? ';color:#b45309' : ''}">${rucne
+    /* #886 N1: prázdný ruční řádek („nevyplněno“) ruční položce nebrání */
+    const rucniText = rucne && !(typeof rpRadekPrazdny === 'function' && rpRadekPrazdny(TSx.hodnoty[pole.id]));
+    const rpPozn = !rpSem.length ? '' : `<div class="note noprint rp-do-radku" style="margin:2px 0 0${rucniText ? ';color:#b45309' : ''}">${rucniText
       ? '⚠ Ruční text má přednost — ruční položka ' + esc(rpSem.join(', ')) + ' se do nabídky nevypíše (vymažte ruční text ↺, nebo u položky zvolte vlastní řádek).'
       : 'V nabídce se k řádku připíše ruční položka: ' + esc(rpSem.join(', '))}</div>`;
     return `<div class="spec-row${chybi ? ' chybi' : ''}"><div class="lbl">${esc(pole.label)}</div>
@@ -396,17 +409,30 @@ function renderTechspec() {
     `<div class="spec-row"><div class="lbl"><input type="text" style="font-weight:600" value="${esc(e.label)}"
         onchange="tsExtraSet(${i}, 'label', this.value)"></div>
      <div><input type="text" value="${esc(e.hodnota)}" onchange="tsExtraSet(${i}, 'hodnota', this.value)"></div>
-     <div><select class="mini noprint tsExtraSekce" title="Sekce, do které vlastní řádek patří"
-        onchange="tsExtraSet(${i}, 'sekce', this.value)">
-        <option value="dalsi"${e.sekce === 'neni' ? '' : ' selected'}>DALŠÍ UJEDNÁNÍ</option>
-        <option value="neni"${e.sekce === 'neni' ? ' selected' : ''}>SOUČÁSTÍ DODÁVKY NENÍ</option>
-      </select> <button class="mini noprint" onclick="tsExtraDel(${i})">✕</button></div></div>`;
-  const extra = tsExtraSekce(false).map(extraRadek).join('');
-  const extraNeni = tsExtraSekce(true).map(extraRadek).join('');
-  const sekce = TECHSPEC_DEF.filter(s => {
+     <div class="ts-extra-akce"><select class="mini noprint tsExtraSekce" title="Sekce, na jejíž konec vlastní řádek patří"
+        onchange="tsExtraSet(${i}, 'sekce', this.value)">${tsExtraVolby(e)}</select>
+        <button class="mini noprint" onclick="tsExtraDel(${i})">✕</button></div></div>`;
+  /* #889: volby sekce — všechny sekce specifikace + DALŠÍ UJEDNÁNÍ (výchozí).
+   * U víc šachet jsou sekce šachty zakázané (řádek je za zakázku). */
+  const vsExtra = !!vsK;
+  const tsExtraVolby = e => {
+    const cil = tsExtraCil(e, false);
+    return TECHSPEC_DEF.map(s => {
+      const hodn = s.sekce === 'SOUČÁSTÍ DODÁVKY NENÍ' ? 'neni' : s.sekce;
+      /* revize N5: sekce, která se u zakázky nekreslí (MŮSTKY mimo skladebný
+       * model), se nenabízí — řádek by tiše skončil v DALŠÍ UJEDNÁNÍ. */
+      const zak = vsExtra && tsSekceSachty(s.sekce) ? ' (u víc šachet ne)' : (!jeSekce(s.sekce) ? ' (u této zakázky není)' : '');
+      return `<option value="${esc(hodn)}"${cil === s.sekce ? ' selected' : ''}${zak ? ' disabled' : ''}>${esc(s.sekce)}${zak}</option>`;
+    }).concat(`<option value="dalsi"${cil === TS_EXTRA_DALSI ? ' selected' : ''}>${TS_EXTRA_DALSI}</option>`).join('');
+  };
+  const kreslene = TECHSPEC_DEF.filter(s => {
     const sach = vsK && tsSekceSachty(s.sekce);
     return !s.jen || s.jen(sach ? sR : r, sach ? sZ : Z);
-  }).map(s => {
+  });
+  const jeSekce = n => kreslene.some(s => s.sekce === n);
+  const extra = tsExtraSekce(TS_EXTRA_DALSI, jeSekce).map(extraRadek).join('');
+  const extraVSekci = nazev => tsExtraSekce(nazev, jeSekce).map(extraRadek).join('');
+  const sekce = kreslene.map(s => {
     const sach = !!(vsK && tsSekceSachty(s.sekce));
     /* BO #837: šachta bez opláštění — vybrané řádky pevně „bez opláštění". */
     if (s.sekce === 'OPLÁŠTĚNÍ ŠACHTY' && tsOplBezUi(sach ? sR : r, sach ? sZ : Z))
@@ -414,9 +440,9 @@ function renderTechspec() {
         + s.pole.filter(p => TS_OPL_BEZ_RADKY.indexOf(p.id) >= 0).map((p, i) =>
           `<div class="spec-row"><div class="lbl">${esc(p.label)}</div><div><div class="spec-odvozene">${esc(TS_OPL_BEZ_TEXT)}</div>`
           + (i === 0 ? `<div class="note noprint" style="margin:2px 0 0">${esc(TS_OPL_BEZ_POZN)}</div>` : '') + `</div>`
-          + `<div><span class="pill src" title="šachta bez opláštění v Zadání šachty">z kalkulace</span></div></div>`).join('');
+          + `<div><span class="pill src" title="šachta bez opláštění v Zadání šachty">z kalkulace</span></div></div>`).join('') + extraVSekci(s.sekce);
     return `<h3>${esc(s.sekce)}${sach ? ' – ' + esc(vsNazevAkt) : ''}</h3>` + s.pole.map(p => specRow(p, sach)).join('') +
-      (s.sekce === 'SOUČÁSTÍ DODÁVKY NENÍ' ? extraNeni : '') +   // PG #2: vlastní řádky na konci sekce
+      extraVSekci(s.sekce) +   // PG #2, #889: vlastní řádky na konci sekce
       (s.pozn ? `<div class="note">${esc(s.pozn)}</div>` : '');
   }).join('');
 

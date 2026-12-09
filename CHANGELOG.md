@@ -8,6 +8,86 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.7 — #898 ZL2 — „Načíst existující zakázku“ i v pruhu odeslané nabídky; modré jen „Založit novou zakázku“, větev claude/project-thread-cb4vbe
+
+Zadání J. V. 9. 12. 2026 (karty ve vlákně). Jen obrazovka a příručka, cena ani dokument se nemění. Kolo dávky nad
+integrací v9.12.1+ (sady 630/1 a prohlížeč 110/1 jen harness smoke.mjs, opraven → 50/0; mutace změněných jádro 19/19,
+server 3/3; porovnání proti testu SHODA 403/403). Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Pruh odeslané nabídky**: za „Klonovat a pokračovat“ a „Založit novou zakázku“ přibylo „Načíst existující zakázku“
+  (táž cesta jako ve žluté liště, #865).
+- **Barvy tlačítek**: v pruhu odeslané nabídky i ve žluté liště rozpracované zakázky je modré jen „Založit novou zakázku“,
+  ostatní tlačítka šedá. Test `src/test_zl2_898_nacti_odeslana.js` (pojistka 4 OK / 5 FAIL před, 9 / 0 po).
+
+## v9.12.6 — oprava testu před main (Actions Testy #242), větev claude/project-thread-4o4j5k
+
+Jen test, aplikace, cena ani dokumenty beze změny. Pokyn J. V. 9. 12. 2026 na kartě („Ano, sloučit a pustit znovu“).
+- **Opraveno**: `src/test_harness_podklady.js` po #879 ZT nenastavoval `VYST`, výstup harnessu psal do `/prohlizec.out`.
+  V cloudu (root) prošel, na runneru GitHubu selhal — joby „testy“ a „hodiny“ v Actions Testy #242 (v9.12.2) červené,
+  mutace a statické zelené. Pojistka: jako neprivilegovaný uživatel před opravou 4 FAIL, po opravě 32/32.
+
+## v9.12.6 — #895 PDR1 — zakázka bez čísla OPR / OVP nezapisuje do Pipedrive nic, větev claude/project-thread-426u0o
+
+Rozhodnutí J. V. 9. 12. 2026 na kartě („bez čísla nezapisovat nic“). Cena ani text dokumentů se nemění. Kolo dávky
+nad integrací v9.12.3 ZELENÁ ČÁST (sady 632/0, prohlížeč 111/0, mutace změněných souborů jádro 15/15 a server
+115/115, porovnání proti testu SHODA 403/403); po dorovnání s v9.12.5 cílené sady a porovnání znovu. Sloučeno do
+integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Pipedrive**: deal patří vždy jen k jedné řadě (OPR = realizace OCK, OVP = projekce PROJ). Zakázka s číslem
+  zapisuje dál jen svou stranu. Zakázka bez čísla dřív zapsala směs obou stran a u rozdílu vyhrála OCK („zapíše se
+  hodnota OCK“) — teď náhled hlásí „Zápis by se neprovedl“ a hodnoty ukáže jen pro informaci, odeslání nabídky
+  i Prodáno zápis zastaví (409). Testy `test_pd_nanecisto.mjs` (před opravou 5 FAIL) a `test_pd3_832_833.mjs`
+  (před opravou 2 FAIL — zápis do dealu bez CN prošel), mutace [PDR1] 3.
+
+## v9.12.5 — #890 OP30-N1 — oprava do 30 min: pruh „Opravit nabídku“ i u nové zakázky hned po tisku, větev claude/project-thread-fa3i9x
+
+Rychlá oprava (J. V. 9. 12. 2026). Cena, text dokumentů ani data se nemění. Kolo dávky nad v9.12.1 zelené (sady 629/0,
+prohlížeč 110/0, mutace změněných souborů jádro 28/28 a server 186/186, statické 16/16), po sloučení s v9.12.2 sady 630/0,
+prohlížeč 111/0, statické 16/16, porovnání proti testu SHODA 403/403. Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Oprava odeslané nabídky do 30 min (OP30 #853)**: autor nové zakázky neviděl po prvním tisku pruh „Opravit nabídku“,
+  dokud zakázku znovu neotevřel (F5) — odpověď uložení nevracela autora. Server teď autora (a jeho jméno) v odpovědi
+  vrací a prohlížeč si ho převezme; rozhoduje dál jen server. Test `netlify/test_op30_oprava.mjs` (#890, před opravou 7 FAIL).
+- Roadmapa: #891 (důvod v liště) a #892 (staré varianty odemčené správcem) J. V. 9. 12. uzavřel bez změny.
+
+## v9.12.4 — #886 TS + #888 + #889 — technická specifikace: seznamy, „nevyplněno“, vlastní řádky v kterékoli sekci, větev claude/project-thread-rqljqb
+
+Podněty J. V. 9. 12. 2026. Cena se nemění; text nabídky jen u nových voleb (nevyplněno, sekce vlastního řádku). Revize
+(Opus 5.5) N1–N6 zapracované. Kolo dávky zelené (sady 631/0, prohlížeč 110/0, mutace změněných souborů jádro 182/182
+a server 22/22, statické 16/16), porovnání proti testu SHODA 403/403. Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **#886 opraveno**: rozbalovací seznam po překreslení ukazoval naposledy vybranou volbu místo uložené hodnoty
+  (všechny seznamy aplikace, i odmítnutá změna v zamčené nabídce). Data ani tisk to neovlivnilo. Test
+  `src/test_886_select_fokus.js` (před opravou 3 FAIL).
+- **#886 nové**: „— nevyplněno —“ ve specifikaci řádek opravdu vyprázdní (ruční pomlčka, štítek „ručně“, nabídka řádek
+  vynechá; ↺ vrací automatiku). Ruční položka kalkulace zapsaná do takového řádku se do něj propíše (obě volby J. V.).
+- **#888 opraveno**: křížek ✕ u vlastního řádku specifikace už nespadne pod výběr sekce.
+- **#889 nové**: vlastní řádek specifikace jde zařadit na konec kterékoli sekce — obrazovka, náhled, tisk i Word
+  (šablony beze změny). U víc šachet v sekci šachty, v Můstcích mimo skladebný model nebo u šablony bez kotvy zůstane
+  v DALŠÍ UJEDNÁNÍ. Test `src/test_889_extra_sekce.js` (před změnou 9 FAIL); ověřeno na reálné CN v20 CZ/EN/DE/FR.
+
+## v9.12.3 — ZK849 #849 — další zákazník v Pipedrive, větev claude/project-thread-e1ur94
+
+Pokyn J. V. 9. 12. 2026 na kartě („Ano, do integrace a testu“). Podle rozhodnutí J. V. 1. 12. 2026. Cena ani text dokumentů se nemění; deal se nemění. Mez B288 (kdo smí schválil J. V. 9. 12.). Zkouška na testu s dealem TEST 9. 12. prošla.
+- **Po odeslání nabídky dalšímu zákazníkovi** karta ukáže náhled „Zákazník v Pipedrive“ (organizace podle IČO,
+  osoby krycího listu s e-mailem) a tlačítko „Potvrdit a založit v Pipedrive“. Zakládá se jen po potvrzení,
+  se shodným otiskem náhledu; víc organizací se stejným IČO = nic se nezaloží; existující osoba se použije beze změny.
+- **Záchrana při prodeji**: když osoba vítěze v Pipedrive chybí, náhled prodeje nabídne stejné založení.
+- Stav v zakázce (`pdZakaznici`) nese jen id a výsledky, žádné e-maily; píše ho jen server. Částečné založení
+  zapíše PN „Pipedrive – nepřeneseno“ (druh zakaznik).
+- Revize (N1–N4): zápis čte zakázku znovu v zámku dealu (souběh nezaloží osobu dvakrát), text odmítnutí z Pipedrive
+  se neukládá (jen obecná věta s kódem), limit volání 7 s.
+- Testy `netlify/test_849_zakaznik.mjs` (49), `src/test_849_zakaznik_ui.js`, úpravy `test_klp_pd_kontakty`, `test_prava`,
+  `test_po_116_ui`; mutace [849] (server 19, jádro 4). Návrh a předpoklady `podklady/navrhy/NAVRH_849_2026-12-08.md`.
+- Kolo po sloučení s integrací v9.12.1 (528e3fb, 9. 12.): sady 631/0/6, prohlížeč 110/0/5, mutace změněných souborů jádro 163/163 a server 397/397, statické 16/16, porovnání proti test SHODA 403/403 (ZELENÁ ČÁST).
+- Kolo po revizi N1–N4 (b88e08a, 8. 12.): sady 623/0/7, prohlížeč 110/0/5, hodiny +400 dní 513/0, mutace změněných souborů jádro 163/163 a server 397/397, statické 15/15, porovnání sestavení proti test SHODA 401/401 (ZELENÁ ČÁST).
+## v9.12.2 — #887 K79-UI1 — posouvání v okně Zakázky online a sbalený výpis „V základní ceně“, větev claude/project-thread-8bcdqh
+
+Jen vzhled obrazovky (J. V. 9. 12. 2026). Cena, text dokumentů ani data se nemění. Kolo dávky zelené kromě kontroly verze
+(sady 622/0, prohlížeč 111/0, mutace změněných souborů jádro 67/67 a server 134/134), po dorovnání s v9.12.1 porovnání
+SHODA 403/403. Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Zakázky online**: seznam vyplní výšku okna (okno nepřetéká ani na 1366 × 600), svislý posuvník je vidět vždy,
+  hlavička sloupců zůstává nahoře, po kliknutí do seznamu jde rolovat i PgDn a šipkami. Test
+  `overit_887_zakazky_online_posun.mjs` (23 kontrol; před opravou 10 FAIL).
+- **Příplatky**: výpis „V ZÁKLADNÍ CENĚ (sekce Volitelné)“ pro správce je ve výchozím stavu jeden řádek s počtem
+  položek, rozbalí se kliknutím (volba J. V. na kartě). Test `overit_ock_cela_cesta.mjs` (f), před změnou 4 FAIL.
+
 ## v9.12.1 — ZT #879 + #881 — zrychlení testů bez ztráty pokrytí, větev claude/project-thread-f974il (dřív claude/zt-zrychleni-testu)
 
 Jen testy a nástroje kola (rozhodnutí J. V. 7. 12. 2026, návrh Fable 3 `podklady/revize/NAVRH_REDUKCE_TESTU.md`).

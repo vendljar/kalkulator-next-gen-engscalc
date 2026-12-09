@@ -54,24 +54,42 @@ const tlacitka = blok => (blok.match(/<button[^>]*>[^<]*<\/button>/g) || []).map
 /* ---------- 2) specifikace OCK ---------- */
 {
   const ui = cti('ui/techspec_ui.js');
-  test('2 TS: volba sekce u vlastního řádku (obě sekce)', /class="mini noprint tsExtraSekce"/.test(ui)
-    && /<option value="dalsi"[^>]*>DALŠÍ UJEDNÁNÍ<\/option>/.test(ui) && /<option value="neni"[^>]*>SOUČÁSTÍ DODÁVKY NENÍ<\/option>/.test(ui));
-  test('2 TS: řádky NENÍ na konci sekce SOUČÁSTÍ DODÁVKY NENÍ (editace i přeložený náhled)',
-    (ui.match(/sekce === 'SOUČÁSTÍ DODÁVKY NENÍ' \? extraNeni : ''/g) || []).length === 2);
-  test('2 TS: DALŠÍ UJEDNÁNÍ jen z řádků bez sekce NENÍ', (ui.match(/tsExtraSekce\(false\)/g) || []).length === 2
-    && (ui.match(/tsExtraSekce\(true\)/g) || []).length === 2);
+  /* #889 (J. V. 9. 12. 2026): volba nabízí všechny sekce specifikace + DALŠÍ UJEDNÁNÍ;
+   * SOUČÁSTÍ DODÁVKY NENÍ dál pod hodnotou 'neni' (PG #2). */
+  const volby = funkce(ui, 'renderTechspec');
+  test('2 TS: volba sekce u vlastního řádku (všechny sekce + DALŠÍ UJEDNÁNÍ)', /class="mini noprint tsExtraSekce"/.test(ui)
+    && /TECHSPEC_DEF\.map\(s => \{\s*const hodn = s\.sekce === 'SOUČÁSTÍ DODÁVKY NENÍ' \? 'neni' : s\.sekce;/.test(volby)
+    && /<option value="dalsi"\$\{cil === TS_EXTRA_DALSI \? ' selected' : ''\}>\$\{TS_EXTRA_DALSI\}<\/option>/.test(volby));
+  test('2 TS (revize N5): nekreslená sekce se nenabízí', /!jeSekce\(s\.sekce\) \? ' \(u této zakázky není\)'/.test(volby));
+  test('2 TS: vlastní řádky na konci své sekce (editace i přeložený náhled)',
+    (ui.match(/extraVSekci\(s\.sekce\)/g) || []).length === 2 && (ui.match(/extraSekce\(sk\.sekce\) \+/g) || []).length === 1);
+  test('2 TS: DALŠÍ UJEDNÁNÍ jen z řádků bez sekce', (ui.match(/tsExtraSekce\(TS_EXTRA_DALSI, jeSekce\)/g) || []).length === 2);
   /* tsExtraSet: výchozí volba klíč maže */
   global.TS = { extra: [{ label: 'A', hodnota: '' }] }; global.render = () => {};
+  const TSM = require('./techspec.js');
+  Object.assign(global, { tsExtraSekceUloz: TSM.tsExtraSekceUloz, tsExtraCil: TSM.tsExtraCil, TS_EXTRA_DALSI: TSM.TS_EXTRA_DALSI, tsVsKontext: () => null });
   const sandbox = funkce(ui, 'tsExtraSet') + '\n' + funkce(ui, 'tsExtraSekce');
   eval(sandbox.replace(/^function (\w+)/gm, 'global.$1 = function $1'));   // eslint-disable-line no-eval
   global.tsExtraSet(0, 'sekce', 'neni');
   const a = JSON.stringify(TS.extra[0]);
+  global.tsExtraSet(0, 'sekce', 'STAVEBNÍ A PŘÍPRAVNÉ PRÁCE');
+  const b2 = JSON.stringify(TS.extra[0]);
+  global.tsExtraSet(0, 'sekce', 'NEEXISTUJE');
+  const c2 = JSON.stringify(TS.extra[0]);
   global.tsExtraSet(0, 'sekce', 'dalsi');
   test('2 TS: sekce neni se uloží, návrat na DALŠÍ UJEDNÁNÍ klíč smaže', a === '{"label":"A","hodnota":"","sekce":"neni"}'
     && JSON.stringify(TS.extra[0]) === '{"label":"A","hodnota":""}', [a, TS.extra[0]]);
+  test('2 TS (#889): název sekce se uloží, neznámý klíč smaže', b2 === '{"label":"A","hodnota":"","sekce":"STAVEBNÍ A PŘÍPRAVNÉ PRÁCE"}'
+    && c2 === '{"label":"A","hodnota":""}', [b2, c2]);
   TS.extra.push({ label: 'B', hodnota: '', sekce: 'neni' });
-  test('2 TS: tsExtraSekce drží původní indexy', JSON.stringify(global.tsExtraSekce(true).map(x => x.i)) === '[1]'
-    && JSON.stringify(global.tsExtraSekce(false).map(x => x.i)) === '[0]');
+  TS.extra.push({ label: 'C', hodnota: '', sekce: 'OPLÁŠTĚNÍ ŠACHTY' });
+  test('2 TS: tsExtraSekce drží původní indexy', JSON.stringify(global.tsExtraSekce('SOUČÁSTÍ DODÁVKY NENÍ').map(x => x.i)) === '[1]'
+    && JSON.stringify(global.tsExtraSekce('DALŠÍ UJEDNÁNÍ').map(x => x.i)) === '[0]'
+    && JSON.stringify(global.tsExtraSekce('OPLÁŠTĚNÍ ŠACHTY').map(x => x.i)) === '[2]');
+  global.tsVsKontext = () => ({ i: 0 });
+  test('2 TS (#889): u víc šachet sekce šachty → DALŠÍ UJEDNÁNÍ', JSON.stringify(global.tsExtraSekce('DALŠÍ UJEDNÁNÍ').map(x => x.i)) === '[0,2]');
+  test('2 TS (#889): sekce, která se nekreslí → DALŠÍ UJEDNÁNÍ', (global.tsVsKontext = () => null,
+    JSON.stringify(global.tsExtraSekce('DALŠÍ UJEDNÁNÍ', n => n !== 'OPLÁŠTĚNÍ ŠACHTY').map(x => x.i)) === '[0,2]'));
   test('2 TS: zámek hlídá i tsExtraSet (beze změny jména)', /'tsExtraSet'/.test(cti('ui/zamek_ui.js')));
 }
 /* ---------- 3) nabídka PROJ ---------- */
