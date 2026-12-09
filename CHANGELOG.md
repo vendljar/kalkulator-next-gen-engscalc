@@ -8,6 +8,21 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.4 — #886 TS + #888 + #889 — technická specifikace: seznamy, „nevyplněno“, vlastní řádky v kterékoli sekci, větev claude/project-thread-rqljqb
+
+Podněty J. V. 9. 12. 2026. Cena se nemění; text nabídky jen u nových voleb (nevyplněno, sekce vlastního řádku). Revize
+(Opus 5.5) N1–N6 zapracované. Kolo dávky zelené (sady 631/0, prohlížeč 110/0, mutace změněných souborů jádro 182/182
+a server 22/22, statické 16/16), porovnání proti testu SHODA 403/403. Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **#886 opraveno**: rozbalovací seznam po překreslení ukazoval naposledy vybranou volbu místo uložené hodnoty
+  (všechny seznamy aplikace, i odmítnutá změna v zamčené nabídce). Data ani tisk to neovlivnilo. Test
+  `src/test_886_select_fokus.js` (před opravou 3 FAIL).
+- **#886 nové**: „— nevyplněno —“ ve specifikaci řádek opravdu vyprázdní (ruční pomlčka, štítek „ručně“, nabídka řádek
+  vynechá; ↺ vrací automatiku). Ruční položka kalkulace zapsaná do takového řádku se do něj propíše (obě volby J. V.).
+- **#888 opraveno**: křížek ✕ u vlastního řádku specifikace už nespadne pod výběr sekce.
+- **#889 nové**: vlastní řádek specifikace jde zařadit na konec kterékoli sekce — obrazovka, náhled, tisk i Word
+  (šablony beze změny). U víc šachet v sekci šachty, v Můstcích mimo skladebný model nebo u šablony bez kotvy zůstane
+  v DALŠÍ UJEDNÁNÍ. Test `src/test_889_extra_sekce.js` (před změnou 9 FAIL); ověřeno na reálné CN v20 CZ/EN/DE/FR.
+
 ## v9.12.3 — ZK849 #849 — další zákazník v Pipedrive, větev claude/project-thread-e1ur94
 
 Pokyn J. V. 9. 12. 2026 na kartě („Ano, do integrace a testu“). Podle rozhodnutí J. V. 1. 12. 2026. Cena ani text dokumentů se nemění; deal se nemění. Mez B288 (kdo smí schválil J. V. 9. 12.). Zkouška na testu s dealem TEST 9. 12. prošla.

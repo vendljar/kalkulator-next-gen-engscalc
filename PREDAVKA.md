@@ -10,7 +10,7 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 |---|---|---|---|
 | `main` | 6dd182f | v7.12.2 | ostrý web; nasazeno 8. 12. (J. V.); tag v7.12.2 + release vydány 8. 12.; PIPEDRIVE_ZAPIS vypnutý |
 | `test` | (viz integrace) | v9.12.3 | = integrace; v8.12.1 RYCHLÁ #878 (8. 12.) + v9.12.1 ZT #879/#881 + v9.12.2 UI #887 + v9.12.3 ZK849 #849 (9. 12., pokyn J. V.); main zůstává v7.12.2 |
-| `claude/integrace-16-10` | (HEAD) | v9.12.3 | = test; `main` je předkem |
+| `claude/integrace-16-10` | (HEAD) | v9.12.4 | = test; `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
@@ -27,7 +27,7 @@ Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný art
 - Šablona CN v20 #880 na test (TESTOVÁNÍ 6, `claude/testovani-6`, čeká na souhlas J. V. se zápisem), pak J. V. na main spolu s PROJ v10 a SoD PROJ v5.
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
-- TS #886/#888/#889 (J. V. 9. 12., vlákno „#886 TS“): větev `claude/project-thread-rqljqb` nad 2f4c9c2. #886 seznam po překreslení vracel starý výběr (renderSFokusem, všechny `<select>`; data/tisk beze změny) + „— nevyplněno —“ = ruční pomlčka (karta J. V.); #888 ✕ vlastního řádku na řádku; #889 vlastní řádek do kterékoli sekce (karta J. V.; Word přes RP_KOTVY, fallback DALŠÍ UJEDNÁNÍ). Testy `test_886_select_fokus.js`, `test_889_extra_sekce.js`; mutace [#886]/[#889] 10/10. Mění text dokumentu (jen nové volby) → revize poradcem před sloučením; kód jen na pokyn J. V.
+- TS #886/#888/#889 (J. V. 9. 12., vlákno „#886 TS“, cena beze změny): #886 seznam po překreslení ukazuje uloženou hodnotu, „— nevyplněno —“ = ruční pomlčka a ruční položka #869 se do takového řádku propíše (karty J. V.); #888 ✕ vlastního řádku na řádku; #889 vlastní řádek na konec kterékoli sekce (Word přes RP_KOTVY, jinak DALŠÍ UJEDNÁNÍ). Revize (Opus 5.5) N1–N6 zapracované, reálná CN v20 CZ/EN/DE/FR ověřena čtením z testu. v9.12.4 v integraci a test (pokyn J. V. 9. 12.), porovnání SHODA 403/403; do main s ostatními.
 
 ### Čeká na J. V.
 

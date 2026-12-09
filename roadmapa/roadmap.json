@@ -11171,7 +11171,7 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "vysoka",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11183,8 +11183,9 @@
       "testy": [
         "src/test_886_select_fokus.js"
       ],
-      "cekaNa": "koordinace: revize a sloučení dávky (kód — sloučení jen na pokyn J. V.)",
-      "pozn": "J. V. 9. 12. (karta): „— nevyplněno —“ = ruční pomlčka, řádek prázdný, nabídka ho vynechá; automatiku vrací ↺. Prázdné pole ukazuje „— nevyplněno —“ místo „ - (vlastní)“. Revize N1 → J. V. 9. 12. (karta „Ano, propsat do prázdného řádku“): prázdný ruční řádek (pomlčka, i starší „-“) ruční položce do řádku (#869) nebrání, propíše se (rpRadekPrazdny)."
+      "pozn": "J. V. 9. 12. (karta): „— nevyplněno —“ = ruční pomlčka, řádek prázdný, nabídka ho vynechá; automatiku vrací ↺. Prázdné pole ukazuje „— nevyplněno —“ místo „ - (vlastní)“. Revize N1 → J. V. 9. 12. (karta „Ano, propsat do prázdného řádku“): prázdný ruční řádek (pomlčka, i starší „-“) ruční položce do řádku (#869) nebrání, propíše se (rpRadekPrazdny).",
+      "verze": "v9.12.4",
+      "bezi": "9. 12. 2026: kolo dávky zelené (sady 631/0, prohlížeč 110/0, mutace změněných 182/182 + 22/22, statické 16/16), porovnání proti test SHODA 403/403; v9.12.4 sloučena do integrace a test (pokyn J. V. 9. 12. na kartě)."
     },
     {
       "id": "888",
@@ -11193,7 +11194,7 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11202,7 +11203,8 @@
       "proc": "J. V. 9. 12. 2026. Výběr sekce (PG #2) dědil width:100 % a vyplnil sloupec. Jen obrazovka (noprint), dokument beze změny.",
       "kde": "src/ui/techspec_ui.js, src/app_template.html (.ts-extra-akce)",
       "vetev": "claude/project-thread-rqljqb",
-      "cekaNa": "koordinace: revize a sloučení dávky (kód — sloučení jen na pokyn J. V.)"
+      "verze": "v9.12.4",
+      "bezi": "9. 12. 2026: kolo dávky zelené (sady 631/0, prohlížeč 110/0, mutace změněných 182/182 + 22/22, statické 16/16), porovnání proti test SHODA 403/403; v9.12.4 sloučena do integrace a test (pokyn J. V. 9. 12. na kartě)."
     },
     {
       "id": "889",
@@ -11211,20 +11213,21 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
       "nazev": "Vlastní položky technické specifikace přiřazovat do kterékoli sekce, ne jen DALŠÍ UJEDNÁNÍ a SOUČÁSTÍ DODÁVKY NENÍ",
       "proc": "J. V. 9. 12. 2026. J. V. na kartě 9. 12. zvolil „Do kterékoli sekce, na konec“.",
       "kde": "src/ui/techspec_ui.js, src/techspec.js, src/nabidka.js, src/rucni_polozky.js",
-      "cekaNa": "koordinace: revize a sloučení dávky (kód — sloučení jen na pokyn J. V.)",
       "pozn": "Řádek na konci zvolené sekce na obrazovce, v náhledu, tisku i ve Wordu (kotvy RP_KOTVY, nově ZÁKLADNÍ a STAVEBNÍ); šablony beze změny. Do DALŠÍ UJEDNÁNÍ zůstane: víc šachet + sekce šachty, MŮSTKY mimo skladebný model, šablona bez kotvy.",
       "vetev": "claude/project-thread-rqljqb",
       "testy": [
         "src/test_889_extra_sekce.js",
         "src/test_pg_tlacitka.js"
-      ]
+      ],
+      "verze": "v9.12.4",
+      "bezi": "9. 12. 2026: kolo dávky zelené (sady 631/0, prohlížeč 110/0, mutace změněných 182/182 + 22/22, statické 16/16), porovnání proti test SHODA 403/403; v9.12.4 sloučena do integrace a test (pokyn J. V. 9. 12. na kartě)."
     }
   ],
   "meta": {
