@@ -431,14 +431,19 @@ export default async (req) => {
   (zak.varianty || []).forEach(v => {
     if (v && v.zamek && v.zamek.zamceno && typeof v.zamek.prijato === 'string') zamkyPrijato[v.id] = v.zamek.prijato;
   });
+  /* #890 (OP30-N1, 9. 12. 2026): autora píše jen server (u nové zakázky z relace) — prohlížeč si ho
+   * převezme (onlineAutorZeServeru), jinak autor nové zakázky do znovuotevření nevidí pruh
+   * „Opravit nabídku“ (op30Posud porovnává autora). Totéž, co vrací GET téže zakázky. */
+  const autorP = typeof zak.autor === 'string' ? { autor: zak.autor } : {};
+  if (typeof zak.autorJmeno === 'string') autorP.autorJmeno = zak.autorJmeno;
   const pdP = pdPoznamka && pdPoznamka.stav !== 'bez' ? { pdPoznamka: pdPoznamka.stav } : {};   // VSD: jen kde se o zápis šlo
   if (pdPoznamkaZak && pdPoznamkaZak.stav !== 'bez') pdP.pdPoznamkaZakaznici = pdPoznamkaZak.stav;   // VZ-E5
   /* VZ T1 (N3): skutečná organizace dealu, kterou server drží / právě přečetl — prohlížeč si ji převezme
    * (hlavička a náhled poznámky pak počítají s tímtéž jako zápis). Jen když ji zakázka má; stará hodnota
    * jiného dealu v prohlížeči nevadí (vzOrgDealuZnama ji podle dealu nepočítá). */
   if (zak.pdOrgDealu) pdP.pdOrgDealu = zak.pdOrgDealu;
-  return json(varovani ? { ok: true, soubor: jmeno, razitko, varovani, slevy, zamkyPrijato, ...pdP }
-    : { ok: true, soubor: jmeno, razitko, slevy, zamkyPrijato, ...pdP });
+  return json(varovani ? { ok: true, soubor: jmeno, razitko, varovani, slevy, zamkyPrijato, ...autorP, ...pdP }
+    : { ok: true, soubor: jmeno, razitko, slevy, zamkyPrijato, ...autorP, ...pdP });
 };
 export const config = { path: '/api/zakazky' };
 

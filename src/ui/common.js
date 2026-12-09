@@ -3129,6 +3129,12 @@ function renderTabovatelne() {
   });
 }
 
+/* #886 (J. V. 9. 12. 2026): ROZBALOVACÍ SEZNAM NENÍ NIKDY ROZEPSANÝ.
+ * `<select>` nemá `defaultValue` (je undefined), takže se dřív bral za
+ * rozepsaný VŽDY a po překreslení dostal zpátky to, co v něm bylo vybrané
+ * — i když data řekla jinak (volba „nevyplněno“ = automatika, zámek odeslané
+ * nabídky změnu odmítl). Obrazovka pak lhala až do dalšího překreslení.
+ * Výběr ze seznamu se zapisuje hned (`change`), rozepsaný být nemůže. */
 function renderSFokusem(kresli) {
   const a = document.activeElement;
   const klic = renderKlicPole(a);
@@ -3160,7 +3166,7 @@ function renderSFokusem(kresli) {
    * překreslení přišlo o čárku. */
   const surove = typeof cisloPoleSurove === 'function' && typeof cisloPoleJe === 'function' && cisloPoleJe(a);
   const hodnota = surove ? cisloPoleSurove(a) : a.value;
-  const rozepsano = hodnota !== a.defaultValue;
+  const rozepsano = hodnota !== a.defaultValue && String(a.tagName || '').toUpperCase() !== 'SELECT';   // #886
   let zac = null, kon = null;
   try { zac = a.selectionStart; kon = a.selectionEnd; } catch (e) {}
   kresli();

@@ -67,6 +67,7 @@ import pdVazbaFn from './functions/pd_vazba.mjs';
 import pdOrganizaceFn from './functions/pd_organizace.mjs';
 import pdProdejFn from './functions/pd_prodej.mjs';
 import pdOdeslaniFn from './functions/pd_odeslani.mjs';
+import pdZakaznikFn from './functions/pd_zakaznik.mjs';   // #849
 import pdNeprenesFn from './functions/pd_neprenes.mjs';
 import zalohaDiskFn from './functions/zaloha_disk.mjs';
 import pdStavFn from './functions/pd_stav.mjs';
@@ -260,5 +261,5 @@ export function konec() {
 }
 
 export {
-  pamet, prihlaseni, odhlaseni, ja, uzivatele, program, firma, funkceFn, zakazky, vypocet, zaloha, zalohaNocniBeh, NOVA_NOC, zalohaNocni, zalohaVynuceno, obnova, zdravi, zobrazeni, popisy, slovnikFn, controllingFn, controllingExportFn, zakazniciFn, zakazniciZeZakazekFn, schvalovaniFn, sablonyFn, analytikaFn, pdPole, pdDealy, pdDeal, pdNanecistoFn, pdWebhookFn, pdVazbaFn, pdOrganizaceFn, pdProdejFn, pdOdeslaniFn, pdNeprenesFn, zalohaDiskFn, pdStavFn, pripominkyFn, configNocni, ADMIN_EMAIL, ROLE, POKUSY_MAX, POKUSY_IP_MAX, zpozdeniMs, pokusyReset, uloziste, PODPIS_ULOZISTE, aktivitaDobehni, createHmac, readFileSync, readdirSync, dirname, resolve, fileURLToPath, createRequire, KOREN, require, ANALYTIKA_MAX_KLIC_ZNAKU, ANALYTIKA_MAX_HODNOTA, zk, ZC, fmod, CEN, zam, katalogAplikujNode, zamkniJakoAplikace, test, doplnRazitko, post, get, smaz, prihlas, cAdmin, HESLO_ADMIN, UCTY, FIRMA, cenikJinak, cenikPlatnyTed, ROZMERY_TEST, zakazkaCislo, ulozena, JEKLY_T, zakazkaSCeny, odesliB59, nactiB59,
+  pamet, prihlaseni, odhlaseni, ja, uzivatele, program, firma, funkceFn, zakazky, vypocet, zaloha, zalohaNocniBeh, NOVA_NOC, zalohaNocni, zalohaVynuceno, obnova, zdravi, zobrazeni, popisy, slovnikFn, controllingFn, controllingExportFn, zakazniciFn, zakazniciZeZakazekFn, schvalovaniFn, sablonyFn, analytikaFn, pdPole, pdDealy, pdDeal, pdNanecistoFn, pdWebhookFn, pdVazbaFn, pdOrganizaceFn, pdProdejFn, pdOdeslaniFn, pdZakaznikFn, pdNeprenesFn, zalohaDiskFn, pdStavFn, pripominkyFn, configNocni, ADMIN_EMAIL, ROLE, POKUSY_MAX, POKUSY_IP_MAX, zpozdeniMs, pokusyReset, uloziste, PODPIS_ULOZISTE, aktivitaDobehni, createHmac, readFileSync, readdirSync, dirname, resolve, fileURLToPath, createRequire, KOREN, require, ANALYTIKA_MAX_KLIC_ZNAKU, ANALYTIKA_MAX_HODNOTA, zk, ZC, fmod, CEN, zam, katalogAplikujNode, zamkniJakoAplikace, test, doplnRazitko, post, get, smaz, prihlas, cAdmin, HESLO_ADMIN, UCTY, FIRMA, cenikJinak, cenikPlatnyTed, ROZMERY_TEST, zakazkaCislo, ulozena, JEKLY_T, zakazkaSCeny, odesliB59, nactiB59,
 };
