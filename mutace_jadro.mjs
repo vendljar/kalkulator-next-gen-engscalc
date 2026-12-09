@@ -4895,7 +4895,7 @@ const MUTACE = [
     nahrad: "    if (opts.tiche) return Promise.resolve(false);",
     proc: 'uložení po tisku by se během běžícího zápisu zahodilo' },
   { nazev: '#507 K7-K1: „uloženo" z ZAK po odpovědi', soubor: 'ui/online_ui.js',
-    hledej: "    ONLINE_STAV.posledni = zmenaBehem ? onlineOdeslanoSRazitkem(odeslanoText, o.razitko, o.zamkyPrijato) : JSON.stringify(ZAK);",
+    hledej: "    ONLINE_STAV.posledni = zmenaBehem ? onlineOdeslanoSRazitkem(odeslanoText, o.razitko, o.zamkyPrijato, o) : JSON.stringify(ZAK);",
     nahrad: "    ONLINE_STAV.posledni = JSON.stringify(ZAK);",
     proc: 'změna provedená během zápisu by se tvářila jako uložená' },
   { nazev: '#507 K7-K1: otisk odeslaného bez razítka', soubor: 'ui/online_ui.js',
