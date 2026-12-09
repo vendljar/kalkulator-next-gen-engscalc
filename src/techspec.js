@@ -848,6 +848,32 @@ const DEFAULT_TECHSPEC = {
  * zůstává v DALŠÍ UJEDNÁNÍ jako dřív. */
 function tsExtraNeni(e) { return !!e && e.sekce === 'neni'; }
 
+/* #889 (J. V. 9. 12. 2026, karta „Do kterékoli sekce, na konec“): vlastní řádek
+ * smí patřit na KONEC KTERÉKOLI sekce specifikace. `sekce` nese název sekce
+ * (TECHSPEC_DEF), 'neni' zůstává pro SOUČÁSTÍ DODÁVKY NENÍ (PG #2, starší
+ * data) a bez pole (i neznámá hodnota) = DALŠÍ UJEDNÁNÍ jako dosud.
+ * `viceSachet`: sekce šachty (tsSekceSachty) jsou u víc šachet za každou
+ * šachtu zvlášť, vlastní řádek je ale za zakázku — tam jde do DALŠÍ UJEDNÁNÍ
+ * (obrazovka i dokumenty stejně). `jeSekce(nazev)` (nepovinné) = je sekce
+ * v dokumentu? Sekce, která se nekreslí (MŮSTKY mimo skladebný model), řádek
+ * neschová — jde do DALŠÍ UJEDNÁNÍ. Vrací název cílové sekce. */
+const TS_EXTRA_DALSI = 'DALŠÍ UJEDNÁNÍ';
+function tsExtraCil(e, viceSachet, jeSekce) {
+  if (!e) return TS_EXTRA_DALSI;
+  if (e.sekce === 'neni') return 'SOUČÁSTÍ DODÁVKY NENÍ';
+  const s = typeof e.sekce === 'string' ? e.sekce : '';
+  if (!s || !TECHSPEC_DEF.some(x => x.sekce === s)) return TS_EXTRA_DALSI;
+  if (viceSachet && tsSekceSachty(s)) return TS_EXTRA_DALSI;
+  if (typeof jeSekce === 'function' && !jeSekce(s)) return TS_EXTRA_DALSI;
+  return s;
+}
+/* Hodnota `sekce` k uložení z volby obrazovky: 'dalsi' / neznámá → null (klíč
+ * se smaže), SOUČÁSTÍ DODÁVKY NENÍ → 'neni' (kompatibilní s PG #2), jinak název. */
+function tsExtraSekceUloz(val) {
+  if (val === 'neni' || val === 'SOUČÁSTÍ DODÁVKY NENÍ') return 'neni';
+  return TECHSPEC_DEF.some(x => x.sekce === val) ? val : null;
+}
+
 /* Výsledná hodnota pole: ruční přepis > prefill z kalkulace > výchozí text */
 /* `jazyk` (nepovinný) se předává PREFILLU, ne výstupu. Skoro všechna pole
  * vracejí českou větu, kterou přeloží až tisk přes `tr()` nad celým textem —
@@ -1151,7 +1177,7 @@ function tsSachtaTechspec(d, i) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { tsExtraNeni, tsMaSklo, TS_OPL_SKLA, tsLeseniNeniRadek, tsRadekVCene, tsPriplatekNabizen, TS_LZE_DOPLNIT, TECHSPEC_DEF, TS_C, DEFAULT_TECHSPEC, tsHodnota, tsOplasteniRozsah, tsOplasteniMaterial, tsOplPoStenach,
+  module.exports = { tsExtraNeni, tsExtraCil, tsExtraSekceUloz, TS_EXTRA_DALSI, tsMaSklo, TS_OPL_SKLA, tsLeseniNeniRadek, tsRadekVCene, tsPriplatekNabizen, TS_LZE_DOPLNIT, TECHSPEC_DEF, TS_C, DEFAULT_TECHSPEC, tsHodnota, tsOplasteniRozsah, tsOplasteniMaterial, tsOplPoStenach,
     tsVyplnDveri, tsVyplnDveriCasti, tsSvetlikyDveri,
     tsOdvozeno, tsLeseniVnejsiVCene, tsStatikaVCene, tsSken3dVCene, tsSoklRadek,
     TS_C_KEY_OF, tsCiselnikKlic, tsCiselnikPouziti, tsPole, TS_C_ORIG, TS_DEF_ORIG,

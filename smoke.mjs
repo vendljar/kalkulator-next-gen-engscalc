@@ -141,7 +141,8 @@ test('lišta obnovy pojmenuje zakázku',
   (await page.locator('#obnovaLista').innerText()).indexOf('Kouřový test') > 0,
   await page.locator('#obnovaLista').innerText());
 
-await page.locator('#obnovaLista button.primary').click();
+/* ZL2 #898: modré je ve žluté liště „Založit novou zakázku“ — obnova se kliká podle textu. */
+await page.locator('#obnovaLista button', { hasText: 'Pokračovat v rozpracované zakázce' }).click();
 await page.waitForTimeout(300);
 test('obnova nahrála zálohovanou zakázku',
   await page.evaluate(() => ZAK.nazevAkce) === 'Kouřový test výtahu',

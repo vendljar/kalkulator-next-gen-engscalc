@@ -227,7 +227,7 @@
             {"text": "V kartě **Zakázka a varianta** klikněte na **Přehled cenových nabídek →** (nebo na stejnojmennou záložku).", "snimek": "k8-tlacitko-prehled", "klik": {"obsahuje": "Přehled cenových nabídek"}},
             {"text": "Do hledání napište část čísla, názvu akce nebo jména zákazníka. U nalezené zakázky klikněte na **Otevřít**.", "snimek": "k8-hledani", "klik": {"obsahuje": "Otevřít"}},
             {"text": "Zakázka se otevře jen ke čtení. Chcete-li v ní pokračovat, klikněte ve žluté liště na **Pokračovat v rozpracované zakázce**.", "snimek": "k8-rozpracovana-lista", "klik": {"obsahuje": "Pokračovat v rozpracované zakázce"}},
-            {"text": "U odeslané nabídky žlutá lišta není — je tam řádek **Odeslaná nabídka … — needituje se**. Pokračujete tlačítkem **Klonovat a pokračovat** (nová varianta jako kopie, rovnou odemčená).", "snimek": "k8-odeslana-lista", "klik": {"obsahuje": "Klonovat a pokračovat"}}
+            {"text": "U odeslané nabídky žlutá lišta není — je tam řádek **Odeslaná nabídka … — needituje se**. Pokračujete tlačítkem **Klonovat a pokračovat** (nová varianta jako kopie, rovnou odemčená); jinou uloženou zakázku otevřete tlačítkem **Načíst existující zakázku**.", "snimek": "k8-odeslana-lista", "klik": {"obsahuje": "Klonovat a pokračovat"}}
           ]
         },
         { "typ": "podnadpis", "text": "Otevřená zakázka: rozpracovaná, nebo odeslaná" },
@@ -1337,7 +1337,7 @@
             { "pojem": "Uloženo v databázi jako … v HH:MM", "vyklad": "Vše je na serveru. Čas je časem posledního uložení." },
             { "pojem": "Soubor se mezitím změnil", "vyklad": "Tutéž zakázku otevřel a uložil ještě někdo jiný. Než uložíte přes něj, domluvte se — přepsali byste jeho práci." },
             { "pojem": "Rozpracovaná zakázka …", "vyklad": "Žlutá lišta nad uloženou rozpracovanou zakázkou. Klikněte na **Pokračovat v rozpracované zakázce**, **Založit novou zakázku**, nebo **Načíst existující zakázku**. Kapitola 8." },
-            { "pojem": "Odeslaná nabídka … — needituje se", "vyklad": "Varianta už odešla zákazníkovi (byla vytištěna). Pokračujte tlačítkem **Klonovat a pokračovat**, nebo **Založit novou zakázku**. Odemknout ji smí administrátor (modrý pruh **Odemknout k úpravám**); autor ji do 30 minut od prvního tisku opraví sám (pruh **Opravit nabídku**). Krycí list mimo pole nabídky jde doplňovat dál (do tisku smlouvy o dílo). Kapitola 8." },
+            { "pojem": "Odeslaná nabídka … — needituje se", "vyklad": "Varianta už odešla zákazníkovi (byla vytištěna). Pokračujte tlačítkem **Klonovat a pokračovat**, nebo **Založit novou zakázku**; jinou uloženou zakázku otevře **Načíst existující zakázku**. Odemknout ji smí administrátor (modrý pruh **Odemknout k úpravám**); autor ji do 30 minut od prvního tisku opraví sám (pruh **Opravit nabídku**). Krycí list mimo pole nabídky jde doplňovat dál (do tisku smlouvy o dílo). Kapitola 8." },
             { "pojem": "Model 1 (1:1 jako Excel) je zmrazený…", "vyklad": "Pokusil jste se přepnout zakázku na Model 1. To smí jen administrátor; nabídky se počítají Modelem 2. Kapitola 10." },
             { "pojem": "Ceník se od posledního uložení změnil", "vyklad": "Rozpracovaná zakázka se přepočítala na platný ceník. Dialog ukáže, o kolik se hnula cena, a nabídne vrácení původních cen. Kapitola 22." },
             { "pojem": "Než nabídku odešlete – …", "vyklad": "Kontroly před nabídkou něco našly. Varování opravte, nebo potvrďte, že o něm víte. Nález označený ⛔ je zábrana — dokument nevznikne, dokud ji neopravíte. Kapitola 23." },
