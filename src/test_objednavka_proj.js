@@ -308,11 +308,13 @@ const ZLATA = { zamereni: 18000, studie: 33600, dpz: 100800, ic: 24000, dps: 768
     test('#791 S1 + TX #811 Word: nadpis Poznámka keepNext, jeho text u dřívějšího bloku ne', keep(odst[iN]) && !keep(odst[iN + 1]), { iN });
   }
   test('Word: poznámka k termínům bez osiřelé pomlčky', text.indexOf('nemůže zhotovitel z velké části ovlivnit. –') < 0 && text.indexOf('nemůže zhotovitel z velké části ovlivnit.') >= 0);
-  test('Word: sloupce jako vzor (J. cena, C. cena, …)', O.OBJ_PROJ_SLOUPCE.every(t => text.indexOf(t) >= 0) && /Součet/.test(text));
+  /* #897 OBJP: sloupec Označení se netiskne (zkratka je v nadpisu činnosti). */
+  test('Word: sloupce jako vzor (J. cena, C. cena, …), bez sloupce Označení', O.OBJ_PROJ_SLOUPCE.filter(t => t !== 'Označení').every(t => text.indexOf(t) >= 0)
+    && text.indexOf('Označení') < 0 && /Součet/.test(text));
   /* D3-N1: popis dodávky přes celou šířku (gridSpan 7) a čísla na samostatném řádku pod ním. */
   {
     const rows = (doc.match(/<w:tr>[\s\S]*?<\/w:tr>/g) || []);
-    const iPopis = rows.findIndex(r => r.indexOf('<w:t xml:space="preserve">' + o.radky[0].nazev + '</w:t>') >= 0 || r.indexOf('>' + o.radky[0].nazev + '<') >= 0);
+    const iPopis = rows.findIndex(r => r.indexOf('<w:t xml:space="preserve">' + o.radky[0].nazevTisk + '</w:t>') >= 0 || r.indexOf('>' + o.radky[0].nazevTisk + '<') >= 0);
     const popis = iPopis >= 0 ? rows[iPopis] : '', cisla = iPopis >= 0 ? rows[iPopis + 1] || '' : '';
     test('D3-N1 Word: řádek popisu přes celou šířku (gridSpan 7), čísla na řádku pod ním', /<w:gridSpan w:val="7"\/>/.test(popis) && !/Kč/.test(nbsp(popis.replace(/<[^>]+>/g, '')))
       && nbsp(cisla.replace(/<[^>]+>/g, '')).indexOf(nbsp(o.texty.kc(o.radky[0].celkemSDph))) >= 0 && /<w:cantSplit\/>/.test(cisla)

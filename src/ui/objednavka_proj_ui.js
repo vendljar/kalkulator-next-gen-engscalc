@@ -84,8 +84,8 @@ function objednavkaProjHtml(o) {
    * ním (Množ. · MJ · J. cena · C. cena · celkem bez DPH · DPH % · celkem
    * s DPH). Plný rozsah prací se tak vejde na méně stran (nezkracuje se). */
   /* #897 OBJP (J. V. 9. 12. 2026): bez sloupce Označení — zkratka je v nadpisu
-   * činnosti (nazevTisk); první sloupec nese jen pořadí, popis i čísla začínají
-   * na stejné svislici jako dřív. */
+   * činnosti (nazevTisk); první sloupec nese jen pořadí a popis stojí hned
+   * vedle čísla položky (J. V. 9. 12.), čísla pod ním na téže svislici. */
   const radky = o.radky.map(x => `<tbody class="polozka"><tr class="radek" data-sekce="${esc(x.sekce)}"><td>${esc(x.c)}</td>
     <td class="popis" colspan="7"><b>${esc(x.nazevTisk || x.nazev)}</b>${x.popis.length ? `<div class="rozsah">${x.popis.map((t, i) => `${i ? '<br>' : ''}${esc(t)}`).join('')}</div>` : ''}</td></tr>
     <tr class="radek-cisla"><td></td><td class="c">${esc(x.mnozstvi)}</td><td class="c">${esc(x.mj)}</td><td class="c">${esc(kc(x.cenaJedn))}</td>
@@ -103,8 +103,8 @@ function objednavkaProjHtml(o) {
         <div>Číslo dokladu: <b id="objCislo">${esc(o.cislo)}</b></div>
         ${o.cisloZakazky ? `<div>Zakázka: <b id="objZakazka">${esc(o.cisloZakazky)}</b></div>` : ''}</td></tr></table>
     <div class="datum">Datum případu: <b>${esc(o.datumVystaveni)}</b></div>
-    <table class="polozky"><colgroup><col style="width:10%"><col style="width:8%"><col style="width:5%">
-        <col style="width:14%"><col style="width:14%"><col style="width:16%"><col style="width:7%"><col style="width:26%"></colgroup>
+    <table class="polozky"><colgroup><col style="width:4.5%"><col style="width:8%"><col style="width:5%">
+        <col style="width:15.5%"><col style="width:15.5%"><col style="width:17.5%"><col style="width:7%"><col style="width:27%"></colgroup>
       <thead>${hlavicka}</thead>${radky}${sleva}
       <tbody><tr class="soucet"><td colspan="4" class="c">Součet</td><td class="c">${esc(o.texty.bezDph)}</td><td class="c">${esc(o.texty.bezDph)}</td>
         <td></td><td class="c">${esc(o.texty.sDph)}</td></tr></tbody></table>
@@ -151,6 +151,8 @@ function objednavkaProjCss() {
     .pozn b{display:block;break-after:avoid;page-break-after:avoid}
     .pozn b+p{break-before:avoid;page-break-before:avoid}
     ${dokHlavickaCss()}
+    /* #897 OBJP (J. V. 9. 12. 2026): název firmy nahoře černě (ostatní dokumenty beze změny) */
+    .logo-text{color:#000}
     .bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #e5e9f0;padding:8px 0;margin-bottom:8px;z-index:5}
     .bar button{font:13px "Segoe UI";padding:6px 14px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;border-radius:6px;cursor:pointer}
     .obj-upoz{background:#fffbeb;border:1px solid #fbbf24;color:#78350f;border-radius:6px;padding:7px 11px;margin:0 0 8px;font-size:12px}
