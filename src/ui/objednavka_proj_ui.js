@@ -83,27 +83,30 @@ function objednavkaProjHtml(o) {
    * dodávky přes celou šířku řádku, číselné sloupce na samostatném řádku pod
    * ním (Množ. · MJ · J. cena · C. cena · celkem bez DPH · DPH % · celkem
    * s DPH). Plný rozsah prací se tak vejde na méně stran (nezkracuje se). */
-  const radky = o.radky.map(x => `<tbody class="polozka"><tr class="radek" data-sekce="${esc(x.sekce)}"><td>${esc(x.c)}</td><td>${esc(x.oznaceni)}</td>
-    <td class="popis" colspan="7"><b>${esc(x.nazev)}</b>${x.popis.length ? `<div class="rozsah">${x.popis.map((t, i) => `${i ? '<br>' : ''}${esc(t)}`).join('')}</div>` : ''}</td></tr>
-    <tr class="radek-cisla"><td></td><td></td><td class="c">${esc(x.mnozstvi)}</td><td class="c">${esc(x.mj)}</td><td class="c">${esc(kc(x.cenaJedn))}</td>
+  /* #897 OBJP (J. V. 9. 12. 2026): bez sloupce Označení — zkratka je v nadpisu
+   * činnosti (nazevTisk); první sloupec nese jen pořadí, popis i čísla začínají
+   * na stejné svislici jako dřív. */
+  const radky = o.radky.map(x => `<tbody class="polozka"><tr class="radek" data-sekce="${esc(x.sekce)}"><td>${esc(x.c)}</td>
+    <td class="popis" colspan="7"><b>${esc(x.nazevTisk || x.nazev)}</b>${x.popis.length ? `<div class="rozsah">${x.popis.map((t, i) => `${i ? '<br>' : ''}${esc(t)}`).join('')}</div>` : ''}</td></tr>
+    <tr class="radek-cisla"><td></td><td class="c">${esc(x.mnozstvi)}</td><td class="c">${esc(x.mj)}</td><td class="c">${esc(kc(x.cenaJedn))}</td>
     <td class="c">${esc(kc(x.cenaCelkem))}</td><td class="c">${esc(kc(x.celkemBezDph))}</td><td class="c">${esc(x.dphPct)} %</td>
     <td class="c">${esc(kc(x.celkemSDph))}</td></tr></tbody>`).join('');
-  const sleva = o.sleva ? `<tbody class="polozka"><tr class="sleva"><td></td><td></td><td colspan="3">Sleva ${esc(o.sleva.pct)} %</td>
+  const sleva = o.sleva ? `<tbody class="polozka"><tr class="sleva"><td></td><td colspan="3">Sleva ${esc(o.sleva.pct)} %</td>
     <td class="c">${esc(kc(o.sleva.bezDph))}</td><td class="c">${esc(kc(o.sleva.bezDph))}</td><td class="c">${esc(o.souhrn.dphPct)} %</td>
     <td class="c">${esc(kc(o.sleva.sDph))}</td></tr></tbody>` : '';
-  /* Záhlaví ve dvou řádcích jako tělo: Č. · Označení · Popis dodávky, pod ním číselné sloupce. */
-  const S = OBJ_PROJ_SLOUPCE;
-  const hlavicka = `<tr><th>${esc(S[0])}</th><th>${esc(S[1])}</th><th colspan="7">${esc(S[2])}</th></tr>
-    <tr class="hl-cisla"><th></th><th></th>${S.slice(3).map(t => `<th>${esc(t)}</th>`).join('')}</tr>`;
+  /* Záhlaví ve dvou řádcích jako tělo: Č. · Popis dodávky, pod ním číselné sloupce. */
+  const S = OBJ_PROJ_SLOUPCE.filter(t => t !== 'Označení');
+  const hlavicka = `<tr><th>${esc(S[0])}</th><th colspan="7">${esc(S[1])}</th></tr>
+    <tr class="hl-cisla"><th></th>${S.slice(2).map(t => `<th>${esc(t)}</th>`).join('')}</tr>`;
   return `<table class="hlava"><tr><td style="width:58%">${dokLogoHtml()}${blokDod}${blokObj}</td>
       <td class="vpravo"><h1>${esc(o.nazev)}</h1>
         <div>Číslo dokladu: <b id="objCislo">${esc(o.cislo)}</b></div>
         ${o.cisloZakazky ? `<div>Zakázka: <b id="objZakazka">${esc(o.cisloZakazky)}</b></div>` : ''}</td></tr></table>
     <div class="datum">Datum případu: <b>${esc(o.datumVystaveni)}</b></div>
-    <table class="polozky"><colgroup><col style="width:3.5%"><col style="width:6.5%"><col style="width:8%"><col style="width:5%">
+    <table class="polozky"><colgroup><col style="width:10%"><col style="width:8%"><col style="width:5%">
         <col style="width:14%"><col style="width:14%"><col style="width:16%"><col style="width:7%"><col style="width:26%"></colgroup>
       <thead>${hlavicka}</thead>${radky}${sleva}
-      <tbody><tr class="soucet"><td colspan="5" class="c">Součet</td><td class="c">${esc(o.texty.bezDph)}</td><td class="c">${esc(o.texty.bezDph)}</td>
+      <tbody><tr class="soucet"><td colspan="4" class="c">Součet</td><td class="c">${esc(o.texty.bezDph)}</td><td class="c">${esc(o.texty.bezDph)}</td>
         <td></td><td class="c">${esc(o.texty.sDph)}</td></tr></tbody></table>
     <div class="pod-tabulkou"><div class="mimo">${o.mimoCenu.length ? `Mimo celkovou cenu (podle cenové nabídky): ${o.mimoCenu.map(esc).join('; ')}` : ''}</div>
       <table class="ramecek"><tr><td>Celkem bez DPH</td><td class="c">${esc(o.texty.bezDph)}</td></tr>
@@ -121,22 +124,25 @@ function objednavkaProjCss() {
     h1{font-size:18px;margin:0 0 4px}
     table{width:100%;border-collapse:collapse}
     table.hlava td{vertical-align:top;padding:0 4px} td.vpravo{text-align:right}
-    .strana{margin-top:8px}
+    .strana{margin-top:8px} .strana+.strana{margin-top:22px}
     .stitek{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#6b7686;border-bottom:1px solid #dfe4ec;margin-bottom:2px;max-width:340px}
-    .datum{margin:10px 0 4px}
+    .datum{margin:30px 0 24px}
     table.polozky{margin-top:6px} table.polozky th{background:#2b3850;color:#fff;font-size:9.5px;padding:4px;text-align:left}
     table.polozky td{padding:3px 4px;vertical-align:top}
     table.polozky tr.radek-cisla td,table.polozky tr.sleva td{border-bottom:1px solid #dfe4ec}
     table.polozky tr.radek td{padding-bottom:1px}
+    tbody.polozka+tbody.polozka tr.radek td{padding-top:18px}
     td.c,table.polozky tr.hl-cisla th{text-align:right;white-space:nowrap}
     .rozsah{font-size:9px;line-height:1.3;color:#4b5563;margin-top:2px}
     tbody.polozka{break-inside:avoid;page-break-inside:avoid} tr.soucet td{background:#eef2f8;font-weight:700}
-    .pod-tabulkou{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;margin-top:8px;page-break-inside:avoid}
+    /* #897 OBJP: odstup rámečku Celkem Kč je PADDING, ne margin — okraj na začátku strany
+     * prohlížeč zahodí, výplň ne; rámeček na nové straně tak nestojí přilepený k hornímu okraji. */
+    .pod-tabulkou{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;padding-top:12mm;page-break-inside:avoid}
     .mimo{font-size:10px;color:#4b5563;flex:1}
     table.ramecek{width:auto;min-width:300px;border:2px solid #2b3850} table.ramecek td{padding:3px 8px}
     table.ramecek tr.celkem td{font-weight:700;font-size:13px;background:#eef2f8;border-top:1px solid #2b3850}
-    .podpis{margin:28px 0 0;page-break-inside:avoid;break-inside:avoid}
-    .pozn{font-size:10px} .pozn p{margin:2px 0 8px} .vystavil{font-size:10px;margin-top:10px}
+    .podpis{margin:90px 0 0;page-break-inside:avoid;break-inside:avoid}
+    .pozn{font-size:10px;margin-top:14mm} .pozn p{margin:2px 0 24px} .pozn p:last-child{margin-bottom:8px} .vystavil{font-size:10px;margin-top:10px}
     /* #791 S1: podpis nikdy sám na straně — poslední odstavec poznámek a „Vystavil" drží s podpisem */
     .vystavil,.pozn p:last-child,.pozn b:last-of-type{break-after:avoid;page-break-after:avoid}
     .vystavil,.podpis{break-before:avoid;page-break-before:avoid}

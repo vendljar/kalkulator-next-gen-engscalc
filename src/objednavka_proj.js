@@ -67,6 +67,17 @@ function objednavkaProjOznaceni(k) {
   return (z && z[k]) || k;
 }
 
+/* #897 OBJP (J. V. 9. 12. 2026): sloupec Označení v tisku zrušen, zkratka stojí
+ * v nadpisu činnosti jako u DPZ a IČ („ZA – ZAMĚŘENÍ"). Nadpis, který zkratku
+ * už nese („ST – STUDIE", „DPZ – …"), ani činnost bez zkratky (Projednání,
+ * Kolaudace, Geodet) se nemění. */
+function objednavkaProjNazevTisk(k, nazev) {
+  const n = String(nazev == null ? '' : nazev);
+  const z = objednavkaProjOznaceni(k);
+  if (!/^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]{2,4}$/.test(z) || /^\S{1,4} – /.test(n)) return n;
+  return z + ' – ' + n;
+}
+
 /* Rozsah prací činnosti z bloků nabídky (už odfiltrovaných podle rozsahu,
  * položek a znění odeslané nabídky). Blok rozsahu/seznamu se k činnosti
  * přiřadí podle nadpisu v NABIDKA_PROJ_DEF; společný blok STUDIE se dělí
@@ -140,7 +151,8 @@ function objednavkaProjData(zak, varianta, moznosti) {
     if (b && (b.cestovne || []).length) popis.push(b.cestovne.join(' '));
     if (b && b.hvezdicka) popis.push('*) ' + b.hvezdicka);
     const x = sDph(cena);
-    return { c: i + 1, sekce: k, oznaceni: objednavkaProjOznaceni(k), nazev: sek ? sek.nazev : k, popis,
+    const nazev = sek ? sek.nazev : k;
+    return { c: i + 1, sekce: k, oznaceni: objednavkaProjOznaceni(k), nazev, nazevTisk: objednavkaProjNazevTisk(k, nazev), popis,
       mnozstvi: 1, mj: 'kpl', cenaJedn: cena, cenaCelkem: cena, celkemBezDph: cena, dphPct: s.dphPct, dph: x.dphKc, celkemSDph: x.sDph };
   });
   const sleva = s.slevaKc ? (() => { const x = sDph(-s.slevaKc);
@@ -360,5 +372,5 @@ if (typeof dokumentRegistruj === 'function')
   });
 
 if (typeof module !== 'undefined')
-  module.exports = { OBJ_PROJ_NAZEV, objednavkaProjZabrana, objednavkaProjCislo, objednavkaProjDatum, objednavkaProjOznaceni, objednavkaProjRozsahy,
+  module.exports = { OBJ_PROJ_NAZEV, objednavkaProjZabrana, objednavkaProjCislo, objednavkaProjDatum, objednavkaProjOznaceni, objednavkaProjNazevTisk, objednavkaProjRozsahy,
     objednavkaProjData, objednavkaProjDocxTelo, objednavkaProjDocxBlob, OBJ_PROJ_SLOUPCE, objednavkaProjStranaRadky, objednavkaProjMisto };
