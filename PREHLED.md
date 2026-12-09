@@ -8,14 +8,16 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v7.12.2** (`6dd182f5`, 7. 12. 2026) |
-| testovací web (`test`) | **v8.12.1** (`7a6261a9`, 8. 12. 2026) |
+| testovací web (`test`) | **v9.12.1** (`ea50adec`, 9. 12. 2026) |
 
-Test je proti main napřed o 21 commitů.
+Test je proti main napřed o 42 commitů.
 
 ## V testu, ještě ne v main
 
 | # | typ | co | verze |
 |---|---|---|---|
+| #881 (dřív K77-I1) | nález | Pevná sada porovnání nemá zakázku s popiskem úvodní fotky — seznam ocekavane_main_2026-12-06.txt nepokrývá RYCHLOU #863 | v9.12.1 |
+| #879 (dřív ZT) | dávka | ZT: zrychlení testů — hodiny jen před main a 1× týdně, rychlejší xss harness, rozdělení test_prava, objemové sady mimo hodiny, souběh po op… | v9.12.1 |
 | #878 (dřív K77-N1) | nález | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | v8.12.1 |
 
 ## Otevřené vady s dopadem na cenu
@@ -48,10 +50,9 @@ Test je proti main napřed o 21 commitů.
 | #643 | úkol | Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6) | nahrát upravený skill (mimo repo) |
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2); den spuštění: C3–C4, C5 zrušit nebo nahradit podmínku 432 v automatizaci „Vygenerovat nabídku“, C6–C9 (kouřová… |
 | #878 (dřív K77-N1) | nález | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | pokyn k main (ověřeno na testu 8. 12.) |
-| #885 (dřív KO885) | úkol | Změněnou kontaktní osobu zákazníka dealu (např. Schindler) přidat z kalkulátoru do Pipedrive — náhled a potvrzení | rozhodnutí karet; dávka až po sloučení #849 |
 
 K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 39: J. V. 30, kolega 4, koordinace 5. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 39: J. V. 29, kolega 4, koordinace 6. Výpis: `python3 roadmapa/roadmapa.py --zive`.

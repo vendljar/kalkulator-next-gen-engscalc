@@ -7,12 +7,30 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "7a6261a9",
-  "verze": "v8.12.1",
-  "datum": "8. 12. 2026"
+  "sha": "ea50adec",
+  "verze": "v9.12.1",
+  "datum": "9. 12. 2026"
  },
- "test_navic_commitu": 21,
+ "test_navic_commitu": 42,
  "v_testu_ne_v_main": [
+  {
+   "id": "881",
+   "typ": "nalez",
+   "nazev": "Pevná sada porovnání nemá zakázku s popiskem úvodní fotky — seznam ocekavane_main_2026-12-06.txt nepokrývá RYCHLOU #863",
+   "alias": [
+    "K77-I1"
+   ],
+   "verze": "v9.12.1"
+  },
+  {
+   "id": "879",
+   "typ": "davka",
+   "nazev": "ZT: zrychlení testů — hodiny jen před main a 1× týdně, rychlejší xss harness, rozdělení test_prava, objemové sady mimo hodiny, souběh po op…",
+   "alias": [
+    "ZT"
+   ],
+   "verze": "v9.12.1"
+  },
   {
    "id": "878",
    "typ": "nalez",
@@ -204,22 +222,13 @@
    ],
    "verze": "v8.12.1",
    "cekaNa": "pokyn k main (ověřeno na testu 8. 12.)"
-  },
-  {
-   "id": "885",
-   "typ": "ukol",
-   "nazev": "Změněnou kontaktní osobu zákazníka dealu (např. Schindler) přidat z kalkulátoru do Pipedrive — náhled a potvrzení",
-   "alias": [
-    "KO885"
-   ],
-   "cekaNa": "rozhodnutí karet; dávka až po sloučení #849"
   }
  ],
  "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 30,
+  "J. V.": 29,
   "kolega": 4,
-  "koordinace": 5
+  "koordinace": 6
  },
  "nehotovych": 39
 }
