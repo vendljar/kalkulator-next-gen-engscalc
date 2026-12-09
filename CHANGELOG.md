@@ -8,6 +8,32 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.10 — #894 UA1 — tlačítko „Úkoly“ s počtem v liště administrátora, větev claude/project-thread-48zavy
+
+Zadání a volba J. V. 9. 12. 2026 na kartě (varianta A). Cena ani text dokumentů se nemění. Kolo dávky nad integrací
+v9.12.3 (sady 633/1 → harness doplněn, mutace změněných souborů jádro 45/45 a server 132/132, statické 16/16,
+porovnání proti testu SHODA 403/403); po dorovnání s v9.12.9 cílené sady a porovnání znovu (SHODA 403/403).
+Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Lišta administrátora**: hned za jménem tlačítko „Úkoly N“. Odznak červený, když čeká schválení slevy nebo
+  cenové výjimky (blokuje obchodníkovi tisk), jinak oranžový, šedá nula, když nic nečeká. Panel ukáže skupiny
+  (schválení slev a výjimek, nepřečtené připomínky, Pipedrive – nepřeneseno, zálohy) a z řádku vede na místo
+  vyřízení. Administrátorovi nahrazuje tlačítka Připomínky a Pipedrive – nepřeneseno; „Zkopírovat zálohu na Disk
+  teď“ zůstává. Obnova po přihlášení, při otevření panelu a každých 5 min. Server beze změny.
+  Test `test_ukoly_admin.js` (pojistka), harness `overit_ukoly_admin.mjs`, mutace [UA1] 15; harnessy
+  `overit_online`, `overit_on_online`, `overit_zk_zakaznici` znají `/api/schvalovani`.
+
+## v9.12.9 — #896 KK896 — kontakt zákazníka v krycím listu volný i hned po tisku cenové nabídky, větev claude/project-thread-ibx3w4
+
+Rozhodnutí J. V. 9. 12. 2026 na kartě („kontakt vždy volný“). Cena ani text dokumentů se nemění. Kolo dávky nad
+integrací v9.12.1 ZELENÁ ČÁST (sady 630/0, prohlížeč 110/0, mutace změněných souborů jádro 88/88 a server 85/85,
+porovnání proti testu SHODA 403/403); po dorovnání s v9.12.8 statické kontroly, mutace a porovnání znovu (SHODA
+403/403). Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Krycí list**: jméno, telefon a e-mail kontaktní osoby zákazníka (OCK i PROJ) šly po tisku CN měnit jen po
+  uložení zámku na server — do té doby (a když se uložení po tisku nepovedlo) byl zmrazený celý krycí list (K7-K2).
+  Teď jsou volné vždy; firma, IČO a podmínky nabídky beze změny. Změněný kontakt se před prvním uložením opíše do
+  snímku odeslané nabídky (server ho ověřuje beze změny pravidel). Test `test_kk896_kontakt_po_tisku.js` (před
+  opravou 10 FAIL), harness `overit_kryci_po_tisku.mjs` (+3), mutace [#896] 5. Zápis do Pipedrive řeší #885.
+
 ## v9.12.8 — #895 PDR1 — zakázka bez čísla OPR / OVP nezapisuje do Pipedrive nic, větev claude/project-thread-426u0o
 
 Rozhodnutí J. V. 9. 12. 2026 na kartě („bez čísla nezapisovat nic“). Cena ani text dokumentů se nemění. Kolo dávky

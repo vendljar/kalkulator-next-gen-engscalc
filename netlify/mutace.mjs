@@ -247,6 +247,8 @@ const SADY = process.env.KNG_MUTACE_SADY
      'test_vyjimky.mjs', '../src/test_vyjimky.js',
      /* Krycí list odeslané nabídky (14. 10. 2026): volná pole a serverová pojistka. */
      'test_kryci_po_tisku.mjs', '../src/test_kryci_po_tisku.js',
+     /* #896 KK896 (9. 12. 2026): kontakt zákazníka po tisku CN. */
+     '../src/test_kk896_kontakt_po_tisku.js',
      /* B80 (15. 10. 2026, dávka S1): přístup k /api/pd/*. */
      'test_pd_pristup.mjs',
      /* P1 (22. 10. 2026): stav dealu Pipedrive u zakázky. */

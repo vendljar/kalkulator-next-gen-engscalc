@@ -342,6 +342,8 @@ function schvNactiCizi() {
         SCHV_CIZI.pocetCeka = d.pocetCeka;
         SCHV_CIZI.neuplny = !!d.neuplny;
         SCHV_CIZI.prohledano = d.prohledano;
+        /* #894 UA1: čekající žádosti srovnají i počet „Úkoly“ v liště administrátora */
+        if (!SCHV_CIZI.vse && typeof ukolySchvalovaniPrevezmi === 'function') ukolySchvalovaniPrevezmi(d.zadosti || []);
       }
       render();
     })
