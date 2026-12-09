@@ -24,6 +24,7 @@ Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný art
 - ZT #879 + #881 zrychlení testů: v9.12.1 v integraci a test (9. 12., pokyn J. V.); do main půjde spolu s #878. Před main pustit hodiny ručně (Actions „Testy“ na `test`) — týdenní běh J. V. nezapnul. Předávka dávky v `podklady/predavky/2026-12.md`.
 - Šablona CN v20 #880 na test (TESTOVÁNÍ 6, `claude/testovani-6`, čeká na souhlas J. V. se zápisem), pak J. V. na main spolu s PROJ v10 a SoD PROJ v5.
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.
+- #895 PDR1 zápis do Pipedrive bez čísla (9. 12., karta J. V. „bez čísla nezapisovat nic“): větev `claude/project-thread-426u0o` (64559f05) nad integrací ea50ade. Zakázka bez čísla OPR/OVP (podklad s oběma stranami) nezapíše nic — náhled ukáže obě strany jen pro informaci, odeslání i Prodáno 409; zakázka s číslem beze změny. Testy s pojistkou v `test_pd_nanecisto.mjs`, `test_pd3_832_833.mjs`, mutace [PDR1] 3. Kolo dávky ZELENÁ ČÁST (sady 629/0, prohlížeč 110/0, mutace 15/15 + 115/115, porovnání SHODA 403/403). Čeká na revizi a pokyn J. V. ke sloučení.
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
 
 ### Čeká na J. V.
