@@ -313,7 +313,7 @@ test('rezervy se zadávají v procentech (jednotka %, žádné „×")',
   await p.evaluate(() => {
     const html = document.getElementById('inputs').innerHTML;
     return !/%×/.test(html) && !/u">×</.test(html)
-      && /REZERVA základ/.test(html) && /Rezerva profily/.test(html);
+      && /REZERVA \(základ i příplatky\)/.test(html) && /Rezerva profily/.test(html);
   }));
 test('procentní pole zapisují do dat desetinný podíl (30 % → 0,30)',
   await p.evaluate(() => {

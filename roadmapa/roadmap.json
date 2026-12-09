@@ -11332,6 +11332,23 @@
       "pozn": "J. V. 9. 12. zvolil na kartě „Bez čísla nezapisovat nic“. Zakázka s číslem beze změny (OPR → jen OCK, OVP → jen PROJ). pd_prevod.mjs pdZamyslenyZapis zastaví zápis při obou stranách; odeslání (pd_odeslani) i Prodáno pak 409.",
       "verze": "v9.12.8",
       "bezi": "9. 12. 2026: kolo dávky ZELENÁ ČÁST — sady 632/0, prohlížeč 111/0 (5 přeskočeno, podklady), mutace změněných souborů jádro 15/15 a server 115/115, porovnání proti testu SHODA 403/403 (nad integrací v9.12.3); po dorovnání s v9.12.7 cílené sady a porovnání. Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě)."
+    },
+    {
+      "id": "899",
+      "alias": [
+        "UIX1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "UIX: sekce Práce a režie na dva řádky — bez popisu Engineering, jedna REZERVA pro základ i příplatky",
+      "proc": "J. V. 9. 12. 2026 (začátek odladění UIX kalkulátoru, v kokpitu podsekce UIX): Engineering je samostatný řádek příplatků (#757), rezerva má jedno zdrojové pole.",
+      "pozn": "J. V. 9. 12. na kartách: „Ceny se samy nemění“ (uložená zakázka s rezervami 10 % / 20 % je drží, dokud obchodník pole nepřepíše; přepočet ceníku je nesrovná) a jedna sazba ATYP v ceníku 10 % (C.atypRezervaZakladPct; C.atypRezervaPriplatkyPct v definici zůstává kvůli otisku, skrytý). Data ostrého webu (jen čtení 9. 12.): 14 variant ATYP 10/20 %, 10 zamčených, 4 otevřené. Engine beze změny.",
+      "cekaNa": "J. V.: souhlas s návrhem a se sloučením do testu",
+      "bezi": "9. 12. 2026: kolo dávky — sady 635/1 (overit_proj17 hlídal starý popis, opraveno, 55/0), prohlížeč 110/1 (totéž), mutace změněných souborů jádro 61/61 a server 70/70, statické 16/16, porovnání proti testu SHODA 403/403."
     }
   ],
   "meta": {
