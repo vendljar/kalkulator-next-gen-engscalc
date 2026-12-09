@@ -27,7 +27,7 @@ Test je proti main napřed o 21 commitů.
 | #696 (dřív B231, AZ-1) | B231: příznak strany zakázky (jenProj/jenOck) po zámku a Prodáno zmrazený | 50 | oprava ve verzi v22.11.3, v testu ještě ne | — |
 | #733 (dřív K53-N2) | Kalkulace založená webhookem Pipedrive má marži 0 % a ceny dle nabídky 0 | 53 | oprava ve verzi v23.11.5, v testu ještě ne | — |
 | #775 (dřív K58-I2) | Nová kalkulace: šachta bez opláštění bez plastových kotev, cestovného a čištění | 58 | oprava ve verzi v25.11.3, v testu ještě ne | — |
-| #878 (dřív K77-N1) | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | 77 | opraveno v testu (v8.12.1), v main ne | dávka: ověření na testu (odkaz ?zakazka=); pak J. V.: pokyn k main |
+| #878 (dřív K77-N1) | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | 77 | opraveno v testu (v8.12.1), v main ne | J. V.: pokyn k main (ověřeno na testu 8. 12.) |
 
 ## Čeká na J. V.
 
@@ -47,9 +47,11 @@ Test je proti main napřed o 21 commitů.
 | #633 (dřív N46) | otázka | Nástupiště A ↔ C u zrcadlové šachty — opravit? | pokyn (bez něj se neopravuje, fuzz hlásí jen INFO) |
 | #643 | úkol | Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6) | nahrát upravený skill (mimo repo) |
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2); den spuštění: C3–C4, C5 zrušit nebo nahradit podmínku 432 v automatizaci „Vygenerovat nabídku“, C6–C9 (kouřová… |
+| #878 (dřív K77-N1) | nález | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | pokyn k main (ověřeno na testu 8. 12.) |
+| #885 (dřív KO885) | úkol | Změněnou kontaktní osobu zákazníka dealu (např. Schindler) přidat z kalkulátoru do Pipedrive — náhled a potvrzení | rozhodnutí karet; dávka až po sloučení #849 |
 
 K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 39: J. V. 28, kolega 4, koordinace 6, dávka 1. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 39: J. V. 30, kolega 4, koordinace 5. Výpis: `python3 roadmapa/roadmapa.py --zive`.

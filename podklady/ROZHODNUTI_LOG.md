@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 9. 12. 2026 | Dávku ZT (#879 + #881) sloučit do integrace i do testu — do main pak půjde spolu s #878. Týdenní automatický běh kroku hodiny (+400 dní) v Actions NEzapínat: hodiny jen ručně před main (Actions „Testy“ ručně na `test`, nebo celé kolo / `--hodiny`). | test, Actions, #879 |
 | 8. 12. 2026 | Změny jen v podkladech a evidenci (roadmapa, ROZHODNUTI_LOG, návody, STAV; bez `src/`, `netlify/` a nástrojů kola) smí vlákno projektu sloučit do integrace samo, bez ptaní, a jen to ohlásí. Změny kódu dál podle CLAUDE.md (revize, kolo, koordinace). | integrace, vlákna Claude Code Projects |
 | 8. 12. 2026 | Krycí list odeslané (zamčené) varianty smí jít upravit a uložit — záměr; podmínky nabídky jsou zmrazené při odeslání, dotisk se nemění (K-SV20-I2). | krycí list, #880 |
 | 8. 12. 2026 | Kapitola VI. ZÁRUKA v nabídce OCK nejde vypustit vymazáním pole záruky v krycím listu — smazané pole se předvyplní z Firmy (60 měsíců), záruka se tiskne vždy; vypustí ji jen mezera v poli. Kód se nemění, upraven návod (K-SV20-I1). | CN v20, #880, NZ #869, krycí list |

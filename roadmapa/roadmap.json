@@ -11016,7 +11016,7 @@
       ],
       "typ": "davka",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
@@ -11029,8 +11029,11 @@
           "proc": "navazuje na zefektivnění programu"
         }
       ],
-      "cekaNa": "koordinace: dávka běží → revize → integrace → test",
-      "bezi": "8. 12. 2026: spuštěna (dřív sezení ZT), převzata vláknem „Dokončit zrychlení testů“ v projektu"
+      "kde": "nastroje/testovaci_kolo.sh, spust_testy.sh, .github/workflows/testy.yml, overit_xss.mjs, overit_kryci_po_tisku.mjs, netlify/test_prava_*.mjs, netlify/pomoc_prava.mjs, netlify/test_zalohy_objem*.mjs, netlify/mutace.mjs, nastroje/mutace_mapa.json, src/test_k70n1_rozdil_main.js",
+      "vetev": "claude/project-thread-f974il",
+      "testy": "nastroje/test_kolo_hodiny.sh (před ZT 7 FAIL), matice práv 1 091 = 1 091 kontrol, overit_xss 402 = 402, k70n1 5 OK místo přeskočení",
+      "pozn": "Svěřená rozhodnutí ZT-1 až ZT-9. Týdenní cron hodin v Actions jen návrh (rozhodne J. V.). Verzi přidělí koordinace. Rozpracováno sezením na claude/zt-zrychleni-testu, dokončeno v claude/project-thread-f974il. Revize 8. 12.: ke sloučení s podmínkami N1, N3 (zapracováno).",
+      "verze": "v9.12.1"
     },
     {
       "id": "880",
@@ -11054,14 +11057,38 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "XS",
       "dopadCena": "ne",
       "kolo": 77,
       "nazev": "Pevná sada porovnání nemá zakázku s popiskem úvodní fotky — seznam ocekavane_main_2026-12-06.txt nepokrývá RYCHLOU #863",
       "proc": "Kolo 77: #863 se na ostrých datech projevil u 3 neodeslaných variant (SoD a popis v náhledu), porovnání sestavení ho nevidí.",
-      "cekaNa": "koordinace: přibalit k nejbližší dávce testů (např. ZT #879) — fixtura s popiskem + pravidlo sod,sod-en,sod-de,nahled-np-*/popis"
+      "kde": "nastroje/porovnani_sada.js (případy l2:popisek-fotky, l2:foto-bez-popisku), podklady/porovnani/ocekavane_main_2026-12-06.txt, podklady/POROVNANI_SESTAVENI.md",
+      "vetev": "claude/project-thread-f974il",
+      "testy": "porovnej_sestaveni.sh 60359bd5~1 × 60359bd5 (před/po #863): nový případ l2:popisek-fotky NEOČEKÁVANÝ ROZDÍL v nahled-np-cz/en/popis, sod, sod-en, sod-de, sod-proj; s pravidlem v seznamu = očekávaný; bez popisku shoda",
+      "verze": "v9.12.1",
+      "pozn": "Přibaleno k dávce ZT #879; verzi přidělí koordinace."
+    },
+    {
+      "id": "884",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Porovnání sestavení nevidí popisek úvodní fotky (#863) ve Wordu nabídky OCK/PROJ ani v online náhledu Wordu",
+      "proc": "Revize ZT (N4, 8. 12. 2026): případy l2:* z #881 zachytí #863 jen v SoD a v náhledu podkladů. porovnani_sada.js bere Word nabídky ze symbolů zkušební šablony bez odstavceTextNahrad a online náhled (nwBloky) skládá s foto:'' — nahrazení nadpisu se tak do otisku nedostane.",
+      "kde": "nastroje/porovnani_sada.js (Word nabídky CZ/EN/DE, PROJ, nahled-cz/en)",
+      "zavisi": [
+        {
+          "id": "881",
+          "typ": "doporuceno",
+          "proc": "navazuje na případy l2:* v pevné sadě"
+        }
+      ],
+      "cekaNa": "koordinace: přibalit k nejbližší dávce testů"
     },
     {
       "id": "882",

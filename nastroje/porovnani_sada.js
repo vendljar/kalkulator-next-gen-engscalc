@@ -581,6 +581,22 @@ async function otisky(src, volby) {
     if (se) v.zamek.zpracovatel = { email: 'puvodni.obchodnik@priklad.cz', jmeno: 'Petr Původní', titul: 'Ing.', funkce: 'Obchodní technik', telefon: '212 300 111' };
     out[jm + ':m2'] = await scenar(zak, v, J, jm + ':m2');
   }
+  /* RYCHLÁ #863 (L2) — #881 K77-I1: popisek úvodní fotky nahradí nadpis „Pohled
+   * na objekt z ulice:“ (Word nabídky OCK i PROJ, online náhled, náhled podkladů).
+   * Bez zakázky s fotkou a popiskem pevná sada změnu nevidí. Druhý případ =
+   * fotka bez popisku (nadpis zůstává). Fotka 1×1 px PNG jako src/test_l2_popisek_fotky.js. */
+  const FOTO_L2 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
+  for (const [jm, popis, popisProj] of [['l2:popisek-fotky', 'Letecký pohled na zkušební objekt', 'Dvorní fasáda, stávající stav'], ['l2:foto-bez-popisku', '', '']]) {
+    const zak = nova('2026-OPR-CN-9863', 'Porovnání sestavení ' + jm);
+    zak.projHlavicka = Object.assign({}, zak.projHlavicka, { cislo: '2026 - OVP - CN - 9863' });
+    Object.assign(zak, { uvodniFoto: FOTO_L2, uvodniFotoPopis: popis, uvodniFotoProj: FOTO_L2, uvodniFotoProjPopis: popisProj });
+    const v = zak.varianty[0];
+    Object.assign(v.data.ock.zadani, ZAD);
+    v.data.ock.fixes = true;
+    v.data.cenik = cenikZ(false);
+    v.data.proj.cenik = ZC.zkusebniCenikProj();
+    out[jm + ':m2'] = await scenar(zak, v, J, jm + ':m2');
+  }
   /* PROJ (#683, D8): výchozí, sleva 100 %, vyřazená studie, prodaná s lhůtami */
   const PROJS = [
     ['proj:vychozi', () => {}],
@@ -731,7 +747,7 @@ function rozdilyPripadu(a, b) {
 
 function skupinaPripadu(jm) {
   const p = jm.split(':')[0];
-  return { fixtura: 'fixtury', scenar: 'scénáře #560 + můstky', k29: 'K29-N1 / #451', k36: 'K36-N2 / #550', k50: 'K50-N1', k58: 'K58-I2 / MD N5', bo: 'BO #837 bez opláštění', k40: 'K40-N1 / #614', lak: 'LAK #666', vs: 'víc šachet #648', dotisk: 'dotisk #665', proj: 'PROJ #683 / D8', vz: 'víc zákazníků #673/#674', ukazka: 'ukázkové zakázky', fuzz: 'fuzz (semínko)' }[p] || p;
+  return { fixtura: 'fixtury', scenar: 'scénáře #560 + můstky', k29: 'K29-N1 / #451', k36: 'K36-N2 / #550', k50: 'K50-N1', k58: 'K58-I2 / MD N5', bo: 'BO #837 bez opláštění', k40: 'K40-N1 / #614', lak: 'LAK #666', vs: 'víc šachet #648', dotisk: 'dotisk #665', l2: 'popisek fotky #863', proj: 'PROJ #683 / D8', vz: 'víc zákazníků #673/#674', ukazka: 'ukázkové zakázky', fuzz: 'fuzz (semínko)' }[p] || p;
 }
 
 function porovnej(A, B, volby) {

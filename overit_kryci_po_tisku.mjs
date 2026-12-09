@@ -28,7 +28,11 @@ await p.waitForTimeout(700);
 
 const ok = (co, podm, info) => { console.log((podm ? '  ✓ ' : '  ✗ ') + co + (podm || info === undefined ? '' : '  ' + JSON.stringify(info))); chyby.push(podm); };
 const modal = () => p.locator('#dlg').isVisible().catch(() => false);
-const modalText = () => p.locator('#dlg .dlg-text').innerText().catch(() => '');
+/* ZT (8. 12. 2026): text dialogu se čte přímo, bez čekání. Dřív
+ * locator.innerText() bez dialogu čekal výchozích 30 s, než se vzdal (text se
+ * počítá i jako podrobnost u kontroly „bez dialogu" — 4× 30 s = 2 min běhu).
+ * Výsledek je stejný: bez dialogu prázdný text. */
+const modalText = () => p.evaluate(() => { const el = document.querySelector('#dlg .dlg-text'); return el ? el.innerText : ''; }).catch(() => '');
 /* „Nechat beze změny" u potvrzení, jediné tlačítko u hlášky. */
 const zavri = async () => { if (await modal()) {
   const ne = p.locator('#dlg [data-dlg="ne"]');

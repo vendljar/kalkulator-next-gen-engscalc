@@ -95,7 +95,7 @@
    "verze": "v8.12.1",
    "kolo": "77",
    "stav": "opraveno v testu (v8.12.1), v main ne",
-   "cekaNa": "dávka: ověření na testu (odkaz ?zakazka=); pak J. V.: pokyn k main"
+   "cekaNa": "J. V.: pokyn k main (ověřeno na testu 8. 12.)"
   }
  ],
  "ceka_na_jv": [
@@ -194,14 +194,32 @@
    "typ": "davka",
    "nazev": "Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md)",
    "cekaNa": "schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2); den spuštění: C3–C4, C5 zrušit nebo nahradit podmínku 432 v automatizaci „Vygenerovat nabídku“, C6–C9 (kouřová…"
+  },
+  {
+   "id": "878",
+   "typ": "nalez",
+   "nazev": "Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže…",
+   "alias": [
+    "K77-N1"
+   ],
+   "verze": "v8.12.1",
+   "cekaNa": "pokyn k main (ověřeno na testu 8. 12.)"
+  },
+  {
+   "id": "885",
+   "typ": "ukol",
+   "nazev": "Změněnou kontaktní osobu zákazníka dealu (např. Schindler) přidat z kalkulátoru do Pipedrive — náhled a potvrzení",
+   "alias": [
+    "KO885"
+   ],
+   "cekaNa": "rozhodnutí karet; dávka až po sloučení #849"
   }
  ],
  "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 28,
+  "J. V.": 30,
   "kolega": 4,
-  "koordinace": 6,
-  "dávka": 1
+  "koordinace": 5
  },
  "nehotovych": 39
 }
