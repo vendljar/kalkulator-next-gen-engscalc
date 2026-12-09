@@ -11315,6 +11315,23 @@
       "vetev": "claude/project-thread-cb4vbe",
       "verze": "v9.12.7",
       "pozn": "Sloučeno do integrace a test 9. 12. 2026 (pokyn J. V. na kartě). Kolo: mutace změněných 19/19 + 3/3, porovnání SHODA 403/403. Do main s ostatními na pokyn J. V."
+    },
+    {
+      "id": "895",
+      "alias": [
+        "PDR1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Zakázka bez čísla OPR / OVP nezapisuje do Pipedrive nic — náhled ukáže obě strany jen pro informaci",
+      "proc": "J. V. 9. 12. 2026: v náhledu zápisu u zakázky bez čísla „OCK × PROJ — zapíše se hodnota OCK“; do dealu projekce nepatří data OCK a naopak (deal = jedna řada, #850).",
+      "pozn": "J. V. 9. 12. zvolil na kartě „Bez čísla nezapisovat nic“. Zakázka s číslem beze změny (OPR → jen OCK, OVP → jen PROJ). pd_prevod.mjs pdZamyslenyZapis zastaví zápis při obou stranách; odeslání (pd_odeslani) i Prodáno pak 409.",
+      "verze": "v9.12.8",
+      "bezi": "9. 12. 2026: kolo dávky ZELENÁ ČÁST — sady 632/0, prohlížeč 111/0 (5 přeskočeno, podklady), mutace změněných souborů jádro 15/15 a server 115/115, porovnání proti testu SHODA 403/403 (nad integrací v9.12.3); po dorovnání s v9.12.7 cílené sady a porovnání. Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě)."
     }
   ],
   "meta": {

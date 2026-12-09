@@ -8,6 +8,18 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.8 — #895 PDR1 — zakázka bez čísla OPR / OVP nezapisuje do Pipedrive nic, větev claude/project-thread-426u0o
+
+Rozhodnutí J. V. 9. 12. 2026 na kartě („bez čísla nezapisovat nic“). Cena ani text dokumentů se nemění. Kolo dávky
+nad integrací v9.12.3 ZELENÁ ČÁST (sady 632/0, prohlížeč 111/0, mutace změněných souborů jádro 15/15 a server
+115/115, porovnání proti testu SHODA 403/403); po dorovnání s v9.12.7 cílené sady a porovnání znovu. Sloučeno do
+integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Pipedrive**: deal patří vždy jen k jedné řadě (OPR = realizace OCK, OVP = projekce PROJ). Zakázka s číslem
+  zapisuje dál jen svou stranu. Zakázka bez čísla dřív zapsala směs obou stran a u rozdílu vyhrála OCK („zapíše se
+  hodnota OCK“) — teď náhled hlásí „Zápis by se neprovedl“ a hodnoty ukáže jen pro informaci, odeslání nabídky
+  i Prodáno zápis zastaví (409). Testy `test_pd_nanecisto.mjs` (před opravou 5 FAIL) a `test_pd3_832_833.mjs`
+  (před opravou 2 FAIL — zápis do dealu bez CN prošel), mutace [PDR1] 3.
+
 ## v9.12.7 — #898 ZL2 — „Načíst existující zakázku“ i v pruhu odeslané nabídky; modré jen „Založit novou zakázku“, větev claude/project-thread-cb4vbe
 
 Zadání J. V. 9. 12. 2026 (karty ve vlákně). Jen obrazovka a příručka, cena ani dokument se nemění. Kolo dávky nad
