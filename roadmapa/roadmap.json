@@ -11348,6 +11348,23 @@
       "pozn": "J. V. 9. 12. zvolil na kartě „Bez čísla nezapisovat nic“. Zakázka s číslem beze změny (OPR → jen OCK, OVP → jen PROJ). pd_prevod.mjs pdZamyslenyZapis zastaví zápis při obou stranách; odeslání (pd_odeslani) i Prodáno pak 409.",
       "verze": "v9.12.8",
       "bezi": "9. 12. 2026: kolo dávky ZELENÁ ČÁST — sady 632/0, prohlížeč 111/0 (5 přeskočeno, podklady), mutace změněných souborů jádro 15/15 a server 115/115, porovnání proti testu SHODA 403/403 (nad integrací v9.12.3); po dorovnání s v9.12.7 cílené sady a porovnání. Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě)."
+    },
+    {
+      "id": "894",
+      "alias": [
+        "UA1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Tlačítko „Úkoly“ s počtem v horní liště administrátora — schválení slev a výjimek, připomínky, Pipedrive – nepřeneseno, zálohy",
+      "proc": "J. V. 9. 12. 2026: informativní ikona s počtem úkolů, které na administrátora čekají na schválení nebo zpracování. Zvolil variantu A (tlačítko za jménem, sloučí Připomínky a PN).",
+      "kde": "src/ukoly_admin.js, src/ui/ukoly_ui.js, src/ui/online_ui.js (renderOnlineLista)",
+      "pozn": "Návrh podklady/navrhy/NAVRH_894_UKOLY_ADMIN_2026-12-09.md. Větev claude/project-thread-48zavy. Kopie na Disk zůstává i v liště (kopii smí prohlížeč pustit jen z kliku). v9.12.10 v integraci a test (pokyn J. V. 9. 12. na kartě); do main s ostatními.",
+      "verze": "v9.12.10"
     }
   ],
   "meta": {

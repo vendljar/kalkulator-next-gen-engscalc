@@ -241,7 +241,10 @@ const JADRA = ['engine.js', 'engine_proj.js', 'zaokrouhleni.js', 'marze.js', 'sa
   'pd_neprenes.js',
   /* ui/pn_ui.js a ui/odeslani_pd_ui.js (PN2 #870, 4. 12. 2026): volba O5, okno po chybě
    * zápisu, seznam a role Dohrát / Zrušit, značka v Přehledu, „Nezapisovat“. Hlídá src/test_pn_ui.js. */
-  'ui/pn_ui.js', 'ui/odeslani_pd_ui.js'];
+  'ui/pn_ui.js', 'ui/odeslani_pd_ui.js',
+  /* ukoly_admin.js a ui/ukoly_ui.js (#894 UA1, 9. 12. 2026): úkoly administrátora v liště —
+   * co se počítá, barva odznaku, kdo tlačítko vidí, prokliky. Hlídá src/test_ukoly_admin.js. */
+  'ukoly_admin.js', 'ui/ukoly_ui.js'];
 /* Filtr = první argument, který není přepínač ani hodnota `--cast` / `--od`
  * (stejně jako netlify/mutace.mjs; výběr části běhu P2, 23. 10. 2026 —
  * nastroje/mutace_cast.mjs). */
@@ -337,6 +340,8 @@ const PRIORITA = [
   'test_pn_neprenes.js',
   /* PN2 #870 (4. 12. 2026) — rozhraní „Pipedrive – nepřeneseno“ (rychlá sada) */
   'test_pn_ui.js',
+  /* #894 UA1 (9. 12. 2026) — úkoly administrátora v liště (rychlá sada) */
+  'test_ukoly_admin.js',
   /* #849 (8. 12. 2026): karta „Zákazník v Pipedrive“ — náhled, potvrzení, escapování. */
   'test_849_zakaznik_ui.js',
 ];
@@ -7959,6 +7964,66 @@ const MUTACE = [
     hledej: "pozn: deal ? PN_ZRUSENO_PREPOJENO : PN_ZRUSENO_BEZ_DEALU",
     nahrad: "pozn: PN_ZRUSENO_PREPOJENO",
     proc: "zrušení vazby by se v záznamu jevilo jako přepojení (N7)", sady: ["test_pn_neprenes.js"] },
+  { nazev: "[UA1] schvalování: počítá i rozhodnuté", soubor: "ukoly_admin.js",
+    hledej: "    && ((z.sleva && z.sleva.stav === UKOLY_CEKA) || (z.vyjimka && z.vyjimka.stav === UKOLY_CEKA)))",
+    nahrad: "    && (z.sleva || z.vyjimka))",
+    proc: "v liště by svítily i schválené a zamítnuté žádosti", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] připomínky: počítá přečtené", soubor: "ukoly_admin.js",
+    hledej: "!p.prectenoSpravcem && p.typ !== 'pipedrive')",
+    nahrad: "p.typ !== 'pipedrive')",
+    proc: "přečtené připomínky by se počítaly dál", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] připomínky: zrcadla Pipedrive dvakrát", soubor: "ukoly_admin.js",
+    hledej: "!p.prectenoSpravcem && p.typ !== 'pipedrive')",
+    nahrad: "!p.prectenoSpravcem)",
+    proc: "záznam „Pipedrive – nepřeneseno“ by se počítal dvakrát (zrcadlo i záznam)", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] Pipedrive: smazané zakázky se nepočítají", soubor: "ukoly_admin.js",
+    hledej: "  (Array.isArray(smazane) ? smazane : []).forEach(s => {",
+    nahrad: "  ([]).forEach(s => {",
+    proc: "počet by nesouhlasil se seznamem „Pipedrive – nepřeneseno“", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] odznak: červený i bez schválení", soubor: "ukoly_admin.js",
+    hledej: "  const blokuje = skupiny.some(s => s.blokuje && s.pocet > 0);",
+    nahrad: "  const blokuje = celkem > 0;",
+    proc: "červená by nerozlišila, že obchodník čeká na schválení", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] panel: bez stropu řádků", soubor: "ukoly_admin.js",
+    hledej: "polozky: radky[s.id].slice(0, UKOLY_MAX_RADKU),",
+    nahrad: "polozky: radky[s.id],",
+    proc: "stovka žádostí by panel natáhla přes celou obrazovku", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] lišta: tlačítko i v náhledu cizího pohledu", soubor: "ui/ukoly_ui.js",
+    hledej: "  return !(typeof nahledJakykoli === 'function' && nahledJakykoli());",
+    nahrad: "  return true;",
+    proc: "v náhledu očima obchodníka by svítily úkoly administrátora", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] lišta: tlačítko i vedoucímu", soubor: "ui/ukoly_ui.js",
+    hledej: "  if (typeof jeAdminOnline !== 'function' || !jeAdminOnline()) return false;",
+    nahrad: "",
+    proc: "vedoucí by dostal úkoly administrátora a přišel o svá tlačítka", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] rejstřík s neznámým klíčem se vykreslí", soubor: "ui/ukoly_ui.js",
+    hledej: "    if (cizi.length) { UKOLY.schv = null;",
+    nahrad: "    if (false) { UKOLY.schv = null;",
+    proc: "pole s částkou by se v liště tiše počítalo (pojistka rejstříku)", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] panel: text bez escapování", soubor: "ui/ukoly_ui.js",
+    hledej: "<span class=\"ukoly-popis\">${esc(r.popis)}</span>",
+    nahrad: "<span class=\"ukoly-popis\">${r.popis}</span>",
+    proc: "text připomínky by se vykreslil jako HTML", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] panel: nadpis bez escapování", soubor: "ui/ukoly_ui.js",
+    hledej: "${esc(r.stitek)}</span>${esc(r.nadpis)}</span>",
+    nahrad: "${esc(r.stitek)}</span>${r.nadpis}</span>",
+    proc: "název akce nebo text připomínky by se vykreslil jako HTML", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] proklik slevy neotevře zakázku", soubor: "ui/ukoly_ui.js",
+    hledej: "    if (a.klic && typeof schvOtevriZakazku === 'function') schvOtevriZakazku(a.klic);",
+    nahrad: "    if (false) schvOtevriZakazku(a.klic);",
+    proc: "klik na žádost by skončil na prázdné záložce", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] proklik připomínky nevybere", soubor: "ui/ukoly_ui.js",
+    hledej: "    if (typeof pripSpVyber === 'function') pripSpVyber(a.id);",
+    nahrad: "",
+    proc: "klik na připomínku by otevřel jen seznam", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] kopie na Disk z panelu nespustí", soubor: "ui/ukoly_ui.js",
+    hledej: "if (typeof onlineKopieDiskTed === 'function') onlineKopieDiskTed(); return; }",
+    nahrad: "return; }",
+    proc: "řádek „Denní kopie čeká“ by nic neudělal", sady: ["test_ukoly_admin.js"] },
+  { nazev: "[UA1] odhlášení nechá stav", soubor: "ui/ukoly_ui.js",
+    hledej: "  Object.assign(UKOLY, { schv: null, schvChyba: '', nacita: null, panel: false, obnoveno: '', posledni: null });",
+    nahrad: "",
+    proc: "další přihlášený by viděl žádosti předchozího administrátora", sady: ["test_ukoly_admin.js"] },
   /* #849 (8. 12. 2026): karta „Zákazník v Pipedrive“ (ui/odeslani_pd_ui.js, ui/sod_ui.js). */
   { nazev: "[849] založení bez potvrzení", soubor: "ui/odeslani_pd_ui.js",
     hledej: "    { nadpis: 'Další zákazník v Pipedrive', ano: 'Založit', ne: 'Zpět' })) return;",
