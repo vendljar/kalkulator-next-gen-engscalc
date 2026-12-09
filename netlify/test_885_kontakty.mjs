@@ -203,12 +203,15 @@ test('5 se zaškrtnutím se pole přepíše', z5b.status === 200 && D().dealy.fi
 
 /* ---------- 6) vyhraný deal ---------- */
 const D6 = dealPro(O1, puvodni, 'won');
-const S6 = zakazkaJedna(D6, { ico: ICO, kontakt: 'Nová Vyhraná', hodnoty: { kontaktZakaznikEmail: 'vyhrany885@priklad.cz', kontaktZakaznikTel: '+420 602 000 000' } });
+const S6 = zakazkaJedna(D6, { ico: ICO, kontakt: 'Nová Vyhraná', hodnoty: { kontaktZakaznikEmail: 'vyhrany885@priklad.cz', kontaktZakaznikTel: '+420 602 000 000' },
+  zastupci: { smluvniJmeno: 'Stávající Smluvní', smluvniEmail: 'smluvni885@priklad.cz' } });
 const n6 = await ko(S6, 'nahled', cAutor);
 test('6 vyhraný: hlavní osobu ne, pole „vyhraný“, poznámka', n6.ridici && n6.ridici.vyhrany === true && radek(n6, 'kontakt').hlavni === KO.PD_KO_DUVODY.hlavniVyhrany
   && n6.ridici.poznamka === KO.PD_KO_VETY.vyhrany, n6);
 const z6a = await ko(S6, 'zapis', cAutor, { otisk: n6.otisk, volby: { hlavni: 'kontakt' } });
 test('6 vyhraný + hlavní osoba → 409 volby', z6a.status === 409 && z6a.kod === 'volby', z6a);
+const s6pole = (n6.osoby || []).filter((o) => o.pole);
+test('6 vyhraný: pole kontaktů jen „vyhraný“ (mění je zápis prodeje)', s6pole.length > 0 && s6pole.every((o) => o.pole.stav === 'vyhrany'), s6pole.map((o) => o.pole));
 od = poz().length;
 const z6 = await ko(S6, 'zapis', cAutor, { otisk: n6.otisk });
 test('6 vyhraný: osoba založena a přidána jako účastník, deal bez PATCH', z6.status === 200
