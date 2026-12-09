@@ -3110,7 +3110,7 @@ i autor“ — **schváleno J. V. 7. 12. 2026: autor ZAKÁZKY** (pole `zak.autor
   u zámku typu nabídka), nebo (b) záchrana při prodeji: vítěz = řídící po prodeji jinému zákazníkovi, organizaci dealu
   přepojil server (`pdOrgVitez` „zapsano“, nebo „shoda“ u zákazníka, který není původní `z1`) a deal ji pořád má.
   **Kdo:** administrátor, vedoucí, autor zakázky, kdo nabídku odeslal (zpracovatel zámku), u (b) i kdo prodal.
-  (Širší než B226 — tam jen kdo prodal, autor a administrátor; ke schválení J. V., návrh P11.)
+  (Širší než B226 — tam jen kdo prodal, autor a administrátor; schválil J. V. 9. 12. 2026, P11.)
   **Co:** (a) organizace podle IČO zákazníka (jedna ověřená → použije, žádná → založí z ARES, při výpadku ARES
   z hlavičky zákazníka; víc → nezaloží se NIC, ani osoby; bez platného IČO se organizace nezakládá a osoby vzniknou
   bez ní; účet bez pole IČ = nic); (b) organizace se nezakládá (= organizace dealu). Osoby krycího listu zákazníka
