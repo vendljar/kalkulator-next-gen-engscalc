@@ -9,8 +9,8 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 | větev | commit | verze | poznámka |
 |---|---|---|---|
 | `main` | 6dd182f | v7.12.2 | ostrý web; nasazeno 8. 12. (J. V.); tag v7.12.2 + release vydány 8. 12.; PIPEDRIVE_ZAPIS vypnutý |
-| `test` | (viz integrace) | v9.12.6 | = integrace; v8.12.1 RYCHLÁ #878 (8. 12.) + v9.12.1 ZT #879/#881 + v9.12.2 UI #887 + v9.12.3 ZK849 #849 + v9.12.6 PD #895 (9. 12., pokyn J. V.); main zůstává v7.12.2 |
-| `claude/integrace-16-10` | (HEAD) | v9.12.6 | = test; `main` je předkem |
+| `test` | (viz integrace) | v9.12.8 | = integrace; v8.12.1 RYCHLÁ #878 (8. 12.) + v9.12.1 ZT #879/#881 + v9.12.2 UI #887 + v9.12.3 ZK849 #849 + v9.12.4 TS #886/#888/#889 + v9.12.5 OP30 #890 + v9.12.6 oprava testu + v9.12.7 ZL2 #898 + v9.12.8 PD #895 (9. 12., pokyn J. V.); main zůstává v7.12.2 |
+| `claude/integrace-16-10` | (HEAD) | v9.12.8 | = test; `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
@@ -28,7 +28,7 @@ Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný art
 - ZK849 #849 další zákazník v Pipedrive = v9.12.3 v integraci a test (9. 12., pokyn J. V. kartou): po odeslání nabídky dalšímu zákazníkovi náhled a po potvrzení založení organizace (IČO) a osob KL v Pipedrive; záchrana v náhledu prodeje. Mez B288 (P11 schváleno 9. 12.), zkouška na testu OK (deal TEST 456). Kolo nad integrací v9.12.1 zelené, porovnání SHODA 403/403. Do main s ostatními na pokyn J. V. Úklid TEST: osoby Pipedrive 2950/2951, zákazník B v TEST-9995. Navazuje #885 KO885.
 - Šablona CN v20 #880 na test (TESTOVÁNÍ 6, `claude/testovani-6`, čeká na souhlas J. V. se zápisem), pak J. V. na main spolu s PROJ v10 a SoD PROJ v5.
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.
-- #895 PDR1 (J. V. 9. 12., cena beze změny): zakázka bez čísla OPR/OVP nezapíše do Pipedrive nic — náhled obě strany jen pro informaci, odeslání i Prodáno 409; s číslem beze změny. v9.12.6 v integraci a test (pokyn J. V. 9. 12. na kartě), kolo ZELENÁ ČÁST, porovnání SHODA. Předávka dávky: větev `claude/project-thread-426u0o`.
+- #895 PDR1 (J. V. 9. 12., cena beze změny): zakázka bez čísla OPR/OVP nezapíše do Pipedrive nic — náhled obě strany jen pro informaci, odeslání i Prodáno 409; s číslem beze změny. v9.12.8 v integraci a test (pokyn J. V. 9. 12. na kartě), kolo ZELENÁ ČÁST, porovnání SHODA. Předávka dávky: větev `claude/project-thread-426u0o`.
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
 - TS #886/#888/#889 (J. V. 9. 12., vlákno „#886 TS“, cena beze změny): #886 seznam po překreslení ukazuje uloženou hodnotu, „— nevyplněno —“ = ruční pomlčka a ruční položka #869 se do takového řádku propíše (karty J. V.); #888 ✕ vlastního řádku na řádku; #889 vlastní řádek na konec kterékoli sekce (Word přes RP_KOTVY, jinak DALŠÍ UJEDNÁNÍ). Revize (Opus 5.5) N1–N6 zapracované, reálná CN v20 CZ/EN/DE/FR ověřena čtením z testu. v9.12.4 v integraci a test (pokyn J. V. 9. 12.), porovnání SHODA 403/403; do main s ostatními.
 
