@@ -8,6 +8,16 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.7 — #898 ZL2 — „Načíst existující zakázku“ i v pruhu odeslané nabídky; modré jen „Založit novou zakázku“, větev claude/project-thread-cb4vbe
+
+Zadání J. V. 9. 12. 2026 (karty ve vlákně). Jen obrazovka a příručka, cena ani dokument se nemění. Kolo dávky nad
+integrací v9.12.1+ (sady 630/1 a prohlížeč 110/1 jen harness smoke.mjs, opraven → 50/0; mutace změněných jádro 19/19,
+server 3/3; porovnání proti testu SHODA 403/403). Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Pruh odeslané nabídky**: za „Klonovat a pokračovat“ a „Založit novou zakázku“ přibylo „Načíst existující zakázku“
+  (táž cesta jako ve žluté liště, #865).
+- **Barvy tlačítek**: v pruhu odeslané nabídky i ve žluté liště rozpracované zakázky je modré jen „Založit novou zakázku“,
+  ostatní tlačítka šedá. Test `src/test_zl2_898_nacti_odeslana.js` (pojistka 4 OK / 5 FAIL před, 9 / 0 po).
+
 ## v9.12.6 — oprava testu před main (Actions Testy #242), větev claude/project-thread-4o4j5k
 
 Jen test, aplikace, cena ani dokumenty beze změny. Pokyn J. V. 9. 12. 2026 na kartě („Ano, sloučit a pustit znovu“).

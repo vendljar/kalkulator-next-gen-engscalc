@@ -11300,7 +11300,7 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "XS",
       "dopadCena": "ne",
@@ -11312,9 +11312,9 @@
       "detail": "Pruh odeslané nabídky (zamekLista): za „Klonovat a pokračovat“ a „Založit novou zakázku“ přibylo „Načíst existující zakázku“ (listaNactiTlacitko → zakNactiUI, táž cesta jako #865). V tomto pruhu je modré (primary) jen „Založit novou zakázku“, Klonovat a Načíst šedé (J. V. 9. 12.: „Modře udělej jen tlačítko založit novou zakázku, zbývající dvě ať jsou šedá“). Totéž ve žluté liště rozpracované zakázky: modré jen Založit novou, Pokračovat a Načíst šedé (karta J. V. „Ano, i ve žluté liště“). Žlutá lišta (i cizí zakázka) ho už měla; modrý pruh Odemknout k úpravám ho nedostává (není v něm Založit novou). Příručka: kap. 8 a slovníček.",
       "kde": "src/ui/zamek_ui.js (zamekLista), manual/obsah.json",
       "hotovoKdyz": "src/test_zl2_898_nacti_odeslana.js (pojistka 4 OK / 5 FAIL před, 9 / 0 po); kolo dávky zelené.",
-      "cekaNa": "koordinace: kolo dávky, revize a sloučení do integrace; do test na pokyn J. V.",
-      "bezi": "9. 12. 2026: vlákno #898 ZL2",
-      "vetev": "claude/project-thread-cb4vbe"
+      "vetev": "claude/project-thread-cb4vbe",
+      "verze": "v9.12.7",
+      "pozn": "Sloučeno do integrace a test 9. 12. 2026 (pokyn J. V. na kartě). Kolo: mutace změněných 19/19 + 3/3, porovnání SHODA 403/403. Do main s ostatními na pokyn J. V."
     }
   ],
   "meta": {
