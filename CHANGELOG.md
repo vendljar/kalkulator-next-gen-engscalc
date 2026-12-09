@@ -8,6 +8,31 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.1 — ZT #879 + #881 — zrychlení testů bez ztráty pokrytí, větev claude/project-thread-f974il (dřív claude/zt-zrychleni-testu)
+
+Jen testy a nástroje kola (rozhodnutí J. V. 7. 12. 2026, návrh Fable 3 `podklady/revize/NAVRH_REDUKCE_TESTU.md`).
+Aplikace, cena, text dokumentů ani data se nemění. Žádný test se nemaže. Revize (Opus 5.5) ke sloučení s podmínkami N1, N3 —
+zapracováno; kolo zelené (sady 629/0, prohlížeč 110/0, statické 16/16, porovnání SHODA 403/403). Sloučeno do integrace a test (pokyn J. V. 9. 12.).
+- **Hodiny +400 dní jen před main a týdně**: kolo dávky (`--bez-mutaci`) je vynechá, `--hodiny` je zapne; v Actions
+  job hodiny jen na `main`/`test`, při `schedule` a ruční volbou (týdenní cron rozhodne J. V.). Test
+  `nastroje/test_kolo_hodiny.sh` v kroku `staticke`.
+- **Prohlížeč**: `overit_xss.mjs` pouští pokusy souběžně (402 = 402 kontrol, 6:19 → 2:19), `overit_kryci_po_tisku.mjs`
+  bez 30s čekání (2:43 → 13 s).
+- **Matice práv po částech**: `netlify/test_prava.mjs` → 7 částí `test_prava_*.mjs` + `pomoc_prava.mjs`
+  (1 091 = 1 091 kontrol). Všech 214 mutací, které chytala, chytají části (jednu díru — ceník z oddílu #181 před B56 —
+  si část data připraví sama); mapa chycení obnovena, bez mapy a bez `sady` 230 → 19.
+- **Objemové sady**: rychlá `test_zalohy_objem_rychly.mjs` (~9 s) před plnou v mutacích; objemové sady se v hodinách
+  nepouštějí.
+- **Souběh sad**: `spust_testy.sh` pouští sady Node a serveru výchozí po počtu jader (nejvýš 4), výsledky v původním
+  pořadí; 3 běhy shodné s během za sebou, 9:33 → 4:14. `KNG_SOUBEH=1` = postaru.
+- `src/test_k70n1_rozdil_main.js` čte slovník main z uložené kopie — běží i v mělkém klonu (dřív přeskočen).
+- `netlify/mutace.mjs`: `KNG_MUTACE_NAZVY=<soubor>` pro cílené ověření vybraných mutací.
+- **Podmínky revize**: pozitivní kontrola v souběhu `overit_xss.mjs` (403 kontrol), test padající sady v souběhu (3e),
+  hodiny před main výslovně v postupu (CLAUDE.md, skill); nový úkol #884 (porovnání nevidí #863 ve Wordu nabídky).
+- **#881 (K77-I1)**: pevná sada porovnání sestavení má zakázku s úvodní fotkou s popiskem a bez něj (`l2:*`), takže
+  vidí změnu RYCHLÉ #863; pravidlo do `ocekavane_main_2026-12-06.txt`.
+- Svěřená rozhodnutí ZT-1 až ZT-9 (`podklady/SVERENA_ROZHODNUTI.md`).
+
 ## v8.12.1 — RYCHLÁ #878 K77-N1 — zakázka otevřená odkazem ?zakazka= se přepočítávala ceníkem ze sestavení, větev claude/project-thread-67ko5l
 
 Rychlá cesta vady ceny (kolo 77, vysoká vážnost; vada existovala už ve v2.12.5). Ceník, sazby ani text dokumentů se nemění.

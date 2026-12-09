@@ -127,8 +127,9 @@ const M = require(MODUL);
     const nastaveniDrive = radky.findIndex(r => /process\.env\.ADMIN_EMAIL\s*=/.test(r)) < radky.findIndex(r => /^import\s/.test(r));
     if (!(prostredi >= 0 && prostredi < prvniServer) && nastaveniDrive) spatne.push(f);
   }
-  /* test_prava.mjs nastavuje ADMIN_EMAIL záměrně až uprostřed (zkouší i stav bez něj). */
-  const nalez = spatne.filter(f => f !== 'netlify/test_prava.mjs');
+  /* Matice oprávnění nastavuje ADMIN_EMAIL záměrně až uprostřed (zkouší i stav bez něj) —
+   * od ZT (8. 12. 2026) v části netlify/test_prava_data.mjs (dřív test_prava.mjs). */
+  const nalez = spatne.filter(f => f !== 'netlify/test_prava_data.mjs');
   test('#638: ADMIN_EMAIL se nastaví dřív, než sdilene.mjs naimportuje (harness_prostredi.mjs první)', nalez.length === 0, nalez);
   {
     const env = Object.assign({}, process.env); delete env.ADMIN_EMAIL;
