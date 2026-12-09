@@ -192,6 +192,36 @@ ok('Z1: zmrazená pole krycího listu PROJ jsou označená (🔒, neaktivní)',
 ok('Z1: poznámka říká, co je po odeslání zmrazené',
   await p.evaluate(() => /zmrazená \(🔒/.test((document.querySelector('.kl-zamek-pozn') || {}).textContent || '')));
 
+/* KK896 (#896, J. V. 9. 12. 2026): kontakt zákazníka (jméno, telefon, e-mail)
+ * jde změnit i v chvíli, kdy zámek nabídky ještě neleží na serveru (K7-K2 jinak
+ * zmrazí celý krycí list). Firma a IČO zůstávají do uložení zmrazené. */
+console.log('— KK896: kontakt před uložením zámku —');
+await p.evaluate(([c, cp]) => {
+  Object.assign(DEFAULT_CENIK, c); delete DEFAULT_CENIK.prazdny;
+  ZAK = novaZakazka(); ZAK.cislo = '2026 - OPR - CN - 9953'; ZAK.nazevAkce = 'Ukázková akce KK896'; ZAK.autor = 'autor.kryci@priklad.cz';
+  syncVarianta();
+  const v = aktivniVarianta(ZAK);
+  zamkniVariantu(v, { typ: 'nabidkaTisk', snimek: zamekSnimekSpocti(v) });
+  ONLINE_STAV.ja = { email: 'autor.kryci@priklad.cz', role: 'Obchodník' };
+  ONLINE_STAV.posledni = '';
+  window.__kk896Mozne = window.onlineMozne; window.onlineMozne = () => true;
+  ZAMEK_SNIMEK_NEULOZENY.add(v.id);
+  prepniTab('kryci'); render();
+}, [ZC.zkusebniCenik(), ZC.zkusebniCenikProj()]);
+ok('KK896: zámek čeká na server', await p.evaluate(() => zamekSnimekCekaNaServer(aktivniVarianta(ZAK))));
+await p.evaluate(() => { klSet('kontaktZakaznikTel', '+420 000 000 133'); klSet('kontaktZakaznikEmail', 'kontakt.kk896@priklad.cz'); });
+await p.waitForTimeout(300);
+s = await stav();
+ok('KK896: telefon a e-mail kontaktu se zapsaly bez dialogu',
+  s.kl.kontaktZakaznikTel === '+420 000 000 133' && s.kl.kontaktZakaznikEmail === 'kontakt.kk896@priklad.cz' && !(await modal()), [s.kl, await modalText()]);
+await zavri();
+const kk = await p.evaluate(() => { render(); const radky = [...document.querySelectorAll('.kl-row')];
+  const r = t => radky.find(x => (x.querySelector('.lbl') || {}).textContent && x.querySelector('.lbl').textContent.trim().startsWith(t));
+  const zmr = t => { const x = r(t); return x ? x.classList.contains('kl-zmrazeno') : null; };
+  return { jmeno: zmr('Jméno a příjmení kontaktu'), tel: zmr('Telefon na zákazníka'), email: zmr('E-mail na zákazníka'), firma: zmr('Zákazník (smluvní partner)'), ico: zmr('IČO') }; });
+ok('KK896: kontakt v krycím listu není označený 🔒, firma a IČO ano', kk.jmeno === false && kk.tel === false && kk.email === false && kk.firma === true && kk.ico === true, kk);
+await p.evaluate(() => { window.onlineMozne = window.__kk896Mozne; ZAMEK_SNIMEK_NEULOZENY.clear(); });
+
 /* Z1-4 (J. V. 22. 10. 2026): tisk nabídky zakázku hned uloží — jen online
  * a přihlášeně; ze souboru z disku beze změny (žádný zápis, žádný fetch). */
 console.log('— Z1-4: tisk = hned uložit —');

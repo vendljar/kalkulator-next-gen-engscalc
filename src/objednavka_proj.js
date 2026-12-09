@@ -67,6 +67,17 @@ function objednavkaProjOznaceni(k) {
   return (z && z[k]) || k;
 }
 
+/* #897 OBJP (J. V. 9. 12. 2026): sloupec Označení v tisku zrušen, zkratka stojí
+ * v nadpisu činnosti jako u DPZ a IČ („ZA – ZAMĚŘENÍ"). Nadpis, který zkratku
+ * už nese („ST – STUDIE", „DPZ – …"), ani činnost bez zkratky (Projednání,
+ * Kolaudace, Geodet) se nemění. */
+function objednavkaProjNazevTisk(k, nazev) {
+  const n = String(nazev == null ? '' : nazev);
+  const z = objednavkaProjOznaceni(k);
+  if (!/^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]{2,4}$/.test(z) || /^\S{1,4} – /.test(n)) return n;
+  return z + ' – ' + n;
+}
+
 /* Rozsah prací činnosti z bloků nabídky (už odfiltrovaných podle rozsahu,
  * položek a znění odeslané nabídky). Blok rozsahu/seznamu se k činnosti
  * přiřadí podle nadpisu v NABIDKA_PROJ_DEF; společný blok STUDIE se dělí
@@ -140,7 +151,8 @@ function objednavkaProjData(zak, varianta, moznosti) {
     if (b && (b.cestovne || []).length) popis.push(b.cestovne.join(' '));
     if (b && b.hvezdicka) popis.push('*) ' + b.hvezdicka);
     const x = sDph(cena);
-    return { c: i + 1, sekce: k, oznaceni: objednavkaProjOznaceni(k), nazev: sek ? sek.nazev : k, popis,
+    const nazev = sek ? sek.nazev : k;
+    return { c: i + 1, sekce: k, oznaceni: objednavkaProjOznaceni(k), nazev, nazevTisk: objednavkaProjNazevTisk(k, nazev), popis,
       mnozstvi: 1, mj: 'kpl', cenaJedn: cena, cenaCelkem: cena, celkemBezDph: cena, dphPct: s.dphPct, dph: x.dphKc, celkemSDph: x.sDph };
   });
   const sleva = s.slevaKc ? (() => { const x = sDph(-s.slevaKc);
@@ -245,56 +257,64 @@ function objednavkaProjStranaRadky(s, misto) {
   if (misto) r.push('Místo určení: ' + misto);
   return r;
 }
-function objednavkaProjMisto(o) { return [o.akce.nazev, o.akce.adresa].filter(x => x && x !== '…').join(', '); }
+/* #897 OBJP (J. V. 9. 12. 2026): místo určení = jen adresa stavby; název akce
+ * (často výčet činností, „Zaměření, Projekční a inženýrské činnosti“) se netiskne. */
+function objednavkaProjMisto(o) { return [o.akce.adresa].filter(x => x && x !== '…').join(', '); }
 /* Tělo dokumentu (XML) — tytéž údaje a pořadí jako tiskový náhled. */
 function objednavkaProjDocxTelo(o) {
   const kc = o.texty.kc;
   const B = (t, x) => objDocxOdst(t, Object.assign({ b: true }, x || {}));
-  const blok = (nadpis, r) => B(nadpis, { sz: 14, color: '6B7686' }) + B(r[0]) + r.slice(1).map(x => objDocxOdst(x)).join('') + objDocxOdst('', { after: 100 });
+  const blok = (nadpis, r) => B(nadpis, { sz: 14, color: '6B7686' }) + B(r[0]) + r.slice(1).map(x => objDocxOdst(x)).join('') + objDocxOdst('', { after: 300 });
   /* Hlavička: vlevo dodavatel a pod ním objednatel; vpravo název, číslo dokladu, zakázka. */
   const vlevo = blok('Dodavatel', objednavkaProjStranaRadky(o.dodavatel))
     + blok('Místo určení / Objednatel', objednavkaProjStranaRadky(o.objednatel, objednavkaProjMisto(o)));
   const vpravo = B(o.nazev, { sz: 28, vpravo: true }) + B('Číslo dokladu: ' + o.cislo, { vpravo: true, sz: 18 })
     + (o.cisloZakazky ? objDocxOdst('Zakázka: ' + o.cisloZakazky, { vpravo: true, sz: 18 }) : '');
   let body = objDocxTabulka([5600, 4038], '<w:tr>' + objDocxBunka(vlevo, 5600) + objDocxBunka(vpravo, 4038) + '</w:tr>', false);
-  body += objDocxOdst('Datum případu: ' + o.datumVystaveni, { sz: 18, after: 100 });
+  body += objDocxOdst('', { after: 200 });   // #897: vzdušnější odstup jako náhled
+  body += objDocxOdst('Datum případu: ' + o.datumVystaveni, { sz: 18, after: 360 });
   /* D3-N1 (19. 11. 2026): jako náhled a vzor účetního systému — řádek
    * Č. · Označení · popis dodávky přes celou šířku (gridSpan 7), pod ním
    * řádek čísel (Množ. · MJ · J. cena · C. cena · celkem bez DPH · DPH % ·
    * celkem s DPH). Popis drží s řádkem čísel (keepNext), řádek čísel se
    * nedělí (cantSplit), záhlaví se opakuje na další straně (tblHeader). */
-  const W = [330, 620, 800, 500, 1400, 1400, 1500, 700, 2388];
-  const SPAN = W.length - 2, wPopis = W.slice(2).reduce((a, b) => a + b, 0);
-  const S = OBJ_PROJ_SLOUPCE;
+  /* #897 OBJP (J. V. 9. 12. 2026): bez sloupce Označení — zkratka je v nadpisu
+   * činnosti (nazevTisk), popis stojí hned vedle čísla položky. */
+  /* #897: bez „C. cena bez DPH“; číselné sloupce sevřené vpravo, 2. sloupec je mezera pod popisem. */
+  const W = [450, 3000, 650, 550, 1450, 1450, 650, 1438];
+  const SPAN = W.length - 1, wPopis = W.slice(1).reduce((a, b) => a + b, 0);
+  const S = OBJ_PROJ_SLOUPCE.filter(t => t !== 'Označení' && t !== 'C. cena bez DPH');
   const H = (t, i) => objDocxBunka(B(t, { sz: 14, color: 'FFFFFF', vpravo: i >= 2 }), W[i], { fill: '2B3850' });
   const trPr = x => '<w:trPr>' + x + '</w:trPr>';
-  let tr = '<w:tr>' + trPr('<w:tblHeader/><w:cantSplit/>') + H(S[0], 0) + H(S[1], 1)
-    + objDocxBunka(B(S[2], { sz: 14, color: 'FFFFFF' }), wPopis, { span: SPAN, fill: '2B3850' }) + '</w:tr>'
-    + '<w:tr>' + trPr('<w:tblHeader/><w:cantSplit/>') + H('', 0) + H('', 1) + S.slice(3).map((t, i) => H(t, i + 2)).join('') + '</w:tr>';
+  let tr = '<w:tr>' + trPr('<w:tblHeader/><w:cantSplit/>') + H(S[0], 0)
+    + objDocxBunka(B(S[1], { sz: 14, color: 'FFFFFF' }), wPopis, { span: SPAN, fill: '2B3850' }) + '</w:tr>'
+    + '<w:tr>' + trPr('<w:tblHeader/><w:cantSplit/>') + H('', 0) + H('', 1) + S.slice(2).map((t, i) => H(t, i + 2)).join('') + '</w:tr>';
   const radek = (bunky, pr) => '<w:tr>' + (pr ? trPr(pr) : '') + bunky.map((c, i) => objDocxBunka(c, W[i])).join('') + '</w:tr>';
   const V = t => objDocxOdst(t, { vpravo: true });
   const drz = t => objDocxOdst(t, { keep: true });
-  o.radky.forEach(x => {
-    tr += '<w:tr>' + objDocxBunka(drz(String(x.c)), W[0]) + objDocxBunka(drz(x.oznaceni), W[1])
-      + objDocxBunka(B(x.nazev, { keep: true }) + (x.popis.length ? objDocxOdst(x.popis.join('\n'), { sz: 14, keep: true }) : ''), wPopis, { span: SPAN }) + '</w:tr>';
-    tr += radek([objDocxOdst(''), objDocxOdst(''), V(String(x.mnozstvi)), V(x.mj), V(kc(x.cenaJedn)), V(kc(x.cenaCelkem)),
+  o.radky.forEach((x, i) => {
+    /* #897: odstup mezi položkami (jako náhled) — prázdný odstavec před nadpisem od 2. položky */
+    const odst = i ? objDocxOdst('', { keep: true, after: 120 }) : '';
+    tr += '<w:tr>' + objDocxBunka(odst + drz(String(x.c)), W[0])
+      + objDocxBunka(odst + B(x.nazevTisk || x.nazev, { keep: true }) + (x.popis.length ? objDocxOdst(x.popis.join('\n'), { sz: 14, keep: true }) : ''), wPopis, { span: SPAN }) + '</w:tr>';
+    tr += radek([objDocxOdst(''), objDocxOdst(''), V(String(x.mnozstvi)), V(x.mj), V(kc(x.cenaJedn)),
       V(kc(x.celkemBezDph)), V(x.dphPct + ' %'), V(kc(x.celkemSDph))], '<w:cantSplit/>');
   });
-  if (o.sleva) tr += '<w:tr>' + trPr('<w:cantSplit/>') + objDocxBunka(objDocxOdst(''), W[0]) + objDocxBunka(objDocxOdst(''), W[1])
-    + objDocxBunka(objDocxOdst('Sleva ' + o.sleva.pct + ' %'), W[2] + W[3] + W[4], { span: 3 })
-    + [V(kc(o.sleva.bezDph)), V(kc(o.sleva.bezDph)), V(o.souhrn.dphPct + ' %'), V(kc(o.sleva.sDph))].map((c, i) => objDocxBunka(c, W[5 + i])).join('') + '</w:tr>';
+  if (o.sleva) tr += '<w:tr>' + trPr('<w:cantSplit/>') + objDocxBunka(objDocxOdst(''), W[0])
+    + objDocxBunka(objDocxOdst('Sleva ' + o.sleva.pct + ' %'), W[1] + W[2] + W[3] + W[4], { span: 4 })
+    + [V(kc(o.sleva.bezDph)), V(o.souhrn.dphPct + ' %'), V(kc(o.sleva.sDph))].map((c, i) => objDocxBunka(c, W[5 + i])).join('') + '</w:tr>';
   tr += '<w:tr>' + trPr('<w:cantSplit/>') + objDocxBunka(B('Součet', { vpravo: true }), W.slice(0, 5).reduce((a, b) => a + b, 0), { span: 5, fill: 'EEF2F8' })
-    + [o.texty.bezDph, o.texty.bezDph, '', o.texty.sDph].map((t, i) => objDocxBunka(B(t, { vpravo: true }), W[5 + i], { fill: 'EEF2F8' })).join('') + '</w:tr>';
+    + [o.texty.bezDph, '', o.texty.sDph].map((t, i) => objDocxBunka(B(t, { vpravo: true }), W[5 + i], { fill: 'EEF2F8' })).join('') + '</w:tr>';
   body += objDocxTabulka(W, tr);
   /* Rámeček „Celkem Kč" vpravo pod tabulkou. */
   const R = (t, v, tucne) => '<w:tr>' + objDocxBunka((tucne ? B : objDocxOdst)(t, { vpravo: true, sz: tucne ? 20 : 16 }), 2000)
     + objDocxBunka((tucne ? B : objDocxOdst)(v, { vpravo: true, sz: tucne ? 20 : 16 }), 1900) + '</w:tr>';
-  body += objDocxOdst('', { after: 60 });
+  body += objDocxOdst('', { after: 400 });   // #897: rámeček Celkem Kč odsazený od tabulky
   body += objDocxTabulka([5738, 3900], '<w:tr>' + objDocxBunka(o.mimoCenu.length
       ? objDocxOdst('Mimo celkovou cenu (podle cenové nabídky): ' + o.mimoCenu.join('; '), { sz: 14 }) : objDocxOdst(''), 5738)
     + objDocxBunka(objDocxTabulka([2000, 1900], R('Celkem bez DPH', o.texty.bezDph) + R('DPH ' + o.souhrn.dphPct + ' %', o.texty.dph)
       + R('Celkem Kč', o.texty.sDph, true)) + objDocxOdst(''), 3900) + '</w:tr>', false);
-  body += objDocxOdst('', { after: 240 });
+  body += objDocxOdst('', { after: 600 });   // #897: větší odstup Poznámky od rámečku
   /* #791 S1 (revize Fable 25. 11.): podpis nikdy sám na straně — poslední blok textu (Poznámka /
    * Platební kalendář / Termíny, podle toho, co je poslední), „Vystavil" a odstup před podpisem drží
    * s následujícím odstavcem (w:keepNext). Počet stran se neslibuje (plný rozsah, J. V. 19. 11.). */
@@ -303,13 +323,13 @@ function objednavkaProjDocxTelo(o) {
   /* TX #811 (K63-N1): nadpis (Poznámka, Platební kalendář, Termíny) drží VŽDY se svým odstavcem
    * (keepNext) — nesmí zůstat sám na konci strany; odstavce dál jen u posledního bloku (#791). */
   const nadpisP = { keep: true };
-  body += B('Poznámka', Object.assign({ sz: 16 }, nadpisP)) + objDocxOdst(o.poznamka, Object.assign({ after: 80 }, drzP('poznamka')));
-  if (o.platebniKalendar.length) body += B('Platební kalendář', nadpisP) + objDocxOdst(o.platebniKalendar.join('\n'), Object.assign({ after: 80 }, drzP('kalendar')));
+  body += B('Poznámka', Object.assign({ sz: 16 }, nadpisP)) + objDocxOdst(o.poznamka, Object.assign({ after: 300 }, drzP('poznamka')));
+  if (o.platebniKalendar.length) body += B('Platební kalendář', nadpisP) + objDocxOdst(o.platebniKalendar.join('\n'), Object.assign({ after: 300 }, drzP('kalendar')));
   if (o.terminy.length) body += B('Termíny', nadpisP) + objDocxOdst(o.terminy.map(x => x[0] + (x[1] ? ' – ' + x[1] : '')).join('\n'), Object.assign({ after: 80 }, drzP('terminy')));
   if (o.vystavil) body += objDocxOdst('Vystavil: ' + o.vystavil, { after: 0, keep: true });
   /* #791 (J. V. 25. 11. 2026): datum a podpis objednatele až na konci — za Poznámkou,
    * Platebním kalendářem, Termíny a „Vystavil" (prázdný odstavec = odstup jako v náhledu). */
-  body += objDocxOdst('', { after: 240, keep: true });
+  body += objDocxOdst('', { after: 1100, keep: true });   // #897: víc místa na podpis (~24 mm)
   body += objDocxOdst('Datum: ……………………………        Podpis objednatele: ………………………………………', { sz: 18, after: 0 });
   return body;
 }
@@ -360,5 +380,5 @@ if (typeof dokumentRegistruj === 'function')
   });
 
 if (typeof module !== 'undefined')
-  module.exports = { OBJ_PROJ_NAZEV, objednavkaProjZabrana, objednavkaProjCislo, objednavkaProjDatum, objednavkaProjOznaceni, objednavkaProjRozsahy,
+  module.exports = { OBJ_PROJ_NAZEV, objednavkaProjZabrana, objednavkaProjCislo, objednavkaProjDatum, objednavkaProjOznaceni, objednavkaProjNazevTisk, objednavkaProjRozsahy,
     objednavkaProjData, objednavkaProjDocxTelo, objednavkaProjDocxBlob, OBJ_PROJ_SLOUPCE, objednavkaProjStranaRadky, objednavkaProjMisto };

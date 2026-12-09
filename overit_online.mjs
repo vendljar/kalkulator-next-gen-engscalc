@@ -54,6 +54,7 @@ import slovnikFn from './netlify/functions/slovnik.mjs';
 import controllingFn from './netlify/functions/controlling.mjs';
 import pdStavFn from './netlify/functions/pd_stav.mjs';
 import pdNeprenesFn from './netlify/functions/pd_neprenes.mjs';   // PN2 #870
+import schvalovaniFn from './netlify/functions/schvalovani.mjs';   // #894 UA1
 
 /* Dialogy jsou od 2. 9. 2026 v aplikaci (src/ui/dialog.js), ne nativní —
  * `page.on('dialog')` už tedy nic nechytí. Harness si proto potvrzování
@@ -110,6 +111,8 @@ const FUNKCE = {
   '/api/pd/stav': pdStavFn,
   /* PN2 #870: seznam „Pipedrive – nepřeneseno“ se čte po přihlášení. */
   '/api/pd/neprenes': pdNeprenesFn,
+  /* #894 UA1: administrátor si po přihlášení načte čekající žádosti (tlačítko „Úkoly“). */
+  '/api/schvalovani': schvalovaniFn,
   /* Obnova databáze ze zálohy (7. 9. 2026) — skutečný klient proti skutečné
    * funkci: panel, náhled bez zápisu, obnova smazané zakázky, odmítnutí
    * obchodníka. */
