@@ -6727,9 +6727,13 @@ const MUTACE = [
   /* [OP1] dávka OP1 (21. 11. 2026): nálezy zkoušek testovacího sezení 19. 11. —
    * PG-N1, #682, D3-N1, D3-N2. */
   { nazev: '[OP1] PG-N1: náhled zase zdvojí řádek NENÍ pod DALŠÍ UJEDNÁNÍ', soubor: 'nahled_word.js',
-    hledej: "  const extra = (data.tsExtra || []).filter(e => e && !e.neni);",
-    nahrad: "  const extra = (data.tsExtra || []).filter(e => e);",
+    hledej: "  const extra = (data.tsExtra || []).filter(e => e && !e.neni && !e.sekceTs);   // #889: se sekcí už stojí v ní",
+    nahrad: "  const extra = (data.tsExtra || []).filter(e => e && !e.sekceTs);   // #889: se sekcí už stojí v ní",
     proc: 'řádek NENÍ by byl v náhledu 2× a jen s řádky NENÍ by svítil pruh DALŠÍ UJEDNÁNÍ, který Word nemá', sady: ['test_np_nahled_word.js'] },
+  { nazev: '#889: náhled dá řádek se sekcí i do DALŠÍ UJEDNÁNÍ', soubor: 'nahled_word.js',
+    hledej: "  const extra = (data.tsExtra || []).filter(e => e && !e.neni && !e.sekceTs);   // #889: se sekcí už stojí v ní",
+    nahrad: "  const extra = (data.tsExtra || []).filter(e => e && !e.neni);   // #889: se sekcí už stojí v ní",
+    proc: 'online tisk nabídky by řádek přiřazený do sekce ukázal dvakrát', sady: ['test_889_extra_sekce.js', 'test_np_nahled_word.js'] },
   { nazev: '[OP1] #682: pruh sekce TS jen podle českých názvů', soubor: 'docxgen.js',
     hledej: "    [pr.PREKLAD, pr.PREKLAD_ZABUDOVANY].forEach(sl => {",
     nahrad: "    [].forEach(sl => {",

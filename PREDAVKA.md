@@ -25,6 +25,7 @@ Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný art
 - Šablona CN v20 #880 na test (TESTOVÁNÍ 6, `claude/testovani-6`, čeká na souhlas J. V. se zápisem), pak J. V. na main spolu s PROJ v10 a SoD PROJ v5.
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
+- TS #886/#888/#889 (J. V. 9. 12., vlákno „#886 TS“): větev `claude/project-thread-rqljqb` nad 2f4c9c2. #886 seznam po překreslení vracel starý výběr (renderSFokusem, všechny `<select>`; data/tisk beze změny) + „— nevyplněno —“ = ruční pomlčka (karta J. V.); #888 ✕ vlastního řádku na řádku; #889 vlastní řádek do kterékoli sekce (karta J. V.; Word přes RP_KOTVY, fallback DALŠÍ UJEDNÁNÍ). Testy `test_886_select_fokus.js`, `test_889_extra_sekce.js`; mutace [#886]/[#889] 10/10. Mění text dokumentu (jen nové volby) → revize poradcem před sloučením; kód jen na pokyn J. V.
 
 ### Čeká na J. V.
 

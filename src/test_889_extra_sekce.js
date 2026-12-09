@@ -185,6 +185,16 @@ const RM = { label: 'MŮSTEK NAVÍC', hodnota: '1 ks', sekce: MUS };
     test('H nevyplněno: ani do náhledu', st && !st.radky.some(r => popisek(r) === 'ZÁBRANY DO DVEŘNÍCH VSTUPŮ' && !/^\s*-?\s*$/.test(String(r[1]))), st);
   }
 
+  /* ---------- I) online tisk nabídky (nahled_word.js) ---------- */
+  {
+    const NW = require('./nahled_word.js');
+    const txt = NW.nwTextZHtml(NW.nwHtml(NW.nwBloky(nd(zakazka([RD, RS]), J, 'cz'), 'cz', {}))).join('\n');
+    const kolik = txt.split(RS.label).length - 1;
+    const iS = txt.indexOf(RS.label), iZ = txt.indexOf('ZÁBRANY DO DVEŘNÍCH VSTUPŮ'), iP = txt.indexOf('PROJEKČNÍ A PŘÍPRAVNÉ PRÁCE');
+    test('I online tisk: řádek se sekcí jednou, za ZÁBRANAMI a před PROJEKČNÍ…', kolik === 1 && iZ < iS && iS < iP, [kolik, iZ, iS, iP]);
+    test('I online tisk: DALŠÍ UJEDNÁNÍ jen s řádkem bez sekce', txt.indexOf(DALSI) > iP && txt.indexOf(RD.label) > txt.indexOf(DALSI));
+  }
+
   console.log(`\n#889 vlastní řádky v sekcích: ${ok} prošlo, ${fail} selhalo`);
   process.exit(fail ? 1 : 0);
 })();
