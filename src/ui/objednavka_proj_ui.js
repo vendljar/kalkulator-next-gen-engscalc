@@ -149,7 +149,9 @@ function objednavkaProjCss() {
     .bar button{font:13px "Segoe UI";padding:6px 14px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;border-radius:6px;cursor:pointer}
     .obj-upoz{background:#fffbeb;border:1px solid #fbbf24;color:#78350f;border-radius:6px;padding:7px 11px;margin:0 0 8px;font-size:12px}
     ${tiskListaCss()}
-    @page{size:A4;margin:10mm 0 12mm 0;@bottom-right{content:"Strana " counter(page) " / " counter(pages);font:9px "Segoe UI",sans-serif;color:#6b7686;margin-right:12mm}}
+    /* #890: prázdný okrajový box nahoře — Chrome pak do horního okraje netiskne své záhlaví
+     * (datum a titulek okna); dole ho už potlačuje box s číslem strany. Rozvržení beze změny. */
+    @page{size:A4;margin:10mm 0 12mm 0;@top-center{content:""}@bottom-right{content:"Strana " counter(page) " / " counter(pages);font:9px "Segoe UI",sans-serif;color:#6b7686;margin-right:12mm}}
     @media print{.noprint{display:none} body{margin:0;padding:0 12mm}}`;
 }
 
