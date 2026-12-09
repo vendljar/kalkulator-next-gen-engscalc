@@ -280,14 +280,15 @@ function objednavkaProjDocxTelo(o) {
    * nedělí (cantSplit), záhlaví se opakuje na další straně (tblHeader). */
   /* #897 OBJP (J. V. 9. 12. 2026): bez sloupce Označení — zkratka je v nadpisu
    * činnosti (nazevTisk), popis stojí hned vedle čísla položky. */
-  const W = [450, 800, 500, 1900, 2100, 900, 2988];   // #897: bez „C. cena bez DPH“
+  /* #897: bez „C. cena bez DPH“; číselné sloupce sevřené vpravo, 2. sloupec je mezera pod popisem. */
+  const W = [450, 3000, 650, 550, 1450, 1450, 650, 1438];
   const SPAN = W.length - 1, wPopis = W.slice(1).reduce((a, b) => a + b, 0);
   const S = OBJ_PROJ_SLOUPCE.filter(t => t !== 'Označení' && t !== 'C. cena bez DPH');
   const H = (t, i) => objDocxBunka(B(t, { sz: 14, color: 'FFFFFF', vpravo: i >= 2 }), W[i], { fill: '2B3850' });
   const trPr = x => '<w:trPr>' + x + '</w:trPr>';
   let tr = '<w:tr>' + trPr('<w:tblHeader/><w:cantSplit/>') + H(S[0], 0)
     + objDocxBunka(B(S[1], { sz: 14, color: 'FFFFFF' }), wPopis, { span: SPAN, fill: '2B3850' }) + '</w:tr>'
-    + '<w:tr>' + trPr('<w:tblHeader/><w:cantSplit/>') + H('', 0) + S.slice(2).map((t, i) => H(t, i + 1)).join('') + '</w:tr>';
+    + '<w:tr>' + trPr('<w:tblHeader/><w:cantSplit/>') + H('', 0) + H('', 1) + S.slice(2).map((t, i) => H(t, i + 2)).join('') + '</w:tr>';
   const radek = (bunky, pr) => '<w:tr>' + (pr ? trPr(pr) : '') + bunky.map((c, i) => objDocxBunka(c, W[i])).join('') + '</w:tr>';
   const V = t => objDocxOdst(t, { vpravo: true });
   const drz = t => objDocxOdst(t, { keep: true });
@@ -296,14 +297,14 @@ function objednavkaProjDocxTelo(o) {
     const odst = i ? objDocxOdst('', { keep: true, after: 120 }) : '';
     tr += '<w:tr>' + objDocxBunka(odst + drz(String(x.c)), W[0])
       + objDocxBunka(odst + B(x.nazevTisk || x.nazev, { keep: true }) + (x.popis.length ? objDocxOdst(x.popis.join('\n'), { sz: 14, keep: true }) : ''), wPopis, { span: SPAN }) + '</w:tr>';
-    tr += radek([objDocxOdst(''), V(String(x.mnozstvi)), V(x.mj), V(kc(x.cenaJedn)),
+    tr += radek([objDocxOdst(''), objDocxOdst(''), V(String(x.mnozstvi)), V(x.mj), V(kc(x.cenaJedn)),
       V(kc(x.celkemBezDph)), V(x.dphPct + ' %'), V(kc(x.celkemSDph))], '<w:cantSplit/>');
   });
   if (o.sleva) tr += '<w:tr>' + trPr('<w:cantSplit/>') + objDocxBunka(objDocxOdst(''), W[0])
-    + objDocxBunka(objDocxOdst('Sleva ' + o.sleva.pct + ' %'), W[1] + W[2] + W[3], { span: 3 })
-    + [V(kc(o.sleva.bezDph)), V(o.souhrn.dphPct + ' %'), V(kc(o.sleva.sDph))].map((c, i) => objDocxBunka(c, W[4 + i])).join('') + '</w:tr>';
-  tr += '<w:tr>' + trPr('<w:cantSplit/>') + objDocxBunka(B('Součet', { vpravo: true }), W.slice(0, 4).reduce((a, b) => a + b, 0), { span: 4, fill: 'EEF2F8' })
-    + [o.texty.bezDph, '', o.texty.sDph].map((t, i) => objDocxBunka(B(t, { vpravo: true }), W[4 + i], { fill: 'EEF2F8' })).join('') + '</w:tr>';
+    + objDocxBunka(objDocxOdst('Sleva ' + o.sleva.pct + ' %'), W[1] + W[2] + W[3] + W[4], { span: 4 })
+    + [V(kc(o.sleva.bezDph)), V(o.souhrn.dphPct + ' %'), V(kc(o.sleva.sDph))].map((c, i) => objDocxBunka(c, W[5 + i])).join('') + '</w:tr>';
+  tr += '<w:tr>' + trPr('<w:cantSplit/>') + objDocxBunka(B('Součet', { vpravo: true }), W.slice(0, 5).reduce((a, b) => a + b, 0), { span: 5, fill: 'EEF2F8' })
+    + [o.texty.bezDph, '', o.texty.sDph].map((t, i) => objDocxBunka(B(t, { vpravo: true }), W[5 + i], { fill: 'EEF2F8' })).join('') + '</w:tr>';
   body += objDocxTabulka(W, tr);
   /* Rámeček „Celkem Kč" vpravo pod tabulkou. */
   const R = (t, v, tucne) => '<w:tr>' + objDocxBunka((tucne ? B : objDocxOdst)(t, { vpravo: true, sz: tucne ? 20 : 16 }), 2000)

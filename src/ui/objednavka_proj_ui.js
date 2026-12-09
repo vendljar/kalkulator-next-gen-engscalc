@@ -85,29 +85,30 @@ function objednavkaProjHtml(o) {
    * s DPH). Plný rozsah prací se tak vejde na méně stran (nezkracuje se). */
   /* #897 OBJP (J. V. 9. 12. 2026): bez sloupce Označení — zkratka je v nadpisu
    * činnosti (nazevTisk); první sloupec nese jen pořadí a popis stojí hned
-   * vedle čísla položky (J. V. 9. 12.), čísla pod ním na téže svislici. */
+   * vedle čísla položky (J. V. 9. 12.). Číselné sloupce jsou sevřené vpravo
+   * u „Celkem s DPH“ — druhý sloupec je jen mezera pod popisem (J. V. 9. 12.). */
   const radky = o.radky.map(x => `<tbody class="polozka"><tr class="radek" data-sekce="${esc(x.sekce)}"><td>${esc(x.c)}</td>
-    <td class="popis" colspan="6"><b>${esc(x.nazevTisk || x.nazev)}</b>${x.popis.length ? `<div class="rozsah">${x.popis.map((t, i) => `${i ? '<br>' : ''}${esc(t)}`).join('')}</div>` : ''}</td></tr>
-    <tr class="radek-cisla"><td></td><td class="c">${esc(x.mnozstvi)}</td><td class="c">${esc(x.mj)}</td><td class="c">${esc(kc(x.cenaJedn))}</td>
+    <td class="popis" colspan="7"><b>${esc(x.nazevTisk || x.nazev)}</b>${x.popis.length ? `<div class="rozsah">${x.popis.map((t, i) => `${i ? '<br>' : ''}${esc(t)}`).join('')}</div>` : ''}</td></tr>
+    <tr class="radek-cisla"><td></td><td></td><td class="c">${esc(x.mnozstvi)}</td><td class="c">${esc(x.mj)}</td><td class="c">${esc(kc(x.cenaJedn))}</td>
     <td class="c">${esc(kc(x.celkemBezDph))}</td><td class="c">${esc(x.dphPct)} %</td>
     <td class="c">${esc(kc(x.celkemSDph))}</td></tr></tbody>`).join('');
-  const sleva = o.sleva ? `<tbody class="polozka"><tr class="sleva"><td></td><td colspan="3">Sleva ${esc(o.sleva.pct)} %</td>
+  const sleva = o.sleva ? `<tbody class="polozka"><tr class="sleva"><td></td><td colspan="4">Sleva ${esc(o.sleva.pct)} %</td>
     <td class="c">${esc(kc(o.sleva.bezDph))}</td><td class="c">${esc(o.souhrn.dphPct)} %</td>
     <td class="c">${esc(kc(o.sleva.sDph))}</td></tr></tbody>` : '';
   /* Záhlaví ve dvou řádcích jako tělo: Č. · Popis dodávky, pod ním číselné sloupce. */
   /* #897: bez sloupce „C. cena bez DPH“ (u 1 kpl = J. cena, J. V. 9. 12.) */
   const S = OBJ_PROJ_SLOUPCE.filter(t => t !== 'Označení' && t !== 'C. cena bez DPH');
-  const hlavicka = `<tr><th>${esc(S[0])}</th><th colspan="6">${esc(S[1])}</th></tr>
-    <tr class="hl-cisla"><th></th>${S.slice(2).map(t => `<th>${esc(t)}</th>`).join('')}</tr>`;
+  const hlavicka = `<tr><th>${esc(S[0])}</th><th colspan="7">${esc(S[1])}</th></tr>
+    <tr class="hl-cisla"><th></th><th></th>${S.slice(2).map(t => `<th>${esc(t)}</th>`).join('')}</tr>`;
   return `<table class="hlava"><tr><td style="width:58%">${dokLogoHtml()}${blokDod}${blokObj}</td>
       <td class="vpravo"><h1>${esc(o.nazev)}</h1>
         <div>Číslo dokladu: <b id="objCislo">${esc(o.cislo)}</b></div>
         ${o.cisloZakazky ? `<div>Zakázka: <b id="objZakazka">${esc(o.cisloZakazky)}</b></div>` : ''}</td></tr></table>
     <div class="datum">Datum případu: <b>${esc(o.datumVystaveni)}</b></div>
-    <table class="polozky"><colgroup><col style="width:4.5%"><col style="width:8%"><col style="width:5%">
-        <col style="width:20%"><col style="width:22%"><col style="width:9%"><col style="width:31.5%"></colgroup>
+    <table class="polozky"><colgroup><col style="width:4.5%"><col style="width:31.5%"><col style="width:7%"><col style="width:6%">
+        <col style="width:15%"><col style="width:15%"><col style="width:7%"><col style="width:14%"></colgroup>
       <thead>${hlavicka}</thead>${radky}${sleva}
-      <tbody><tr class="soucet"><td colspan="4" class="c">Součet</td><td class="c">${esc(o.texty.bezDph)}</td>
+      <tbody><tr class="soucet"><td colspan="5" class="c">Součet</td><td class="c">${esc(o.texty.bezDph)}</td>
         <td></td><td class="c">${esc(o.texty.sDph)}</td></tr></tbody></table>
     <div class="pod-tabulkou"><div class="mimo">${o.mimoCenu.length ? `Mimo celkovou cenu (podle cenové nabídky): ${o.mimoCenu.map(esc).join('; ')}` : ''}</div>
       <table class="ramecek"><tr><td>Celkem bez DPH</td><td class="c">${esc(o.texty.bezDph)}</td></tr>
