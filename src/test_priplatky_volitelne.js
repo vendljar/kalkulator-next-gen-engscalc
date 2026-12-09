@@ -261,8 +261,10 @@ const prepinac = (key) => (key === 'prechMont') ? 'prechodove' : key;
     ui.indexOf('/LEŠENÍ/i.test(x.nazev') < 0);
   test('a bere ho z katalogu volitelných',
     ui.indexOf('x.zahrnuto && x.prip') >= 0 && ui.indexOf('r.volitelneKatalog') >= 0);
+  /* #900 UIX2: věta pod tabulkou zmizela, příznak `prip` drží už jen výpis
+   * řádků, které správce vidí v příplatcích (priplatkyZakladniCena). */
   test('totéž platí pro řádky, které správce vidí v příplatcích',
-    ui.split('x.zahrnuto && x.prip').length - 1 === 2);
+    ui.split('x.zahrnuto && x.prip').length - 1 === 1);
 }
 
 /* ---------- 5) příznak v jádře ---------- */
