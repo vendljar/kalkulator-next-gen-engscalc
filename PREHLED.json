@@ -54,6 +54,12 @@
    "typ": "ukol",
    "nazev": "Víc zákazníků: organizaci a kontaktní osobu dalšího zákazníka založit (synchronizovat) v Pipedrive už při tisku / odeslání cenové nabídky",
    "verze": "v9.12.3"
+  },
+  {
+   "id": "641",
+   "typ": "ukol",
+   "nazev": "Kokpit: dlaždice „vady ceny v main“ a „Čeká na vás“ z PREHLED.json",
+   "verze": "v9.12.2"
   }
  ],
  "vady_ceny": [
@@ -191,7 +197,7 @@
  "nehotove_podle_kdo": {
   "J. V.": 30,
   "kolega": 4,
-  "koordinace": 5
+  "koordinace": 4
  },
- "nehotovych": 39
+ "nehotovych": 38
 }

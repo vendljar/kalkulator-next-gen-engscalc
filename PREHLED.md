@@ -21,6 +21,7 @@ Test je proti main napřed o 62 commitů.
 | #879 (dřív ZT) | dávka | ZT: zrychlení testů — hodiny jen před main a 1× týdně, rychlejší xss harness, rozdělení test_prava, objemové sady mimo hodiny, souběh po op… | v9.12.1 |
 | #878 (dřív K77-N1) | nález | Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže… | v8.12.1 |
 | #849 | úkol | Víc zákazníků: organizaci a kontaktní osobu dalšího zákazníka založit (synchronizovat) v Pipedrive už při tisku / odeslání cenové nabídky | v9.12.3 |
+| #641 | úkol | Kokpit: dlaždice „vady ceny v main“ a „Čeká na vás“ z PREHLED.json | v9.12.2 |
 
 ## Otevřené vady s dopadem na cenu
 
@@ -53,4 +54,4 @@ K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --ziv
 
 ## Nehotové položky evidence
 
-Celkem 39: J. V. 30, kolega 4, koordinace 5. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 38: J. V. 30, kolega 4, koordinace 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.
