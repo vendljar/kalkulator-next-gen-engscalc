@@ -25,7 +25,11 @@
 #   hodiny         Node a serverové sady znovu s hodinami posunutými o +400 dní
 #                  (KNG_POSUN_DNU, nastroje/posun_hodin.cjs) — pojistka proti
 #                  časovaným bombám v testech (K37-N5: test s pevným datem padl
-#                  po roce a zastavil celé kolo); bez prohlížečových sad
+#                  po roce a zastavil celé kolo); bez prohlížečových sad a bez
+#                  objemových sad (spust_testy.sh, BEZ_HODIN — objem na datu nezávisí).
+#                  ZT (J. V. 7. 12. 2026): jen před main (celé kolo, Actions
+#                  na main/test) a 1× týdně — v kole dávky (--bez-mutaci,
+#                  --zmenene) se vynechá s hláškou; zapnout volbou --hodiny.
 #   mutace-jadro   mutace_jadro.mjs (výpočetní jádro)
 #   mutace-server  netlify/mutace.mjs (serverové funkce)
 #   staticke       verze = den posledního commitu, žádné CRLF, osobní údaje
@@ -37,6 +41,8 @@
 #                  přeskočení v kole je vidět (nastroje/test_kolo_preskoceni.sh, HN),
 #                  prohlížeč se nepřeskočí tiše (nastroje/test_kolo_verze_dist.sh, #856),
 #                  mutace jen ve změněných souborech (nastroje/test_kolo_zmenene.sh, Z1d),
+#                  hodiny jen před main, objemové sady mimo hodiny, souběh sad
+#                  (nastroje/test_kolo_hodiny.sh, ZT),
 #                  PREDAVKA.md do 15 kB (chyba), main předkem HEAD (upozornění; S7),
 #                  evidence roadmap.json podle schématu S6 a PREHLED.md (vyrobit jde = jinak chyba;
 #                  neodpovídá stavu = upozornění; nastroje/prehled_stavu.py --kontrola, S8)
@@ -50,7 +56,8 @@
 #
 # Použití:
 #   bash nastroje/testovaci_kolo.sh                    celé kolo (mutace trvají dohromady kolem 40 minut)
-#   bash nastroje/testovaci_kolo.sh --bez-mutaci       bez mutací (dávka, která nesáhla do jádra ani serveru)
+#   bash nastroje/testovaci_kolo.sh --bez-mutaci       bez mutací a bez hodin (dávka, která nesáhla do jádra ani serveru)
+#   bash nastroje/testovaci_kolo.sh --bez-mutaci --hodiny   totéž s krokem hodiny (+400 dní)
 #   bash nastroje/testovaci_kolo.sh --jen mutace-server,staticke   jen vybrané kroky
 #   bash nastroje/testovaci_kolo.sh --bez-mutaci --proti origin/test   kolo + porovnání s test
 #   bash nastroje/testovaci_kolo.sh --jen porovnani --proti origin/main --ocekavane <soubor>
@@ -94,10 +101,11 @@ fi
 if [ "${GITHUB_ACTIONS:-}" != "true" ]; then bash nastroje/instaluj_hooky.sh >/dev/null 2>&1 || true; fi
 
 KROKY="build,sady,hodiny,mutace-jadro,mutace-server,staticke"
-PROTI="origin/test"; PRIDAT_POROVNANI=0; ZMENENE=""
+PROTI="origin/test"; PRIDAT_POROVNANI=0; ZMENENE=""; HODINY=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --bez-mutaci) KROKY="build,sady,hodiny,staticke" ;;
+    --bez-mutaci) KROKY="build,sady,staticke" ;;   # ZT: kolo dávky bez hodin (J. V. 7. 12.)
+    --hodiny) HODINY=1 ;;
     --jen) shift; KROKY="${1:-}" ;;
     --jen=*) KROKY="${1#--jen=}" ;;
     --proti) shift; PROTI="${1:-}"; [ -n "$PROTI" ] || { echo "--proti chce referenci gitu"; exit 2; }; PRIDAT_POROVNANI=1 ;;
@@ -113,6 +121,10 @@ while [ $# -gt 0 ]; do
 done
 [ "$PRIDAT_POROVNANI" -eq 1 ] && KROKY="$KROKY,porovnani"
 chce() { case ",$KROKY," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
+# ZT (J. V. 7. 12. 2026): krok hodiny (+400 dní) jen před main a 1× týdně.
+# Kolo dávky (--bez-mutaci, i s --zmenene) ho vynechá; --hodiny ho přidá.
+[ "$HODINY" -eq 1 ] && ! chce hodiny && KROKY="$KROKY,hodiny"
+HODINY_VYNECHANO="vynecháno — kolo dávky (J. V. 7. 12. 2026: jen před main a 1× týdně; zapnout --hodiny)"
 # Z1d (MD4, 2. 12. 2026): mutace jen ve změněných souborech. Ref se ověří
 # hned (překlep nesmí doběhnout do kroku mutací po dvaceti minutách sad)
 # a předá se oběma mutačním skriptům prostředím (KNG_MUTACE_ZMENENE).
@@ -258,7 +270,9 @@ staticke() {
   { bash nastroje/kontrola_konfliktu.sh && bash nastroje/kontrola_konfliktu.sh --pojistka; } || chyb=$((chyb + 1))
   echo "— pokrytí mapy chycení mutací: nad 10 mutací bez mapy a bez sady = upozornění (nastroje/kontrola_mapy.sh, Z1a-doplněk)"
   { bash nastroje/kontrola_mapy.sh && bash nastroje/kontrola_mapy.sh --pojistka; } || chyb=$((chyb + 1))
-  echo "STATICKE_KONTROLY: $((15 - chyb)) z 15 prošly"
+  echo "— krok hodiny jen před main, objemové sady mimo hodiny, souběh sad (nastroje/test_kolo_hodiny.sh, ZT)"
+  bash nastroje/test_kolo_hodiny.sh || chyb=$((chyb + 1))
+  echo "STATICKE_KONTROLY: $((16 - chyb)) z 16 prošly"
   return "$chyb"
 }
 # S3 (18. 11. 2026): pevná sada kalkulací nad <ref> × pracovní kopie (.).
@@ -301,6 +315,10 @@ fi
 
 # ---------- běh ----------
 echo "TESTOVACÍ KOLO — kroky: $KROKY   (logy: $LOGY)"
+# ZT: kolo se sadami, ale bez hodin, to řekne hned na začátku (ne až v souhrnu).
+if chce sady && ! chce hodiny; then echo "Krok hodiny (+400 dní): $HODINY_VYNECHANO."; fi
+# Zkušební háček pro nastroje/test_kolo_hodiny.sh: jen výběr kroků, nic se nespustí.
+if [ "${KNG_KOLO_JEN_KROKY:-}" = "1" ]; then exit 0; fi
 chce build         && krok build         "kontrola verze + sestavení"         build
 chce sady          && krok sady          "sady: Node, server, prohlížeč"       sady
 chce hodiny        && krok hodiny        "sady s hodinami +400 dní"            hodiny
@@ -309,6 +327,7 @@ chce mutace-server && krok mutace_server "mutace serveru (netlify/mutace.mjs)" m
 chce staticke      && krok staticke      "statické kontroly"                   staticke
 chce porovnani     && krok porovnani     "porovnání sestavení (S3)"            porovnani
 for k in build sady hodiny mutace-jadro mutace-server staticke porovnani; do
+  if [ "$k" = hodiny ] && ! chce hodiny && chce sady; then souhrn+=("  – $(printf '%-34s' "$k") $HODINY_VYNECHANO"); continue; fi
   chce "$k" || souhrn+=("  – $(printf '%-34s' "$k") vynecháno (kroky: $KROKY)")
 done
 
