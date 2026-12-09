@@ -1020,7 +1020,8 @@ const PREKLAD = {
     "All services offered are described on the following pages of our offer.",
     "Alle angebotenen Leistungen sind auf den folgenden Seiten unseres Angebots beschrieben.",
     "Toutes les prestations proposées sont décrites dans les pages suivantes de notre offre."],
-  "ZAMĚŘENÍ na stavbě do 4 týdnů od objednání a předání plné moci; zpracování VÝSTUPŮ do 4–6 týdnů od zaměření": [
+  /* #897 OBJP: od 9. 12. 2026 česky malými písmeny; slovník hledá bez ohledu na velikost, platí i pro dřívější znění. */
+  "zaměření na stavbě do 4 týdnů od objednání a předání plné moci; zpracování výstupů do 4–6 týdnů od zaměření": [
     "On-site SURVEY within 4 weeks of the order and handover of the power of attorney; processing of the OUTPUTS within 4–6 weeks of the survey",
     "AUFMASS vor Ort innerhalb von 4 Wochen nach Bestellung und Übergabe der Vollmacht; Auswertung der ERGEBNISSE innerhalb von 4–6 Wochen nach dem Aufmaß",
     "RELEVÉ sur site dans les 4 semaines suivant la commande et la remise de la procuration ; traitement des LIVRABLES dans les 4 à 6 semaines suivant le relevé"],
