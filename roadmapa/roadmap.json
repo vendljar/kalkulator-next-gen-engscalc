@@ -11095,9 +11095,8 @@
       "dopadCena": "ne",
       "nazev": "Změněnou kontaktní osobu zákazníka dealu (např. Schindler) přidat z kalkulátoru do Pipedrive — náhled a potvrzení",
       "proc": "J. V. 9. 12. 2026: obchodník v kalkulátoru změní kontaktní osobu, Pipedrive se to nedozví (PD2 osoby nezakládá, #849 zakládá jen dalšího zákazníka).",
-      "otazka": "Co s dealem (účastník / hlavní osoba / jen založit) a kdo smí potvrdit — karty ve vlákně 9. 12.",
-      "cekaNa": "J. V.: rozhodnutí karet; dávka až po sloučení #849",
-      "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288)."
+      "cekaNa": "koordinace: dávka po sloučení #849",
+      "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG)."
     }
   ],
   "meta": {
