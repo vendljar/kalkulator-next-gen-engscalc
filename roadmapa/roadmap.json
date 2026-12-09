@@ -11356,15 +11356,15 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
       "nazev": "Tlačítko „Úkoly“ s počtem v horní liště administrátora — schválení slev a výjimek, připomínky, Pipedrive – nepřeneseno, zálohy",
       "proc": "J. V. 9. 12. 2026: informativní ikona s počtem úkolů, které na administrátora čekají na schválení nebo zpracování. Zvolil variantu A (tlačítko za jménem, sloučí Připomínky a PN).",
       "kde": "src/ukoly_admin.js, src/ui/ukoly_ui.js, src/ui/online_ui.js (renderOnlineLista)",
-      "cekaNa": "koordinace: revize a sloučení do integrace po souhlasu J. V.",
-      "pozn": "Návrh podklady/navrhy/NAVRH_894_UKOLY_ADMIN_2026-12-09.md. Větev claude/project-thread-48zavy. Kopie na Disk zůstává i v liště (kopii smí prohlížeč pustit jen z kliku)."
+      "pozn": "Návrh podklady/navrhy/NAVRH_894_UKOLY_ADMIN_2026-12-09.md. Větev claude/project-thread-48zavy. Kopie na Disk zůstává i v liště (kopii smí prohlížeč pustit jen z kliku). v9.12.10 v integraci a test (pokyn J. V. 9. 12. na kartě); do main s ostatními.",
+      "verze": "v9.12.10"
     }
   ],
   "meta": {

@@ -8,6 +8,20 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.10 — #894 UA1 — tlačítko „Úkoly“ s počtem v liště administrátora, větev claude/project-thread-48zavy
+
+Zadání a volba J. V. 9. 12. 2026 na kartě (varianta A). Cena ani text dokumentů se nemění. Kolo dávky nad integrací
+v9.12.3 (sady 633/1 → harness doplněn, mutace změněných souborů jádro 45/45 a server 132/132, statické 16/16,
+porovnání proti testu SHODA 403/403); po dorovnání s v9.12.9 cílené sady a porovnání znovu (SHODA 403/403).
+Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Lišta administrátora**: hned za jménem tlačítko „Úkoly N“. Odznak červený, když čeká schválení slevy nebo
+  cenové výjimky (blokuje obchodníkovi tisk), jinak oranžový, šedá nula, když nic nečeká. Panel ukáže skupiny
+  (schválení slev a výjimek, nepřečtené připomínky, Pipedrive – nepřeneseno, zálohy) a z řádku vede na místo
+  vyřízení. Administrátorovi nahrazuje tlačítka Připomínky a Pipedrive – nepřeneseno; „Zkopírovat zálohu na Disk
+  teď“ zůstává. Obnova po přihlášení, při otevření panelu a každých 5 min. Server beze změny.
+  Test `test_ukoly_admin.js` (pojistka), harness `overit_ukoly_admin.mjs`, mutace [UA1] 15; harnessy
+  `overit_online`, `overit_on_online`, `overit_zk_zakaznici` znají `/api/schvalovani`.
+
 ## v9.12.9 — #896 KK896 — kontakt zákazníka v krycím listu volný i hned po tisku cenové nabídky, větev claude/project-thread-ibx3w4
 
 Rozhodnutí J. V. 9. 12. 2026 na kartě („kontakt vždy volný“). Cena ani text dokumentů se nemění. Kolo dávky nad
