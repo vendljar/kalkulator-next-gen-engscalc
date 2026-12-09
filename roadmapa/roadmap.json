@@ -11010,6 +11010,27 @@
       "pozn": "Kolo 77 = navazující ověření opravy K77-N1 na testu (ne samostatné kolo)."
     },
     {
+      "id": "887",
+      "alias": [
+        "K79-UI1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Okno „Zakázky online“ jde viditelně posouvat; výpis „V základní ceně“ v příplatcích sbalený do jednoho řádku",
+      "proc": "J. V. 9. 12. 2026 (snímek okna Zakázky online): „potřeboval bych mít možnost scrolovat v nabídkách“. Seznam se roloval jen uvnitř rámečku 58vh bez stálého posuvníku, hlavička odjela s prvním řádkem a na nižší obrazovce přetékalo celé okno, takže kolečko mimo tabulku hýbalo stránkou pod oknem.",
+      "kde": "src/app_template.html (#online-panel .tab-scroll), src/ui/online_ui.js (renderOnlineZakTelo: tabindex); src/ui/kalk_ock.js (priplatkyZakladniCena: sbalený řádek, priplatkyZakladniPrepni)",
+      "hotovoKdyz": "Seznam v okně Zakázky online má stálý svislý posuvník, vyplní výšku okna, hlavička sloupců zůstává nahoře a okno se vejde i na 1366 × 600. Výpis „V základní ceně (sekce Volitelné)“ je ve výchozím stavu jeden řádek s počtem a rozbalí se kliknutím.",
+      "vetev": "claude/project-thread-8bcdqh",
+      "testy": "overit_887_zakazky_online_posun.mjs (23 kontrol; před opravou 10 FAIL); overit_ock_cela_cesta.mjs (f) 4 kontroly sbalení (před 4 FAIL)",
+      "pozn": "Jen vzhled obrazovky, cena ani dokument beze změny. Sbalení zvolil J. V. 9. 12. 2026 na kartě. Plechy u 2026-OPR-CN-TEST-09_12_2026 prověřeny čtením na ostrém webu: v uložené variantě jsou v základní ceně, snímek byl dřívější stav (bez rozměrů) — vada není.",
+      "bezi": "9. 12. 2026: kolo dávky zelené kromě kontroly verze (verzi přiděluje koordinace) — sady 622/0, prohlížeč 111/0 (5 přeskočeno, podklady), hodiny +400 dní 511/0, mutace změněných souborů jádro 67/67 a server 134/134, porovnání proti origin/test SHODA 401/401. v9.12.2 sloučena do integrace a test (pokyn J. V. 9. 12. na kartě), porovnání po dorovnání SHODA 403/403.",
+      "verze": "v9.12.2"
+    },
+    {
       "id": "879",
       "alias": [
         "ZT"
