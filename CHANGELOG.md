@@ -21,6 +21,7 @@ Podle rozhodnutí J. V. 1. 12. 2026. Cena ani text dokumentů se nemění; deal 
   se neukládá (jen obecná věta s kódem), limit volání 7 s.
 - Testy `netlify/test_849_zakaznik.mjs` (49), `src/test_849_zakaznik_ui.js`, úpravy `test_klp_pd_kontakty`, `test_prava`,
   `test_po_116_ui`; mutace [849] (server 19, jádro 4). Návrh a předpoklady `podklady/navrhy/NAVRH_849_2026-12-08.md`.
+- Kolo po sloučení s integrací v9.12.1 (528e3fb, 9. 12.): sady 631/0/6, prohlížeč 110/0/5, mutace změněných souborů jádro 163/163 a server 397/397, statické 16/16, porovnání proti test SHODA 403/403 (ZELENÁ ČÁST).
 - Kolo po revizi N1–N4 (b88e08a, 8. 12.): sady 623/0/7, prohlížeč 110/0/5, hodiny +400 dní 513/0, mutace změněných souborů jádro 163/163 a server 397/397, statické 15/15, porovnání sestavení proti test SHODA 401/401 (ZELENÁ ČÁST).
 ## v9.12.1 — ZT #879 + #881 — zrychlení testů bez ztráty pokrytí, větev claude/project-thread-f974il (dřív claude/zt-zrychleni-testu)
 
