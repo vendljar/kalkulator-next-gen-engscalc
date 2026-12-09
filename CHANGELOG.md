@@ -8,6 +8,13 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.6 — oprava testu před main (Actions Testy #242), větev claude/project-thread-4o4j5k
+
+Jen test, aplikace, cena ani dokumenty beze změny. Pokyn J. V. 9. 12. 2026 na kartě („Ano, sloučit a pustit znovu“).
+- **Opraveno**: `src/test_harness_podklady.js` po #879 ZT nenastavoval `VYST`, výstup harnessu psal do `/prohlizec.out`.
+  V cloudu (root) prošel, na runneru GitHubu selhal — joby „testy“ a „hodiny“ v Actions Testy #242 (v9.12.2) červené,
+  mutace a statické zelené. Pojistka: jako neprivilegovaný uživatel před opravou 4 FAIL, po opravě 32/32.
+
 ## v9.12.5 — #890 OP30-N1 — oprava do 30 min: pruh „Opravit nabídku“ i u nové zakázky hned po tisku, větev claude/project-thread-fa3i9x
 
 Rychlá oprava (J. V. 9. 12. 2026). Cena, text dokumentů ani data se nemění. Kolo dávky nad v9.12.1 zelené (sady 629/0,
