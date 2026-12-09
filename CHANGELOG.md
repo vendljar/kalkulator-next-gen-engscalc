@@ -8,9 +8,9 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
-## (verzi přidělí koordinace) — ZK849 #849 — další zákazník v Pipedrive, větev claude/project-thread-e1ur94
+## v9.12.3 — ZK849 #849 — další zákazník v Pipedrive, větev claude/project-thread-e1ur94
 
-Podle rozhodnutí J. V. 1. 12. 2026. Cena ani text dokumentů se nemění; deal se nemění. Mez B288 (kdo smí schválil J. V. 9. 12.). Zkouška na testu s dealem TEST 9. 12. prošla.
+Pokyn J. V. 9. 12. 2026 na kartě („Ano, do integrace a testu“). Podle rozhodnutí J. V. 1. 12. 2026. Cena ani text dokumentů se nemění; deal se nemění. Mez B288 (kdo smí schválil J. V. 9. 12.). Zkouška na testu s dealem TEST 9. 12. prošla.
 - **Po odeslání nabídky dalšímu zákazníkovi** karta ukáže náhled „Zákazník v Pipedrive“ (organizace podle IČO,
   osoby krycího listu s e-mailem) a tlačítko „Potvrdit a založit v Pipedrive“. Zakládá se jen po potvrzení,
   se shodným otiskem náhledu; víc organizací se stejným IČO = nic se nezaloží; existující osoba se použije beze změny.
@@ -23,6 +23,17 @@ Podle rozhodnutí J. V. 1. 12. 2026. Cena ani text dokumentů se nemění; deal 
   `test_po_116_ui`; mutace [849] (server 19, jádro 4). Návrh a předpoklady `podklady/navrhy/NAVRH_849_2026-12-08.md`.
 - Kolo po sloučení s integrací v9.12.1 (528e3fb, 9. 12.): sady 631/0/6, prohlížeč 110/0/5, mutace změněných souborů jádro 163/163 a server 397/397, statické 16/16, porovnání proti test SHODA 403/403 (ZELENÁ ČÁST).
 - Kolo po revizi N1–N4 (b88e08a, 8. 12.): sady 623/0/7, prohlížeč 110/0/5, hodiny +400 dní 513/0, mutace změněných souborů jádro 163/163 a server 397/397, statické 15/15, porovnání sestavení proti test SHODA 401/401 (ZELENÁ ČÁST).
+## v9.12.2 — #887 K79-UI1 — posouvání v okně Zakázky online a sbalený výpis „V základní ceně“, větev claude/project-thread-8bcdqh
+
+Jen vzhled obrazovky (J. V. 9. 12. 2026). Cena, text dokumentů ani data se nemění. Kolo dávky zelené kromě kontroly verze
+(sady 622/0, prohlížeč 111/0, mutace změněných souborů jádro 67/67 a server 134/134), po dorovnání s v9.12.1 porovnání
+SHODA 403/403. Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě).
+- **Zakázky online**: seznam vyplní výšku okna (okno nepřetéká ani na 1366 × 600), svislý posuvník je vidět vždy,
+  hlavička sloupců zůstává nahoře, po kliknutí do seznamu jde rolovat i PgDn a šipkami. Test
+  `overit_887_zakazky_online_posun.mjs` (23 kontrol; před opravou 10 FAIL).
+- **Příplatky**: výpis „V ZÁKLADNÍ CENĚ (sekce Volitelné)“ pro správce je ve výchozím stavu jeden řádek s počtem
+  položek, rozbalí se kliknutím (volba J. V. na kartě). Test `overit_ock_cela_cesta.mjs` (f), před změnou 4 FAIL.
+
 ## v9.12.1 — ZT #879 + #881 — zrychlení testů bez ztráty pokrytí, větev claude/project-thread-f974il (dřív claude/zt-zrychleni-testu)
 
 Jen testy a nástroje kola (rozhodnutí J. V. 7. 12. 2026, návrh Fable 3 `podklady/revize/NAVRH_REDUKCE_TESTU.md`).

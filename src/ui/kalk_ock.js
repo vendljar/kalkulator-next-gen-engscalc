@@ -2535,7 +2535,21 @@ function priplatkyZakladniCena(r, col) {
   const v = kat.filter(x => x.zahrnuto && x.prip);
   if (!v.length) return '';
   const sirka = (col.admin ? 1 : 0) + 2 + (col.admin ? 1 : 0) + (col.showCost ? 1 : 0) + 1 + col.adminExtra;
-  return `<tr class="subhead"><td colspan="${sirka}">V ZÁKLADNÍ CENĚ (sekce Volitelné) — nepočítá se sem</td></tr>`
+  /* SBALENO (#887, J. V. 9. 12. 2026 na kartě: „Sbalit, rozbalit
+   * kliknutím"). Výpis mátl — nadpis „nepočítá se sem" a čtyři ztlumené
+   * řádky vypadaly jako příplatky navíc. Ve výchozím stavu je proto jen
+   * jeden řádek s počtem; seznam se ukáže po kliknutí a stav drží
+   * PRIP_ZAKLAD_ROZBALENO (jen obrazovka, nic se neukládá do zakázky). */
+  const n = v.length;
+  const slovo = n === 1 ? 'položka je' : (n < 5 ? 'položky jsou' : 'položek je');
+  const otevreno = !!PRIP_ZAKLAD_ROZBALENO;
+  const hlava = `<tr class="subhead prip-zaklad-hlava noprint" style="cursor:pointer" tabindex="0" role="button"
+      aria-expanded="${otevreno ? 'true' : 'false'}" title="${otevreno ? 'sbalit' : 'rozbalit'} seznam"
+      onclick="priplatkyZakladniPrepni()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();priplatkyZakladniPrepni()}">
+    <td colspan="${sirka}">${otevreno ? '▾' : '▸'} V ZÁKLADNÍ CENĚ (sekce Volitelné): ${n} ${slovo} zaškrtnut${n === 1 ? 'á' : 'é'} ve Volitelných, proto se jako příplatek ${n === 1 ? 'nenabízí' : 'nenabízejí'}
+      <span class="note" style="display:inline;margin:0">— ${otevreno ? 'sbalit' : 'rozbalit'}</span></td></tr>`;
+  if (!otevreno) return hlava;
+  return hlava
     + v.map(x => {
       const m = (+x.mnozstvi || 0), c = (+x.cena || 0);
       return `<tr class="nezahrnuto">
@@ -2549,6 +2563,10 @@ function priplatkyZakladniCena(r, col) {
       </tr>`;
     }).join('');
 }
+
+/* #887: sbalení výpisu „V základní ceně" v příplatcích (jen obrazovka). */
+var PRIP_ZAKLAD_ROZBALENO = false;
+function priplatkyZakladniPrepni() { PRIP_ZAKLAD_ROZBALENO = !PRIP_ZAKLAD_ROZBALENO; render(); }
 
 function priplatkyVeVolitelnych(r) {
   const kat = (r && r.volitelneKatalog) || [];
