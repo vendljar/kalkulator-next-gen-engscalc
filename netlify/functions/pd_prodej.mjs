@@ -38,7 +38,7 @@ import {
 } from '../lib/pipedrive.mjs';
 import { POLE_DEALU, pdHodnota } from '../lib/pd_mapa.mjs';
 import { pdZamyslenyZapis, pdFazeKonfigurace, pdDnesPraha } from '../lib/pd_prevod.mjs';
-import { pdDohledej } from '../lib/pd_dohledani.mjs';
+import { pdDohledej, PD_DOHLEDANI_DUVODY } from '../lib/pd_dohledani.mjs';
 import { pdDealPatriZakazce, pdParTestZapis, pdDealNazevZapis } from '../lib/pd_overeni.mjs';
 import { pdWebhookOdkaz, pdWebhookCisloVariantaChybi, pdWebhookVariantaChybiText } from '../lib/pd_webhook.mjs';
 import { pdRejstrikZapis, pdProtokol } from '../lib/pd_vazba.mjs';
@@ -53,7 +53,7 @@ import {
 } from '../lib/pd_prodej.mjs';
 import { pdNeprenesKontext, pdNeprenesUdalost, pdNeprenesZrcadla } from '../lib/pd_neprenes.mjs';   // #857 PN1
 import NP from '../lib/pd_neprenes_modul.cjs';
-import { pdKontaktyVitezRezim, pdKontaktyVitezDefinice, pdKontaktyVitezOsoba, pdKontaktyVitezShoda } from '../lib/pd_kontakty_vitez.mjs';
+import { pdKontaktyVitezRezim, pdKontaktyVitezDefinice, pdKontaktyVitezOsoba, pdKontaktyVitezShoda, pdKontaktyVitezZalozit } from '../lib/pd_kontakty_vitez.mjs';
 import { pdMenaZmena, pdMenaRadky, pdMenaPotvrzeno, pdMenaChyba, PD_MENA_KOD } from '../lib/pd_mena.mjs';
 import { cdTestSkryto, cdTestOdmitni } from '../lib/cd_viditelnost.mjs';   // #868 (M3): kalkulace TEST jen administrátorovi
 
@@ -283,7 +283,9 @@ async function zpracuj(req, relace, s, soubor, akce, otiskKlienta, prevzit, zdro
     return json({ ok: true, rezim: pdRezim(), deal: { id: dealData.id, nazev: dealData.title || '', stav: dealData.status || '',
       faze: dealData.stage_id || null }, radky, souhrn: v.souhrn, duvody: v.duvody, zastaveno: zastaveno || '',
     cizi: cizi ? { cislo: cizi } : null, otisk, zapisPovolen: pdZapisPovolen(), nicKZapisu: !zmeny.patch, zmenaMeny,
-    hodnotaZdroj: podklad.zdrojCeny.ock === 'sod' ? 'sod' : 'nabidka', podkladZmenen, varovani });
+    hodnotaZdroj: podklad.zdrojCeny.ock === 'sod' ? 'sod' : 'nabidka', podkladZmenen, varovani,
+    /* #849: osoba vítěze v Pipedrive chybí → náhled nabídne její založení (jen informace). */
+    zakaznikZalozit: pdKontaktyVitezZalozit(kontakty, dohl.dohledano, ulozena, PD_DOHLEDANI_DUVODY.nenalezenaVitez, G) || null });
   }
 
   /* ---------- ZÁPIS ---------- */

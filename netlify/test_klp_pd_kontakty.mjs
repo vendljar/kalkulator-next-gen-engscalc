@@ -196,6 +196,8 @@ puvodniLog('\n===== A) přepis kontaktů na vítěze =====\n');
   test('A Druhý podepisující: víc osob vítěze stejného jména → vyplněné pole se vymaže s větou', radek(n, 'podpis2').posle === true
     && radek(n, 'podpis2').hodnota === null && radek(n, 'podpis2').duvod === DH.PD_DOHLEDANI_DUVODY.viceVitez, radek(n, 'podpis2'));
   test('A kontaktní osoba dealu → smluvní kontakt vítěze', radek(n, 'osobaDealu').posle === true && radek(n, 'osobaDealu').hodnota === 5, radek(n, 'osobaDealu'));
+  /* #849: osoba vítěze (technický, obchodní) v Pipedrive chybí → náhled nabídne založení osob vítěze (id řídícího z2). */
+  test('A #849 náhled nabídne založit osoby vítěze (zakaznikZalozit = z2)', n.zakaznikZalozit === 'z2', n.zakaznikZalozit);
   const r = await prodej({ soubor: P.soubor, akce: 'zapis', ...pod, otisk: n.otisk }, cP);
   test('A zápis 200', r.status === 200 && r.stav === 'zapsano', r);
   test('A deal: smluvní = 5, obchodní a technický prázdné, Druhý podepisující prázdný, person_id 5',
@@ -267,6 +269,7 @@ puvodniLog('\n===== C) bez přepisu =====\n');
   const n = await prodej({ soubor: P.soubor, akce: 'nahled', ...podklad(P.soubor) }, cP);
   test('C prodej řídícímu („shoda“, osoby vítěze): vyplněný kontakt se nepřepisuje, osoba dealu ani věta', !radek(n, 'kontaktSmluvni').posle
     && !(n.radky || []).some((x) => x.klic === 'osobaDealu' || x.klic === 'kontaktyVitez'), [radek(n, 'kontaktSmluvni')]);
+  test('C #849 bez režimu přepisu se založení osob vítěze nenabízí', n.zakaznikZalozit === null, n.zakaznikZalozit);
   const J = await prodanaZakazka();
   const dj = D().dealy.find((x) => x.id === J.deal.id);
   test('C jeden zákazník: režim neplatí', KV.pdKontaktyVitezRezim(zakazka(J.soubor), dj, String(J.deal.id), G).aktivni === false);

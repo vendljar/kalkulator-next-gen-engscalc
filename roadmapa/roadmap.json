@@ -10479,14 +10479,14 @@
       "id": "849",
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
       "nazev": "Víc zákazníků: organizaci a kontaktní osobu dalšího zákazníka založit (synchronizovat) v Pipedrive už při tisku / odeslání cenové nabídky",
       "proc": "J. V. 1. 12. (k otázce C dávky KLP): ať osoba vítěze při prodeji vždy existuje a kontakty dealu jdou přepnout.",
-      "cekaNa": "koordinace: dávka po #850 (automatizace Pipedrive ověřeny J. V. 1. 12.)",
-      "pozn": "1. 12.: automatizace ověřeny — Make ani kampaně nic, „Deal created – add payment terms“ vypnuta, „Povinný kontakt v5“ (fáze 23–26/vyhraný bez telefonu i e-mailu kontaktu → Zkontaktováno): při prodeji nejdřív vyměnit osobu, pak stav."
+      "pozn": "1. 12.: automatizace ověřeny — Make ani kampaně nic, „Deal created – add payment terms“ vypnuta, „Povinný kontakt v5“ (fáze 23–26/vyhraný bez telefonu i e-mailu kontaktu → Zkontaktováno): při prodeji nejdřív vyměnit osobu, pak stav. 8. 12.: dávka ZK849 ve větvi claude/project-thread-e1ur94 — /api/pd/zakaznik (náhled + potvrzení), záchrana v náhledu prodeje, mez B288, návrh podklady/navrhy/NAVRH_849_2026-12-08.md (předpoklady P1–P10). 9. 12.: zkouška na testu OK (deal TEST 456, osoby 2950/2951); větev sloučena s integrací v9.12.1. 9. 12.: v9.12.3 sloučena do integrace a test (pokyn J. V. kartou).",
+      "verze": "v9.12.3"
     },
     {
       "id": "850",
@@ -11145,6 +11145,24 @@
       "proc": "J. V. 9. 12. 2026: obchodník v kalkulátoru změní kontaktní osobu, Pipedrive se to nedozví (PD2 osoby nezakládá, #849 zakládá jen dalšího zákazníka).",
       "cekaNa": "koordinace: dávka po sloučení #849",
       "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG)."
+    },
+    {
+      "id": "897",
+      "alias": [
+        "OBJP"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Šablona tisku objednávky PROJ podle úprav J. V.: bez sloupce Označení (zkratka v názvu činnosti), vzdušnější rozvržení, souhrnná tabulka odsazená od horního okraje strany",
+      "proc": "J. V. 9. 12. 2026: úpravy zapsané do PDF OBJEDNAVKA_2026-OVP-OBJ-434-PROJ a snímek (rámeček Celkem Kč na začátku strany málo odsazený). Postup: náhled → odsouhlasení J. V. → teprve pak změna šablony.",
+      "kde": "src/ui/objednavka_proj_ui.js (tisk), src/objednavka_proj.js (data, Word)",
+      "cekaNa": "J. V.: odsouhlasení náhledu",
+      "bezi": "9. 12. 2026: náhled ve vlákně #897 OBJP; staví na #893 (větev claude/project-thread-82lc3c)",
+      "vetev": "claude/project-thread-6wuq6s"
     }
   ],
   "meta": {

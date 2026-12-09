@@ -519,7 +519,9 @@ async function pdSimFetchVnitrni(url, init = {}) {
     const org = parseInt(u.searchParams.get('organization_id'), 10);
     const limit = Math.min(Math.max(parseInt(u.searchParams.get('limit'), 10) || 100, 1), 100);
     const sedi = (v) => { const t = String(v == null ? '' : v).toLowerCase(); const q = term.toLowerCase(); return presne ? t === q : t.includes(q); };
-    const nalez = D.osoby.filter((o) => o.active_flag !== false && (!(org > 0) || o.org_id === org)
+    const skrytO = Array.isArray(D.hledaniOsobSkryt) ? D.hledaniOsobSkryt : [];   // #849: zpožděný index hledání osob (test)
+    const skrytOd = Number(D.hledaniOsobSkrytOd) || 0;   // #849 revize N1: index nevidí osoby od tohoto id
+    const nalez = D.osoby.filter((o) => o.active_flag !== false && !skrytO.includes(o.id) && !(skrytOd && o.id >= skrytOd) && (!(org > 0) || o.org_id === org)
       && ((pole.includes('name') && sedi(o.name)) || (pole.includes('email') && (o.emails || []).some((e) => sedi(e.value)))));
     const navic = (Array.isArray(D.hledaniOsobNavic) ? D.hledaniOsobNavic : []).map((id) => D.osoby.find((o) => o.id === id))
       .filter((o) => o && !nalez.includes(o));
@@ -619,6 +621,27 @@ async function pdSimFetchVnitrni(url, init = {}) {
   if (metoda === 'GET' && (m = /^\/api\/v1\/deals\/(\d+)\/files$/.exec(cesta))) {
     if (!D.dealy.some((d) => d.id === +m[1] && d.status !== 'deleted')) return chyba(404, 'Deal not found');
     return data(kopie(D.soubory.filter((x) => x.deal_id === +m[1] && x.active_flag !== false).slice().reverse()));
+  }
+  /* ZALOŽENÍ OSOBY (#849, mez B288): POST /api/v2/persons — `name` povinně
+   * (do 255 znaků), `owner_id` (existující uživatel), `org_id` (existující
+   * nesmazaná organizace), `emails` / `phones` = [{ value, primary, label }];
+   * neznámé `custom_fields` → 400 (pole se nezakládá). Tvar podle API v2
+   * (ověřit na testu proti skutečnému Pipedrive). */
+  if (metoda === 'POST' && cesta === '/api/v2/persons') {
+    let telo;
+    try { telo = JSON.parse(init.body || '{}'); } catch (e) { return chyba(400, 'Invalid JSON'); }
+    if (typeof D.chybaOsoby === 'string') return chyba(400, D.chybaOsoby);   // #849 revize N2: odmítnutí s textem (test)
+    if (typeof telo.name !== 'string' || !telo.name.trim() || telo.name.length > 255) return chyba(400, 'Invalid name');
+    if (telo.owner_id !== undefined && !D.uzivatele.some((x) => x.id === telo.owner_id)) return chyba(400, 'Invalid owner_id');
+    if (telo.org_id !== undefined && telo.org_id !== null && !D.organizace.some((o) => o.id === telo.org_id && o.is_deleted !== true)) return chyba(400, 'Invalid org_id');
+    if (Object.keys((telo && telo.custom_fields) || {}).length) return chyba(400, 'Unknown custom field');
+    const seznam = (x) => (Array.isArray(x) ? x : []).filter((e) => e && typeof e.value === 'string' && e.value)
+      .map((e) => ({ value: e.value, primary: e.primary === true, label: String(e.label || 'work') }));
+    const o = { id: Math.max(0, ...D.osoby.map((x) => x.id)) + 1, name: telo.name, first_name: '', last_name: '',
+      org_id: telo.org_id || null, owner_id: telo.owner_id || D.uzivatele[0].id, emails: seznam(telo.emails), phones: seznam(telo.phones),
+      active_flag: true, add_time: new Date().toISOString().slice(0, 19) + 'Z' };
+    D.osoby.push(o);
+    return data(kopie(o));
   }
   if (metoda === 'GET' && (m = /^\/api\/v2\/persons\/(\d+)$/.exec(cesta))) {
     const o = D.osoby.find((x) => x.id === +m[1]);
