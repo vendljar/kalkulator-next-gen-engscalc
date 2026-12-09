@@ -11020,14 +11020,14 @@
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
-      "nazev": "Okno „Zakázky online“: seznam nabídek jde viditelně posouvat (posuvník vždy vidět, hlavička sloupců stojí, okno nepřetéká)",
+      "nazev": "Okno „Zakázky online“ jde viditelně posouvat; výpis „V základní ceně“ v příplatcích sbalený do jednoho řádku",
       "proc": "J. V. 9. 12. 2026 (snímek okna Zakázky online): „potřeboval bych mít možnost scrolovat v nabídkách“. Seznam se roloval jen uvnitř rámečku 58vh bez stálého posuvníku, hlavička odjela s prvním řádkem a na nižší obrazovce přetékalo celé okno, takže kolečko mimo tabulku hýbalo stránkou pod oknem.",
-      "kde": "src/app_template.html (#online-panel .tab-scroll), src/ui/online_ui.js (renderOnlineZakTelo: tabindex)",
-      "hotovoKdyz": "Seznam v okně Zakázky online má stálý svislý posuvník, vyplní výšku okna, hlavička sloupců zůstává nahoře a okno se vejde i na 1366 × 600.",
+      "kde": "src/app_template.html (#online-panel .tab-scroll), src/ui/online_ui.js (renderOnlineZakTelo: tabindex); src/ui/kalk_ock.js (priplatkyZakladniCena: sbalený řádek, priplatkyZakladniPrepni)",
+      "hotovoKdyz": "Seznam v okně Zakázky online má stálý svislý posuvník, vyplní výšku okna, hlavička sloupců zůstává nahoře a okno se vejde i na 1366 × 600. Výpis „V základní ceně (sekce Volitelné)“ je ve výchozím stavu jeden řádek s počtem a rozbalí se kliknutím.",
       "cekaNa": "J. V.: pokyn ke sloučení do integrace a test",
       "vetev": "claude/project-thread-8bcdqh",
-      "testy": "overit_887_zakazky_online_posun.mjs (23 kontrol; před opravou 10 FAIL)",
-      "pozn": "Jen vzhled okna, cena ani dokument beze změny. Ve stejné zprávě J. V. otázka k bloku „V základní ceně (sekce Volitelné) — nepočítá se sem“ — odpověď ve vlákně #887."
+      "testy": "overit_887_zakazky_online_posun.mjs (23 kontrol; před opravou 10 FAIL); overit_ock_cela_cesta.mjs (f) 4 kontroly sbalení (před 4 FAIL)",
+      "pozn": "Jen vzhled obrazovky, cena ani dokument beze změny. Sbalení zvolil J. V. 9. 12. 2026 na kartě. K plechům („mám vybrané ve standardní konfiguraci šachty“): kód je do bloku dává, když jsou v základní ceně; v jeho kalkulaci v bloku chyběly → čeká se na číslo kalkulace k prověření."
     },
     {
       "id": "879",
