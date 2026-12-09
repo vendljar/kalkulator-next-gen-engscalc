@@ -1,4 +1,4 @@
-/* #890 OBJ (J. V. 9. 12. 2026): tisk objednávky PROJ
+/* #893 OBJ (J. V. 9. 12. 2026): tisk objednávky PROJ
  *   1) nad hlavičkou se tiskl řádek „09.12.26 11:01 … OBJEDNAVKA_…“ — záhlaví
  *      prohlížeče (datum a titulek okna). Objednávka jako jediný tisk má horní
  *      okraj stránky (kvůli „Strana x / y“) a do něj Chrome záhlaví vkládá.
@@ -10,7 +10,7 @@
  *      opraveno u zdroje na velké počáteční písmeno.
  *
  * Pojistka: před opravou (stav b6f40d5e) 4 FAIL (@page, zkratky ×2, Označení), po opravě 6 OK.
- * Spuštění: cd src && node test_890_objednavka_hlavicka.js */
+ * Spuštění: cd src && node test_893_objednavka_hlavicka.js */
 const fs = require('fs');
 const path = require('path');
 const nacti = (f) => { const m = require(f); Object.keys(m).forEach(k => { if (global[k] === undefined) global[k] = m[k]; }); return m; };

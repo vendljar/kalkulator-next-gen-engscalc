@@ -11099,7 +11099,7 @@
       "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG)."
     },
     {
-      "id": "890",
+      "id": "893",
       "alias": [
         "OBJ"
       ],
@@ -11112,10 +11112,10 @@
       "nazev": "Tisk objednávky PROJ: bez záhlaví prohlížeče (datum a název souboru nad hlavičkou) a označení činností s velkým písmenem (Projednání)",
       "proc": "J. V. 9. 12. 2026 (snímky OBJEDNAVKA_2026-OPR-OBJ-PROJ): řádek „09.12.26 11:01 … OBJEDNAVKA_…“ nad hlavičkou odstranit; ve sloupci Označení „projednání“ s malým písmenem.",
       "kde": "src/ui/objednavka_proj_ui.js (@page: prázdný box @top-center potlačí záhlaví Chrome, okraj 10 mm kvůli Strana x / y zůstává), src/plan_plateb.js (PLAN_PROJ_ZKRATKY), src/kryci_proj.js (KRYCI_PROJ_PLAN_CINNOSTI)",
-      "cekaNa": "J. V.: volba rozsahu velkých písmen na kartě (doporučeno i Kolaudace, Geodet), pak koordinace: revize a sloučení",
-      "bezi": "9. 12. 2026: rozpracováno ve vlákně #890 OBJ",
+      "cekaNa": "koordinace: revize a sloučení (J. V. 9. 12. zvolil velká písmena u Projednání, Kolaudace, Geodet)",
+      "bezi": "9. 12. 2026: rozpracováno ve vlákně #893 OBJ (původně zapsáno jako #890, přečíslováno kvůli souběhu)",
       "vetev": "claude/project-thread-82lc3c",
-      "testy": "src/test_890_objednavka_hlavicka.js (6; před opravou 4 FAIL)"
+      "testy": "src/test_893_objednavka_hlavicka.js (6; před opravou 4 FAIL)"
     }
   ],
   "meta": {
