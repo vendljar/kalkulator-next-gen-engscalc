@@ -122,7 +122,7 @@ const PODMINKY_VYCHOZI = {
       'Součinnost investora, investorská schválení potřebných podkladů a návrhů',
     ] },
     terminy: { cz: [
-      ['Provedení detailního zaměření a stavebně technického průzkumu', 'ZAMĚŘENÍ na stavbě do 4 týdnů od objednání a předání plné moci; zpracování VÝSTUPŮ do 4–6 týdnů od zaměření', 'zamereni'],
+      ['Provedení detailního zaměření a stavebně technického průzkumu', 'zaměření na stavbě do 4 týdnů od objednání a předání plné moci; zpracování výstupů do 4–6 týdnů od zaměření', 'zamereni'],
       ['Zpracování STUDIE PROVEDITELNOSTI (SP)', PODMINKY_TERMIN_STUDIE.nove, 'studie'],
       ['Projednání s odborem památkové péče HMP', 'do cca 2–3 měsíců od podání žádosti – záleží na vytíženosti úředníků státní správy', 'projednani'],
       /* D1 (20. 10. 2026): termín hrubopisu DPZ podle studie — klíč

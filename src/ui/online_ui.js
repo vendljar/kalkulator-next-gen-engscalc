@@ -404,6 +404,8 @@ function onlinePoPrihlaseni(ja, hesloPrihlaseni) {
                       typeof pripominkyPoPrihlaseni === 'function' ? pripominkyPoPrihlaseni() : Promise.resolve(),
                       /* PN2 #870: seznam „Pipedrive – nepřeneseno“ a stav zápisu (volba O5) — chybu spolkne sám */
                       typeof pnUiNacti === 'function' ? pnUiNacti() : Promise.resolve(),
+                      /* #894 UA1: úkoly administrátora (schvalování) a časovač obnovy — chybu spolkne samo */
+                      typeof ukolyPoPrihlaseni === 'function' ? ukolyPoPrihlaseni().catch(() => false) : Promise.resolve(),
                       /* zveřejněný slovník překladů (#401) — na ceníku nezávisí */
                       onlineNactiSlovnik(),
                       /* controlling (#447) — jen administrátor; chyba načtení
@@ -536,6 +538,7 @@ function onlineOdhlas() {
     /* Připomínky (N2 revize PR): rozepsaný text, snímek i klíč nesmí přežít odhlášení. */
     if (typeof pripominkyReset === 'function') pripominkyReset();
     if (typeof pnUiReset === 'function') pnUiReset();   // PN2 #870
+    if (typeof ukolyReset === 'function') ukolyReset();   // #894 UA1
     nastaveniVyprazdni();                          // NN PR-T1: vykreslené Nastavení nesmí přežít odhlášení
     /* Náhled cizího uživatele se odhlášením ruší — po přihlášení nikdy
      * nikdo nesmí zdědit cizí pohled po předchozím sezení (20. 8. 2026). */
@@ -3457,9 +3460,12 @@ function renderOnlineLista() {
   const kc = jeAdminOnline() && !nahled && ONLINE_STAV.kopieDiskCeka;
   const kopieTl = kc ? `<button class="mini" id="online-lista-kopie-disk" onclick="onlineKopieDiskTed()"
        title="${esc(kc.text)}" style="border-color:#fbbf24;color:#fbbf24">⚠ Zkopírovat zálohu na Disk teď</button>` : '';
-  const pripTl = typeof pripominkyListaTlacitko === 'function' ? pripominkyListaTlacitko() : '';   // PR: jen správce
-  const pnTl = typeof pnUiListaTlacitko === 'function' ? pnUiListaTlacitko() : '';   // PN2 #870: kdo má co vidět
-  el.innerHTML = jmenoHtml + nahledMenuHtml() + kopieTl + pripTl + pnTl + `
+  /* #894 UA1: administrátor má jedno tlačítko „Úkoly“ (připomínky, Pipedrive – nepřeneseno,
+   * schvalování, zálohy); samostatná tlačítka Připomínky a PN mu nahrazuje. */
+  const ukolyTl = typeof ukolyListaTlacitko === 'function' ? ukolyListaTlacitko() : '';
+  const pripTl = !ukolyTl && typeof pripominkyListaTlacitko === 'function' ? pripominkyListaTlacitko() : '';   // PR: jen správce
+  const pnTl = !ukolyTl && typeof pnUiListaTlacitko === 'function' ? pnUiListaTlacitko() : '';   // PN2 #870: kdo má co vidět
+  el.innerHTML = jmenoHtml + nahledMenuHtml() + ukolyTl + kopieTl + pripTl + pnTl + `
     <button class="mini" onclick="otevriMujProfil()">Můj profil</button>
     <button class="mini" onclick="otevriZmenaHesla()">Změnit heslo</button>
     ${typeof heatPrepinacHtml === 'function' ? heatPrepinacHtml() : ''}

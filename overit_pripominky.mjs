@@ -220,9 +220,14 @@ await odhlas();
 /* --- správce vyřídí --- */
 await prihlas(process.env.ADMIN_EMAIL, 'Zkusebni.Heslo.123');
 await page.waitForTimeout(300);
-const listaBtn = await page.locator('#prip-lista-btn').innerText().catch(() => '');
-test('horní lišta: „💬 Připomínky 2" jen pro správce', /💬 Připomínky\s*2/.test(listaBtn), listaBtn);
-await page.click('#prip-lista-btn');
+/* #894 UA1: správci připomínky nese tlačítko „Úkoly“ (samostatné „💬 Připomínky“ jen ostatním správcům). */
+const listaBtn = await page.locator('#ukoly-lista-btn').innerText().catch(() => '');
+await page.click('#ukoly-lista-btn');
+await page.waitForSelector('#ukoly-panel [data-ukoly-skupina="pripominky"]');
+const ukolyPrip = await page.locator('#ukoly-panel [data-ukoly-skupina="pripominky"] .ukoly-sk-hlava').innerText();
+test('horní lišta: „Úkoly“ místo „💬 Připomínky“, v panelu Připomínky 2', /^Úkoly\s*\d+/.test(listaBtn) && !(await page.$('#prip-lista-btn'))
+  && /^2\s+Připomínky/.test(ukolyPrip.trim()), [listaBtn, ukolyPrip]);
+await page.click('#ukoly-panel [data-ukoly-skupina="pripominky"] button.odkaz');
 await page.waitForTimeout(700);
 test('záložka „💬 Připomínky (2)"', (await page.locator('#nastaveni-panel .nast-tabs button.act').innerText()).trim() === '💬 Připomínky (2)');
 const cipy = await page.locator('.prip-filtry').first().innerText();

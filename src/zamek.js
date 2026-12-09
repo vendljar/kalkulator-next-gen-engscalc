@@ -428,6 +428,45 @@ const ZAMEK_KRYCI_PO_CN = {
 /* Po tisku SoD zůstává v krycích listech volná (vedle plné moci) kontaktní
  * osoba zákazníka — jméno, telefon a e-mail (Z1-3, J. V. 22. 10. 2026). */
 const ZAMEK_KRYCI_PO_SOD_VOLNE = ['jmenoPrijmeni', 'kontaktZakaznikTel', 'kontaktZakaznikEmail'];
+/* KK896 (#896, J. V. 9. 12. 2026: „umožni měnit kontakt i e-mail a tel po tisku
+ * cenové nabídky"): kontaktní osoba zákazníka se do cenové nabídky netiskne, takže
+ * je volná i v krátké chvíli po tisku, kdy zámek ještě neleží na serveru (K7-K2).
+ * Snímek odeslané nabídky ji sice nese (celý krycí list), ale před prvním uložením
+ * se kontakt do snímku jen opíše (zamekSnimekBezKontaktu, zamekSnimkyVrat v UI) —
+ * server dál ověřuje snímek proti datům beze změny. */
+function zamekKryciKontaktPole(list, id) {
+  return (list === 'kryci' || list === 'kryciProj') && ZAMEK_KRYCI_PO_SOD_VOLNE.indexOf(String(id == null ? '' : id)) >= 0;
+}
+/* Snímek bez kontaktní osoby zákazníka (KK896): kopie, ve které z krycích listů
+ * zmizí pole kontaktu — z `hodnoty`, z hodnot po zákaznících (`hodnotyZakaznika`,
+ * víc zákazníků) i ze značek vlastníka (`vzVlastnik`); prázdné obaly se smažou
+ * a klíče se seřadí. Dva snímky, které se liší JEN kontaktem, dají týž text. */
+function zamekSnimekBezKontaktu(s) {
+  const serad = x => {
+    if (Array.isArray(x)) return x.map(serad);
+    if (!x || typeof x !== 'object') return x;
+    const o = {};
+    Object.keys(x).sort().forEach(k => { o[k] = serad(x[k]); });
+    return o;
+  };
+  const k = (s === undefined || s === null) ? s : JSON.parse(JSON.stringify(s));
+  if (!k || typeof k !== 'object') return JSON.stringify(serad(k));
+  const bez = o => {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return;
+    ZAMEK_KRYCI_PO_SOD_VOLNE.forEach(id => { delete o[id]; });
+  };
+  ['kryci', 'kryciProj'].forEach(list => {
+    const kl = k[list];
+    if (!kl || typeof kl !== 'object') return;
+    ['hodnoty', 'vzVlastnik'].forEach(c => { bez(kl[c]); if (kl[c] && typeof kl[c] === 'object' && !Object.keys(kl[c]).length) delete kl[c]; });
+    const hz = kl.hodnotyZakaznika;
+    if (hz && typeof hz === 'object' && !Array.isArray(hz)) {
+      Object.keys(hz).forEach(sid => { bez(hz[sid]); if (hz[sid] && typeof hz[sid] === 'object' && !Object.keys(hz[sid]).length) delete hz[sid]; });
+      if (!Object.keys(hz).length) delete kl.hodnotyZakaznika;
+    }
+  });
+  return JSON.stringify(serad(k));
+}
 
 /* Je pole v krycím listu `list` vůbec známé? (Neznámé = zmrazené.) */
 function zamekKryciPoleZname(list, id) {
@@ -523,7 +562,8 @@ function zamekKryciPoleStav(v, list, id) {
   /* #540: po Prodáno nic — kromě polí SoD do prvního tisku smlouvy (K37-N2). */
   if (variantaProdana(v) && !zamekProdanoSodVolne(v, list, id) && !zamekProdanoTerminVolny(v, list, id)
       && !zamekProdanoVzdyVolne(list, id)) return 'zmrazeno';
-  if (typeof zamekSnimekCekaNaServer === 'function' && zamekSnimekCekaNaServer(v)) return 'zmrazeno';
+  if (typeof zamekSnimekCekaNaServer === 'function' && zamekSnimekCekaNaServer(v)
+      && !zamekKryciKontaktPole(list, id)) return 'zmrazeno';   // KK896: kontakt i před uložením zámku
   if (tab && tab.jenAdmin.indexOf(id) >= 0) return 'jen_admin';
   if (!zamekKryciOtevreny(v))
     return (zamekKryciPolePlnaMoc(list, id) || (tab && ZAMEK_KRYCI_PO_SOD_VOLNE.indexOf(id) >= 0)) ? 'editovatelne' : 'zmrazeno';
@@ -1826,7 +1866,7 @@ if (typeof module !== 'undefined')
                      ZAMEK_OTISK_POLE, zamekOtisk, zamekOtiskZPorovnani,
                      zajistiZamek, ZAMEK_KRYCI_SMLOUVY, zamekTiskyTypy, zamekKryciOtevreny, zamekPrvniSmlouva,
                      zamekKryciPoleVNabidce, zamekKryciPoleVolne, zamekKryciPolePlnaMoc, zamekDataPorovnani, zamekJsonKanon, zamekDataRozdilCesta,
-                     ZAMEK_KRYCI_PO_CN, zamekKryciPoleStav, zamekKryciPoleZname, zamekSnimekSpocti, zamekSnimek,
+                     ZAMEK_KRYCI_PO_CN, zamekKryciPoleStav, zamekKryciKontaktPole, zamekSnimekBezKontaktu, zamekKryciPoleZname, zamekSnimekSpocti, zamekSnimek,
                      zamekDphVolna, zamekNabidkaPohled, zamekZakCesty, zamekSodHlavicky, zamekZakStav, zamekZakCestaZmrazena, zamekZakZmeny, zamekZakHlavickaOznac,
                      zamekZakRidici, ZAMEK_KRYCI_PO_SOD_VOLNE, ZAMEK_STRANA_CESTY, zamekStranaZnak, zamekStranaZmena, zamekStranaSnimek,
                      ZAMEK_CISLO_PROJ_CESTA, ZAMEK_CISLO_PROJ_HLASKA, zamekCisloProjZnak,

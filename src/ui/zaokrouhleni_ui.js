@@ -82,29 +82,16 @@ function zaokrKarta(kontext) {
       <td style="text-align:right;color:${zn}">${esc(zaokrKc(c.zaokrKc))}</td>
       <td style="text-align:right;font-weight:700">${fmt0(c.cena)}</td></tr>`;
   };
-  /* Věta pod tabulkou říká dvě věci: kde rozdíl uvidí zákazník a že tenhle
-   * přepínač je opravdu jen o téhle části – druhá se nastavuje jinde. */
-  const jinde = proj
-    ? 'Zaokrouhlení ceny výtahové šachty se nastavuje v <b>Kalkulaci OCK</b>.'
-    : 'Zaokrouhlení ceny projekčních prací se nastavuje v <b>Kalkulaci PROJ</b>.';
-  /* Od 12. 8. 2026 (#135) se zaokrouhlují POLOŽKY, ne až součet, a v nabídce
-   * proto žádný dorovnávací řádek „obchodní zaokrouhlení" není. Karta ho
-   * ukazuje dál – obchodník má vidět, o kolik se cena pohnula – ale nesmí
-   * slibovat řádek, který zákazník v dokumentu nenajde. */
-  const cojeste = proj
-    ? 'Zaokrouhluje se cena <b>každé činnosti PROJ zvlášť</b> (po slevě), takže jejich součet vychází zaokrouhleně sám od sebe.'
-    : 'Ceny jednotlivých položek kalkulace zůstávají beze změny; základ i koncová cena jdou do nabídky zaokrouhlené.';
-  const vDokumentu = 'V nabídce ani v krycím listu se rozdíl <b>neuvádí vlastním řádkem</b> – '
-    + 'zákazník čte ceny, ne naše zaokrouhlovací pravidlo. Dohledatelný zůstává tady a v protokolu o kalkulaci.';
+  /* #900 UIX2 (J. V. 9. 12. 2026): vysvětlující věty pod tabulkou (řádek
+   * zaokrouhlení v dokumentu, co se zaokrouhluje, kde se nastavuje druhá
+   * část) odstraněny — karta ukazuje jen volbu a dopad. */
   const dopad = c
     ? `<table class="sd-tbl" style="max-width:640px;margin-top:6px">
          <tr><th style="text-align:left">Část nabídky</th><th style="text-align:right">Spočtená cena</th>
              <th style="text-align:right">Zaokrouhlení</th><th style="text-align:right">Cena nabídky</th></tr>
          ${radek()}
-       </table>
-       <div class="note">${vDokumentu} ${cojeste} ${jinde}</div>`
-    : `<div class="note">Zaokrouhluje se ${proj ? 'cena jednotlivých činností PROJ' : 'koncová cena nabídky OCK (po schválené slevě)'}.
-         ${cojeste} Zaokrouhlením dolů se nikdy nenabídne nula. ${jinde}</div>`;
+       </table>`
+    : '';
 
   const setKrok = proj ? 'zaokrProjSetKrok' : 'zaokrSetKrok';
   const setSmer = proj ? 'zaokrProjSetSmer' : 'zaokrSetSmer';

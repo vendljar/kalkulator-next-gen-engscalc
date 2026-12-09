@@ -255,10 +255,7 @@ function kryciPodminkyBlok() {
    * id v jednom dokumentu by byla chyba. Blok se proto pozná podle třídy
    * kl-podminky-ock (tu používá i harness overit_podminky.mjs). */
   return card('Smluvní a platební podmínky (OCK)',
-    `<div class="note" style="margin-bottom:8px">Totéž, co je v záložce <b>Krycí list zakázky OCK</b> — jeden a týž záznam,
-    ne kopie. Co změníte tady, uvidíte tam a naopak; do nabídky i do krycího listu jde vždy poslední hodnota.
-    Prázdné pole znamená automatiku (↺ vrátí předvyplněnou hodnotu). Podmínky PROJ se řídí zvlášť u nabídky PROJ.</div>
-    <div class="kl-podminky kl-podminky-ock">${sekceHtml}</div>`);
+    `    <div class="kl-podminky kl-podminky-ock">${sekceHtml}</div>`);
 }
 
 function renderKryci() {
@@ -313,6 +310,7 @@ function renderKryci() {
   ${typeof sodKarta === 'function'
     ? `<div class="noprint" style="margin-top:14px">${card('Smlouva o dílo (OCK)', sodKarta())}</div>` : ''}
   ${typeof pdnKarta === 'function' ? pdnKarta('ock') : ''}
+  ${typeof koPdKarta === 'function' ? koPdKarta() : ''}
   ${typeof prodejKarta === 'function'
     ? `<div class="noprint" style="margin-top:14px">${card('Prodej', prodejKarta('ock'))}</div>` : ''}`;
 }

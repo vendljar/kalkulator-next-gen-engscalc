@@ -11140,14 +11140,31 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
       "nazev": "Změněnou kontaktní osobu zákazníka dealu (např. Schindler) přidat z kalkulátoru do Pipedrive — náhled a potvrzení",
       "proc": "J. V. 9. 12. 2026: obchodník v kalkulátoru změní kontaktní osobu, Pipedrive se to nedozví (PD2 osoby nezakládá, #849 zakládá jen dalšího zákazníka).",
-      "cekaNa": "koordinace: dávka po sloučení #849",
-      "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG)."
+      "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG). Hotovo 9. 12.: režim „ridici“ v /api/pd/zakaznik (lib/pd_kontakty_ridici.mjs), karta „Kontakty zákazníka dealu v Pipedrive“ v krycím listu OCK/PROJ a po odeslání; tvar /api/v1/deals/{id}/participants ověřen jen simulátorem (ke zkoušce s dealem TEST).",
+      "verze": "v9.12.13",
+      "bezi": "9. 12. 2026: kolo dávky — sady 635/1 (statická pojistka test_bz_pipedrive, opraveno → 43/0), prohlížeč 111/0 (5 přeskočeno, podklady), mutace změněných souborů jádro 15/15 a server 57/57 (po doplnění testu), statické 16/16, porovnání proti testu SHODA 403/403. Sloučeno do integrace a test (pokyn J. V. 9. 12.)."
+    },
+    {
+      "id": "896",
+      "alias": [
+        "KK896"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Kontakt zákazníka (jméno, telefon, e-mail) v krycím listu měnit i hned po tisku cenové nabídky",
+      "proc": "J. V. 9. 12. 2026 (snímek): po tisku CN byla pole sekce Zákazník zmrazená. Pravidla Z1-3 / KL-N2 je nechávají volná, ale K7-K2 zmrazí celý krycí list, dokud zámek neleží na serveru (a když se uložení po tisku nepovede, zůstane tak).",
+      "pozn": "J. V. 9. 12. (karta): kontakt vždy volný, firma a IČO beze změny. Kód: zamekKryciKontaktPole + zamekSnimekBezKontaktu (src/zamek.js), zamekSnimkyVrat opíše kontakt do snímku (ui/zamek_ui.js); server beze změny. Test src/test_kk896_kontakt_po_tisku.js, harness overit_kryci_po_tisku.mjs. Navazuje #885 (zápis změněného kontaktu do Pipedrive). v9.12.9 v integraci a test (pokyn J. V. 9. 12. na kartě).",
+      "verze": "v9.12.9"
     },
     {
       "id": "897",
@@ -11156,16 +11173,16 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
-      "nazev": "Šablona tisku objednávky PROJ podle úprav J. V.: bez sloupce Označení (zkratka v názvu činnosti), vzdušnější rozvržení, souhrnná tabulka odsazená od horního okraje strany",
+      "nazev": "Šablona tisku objednávky PROJ podle úprav J. V.: bez sloupce Označení (zkratka v nadpisu činnosti), popis u čísla položky, vzdušnější rozvržení, souhrnná tabulka odsazená od horního okraje strany; název firmy černě ve všech tiscích; termín zaměření malými písmeny (nabídka i objednávka)",
       "proc": "J. V. 9. 12. 2026: úpravy zapsané do PDF OBJEDNAVKA_2026-OVP-OBJ-434-PROJ a snímek (rámeček Celkem Kč na začátku strany málo odsazený). Postup: náhled → odsouhlasení J. V. → teprve pak změna šablony.",
-      "kde": "src/ui/objednavka_proj_ui.js (tisk), src/objednavka_proj.js (data, Word)",
-      "cekaNa": "J. V.: odsouhlasení náhledu",
-      "bezi": "9. 12. 2026: náhled ve vlákně #897 OBJP; staví na #893 (větev claude/project-thread-82lc3c)",
-      "vetev": "claude/project-thread-6wuq6s"
+      "kde": "src/ui/objednavka_proj_ui.js (tisk), src/objednavka_proj.js (data, Word), src/ui/common.js (dokHlavickaCss), src/lhuty_proj.js + src/podminky.js (věta termínu zaměření)",
+      "testy": "src/test_897_objednavka_tisk.js (16; před úpravou 13 FAIL), test_objednavka_proj.js (Word bez Označení), zlatá sada VS přegenerována (jen pole sod — věta termínu), 4 mutace [OBJP]",
+      "verze": "v9.12.11",
+      "pozn": "Náhledy v1–v4 odsouhlaseny J. V. 9. 12. (karty: termín zaměření malými v nabídce i objednávce, název firmy černě ve všech tiscích; v4 „Ano, takto je to v pořádku… pošli rovnou do testu“). Větev claude/project-thread-6wuq6s, stojí na #893. v9.12.11 v integraci a test (pokyn J. V. 9. 12.); do main s během testů před main (karta J. V.). Očekávané rozdíly porovnání podklady/porovnani/ocekavane_897_2026-12-09.txt."
     },
     {
       "id": "886",
@@ -11332,6 +11349,59 @@
       "pozn": "J. V. 9. 12. zvolil na kartě „Bez čísla nezapisovat nic“. Zakázka s číslem beze změny (OPR → jen OCK, OVP → jen PROJ). pd_prevod.mjs pdZamyslenyZapis zastaví zápis při obou stranách; odeslání (pd_odeslani) i Prodáno pak 409.",
       "verze": "v9.12.8",
       "bezi": "9. 12. 2026: kolo dávky ZELENÁ ČÁST — sady 632/0, prohlížeč 111/0 (5 přeskočeno, podklady), mutace změněných souborů jádro 15/15 a server 115/115, porovnání proti testu SHODA 403/403 (nad integrací v9.12.3); po dorovnání s v9.12.7 cílené sady a porovnání. Sloučeno do integrace a test (pokyn J. V. 9. 12. na kartě)."
+    },
+    {
+      "id": "894",
+      "alias": [
+        "UA1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Tlačítko „Úkoly“ s počtem v horní liště administrátora — schválení slev a výjimek, připomínky, Pipedrive – nepřeneseno, zálohy",
+      "proc": "J. V. 9. 12. 2026: informativní ikona s počtem úkolů, které na administrátora čekají na schválení nebo zpracování. Zvolil variantu A (tlačítko za jménem, sloučí Připomínky a PN).",
+      "kde": "src/ukoly_admin.js, src/ui/ukoly_ui.js, src/ui/online_ui.js (renderOnlineLista)",
+      "pozn": "Návrh podklady/navrhy/NAVRH_894_UKOLY_ADMIN_2026-12-09.md. Větev claude/project-thread-48zavy. Kopie na Disk zůstává i v liště (kopii smí prohlížeč pustit jen z kliku). v9.12.10 v integraci a test (pokyn J. V. 9. 12. na kartě); do main s ostatními.",
+      "verze": "v9.12.10"
+    },
+    {
+      "id": "893",
+      "alias": [
+        "OBJ"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Tisk objednávky PROJ: bez záhlaví prohlížeče (datum a název souboru nad hlavičkou) a označení činností s velkým písmenem (Projednání)",
+      "proc": "J. V. 9. 12. 2026 (snímky OBJEDNAVKA_2026-OPR-OBJ-PROJ): řádek „09.12.26 11:01 … OBJEDNAVKA_…“ nad hlavičkou odstranit; ve sloupci Označení „projednání“ s malým písmenem.",
+      "kde": "src/ui/objednavka_proj_ui.js (@page: prázdný box @top-center potlačí záhlaví Chrome, okraj 10 mm kvůli Strana x / y zůstává), src/plan_plateb.js (PLAN_PROJ_ZKRATKY), src/kryci_proj.js (KRYCI_PROJ_PLAN_CINNOSTI)",
+      "testy": "src/test_893_objednavka_hlavicka.js (6; před opravou 4 FAIL)",
+      "verze": "v9.12.11",
+      "pozn": "Sloučeno do integrace a test spolu s #897 OBJP (v9.12.11, 9. 12.), na němž #897 stojí."
+    },
+    {
+      "id": "900",
+      "alias": [
+        "UIX2"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Informativní (nápovědné) texty pryč z obrazovek aplikace — kalkulace OCK, příplatky, zaokrouhlení, CN, podmínky, technická specifikace (* a **), CN OCK; „Ctrl+V“ k názvu fotky; stejné nápovědy i v PROJ",
+      "proc": "J. V. 9. 12. 2026 (8 snímků, podsekce UIX): texty překážejí; dokumenty (nabídky, smlouvy, Word) se měnit nesmí.",
+      "kde": "src/ui/kalk_ock.js, kalk_proj.js, zaokrouhleni_ui.js, zakazka_ui.js, kryci_ui.js, kryci_proj_ui.js, nabidka_proj_ui.js, techspec_ui.js",
+      "testy": "src/test_900_uix2_texty.js (24; před úpravou 18 FAIL), test_vychozi_po_refreshi.js, test_pg_tlacitka.js, test_priplatky_volitelne.js, overit_ock_cela_cesta.mjs, overit_priplatky.mjs",
+      "verze": "v9.12.12",
+      "pozn": "Poznámky * a ** techspec jen na obrazovce — dokument je nese z nahled_word.js a šablony Wordu, tisk stránky .note skrývá. Návrh se snímky (projektové soubory k900/) a volba J. V. na kartě „Ano, i s PROJ“. Větev claude/project-thread-yvssir. v9.12.12 v integraci a test (pokyn J. V. 9. 12.); do main s ostatními. Navazuje #901 UIX3."
     },
     {
       "id": "899",
