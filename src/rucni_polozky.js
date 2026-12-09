@@ -57,6 +57,9 @@ const RP_KOTVY = {
   'DOPLŇKOVÉ KONSTRUKCE': ['TS_SOKL', 'TS_PRECHODOVE_PLECHY'],
   'MŮSTKY MEZI BUDOVOU A OCK': ['TS_MUSTKY_SLOUPY', 'TS_SOKL', 'TS_PRECHODOVE_PLECHY'],
   'PROJEKČNÍ A PŘÍPRAVNÉ PRÁCE': ['TS_STATIKA', 'TS_DILENSKA_DOK'],
+  /* #889: jen vlastní řádky specifikace (ruční položky kalkulace sem nemíří) */
+  'ZÁKLADNÍ PARAMETRY ŠACHTY': ['TS_USAZENI_ZADNI', 'TS_USAZENI_PRAVA', 'TS_USAZENI_CELNI', 'TS_PUDORYS'],
+  'STAVEBNÍ A PŘÍPRAVNÉ PRÁCE': ['TS_ZABRANY_VSTUPY', 'TS_LESENI_VNE'],
 };
 function rpKotva(sekceTs, symboly) {
   const k = RP_KOTVY[sekceTs] || [];

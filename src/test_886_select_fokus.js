@@ -82,5 +82,24 @@ let pole4;
 ctx.renderSFokusem(() => { pole4 = prvek('INPUT', "set('Z.zdvih', this.value)", '13', '13'); ctx.document.prvky = [pole4]; });
 test('nerozepsané pole ukazuje data', pole4.value === '13', pole4.value);
 
-console.log(`\n#886 seznam po překreslení: ${ok} OK, ${fail} FAIL`);
-process.exit(fail ? 1 : 0);
+/* 5) Karta J. V. 9. 12. „Opravdu vyprázdnit řádek“: „— nevyplněno —“ uloží
+ * ruční pomlčku (ne automatiku); prázdná hodnota se ukáže jako nevyplněno. */
+const ui = fs.readFileSync(__dirname + '/ui/techspec_ui.js', 'utf8');
+const tsSelectSrc = (ui.match(/async function tsSelect\(id, sel\)[\s\S]*?\n\}/) || [''])[0];
+const nevypl = (ui.match(/const TS_NEVYPLNENO = [^;]+;/) || [''])[0];
+const zapsano = [];
+const ctx2 = { tsSet: (id, v) => zapsano.push([id, v]), render: () => {}, dotaz: async () => null };
+vm.createContext(ctx2);
+vm.runInContext(tsSelectSrc.replace('async function tsSelect', 'var tsSelect = async function') + '\n' + nevypl.replace('const', 'var'), ctx2);
+(async () => {
+  await ctx2.tsSelect('ohrazeniProtiPadu', { value: '', getAttribute: () => '' });
+  await ctx2.tsSelect('upravaSchodnic', { value: 'je součástí dodávky', getAttribute: () => '' });
+  test('„nevyplněno“ uloží ruční pomlčku, ne automatiku', JSON.stringify(zapsano[0]) === JSON.stringify(['ohrazeniProtiPadu', ' -']), zapsano);
+  test('jiná volba se uloží beze změny', JSON.stringify(zapsano[1]) === JSON.stringify(['upravaSchodnic', 'je součástí dodávky']), zapsano);
+  test('prázdná hodnota (i pomlčka) se v seznamu ukáže jako nevyplněno', /const cur = tsPrazdna\(h\.text\) \? '' : h\.text;/.test(ui));
+  konec();
+})();
+function konec() {
+  console.log(`\n#886 seznam po překreslení: ${ok} OK, ${fail} FAIL`);
+  process.exit(fail ? 1 : 0);
+}
