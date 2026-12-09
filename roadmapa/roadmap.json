@@ -11156,14 +11156,14 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
       "nazev": "Kontakt zákazníka (jméno, telefon, e-mail) v krycím listu měnit i hned po tisku cenové nabídky",
       "proc": "J. V. 9. 12. 2026 (snímek): po tisku CN byla pole sekce Zákazník zmrazená. Pravidla Z1-3 / KL-N2 je nechávají volná, ale K7-K2 zmrazí celý krycí list, dokud zámek neleží na serveru (a když se uložení po tisku nepovede, zůstane tak).",
-      "cekaNa": "koordinace: revize a sloučení dávky (větev claude/project-thread-ibx3w4)",
-      "pozn": "J. V. 9. 12. (karta): kontakt vždy volný, firma a IČO beze změny. Kód: zamekKryciKontaktPole + zamekSnimekBezKontaktu (src/zamek.js), zamekSnimkyVrat opíše kontakt do snímku (ui/zamek_ui.js); server beze změny. Test src/test_kk896_kontakt_po_tisku.js, harness overit_kryci_po_tisku.mjs. Navazuje #885 (zápis změněného kontaktu do Pipedrive)."
+      "pozn": "J. V. 9. 12. (karta): kontakt vždy volný, firma a IČO beze změny. Kód: zamekKryciKontaktPole + zamekSnimekBezKontaktu (src/zamek.js), zamekSnimkyVrat opíše kontakt do snímku (ui/zamek_ui.js); server beze změny. Test src/test_kk896_kontakt_po_tisku.js, harness overit_kryci_po_tisku.mjs. Navazuje #885 (zápis změněného kontaktu do Pipedrive). v9.12.9 v integraci a test (pokyn J. V. 9. 12. na kartě).",
+      "verze": "v9.12.9"
     },
     {
       "id": "897",
