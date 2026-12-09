@@ -258,6 +258,15 @@ export function pdPrepojeniVycisti(zak, novy, kdy = new Date().toISOString()) {
     const x = zak[k];
     if (x && typeof x === 'object' && String(x.deal) !== String(novy)) { delete zak[k]; pryc.push(k); }
   }
+  /* #849: založení dalšího zákazníka v Pipedrive po zákaznících — každý záznam nese svůj deal. */
+  const zk = zak.pdZakaznici;
+  if (zk && typeof zk === 'object' && !Array.isArray(zk)) {
+    const zbyle = Object.keys(zk).filter((id) => !(zk[id] && typeof zk[id] === 'object' && String(zk[id].deal) !== String(novy)));
+    if (zbyle.length !== Object.keys(zk).length) {
+      if (zbyle.length) zak.pdZakaznici = Object.fromEntries(zbyle.map((id) => [id, zk[id]])); else delete zak.pdZakaznici;
+      pryc.push('pdZakaznici');
+    }
+  }
   for (const v of (Array.isArray(zak.varianty) ? zak.varianty : [])) {
     const p = v && v.prodano;
     if (p && typeof p === 'object' && p.pipedrive && typeof p.pipedrive === 'object' && p.pipedrive.stav !== 'ceka') {

@@ -253,7 +253,7 @@ function nwBloky(data, L, o) {
   /* DALŠÍ UJEDNÁNÍ — vlastní řádky specifikace (docxRadkyNavic: řádek s popiskem
    * se vloží i bez hodnoty, pruh jen když nějaký řádek je). Řádky se sekcí
    * NENÍ (`neni`, PG #2) už stojí na konci SOUČÁSTÍ DODÁVKY NENÍ (PG-N1). */
-  const extra = (data.tsExtra || []).filter(e => e && !e.neni);
+  const extra = (data.tsExtra || []).filter(e => e && !e.neni && !e.sekceTs);   // #889: se sekcí už stojí v ní
   if (extra.length) {
     ts.push({ typ: 'pruh', text: P('DALŠÍ UJEDNÁNÍ') });
     extra.forEach(e => ts.push({ typ: 'radek', siroka: true, bunky: [e.nazev, e.hodnota] }));

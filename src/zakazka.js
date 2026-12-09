@@ -1982,6 +1982,7 @@ function zakazkaDuplikuj(zak, noveCislo) {
   delete nova.pdOrgVitez;
   delete nova.pdOdeslani;   // PO #116: stav zápisu odeslání do dealu patří původní zakázce
   delete nova.pdOrgDealu;   // VZ T1 (N3): skutečná organizace dealu patří dealu
+  delete nova.pdZakaznici;  // #849: stav zakládání dalšího zákazníka v Pipedrive patří původní zakázce
 
   /* Zápisy o jednání patří k původní akci, ne sem. */
   nova.poznamky = [];
