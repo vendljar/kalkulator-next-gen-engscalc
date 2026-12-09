@@ -11176,12 +11176,13 @@
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
-      "nazev": "Šablona tisku objednávky PROJ podle úprav J. V.: bez sloupce Označení (zkratka v názvu činnosti), vzdušnější rozvržení, souhrnná tabulka odsazená od horního okraje strany",
+      "nazev": "Šablona tisku objednávky PROJ podle úprav J. V.: bez sloupce Označení (zkratka v nadpisu činnosti), popis u čísla položky, vzdušnější rozvržení, souhrnná tabulka odsazená od horního okraje strany; název firmy černě ve všech tiscích; termín zaměření malými písmeny (nabídka i objednávka)",
       "proc": "J. V. 9. 12. 2026: úpravy zapsané do PDF OBJEDNAVKA_2026-OVP-OBJ-434-PROJ a snímek (rámeček Celkem Kč na začátku strany málo odsazený). Postup: náhled → odsouhlasení J. V. → teprve pak změna šablony.",
-      "kde": "src/ui/objednavka_proj_ui.js (tisk), src/objednavka_proj.js (data, Word)",
-      "cekaNa": "J. V.: odsouhlasení náhledu",
-      "bezi": "9. 12. 2026: náhled ve vlákně #897 OBJP; staví na #893 (větev claude/project-thread-82lc3c)",
-      "vetev": "claude/project-thread-6wuq6s"
+      "kde": "src/ui/objednavka_proj_ui.js (tisk), src/objednavka_proj.js (data, Word), src/ui/common.js (dokHlavickaCss), src/lhuty_proj.js + src/podminky.js (věta termínu zaměření)",
+      "cekaNa": "J. V.: pokyn ke sloučení do integrace a test (kolo dávky, porovnání s očekávanými rozdíly podklady/porovnani/ocekavane_897_2026-12-09.txt)",
+      "bezi": "9. 12. 2026: náhled odsouhlasen J. V. (černý název firmy, popis u čísla; karty: termín malými v nabídce i objednávce, název firmy černě ve všech tiscích); šablona upravena ve vlákně #897 OBJP; staví na #893",
+      "vetev": "claude/project-thread-6wuq6s",
+      "testy": "src/test_897_objednavka_tisk.js (16; před úpravou 13 FAIL), test_objednavka_proj.js (Word bez Označení), zlatá sada VS přegenerována (jen pole sod — věta termínu), 4 mutace [OBJP]"
     }
   ],
   "meta": {

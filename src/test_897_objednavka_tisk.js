@@ -4,7 +4,8 @@
  *   2) náhled: tabulka má 8 sloupců a každý řádek je vyplní celý, popis hned
  *      vedle čísla položky (úzký první sloupec);
  *   3) náhled: rámeček Celkem Kč odsazený VÝPLNÍ (padding přežije začátek
- *      strany, margin ne), vzdušnější odstupy, název firmy černě;
+ *      strany, margin ne), vzdušnější odstupy; název firmy černě ve všech
+ *      tiscích (společné dokHlavickaCss, volba J. V. na kartě);
  *   4) Word: totéž (bez Označení, 8 sloupců, nadpis se zkratkou);
  *   5) termín zaměření malými písmeny v nabídce i objednávce (volba J. V.),
  *      překlad slovníku platí dál.
@@ -78,8 +79,13 @@ const pravidlo = sel => (new RegExp('(^|[}\\s])' + sel.replace(/\./g, '\\.') + '
 const pt = pravidlo('.pod-tabulkou');
 test('rámeček Celkem Kč: odstup výplní ≥ 10 mm, bez margin-top (na začátku strany nezmizí)',
   /padding-top:(1\d|[2-9]\d)mm/.test(pt) && !/margin-top/.test(pt), pt);
-test('název firmy černě až za společným CSS (jen v objednávce)', css.lastIndexOf('.logo-text{color:#000}') > css.indexOf('.logo-text{color:#1d4ed8}')
-  && css.indexOf('.logo-text{color:#1d4ed8}') >= 0);
+{ /* název firmy černě ve VŠECH tiscích (J. V. 9. 12., karta): společné CSS hlavičky dokumentů */
+  const common = fs.readFileSync(path.join(__dirname, 'ui/common.js'), 'utf8');
+  const hl = (/function dokHlavickaCss\(\) \{[\s\S]*?\n\}/.exec(common) || [''])[0];
+  const lt = (/\.logo-text\{([^}]*)\}/.exec(hl) || [])[1] || '';
+  test('název firmy černě ve všech tiscích (dokHlavickaCss), žádný tisk ho nepřebarvuje', /color:#000[;}]?/.test(lt) && !/1d4ed8/.test(lt)
+    && !/\.logo-text\{[^}]*color/.test(ui), lt);
+}
 test('víc místa na podpis (≥ 80 px) a odstupy bloků', parseInt((/margin:(\d+)px/.exec(pravidlo('.podpis')) || [])[1], 10) >= 80
   && /margin-top:\d+mm/.test(pravidlo('.pozn')) && parseInt((/margin:(\d+)px/.exec(pravidlo('.datum')) || [])[1], 10) >= 20, [pravidlo('.podpis'), pravidlo('.pozn'), pravidlo('.datum')]);
 

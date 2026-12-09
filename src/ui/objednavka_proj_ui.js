@@ -151,8 +151,6 @@ function objednavkaProjCss() {
     .pozn b{display:block;break-after:avoid;page-break-after:avoid}
     .pozn b+p{break-before:avoid;page-break-before:avoid}
     ${dokHlavickaCss()}
-    /* #897 OBJP (J. V. 9. 12. 2026): název firmy nahoře černě (ostatní dokumenty beze změny) */
-    .logo-text{color:#000}
     .bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #e5e9f0;padding:8px 0;margin-bottom:8px;z-index:5}
     .bar button{font:13px "Segoe UI";padding:6px 14px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;border-radius:6px;cursor:pointer}
     .obj-upoz{background:#fffbeb;border:1px solid #fbbf24;color:#78350f;border-radius:6px;padding:7px 11px;margin:0 0 8px;font-size:12px}
