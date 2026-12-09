@@ -635,13 +635,17 @@ function zamekLista() {
         ? `<span class="zamek-overeni">⚠ ${esc(overeni)}</span>` : ''}${dnesText
         ? `<span class="zamek-overeni zamek-dnes">⚠ ${esc(dnesText)}</span>` : ''}</span>
     <span class="sp"></span>
-    <button class="primary cteni-ok" onclick="zamekKlonUI('${escJs(v.id)}')"
+    <button class="cteni-ok" onclick="zamekKlonUI('${escJs(v.id)}')"
       title="založit novou variantu jako kopii odeslané a pokračovat v ní — odeslaná zůstane, jak odešla">Klonovat a pokračovat</button>
     <!-- Založit novou zakázku (8. 9. 2026, zadání J. V.: „když chci začít novou
          zakázku, musím nejprve klonovat tu starou, což je hloupost"). Táž cesta
          jako tlačítko ✚ Nová zakázka v liště — potvrzení, prázdná zakázka. -->
-    <button class="cteni-ok" onclick="novaZakazkaUI()"
+    <!-- ZL2 #898 (J. V. 9. 12. 2026): modré (primary) je jen Založit novou, ostatní šedá. -->
+    <button class="primary cteni-ok" onclick="novaZakazkaUI()"
       title="začít novou prázdnou zakázku — tahle zůstane uložená tak, jak odešla">Založit novou zakázku</button>
+    <!-- ZL2 #898 (J. V. 9. 12. 2026): tlačítko načtení zakázky všude, kde je
+         založení nové — táž cesta jako ve žluté liště (#865). -->
+    ${listaNactiTlacitko()}
   </div>${modra ? `
   <div class="zamek-lista zamek-cteni zamek-odemknout">
     <span class="ikona">🔓</span>
