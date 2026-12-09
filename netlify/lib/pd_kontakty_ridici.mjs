@@ -24,7 +24,7 @@
  * (čtení) a kroky zápisu dealu; zakládání osob, otisk, stav a protokol dělá
  * pd_zakaznik.mjs.
  * ============================================================ */
-import { PdChyba } from './pipedrive.mjs';
+import { PdChyba, pdZavolej } from './pipedrive.mjs';
 import { aresIcoNorm } from './ares_server.mjs';
 
 /* Role krycího listu → pole dealu (mapa polí pd_mapa.mjs). Kontakt zákazníka pole nemá. */
@@ -198,11 +198,19 @@ export function pdKoVolby(plan, volby) {
   return out;
 }
 
+/* Volání Pipedrive pro zápis: předané `zavolej` (pd_zakaznik.mjs = volani() nad
+ * pdZavolej s časovým limitem), jinak přímo pdZavolej — v obou případech přes
+ * vypínač PIPEDRIVE_ZAPIS (statická pojistka test_bz_pipedrive.mjs). */
+function volani(zavolej) {
+  return typeof zavolej === 'function' ? zavolej : (cesta, volby = {}) => pdZavolej(cesta, volby);
+}
+
 /* Kroky na dealu po založení osob: `ids` = role → id osoby (0 = žádná).
  * Účastníci (POST v1), pak jeden PATCH dealu (person_id, pole kontaktů).
  * → { ucastnici: [id], hlavni: id|0, pole: [klic] }; chyba Pipedrive se vyhodí
  * (zapsané kroky jsou v `hotovo`, které volající předá). */
-export async function pdKoZapisDeal({ plan, volby, ids, dealId, mapaDeal, zavolej, hotovo }) {
+export async function pdKoZapisDeal({ plan, volby, ids, dealId, mapaDeal, zavolej: predane, hotovo }) {
+  const zavolej = volani(predane);
   const r = plan.ridici || {};
   const ucast = new Set(r.ucastnici || []);
   if (r.hlavniDnes) ucast.add(r.hlavniDnes);
