@@ -386,7 +386,9 @@ function renderTechspec() {
     /* NZ #869 bod 2: ruční položky kalkulace zapsané do tohoto řádku — u ručního
      * textu upozornění (ruční text má přednost), jinak co se k řádku připíše. */
     const rpSem = tsRpDoRadku(Zx, pole.id);
-    const rpPozn = !rpSem.length ? '' : `<div class="note noprint rp-do-radku" style="margin:2px 0 0${rucne ? ';color:#b45309' : ''}">${rucne
+    /* #886 N1: prázdný ruční řádek („nevyplněno“) ruční položce nebrání */
+    const rucniText = rucne && !(typeof rpRadekPrazdny === 'function' && rpRadekPrazdny(TSx.hodnoty[pole.id]));
+    const rpPozn = !rpSem.length ? '' : `<div class="note noprint rp-do-radku" style="margin:2px 0 0${rucniText ? ';color:#b45309' : ''}">${rucniText
       ? '⚠ Ruční text má přednost — ruční položka ' + esc(rpSem.join(', ')) + ' se do nabídky nevypíše (vymažte ruční text ↺, nebo u položky zvolte vlastní řádek).'
       : 'V nabídce se k řádku připíše ruční položka: ' + esc(rpSem.join(', '))}</div>`;
     return `<div class="spec-row${chybi ? ' chybi' : ''}"><div class="lbl">${esc(pole.label)}</div>

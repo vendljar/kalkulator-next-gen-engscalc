@@ -11145,7 +11145,7 @@
         "src/test_886_select_fokus.js"
       ],
       "cekaNa": "koordinace: revize a sloučení dávky (kód — sloučení jen na pokyn J. V.)",
-      "pozn": "J. V. 9. 12. (karta): „— nevyplněno —“ = ruční pomlčka, řádek prázdný, nabídka ho vynechá; automatiku vrací ↺. Prázdné pole ukazuje „— nevyplněno —“ místo „ - (vlastní)“."
+      "pozn": "J. V. 9. 12. (karta): „— nevyplněno —“ = ruční pomlčka, řádek prázdný, nabídka ho vynechá; automatiku vrací ↺. Prázdné pole ukazuje „— nevyplněno —“ místo „ - (vlastní)“. Revize N1 → J. V. 9. 12. (karta „Ano, propsat do prázdného řádku“): prázdný ruční řádek (pomlčka, i starší „-“) ruční položce do řádku (#869) nebrání, propíše se (rpRadekPrazdny)."
     },
     {
       "id": "888",
