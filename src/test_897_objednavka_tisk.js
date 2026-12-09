@@ -1,12 +1,13 @@
 /* #897 OBJP (J. V. 9. 12. 2026): šablona tisku objednávky PROJ podle úprav J. V.
  *   1) sloupec Označení zrušen, zkratka v nadpisu činnosti („ZA – ZAMĚŘENÍ");
  *      nadpis se zkratkou (DPZ, IČ, ST) a činnosti bez zkratky se nemění;
- *   2) náhled: tabulka má 8 sloupců a každý řádek je vyplní celý, popis hned
- *      vedle čísla položky (úzký první sloupec);
+ *   2) náhled: tabulka má 7 sloupců (bez Označení a bez „C. cena bez DPH“,
+ *      J. V. 9. 12.) a každý řádek je vyplní celý, popis hned vedle čísla
+ *      položky (úzký první sloupec); Místo určení = jen adresa stavby;
  *   3) náhled: rámeček Celkem Kč odsazený VÝPLNÍ (padding přežije začátek
  *      strany, margin ne), vzdušnější odstupy; název firmy černě ve všech
  *      tiscích (společné dokHlavickaCss, volba J. V. na kartě);
- *   4) Word: totéž (bez Označení, 8 sloupců, nadpis se zkratkou);
+ *   4) Word: totéž (7 sloupců, nadpis se zkratkou, Místo určení jen adresa);
  *   5) termín zaměření malými písmeny v nabídce i objednávce (volba J. V.),
  *      překlad slovníku platí dál.
  * Pojistka: před úpravou (3da983ce, větev #893) sada selže (13 FAIL, 3 OK), po ní projde.
@@ -70,8 +71,10 @@ const cols = (tab.match(/<col /g) || []).length;
 const radky = tab.match(/<tr[^>]*>[\s\S]*?<\/tr>/g) || [];
 const sirka = r => (r.match(/<t[hd][^>]*>/g) || []).reduce((a, c) => a + (+((/colspan="(\d+)"/.exec(c) || [])[1] || 1)), 0);
 test('náhled: bez sloupce Označení', h.indexOf('Označení') < 0 && h.indexOf('>ZA<') < 0);
+test('náhled: bez sloupce „C. cena bez DPH“ (J. V. 9. 12.)', h.indexOf('C. cena') < 0);
+test('náhled: Místo určení = jen adresa stavby, bez názvu akce', h.indexOf('Místo určení: Zkušební 1, Praha') >= 0 && h.indexOf('TEST akce 897') < 0);
 test('náhled: nadpis „ZA – ZAMĚŘENÍ"', h.indexOf('<b>ZA – ZAMĚŘENÍ</b>') >= 0);
-test('náhled: 8 sloupců a každý řádek tabulky je vyplní', cols === 8 && radky.length > 0 && radky.every(r => sirka(r) === 8), { cols, sirky: radky.map(sirka) });
+test('náhled: 7 sloupců (bez Označení a C. ceny) a každý řádek tabulky je vyplní', cols === 7 && radky.length > 0 && radky.every(r => sirka(r) === 7), { cols, sirky: radky.map(sirka) });
 const sir1 = parseFloat((/<colgroup><col style="width:([\d.]+)%"/.exec(tab) || [])[1]);
 test('náhled: popis hned vedle čísla položky (první sloupec ≤ 5 %)', sir1 > 0 && sir1 <= 5, sir1);
 const css = objednavkaProjCss();
@@ -96,7 +99,8 @@ test('víc místa na podpis (≥ 80 px) a odstupy bloků', parseInt((/margin:(\d
   const text = doc.replace(/<[^>]+>/g, ' ');
   test('Word: bez sloupce Označení, nadpis „ZA – ZAMĚŘENÍ"', text.indexOf('Označení') < 0 && text.indexOf('ZA – ZAMĚŘENÍ') >= 0);
   const grids = (doc.match(/<w:tblGrid>[\s\S]*?<\/w:tblGrid>/g) || []).map(g => (g.match(/<w:gridCol /g) || []).length);
-  test('Word: tabulka položek má 8 sloupců', grids.indexOf(8) >= 0 && grids.indexOf(9) < 0, grids);
+  test('Word: tabulka položek má 7 sloupců, bez C. ceny', grids.indexOf(7) >= 0 && grids.indexOf(8) < 0 && grids.indexOf(9) < 0 && text.indexOf('C. cena') < 0, grids);
+  test('Word: Místo určení = jen adresa stavby', text.indexOf('Místo určení: Zkušební 1, Praha') >= 0 && text.indexOf('TEST akce 897') < 0);
 
   /* ---- 5) termín zaměření malými písmeny ---- */
   const tz = o.terminy.map(x => x.join(' – ')).join('\n');
