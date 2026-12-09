@@ -45,7 +45,7 @@ for (const [cesta, soubor] of Object.entries({
   '/api/odhlaseni': 'odhlaseni', '/api/uzivatele': 'uzivatele', '/api/program': 'program',
   '/api/zakazky': 'zakazky', '/api/firma': 'firma', '/api/zobrazeni': 'zobrazeni', '/api/popisy': 'popisy',
   '/api/zakaznici': 'zakaznici', '/api/pripominky': 'pripominky', '/api/sablony': 'sablony', '/api/analytika': 'analytika',
-  '/api/pd/stav': 'pd_stav', '/api/pd/neprenes': 'pd_neprenes', '/api/slovnik': 'slovnik', '/api/controlling': 'controlling',
+  '/api/pd/stav': 'pd_stav', '/api/pd/neprenes': 'pd_neprenes', '/api/schvalovani': 'schvalovani', '/api/slovnik': 'slovnik', '/api/controlling': 'controlling',
   '/api/zaloha_vynuceno': 'zaloha_vynuceno', '/api/zaloha': 'zaloha', '/api/zakaznici-ze-zakazek': 'zakaznici_ze_zakazek',
 })) FUNKCE[cesta] = (await import('./netlify/functions/' + soubor + '.mjs')).default;
 const { aktivitaDobehni } = await import('./netlify/lib/sdilene.mjs');
