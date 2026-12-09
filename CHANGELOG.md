@@ -8,6 +8,24 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.11 — #897 OBJP — šablona tisku objednávky PROJ podle úprav J. V. (+ #893 OBJ), větev claude/project-thread-6wuq6s
+
+Úpravy J. V. 9. 12. 2026 zapsané do PDF objednávky, náhledy v1–v4 odsouhlaseny ve vlákně, volby na kartách. Cena se
+nemění; mění se text a vzhled dokumentů. Kolo dávky nad integrací v9.12.8 ZELENÁ ČÁST (sady 637/0, prohlížeč 111/0, mutace změněných souborů jádro 138/138 a server 17/17, statické 16/16); po dorovnání s v9.12.10 cílené sady a porovnání znovu; porovnání proti testu jen
+očekávané rozdíly (`podklady/porovnani/ocekavane_897_2026-12-09.txt`: SoD — věta termínu zaměření, objednávka PROJ).
+Sloučeno do integrace a test (pokyn J. V. 9. 12.); do main s během testů před main (karta J. V.).
+- **Objednávka PROJ (tisk i Word)**: bez sloupců Označení a C. cena bez DPH; zkratka v nadpisu činnosti
+  („ZA – ZAMĚŘENÍ“); popis hned u čísla položky, číselné sloupce sevřené vpravo u Celkem s DPH; Místo určení = jen
+  adresa stavby (bez názvu akce); vzdušnější odstupy, víc místa na podpis; rámeček Celkem Kč na začátku strany
+  odsazený od horního okraje (výplň místo okraje).
+- **Všechny tisky**: název firmy (bez nahraného loga) černě místo modré.
+- **Nabídka PROJ, SoD, objednávka**: termín „zaměření na stavbě … zpracování výstupů“ malými písmeny (nové
+  nabídky; odeslané si nechávají své znění, překlad slovníku platí dál).
+- **#893 OBJ** (přichází s touto dávkou): tisk objednávky bez záhlaví prohlížeče; Projednání, Kolaudace, Geodet
+  s velkým písmenem.
+- Testy `src/test_897_objednavka_tisk.js` (20; před úpravou 13 FAIL), úprava `test_objednavka_proj.js`, zlatá sada VS
+  přegenerována (jen pole sod), mutace [OBJP] 6.
+
 ## v9.12.10 — #894 UA1 — tlačítko „Úkoly“ s počtem v liště administrátora, větev claude/project-thread-48zavy
 
 Zadání a volba J. V. 9. 12. 2026 na kartě (varianta A). Cena ani text dokumentů se nemění. Kolo dávky nad integrací
