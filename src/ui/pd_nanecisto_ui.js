@@ -105,7 +105,7 @@ function pdnUiObsah(kde) {
   return `<div class="note" id="pdnInfo_${kde}"><b>Nic se neodeslalo.</b> Režim: ${esc(PDN_REZIM[d.rezim] || d.rezim)}${d.deal
       ? ` · obchodní případ ${esc(d.deal.id)} „${esc(d.deal.nazev)}"` : ''}.</div>
     ${d.rezim === 'simulator' ? `<div class="note" id="pdnSimulator_${kde}" style="color:var(--red, #c0392b)"><b>SIMULÁTOR PIPEDRIVE</b> — porovnání „dnes v Pipedrive" je ze smyšlených dat.</div>` : ''}
-    ${stare}${chybaBlok}
+    ${stare}${chybaBlok}${d.zastaveno ? `<div class="note" id="pdnZastaveno_${kde}" style="color:var(--red, #c0392b)"><b>Zápis by se neprovedl:</b> ${esc(d.zastaveno)}</div>` : ''}
     <div id="pdnSouhrn_${kde}" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">
       ${stitek('zapise')} ${stitek('nelze')} ${stitek('chybiPole')} ${stitek('neovereno')} ${stitek('prazdne')}${s.ponechano ? ' ' + stitek('ponechano') : ''}
       <span class="pill warn" data-pdn-souhrn="kolize">kolize: ${esc(s.kolize || 0)}</span></div>

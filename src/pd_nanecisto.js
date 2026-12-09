@@ -220,8 +220,9 @@ function pdnPodklad(zak, jekly, volby) {
     strany.proj = pdnStranaProj(zr.zak, zr.v);
     zdroje.proj = pdnPopisky(KRYCI_PROJ_SEKCE, 'Krycí list PROJ');
   }
-  if (!vedouci) upozorneni.push('Zakázka nemá číslo nabídky OCK ani PROJ — v Pipedrive se OCK a PROJ evidují zvlášť '
-    + 'pod vlastním číslem, zápis by nevěděl, kam patří. Náhled ukazuje obě strany; u stejného pole by vyhrála OCK.');
+  /* #895 (J. V. 9. 12. 2026): bez čísla se nezapisuje nic (server zápis zastaví). */
+  if (!vedouci) upozorneni.push('Zakázka nemá číslo OPR (realizace) ani OVP (projekce). Deal v Pipedrive patří vždy jen k jedné řadě, '
+    + 'proto se do něj nezapíše nic. Náhled ukazuje hodnoty obou stran jen pro informaci — po přiřazení čísla zůstane jen jedna.');
   if (zak.aktivni && v.id !== zak.aktivni) upozorneni.push('Do Pipedrive se zapisuje ŘÍDÍCÍ varianta „' + (v.nazev || v.id)
     + '", ne ta, která je právě otevřená.');
   const deal = (typeof ctrlPdDealIdNorm === 'function') ? ctrlPdDealIdNorm(zak.pdDealId) : pdnText(zak.pdDealId);

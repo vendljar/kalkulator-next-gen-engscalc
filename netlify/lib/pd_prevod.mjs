@@ -578,10 +578,10 @@ export function pdNanecisto(definice, strany, pole, spolecne = {}, zdroje = {}) 
     } else if (!mapa[def.klic]) {
       r.duvod = 'pole „' + def.nazev + '" v Pipedrive chybí nebo má jiný typ';
     }
-    /* Kolize OCK × PROJ: obě strany vyplněné a jiné — zapíše se OCK
-     * (pdZapisDealu), PROJ zůstane jen v kalkulaci. */
+    /* Kolize OCK × PROJ: obě strany vyplněné a jiné. Obě strany přijdou jen
+     * u zakázky bez čísla OPR / OVP (#895) — ta se nezapisuje vůbec. */
     if (texty.ock && texty.proj && pdNorm(texty.ock) !== pdNorm(texty.proj))
-      r.kolize.push('OCK „' + texty.ock + '" × PROJ „' + texty.proj + '" — zapíše se hodnota OCK');
+      r.kolize.push('OCK „' + texty.ock + '" × PROJ „' + texty.proj + '" — ' + PD_BEZ_CISLA_KOLIZE);
     /* Kolize s CRM: v dealu je dnes něco jiného, zápis by to přepsal. */
     if (cf && mapa[def.klic]) {
       const surova = cf[mapa[def.klic]];
@@ -716,6 +716,17 @@ export function pdFazeNajdi(fazeSeznam, deal, konf = {}) {
   return { duvod: 'fáze nenalezena: fázi „' + nazev + '" má víc pipeline a zakázka nemá deal, podle kterého by se vybrala' };
 }
 
+/* ZAKÁZKA BEZ ČÍSLA OPR / OVP (#895, J. V. 9. 12. 2026): deal patří vždy jen
+ * k jedné řadě (OPR = realizace OCK, OVP = projekce PROJ; #850). Stranu určuje
+ * číslo zakázky (zakazkaVedouciStrana), podklad pak nese JEN tu stranu. Obě
+ * strany = zakázka bez čísla — nejde určit, do kterého dealu patří, proto se
+ * nezapíše nic (náhled ukáže hodnoty obou stran jen pro informaci). */
+export const PD_BEZ_CISLA_TEXT = 'zakázka nemá číslo OPR (realizace) ani OVP (projekce), proto se do Pipedrive nezapíše nic. '
+  + 'Deal patří vždy jen k jedné řadě: zakázku nejdřív navažte na deal nebo jí doplňte číslo.';
+export const PD_BEZ_CISLA_RADEK = 'nezapíše se — zakázka nemá číslo OPR ani OVP';
+export const PD_BEZ_CISLA_KOLIZE = 'bez čísla OPR / OVP nejde určit, která platí';
+export function pdBezCisla(strany) { return !!(strany && strany.ock && strany.proj); }
+
 export function pdZamyslenyZapis(definice, strany, pole, spolecne = {}, volby = {}, zdroje = {}) {
   const z = pdZapisDealu(definice, strany, pole, spolecne);
   const n = pdNanecisto(definice, strany, pole, spolecne, zdroje);
@@ -759,6 +770,16 @@ export function pdZamyslenyZapis(definice, strany, pole, spolecne = {}, volby = 
     n.radky.push(r);
     n.souhrn.celkem++; n.souhrn[r.stav]++;
     if (r.kolize.length) n.souhrn.kolize++;
+  }
+  /* #895 (J. V. 9. 12. 2026): bez čísla OPR / OVP nezapisovat nic. */
+  if (pdBezCisla(strany)) {
+    for (const r of n.radky) {
+      if (r.stav !== 'zapise') continue;
+      n.souhrn.zapise--; n.souhrn.nelze++;
+      r.stav = 'nelze'; r.hodnota = null; r.hodnotaText = '';
+      r.duvod = PD_BEZ_CISLA_RADEK;
+    }
+    patch = null; zastaveno = PD_BEZ_CISLA_TEXT;
   }
   return { patch, radky: n.radky, souhrn: n.souhrn, duvody: z.duvody, zastaveno };
 }

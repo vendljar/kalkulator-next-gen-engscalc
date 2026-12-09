@@ -91,8 +91,8 @@ const pP = G.pdnPodklad(zakProj, JEKLY);
 test('zakázka jen PROJ: posílá se jen PROJ', !!pP.strany.proj && !pP.strany.ock && pP.vedouci === 'proj');
 const zakBez = zakazka('');
 const pB = G.pdnPodklad(zakBez, JEKLY);
-test('bez čísla nabídky: obě strany a upozornění', !!pB.strany.ock && !!pB.strany.proj
-  && pB.upozorneni.some(t => /nemá číslo nabídky/.test(t)), pB.upozorneni);
+test('bez čísla nabídky: obě strany jen pro informaci a upozornění, že se nezapíše nic (#895)', !!pB.strany.ock && !!pB.strany.proj
+  && pB.upozorneni.some(t => /nemá číslo OPR \(realizace\) ani OVP/.test(t) && /nezapíše nic/.test(t)), pB.upozorneni);
 test('bez zakázky: chyba, ne výjimka', G.pdnPodklad(null).ok === false);
 
 console.log('\n===== PRÁVA A VSTUP =====\n');
@@ -281,8 +281,8 @@ test('do sítě za celý běh nešlo nic', venku.length === 0, venku);
 console.log('\n===== KOLIZE OCK × PROJ (čistá logika) =====\n');
 const def = POLE_DEALU.filter(d => d.klic === 'splatnostDni');
 const k1 = pdNanecisto(def, { ock: { hodnoty: { splatnostDni: '14' } }, proj: { hodnoty: { splatnostDni: '30' } } }, poleDohoda);
-test('OCK 14 × PROJ 30: zapíše se OCK a hlásí se kolize', k1.radky[0].hodnotaText === '14' && k1.radky[0].strana === 'ock'
-  && /zapíše se hodnota OCK/.test(k1.radky[0].kolize[0] || ''), J(k1.radky[0]));
+test('OCK 14 × PROJ 30: kolize říká, že bez čísla nejde určit, která platí (#895)', k1.radky[0].strana === 'ock'
+  && /bez čísla OPR \/ OVP nejde určit/.test(k1.radky[0].kolize[0] || '') && !/zapíše se hodnota OCK/.test(k1.radky[0].kolize[0] || ''), J(k1.radky[0]));
 const k2 = pdNanecisto(def, { ock: { hodnoty: { splatnostDni: '14' } }, proj: { hodnoty: { splatnostDni: '14' } } }, poleDohoda);
 test('shodné hodnoty: bez kolize', k2.radky[0].kolize.length === 0);
 const k3 = pdNanecisto(def, { ock: { hodnoty: { splatnostDni: '' } }, proj: { hodnoty: { splatnostDni: '30' } } }, poleDohoda);
@@ -293,6 +293,27 @@ const k5 = pdNanecisto(def, { ock: { hodnoty: {} } }, { mapa: {}, popisy: {} });
 test('prázdné pole, které v CRM chybí: nevyplněno + důvod', k5.radky[0].stav === 'prazdne' && /chybí/.test(k5.radky[0].duvod));
 const k6 = pdNanecisto(def, { ock: { hodnoty: { splatnostDni: '14' } } }, { mapa: {}, popisy: {} });
 test('vyplněné pole, které v CRM chybí: „chybí pole v CRM"', k6.radky[0].stav === 'chybiPole');
+
+console.log('\n===== #895 ZAKÁZKA BEZ ČÍSLA OPR / OVP — NEZAPISUJE SE NIC =====\n');
+{
+  /* Obě strany v podkladu = zakázka bez čísla (pdnPodklad, zakazkaVedouciStrana ''). */
+  const obe = { ock: { hodnoty: { splatnostDni: '14' } }, proj: { hodnoty: { splatnostDni: '30' } } };
+  const b1 = pdZamyslenyZapis(def, obe, poleDohoda, {});
+  test('#895: obě strany → patch null a zastaveno s vysvětlením', b1.patch === null
+    && /nemá číslo OPR \(realizace\) ani OVP \(projekce\)/.test(b1.zastaveno), J({ patch: b1.patch, z: b1.zastaveno }));
+  test('#895: obě strany → žádný řádek „zapíše se“, hodnota jen v kalkulaci', b1.souhrn.zapise === 0
+    && b1.radky.every((r) => r.stav !== 'zapise') && b1.radky[0].stav === 'nelze' && b1.radky[0].hodnotaKalkulace === '14'
+    && /nemá číslo OPR ani OVP/.test(b1.radky[0].duvod), J(b1.radky[0]));
+  const b2 = pdZamyslenyZapis(def, { proj: { hodnoty: { splatnostDni: '30' } } }, poleDohoda, {});
+  test('#895: jen PROJ (číslo OVP) → zapíše se PROJ, nic nezastaveno', !b2.zastaveno && b2.patch
+    && b2.radky[0].stav === 'zapise' && b2.radky[0].strana === 'proj' && b2.radky[0].hodnotaText === '30', J(b2.radky[0]));
+  const b3 = pdZamyslenyZapis(def, { ock: { hodnoty: { splatnostDni: '14' } } }, poleDohoda, {});
+  test('#895: jen OCK (číslo OPR) → zapíše se OCK, bez kolize', !b3.zastaveno && b3.patch
+    && b3.radky[0].stav === 'zapise' && b3.radky[0].strana === 'ock' && b3.radky[0].kolize.length === 0, J(b3.radky[0]));
+  const b4 = pdZamyslenyZapis(def, obe, poleDohoda, { deal: { status: 'open', pipeline_id: 1, stage_id: 22 } }, { faze: 'prodano', fazeSeznam: [] });
+  test('#895: obě strany i s Prodáno → zastaveno bez čísla (ne fáze)', b4.patch === null && /nemá číslo OPR/.test(b4.zastaveno), b4.zastaveno);
+  test('#895: souhrn sedí s řádky', ['zapise', 'nelze'].every((k) => b1.souhrn[k] === b1.radky.filter((r) => r.stav === k).length), J(b1.souhrn));
+}
 
 console.log('\n===== ODPOVĚĎ INTEGRÁTORA 2. 11. 2026 (čistá logika, dohodnutá pole) =====\n');
 {

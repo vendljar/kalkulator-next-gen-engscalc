@@ -11124,6 +11124,22 @@
       "proc": "J. V. 9. 12. 2026: obchodník v kalkulátoru změní kontaktní osobu, Pipedrive se to nedozví (PD2 osoby nezakládá, #849 zakládá jen dalšího zákazníka).",
       "cekaNa": "koordinace: dávka po sloučení #849",
       "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG)."
+    },
+    {
+      "id": "895",
+      "alias": [
+        "PDR1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Zakázka bez čísla OPR / OVP nezapisuje do Pipedrive nic — náhled ukáže obě strany jen pro informaci",
+      "proc": "J. V. 9. 12. 2026: v náhledu zápisu u zakázky bez čísla „OCK × PROJ — zapíše se hodnota OCK“; do dealu projekce nepatří data OCK a naopak (deal = jedna řada, #850).",
+      "cekaNa": "koordinace: revize a sloučení dávky (kód, do integrace jen na pokyn J. V.)",
+      "pozn": "J. V. 9. 12. zvolil na kartě „Bez čísla nezapisovat nic“. Zakázka s číslem beze změny (OPR → jen OCK, OVP → jen PROJ). pd_prevod.mjs pdZamyslenyZapis zastaví zápis při obou stranách; odeslání (pd_odeslani) i Prodáno pak 409."
     }
   ],
   "meta": {
