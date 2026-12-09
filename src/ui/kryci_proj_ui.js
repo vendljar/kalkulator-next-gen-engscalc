@@ -209,6 +209,7 @@ function renderKryciProj() {
   ${typeof sodProjKarta === 'function'   /* #792: objednávka PROJ (ui/objednavka_proj_ui.js) je ve společné kartě se SoD PROJ a plnou mocí */
     ? `<div class="noprint" style="margin-top:14px">${card(SOD_PROJ_KARTA_NAZEV, sodProjKarta())}</div>` : ''}
   ${typeof pdnKarta === 'function' ? pdnKarta('proj') : ''}
+  ${typeof koPdKarta === 'function' ? koPdKarta() : ''}
   ${typeof prodejKarta === 'function'
     ? `<div class="noprint" style="margin-top:14px">${card('Prodej', prodejKarta('proj'))}</div>` : ''}`;
 }
