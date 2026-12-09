@@ -442,8 +442,11 @@ function renderTechspec() {
           + (i === 0 ? `<div class="note noprint" style="margin:2px 0 0">${esc(TS_OPL_BEZ_POZN)}</div>` : '') + `</div>`
           + `<div><span class="pill src" title="šachta bez opláštění v Zadání šachty">z kalkulace</span></div></div>`).join('') + extraVSekci(s.sekce);
     return `<h3>${esc(s.sekce)}${sach ? ' – ' + esc(vsNazevAkt) : ''}</h3>` + s.pole.map(p => specRow(p, sach)).join('') +
-      extraVSekci(s.sekce) +   // PG #2, #889: vlastní řádky na konci sekce
-      (s.pozn ? `<div class="note">${esc(s.pozn)}</div>` : '');
+      extraVSekci(s.sekce);   // PG #2, #889: vlastní řádky na konci sekce
+    /* #900 UIX2 (J. V. 9. 12. 2026): poznámky „* Uvažované rozměry…“ a „** parametry
+     * profilů…“ (TECHSPEC_DEF[].pozn) se na obrazovce neukazují. Tisk stránky je
+     * nevynášel ani dřív (.note je v @media print skrytá); do nabídky a Wordu
+     * je dává nahled_word.js a šablona — beze změny. */
   }).join('');
 
 

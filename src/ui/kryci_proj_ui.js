@@ -134,10 +134,7 @@ function kryciProjPodminkyBlok() {
    * Rovněž bez id (nabidkaProjKarta() se vykresluje v Kalkulaci PROJ i v
    * Přehledu cenových nabídek); poznávací značkou je třída kl-podminky-proj. */
   return card('Smluvní a platební podmínky (PROJ)',
-    `<div class="note" style="margin-bottom:8px">Totéž, co je v záložce <b>Krycí list zakázky PROJ</b> — jeden a týž záznam,
-    ne kopie. Co změníte tady, uvidíte tam a naopak. Prázdné pole znamená automatiku (↺ vrátí předvyplněnou hodnotu).
-    Podmínky OCK se řídí zvlášť u nabídky OCK — projekce a ocelová konstrukce mají vlastní splatnost i pokuty.</div>
-    <div class="kl-podminky kl-podminky-proj">${sekceHtml}</div>`);
+    `    <div class="kl-podminky kl-podminky-proj">${sekceHtml}</div>`);
 }
 
 function renderKryciProj() {

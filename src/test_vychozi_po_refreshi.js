@@ -147,24 +147,11 @@ test('prázdný název akce vyplněný není', zk.hlavickaVyplneno(nova.nazevAkc
     les({ leseniVnitrni: false, leseniHlava: false, leseniVnejsi: false }).length === 3);
 
   const ui = require('fs').readFileSync(__dirname + '/ui/kalk_ock.js', 'utf8');
-  test('tabulka příplatků vysvětlí, co vypadlo do Volitelných',
-    /function priplatkyVeVolitelnych\(r\)/.test(ui));
-  /* Funkce, kterou nikdo nevolá, nic nevysvětlí — mutace „vysvětlení se
-   * nekreslí" mi napoprvé prošla právě proto, že tahle kontrola chyběla. */
-  test('a opravdu se v té tabulce kreslí',
-    /\$\{priplatkyVeVolitelnych\(rS?\)\}/.test(ui));   // rS = šachta / součet (VS #570)
-  test('a vypisuje konkrétní názvy, ne obecnou větu',
-    /skryte\.map\(x => x\.nazev\)\.join/.test(ui));
-  /* Escapuje se jedním voláním kolem celého spojeného textu — po položkách
-   * by to bylo stejně bezpečné, ale statický hlídač v test_escape.js vidí jen
-   * vnější výraz a `join()` mu bezpečný nepřipadá. */
-  test('a názvy jsou escapované', /const nazvy = esc\(skryte\.map/.test(ui));
-  /* Od 16. 9. 2026 rozhoduje příznak `prip` z jádra (klíč zastupujícího
-   * příplatku), ne název položky. Podle názvu se hledalo `/LEŠENÍ/i`, takže
-   * věta mlčela o přechodových plechách — a od téhož dne jsou dvojdomé
-   * i háky, zábradlí a sokl. Podrobně test_priplatky_volitelne.js. */
-  test('bere je z katalogu volitelných, ne z vlastního seznamu',
-    /r\.volitelneKatalog/.test(ui) && ui.indexOf('x.zahrnuto && x.prip') >= 0);
+  /* #900 UIX2 (J. V. 9. 12. 2026): věta „V příplatcích se nenabízí …“ pod
+   * tabulkou příplatků je pryč — správce totéž vidí ve výpisu „V ZÁKLADNÍ
+   * CENĚ“ níže (priplatkyZakladniCena), obchodníkovi ji J. V. nechce ukazovat. */
+  test('#900: vysvětlující věta pod příplatky se už nekreslí',
+    !/\$\{priplatkyVeVolitelnych\(/.test(ui) && ui.indexOf('V příplatcích se nenabízí') < 0);
   /* SPRÁVCE MUSÍ TY ŘÁDKY VIDĚT (J. V. 16. 9. 2026: „ty položky by měly být
    * každopádně viditelné minimálně pro administrátora a to nejsou").
    *
@@ -190,8 +177,6 @@ test('prázdný název akce vyplněný není', zk.hlavickaVyplneno(nova.nazevAkc
     /<tr class="nezahrnuto"><td><\/td>/.test(ui.replace(/\s+/g, ' ')) || /class="nezahrnuto"/.test(ui));
   test('cena se u nich neuvádí — nepočítají se sem', /<td>—<\/td>/.test(ui));
 
-  test('a nic nepočítá — je to jen vysvětlení',
-    !/priplatkyVeVolitelnych[\s\S]{0,400}naklad|priplatkyVeVolitelnych[\s\S]{0,400}sMarzi/.test(ui));
 }
 
 console.log('\n' + (fail ? 'SELHALO ' + fail + ' z ' + (ok + fail) : 'OK ' + ok));
