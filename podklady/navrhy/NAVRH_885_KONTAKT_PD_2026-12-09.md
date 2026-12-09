@@ -67,8 +67,8 @@ nedozví a obchodník ho musí založit ručně.
 - Na main nic, dokud nejde zápis do Pipedrive (#730); na testu jen dealy TEST.
 - Odhad: M (1–2 dny) po sloučení #849.
 
-## Otázky pro J. V. (rozhodovací karty ve vlákně)
+## Rozhodnutí J. V. (karty ve vlákně 9. 12. 2026)
 
-1. Co se stane s dealem, když obchodník přidá novou kontaktní osobu? Doporučeno: účastník
-   dealu + volitelně hlavní osoba zaškrtnutím.
-2. Kdo smí zápis potvrdit? Doporučeno: jako #849 P11.
+1. Co s dealem: **účastník dealu + volitelně hlavní osoba zaškrtnutím** (bod 5).
+2. Kdo potvrzuje: **jako #849 P11** — autor zakázky, kdo nabídku odeslal, vedoucí obchodu,
+   administrátor (bod 7).
