@@ -417,8 +417,10 @@ function renderTechspec() {
     const cil = tsExtraCil(e, false);
     return TECHSPEC_DEF.map(s => {
       const hodn = s.sekce === 'SOUČÁSTÍ DODÁVKY NENÍ' ? 'neni' : s.sekce;
-      const zak = vsExtra && tsSekceSachty(s.sekce);
-      return `<option value="${esc(hodn)}"${cil === s.sekce ? ' selected' : ''}${zak ? ' disabled' : ''}>${esc(s.sekce)}${zak ? ' (u víc šachet ne)' : ''}</option>`;
+      /* revize N5: sekce, která se u zakázky nekreslí (MŮSTKY mimo skladebný
+       * model), se nenabízí — řádek by tiše skončil v DALŠÍ UJEDNÁNÍ. */
+      const zak = vsExtra && tsSekceSachty(s.sekce) ? ' (u víc šachet ne)' : (!jeSekce(s.sekce) ? ' (u této zakázky není)' : '');
+      return `<option value="${esc(hodn)}"${cil === s.sekce ? ' selected' : ''}${zak ? ' disabled' : ''}>${esc(s.sekce)}${zak}</option>`;
     }).concat(`<option value="dalsi"${cil === TS_EXTRA_DALSI ? ' selected' : ''}>${TS_EXTRA_DALSI}</option>`).join('');
   };
   const kreslene = TECHSPEC_DEF.filter(s => {

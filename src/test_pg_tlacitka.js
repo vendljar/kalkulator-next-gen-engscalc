@@ -60,6 +60,7 @@ const tlacitka = blok => (blok.match(/<button[^>]*>[^<]*<\/button>/g) || []).map
   test('2 TS: volba sekce u vlastního řádku (všechny sekce + DALŠÍ UJEDNÁNÍ)', /class="mini noprint tsExtraSekce"/.test(ui)
     && /TECHSPEC_DEF\.map\(s => \{\s*const hodn = s\.sekce === 'SOUČÁSTÍ DODÁVKY NENÍ' \? 'neni' : s\.sekce;/.test(volby)
     && /<option value="dalsi"\$\{cil === TS_EXTRA_DALSI \? ' selected' : ''\}>\$\{TS_EXTRA_DALSI\}<\/option>/.test(volby));
+  test('2 TS (revize N5): nekreslená sekce se nenabízí', /!jeSekce\(s\.sekce\) \? ' \(u této zakázky není\)'/.test(volby));
   test('2 TS: vlastní řádky na konci své sekce (editace i přeložený náhled)',
     (ui.match(/extraVSekci\(s\.sekce\)/g) || []).length === 2 && (ui.match(/extraSekce\(sk\.sekce\) \+/g) || []).length === 1);
   test('2 TS: DALŠÍ UJEDNÁNÍ jen z řádků bez sekce', (ui.match(/tsExtraSekce\(TS_EXTRA_DALSI, jeSekce\)/g) || []).length === 2);

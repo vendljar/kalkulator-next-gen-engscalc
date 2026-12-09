@@ -805,7 +805,7 @@
   .spec-row .src { font-size:10px; width:74px; text-align:center; }
   /* #888: výběr sekce a ✕ vlastního řádku na jednom řádku (select s width:100 % vyplnil sloupec a ✕ spadlo pod něj) */
   .spec-row .ts-extra-akce { display:flex; align-items:center; gap:4px; white-space:nowrap; }
-  .spec-row select.tsExtraSekce { width:auto; }
+  .spec-row select.tsExtraSekce { width:auto; max-width:220px; }   /* revize N6: dlouhé názvy sekcí (#889) nesmí zúžit hodnotu */
   /* jazykové mutace (N1) */
   .spec-row.ro > div:nth-child(2) { font-size:12.5px; padding:2px 0; }
   /* Odvozené pole (hodnotu určuje cena, 22. 9. 2026): vypadá jako hodnota,
