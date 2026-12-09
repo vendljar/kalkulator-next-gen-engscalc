@@ -2568,27 +2568,9 @@ function priplatkyZakladniCena(r, col) {
 var PRIP_ZAKLAD_ROZBALENO = false;
 function priplatkyZakladniPrepni() { PRIP_ZAKLAD_ROZBALENO = !PRIP_ZAKLAD_ROZBALENO; render(); }
 
-function priplatkyVeVolitelnych(r) {
-  const kat = (r && r.volitelneKatalog) || [];
-  /* Rozhoduje příznak `prip` z jádra (klíč zastupujícího příplatku), ne
-   * název. Do 16. 9. 2026 se tu hledalo `/LEŠENÍ/i`, takže věta mlčela
-   * o přechodových plechách — ty jsou dvojdomé úplně stejně. Od téhož dne
-   * jsou dvojdomé i háky, zábradlí a sokl; podle názvu by se to muselo
-   * dopisovat pokaždé znovu a na jedno by se zapomnělo. */
-  const skryte = kat.filter(x => x.zahrnuto && x.prip);
-  if (!skryte.length) return '';
-  /* Názvy se spojí NEJDŘÍV a escapují se jedním voláním. Escapovat po
-   * položkách a slepit je `</b>, <b>` by bylo stejně bezpečné, ale statický
-   * hlídač v test_escape.js vidí jen vnější výraz — a `join()` mu bezpečný
-   * nepřipadá. Obejít ho zápisem do PROVERENO kvůli tučnému písmu nestojí za
-   * to: hlídač, který má výjimky pro kosmetiku, přestane být hlídačem. */
-  const nazvy = esc(skryte.map(x => x.nazev).join(', '));
-  const jedna = skryte.length === 1;
-  return `<div class="note" style="margin-top:6px">V příplatcích se nenabízí
-    <b>${nazvy}</b> — ${jedna ? 'tahle položka je zaškrtnutá' : 'tyhle položky jsou zaškrtnuté'}
-    v sekci <b>Volitelné</b>, tedy už v základní ceně. Odškrtnutím tam se
-    ${jedna ? 'vrátí' : 'vrátí'} sem jako příplatek.</div>`;
-}
+/* priplatkyVeVolitelnych() — vysvětlující věta o položkách z Volitelných pod příplatky
+ * zrušena #900 UIX2 (J. V. 9. 12. 2026): stejnou informaci nese výpis
+ * „V ZÁKLADNÍ CENĚ (sekce Volitelné)“ v tabulce příplatků. */
 
 /* MATERIÁL A MONTÁŽ PŘECHODOVÝCH PLECHŮ JEDNÍM STISKEM (D5, rozhodnutí
  * J. V. 19. 11. 2026). Zaškrtnutí i odškrtnutí MATERIÁLU v příplatcích
@@ -2771,11 +2753,7 @@ function renderOutputs() {
     <tr class="tot"><td>${vsCelkemPopis(rS)}</td><td></td>${col.admin ? '<td></td>' : ''}${col.showCost ? `<td>${fmt(rS.souhrn.zakladNaklad)}</td><td>${fmt(rS.souhrn.zakladMarze)}</td>` : ''}<td>${vsCelkemBunka(rS)}</td>${adminTd}</tr>
   </table>
   ${mustkyOsirelePoznamka(r)}
-  ${col.admin ? `<div class="note">Řádky přetáhnete úchopem <b>⠿</b> vlevo (v rámci sekce).${col.spravce ? ` Zaškrtávátko <b>Viditelné</b> určuje,
-  zda položku vidí běžný uživatel. Zaškrtávátko <b>Výchozí</b> platí pro <b>nové</b> zakázky, ne pro tuhle:
-    u volitelné položky znamená „je rovnou v základní ceně", u ostatních „počítá se". Odškrtnutá položka
-    se v každé nové kalkulaci vynechá; otevřená zakázka se tím nemění.` : ''} Název i jednotkovou cenu
-  lze přepsat přímo v tabulce (cena s ceníkovou vazbou obousměrně s Ceníkem).</div>` : ''}`;
+  <!-- #900 UIX2 (J. V. 9. 12. 2026): nápověda pod tabulkou (přetahování, Viditelné/Výchozí) odstraněna. -->`;
 
   const vynech = Z.priplatkyVynechat || [];
   const pripNazev = (x) => {
@@ -2856,11 +2834,7 @@ function renderOutputs() {
       <button class="mini" title="vlastní příplatek jen této zakázky" onclick="priplatekVlastniAdd()">+ přidat položku</button></td></tr>` : ''}
     <tr class="tot"><td colspan="${pripCols - 1 - col.adminExtra}">PŘÍPLATKY CELKEM (pokud vše)</td><td>${fmt0(rS === r ? r.souhrn.priplatkyCena : vsPriplatkyCelkem(rS))}</td>${'<td class="admincol"></td>'.repeat(col.adminExtra)}</tr>
   </table>
-  ${priplatkyVeVolitelnych(rS)}
-  <div class="note">Příplatkové položky jsou ceník variant pro zákazníka – do základní ceny se nezapočítávají.${col.admin ? `
-  Název, množství i jedn. cenu lze přepsat (↺ vrátí vypočtené množství), tlačítkem lze přidat vlastní příplatek. Sloupec <b>Nabídka</b> určuje, které
-  příplatky se propíší do generované cenové nabídky (sekce II.). Položky zvolené ve „Volitelné" se zde
-  automaticky nenabízejí podruhé, aby nedošlo k dvojímu započtení.` : ''}</div>`;
+  <!-- #900 UIX2: vysvětlující odstavce pod příplatky odstraněny; co je v základní ceně, ukazuje správci výpis „V ZÁKLADNÍ CENĚ“. -->`;
 
   const det = `
     <table><tr class="subhead"><td colspan="4">Odvozené parametry</td></tr>

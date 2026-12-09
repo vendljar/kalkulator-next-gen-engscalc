@@ -696,11 +696,7 @@ function nabidkaKarta() {
       ${pole('Celkem s DPH', ph.CENA_S_DPH, false)}
       ${pole('Příplatky do nabídky', zakPolozekText(priplNahled) + ' (výběr sloupcem „Nabídka" v kalkulaci OCK)', false)}
     </table>` : `<div class="neg">Chyba výpočtu: ${esc(chyba)}</div>`;
-  return `${typeof vzTiskPruhHtml === 'function' ? vzTiskPruhHtml() : ''}<div class="note">Nabídka se generuje z <b>otevřené varianty</b> („${esc(akt.nazev)}")${akt.id !== rid.id
-      ? ` – pozor, řídící je „${esc(rid.nazev)}"; při generování dostanete na výběr` : ''} do šablony
-    <b>Sablona_NABIDKA_CN.docx</b> (složka _CN). Vyplní se hlavička níže, kompletní technická specifikace
-    (přesně jak je v záložce Technická specifikace OCK) a ceny z Kalkulace OCK. Popis záměru, platební
-    podmínky, termíny a další příplatky doladíte ve Wordu; PDF: Soubor → Uložit jako → PDF.</div>
+  return `${typeof vzTiskPruhHtml === 'function' ? vzTiskPruhHtml() : ''}<!-- #900 UIX2: úvodní odstavec karty CN odstraněn (J. V. 9. 12. 2026). -->
     <div class="note" style="font-weight:600;margin-top:10px">Popis záměru (úvodní odstavec nabídky OCK i PROJ):</div>
     <textarea rows="3" style="width:100%" placeholder="Prázdné = věta podle typu šachty (např. „Přístavba výtahu v nové ocelové konstrukci výtahové šachty k fasádě objektu.“)"
       oninput="nabidkaProjPopis(this.value)">${esc(ZAK.popisZameru || '')}</textarea>
@@ -711,10 +707,7 @@ function nabidkaKarta() {
       <button style="background:#86e8ad;color:#0B2E6B;border-color:#5fcf92"
         onclick="prepniTab('spec'); window.scrollTo(0, 0)">Přejít na technickou specifikaci</button>
     </div>
-    <div class="note" style="margin-top:6px">Úvodní fotka, kontroly a <b>tisk nabídky</b> se 19. 8. 2026 přestěhovaly
-      na konec záložky <b>Technická specifikace OCK</b> — tlačítko výše vás na ni přenese; specifikaci projdete
-      odshora a dole nabídku rovnou vytisknete. <b>Smlouva o dílo</b> šla 20. 8. 2026 ještě o krok dál,
-      na konec záložky <b>Krycí list zakázky OCK</b> — tam, kde se vyplňují její vstupy.</div>`;
+`;
 }
 
 /* Blok generování dokumentů OCK (úvodní fotka, kontroly, tisk nabídky, Word,
@@ -738,13 +731,7 @@ function nabidkaDokumentyBlok() {
       <button${zabTisk} onclick="nabidkaOckDokument()">Kompletní náhled a tisk nabídky</button>
       ${typeof tiskJazykVyber === 'function' ? tiskJazykVyber('ock') : ''}
     </div>
-    <div class="note" style="margin-top:6px">Tlačítka jdou zleva v pořadí práce: <b>Kompletní náhled podkladů</b> ukáže,
-      co se do nabídky vyplní; modré <b>Vytvořit nabídku (Word)</b> vyrobí nabídku do šablony Word;
-      <b>Kompletní náhled a tisk nabídky</b> otevře celou cenovou nabídku přímo v aplikaci – stejně jako u nabídky PROJ.
-      V náhledu lze zaškrtnout <b>✏️ Upravit text před tiskem</b> a nabídku ručně doladit ještě před uložením do PDF;
-      <b>↺ Vrátit původní znění</b> vrátí text vygenerovaný z kalkulace. Ruční úpravy platí <b>jen pro daný výtisk</b> –
-      do zakázky ani do kalkulace se nepropisují.</div>
-    <div class="note nabidkaStav">${SABLONA_DOCX ? 'Šablona načtena (' + esc(SABLONA_DOCX.nazev) + ').' : 'Při prvním použití budete vyzváni k výběru souboru šablony ze složky _CN.'}</div>
+    <div class="note nabidkaStav">${SABLONA_DOCX ? 'Šablona načtena (' + esc(SABLONA_DOCX.nazev) + ').' : ''}</div>
     <!-- Smlouva o dílo se 20. 8. 2026 přestěhovala na KONEC záložky Krycí list
          zakázky OCK (pokyn J. V.): platební podmínky, termíny a zástupci, které
          smlouva potřebuje, se vyplňují právě tam — ať se dokument tvoří na místě,
@@ -753,9 +740,7 @@ function nabidkaDokumentyBlok() {
       <button style="background:#86e8ad;color:#0B2E6B;border-color:#5fcf92"
         onclick="prepniTab('kryci'); window.scrollTo(0, 0)">Přejít na krycí list</button>
     </div>
-    <div class="note" style="margin-top:6px"><b>Smlouva o dílo</b> se 20. 8. 2026 přestěhovala na konec záložky
-      <b>Krycí list zakázky OCK</b> — tlačítko výše vás na ni přenese; krycí list vyplníte odshora
-      a dole rovnou vytvoříte smlouvu.</div>`;
+`;
 }
 
 /* Stavový řádek nabídky OCK je v aplikaci dvakrát (Kalkulace OCK i Přehled
@@ -992,16 +977,13 @@ function nabidkaFotoKarta(cast) {
         ${ZAK[p.foto] ? `<button class="mini" onclick="nabidkaFotoSmaz(${arg})">Odebrat</button>` : ''}
         ${ZAK[druha.foto] ? `<button class="mini" onclick="nabidkaFotoPrevezmi(${arg})">⇦ Převzít fotku z nabídky ${druhaNazev}</button>` : ''}</div>
       ${ZAK[p.nazev] ? `<span class="note">${esc(ZAK[p.nazev])}</span>` : ''}
+      <span class="note"><b>Fotku jde vložit klávesami Ctrl+V</b></span>
     </div>
     <input type="text" style="width:100%;margin-top:6px;text-align:left" maxlength="120"
       placeholder="Popisek fotky (nepovinné, nejvýš 120 znaků) – např. Letecký pohled na dotčený objekt"
       title="Vyplněný popisek se v nabídce vytiskne místo nadpisu „Pohled na objekt z ulice:“ (nepřekládá se). Prázdný = dnešní nadpis."
       value="${esc(ZAK[p.popis] || '')}" oninput="nabidkaFotoPopis(this.value, ${arg})">
-    <div class="note" style="margin-top:4px"><b>Fotku jde vložit klávesami Ctrl+V</b> — stačí výstřižek
-      ve schránce (třeba z map), soubor se nikam ukládat nemusí. JPG / PNG / WEBP do 2 MB. Ukládá se přímo do souboru zakázky,
-      takže se přenese i na jiný počítač. Tiskne se hned pod hlavičkou nabídky.
-      <b>Popisek</b> se vytiskne místo nadpisu „Pohled na objekt z ulice:“ nad fotkou (beze změny i v EN/DE/FR, nejvýš 120 znaků); bez popisku zůstane nadpis.
-      Nabídka ${NABIDKA_FOTO_NAZVY[c]} má <b>vlastní</b> fotku – nabídka ${druhaNazev} tím zůstává nedotčená.</div>`;
+`;   /* #900 UIX2: vysvětlující odstavec pod fotkou odstraněn, „Ctrl+V“ stojí u názvu souboru. */
 }
 
 /* ============================================================================

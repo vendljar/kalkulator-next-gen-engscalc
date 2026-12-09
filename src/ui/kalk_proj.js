@@ -484,10 +484,7 @@ function renderProj() {
     <tr class="tot"><td colspan="${POPIS_SL}">CELKEM PROJEKČNÍ PRÁCE</td>
       ${penize(naklad, r.souhrn.marze, r.souhrn.celkem)}${prazdneAdmin}</tr>
   </table>
-  ${col.admin ? `<div class="note">Řádky přetáhnete úchopem <b>⠿</b> vlevo (v rámci sekce) – stejně jako v Kalkulaci OCK.
-    Zaškrtávátko <b>Počítat</b> položku vyřadí z výpočtu, ale nechá ji v seznamu; běžný uživatel vyřazenou položku nevidí.
-    Prázdné pole ve sloupci Sazba znamená „drž se ceníku"; co do něj napíšete, je dohoda jen pro tuhle zakázku (nula je platná dohoda – „děláme zdarma") a tlačítkem ↺ se vrátí ceníková hodnota.
-    Poznámka pod názvem položky je <b>interní</b> – do nabídky ani do krycího listu se nepřenáší.</div>` : ''}`;
+`;
 
   /* Souhrn: od #141 je procento sekce JEDNO (výchozí globální, přepsatelné),
    * takže sloupec „Sleva/přir." zmizel — býval to druhý zápis téhož a právě
