@@ -18,7 +18,14 @@ process.env.ADMIN_INIT_HESLO = 'Docasne.Heslo.123';
 process.env.ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'spravce@priklad.cz';
 import { createRequire } from 'node:module';
 
-const ZPOZDENI_MS = 6;          // jedna operace úložiště
+/* ZT (8. 12. 2026): RYCHLÁ VARIANTA (KNG_OBJEM_RYCHLE=1, spouští ji
+ * netlify/test_zalohy_objem_rychly.mjs) — tytéž scénáře i kontroly, jen
+ * kratší zpoždění operace úložiště a úměrně kratší rozpočty kroků (poměr
+ * zpoždění : rozpočet zůstává, takže se otisk dál skládá z více kroků).
+ * Mutace #522/#527 pak nečekají ~50 s na plnou sadu. Plná sada běží dál
+ * v kroku sady i v mutacích. */
+const RYCHLE = process.env.KNG_OBJEM_RYCHLE === '1';
+const ZPOZDENI_MS = RYCHLE ? 2 : 6;   // jedna operace úložiště
 const LIMIT_MS = 1500;          // „limit funkce" v simulaci (rezerva proti zátěži stroje; kroky mají 200–250 ms)
 const pamet = new Map();
 let limitDo = Infinity;          // konec limitu právě běžícího požadavku
@@ -78,11 +85,14 @@ let posun = 0;
 const pozdeji = async (fn) => { posun += 11 * 60000; const p = Date.now; Date.now = () => p.call(Date) + posun;
   try { return await fn(); } finally { Date.now = p; } };
 /* Rozpočty kroků zkrácené v poměru k limitu simulace (ostré: 6 s / 20 s). */
-if (Z.OTISK_ROZPOCET) { Z.OTISK_ROZPOCET.synchronniMs = 200; Z.OTISK_ROZPOCET.nocniMs = 250; }
+if (Z.OTISK_ROZPOCET) { Z.OTISK_ROZPOCET.synchronniMs = RYCHLE ? 70 : 200; Z.OTISK_ROZPOCET.nocniMs = RYCHLE ? 85 : 250; }
 
 /* ---------------- zkušební databáze ---------------- */
 const text = (n, z) => (z + ' Příliš žluťoučký kůň úpěl ďábelské ódy. ').repeat(Math.ceil(n / 40)).slice(0, n);
-const N = 900;
+const N = RYCHLE ? 300 : 900;   // ZT: rychlá varianta s třetinou zakázek (scénáře stejné)
+/* Indexy zakázek ve scénářích odvozené od N (pro N = 900 přesně dřívější 3, 450,
+ * 451, 757, 898, 899): poslední, prostřední a poslední s přílohou. */
+const POSL = N - 1, STRED = N / 2, PRIL_POSL = Math.floor((N - 8) / 150) * 150 + 7;
 /* Zakázka v tvaru aplikace (novaZakazka), ~10 kB textu; každá 150. s přílohou
  * 700 kB. Klíč úložiště podle čísla nabídky (uloJmenoSouboru), jako ukládá server. */
 const KLIC = (i) => uloJmenoSouboru({ cislo: '2026 - OBJ - CN - ' + String(i).padStart(4, '0') });
@@ -179,7 +189,7 @@ await zkus('přerušení', async () => {
   finally { Date.now = p; }
   const o = await Z.ctiOtisk(globalThis.__TEST_ULOZISTE('zalohy'), klic);
   test('po přerušení další kroky navážou a otisk je celý, bez ztracených zakázek', v.hotovo && Object.keys(o.zakazky).length === N
-    && o.zakazky[KLIC(899)].nazevAkce.startsWith('Zkušební zakázka 899 '), { v, n: Object.keys(o.zakazky).length });
+    && o.zakazky[KLIC(POSL)].nazevAkce.startsWith('Zkušební zakázka ' + POSL + ' '), { v, n: Object.keys(o.zakazky).length });
 });
 
 /* ---------------- 3b) pokračování jen vynuceného slotu ---------------- */
@@ -220,7 +230,7 @@ await zkus('stažení', async () => {
   } while (po && stran < 500);
   test('stažení po stránkách: každá odpověď pod limitem ~6 MB', nejvic < 6 * 1024 * 1024 && stran > 1, { nejvic, stran });
   test('složená záloha nese všechno a účty bez otisků hesel', Object.keys(zaloha.zakazky).length === N
-    && zaloha.zakazky[KLIC(757)].prilohy[0].data.length === 700000 && Object.keys(zaloha.sablony).length === 4
+    && zaloha.zakazky[KLIC(PRIL_POSL)].prilohy[0].data.length === 700000 && Object.keys(zaloha.sablony).length === 4
     && Object.keys(zaloha.podpisy).length === 6 && zaloha.uzivatele.length === 6 && !JSON.stringify(zaloha.uzivatele).includes('heslo')
     && typeof zaloha.porizena === 'string' && zaloha.firma.udaje.nazev === 'Zkušební firma s.r.o.', { z: Object.keys(zaloha.zakazky || {}).length, u: zaloha.uzivatele });
   /* kopie na Disk: poslední noční otisk po částech */
@@ -244,7 +254,7 @@ await zkus('stažení', async () => {
 /* ---------------- 6) obnova z otisku po částech ---------------- */
 await zkus('obnova', async () => {
   const sZak = globalThis.__TEST_ULOZISTE('zakazky');
-  for (const i of [3, 450, 899]) pamet.delete('zakazky/z/' + KLIC(i));
+  for (const i of [3, STRED, POSL]) pamet.delete('zakazky/z/' + KLIC(i));
   const telo = (x) => post(obnova, 'http://x/api/obnova', x);
   let zac = await (await telo({ faze: 'zacatek', rezim: 'doplnit', potvrzeni: 'OBNOVIT' })).json();
   test('obnova: začátek odpoví v limitu', zac.ok === true, zac);
@@ -273,7 +283,7 @@ await zkus('obnova', async () => {
   const kon = await (await telo({ faze: 'konec', obnovaId: zac.obnovaId })).json();
   test('#523: dávka obnovy z otisku zpracuje nejvýš 15 záznamů (výřez, ne celou část)', nejvicVDavce > 0 && nejvicVDavce <= 15, { nejvicVDavce, davek });
   test('obnova po částech doplní smazané zakázky (každá dávka v limitu)', kon.ok && nove === 3
-    && !!(await sZak.cti('z/' + KLIC(450))), { nove, davek, kon: kon.ok });
+    && !!(await sZak.cti('z/' + KLIC(STRED))), { nove, davek, kon: kon.ok });
 });
 
 /* ---------------- 7) O-K9 #527 (K9-V1): STARÝ JEDNOLITÝ OTISK z obrazovky ----------------
@@ -289,7 +299,7 @@ await zkus('K9-V1', async () => {
   const STARY = '2025-12-01';
   const cely = await Z.ctiOtisk(globalThis.__TEST_ULOZISTE('zalohy'), vynKlic);
   pamet.set('zalohy/' + STARY, JSON.stringify({ ...cely, zdroj: 'nocni-otisk' }));       // tvar do v26.10.7: bez format/casti
-  const smazane = [5, 451, 898];
+  const smazane = [5, STRED + 1, POSL - 1];
   for (const i of smazane) pamet.delete('zakazky/z/' + KLIC(i));
   const prehled = await (await get(zalohaVynuceno, 'http://x/api/zaloha_vynuceno')).json();
   const st = (prehled.otisky || []).find(x => x.den === STARY);

@@ -8,6 +8,10 @@ horší než žádná.
 Založeno 23. 9. 2026 z revize změn v22.9.9 (nálezy B65–B68). Každá položka
 říká, co pojistka dělá, co nedělá a proč to tak zůstává.
 
+Odkazy na `netlify/test_prava.mjs` níž: od ZT (8. 12. 2026) je matice práv rozdělená
+na `netlify/test_prava_*.mjs` (matice, relace, zámek, cena, audit, účty, data; příprava
+`netlify/pomoc_prava.mjs`) — tytéž kontroly, jen po oblastech.
+
 ---
 
 ## B65 — pojistka zveřejnění ceníku (B55) je práh, ne zábrana
@@ -3131,7 +3135,9 @@ i autor“ — **schváleno J. V. 7. 12. 2026: autor ZAKÁZKY** (pole `zak.autor
   (revize N2). Náhled ukazuje jméno a organizaci existující osoby nalezené podle e-mailu každému, kdo smí
   zakládat — stejně jako Pipedrive uživateli s právem crm.pipedrive (revize N4). Tvar `POST /api/v2/persons`
   (`emails` / `phones` = `[{ value, primary, label }]`, `org_id`, `owner_id`) je podle dokumentace v2 a simulátoru —
-  **ověřit na testu proti skutečnému Pipedrive (deal TEST) se souhlasem J. V.** Správce Pipedrive ověřil
+  **ověřeno na testu 9. 12. 2026 proti skutečnému Pipedrive** (souhlas J. V.; deal TEST 456, osoby 2950 a 2951:
+  e-mail i telefon s `label: work`, `primary: true`, vlastník = vlastník dealu, bez organizace u zákazníka bez IČO; opakovaný
+  náhled je našel podle id, nic k založení) Správce Pipedrive ověřil
   automatizace na novou osobu a organizaci 1. 12. 2026.
   Testy `netlify/test_849_zakaznik.mjs`, `src/test_849_zakaznik_ui.js`, bod #849 v `netlify/test_klp_pd_kontakty.mjs`;
   mutace [849] (server i jádro).

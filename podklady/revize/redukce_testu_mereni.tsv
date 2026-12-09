@@ -1,0 +1,621 @@
+soubor	skupina	sekund	kód	mutací_v_mapě	poslední_řádek
+test_354_mustky.js	src	2.95	0	33	69 OK, 0 FAIL
+test_529_zaloha_klient.js	src	0.16	0	5	17 prošlo, 0 selhalo
+test_548_mustky_bez_cen.js	src	2.27	0	8	27 OK, 0 FAIL
+test_550_zahr_mustky.js	src	0.05	0	1	13 OK, 0 FAIL
+test_551_ic_preklad.js	src	0.14	0	1	10 OK, 0 FAIL
+test_552_nazvy_zaloh.js	src	0.12	0	3	31 prošlo, 0 selhalo
+test_554_kopie_denne.js	src	0.06	0	10	18 prošlo, 0 selhalo
+test_555_klon_tisk.js	src	0.10	0	9	18 OK, 0 FAIL
+test_555b_klon_cenik.js	src	0.09	0	7	30 OK, 0 FAIL
+test_560_mu2_karta.js	src	0.04	0	8	18 OK, 0 FAIL
+test_560_mu3_sloupy.js	src	0.07	0	10	23 OK, 0 FAIL
+test_560_mustky_sekce.js	src	0.47	0	49	228 OK, 0 FAIL
+test_561_rucni_cena.js	src	0.09	0	12	72 OK, 0 FAIL
+test_563_prodano_ridici.js	src	0.09	0	9	32 OK, 0 FAIL
+test_568_proj_hlavicka.js	src	0.12	0	2	25 prošlo, 0 selhalo
+test_569_studie_bez_zamereni.js	src	0.16	0	14	80 prošlo, 0 selhalo
+test_570_sklo_bez_plochy.js	src	0.27	0	5	66 prošlo, 0 selhalo
+test_571_kopie_disk_stav.js	src	0.06	0	5	20 prošlo, 0 selhalo
+test_573_dpz_bez_zamereni.js	src	0.16	0	14	65 prošlo, 0 selhalo
+test_574_slozka_nenalezena.js	src	0.05	0	11	30 prošlo, 0 selhalo
+test_575_cislo_pole.js	src	0.07	0	15	76 OK, 0 FAIL
+test_577_jmeno_kopie.js	src	0.21	0	8	#577 AS klient a sdílená pravidla: 15 OK, 0 FAIL
+test_635_vlastni_varianta.js	src	0.07	0	1	8 OK, 0 FAIL
+test_665_vypracoval.js	src	0.13	0	11	30 OK, 0 FAIL
+test_666_lakovani.js	src	0.09	0	16	53 OK, 0 FAIL
+test_667_statika_opl.js	src	0.10	0	37	82 OK, 0 FAIL
+test_683_nabizi_studii.js	src	0.10	0	3	8 OK, 0 FAIL
+test_759_pevne_texty_preklad.js	src	1.65	0	2	12 prošlo, 0 selhalo
+test_766_rucni_po_sachtach.js	src	0.11	0	7	25 OK, 0 FAIL
+test_767_priplatky_vic_sachet.js	src	0.14	0	9	26 OK, 0 FAIL
+test_813_poradi_priplatku.js	src	0.12	0	6	13 OK, 0 FAIL
+test_850_cislo_deal.js	src	0.07	0	0	84 OK, 0 FAIL
+test_862_predani_pdf.js	src	0.18	0	0	25 OK, 0 FAIL
+test_analytika.js	src	0.05	0	5	69 OK, 0 FAIL
+test_archiv.js	src	0.03	0	0	15 OK, 0 FAIL
+test_ares.js	src	0.04	0	0	44 prošlo, 0 selhalo
+test_ares_po_sod.js	src	0.06	0	3	7 prošlo, 0 selhalo
+test_atyp.js	src	0.05	0	3	17 OK, 0 FAIL
+test_atyp_idempotence.js	src	0.03	0	0	OK 37
+test_atyp_katalog.js	src	0.05	0	0	32 OK, 0 FAIL
+test_autorsky_dozor.js	src	0.17	0	2	36 prošlo, 0 selhalo
+test_autorstvi.js	src	0.11	1	2	11 prošlo, 1 selhalo
+test_bloky_sablony.js	src	0.05	0	1	19 prošlo, 0 selhalo
+test_bo_bez_oplasteni.js	src	5.74	0	23	92 OK, 0 FAIL
+test_build_info.js	src	0.04	0	0	45 prošlo, 0 selhalo
+test_cena_dle_nabidky.js	src	0.17	0	21	62 OK, 0 FAIL
+test_cenik_barvy.js	src	0.03	0	0	35 OK, 0 FAIL
+test_cenik_dopad.js	src	0.08	0	0	OK 26
+test_cenik_popisy.js	src	0.10	0	1	30 OK, 0 FAIL
+test_cenik_prenos.js	src	0.04	0	0	OK 23
+test_cenik_prepocet.js	src	0.08	0	0	26 OK, 0 FAIL
+test_cenik_rady.js	src	0.10	0	0	106 OK, 0 FAIL
+test_cenik_stari.js	src	0.10	0	0	94 OK, 0 FAIL
+test_cenik_uplnost.js	src	0.05	0	0	8 OK, 0 FAIL
+test_cenik_verze.js	src	0.09	0	0	26 OK, 0 FAIL
+test_cenik_verze_online.js	src	0.09	0	3	10 OK, 0 FAIL
+test_cenik_xlsx.js	src	0.08	0	1	VŠECHNY TESTY CENÍK XLSX OK
+test_cenik_zverejneni.js	src	0.05	0	0	34 OK, 0 FAIL
+test_cisla_textem.js	src	0.07	0	2	14 prošlo, 0 selhalo
+test_cislo_sod_navrh.js	src	0.21	0	7	53 prošlo, 0 selhalo
+test_cn_cislo_nabidky.js	src	0.06	0	9	58 prošlo, 0 selhalo
+test_cn_usazeni.js	src	0.14	0	5	32 OK, 0 FAIL
+test_controlling.js	src	0.21	0	52	229 OK, 0 FAIL
+test_controlling_c4.js	src	0.16	0	19	44 OK, 0 FAIL
+test_csv_vzorce.js	src	0.06	0	0	21 OK, 0 FAIL
+test_cteni_zapis.js	src	0.05	0	0	OK 17
+test_d1_dpz_bez_studie.js	src	0.29	0	30	95 prošlo, 0 selhalo
+test_d2_proj_sikora.js	src	0.30	0	14	73 prošlo, 0 selhalo
+test_d5_eur_dlazdice.js	src	0.09	0	6	13 OK, 0 FAIL
+test_d5_rozhodnuti_k6.js	src	0.31	0	12	38 OK, 0 FAIL
+test_d8_lhuty.js	src	0.22	0	23	114 prošlo, 0 selhalo
+test_datum_cislo.js	src	0.05	0	0	OK 27
+test_dialogy.js	src	0.15	0	0	10 OK, 0 FAIL
+test_do_dotazy.js	src	0.07	0	6	21 prošlo, 0 selhalo
+test_do_n1_navrhy.js	src	0.06	0	3	DO-N1 návrhy mimo číselník: 16 OK, 0 FAIL
+test_do_obrazovka.js	src	0.05	0	14	35 prošlo, 0 selhalo
+test_docx_obrazek.js	src	0.13	0	0	VŠECHNY TESTY (68) OK
+test_docx_preklad.js	src	0.14	0	1	VŠECHNY TESTY DOCX-PŘEKLAD OK (52)
+test_docx_struktura.js	src	0.05	0	0	5 prošlo, 0 selhalo
+test_docxgen.js	src	0.10	0	2	VŠECHNY TESTY DOCXGEN OK
+test_dokumentace_kompletni.js	src	0.22	0	0	80 OK, 0 FAIL
+test_dokumenty.js	src	0.04	0	0	VŠECHNY TESTY DOKUMENTY OK
+test_ds_sachta_nazev.js	src	0.21	0	3	30 OK, 0 FAIL
+test_dt_datum_tisku.js	src	0.37	0	15	92 prošlo, 0 selhalo
+test_dvojsklo_nazev.js	src	0.05	0	0	13 prošlo, 0 selhalo
+test_er_nova_kalkulace.js	src	0.24	0	34	113 OK, 0 FAIL
+test_escape.js	src	0.11	0	6	42 OK, 0 FAIL
+test_evidence.js	src	2.04	0	0	74 OK, 0 FAIL
+test_firma.js	src	0.04	0	0	VŠECHNY TESTY FIRMA OK
+test_firma_zapis.js	src	0.32	0	0	91 prošlo, 0 selhalo
+test_fo_842_ui.js	src	0.13	0	6	13 OK, 0 FAIL
+test_format.js	src	0.05	0	0	20 prošlo, 0 selhalo
+test_fp_filtr_porovnani.js	src	0.08	0	0	53 prošlo, 0 selhalo
+test_fuzz_invarianty.js	src	2.41	0	11	19 OK, 0 FAIL   (ověřeno 2000 zadání, semínko 20260925)
+test_g1_uklid.js	src	0.15	0	28	Výsledek: 45 OK, 0 FAIL
+test_harness_cekani.js	src	0.39	0	0	46 OK, 0 FAIL
+test_harness_hlidac.js	src	5.72	0	0	11 OK / 0 FAIL
+test_harness_podklady.js	src	3.08	0	0	OK 32
+test_hlavicka.js	src	0.04	0	0	PASS=35 FAIL=0
+test_ico.js	src	0.06	0	0	PASS=38 FAIL=0
+test_ik_poznamky.js	src	0.26	0	10	71 prošlo, 0 selhalo
+test_jadro_pojistky.js	src	0.04	0	3	24 OK, 0 FAIL
+test_jen_zahranicni.js	src	0.09	0	0	25 OK, 0 FAIL
+test_jt_jazyk_tisku.js	src	0.03	0	9	23 OK, 0 FAIL
+test_k13_cenik.js	src	0.05	0	0	16 prošlo, 0 selhalo
+test_k13_kontroly.js	src	0.03	0	0	9 prošlo, 0 selhalo
+test_k13_nabidka.js	src	0.12	0	0	22 prošlo, 0 selhalo
+test_k13_preklad.js	src	0.14	0	0	3 prošlo, 0 selhalo
+test_k16_proj_word.js	src	0.12	0	0	30 prošlo, 0 selhalo
+test_k18_nalezy.js	src	0.22	0	6	71 prošlo, 0 selhalo
+test_k37_controlling.js	src	0.08	0	3	15 OK, 0 FAIL
+test_k37_sklo_prepnuti.js	src	0.06	0	3	16 OK, 0 FAIL
+test_k39_leseni_rucne.js	src	0.05	0	8	K39-N1 ruční volba lešení hlavy u staré zakázky: 36 OK, 0 FAIL
+test_k40_celni_sklo.js	src	0.13	0	7	75 OK, 0 FAIL
+test_k40_csv_bunka.js	src	0.03	0	2	23 OK, 0 FAIL
+test_k40_dph_proj.js	src	0.04	0	0	6 OK, 0 FAIL
+test_k40_mustky_cenik.js	src	0.05	0	5	31 OK, 0 FAIL
+test_k40_orez_konce.js	src	0.07	0	3	17 OK, 0 FAIL
+test_k40b_zamek_prodej.js	src	0.31	0	8	50 OK, 0 FAIL
+test_k50n1_statika_zahr.js	src	0.06	0	6	29 OK, 0 FAIL
+test_k54n1_smazani_ui.js	src	0.40	0	20	34 prošlo, 0 selhalo
+test_k56i2_tiskar.js	src	0.21	0	4	26 OK, 0 FAIL
+test_k58i2_bez_oplasteni.js	src	0.04	0	5	12 OK, 0 FAIL
+test_k58n1_cislo_proj.js	src	0.05	0	9	18 OK, 0 FAIL
+test_k70i3_rp_dotisk.js	src	0.26	0	5	Výsledek: 51 OK, 0 FAIL
+test_k70n1_rozdil_main.js	src	0.04	3	0	PŘESKOČENO: commit main 4e69c27 není v gitu k dispozici (Command faile
+test_k70n1_slovnik_dialog.js	src	0.56	0	15	64 OK, 0 FAIL
+test_k70n3_kopie_lista.js	src	0.84	0	23	53 prošlo, 0 selhalo
+test_kapitoly_vychozi.js	src	0.05	0	20	54 OK, 0 FAIL
+test_katalog.js	src	0.05	0	0	VŠECHNY TESTY KATALOG OK
+test_klp_i3_nahled_prodeje.js	src	0.10	0	2	8 OK, 0 FAIL
+test_klp_n1_prodej_cteni.js	src	0.22	0	0	42 OK, 0 FAIL
+test_klp_n2_sod_po_prodeji.js	src	0.09	0	0	39 OK, 0 FAIL
+test_kokpit_kontrola.js	src	0.16	0	0	5 OK, 0 FAIL
+test_konfigurace.js	src	0.05	0	0	VŠECHNY TESTY KONFIGURACE OK (64)
+test_kontrola_udaju.js	src	1.57	0	0	27 OK, 0 FAIL
+test_kontroly.js	src	0.12	0	21	176 prošlo, 0 selhalo
+test_kopie_disk.js	src	0.16	0	15	24 prošlo, 0 selhalo
+test_kornpfortstrasse.js	src	0.03	0	1	40 OK, 0 FAIL
+test_kryci.js	src	0.09	0	0	129 prošlo, 0 selhalo
+test_kryci_cislo_sod.js	src	0.15	0	6	28 prošlo, 0 selhalo
+test_kryci_docx.js	src	0.10	0	1	VŠECHNY TESTY KRYCÍ DOCX OK
+test_kryci_hodiny.js	src	0.12	0	3	34 prošlo, 0 selhalo
+test_kryci_po_tisku.js	src	0.07	0	0	103 prošlo, 0 selhalo
+test_kryci_proj_docx.js	src	0.12	0	0	VŠECHNY TESTY KRYCÍ LIST PROJ OK
+test_kryci_proj_model.js	src	0.13	0	0	91 prošlo, 0 selhalo
+test_l2_popisek_fotky.js	src	0.24	0	0	25 OK, 0 FAIL
+test_leseni.js	src	0.05	0	2	91 OK, 0 FAIL
+test_leseni_hlava_typ.js	src	0.08	0	3	#546 lešení hlavy podle typu šachty: 39 OK, 0 FAIL
+test_leseni_specifikace.js	src	0.15	0	4	45 prošlo, 0 selhalo
+test_lista_zakazky.js	src	0.05	0	0	46 prošlo, 0 selhalo
+test_listy_kotvici.js	src	0.04	0	0	OK 11
+test_manual_fakta.js	src	5.93	0	0	14 prošlo, 0 selhalo
+test_manual_vypocet.js	src	0.14	0	6	13 OK, 0 FAIL
+test_marze.js	src	0.07	0	5	39 prošlo, 0 selhalo
+test_md2_prod_cislo_proj.js	src	0.09	0	3	10 OK, 0 FAIL
+test_md4_kryci_den.js	src	0.27	0	1	4 OK, 0 FAIL
+test_md4_n1_kontakt_veta.js	src	0.03	0	0	6 prošlo, 0 selhalo
+test_md5_zalohy_barvy.js	src	0.04	0	5	17 OK, 0 FAIL
+test_md_cenik_engineering.js	src	0.03	0	1	5 OK, 0 FAIL
+test_mena.js	src	0.10	0	0	18 prošlo, 0 selhalo
+test_meze_cisla.js	src	0.04	0	0	6 OK, 0 FAIL
+test_migrace_striska.js	src	0.06	0	0	OK 14
+test_mustky.js	src	0.14	0	19	125 prošlo, 0 selhalo
+test_n96_dodatky_jazyky.js	src	0.18	0	2	35 OK, 0 FAIL
+test_nabidka.js	src	0.09	0	0	VŠECHNY TESTY NABÍDKA OK
+test_nabidka_kapitoly.js	src	0.25	0	0	OK 168
+test_nabidka_plat.js	src	0.10	0	0	50 OK, 0 FAIL
+test_nabidka_podminky.js	src	0.09	0	0	36 OK, 0 FAIL
+test_nabidka_proj.js	src	0.11	0	0	VŠECHNY TESTY NABÍDKY PROJ OK
+test_nabidka_proj_duplicita.js	src	0.17	0	0	OK 28
+test_nabidka_proj_polozky.js	src	0.20	0	0	33 OK, 0 FAIL
+test_nabidka_sokl.js	src	0.09	0	0	OK 38
+test_nadprazi.js	src	0.10	0	2	56 prošlo, 0 selhalo
+test_nastaveni_db.js	src	0.18	0	0	61 prošlo, 0 selhalo
+test_nastupiste.js	src	0.04	0	0	23 prošlo, 0 selhalo
+test_nav_a_ui.js	src	0.03	0	8	24 prošlo, 0 selhalo
+test_nav_bc_ui.js	src	0.03	0	0	20 prošlo, 0 selhalo
+test_nazvy_souboru.js	src	0.22	0	4	146 prošlo, 0 selhalo
+test_nepocitat.js	src	0.04	0	0	19 OK, 0 FAIL
+test_neprelozene.js	src	0.05	0	7	22 OK, 0 FAIL
+test_nn_nizke.js	src	0.06	0	0	5 OK, 0 FAIL
+test_nn_sablony.js	src	0.09	0	10	34 prošlo, 0 selhalo
+test_np_nahled_word.js	src	3.28	0	22	Výsledek: 208 OK, 0 FAIL
+test_np_okno.js	src	0.28	0	2	Výsledek: 14 OK, 0 FAIL
+test_nz_nabidka.js	src	1.60	0	0	Výsledek: 67 OK, 0 FAIL
+test_o10_kapitoly.js	src	0.16	0	7	30 prošlo, 0 selhalo
+test_o5_docx.js	src	0.03	0	7	14 prošlo, 0 selhalo
+test_o5_podminky.js	src	0.04	0	8	41 prošlo, 0 selhalo
+test_o7_kopie_klient.js	src	0.07	0	11	23 prošlo, 0 selhalo
+test_o7_zmrazeni.js	src	0.20	0	14	34 prošlo, 0 selhalo
+test_o9_k4.js	src	0.05	0	4	10 prošlo, 0 selhalo
+test_objednane.js	src	0.19	0	4	47 OK, 0 FAIL
+test_objednavka_proj.js	src	0.41	0	27	86 prošlo, 0 selhalo
+test_odhlaseni_text.js	src	0.03	0	2	4 prošlo, 0 selhalo
+test_on_naposledy.js	src	0.03	0	0	test_on_naposledy: 14 OK, 0 FAIL
+test_op30_zamek.js	src	0.06	0	1	31 OK, 0 FAIL
+test_oplasteni_steny.js	src	0.08	0	1	OK 38
+test_oplasteni_zapnuti.js	src	0.17	0	0	81 OK, 0 FAIL
+test_oplastit_prohluben.js	src	0.07	0	0	7 OK, 0 FAIL
+test_p12_naklady.js	src	0.07	0	4	31 OK, 0 FAIL
+test_pd2_md_nalezy.js	src	0.08	0	1	4 OK, 0 FAIL
+test_pd2_platby.js	src	0.10	0	10	34 prošlo, 0 selhalo
+test_pd2_tisk_cn.js	src	0.15	0	12	34 OK, 0 FAIL
+test_pd3_825_828.js	src	0.14	0	13	38 prošlo, 0 selhalo
+test_pd3_833_ui.js	src	0.14	0	5	13 OK, 0 FAIL
+test_pd_cerstva_ui.js	src	0.03	0	13	26 prošlo, 0 selhalo
+test_pd_stav.js	src	0.13	0	14	63 OK, 0 FAIL
+test_pd_stav_autosave.js	src	0.06	0	3	6 OK, 0 FAIL
+test_pde_830_eur.js	src	0.26	0	13	47 prošlo, 0 selhalo
+test_pg_cislo_stranky.js	src	0.09	0	5	24 prošlo, 0 selhalo
+test_pg_neni_radky.js	src	0.25	0	4	21 prošlo, 0 selhalo
+test_pg_pole_page.js	src	0.10	0	0	46 prošlo, 0 selhalo
+test_pg_proj_dalsi.js	src	0.21	0	13	33 prošlo, 0 selhalo
+test_pg_tlacitka.js	src	0.03	0	0	15 prošlo, 0 selhalo
+test_plan_plateb.js	src	0.07	0	2	70 prošlo, 0 selhalo
+test_plan_plateb_k20n1.js	src	0.04	0	1	15 prošlo, 0 selhalo
+test_plan_plateb_kryci.js	src	0.17	0	3	66 prošlo, 0 selhalo
+test_plan_plateb_sod.js	src	0.18	0	3	58 prošlo, 0 selhalo
+test_platby_ock.js	src	0.24	0	3	77 prošlo, 0 selhalo
+test_platby_ock100.js	src	0.09	0	3	19 prošlo, 0 selhalo
+test_pn_neprenes.js	src	0.05	0	21	81 OK, 0 FAIL
+test_pn_ui.js	src	0.13	0	16	74 OK, 0 FAIL
+test_po_116_docx.js	src	0.15	0	4	13 OK, 0 FAIL
+test_po_116_ui.js	src	0.18	0	7	23 OK, 0 FAIL
+test_podminky.js	src	0.12	0	8	74 prošlo, 0 selhalo
+test_podminky_texty.js	src	0.14	0	3	50 prošlo, 0 selhalo
+test_popisy_trvale.js	src	0.04	0	0	19 prošlo, 0 selhalo
+test_porovnani.js	src	0.06	0	0	73 OK, 0 FAIL
+test_poznamky.js	src	0.10	0	0	64 prošlo, 0 selhalo
+test_pp_k61.js	src	0.08	0	9	16 OK, 0 FAIL
+test_pp_pripominky.js	src	0.03	0	22	59 OK, 0 FAIL
+test_prava.js	src	0.03	0	0	33 prošlo, 0 selhalo
+test_prava_klient.js	src	0.03	0	0	11 prošlo, 0 selhalo
+test_preklad.js	src	0.07	0	2	VŠECHNY TESTY PŘEKLAD OK
+test_preklad_priplatky.js	src	0.05	0	0	OK 50
+test_preklad_sod.js	src	0.06	0	6	19 prošlo, 0 selhalo
+test_prepis_skla_prace.js	src	0.05	0	3	53 OK, 0 FAIL
+test_prepisy.js	src	0.04	0	1	36 OK, 0 FAIL
+test_priplatky_volitelne.js	src	0.07	0	0	OK 225
+test_pripominky.js	src	0.04	0	5	77 OK, 0 FAIL
+test_pripona_prvni.js	src	0.05	0	0	22 prošlo, 0 selhalo
+test_prirucka_admin.js	src	0.18	0	0	44 OK, 0 FAIL
+test_prirucka_postupy.js	src	1.16	0	0	22 OK, 0 FAIL
+test_prodano_zamek.js	src	0.10	0	7	32 OK, 0 FAIL
+test_profil_neznamy.js	src	0.06	0	6	30 prošlo, 0 selhalo
+test_program.js	src	0.47	0	0	66 prošlo, 0 selhalo
+test_prohluben_sklo.js	src	0.07	0	2	42 OK, 0 FAIL
+test_proj_ad_preklad.js	src	0.13	0	0	12 prošlo, 0 selhalo
+test_proj_editace.js	src	0.05	0	2	VŠECHNY TESTY PRJ-1 OK (62)
+test_proj_sleva_nabidka.js	src	0.16	0	0	13 prošlo, 0 selhalo
+test_proj_vzhled.js	src	0.07	0	0	56 OK, 0 FAIL
+test_proj_zbytky_preklad.js	src	0.32	0	0	73 prošlo, 0 selhalo
+test_protokol.js	src	0.06	0	0	64 prošlo, 0 selhalo
+test_pruchozi_zadni.js	src	0.05	0	0	81 OK, 0 FAIL
+test_ra_terminy_proj.js	src	0.04	0	5	13 prošlo, 0 selhalo
+test_ra_vazba_ui.js	src	0.03	0	1	6 prošlo, 0 selhalo
+test_release_odkaz.js	src	0.46	0	0	30 OK / 0 FAIL
+test_rezervy.js	src	0.05	0	1	19 prošlo, 0 selhalo
+test_roadmapa.js	src	0.05	0	0	26 OK, 0 FAIL
+test_rozhodnuti_k16.js	src	0.16	0	0	50 prošlo, 0 selhalo
+test_rozhodnuti_sod.js	src	0.30	0	0	72 prošlo, 0 selhalo
+test_rp_rucni_polozky.js	src	0.25	0	26	Výsledek: 71 OK, 0 FAIL
+test_sa_sablony.js	src	2.31	0	31	Výsledek: 112 OK, 0 FAIL
+test_sablona_controlling.js	src	0.08	0	0	13 OK / 0 FAIL
+test_sablona_obsah.js	src	1.32	0	34	106 prošlo, 0 selhalo
+test_sablona_proj_v4.js	src	0.17	0	0	33 prošlo, 0 selhalo
+test_sablona_proj_v6.js	src	0.18	0	4	30 prošlo, 0 selhalo
+test_sablona_proj_v7_preklad.js	src	0.17	0	6	14 OK, 0 FAIL
+test_sablony_online.js	src	0.08	0	22	PASS=116 FAIL=0
+test_sb_kancelar.js	src	0.10	0	2	25 prošlo, 0 selhalo
+test_schranka.js	src	0.04	0	0	26 OK, 0 FAIL
+test_schvalovani.js	src	0.07	0	3	149 prošlo, 0 selhalo
+test_schvalovani_rejstrik.js	src	0.03	0	0	28 prošlo, 0 selhalo
+test_sec_i7_klient.js	src	0.04	0	1	17 prošlo, 0 selhalo
+test_sec_m16_foto.js	src	0.05	0	5	59 prošlo, 0 selhalo
+test_seznam.js	src	0.06	0	0	76 prošlo, 0 selhalo
+test_sikora_drobnosti.js	src	0.18	0	0	20 prošlo, 0 selhalo
+test_sj_sablony_jmeno.js	src	0.03	0	6	27 ok, 0 FAIL
+test_sklo_steny.js	src	0.04	0	0	OK 165
+test_sklo_vazba.js	src	0.05	0	0	35 OK, 0 FAIL
+test_sleva.js	src	0.10	0	2	VŠECHNY TESTY SLEVA OK
+test_slevy_oddeleni.js	src	0.05	0	3	44 OK, 0 FAIL
+test_slevy_ze_serveru.js	src	0.03	0	0	4 OK, 0 FAIL
+test_slovnik.js	src	0.12	0	4	89 OK, 0 FAIL
+test_slovnik_xlsx.js	src	0.07	0	0	OK 28
+test_sluzba.js	src	0.07	0	0	13 prošlo, 0 selhalo
+test_snimek_po_tisku.js	src	0.13	0	14	40 prošlo, 0 selhalo
+test_sod.js	src	0.23	0	6	62 prošlo, 0 selhalo
+test_sod_en.js	src	0.38	0	28	51 prošlo, 0 selhalo
+test_sod_proj_cislo.js	src	0.21	0	5	24 prošlo, 0 selhalo
+test_sod_proj_rozsah.js	src	0.20	0	10	38 prošlo, 0 selhalo
+test_sod_real_v3.js	src	0.08	0	3	11 prošlo, 0 selhalo
+test_sod_real_v4.js	src	0.06	0	1	20 prošlo, 0 selhalo
+test_sod_realizace.js	src	0.16	0	0	25 prošlo, 0 selhalo
+test_sod_rozpis.js	src	0.07	0	9	16 prošlo, 0 selhalo
+test_sod_slovnik_revize.js	src	0.06	0	10	29 prošlo, 0 selhalo
+test_sod_tecky.js	src	0.25	0	15	30 prošlo, 0 selhalo
+test_sod_v5.js	src	0.37	0	25	65 prošlo, 0 selhalo
+test_sokl_specifikace.js	src	0.14	0	1	21 prošlo, 0 selhalo
+test_specifikace_cena.js	src	0.05	0	0	71 OK, 0 FAIL
+test_standard.js	src	0.05	0	0	57 OK, 0 FAIL
+test_standard_atyp.js	src	0.06	0	0	21 OK, 0 FAIL
+test_standard_sloupky.js	src	0.03	0	0	OK 29
+test_standardy.js	src	0.08	0	1	54 prošlo, 0 selhalo
+test_statika_oplasteni.js	src	0.06	0	1	38 OK, 0 FAIL
+test_svetliky_boky.js	src	0.17	0	11	108 prošlo, 0 selhalo
+test_svetliky_sirka.js	src	0.50	0	8	70 prošlo, 0 selhalo
+test_svetliky_stavba.js	src	0.09	0	17	67 prošlo, 0 selhalo
+test_syntaxe.js	src	0.18	0	0	OK 6
+test_tabulator.js	src	0.03	0	1	OK 21
+test_techspec.js	src	0.06	0	0	VŠECHNY TESTY TECHSPEC OK
+test_techspec_nazev_akce.js	src	0.06	0	2	18 prošlo, 0 selhalo
+test_techspec_sklo.js	src	0.06	0	0	OK 88
+test_techspec_vlastni_radky.js	src	0.16	0	1	22 prošlo, 0 selhalo
+test_termin.js	src	0.04	0	0	18 OK, 0 FAIL
+test_termin_kapitola.js	src	0.16	0	10	44 OK, 0 FAIL
+test_testdata.js	src	0.05	0	0	OK 48
+test_tiche_nahrady.js	src	0.04	0	0	OK 26
+test_tisk_behem_ulozeni.js	src	0.05	0	6	17 OK, 0 FAIL
+test_tisk_ceny_skript.js	src	0.03	0	2	9 prošlo, 0 selhalo
+test_tisk_kolize_k8.js	src	0.05	0	6	19 OK, 0 FAIL
+test_tx_texty.js	src	0.28	0	36	67 OK, 0 FAIL
+test_ue_zpracovatel.js	src	0.09	0	2	13 OK, 0 FAIL
+test_uk_uklid.js	src	0.25	0	9	Výsledek: 18 OK, 0 FAIL
+test_ukazka_controlling.js	src	0.18	0	1	26 OK / 0 FAIL
+test_ukazkove.js	src	0.07	0	9	106 prošlo, 0 selhalo
+test_ukazkove_znacky.js	src	0.05	0	0	32 OK, 0 FAIL
+test_ulozeni.js	src	0.04	0	0	49 prošlo, 0 selhalo
+test_uloziste.js	src	0.07	0	1	196 prošlo, 0 selhalo
+test_usazeni_nabidka.js	src	0.12	0	0	14 prošlo, 0 selhalo
+test_ut_741_napoveda_opl.js	src	0.03	0	4	14 OK, 0 FAIL
+test_ut_742_popisek_pd.js	src	0.04	0	4	20 OK, 0 FAIL
+test_uvod_proj.js	src	0.07	0	0	11 prošlo, 0 selhalo
+test_uvodni_foto.js	src	0.09	0	0	PASS=34 FAIL=0
+test_v23_zahranicni.js	src	0.05	0	0	18 OK, 0 FAIL
+test_volitelne_chybi.js	src	0.05	0	1	18 prošlo, 0 selhalo
+test_vs_docx_v17.js	src	0.32	0	6	47 OK, 0 FAIL
+test_vs_kontroly.js	src	0.21	0	10	53 OK, 0 FAIL
+test_vs_nabidka.js	src	0.15	0	8	43 OK, 0 FAIL
+test_vs_priplatky.js	src	0.05	0	3	19 OK, 0 FAIL
+test_vs_rozpocet.js	src	0.13	0	2	13 OK, 0 FAIL
+test_vs_sleva.js	src	0.06	0	6	19 OK, 0 FAIL
+test_vs_soucet.js	src	0.09	0	12	52 OK, 0 FAIL
+test_vs_techspec.js	src	0.06	0	2	17 OK, 0 FAIL
+test_vs_vystupy.js	src	0.26	0	13	68 OK, 0 FAIL
+test_vs_zadani.js	src	0.07	0	13	50 OK, 0 FAIL
+test_vs_zamek.js	src	0.21	0	1	22 OK, 0 FAIL
+test_vs_zlata.js	src	11.58	0	2	Zlatá sada VS (1 šachta = 3ff5403): 319/319 scénářů shodných.
+test_vsg_skn_prepis.js	src	0.05	0	2	56 OK / 0 FAIL
+test_vychozi_po_refreshi.js	src	0.05	0	0	OK 33
+test_vychozi_zaklad.js	src	0.06	0	0	OK 38
+test_vyjimky.js	src	0.17	0	30	124 OK, 0 FAIL
+test_vypnuty_radek.js	src	0.04	0	0	20 OK, 0 FAIL
+test_vz_cisla.js	src	0.12	0	9	64 prošlo, 0 selhalo
+test_vz_f1.js	src	0.15	0	17	VŠE OK — 49 OK, 0 FAIL
+test_vz_f2.js	src	0.16	0	16	58 OK, 0 FAIL
+test_vz_kl_pole.js	src	0.22	0	24	48 prošlo, 0 selhalo
+test_vz_model.js	src	0.08	0	38	145 prošlo, 0 selhalo
+test_vz_n2.js	src	0.06	0	0	20 OK, 0 FAIL
+test_vz_prodej.js	src	0.18	0	26	74 OK, 0 FAIL
+test_vz_t1.js	src	0.14	0	16	VZ T1: 83 OK, 0 FAIL
+test_vz_tisk_vstupy.js	src	0.08	0	35	78 prošlo, 0 selhalo
+test_vz_ui.js	src	0.17	0	31	161 OK, 0 FAIL
+test_vz_unik.js	src	10.21	0	2	180 prošlo, 0 selhalo
+test_vz_zamek.js	src	0.13	0	10	72 OK, 0 FAIL
+test_vz_zlata.js	src	65.28	0	0	Zlatá sada VZ: 18 OK, 0 FAIL
+test_vzd_drobnosti.js	src	0.10	0	5	19 OK, 0 FAIL
+test_vzd_pd_unik.js	src	0.12	0	2	23 OK, 0 FAIL
+test_z2_disk_retence.js	src	0.14	0	26	59 prošlo, 0 selhalo
+test_zadani_popisky.js	src	0.03	0	0	12 OK, 0 FAIL
+test_zahr_jen_realizace.js	src	0.04	0	0	17 OK, 0 FAIL
+test_zakazka.js	src	0.07	0	0	172 prošlo, 0 selhalo
+test_zakazka_duplikace.js	src	0.04	0	0	53 OK, 0 FAIL
+test_zakaznici.js	src	0.04	0	0	38 OK, 0 FAIL
+test_zaloha_strany.js	src	0.03	0	4	11 prošlo, 0 selhalo
+test_zamek.js	src	0.04	0	0	110 prošlo, 0 selhalo
+test_zamek_historie.js	src	0.30	1	1	    at async /home/user/kalkulator-next-gen-engscalc/src/test_zamek_hi
+test_zamek_otisk.js	src	0.11	0	0	OK 75
+test_zamek_prepnuti.js	src	0.03	0	0	35 OK, 0 FAIL
+test_zamek_strany.js	src	0.15	0	11	52 OK, 0 FAIL
+test_zaokrouhleni.js	src	0.08	0	7	103 prošlo, 0 selhalo
+test_zl865_lista_tlacitka.js	src	0.06	0	0	18 prošlo, 0 selhalo
+test_zmrazeni_kl.js	src	0.29	0	31	126 prošlo, 0 selhalo
+test_zobrazeni.js	src	0.08	0	1	68 OK, 0 FAIL
+test_zobrazeni_admin.js	src	0.03	0	5	30 OK, 0 FAIL
+test_zobrazeni_heslo_okno.js	src	0.02	0	5	15 prošlo, 0 selhalo
+test_zpracovatel.js	src	0.03	0	0	VŠECHNY TESTY (34) OK
+test_529_zalohy.mjs	netlify	0.35	0	15	41 OK, 0 FAIL
+test_548_mustky.mjs	netlify	0.29	0	3	13 prošlo, 0 selhalo
+test_552_prostredi_zaloh.mjs	netlify	0.48	0	12	24 OK, 0 FAIL
+test_553_webhook.mjs	netlify	0.53	0	20	81 OK, 0 FAIL
+test_555_klon_tisk.mjs	netlify	0.40	0	5	13 prošlo, 0 selhalo
+test_555b_klon_cenik.mjs	netlify	0.29	0	1	13 prošlo, 0 selhalo
+test_560_mustky.mjs	netlify	0.49	0	8	22 OK, 0 FAIL
+test_560_svetliky_stavba.mjs	netlify	0.44	0	2	25 OK, 0 FAIL
+test_561_rucni_cena.mjs	netlify	0.55	0	6	30 OK, 0 FAIL
+test_563_prodano_ridici.mjs	netlify	0.76	0	3	36 OK, 0 FAIL
+test_571_kopie_disk.mjs	netlify	0.33	0	0	8 prošlo, 0 selhalo
+test_577_apps_script.mjs	netlify	7.70	0	12	#577 AS simulace Apps Scriptu: 34 OK, 0 FAIL
+test_577_kopie_skript.mjs	netlify	16.34	0	19	#577 AS kopie skriptem (server): 54 OK, 0 FAIL
+test_665_vypracoval.mjs	netlify	0.48	0	2	6 OK, 0 FAIL
+test_666_lakovani.mjs	netlify	0.46	0	8	31 OK, 0 FAIL
+test_667_statika_opl.mjs	netlify	0.63	0	6	35 OK, 0 FAIL
+test_850_cislo_deal.mjs	netlify	0.29	0	0	41 OK, 0 FAIL
+test_868_test_jen_admin.mjs	netlify	0.66	0	5	#868 kalkulace TEST jen administrátorovi: 35 OK, 0 FAIL
+test_autor.mjs	netlify	0.41	0	1	11 prošlo, 0 selhalo
+test_bz_bezpecnost.mjs	netlify	3.19	0	33	54 prošlo, 0 selhalo
+test_bz_pipedrive.mjs	netlify	0.66	0	17	43 prošlo, 0 selhalo
+test_c5_test_sada.mjs	netlify	9.85	0	38	131 OK, 0 FAIL
+test_cena_dle_nabidky.mjs	netlify	0.79	0	1	19 OK, 0 FAIL
+test_cn_cislo_nabidky.mjs	netlify	0.70	0	6	30 OK, 0 FAIL
+test_controlling.mjs	netlify	2.40	0	30	82 OK, 0 FAIL
+test_controlling_objem.mjs	netlify	25.55	0	0	5 OK, 0 FAIL
+test_d8_lhuty.mjs	netlify	0.72	0	9	15 OK, 0 FAIL
+test_dt_datum_tisku.mjs	netlify	0.85	0	5	17 prošlo, 0 selhalo
+test_fo_842_faze_odeslani.mjs	netlify	1.26	0	8	34 OK, 0 FAIL
+test_funkce.mjs	netlify	1.25	0	16	454 prošlo, 0 selhalo
+test_ik_poznamky.mjs	netlify	0.85	0	3	13 prošlo, 0 selhalo
+test_k40_mustky_program.mjs	netlify	0.29	0	6	12 prošlo, 0 selhalo
+test_k40b_prodej_mez.mjs	netlify	0.93	0	10	31 OK, 0 FAIL
+test_k40c_webhook.mjs	netlify	4.08	0	37	118 OK, 0 FAIL
+test_k50n1_statika_zahr.mjs	netlify	0.49	0	2	17 OK, 0 FAIL
+test_k54n1_smazana.mjs	netlify	0.37	0	7	30 prošlo, 0 selhalo
+test_klon_sleva.mjs	netlify	0.43	0	2	11 prošlo, 0 selhalo
+test_klp3_vypis_krizeni.mjs	netlify	0.40	0	0	8 OK, 0 FAIL
+test_klp_pd_kontakty.mjs	netlify	0.90	0	0	40 OK, 0 FAIL
+test_klp_pd_prodej.mjs	netlify	0.70	0	1	23 OK, 0 FAIL
+test_klp_sod_po_prodeji.mjs	netlify	0.93	0	0	36 OK, 0 FAIL
+test_koncova_cena.mjs	netlify	1.17	0	31	112 OK, 0 FAIL
+test_kryci_po_tisku.mjs	netlify	1.15	0	16	48 OK, 0 FAIL
+test_mt2_pulnoc.mjs	netlify	15.92	0	0	16 OK, 0 FAIL
+test_mutace.mjs	netlify	15.57	0	0	15 prošlo, 0 selhalo
+test_mutace_cast.mjs	netlify	0.10	0	0	65 prošlo, 0 selhalo
+test_mutace_mapa.mjs	netlify	2.78	0	0	45 prošlo, 0 selhalo
+test_mutace_zamek.mjs	netlify	12.74	0	0	16 OK, 0 FAIL
+test_nav_a_navazani.mjs	netlify	0.76	0	25	NAV-A navázání: 83 OK, 0 FAIL
+test_nav_bc.mjs	netlify	3.61	0	6	NAV-B/C přepojení a odpojení: 149 OK, 0 FAIL
+test_nn_nizke.mjs	netlify	0.74	0	19	34 OK, 0 FAIL
+test_nn_pipedrive.mjs	netlify	8.13	0	2	14 OK, 0 FAIL
+test_nn_poc.mjs	netlify	3.30	0	2	4 OK, 0 FAIL
+test_o_k9_zalohy.mjs	netlify	8.24	0	29	62 OK, 0 FAIL
+test_obchodnik.mjs	netlify	0.60	0	2	24 prošlo, 0 selhalo
+test_obnova.mjs	netlify	1.84	0	50	241 OK, 0 FAIL
+test_obnova_nanecisto.mjs	netlify	0.62	0	0	20 prošlo, 0 selhalo
+test_ok8.mjs	netlify	1.76	0	17	69 prošlo, 0 selhalo
+test_on_aktivita.mjs	netlify	0.56	0	14	38 OK, 0 FAIL
+test_op30_oprava.mjs	netlify	1.70	0	7	66 OK, 0 FAIL
+test_p12_naklady.mjs	netlify	0.47	0	5	11 prošlo, 0 selhalo
+test_pd2_pole.mjs	netlify	3.59	0	23	60 OK, 0 FAIL
+test_pd3_826_faze.mjs	netlify	0.90	0	18	43 OK, 0 FAIL
+test_pd3_832_833.mjs	netlify	0.73	0	10	31 OK, 0 FAIL
+test_pd_cerstva.mjs	netlify	0.36	0	9	30 prošlo, 0 selhalo
+test_pd_mapa_prehled.mjs	netlify	0.42	0	6	48 OK, 0 FAIL
+test_pd_nanecisto.mjs	netlify	0.44	0	12	92 prošlo, 0 selhalo
+test_pd_prevod.mjs	netlify	0.11	0	41	184 prošlo, 0 selhalo
+test_pd_pristup.mjs	netlify	0.44	0	4	54 prošlo, 0 selhalo
+test_pd_simulator.mjs	netlify	0.26	0	10	70 prošlo, 0 selhalo
+test_pd_stav.mjs	netlify	6.45	0	19	51 OK, 0 FAIL
+test_pde_830_eur.mjs	netlify	0.90	0	30	46 OK, 0 FAIL
+test_pipedrive.mjs	netlify	6.35	0	11	96 prošlo, 0 selhalo
+test_pn_neprenes.mjs	netlify	2.71	0	23	90 OK, 0 FAIL
+test_po_116_odeslani.mjs	netlify	7.46	0	38	90 OK, 0 FAIL
+test_pp_znacky.mjs	netlify	0.35	0	6	29 OK, 0 FAIL
+test_prava.mjs	netlify	14.02	0	211	1091 prošlo, 0 selhalo
+test_prihlaseni.mjs	netlify	15.51	0	11	67 prošlo, 0 selhalo
+test_pripominky.mjs	netlify	0.75	0	28	96 OK, 0 FAIL
+test_prodano_zamek.mjs	netlify	0.79	0	4	28 OK, 0 FAIL
+test_profil.mjs	netlify	0.41	0	1	38 OK, 0 FAIL
+test_pv_597_zapis.mjs	netlify	5.99	0	24	74 OK, 0 FAIL
+test_pv_734_autor.mjs	netlify	3.07	0	7	56 OK, 0 FAIL
+test_ra_rozhodnuti.mjs	netlify	0.61	0	4	21 OK, 0 FAIL
+test_rejstrik.mjs	netlify	0.50	0	6	27 prošlo, 0 selhalo
+test_rejstrik_soubeh.mjs	netlify	3.41	0	6	11 OK, 0 FAIL
+test_rj_rozhodnuti.mjs	netlify	0.72	0	11	35 prošlo, 0 selhalo
+test_s2_sachty_validace.mjs	netlify	0.77	0	30	69 OK, 0 FAIL
+test_sablony.mjs	netlify	0.47	0	18	55 prošlo, 0 selhalo
+test_sec_i7.mjs	netlify	0.98	0	3	32 prošlo, 0 selhalo
+test_sec_m16.mjs	netlify	0.63	0	6	44 prošlo, 0 selhalo
+test_sec_z2.mjs	netlify	0.30	0	3	40 prošlo, 0 selhalo
+test_secm.mjs	netlify	0.72	0	31	60 OK, 0 FAIL
+test_stary_tvar.mjs	netlify	0.38	0	0	9 prošlo, 0 selhalo
+test_typy_k7.mjs	netlify	0.33	0	3	36 OK, 0 FAIL
+test_ucty_informativni.mjs	netlify	0.84	0	2	21 prošlo, 0 selhalo
+test_ue_uzivatele.mjs	netlify	0.55	0	13	34 OK, 0 FAIL
+test_uklid.mjs	netlify	0.16	0	6	20 OK, 0 FAIL
+test_vs_e5_pd.mjs	netlify	0.09	0	3	9 OK, 0 FAIL
+test_vs_rejstrik.mjs	netlify	0.31	0	9	32 prošlo, 0 selhalo
+test_vs_server.mjs	netlify	0.59	0	17	65 OK, 0 FAIL
+test_vsd_pd_poznamka.mjs	netlify	3.36	0	25	57 OK, 0 FAIL
+test_vyjimky.mjs	netlify	1.27	0	29	84 OK, 0 FAIL
+test_vz_nanecisto.mjs	netlify	0.42	0	4	32 OK, 0 FAIL
+test_vz_organizace.mjs	netlify	3.22	0	28	VZ-E5b organizace: 50 OK, 0 FAIL
+test_vz_poznamka.mjs	netlify	8.23	0	27	61 OK, 0 FAIL
+test_vz_rejstrik.mjs	netlify	0.34	0	21	50 prošlo, 0 selhalo
+test_vz_server.mjs	netlify	1.19	0	51	143 OK, 0 FAIL
+test_vz_t1_server.mjs	netlify	0.63	0	6	VZ T1 server: 17 OK, 0 FAIL
+test_vz_vs.mjs	netlify	0.35	0	0	15 prošlo, 0 selhalo
+test_vz_webhook.mjs	netlify	0.29	0	24	65 OK, 0 FAIL
+test_z2_retence.mjs	netlify	1.39	0	16	91 OK, 0 FAIL
+test_zalohy.mjs	netlify	2.17	0	97	165 OK, 0 FAIL
+test_zalohy_objem.mjs	netlify	48.58	0	13	37 OK, 0 FAIL
+test_zaporne.mjs	netlify	0.54	0	4	35 OK, 0 FAIL
+test_zk_zakaznici_ze_zakazek.mjs	netlify	0.40	0	43	OK — 102 prošlo, 0 selhalo
+test_zobrazeni_admin.mjs	netlify	0.54	0	3	13 OK, 0 FAIL
+test_zobrazeni_heslo.mjs	netlify	0.92	0	5	23 OK, 0 FAIL
+overit_xss.mjs	prohlížeč	341.2	0	0	402 OK, 0 FAIL
+overit_kryci_po_tisku.mjs	prohlížeč	163.2	0	0	✓ všech 37 kontrol prošlo
+overit_klon_tisk.mjs	prohlížeč	82.9	0	0	53 OK, 0 FAIL
+overit_dz_kopie_disk.mjs	prohlížeč	68.5	0	0	33 prošlo, 0 selhalo
+overit_vz_tisk.mjs	prohlížeč	54.7	0	0	✓ overit_vz_tisk: 198 OK, 0 FAIL, 54.4 s
+overit_lista.mjs	prohlížeč	43.8	0	0	Konzole čistá.
+overit_lista_cekani.mjs	prohlížeč	41.3	0	0	32 prošlo, 0 selhalo
+overit_online.mjs	prohlížeč	32.9	1	0	    at /home/user/kalkulator-next-gen-engscalc/overit_online.mjs:205:1
+overit_sablony_online.mjs	prohlížeč	31.7	1	0	Node.js v22.23.5
+overit_zobrazeni.mjs	prohlížeč	31.6	0	0	159 OK, 0 FAIL
+overit_nastaveni.mjs	prohlížeč	28.4	0	0	54 OK, 0 FAIL
+overit_vz_zadani.mjs	prohlížeč	24.7	0	0	Výsledek: 72 OK, 0 FAIL, 1 přeskočeno
+overit_pripominky.mjs	prohlížeč	21.2	0	0	62 OK, 0 FAIL
+overit_pn_neprenes.mjs	prohlížeč	17.6	0	0	32 OK, 0 FAIL
+overit_zahranicni.mjs	prohlížeč	16.4	0	0	56 OK, 0 FAIL
+overit_schvalovani.mjs	prohlížeč	15.9	0	0	71 OK, 0 FAIL
+overit_vs_zadani.mjs	prohlížeč	15.4	0	0	Výsledek: 47 OK, 0 FAIL, 1 přeskočeno
+overit_oplasteni.mjs	prohlížeč	15.1	0	0	93 OK, 0 FAIL
+overit_prodano_zamek.mjs	prohlížeč	14.5	0	0	52 OK, 0 FAIL
+overit_prepocet_dialog.mjs	prohlížeč	14.2	0	0	44 OK, 0 FAIL
+overit_pd_cerstva.mjs	prohlížeč	14.0	0	0	24 prošlo, 0 selhalo
+overit_vz_t1.mjs	prohlížeč	13.4	0	0	Výsledek: 32 OK, 0 FAIL, 4 přeskočeno
+overit_575_desetinna_carka.mjs	prohlížeč	13.2	0	0	56 OK, 0 FAIL
+overit_do_dotazy.mjs	prohlížeč	12.9	0	0	47 OK, 0 FAIL
+overit_role_nahled.mjs	prohlížeč	12.6	1	0	Node.js v22.23.5
+overit_podminky_zverejnit.mjs	prohlížeč	12.4	0	0	35 OK, 0 FAIL
+overit_560_mustky.mjs	prohlížeč	12.3	0	0	52 OK, 0 FAIL
+overit_controlling.mjs	prohlížeč	12.2	0	0	63 OK, 0 FAIL
+overit_neulozene.mjs	prohlížeč	12.1	0	0	24 OK, 0 FAIL
+overit_zaloha_lista.mjs	prohlížeč	12.0	0	0	61 OK, 0 FAIL
+overit_p12_naklady.mjs	prohlížeč	11.9	1	0	Node.js v22.23.5
+overit_obnova_zakazky.mjs	prohlížeč	11.6	1	0	Node.js v22.23.5
+overit_prirazka_cenik.mjs	prohlížeč	11.3	1	0	Node.js v22.23.5
+overit_vz_f2.mjs	prohlížeč	10.6	0	0	51 OK, 0 FAIL (10 s)
+overit_pp_pripominky.mjs	prohlížeč	10.4	0	0	43 OK, 0 FAIL
+overit_plan_plateb.mjs	prohlížeč	9.3	0	0	50 OK, 0 FAIL
+overit_pv_prodej.mjs	prohlížeč	8.1	0	0	26 OK, 0 FAIL
+overit_podminky.mjs	prohlížeč	7.9	0	0	Všech 37 kontrol prošlo.
+overit_atyp.mjs	prohlížeč	7.8	0	0	58 OK, 0 FAIL
+overit_hl_hlavicka.mjs	prohlížeč	7.6	0	0	58 prošlo, 0 selhalo
+overit_objednavka_strany.mjs	prohlížeč	7.5	0	0	✓ všech 16 kontrol prošlo
+overit_vs_kalkulace.mjs	prohlížeč	7.3	0	0	Výsledek: 25 OK, 0 FAIL
+overit_ik_poznamky.mjs	prohlížeč	6.9	0	0	54 prošlo, 0 selhalo
+overit_zadani_detail.mjs	prohlížeč	6.8	0	0	54 OK, 0 FAIL
+overit_k70n3_kopie_lista.mjs	prohlížeč	6.6	0	0	29 prošlo, 0 selhalo
+overit_proj17.mjs	prohlížeč	6.6	0	0	VŠECHNY KONTROLY (55) OK
+overit_cena_dle_nabidky.mjs	prohlížeč	6.5	0	0	21 OK, 0 FAIL
+overit_zk_zakaznici.mjs	prohlížeč	6.4	0	0	15 OK, 0 FAIL
+overit_o11_vyjezd.mjs	prohlížeč	6.3	0	0	15 prošlo, 0 selhalo
+overit_proj_editace.mjs	prohlížeč	6.3	0	0	Všech 55 kontrol prošlo.
+overit_rucni_cena.mjs	prohlížeč	6.0	0	0	19 OK, 0 FAIL
+overit_vz_organizace.mjs	prohlížeč	6.0	0	0	Výsledek: 40 OK, 0 FAIL
+overit_vz_prodej.mjs	prohlížeč	6.0	0	0	✓ overit_vz_prodej: 19 OK, 0 FAIL, 5.7 s
+overit_svetliky_sirka.mjs	prohlížeč	5.9	0	0	24 OK, 0 FAIL
+overit_ock_cela_cesta.mjs	prohlížeč	5.8	0	0	✓ 42 prošlo, 0 selhalo
+overit_leseni_spec.mjs	prohlížeč	5.6	0	0	15 prošlo, 0 selhalo
+overit_on_online.mjs	prohlížeč	5.5	0	0	18 OK, 0 FAIL
+overit_specifikace_cena.mjs	prohlížeč	5.5	0	0	25 OK, 0 FAIL
+overit_vz_zamek.mjs	prohlížeč	5.4	0	0	✓ overit_vz_zamek: 31 OK, 0 FAIL, 5.2 s
+overit_jt_jazyk_tisku.mjs	prohlížeč	5.3	0	0	19 OK, 0 FAIL
+overit_vs_kryci_sod.mjs	prohlížeč	5.1	0	0	overit_vs_kryci_sod: 23 prošlo, 0 selhalo
+overit_dialogy.mjs	prohlížeč	5.0	0	0	28 OK, 0 FAIL
+overit_profil.mjs	prohlížeč	5.0	0	0	38 prošlo, 0 selhalo
+overit_t4.mjs	prohlížeč	5.0	0	0	28 prošlo, 0 selhalo
+overit_cenik_prava.mjs	prohlížeč	4.6	0	0	6 prošlo, 0 selhalo
+overit_lakovani.mjs	prohlížeč	4.6	0	0	13 OK, 0 FAIL
+overit_nabidky_dph.mjs	prohlížeč	4.6	0	0	24 OK, 0 FAIL
+overit_pripominky_14_10.mjs	prohlížeč	4.5	0	0	17 OK, 0 FAIL
+overit_sod.mjs	prohlížeč	4.4	0	0	VŠECHNY KONTROLY (55) OK
+overit_vypnuty_radek.mjs	prohlížeč	4.4	0	0	21 OK, 0 FAIL
+overit_prihlaseni.mjs	prohlížeč	4.3	0	0	17 prošlo, 0 selhalo
+overit_program.mjs	prohlížeč	4.2	0	0	79 OK, 0 FAIL
+overit_zabrany_dokumenty.mjs	prohlížeč	4.2	0	0	24 OK, 0 FAIL
+overit_neprelozene.mjs	prohlížeč	4.1	0	0	22 OK, 0 FAIL
+overit_podminky_firma.mjs	prohlížeč	4.0	0	0	26 OK, 0 FAIL
+overit_tisk_ceny.mjs	prohlížeč	4.0	0	0	12 prošlo, 0 selhalo
+overit_zaokrouhleni.mjs	prohlížeč	4.0	0	0	16 OK, 0 FAIL
+overit_pd_stav.mjs	prohlížeč	3.8	0	0	15 prošlo, 0 selhalo
+overit_roadmapu.mjs	prohlížeč	3.8	0	0	20 OK, 0 FAIL
+overit_sod_proj_cislo.mjs	prohlížeč	3.8	0	0	✓ všech 6 kontrol prošlo
+overit_cenik_barvy.mjs	prohlížeč	3.7	0	0	22 OK, 0 FAIL
+overit_hodiny_po_listech.mjs	prohlížeč	3.7	0	0	16 OK, 0 FAIL
+overit_klp2_ridici.mjs	prohlížeč	3.6	0	0	✓ overit_klp2_ridici: 13 OK, 0 FAIL, 3.4 s
+overit_kokpit.mjs	prohlížeč	3.6	0	0	12 OK, 0 FAIL
+overit_vs_dokumenty.mjs	prohlížeč	3.6	0	0	20 OK, 0 FAIL
+overit_objednavka_proj.mjs	prohlížeč	3.5	0	0	✓ všech 18 kontrol prošlo
+overit_zaporne.mjs	prohlížeč	3.5	0	0	15 prošlo, 0 selhalo
+overit_np_nahled.mjs	prohlížeč	3.3	0	0	19 prošlo, 0 selhalo
+overit_pd_mapa.mjs	prohlížeč	3.1	0	0	26 OK, 0 FAIL
+overit_kryci_cislo_sod.mjs	prohlížeč	3.0	0	0	✓ všech 28 kontrol prošlo
+overit_analytika.mjs	prohlížeč	2.9	0	0	VŠECHNY KONTROLY (24) OK
+overit_fp_filtr.mjs	prohlížeč	2.9	0	0	34 prošlo, 0 selhalo
+overit_k37_sklo.mjs	prohlížeč	2.9	0	0	21 prošlo, 0 selhalo
+overit_850_cislo_deal.mjs	prohlížeč	2.8	0	0	✓ #850: všech 16 kontrol prošlo
+overit_svetliky_stavba.mjs	prohlížeč	2.6	0	0	16 OK, 0 FAIL
+overit_k39_sablony_filtr.mjs	prohlížeč	2.5	0	0	12 prošlo, 0 selhalo
+overit_priplatky.mjs	prohlížeč	2.5	0	0	10 OK, 0 FAIL
+overit_v23.mjs	prohlížeč	2.5	0	0	31 OK, 0 FAIL
+overit_popisy_prednost.mjs	prohlížeč	2.4	0	0	VŠECHNY KONTROLY (11) OK
+overit_sod_proj_rozsah.mjs	prohlížeč	2.4	0	0	✓ všech 7 kontrol prošlo
+overit_pd_nanecisto.mjs	prohlížeč	2.3	0	0	26 prošlo, 0 selhalo
+overit_sod_en.mjs	prohlížeč	2.2	0	0	6 prošlo, 0 selhalo
+overit_profil_neznamy.mjs	prohlížeč	2.1	0	0	10 OK, 0 FAIL
+overit_slovnik.mjs	prohlížeč	2.1	0	0	21 OK, 0 FAIL
+overit_uloziste_cyklus.mjs	prohlížeč	1.9	0	0	13 OK, 0 FAIL
+overit_sirka_okna.mjs	prohlížeč	1.8	0	0	6 prošlo, 0 selhalo
+overit_uloziste.mjs	prohlížeč	1.8	0	0	19 OK, 0 FAIL
+overit_prirazka.mjs	prohlížeč	1.7	0	0	7 prošlo, 0 selhalo
+overit_verzi.mjs	prohlížeč	1.4	0	0	7 kontrol prošlo, 0 selhalo.
+overit_sj_sablony_jmeno.mjs	prohlížeč	1.3	0	0	SJ šablony — jméno souboru: 18 ✓, 0 ✕
+overit_nabidka_proj_word.mjs	prohlížeč	0.4	4	0	Tip: KNG_PODKLADY=/cesta/ke/složce node overit_nabidka_proj_word.mjs
+overit_manual.mjs	prohlížeč	0.3	4	0	Tip: KNG_PODKLADY=/cesta/ke/složce node overit_manual.mjs
+overit_prirucka_admin.mjs	prohlížeč	0.3	4	0	Tip: KNG_PODKLADY=/cesta/ke/složce node overit_prirucka_admin.mjs
+overit_sablona.mjs	prohlížeč	0.1	4	0	Tip: KNG_PODKLADY=/cesta/ke/složce node overit_sablona.mjs
