@@ -3102,3 +3102,42 @@ i autor“ — **schváleno J. V. 7. 12. 2026: autor ZAKÁZKY** (pole `zak.autor
   příznak nemá). Souběh: zakázka se čte mimo výhradní úsek zakázek (zápis karty je ve výhradním
   úseku karty); autora existující zakázky mění jen server (B73) a administrátor převodem zakázek účtu
   (`uzivatele.mjs`), takže souběh nevadí. Zakázku z webhooku vlastní vlastník dealu (`pd_webhook.mjs`).
+
+## ZK849 — další zákazník v Pipedrive: organizace a osoby (#849, dávka ZK849, 8. 12. 2026) — B288, KE SCHVÁLENÍ J. V. po revizi
+
+- **B288 — kalkulátor zakládá v Pipedrive organizaci a osoby DALŠÍHO zákazníka (rozhodnutí J. V. 1. 12. 2026,
+  mez potvrzena).** `POST /api/pd/zakaznik` (`netlify/functions/pd_zakaznik.mjs`, logika `netlify/lib/pd_zakaznik.mjs`)
+  s akcemi `nahled` (jen čte) a `zapis` (jen s otiskem náhledu; jiný otisk = 409 `zmeneno`, nic se nezaloží).
+  **Kdy:** vypínač „Víc zákazníků“ zapnutý, právo crm.pipedrive, zakázka navázaná na deal, který jí patří
+  (`pdDealPatriZakazce`), pravidlo TEST (`pdParTestZapis`), deal není ztracený ani smazaný, zápis do Pipedrive
+  povolený (B235). Zákazník je (a) DALŠÍ zákazník, kterému odešla cenová nabídka (razítko tisku `zamek.tisky[].zakaznik`
+  u zámku typu nabídka), nebo (b) záchrana při prodeji: vítěz = řídící po prodeji jinému zákazníkovi, organizaci dealu
+  přepojil server (`pdOrgVitez` „zapsano“, nebo „shoda“ u zákazníka, který není původní `z1`) a deal ji pořád má.
+  **Kdo:** administrátor, vedoucí, autor zakázky, kdo nabídku odeslal (zpracovatel zámku), u (b) i kdo prodal.
+  (Širší než B226 — tam jen kdo prodal, autor a administrátor; schválil J. V. 9. 12. 2026, P11.)
+  **Co:** (a) organizace podle IČO zákazníka (jedna ověřená → použije, žádná → založí z ARES, při výpadku ARES
+  z hlavičky zákazníka; víc → nezaloží se NIC, ani osoby; bez platného IČO se organizace nezakládá a osoby vzniknou
+  bez ní; účet bez pole IČ = nic); (b) organizace se nezakládá (= organizace dealu). Osoby krycího listu zákazníka
+  (smluvní, obchodní, technický, kontakt — v tomto pořadí přednosti při stejném e-mailu) jen s platným e-mailem
+  a jménem: osoba s tímto e-mailem v Pipedrive není → založí se (jméno ≤ 255 znaků, e-mail, telefon, organizace,
+  vlastník = vlastník dealu); je jedna → použije se **beze změny** (u jiné organizace nebo bez ní s upozorněním);
+  víc → nic a věta. Stav do `zak.pdZakaznici[<id zákazníka>]` jen s id a stavy (žádné e-maily, telefony, jména);
+  protokol jen role; nepovedené založení = záznam „Pipedrive – nepřeneseno“ druhu `zakaznik`, úspěch ho uzavře.
+  **Co nedělá:** deal nemění (žádný PATCH — kontaktní osobu dealu mění až zápis prodeje B287), existující osoby
+  a organizace nemění ani neslučuje, nic nemaže, Word ani poznámku dealu pro dalšího zákazníka nepíše (poznámka
+  „Další zákazníci na zakázce“ VZ-E5 zůstává), nespouští se samo ani z webhooku.
+  **Zbytkové riziko (jako B226):** souběh dvou instancí funkce nebo zpožděný index hledání Pipedrive může osobu či
+  organizaci založit dvakrát; id založených se pamatují a opakování je nejdřív ověří čtením (`GET /persons/{id}`,
+  organizace jako `pd_org_vitez`); zápis čte zakázku znovu uvnitř zámku dealu (revize N1), takže druhý zápis
+  v téže instanci použije id založená prvním. Pád funkce mezi `POST` a zápisem stavu id neuloží — volání Pipedrive
+  mají dohromady nejvýš 7 s, aby zbyla rezerva do limitu funkce (revize N3). Text odmítnutí z Pipedrive (může
+  nést e-mail či jméno) jde jen do odpovědi prohlížeči; do stavu, protokolu a záznamu PN jen obecná věta s kódem
+  (revize N2). Náhled ukazuje jméno a organizaci existující osoby nalezené podle e-mailu každému, kdo smí
+  zakládat — stejně jako Pipedrive uživateli s právem crm.pipedrive (revize N4). Tvar `POST /api/v2/persons`
+  (`emails` / `phones` = `[{ value, primary, label }]`, `org_id`, `owner_id`) je podle dokumentace v2 a simulátoru —
+  **ověřeno na testu 9. 12. 2026 proti skutečnému Pipedrive** (souhlas J. V.; deal TEST 456, osoby 2950 a 2951:
+  e-mail i telefon s `label: work`, `primary: true`, vlastník = vlastník dealu, bez organizace u zákazníka bez IČO; opakovaný
+  náhled je našel podle id, nic k založení) Správce Pipedrive ověřil
+  automatizace na novou osobu a organizaci 1. 12. 2026.
+  Testy `netlify/test_849_zakaznik.mjs`, `src/test_849_zakaznik_ui.js`, bod #849 v `netlify/test_klp_pd_kontakty.mjs`;
+  mutace [849] (server i jádro).
