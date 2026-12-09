@@ -336,6 +336,8 @@ const PRIORITA = [
   'test_pn_ui.js',
   /* #894 UA1 (9. 12. 2026) — úkoly administrátora v liště (rychlá sada) */
   'test_ukoly_admin.js',
+  /* #849 (8. 12. 2026): karta „Zákazník v Pipedrive“ — náhled, potvrzení, escapování. */
+  'test_849_zakaznik_ui.js',
 ];
 
 /* Které sady vůbec pouštět: všechny, které si berou některé z obou jader.
@@ -7940,6 +7942,23 @@ const MUTACE = [
     hledej: "  Object.assign(UKOLY, { schv: null, schvChyba: '', nacita: null, panel: false, obnoveno: '', posledni: null });",
     nahrad: "",
     proc: "další přihlášený by viděl žádosti předchozího administrátora", sady: ["test_ukoly_admin.js"] },
+  /* #849 (8. 12. 2026): karta „Zákazník v Pipedrive“ (ui/odeslani_pd_ui.js, ui/sod_ui.js). */
+  { nazev: "[849] založení bez potvrzení", soubor: "ui/odeslani_pd_ui.js",
+    hledej: "    { nadpis: 'Další zákazník v Pipedrive', ano: 'Založit', ne: 'Zpět' })) return;",
+    nahrad: "    { nadpis: 'Další zákazník v Pipedrive', ano: 'Založit', ne: 'Zpět' })) { /* nic */ }",
+    proc: "osoby a organizace by se v Pipedrive zakládaly i po „Zpět“", sady: ["test_849_zakaznik_ui.js"] },
+  { nazev: "[849] jméno osoby bez escapování", soubor: "ui/odeslani_pd_ui.js",
+    hledej: "<td class=\"note\">${esc(r.kdo)}</td>",
+    nahrad: "<td class=\"note\">${r.kdo}</td>",
+    proc: "jméno z krycího listu by šlo do stránky jako HTML (XSS)", sady: ["test_849_zakaznik_ui.js"] },
+  { nazev: "[849] tlačítko zapnuté i při zastavení", soubor: "ui/odeslani_pd_ui.js",
+    hledej: "onclick=\"zakPdZapis()\" ${nelze || ZAK_PD.nacita ? 'disabled' : ''}",
+    nahrad: "onclick=\"zakPdZapis()\" ${ZAK_PD.nacita ? 'disabled' : ''}",
+    proc: "karta by nabízela založení, i když server řekl, že nic nezaloží", sady: ["test_849_zakaznik_ui.js"] },
+  { nazev: "[849] karta prodeje nabízí založení vždy", soubor: "ui/sod_ui.js",
+    hledej: "  if (!zid || typeof zakPdHtml !== 'function') return '';",
+    nahrad: "  if (typeof zakPdHtml !== 'function') return '';",
+    proc: "karta prodeje by nabízela založení osob i bez chybějící osoby vítěze", sady: ["test_849_zakaznik_ui.js"] },
 ];
 
 /* ============================================================

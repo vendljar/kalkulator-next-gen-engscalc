@@ -143,7 +143,7 @@ const orgIco = (o, hashIco) => aresIcoNorm(pdIco(((o && o.custom_fields) || {})[
 /* Hledání podle IČO + ověření každého kandidáta. `navic` = id organizace,
  * kterou si server pamatuje z minulého pokusu (idempotence při zpožděném
  * indexu hledání). Vrací seznam OVĚŘENÝCH organizací, nebo hodí PdChyba. */
-async function najdiPodleIco(zavolej, ico, hashIco, navic) {
+export async function najdiPodleIco(zavolej, ico, hashIco, navic) {   // i #849 (pd_zakaznik.mjs)
   const v = await zavolej('/api/v2/organizations/search', {
     dotaz: { term: String(Number(ico)), fields: 'custom_fields', exact_match: 'true', limit: 100 } });
   const polozky = v && Array.isArray(v.items) ? v.items : [];
@@ -166,7 +166,7 @@ async function najdiPodleIco(zavolej, ico, hashIco, navic) {
 }
 
 /* Údaje nové organizace: ARES podle IČO, při výpadku hlavička zakázky. */
-async function udajeNove(ulozena, ico, termin, aresFetch) {
+export async function udajeNove(ulozena, ico, termin, aresFetch) {   // i #849: `ulozena` = hlavička zákazníka
   const zbyva = Math.min(PD_VITEZ_ARES_MS, termin - Date.now());
   const a = zbyva > 0 ? await aresNacti(ico, { fetch: aresFetch, timeoutMs: zbyva }) : { stav: 'vypadek' };
   if (a.stav === 'ok') return { nazev: a.subjekt.nazev, adresa: a.subjekt.adresa, dic: a.subjekt.dic, zdroj: 'ares' };

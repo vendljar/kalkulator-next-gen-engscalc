@@ -26,7 +26,7 @@
  * ============================================================ */
 
 import {
-  konec, FIRMA, KOREN, UCTY, ZC, analytikaFn, cenikJinak, controllingExportFn, controllingFn, firma, funkceFn, get, ja, obnova, odhlaseni, pdDeal, pdDealy, pdNanecistoFn, pdNeprenesFn, pdOdeslaniFn, pdOrganizaceFn, pdPole, pdProdejFn, pdStavFn, pdVazbaFn, pdWebhookFn, popisy, post, prihlas, prihlaseni, pripominkyFn, program, readdirSync, require, resolve, sablonyFn, schvalovaniFn, slovnikFn, test, ulozena, uzivatele, vypocet, zakazkaCislo, zakazky, zakazniciFn, zakazniciZeZakazekFn, zaloha, zalohaDiskFn, zalohaVynuceno, zdravi, zobrazeni,
+  konec, FIRMA, KOREN, UCTY, ZC, analytikaFn, cenikJinak, controllingExportFn, controllingFn, firma, funkceFn, get, ja, obnova, odhlaseni, pdDeal, pdDealy, pdNanecistoFn, pdNeprenesFn, pdOdeslaniFn, pdOrganizaceFn, pdZakaznikFn, pdPole, pdProdejFn, pdStavFn, pdVazbaFn, pdWebhookFn, popisy, post, prihlas, prihlaseni, pripominkyFn, program, readdirSync, require, resolve, sablonyFn, schvalovaniFn, slovnikFn, test, ulozena, uzivatele, vypocet, zakazkaCislo, zakazky, zakazniciFn, zakazniciZeZakazekFn, zaloha, zalohaDiskFn, zalohaVynuceno, zdravi, zobrazeni,
 } from './pomoc_prava.mjs';
 
 /* ============================================================
@@ -435,6 +435,14 @@ const MATICE = [
   { fn: pdProdejFn, soubor: 'pd_prodej.mjs', nazev: 'Pipedrive — zápis prodeje do dealu (POST /api/pd/prodej)',
     metoda: 'POST', url: 'http://x/api/pd/prodej', telo: () => ({ soubor: ulozena.soubor, akce: 'nahled' }),
     proc: 'po Prodáno a potvrzení obchodníkem zapíše krycí list, hodnotu a fázi dealu — s právem Pipedrive',
+    prava: { 'nepřihlášený': 401, 'Obchodník': 409, 'Vedoucí': 409, 'Administrátor': 409 } },
+  /* Další zákazník v Pipedrive (#849, B288): právo Pipedrive z matice (B80), vypínač
+   * „Víc zákazníků“ a zakázka s dalším zákazníkem, kterému odešla nabídka (autor, kdo
+   * odeslal, vedoucí, administrátor). Tady vypínač / zákazník chybí → 409 všem s právem.
+   * Podrobnosti netlify/test_849_zakaznik.mjs. */
+  { fn: pdZakaznikFn, soubor: 'pd_zakaznik.mjs', nazev: 'Pipedrive — další zákazník: organizace a osoby (POST /api/pd/zakaznik)',
+    metoda: 'POST', url: 'http://x/api/pd/zakaznik', telo: () => ({ soubor: ulozena.soubor, zakaznik: 'z2', akce: 'nahled' }),
+    proc: 'po odeslání nabídky dalšímu zákazníkovi a potvrzení založí jeho organizaci a osoby v Pipedrive — s právem Pipedrive',
     prava: { 'nepřihlášený': 401, 'Obchodník': 409, 'Vedoucí': 409, 'Administrátor': 409 } },
   /* Zápis odeslání nabídky do dealu (PO #116): právo Pipedrive z matice (B80)
    * a k tomu odeslaná varianta (autor, kdo odeslal, vedoucí, administrátor).

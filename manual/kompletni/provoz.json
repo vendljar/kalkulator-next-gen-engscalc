@@ -1718,6 +1718,12 @@
        "zápis odeslání nabídky do dealu po prvním tisku cenové nabídky: náhled „dnes v Pipedrive / nová hodnota“, zápis po potvrzení (otisk náhledu) — údaje krycího listu, číslo nabídky, hodnota dealu ze serveru, fáze Nabídka odeslána jen dopředu, poznámka „Nabídka odeslána“, Word jako soubor k dealu (nejvýš 4 MB); stav dealu nikdy; jen se zapnutým zápisem (PIPEDRIVE_ZAPIS) a platnou vazbou deal ↔ zakázka; akce `odmitnout` („Nezapisovat“) zanechá jen stopu kdo/kdy"
       ],
       [
+       "/api/pd/zakaznik",
+       "POST",
+       "autor zakázky, kdo nabídku odeslal, u záchrany při prodeji i kdo prodal, vedoucí a administrátor s právem čtení z Pipedrive",
+       "víc zákazníků (zkušební funkce): po odeslání nabídky dalšímu zákazníkovi náhled a po potvrzení (otisk náhledu) založení jeho organizace podle IČO a osob krycího listu s e-mailem v Pipedrive; existující osoba se použije beze změny, víc organizací se stejným IČO = nic; deal se nemění; po prodeji záchrana, když osoba vítěze chybí; jen se zapnutým zápisem (PIPEDRIVE_ZAPIS) a platnou vazbou deal ↔ zakázka"
+      ],
+      [
        "/api/pd/neprenes",
        "GET, POST",
        "přihlášený: seznam — obchodník své zakázky, vedoucí a administrátor všechny; zrušit jen vedoucí a administrátor",
