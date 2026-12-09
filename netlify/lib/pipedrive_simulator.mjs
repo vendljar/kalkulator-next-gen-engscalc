@@ -643,6 +643,36 @@ async function pdSimFetchVnitrni(url, init = {}) {
     D.osoby.push(o);
     return data(kopie(o));
   }
+  /* ÚČASTNÍCI DEALU v1 (#885 KO885): GET /api/v1/deals/{id}/participants =
+   * hlavní osoba dealu (v Pipedrive je účastníkem vždy) + přidaní účastníci,
+   * položka { id, person_id: { value, name }, person: { id, name } };
+   * POST { person_id } = existující aktivní osoba, jinak 400; táž osoba dvakrát = 400
+   * (ověřit na testu proti skutečnému Pipedrive). */
+  if ((m = /^\/api\/v1\/deals\/(\d+)\/participants$/.exec(cesta))) {
+    if (!D.ucastnici) D.ucastnici = [];
+    const deal = D.dealy.find((d) => d.id === +m[1] && d.status !== 'deleted');
+    if (!deal) return chyba(404, 'Deal not found');
+    const polozka = (pid, id) => { const o = (D.osoby || []).find((x) => x.id === pid); const jm = o ? o.name : '';
+      return { id, person_id: { value: pid, name: jm }, person: { id: pid, name: jm }, active_flag: true }; };
+    if (metoda === 'GET') {
+      if (D.ucastniciChyba) return chyba(500, 'Internal server error');
+      const ids = D.ucastnici.filter((x) => x.deal_id === deal.id).map((x) => x.person_id);
+      const hl = Number(deal.person_id) || 0;
+      const vse = (hl && !ids.includes(hl) ? [hl] : []).concat(ids);
+      return data(vse.map((pid, i) => polozka(pid, 9000 + i)));
+    }
+    if (metoda === 'POST') {
+      let telo;
+      try { telo = JSON.parse(init.body || '{}'); } catch (e) { return chyba(400, 'Invalid JSON'); }
+      const pid = telo && telo.person_id;
+      if (!(D.osoby || []).some((o) => o.id === pid && o.active_flag !== false)) return chyba(400, 'Invalid person_id');
+      if (D.ucastnici.some((x) => x.deal_id === deal.id && x.person_id === pid) || Number(deal.person_id) === pid) return chyba(400, 'Person is already a participant');
+      const z = { id: 9500 + D.ucastnici.length + 1, deal_id: deal.id, person_id: pid };
+      D.ucastnici.push(z);
+      return data(polozka(pid, z.id));
+    }
+    return chyba(405, 'Method not allowed');
+  }
   if (metoda === 'GET' && (m = /^\/api\/v2\/persons\/(\d+)$/.exec(cesta))) {
     const o = D.osoby.find((x) => x.id === +m[1]);
     return o ? data(kopie(o)) : chyba(404, 'Person not found');
