@@ -310,6 +310,7 @@ function renderKryci() {
   ${typeof sodKarta === 'function'
     ? `<div class="noprint" style="margin-top:14px">${card('Smlouva o dílo (OCK)', sodKarta())}</div>` : ''}
   ${typeof pdnKarta === 'function' ? pdnKarta('ock') : ''}
+  ${typeof koPdKarta === 'function' ? koPdKarta() : ''}
   ${typeof prodejKarta === 'function'
     ? `<div class="noprint" style="margin-top:14px">${card('Prodej', prodejKarta('ock'))}</div>` : ''}`;
 }

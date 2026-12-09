@@ -11140,14 +11140,15 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
       "nazev": "Změněnou kontaktní osobu zákazníka dealu (např. Schindler) přidat z kalkulátoru do Pipedrive — náhled a potvrzení",
       "proc": "J. V. 9. 12. 2026: obchodník v kalkulátoru změní kontaktní osobu, Pipedrive se to nedozví (PD2 osoby nezakládá, #849 zakládá jen dalšího zákazníka).",
-      "cekaNa": "koordinace: dávka po sloučení #849",
-      "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG)."
+      "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG). Hotovo 9. 12.: režim „ridici“ v /api/pd/zakaznik (lib/pd_kontakty_ridici.mjs), karta „Kontakty zákazníka dealu v Pipedrive“ v krycím listu OCK/PROJ a po odeslání; tvar /api/v1/deals/{id}/participants ověřen jen simulátorem (ke zkoušce s dealem TEST).",
+      "verze": "v9.12.13",
+      "bezi": "9. 12. 2026: kolo dávky — sady 635/1 (statická pojistka test_bz_pipedrive, opraveno → 43/0), prohlížeč 111/0 (5 přeskočeno, podklady), mutace změněných souborů jádro 15/15 a server 57/57 (po doplnění testu), statické 16/16, porovnání proti testu SHODA 403/403. Sloučeno do integrace a test (pokyn J. V. 9. 12.)."
     },
     {
       "id": "896",

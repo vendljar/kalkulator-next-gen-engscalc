@@ -3141,3 +3141,19 @@ i autor“ — **schváleno J. V. 7. 12. 2026: autor ZAKÁZKY** (pole `zak.autor
   automatizace na novou osobu a organizaci 1. 12. 2026.
   Testy `netlify/test_849_zakaznik.mjs`, `src/test_849_zakaznik_ui.js`, bod #849 v `netlify/test_klp_pd_kontakty.mjs`;
   mutace [849] (server i jádro).
+- **B288 doplněk #885 KO885 — kontakty zákazníka DEALU (rozhodnutí J. V. 9. 12. 2026: účastník dealu + hlavní osoba jen
+  zaškrtnutím; potvrzuje jako P11).** Tentýž `POST /api/pd/zakaznik`, zákazník = řídící (u jednoho zákazníka `z1`),
+  navíc `varianta` (krycí list otevřené varianty z ULOŽENÉ zakázky) a u zápisu `volby` { hlavni, prepsat, mozna }
+  ověřené proti náhledu (jinak 409 `volby`); vypínač „Víc zákazníků“ se pro řídícího nevyžaduje. Logika
+  `netlify/lib/pd_kontakty_ridici.mjs`. **Co navíc proti (a)/(b):** organizace = organizace dealu (nezakládá se ani
+  nemění; deal bez organizace = nic; IČ organizace v Pipedrive jiné než platné IČO zákazníka = nic); proti duplicitám
+  hledání JMÉNEM u organizace dealu (jedna shoda = „možná už je“, obchodník volí použít existující / založit novou;
+  víc shod = nic); osoby se přidají jako **účastníci dealu** (`POST /api/v1/deals/{id}/participants`); **jediná
+  změna dealu** je jeden `PATCH /api/v2/deals/{id}` s `person_id` (jen zaškrtnutím, jen osoba s e-mailem i telefonem,
+  ne u vyhraného dealu) a poli Kontakt smluvní / obchodní / technický (prázdné se doplní, vyplněné jinou osobou jen
+  zaškrtnutím u řádku; u vyhraného dealu ne). Původní hlavní osoba se nemaže a po výměně zůstane účastníkem (přečte
+  se znovu, případně přidá). Otisk náhledu nese i účastníky, hlavní osobu, hodnoty polí a kandidáty. **Zbytkové
+  riziko:** tvar odpovědi a chování účastníků (zda Pipedrive původní hlavní osobu mezi účastníky ponechá) je podle
+  dokumentace v1 a simulátoru — **ověřit na testu** nad dealem TEST; změna `person_id` může spustit automatizace
+  účtu (proto jen osoba s e-mailem i telefonem — „Povinný kontakt v5“). Testy `netlify/test_885_kontakty.mjs`,
+  `src/test_885_kontakty_ui.js`; mutace [885].
