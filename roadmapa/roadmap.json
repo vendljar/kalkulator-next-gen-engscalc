@@ -11506,9 +11506,9 @@
       "proc": "Bezpečnostní audit v16.12.2 (#905 SA3, 16. 12. 2026, podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md).",
       "detail": "zakazkaParTest při změně pdDealId deal přečte bez práva crm.pipedrive a bez stropu čtení a název uloží do zak.pdDealNazev, který GET /api/zakazky vrátí. PoC podklady/audit_2026-12-16/poc_A1_nazev_ciziho_dealu.mjs ZRANITELNÉ. Platí i pro main v9.12.12.",
       "kde": "netlify/functions/zakazky.mjs zakazkaParTest; netlify/lib/pd_overeni.mjs pdDealNazevZapis",
-      "otazka": "Návrh: pdDealNazev klientovi nevracet (pole jen pro server), nebo číst název jen s crm.pipedrive a pod stropem pdStropCerstvych.",
-      "cekaNa": "J. V.: rozhodnout, zda pdDealNazev nevracet klientovi (pravidlo TEST), pak dávka",
-      "kolo": 77
+      "cekaNa": "koordinace: dávka s opravou (zakazky.mjs GET vyjme pdDealNazev, test s pojistkou)",
+      "kolo": 77,
+      "rozhodnuti": "J. V. 16. 12. 2026 (karta): pdDealNazev klientovi nevracet — pole jen pro server."
     },
     {
       "id": "908",
@@ -11523,9 +11523,9 @@
       "proc": "Bezpečnostní audit v16.12.2 (#905 SA3, 16. 12. 2026, podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md).",
       "detail": "Režim řídícího bere osobu jina-org / bez-org jako použitelnou: účastník dealu, doplnění prázdného pole Kontakt …, po zaškrtnutí person_id. Mez B288 (doplněk #885) případ nejmenuje. Jen test (main #885 nemá). Doloženo čtením kódu.",
       "kde": "netlify/lib/pd_kontakty_ridici.mjs pouzitelna, pdKoDoplnPlan, pdKoVolby, pdKoZapisDeal",
-      "otazka": "Návrh: u jina-org v režimu řídícího nic do dealu bez výslovné volby u řádku a nenabízet jako hlavní osobu; nebo případ zapsat do meze B288 jako přijatý.",
-      "cekaNa": "J. V.: rozhodnout mez B288 pro osobu jiné organizace (#885), pak dávka",
-      "kolo": 77
+      "cekaNa": "koordinace: dávka s opravou nad #885 a úpravou meze B288",
+      "kolo": 77,
+      "rozhodnuti": "J. V. 16. 12. 2026 (karta): osobu jiné organizace jen po výslovné volbě u řádku v náhledu (účastník, pole, hlavní osoba)."
     },
     {
       "id": "909",

@@ -10,6 +10,8 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 16. 12. 2026 | #907 (karta ve vlákně #905): název dealu `pdDealNazev` se prohlížeči NEVRACÍ — pole je jen pro server (pravidlo TEST u poznámek); GET zakázky ho vyjme. Oprava kódu = dávka. | #907, KLP3 D1, audit v16.12.2 |
+| 16. 12. 2026 | #908 (karta ve vlákně #905): u kontaktů zákazníka dealu (#885) se osoba JINÉ organizace (nalezená podle e-mailu) do dealu nepřidá jako účastník, nedoplní do pole kontaktu ani nenastaví jako hlavní osoba, dokud ji obchodník v náhledu u řádku výslovně nezvolí. Mění mez B288 (doplněk #885); oprava kódu = dávka. | #908, #885, B288 |
 | 16. 12. 2026 | #730 C5: podmínka „Systémové pole - filtr - nemazat = 432“ se nahradí DVĚMA automatizacemi „Vygenerovat nabídku“: stávající → testengscalc s podmínkou „název dealu obsahuje TEST“; nová kopie → engscalc s novým klíčem a podmínkou „název dealu neobsahuje TEST“ (karta ve vlákně #730). Postup v `PIPEDRIVE_SPUSTENI.md` část D. | #730, C4, C5 |
 | 16. 12. 2026 | #633 (N46, karta ve vlákně): přesun nástupišť A ↔ C u průchozí šachty se NEOPRAVUJE — rozdíl ceny u exteriéru (~1 %, spojovací plechy čelního rámu za každou stěnu s dveřmi, sklo VSG čelní stěny × dvojsklo) je správný; interiér vychází shodně. Fuzz dál hlásí jen INFO (`N46_ROZDIL_JE_CHYBA = false`). | jádro, #633, #343 |
 | 16. 12. 2026 | #627 (karta ve vlákně): termín DPZ a dotazy obchodu D1–D8, T1 uzavřeny jako hotové — zodpovězeno a zpracováno podle zápisu v kokpitu 3. 12. (D3, D8, D1–D7, T1, #573). | #627, PROJ |
