@@ -8,7 +8,7 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 
 | větev | commit | verze | poznámka |
 |---|---|---|---|
-| `main` | 029d7df | v9.12.12 | ostrý web; 16. 12. fast-forward z v7.12.2 na pokyn J. V., engscalc hlásí 9.12.12; tag + release v9.12.12 vytvoří J. V. ručně; NOVINKY.md 7.12.2 → 9.12.12; PIPEDRIVE_ZAPIS vypnutý; plné kolo cenových nabídek po nasazení (stupeň 3) zatím neběželo |
+| `main` | 029d7df | v9.12.12 | ostrý web; 16. 12. fast-forward z v7.12.2 na pokyn J. V., engscalc hlásí 9.12.12; Actions Testy #244 nad 029d7df4 celé zelené; tag v9.12.12 + release vydány 16. 12. (J. V.); NOVINKY.md 7.12.2 → 9.12.12; PIPEDRIVE_ZAPIS vypnutý; plné kolo cenových nabídek po nasazení (stupeň 3) zatím neběželo |
 | `test` | (viz integrace) | v9.12.13 | = integrace; v8.12.1 RYCHLÁ #878 (8. 12.) + v9.12.1 ZT #879/#881 + v9.12.2 UI #887 + v9.12.3 ZK849 #849 + v9.12.4 TS #886/#888/#889 + v9.12.5 OP30 #890 + v9.12.6 oprava testu + v9.12.7 ZL2 #898 + v9.12.8 PD #895 + v9.12.9 KK896 #896 + v9.12.10 UA1 #894 + v9.12.11 OBJP #897 s #893 + v9.12.12 UIX2 #900 + v9.12.13 KO885 #885 (9. 12., pokyn J. V.); v main je vše do v9.12.12, navíc jen #885 |
 | `claude/integrace-16-10` | (HEAD) | v9.12.13 | = test; `main` je předkem (16. 12. sloučen main 029d7df) |
 
@@ -21,14 +21,14 @@ Koordinace od 8. 12. 2026 = projekt „Code - Kalkulator Next Gen“ v Claude Co
 Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný artefakt https://claude.ai/artifact/LLLBVLxKcWDHhd8axapiU2.
 
 - Šablona CN v20 #880 na test (TESTOVÁNÍ 6, `claude/testovani-6`, čeká na souhlas J. V. se zápisem), pak J. V. na main spolu s PROJ v10 a SoD PROJ v5.
-- **V main v9.12.12 (16. 12.):** #878 K77-N1, #879/#881 ZT, #887, #849, #886/#888/#889, #890, oprava testu, #898, #895, #896, #894, #897 + #893, #900 — předávky přesunuty do `podklady/predavky/2026-12.md`. Jen v testu: #885 (níže).
+- **V main v9.12.12 (16. 12.):** #878 K77-N1, #879/#881 ZT, #887, #849, #886/#888/#889, #890, oprava testu, #898, #895, #896, #894, #897 + #893, #900 — předávky přesunuty do `podklady/predavky/2026-12.md`. Jen v testu: #885 (níže; 16. 12. ověřeno na testu s dealem TEST 456, čeká na main).
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.
 - #885 KO885 (J. V. 9. 12., cena beze změny): změněná kontaktní osoba zákazníka dealu → Pipedrive po náhledu a potvrzení (osoba pod organizací dealu, účastník dealu, hlavní osoba jen zaškrtnutím a s e-mailem i telefonem, pole kontaktů). v9.12.13 v integraci a test (pokyn J. V. 9. 12.), porovnání SHODA. Neověřeno proti skutečnému Pipedrive: /api/v1/deals/{id}/participants — zkouška s dealem TEST jen se souhlasem J. V. ve vlákně. Větev `claude/project-thread-799eq0`.
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
 
 ### Čeká na J. V.
 
-- Tag a release v9.12.12 (J. V. ručně); smazat sloučené větve (Actions). Šablony CN v20, PROJ v10, SoD PROJ v5 na main zveřejněny 8. 12.
+- Smazat sloučené větve (Actions). Tag a release v9.12.12 hotové (16. 12.). Šablony CN v20, PROJ v10, SoD PROJ v5 na main zveřejněny 8. 12.
 - Pipedrive na main (#730): webhook ověřen 8. 12. (K75-I3, deal TEST 464; příčinou byla podmínka automatizace na deal 432). Zbývá schválit mez PN2 a v den spuštění C5 = zrušit/nahradit podmínku 432, pak C3–C9.
 - Pak úklid dat TEST (test 9974/9975/9977/9985/9987/9988/9989/9990/9996/9998/9999, karta „TEST K76 Zkušební s.r.o.“, dealy TEST 439–464), Z4a.
 - NÁVRH ATA; PDF Doprava a přesun hmot (OCK); #630/#643. #629 jen v roadmapě (9.–11. 12.).
