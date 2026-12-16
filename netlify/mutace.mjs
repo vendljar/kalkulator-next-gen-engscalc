@@ -154,6 +154,8 @@ const SADY = process.env.KNG_MUTACE_SADY
      '../src/test_k77n1_odkaz_cenik.js',
      /* #883 (16. 12. 2026): varování o čekání na platný ceník u správce nepřepíše souhrn záloh. [#883] */
      '../src/test_883_cenik_varovani_spravce.js',
+     /* #914 SCHV1 (16. 12. 2026): rozhodnutí o slevě nad zakázkou jen ke čtení se uloží hned. [#914] */
+     '../src/test_914_schvaleni_cteni.js',
      /* [K54N1] #750 (24. 11. 2026): smazaná otevřená kalkulace se zavře a uložením nevzkřísí (rychlé sady). */
      'test_k54n1_smazana.mjs', '../src/test_k54n1_smazani_ui.js',
      /* #913 PRIH1 (16. 12. 2026): stav okna patří účtu, ne počítači. [#913] */
@@ -353,6 +355,52 @@ const filtr = filtrZArgv(process.argv.slice(2));
  * čím se nahradí, a proč nás zajímá — co by se v praxi stalo, kdyby tuhle
  * chybu někdo udělal doopravdy. */
 const MUTACE = [
+  /* #914 SCHV1 (16. 12. 2026): rozhodnutí o slevě nad zakázkou jen ke čtení (src/test_914_schvaleni_cteni.js). [#914] */
+  { nazev: "#914: jediná změna nebere pole rozhodnutí [#914]", soubor: "../src/schvalovani.js",
+    hledej: "        if (sl && typeof sl === 'object') SCHV_JEN_ROZHODNUTI_POLE.forEach(p => { delete sl[p]; });",
+    nahrad: "",
+    proc: "schválení nad zakázkou jen ke čtení by se zase neuložilo", sady: ["../src/test_914_schvaleni_cteni.js"] },
+  { nazev: "#914: rozhodnutí v zamčené variantě projde [#914]", soubor: "../src/schvalovani.js",
+    hledej: "      if (v.zamek && v.zamek.zamceno) return;   // odeslaná nabídka: rozhodnutí v ní se neodpouští",
+    nahrad: "",
+    proc: "zámek čtení by pustil zápis do odeslané nabídky", sady: ["../src/test_914_schvaleni_cteni.js"] },
+  { nazev: "#914: beze změny = jediná změna [#914]", soubor: "../src/schvalovani.js",
+    hledej: "  if (schvalovaniStabilne(a) === schvalovaniStabilne(b)) return false;   // nic se nezměnilo",
+    nahrad: "",
+    proc: "okno bez změny by se ukládalo jako rozhodnutí", sady: ["../src/test_914_schvaleni_cteni.js"] },
+  { nazev: "#914: procenta slevy patří k rozhodnutí [#914]", soubor: "../src/schvalovani.js",
+    hledej: "const SCHV_JEN_ROZHODNUTI_POLE = SCHV_ROZHODNUTI_POLE.concat(['podMezi', 'ztrata']);",
+    nahrad: "const SCHV_JEN_ROZHODNUTI_POLE = SCHV_ROZHODNUTI_POLE.concat(['podMezi', 'ztrata', 'procenta', 'role']);",
+    proc: "nad zakázkou jen ke čtení by se uložila změněná sleva", sady: ["../src/test_914_schvaleni_cteni.js"] },
+  /* #914 SCHV1 (16. 12. 2026): rozhodnutí o slevě se uloží hned (src/test_914_schvaleni_cteni.js). [#914] */
+  { nazev: '#914: strážce zámku čtení rozhodnutí nepustí [#914]', soubor: '../src/ui/online_ui.js',
+    hledej: " && !onlineJenDotisk() && !onlineJenSchvaleni()) {",
+    nahrad: " && !onlineJenDotisk()) {",
+    proc: 'schválení z Úkolů by se zase neuložilo (původní vada #914)', sady: ['../src/test_914_schvaleni_cteni.js'] },
+  { nazev: '#914: rozhodnutí se neukládá hned [#914]', soubor: '../src/ui/schvalovani_ui.js',
+    hledej: "  return schvUlozRozhodnuti(sl, predtim);\n",
+    nahrad: "",
+    proc: 'rozhodnutí by zůstalo jen v okně a odznak Úkoly by nespadl', sady: ['../src/test_914_schvaleni_cteni.js'] },
+  { nazev: '#914: neuložené rozhodnutí se v okně nevrátí [#914]', soubor: '../src/ui/schvalovani_ui.js',
+    hledej: "    Object.assign(sl, predtim);\n",
+    nahrad: "",
+    proc: 'okno by ukazovalo „schváleno“, které v databázi není', sady: ['../src/test_914_schvaleni_cteni.js'] },
+  { nazev: '#914: po uložení se Úkoly nepřepočtou [#914]', soubor: '../src/ui/schvalovani_ui.js',
+    hledej: "    if (typeof ukolyNacti === 'function') { try { ukolyNacti(false); } catch (e) { /* lišta chybí */ } }\n",
+    nahrad: "",
+    proc: 'odznak Úkoly by po schválení ukazoval dál 1', sady: ['../src/test_914_schvaleni_cteni.js'] },
+  { nazev: '#914: jiná změna nad zakázkou jen ke čtení projde [#914]', soubor: '../src/ui/schvalovani_ui.js',
+    hledej: "  if (jenCteni && !(typeof onlineJenSchvaleni === 'function' && onlineJenSchvaleni()))",
+    nahrad: "  if (false)",
+    proc: 'hláška by mlčela a rozhodnutí by se vrátilo až po odmítnutí zápisu', sady: ['../src/test_914_schvaleni_cteni.js'] },
+  { nazev: '#914: okno bez záznamu se pokusí uložit [#914]', soubor: '../src/ui/schvalovani_ui.js',
+    hledej: "  if (!ONLINE_STAV.soubor)\n    return Promise.resolve(vrat(",
+    nahrad: "  if (false)\n    return Promise.resolve(vrat(",
+    proc: 'okno bez uloženého záznamu by založilo duplicitní zakázku nebo spadlo na 409 bez vysvětlení', sady: ['../src/test_914_schvaleni_cteni.js'] },
+  { nazev: '#914: selhání zápisu se bere jako uložení [#914]', soubor: '../src/ui/schvalovani_ui.js',
+    hledej: "    if (!ulozeno) return vrat(",
+    nahrad: "    if (false) return vrat(",
+    proc: 'odmítnuté schválení by se tvářilo jako uložené', sady: ['../src/test_914_schvaleni_cteni.js'] },
   /* OP30 #853 (3. 12. 2026): oprava odeslané nabídky autorem do 30 min, Pipedrive po novém tisku
    * (netlify/test_op30_oprava.mjs). [OP30] */
   /* #890 OP30-N1 (9. 12. 2026): autor nové zakázky vidí pruh opravy hned po tisku —

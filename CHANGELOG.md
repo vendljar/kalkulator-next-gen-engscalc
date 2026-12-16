@@ -8,6 +8,24 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v16.12.8 — #914 SCHV1 — schválení / zamítnutí slevy se uloží hned a odznak Úkoly spadne, větev claude/project-thread-sm7pqf
+
+Hlášení J. V. 16. 12. z ostrého webu v16.12.2 (2026-OVP-CN-0376: schválená sleva se po znovuotevření vrátila na
+„čeká“, Úkoly ukazovaly dál 1; čtením ověřeno, že v databázi sleva čeká). Sloučení do integrace a test kartou J. V.
+16. 12. Cena ani text dokumentů se nemění. Kolo dávky nad integrací v16.12.5 (sady 649/0, prohlížeč 113/0,
+5 přeskočeno — chybí firemní podklad; mutace změněných souborů jádro 28/28 a server 182/182; statické 16/16;
+porovnání proti testu SHODA 403/403); po dorovnání s v16.12.6 a v16.12.7 cílené sady, kontrola mutací, statické
+a porovnání znovu.
+- **Příčina**: zakázka otevřená z Úkolů / Schvalování je jen ke čtení (#404); rozhodnutí jen změnilo okno a
+  automatické ukládání v tomto režimu nezapíše nic.
+- **Rozhodnutí se ukládá hned**: Schválit, Zamítnout i Vrátit rozhodnutí uloží zakázku i v režimu jen ke čtení,
+  když je rozhodnutí jedinou změnou (mimo odeslané varianty; právo a jméno schvalovatele hlídá server). Po uložení
+  se přepočte odznak Úkoly a přehled napříč zakázkami.
+- **Neuložené rozhodnutí se nezobrazuje**: když zápis neprojde, okno vrátí původní stav a hláška řekne proč.
+- Testy: nový `overit_914_schvaleni.mjs` (18; před opravou 4 FAIL), `src/test_914_schvaleni_cteni.js` (33; před
+  opravou 14 FAIL); mutace [#914] 11/11.
+
+
 ## v16.12.7 — #913 PRIH1 — po přihlášení jiného účtu Kalkulace OCK a čisté okno, větev claude/project-thread-rk3qeo
 
 Hlášení J. V. 16. 12. z ostrého webu v16.12.2 (kolegyně po přihlášení na jeho počítači viděla jeho poslední záložku
