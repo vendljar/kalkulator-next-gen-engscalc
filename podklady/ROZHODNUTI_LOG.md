@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 16. 12. 2026 | #922 AN1 (karta ve vlákně): čas nad kalkulacemi se od nasazení ukládá i po účtech (e-mail z relace na serveru), vidí ho jen administrátor; informační text pro zaměstnance se nedoplňuje (#160 dál odložen). Starší čas zůstane bez rozpadu. Heat mapa (zdržení) zůstává anonymní. | analytika #25/#27, mění návrh #25 ze 17. 8. 2026 |
 | 16. 12. 2026 | Schvalování slev přes mobil (#19) odložit (vlna F, otevřít na pokyn); napojení kalkulačky přes MCP na Claude (#28) zrušit. (Zpráva J. V. v chatu projektu 16. 12. 13:07.) | #19, #28 |
 | 16. 12. 2026 | #907 (karta ve vlákně #905): název dealu `pdDealNazev` se prohlížeči NEVRACÍ — pole je jen pro server (pravidlo TEST u poznámek); GET zakázky ho vyjme. Oprava kódu = dávka. | #907, KLP3 D1, audit v16.12.2 |
 | 16. 12. 2026 | #908 (karta ve vlákně #905): u kontaktů zákazníka dealu (#885) se osoba JINÉ organizace (nalezená podle e-mailu) do dealu nepřidá jako účastník, nedoplní do pole kontaktu ani nenastaví jako hlavní osoba, dokud ji obchodník v náhledu u řádku výslovně nezvolí. Mění mez B288 (doplněk #885); oprava kódu = dávka. | #908, #885, B288 |
