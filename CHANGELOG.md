@@ -8,6 +8,22 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v16.12.3 — #902 PZ1 — úvodní text nabídky OCK v poli Popis záměru, větev claude/project-thread-sy0eb0
+
+Zadání J. V. 9. 12. 2026 (2 snímky), návrh s maketou, volby na kartách 16. 12.: OCK vlastní pole (PROJ beze změny),
+po ruční úpravě a změně opláštění jen upozornit, modré věty jako dnes; sloučení „Ano, po revizi poradcem“. Cena se nemění.
+Kolo dávky nad v16.12.2 + #902 (sady 646/0, prohlížeč 112/0, mutace změněných souborů jádro 360/360 a server 40/40,
+statické 16/16, porovnání proti testu SHODA 403/403). Revize poradcem SLOUČIT, připomínky N1–N3 zapracované.
+- **Cenová nabídka OCK**: pole Popis záměru je předvyplněné záměrem investora a třemi odstavci (Naše nabídka obsahuje… MONTOVANÉ…,
+  Opláštění šachty: … ze specifikace, Nabídka se skládá…); obchodník je smí upravit, ↺ vrátí výchozí text.
+- Neupravený text sleduje specifikaci (věta o opláštění) a Popis záměru PROJ (první odstavec); ručně upravený se nepřepíše,
+  nesoulad s opláštěním hlásí upozornění s tlačítkem „Doplnit větu o opláštění ze specifikace“.
+- **Word, online náhled i online tisk** tisknou obsah pole; neupravené pole dává týž Word (CZ/EN/DE/FR) jako dřív, šablona CN v20 beze změny.
+  Ručně psaný odstavec se do cizího jazyka nepřekládá (upozornění).
+- Text se při odeslání zmrazí; nabídka odeslaná před PZ1 se dotiskne postaru. Nabídka PROJ má dál svůj Popis záměru.
+- Testy: nová `src/test_902_pz1_popis.js` (35, před úpravou FAIL).
+
+
 ## v16.12.2 — #901 UIX3 — další nápovědné texty pryč, OCK × PROJ jednotně, větev claude/project-thread-yvssir
 
 Zadání J. V. 9. 12. 2026 (7 snímků), návrh se snímky a přehledem rozdílů OCK × PROJ, volba na kartě 16. 12. („Ano, řádek
