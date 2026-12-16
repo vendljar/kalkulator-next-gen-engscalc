@@ -7,12 +7,22 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "e6ac10c6",
-  "verze": "v16.12.2",
+  "sha": "05f64408",
+  "verze": "v16.12.3",
   "datum": "16. 12. 2026"
  },
- "test_navic_commitu": 0,
- "v_testu_ne_v_main": [],
+ "test_navic_commitu": 34,
+ "v_testu_ne_v_main": [
+  {
+   "id": "902",
+   "typ": "ukol",
+   "nazev": "Úvodní text nabídky OCK (MONTOVANÉ…, Opláštění šachty…, Nabídka se skládá…) předvyplněný v poli Popis záměru, upravitelný obchodníkem",
+   "alias": [
+    "PZ1"
+   ],
+   "verze": "v16.12.3"
+  }
+ ],
  "vady_ceny": [],
  "ceka_na_jv": [
   {

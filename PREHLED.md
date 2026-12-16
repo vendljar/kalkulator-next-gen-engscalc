@@ -8,13 +8,15 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v16.12.2** (`e6ac10c6`, 16. 12. 2026) |
-| testovací web (`test`) | **v16.12.2** (`e6ac10c6`, 16. 12. 2026) |
+| testovací web (`test`) | **v16.12.3** (`05f64408`, 16. 12. 2026) |
 
-Test je proti main napřed o 0 commitů.
+Test je proti main napřed o 34 commitů.
 
 ## V testu, ještě ne v main
 
-Nic — test a main nesou stejné položky evidence.
+| # | typ | co | verze |
+|---|---|---|---|
+| #902 (dřív PZ1) | úkol | Úvodní text nabídky OCK (MONTOVANÉ…, Opláštění šachty…, Nabídka se skládá…) předvyplněný v poli Popis záměru, upravitelný obchodníkem | v16.12.3 |
 
 ## Otevřené vady s dopadem na cenu
 
