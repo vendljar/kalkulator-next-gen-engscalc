@@ -11654,6 +11654,25 @@
       "alias": [
         "PRIH1"
       ]
+    },
+    {
+      "id": "914",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "SCHV1 — na ostrém webu se neuloží schválení slevy a odznak Úkoly nezmizí",
+      "proc": "Hlášení z provozu 16. 12. 2026 (main v16.12.2).",
+      "detail": "Schválení slevy na engscalc se neuloží a počet v odznaku Úkoly (#894) zůstává. Příčina se hledá.",
+      "kde": "vlákno SCHV1 (16. 12. 2026)",
+      "cekaNa": "dávka: najít příčinu, pak oprava s testem s pojistkou",
+      "kolo": 82,
+      "alias": [
+        "SCHV1"
+      ]
     }
   ],
   "meta": {

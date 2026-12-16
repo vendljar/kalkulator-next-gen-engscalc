@@ -42,4 +42,4 @@ K tomu 16 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --ziv
 
 ## Nehotové položky evidence
 
-Celkem 34: J. V. 23, kolega 4, koordinace 6, dávka 1. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 35: J. V. 23, kolega 4, koordinace 6, dávka 2. Výpis: `python3 roadmapa/roadmapa.py --zive`.
