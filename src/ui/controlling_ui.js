@@ -254,8 +254,19 @@ function ctrlUiPrehledTlacitko(r) {
  * otevřené zakázky. Zapisuje se do hlavičky (ZAK.pdDealId) a uloží se
  * se zakázkou; server odmítne změnu od kohokoli jiného než správce
  * (ctrlPdDealKontrola v lib/zakazka_kontrola.mjs). */
+/* #923 (revize N2): deal id smí měnit jen ten, komu to dovolí server —
+ * administrátor, nebo autor vlastní zakázky (ctrlPdDealSmiMenit, K40c).
+ * Vedoucí u cizí zakázky ne: server by mu odmítl celé uložení zakázky (403),
+ * proto se mu pole ukáže jen ke čtení. Neuložená zakázka patří tomu, kdo ji
+ * uloží (na serveru `stara` = null). */
+function ctrlUiPdDealSmi() {
+  if (!ctrlUiSmi()) return false;
+  const ja = ONLINE_STAV.ja;
+  const stara = (ONLINE_STAV.soubor && typeof ZAK !== 'undefined' && ZAK) ? { autor: ZAK.autor } : null;
+  return ctrlPdDealSmiMenit(stara, ja.role, ja.email);
+}
 function ctrlUiPdDeal(hodnota) {
-  if (!ctrlUiSmi()) return ctrlUiZprava('Pipedrive deal id zadává jen administrátor přihlášený online.', true);
+  if (!ctrlUiPdDealSmi()) return ctrlUiZprava('Pipedrive deal id zadává jen administrátor, u vlastní zakázky i její autor.', true);
   const n = ctrlPdDealIdNorm(hodnota);
   if (n === null) return ctrlUiZprava('Pipedrive deal id musí být kladné celé číslo (id obchodního případu).', true);
   /* Stav patří dealu (P1): s jiným dealem starý stav neplatí — server ho
@@ -482,7 +493,7 @@ function ctrlUiKartaExport() {
     <div class="note" id="ctrlExportStav" style="margin-top:8px">${stav}</div>
     ${zak ? `<div class="btns" style="margin-top:6px;align-items:center">
       <label>Pipedrive deal id zakázky <input id="ctrlPdDeal" inputmode="numeric" size="12" value="${esc(zak.pdDealId || '')}"
-        placeholder="např. 1234" onchange="ctrlUiPdDeal(this.value)"></label>
+        placeholder="např. 1234" onchange="ctrlUiPdDeal(this.value)" ${ctrlUiPdDealSmi() ? '' : 'disabled title="deal id této zakázky mění jen administrátor nebo její autor"'}></label>
       <span class="note">jde do sloupce „Pipedrive deal" — zadává a opravuje administrátor, u vlastních zakázek i jejich autor (hlídá server)</span></div>` : ''}
     <div class="btns" style="margin-top:8px">
       <button class="primary" id="ctrlExportXlsx" onclick="ctrlUiExport('xlsx')" ${zamek ? '' : 'disabled'}>⤓ Stáhnout předkalkulaci (.xlsx)</button>
