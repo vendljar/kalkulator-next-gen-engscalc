@@ -8,7 +8,7 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 
 | větev | commit | verze | poznámka |
 |---|---|---|---|
-| `main` | 029d7df | v9.12.12 | ostrý web; 16. 12. fast-forward z v7.12.2 na pokyn J. V., engscalc hlásí 9.12.12; Actions Testy #244 nad 029d7df4 celé zelené; tag v9.12.12 + release vydány 16. 12. (J. V.); NOVINKY.md 7.12.2 → 9.12.12; PIPEDRIVE_ZAPIS vypnutý; plné kolo cenových nabídek po nasazení (stupeň 3) zatím neběželo |
+| `main` | 029d7df | v9.12.12 | ostrý web; 16. 12. fast-forward z v7.12.2 na pokyn J. V., engscalc hlásí 9.12.12; Actions Testy #244 nad 029d7df4 celé zelené; tag v9.12.12 + release vydány 16. 12. (J. V.); NOVINKY.md 7.12.2 → 9.12.12; PIPEDRIVE_ZAPIS vypnutý; plné kolo cenových nabídek po nasazení (stupeň 3) hotovo 16. 12. — `podklady/kola/STAV_KOLO80.md`: žádná cena se nezměnila (pevná sada 703, ostrá data 112 variant jen čtením), texty jen #897 a #893 |
 | `test` | (viz integrace) | v16.12.2 | = integrace; v8.12.1 RYCHLÁ #878 (8. 12.) + v9.12.1 ZT #879/#881 + v9.12.2 UI #887 + v9.12.3 ZK849 #849 + v9.12.4 TS #886/#888/#889 + v9.12.5 OP30 #890 + v9.12.6 oprava testu + v9.12.7 ZL2 #898 + v9.12.8 PD #895 + v9.12.9 KK896 #896 + v9.12.10 UA1 #894 + v9.12.11 OBJP #897 s #893 + v9.12.12 UIX2 #900 + v9.12.13 KO885 #885 (9. 12., pokyn J. V.) + v16.12.1 UIX1 #899 + v16.12.2 UIX3 #901 (16. 12., pokyn J. V.); v main je vše do v9.12.12, navíc #885, #899 a #901 |
 | `claude/integrace-16-10` | (HEAD) | v16.12.2 | = test; `main` je předkem (16. 12. sloučen main 029d7df) |
 
@@ -25,13 +25,14 @@ Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný art
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.
 - #885 KO885 (J. V. 9. 12., cena beze změny): změněná kontaktní osoba zákazníka dealu → Pipedrive po náhledu a potvrzení (osoba pod organizací dealu, účastník dealu, hlavní osoba jen zaškrtnutím a s e-mailem i telefonem, pole kontaktů). v9.12.13 v integraci a test (pokyn J. V. 9. 12.), porovnání SHODA. Neověřeno proti skutečnému Pipedrive: /api/v1/deals/{id}/participants — zkouška s dealem TEST jen se souhlasem J. V. ve vlákně. Větev `claude/project-thread-799eq0`.
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
+- #628 Z1d (16. 12., větev `claude/project-thread-yb4f40`): mutace jen změněných souborů ověřeny (jádro 107/107, server 137/137 proti origin/main), mapa chycení obnovena z Actions Testy #246; v integraci od 16. 12. (bc92e3cc, karta J. V.), do test s další dávkou.
 
 ### Čeká na J. V.
 
 - Tag a release v9.12.12 hotové (16. 12.); popis releasu prázdný — příště ho doplní Claude sám, mazání sloučených větví spustí Claude (J. V. 16. 12., dávka #903; zápis z vlákna 16. 12. zastavila ochrana sezení). Šablony CN v20, PROJ v10, SoD PROJ v5 na main zveřejněny 8. 12.
 - Pipedrive na main (#730): webhook ověřen 8. 12. (K75-I3, deal TEST 464; příčinou byla podmínka automatizace na deal 432). Zbývá schválit mez PN2 a v den spuštění C5 = zrušit/nahradit podmínku 432, pak C3–C9.
 - Pak úklid dat TEST (test 9974/9975/9977/9985/9987/9988/9989/9990/9996/9998/9999, karta „TEST K76 Zkušební s.r.o.“, dealy TEST 439–464), Z4a.
-- NÁVRH ATA; PDF Doprava a přesun hmot (OCK); #630/#643. #629 jen v roadmapě (9.–11. 12.).
+- NÁVRH ATA; PDF Doprava a přesun hmot (OCK). #629 jen v roadmapě (9.–11. 12.).
 
 Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.). Od S6 je zdrojem evidence
 (`python3 roadmapa/roadmapa.py --zive`, oddíl „čeká na: J. V.“, a `PREHLED.md`); tabulka níž je přechodná kopie.
