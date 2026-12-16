@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 16. 12. 2026 | #922 AN1 (karta ve vlákně): čas nad kalkulacemi se od nasazení ukládá i po účtech (e-mail z relace na serveru), vidí ho jen administrátor; informační text pro zaměstnance se nedoplňuje (#160 dál odložen). Starší čas zůstane bez rozpadu. Heat mapa (zdržení) zůstává anonymní. | analytika #25/#27, mění návrh #25 ze 17. 8. 2026 |
 | 16. 12. 2026 | Nastavení: navigace levým panelem se skupinami; vysvětlující texty schovat pod ikonu „i“ (varování a stavy zůstávají); vedoucí obchodu dostane v Controllingu plný přístup jako administrátor (mění mez z 20. 10. 2026, J7). Programovat až po odsouhlasení prototypu. | #923 UIX4 |
 | 16. 12. 2026 | SoD PROJ (podněty D. Sikory, #916–#921): pokuta za prodlení se součinností napevno 500,- Kč bez DPH za den v šabloně; správní poplatky bez částky (věta „Cena nezahrnuje správní poplatky … přefakturovány dle skutečnosti“); hlavní projektant = FIRMA_ZASTUPCE_TECHNICKY; do šablony v6 převzít Danovy úpravy II.2, II.5, III.a, III.h, IV.2, IV.4, VI.9 (kalendářní dny), X.7 bez počtu stran; návrh šablony v6 se sledovanými změnami ke schválení, pak do aplikace | šablona SoD PROJ v6 (#919, #920) |
 | 16. 12. 2026 | Schvalování slev přes mobil (#19) odložit (vlna F, otevřít na pokyn); napojení kalkulačky přes MCP na Claude (#28) zrušit. (Zpráva J. V. v chatu projektu 16. 12. 13:07.) | #19, #28 |

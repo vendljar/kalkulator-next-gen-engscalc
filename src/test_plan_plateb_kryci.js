@@ -240,6 +240,21 @@ for (const sleva of [0, 10]) {
     PP.planPopisPredvolby({ predvolba: 'zaloha', zaloha: 30 }, F) === 'Záloha 30 % + zbytek po předání'
     && PP.planPopisPredvolby({ predvolba: 'zaloha', zaloha: 0 }, F) === 'Bez zálohy — 100 % po předání'
     && PP.planPopisPredvolby({ predvolba: 'std', cinnosti: { dpz: [{ p: 100, m: 'dpz_su' }] } }, F) === 'Standard po činnostech (upraveno)');
+  /* #921 SOD6: Záloha 70 % s upravenými činnostmi → popis musí říct skutečný
+   * podíl po podpisu (dřív jen „(upraveno)“ vedle 70 %, smlouva měla 50 %). */
+  {
+    const pl = { predvolba: 'zaloha', zaloha: 70, cinnosti: {
+      zamereni: [{ p: 50, m: 'podpis' }, { p: 50, m: 'za_vystupy' }],
+      dpz: [{ p: 50, m: 'podpis' }, { p: 30, m: 'dpz_doss' }, { p: 20, m: 'dpz_su' }] } };
+    const ceny = { zamereni: 20000, dpz: 80000 };
+    const t = PP.planPopisPredvolby(pl, F, ceny);
+    test('SOD6: upravená záloha 70 % → „(upraveno: po podpisu 50 % ceny)“', t === 'Záloha 70 % + zbytek po předání (upraveno: po podpisu 50 % ceny)', t);
+    const pl2 = { predvolba: 'zaloha', zaloha: 70, cinnosti: { zamereni: [{ p: 100, m: 'za_vystupy' }] } };
+    const t2 = PP.planPopisPredvolby(pl2, F, { zamereni: 20000, dpz: 80000 });
+    test('SOD6: částečně upravená → podíl z celé ceny (0 % + 70 % z DPZ = 56 %)', t2 === 'Záloha 70 % + zbytek po předání (upraveno: po podpisu 56 % ceny)', t2);
+    const t3 = PP.planPopisPredvolby({ predvolba: 'zaloha', zaloha: 70, cinnosti: { zamereni: [{ p: 100, m: 'za_vystupy' }] } }, F, { zamereni: 20000 });
+    test('SOD6: bez platby po podpisu → „(upraveno: bez platby po podpisu)“', t3 === 'Záloha 70 % + zbytek po předání (upraveno: bez platby po podpisu)', t3);
+  }
   test('neupravená činnost (stejné řádky jako předvolba) se za úpravu nepočítá',
     !PP.planUpraveno({ predvolba: 'std', cinnosti: { dpz: [{ p: 50, m: 'podpis' }, { p: 30, m: 'dpz_doss' }, { p: 20, m: 'dpz_su' }] } }, F));
   const z = novaZ(0), v = z.varianty[0];

@@ -98,6 +98,52 @@ const ANALYTIKA_PROTO = ['__proto__', 'constructor', 'prototype'];
  * jednoho souhrnu. */
 const ANALYTIKA_MAX_CASU = 5000;
 function analytikaKlicPovolen(k) { return ANALYTIKA_PROTO.indexOf(String(k)) < 0; }
+
+/* ---------- čas nad kalkulacemi po uživatelích (#922 AN1) ----------
+ * Rozhodnutí J. V. 16. 12. 2026 (karta „Po uživatelích od teď, bez textu"):
+ * k času zakázky `cas/<číslo>` = { ock, proj } se od nasazení přičítá i rozpad
+ * `poUzivateli` = { e-mail: { ock, proj } }. E-mail bere SERVER z přihlášené
+ * relace (klient ho neposílá, nejde podvrhnout). Čas z doby před nasazením
+ * rozpad nemá — zůstane „nepřiřazený" (jen v souhrnu zakázky). Vidí jen
+ * administrátor (GET souhrn). Strop počtu účtů u jedné zakázky je pojistka. */
+const ANALYTIKA_MAX_UZIV_CAS = 100;
+function analytikaCasPricti(stary, ock, proj, email) {
+  const s = (stary && typeof stary === 'object') ? stary : {};
+  const ven = { ock: (+s.ock || 0) + (+ock || 0), proj: (+s.proj || 0) + (+proj || 0) };
+  const pu = {};
+  const stUz = (s.poUzivateli && typeof s.poUzivateli === 'object' && !Array.isArray(s.poUzivateli)) ? s.poUzivateli : {};
+  Object.keys(stUz).forEach(e => {
+    if (!analytikaKlicPovolen(e)) return;
+    const c = stUz[e] || {};
+    pu[e] = { ock: +c.ock || 0, proj: +c.proj || 0 };
+  });
+  const e = String(email || '').trim().toLowerCase();
+  if (e && analytikaKlicPovolen(e) && (Object.prototype.hasOwnProperty.call(pu, e) || Object.keys(pu).length < ANALYTIKA_MAX_UZIV_CAS)) {
+    const c = pu[e] || (pu[e] = { ock: 0, proj: 0 });
+    c.ock += (+ock || 0); c.proj += (+proj || 0);
+  }
+  if (Object.keys(pu).length) ven.poUzivateli = pu;
+  return ven;
+}
+/* Mapa číslo zakázky → { ock, proj } pro tabulku času: bez výběru součty za
+ * všechny, s vybraným uživatelem jen jeho čas a jen zakázky, kde nějaký má. */
+function analytikaCasyUzivatele(casy, email) {
+  const ven = {};
+  const e = String(email || '').trim().toLowerCase();
+  Object.keys(casy || {}).forEach(z => {
+    const c = casy[z] || {};
+    if (!e) { ven[z] = { ock: +c.ock || 0, proj: +c.proj || 0 }; return; }
+    const u = c.poUzivateli && Object.prototype.hasOwnProperty.call(c.poUzivateli, e) ? c.poUzivateli[e] : null;
+    if (u && ((+u.ock || 0) + (+u.proj || 0)) > 0) ven[z] = { ock: +u.ock || 0, proj: +u.proj || 0 };
+  });
+  return ven;
+}
+/* E-maily, které mají změřený čas (doplní rozbalovací filtr). */
+function analytikaCasUcty(casy) {
+  const m = {};
+  Object.keys(casy || {}).forEach(z => Object.keys((casy[z] && casy[z].poUzivateli) || {}).forEach(e => { m[e] = 1; }));
+  return Object.keys(m).sort();
+}
 const analytikaMa = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 function analytikaPrictiMapu(cil, zdroj) {
@@ -142,6 +188,20 @@ function analytikaPoctyUzivatele(den, email) {
   }
   const u = den && den.poUzivateli && den.poUzivateli[String(email).toLowerCase()];
   return u ? Object.assign(analytikaNovePocty(), u) : analytikaNovePocty();
+}
+
+/* Řada po měsících pro tabulku „Vývoj po měsících" (#922 AN1, 16. 12. 2026):
+ * s vybraným uživatelem počty z jeho rozpadu `poUzivateli` v každém měsíci,
+ * bez výběru souhrn. Dřív tabulka brala vždy souhrn za všechny, takže se
+ * filtrem neměnila a s přehledem nahoře si odporovala (hlášeno J. V.). */
+function analytikaMesiceUzivatele(poMesicich, email) {
+  const ven = {};
+  Object.keys(poMesicich || {}).sort().forEach(m => {
+    const p = analytikaPoctyUzivatele(poMesicich[m], email);
+    ven[m] = { zakazky: p.zakazky, kalkulace: p.kalkulace, tiskyWord: p.tiskyWord,
+               tiskyNahled: p.tiskyNahled, prihlaseni: p.prihlaseni, chyby: p.chyby };
+  });
+  return ven;
 }
 
 /* Seznam e-mailů, které v datech vůbec figurují (pro rozbalovací filtr). */
@@ -325,7 +385,7 @@ function analytikaRezimNastav(rezim, sber, kdo, kdy) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { ANALYTIKA_GDPR_TEXT, ANALYTIKA_NECINNOST_MS, ANALYTIKA_MAX_KLICU,
+  module.exports = { analytikaMesiceUzivatele, ANALYTIKA_MAX_UZIV_CAS, analytikaCasPricti, analytikaCasyUzivatele, analytikaCasUcty, ANALYTIKA_GDPR_TEXT, ANALYTIKA_NECINNOST_MS, ANALYTIKA_MAX_KLICU,
                      ANALYTIKA_MAX_KLIC_ZNAKU, ANALYTIKA_MAX_HODNOTA,
                      analytikaCislo, analytikaKlicOrez, analytikaDavkaOcisti, analytikaKlicPovolen, ANALYTIKA_MAX_CASU,
     ANALYTIKA_RETENCE_MESICU, analytikaKlic, analytikaNovyDen, analytikaPridej,
