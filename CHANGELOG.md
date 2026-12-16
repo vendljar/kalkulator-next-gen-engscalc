@@ -8,6 +8,23 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v16.12.7 — #913 PRIH1 — po přihlášení jiného účtu Kalkulace OCK a čisté okno, větev claude/project-thread-rk3qeo
+
+Hlášení J. V. 16. 12. z ostrého webu v16.12.2 (kolegyně po přihlášení na jeho počítači viděla jeho poslední záložku
+Schvalování slev a otevřenou zakázku). Sloučení do integrace a test kartou J. V. 16. 12. Cena ani text dokumentů
+se nemění. Kolo dávky nad integrací v16.12.5 (sady 648/1 — `src/test_k54n1_smazani_ui.js` opraven, 34/34; prohlížeč
+113/0, 5 přeskočeno; statické 16/16; porovnání proti testu SHODA 403/403; mutace změněných souborů jádro 44/44
+a server 306/306); po dorovnání s v16.12.6 cílené sady, kontrola mutací, statické a porovnání znovu.
+- **Jiný účet = čisté okno**: přihlásí-li se jiný účet, než který v prohlížeči pracoval naposledy (pamatuje se jen
+  e-mail), otevře se Kalkulace OCK s prázdnou zakázkou, bez kroků Zpět, cizí záloha rozpracované práce se smaže
+  a přehledy (schvalování napříč zakázkami, zákazníci, controlling, mapa Pipedrive) se načtou znovu. Týž účet po
+  vypršení přihlášení pokračuje, kde byl.
+- **Odhlášení** okno vyčistí hned; vlastní záloha zůstane a nabídne se zase jen tomuto účtu (záloha nese `ucet`).
+- Po F5 se poslední zakázka jiného účtu už sama neotevře.
+- Testy: nový `overit_913_jiny_ucet.mjs` (22; před opravou 14 FAIL), `src/test_913_jiny_ucet_ui.js` (25),
+  `src/test_uloziste.js` +4 (před opravou 2 FAIL); mutace [#913] server 16/16, jádro 2/2.
+
+
 ## v16.12.6 — #907 SA4 + #908 — název dealu jen pro server, osoba mimo organizaci dealu jen po volbě, větev claude/project-thread-4tdtom
 
 Nálezy bezpečnostního auditu v16.12.2 (#905 SA3), rozhodnutí J. V. kartami 16. 12. (#908 i pro osobu bez organizace),

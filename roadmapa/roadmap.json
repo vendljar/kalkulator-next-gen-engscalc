@@ -11648,8 +11648,8 @@
       "nazev": "PRIH1 — po přihlášení jiného účtu zůstane v okně stav předchozího uživatele (záložka, otevřená zakázka, kroky Zpět, záloha)",
       "proc": "Hlášení z provozu 16. 12. 2026 (snímek J. V.): po odhlášení nebo vypršení relace a přihlášení jiného účtu se otevřela poslední záložka a zakázka předchozího uživatele.",
       "detail": "Odhlášení a vypršení relace shodí jen účet, ceník a zobrazení podle role; otevřená zakázka, poslední záložka, kroky Zpět a záloha rozpracované práce zůstanou, F5 otevře zapamatovanou zakázku. Server role hlídá u každého požadavku, únik je jen v okně: data načtená vyšší rolí (např. kalkulace TEST, přehled schvalování), neuložená práce, Ctrl+Z. Oprava: jiný účet = Kalkulace OCK s prázdnou zakázkou, bez kroků Zpět, cizí záloha smazána, přehledy znovu; odhlášení čistí okno hned, vlastní záloha zůstane; tentýž účet po vypršení pokračuje.",
-      "kde": "větev claude/project-thread-rk3qeo (cb29013); test v prohlížeči 22 kontrol (bez opravy 14 FAIL), uzlová sada 25, 18 mutací",
-      "cekaNa": "dávka: kolo dávky běží, pak karta J. V. ke sloučení do integrace a test",
+      "kde": "v16.12.7 v integraci a test (větev claude/project-thread-rk3qeo); src/ui/online_ui.js, src/ui/historie.js, src/uloziste.js; testy overit_913_jiny_ucet.mjs (22), src/test_913_jiny_ucet_ui.js (25), mutace [#913]",
+      "cekaNa": "J. V.: ověřit na testu a pokyn do main",
       "kolo": 82,
       "alias": [
         "PRIH1"

@@ -297,6 +297,20 @@ test('prázdné úložiště se neptá', uloZalohaRozhodni(null, { ted: TED }).n
 test('záznam bez zakázky se neptá a uklidí se',
   uloZalohaRozhodni({ kdy: TED }, { ted: TED }).smazat === true);
 
+/* #913 PRIH1: záloha patří účtu (z.ucet). Pojistka: před opravou model
+ * značku neznal a zálohu jiného účtu nabízel (nabidnout === true). */
+{
+  const jeho = zaloha({ ucet: 'spravce@priklad.cz' });
+  const jiny = uloZalohaRozhodni(jeho, { ted: TED, ucet: 'vedouci.913@priklad.cz' });
+  test('#913: záloha jiného účtu se nenabídne a smaže', jiny.nabidnout === false && jiny.smazat === true, jiny);
+  const nikdo = uloZalohaRozhodni(jeho, { ted: TED, ucet: '' });
+  test('#913: bez přihlášení záloha s účtem čeká (nenabízí, nemaže)', nikdo.nabidnout === false && nikdo.smazat === false, nikdo);
+  const tyz = uloZalohaRozhodni(jeho, { ted: TED, ucet: ' Spravce@Priklad.cz ' });
+  test('#913: témuž účtu se nabídne (bez ohledu na velikost písmen)', tyz.nabidnout === true, tyz);
+  const bez = uloZalohaRozhodni(zaloha(), { ted: TED, ucet: 'vedouci.913@priklad.cz' });
+  test('#913: záloha bez značky účtu se řídí dosavadními pravidly', bez.nabidnout === true, bez);
+}
+
 const cerstva = uloZalohaRozhodni(zaloha(), { ted: TED });
 test('čerstvá rozpracovaná zakázka se nabídne', cerstva.nabidnout === true, JSON.stringify(cerstva));
 test('čerstvá záloha se nemaže', cerstva.smazat === false);
