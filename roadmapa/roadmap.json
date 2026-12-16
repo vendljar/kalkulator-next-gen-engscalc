@@ -6536,9 +6536,9 @@
         }
       ],
       "nazev": "Zefektivnění programu",
-      "cekaNa": "koordinace: dávka Z1d (mutace jen změněných souborů, po ověření Z1a v Actions) + Z4a po příštím main; Z1b, Z1c, Z2, Z3 odloženo J. V. 1. 12.",
+      "cekaNa": "koordinace: Z4a úklid kořene (příští main nastal 16. 12., v9.12.12); Z1b, Z1c, Z2, Z3 odloženo J. V. 1. 12.",
       "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
-      "pozn": "Z1a v1.12.3 (1. 12.): mapa chycení mutací (17–24× rychlejší), joby CI souběžně, části server 8 / jádro 2. Doplněk Fable 2: N1 statická kontrola mutací bez mapy i sad; N2 zapsat časy částí z prvního běhu Actions. Z1a-doplněk N1 v1.12.5. Z1d (mutace jen změněných souborů, --zmenene) hotovo v3.12.1 (MD4)."
+      "pozn": "Z1a v1.12.3 (1. 12.): mapa chycení mutací (17–24× rychlejší), joby CI souběžně, části server 8 / jádro 2. Doplněk Fable 2: N1 statická kontrola mutací bez mapy i sad; N2 zapsat časy částí z prvního běhu Actions. Z1a-doplněk N1 v1.12.5. Z1d (mutace jen změněných souborů, --zmenene) hotovo v3.12.1 (MD4). Z1d ověřeno 16. 12. (vlákno #628 Z1d): testy nástroje 12 + 65 + 45 OK, skutečný běh --zmenene origin/main jádro 107/107 a server 137/137 (po částech 3), bez změny = 0 mutací; mapa chycení obnovena z Actions Testy #246 (test v16.12.2, celé mutace zelené: server 2490, jádro 1823), bez mapy 0 mutací."
     },
     {
       "id": "629",

@@ -25,6 +25,7 @@ Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný art
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.
 - #885 KO885 (J. V. 9. 12., cena beze změny): změněná kontaktní osoba zákazníka dealu → Pipedrive po náhledu a potvrzení (osoba pod organizací dealu, účastník dealu, hlavní osoba jen zaškrtnutím a s e-mailem i telefonem, pole kontaktů). v9.12.13 v integraci a test (pokyn J. V. 9. 12.), porovnání SHODA. Neověřeno proti skutečnému Pipedrive: /api/v1/deals/{id}/participants — zkouška s dealem TEST jen se souhlasem J. V. ve vlákně. Větev `claude/project-thread-799eq0`.
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
+- #628 Z1d (16. 12., větev `claude/project-thread-yb4f40`): mutace jen změněných souborů ověřeny (jádro 107/107, server 137/137 proti origin/main), mapa chycení obnovena z Actions Testy #246; v integraci od 16. 12. (bc92e3cc, karta J. V.), do test s další dávkou.
 
 ### Čeká na J. V.
 
