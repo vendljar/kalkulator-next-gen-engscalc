@@ -587,7 +587,9 @@ function sodProjData(zak, varianta, lang, sablona) {
       kryciProjPoleHodnota(zak, varianta, 'pokutaTermin'));
     if (pryc.length) d.odstavcePryc = (d.odstavcePryc || []).concat(pryc);
   }
-  const nevyplnene = sodNevyplnene(d.placeholders, sablona, d.odstavcePryc);   // C3 #584: tečky
+  /* #916 (revize poradce): symboly jen ve větách nenabízených činností
+   * (blokyPryc) zmizí s blokem — kontrola před tiskem je nemá hlásit. */
+  const nevyplnene = sodNevyplnene(d.placeholders, sablona, (d.odstavcePryc || []).concat(sodProjSymbolyBloku(d.blokyPryc)));   // C3 #584: tečky
   return Object.assign({}, d,
     { nazevSouboru: nazev.replace(/[\\/:*?"<>|]+/g, '-') }, nevyplnene ? { nevyplnene } : {});
 }
@@ -631,10 +633,13 @@ const SODP_CINNOSTI = [
     preklad: { en: 'Geodetic survey', de: 'Geodätische Vermessung', fr: 'Relevé géodésique' } },
 ];
 /* Má šablona blok činnosti? Bez informace o šabloně (náhled) = ne. */
-function sodProjMaBlok(sablona, blok) {
-  const sym = sablona && sablona.symboly;
-  return !!sym && (typeof sym.has === 'function' ? sym.has(blok + '_ZAC') : Array.from(sym).indexOf(blok + '_ZAC') >= 0);
+function sodProjMaBlok(sablona, blok, pripona) {
+  const sym = sablona && sablona.symboly, k = blok + (pripona == null ? '_ZAC' : pripona);
+  return !!sym && (typeof sym.has === 'function' ? sym.has(k) : Array.from(sym).indexOf(k) >= 0);
 }
+/* Symboly, které šablona v6 má jen ve větě činnosti (blok pryč = věta pryč). */
+const SODP_SYMBOLY_BLOKU = { CIN_DPZ: ['SODP_DPZ_OD'] };
+function sodProjSymbolyBloku(blokyPryc) { return (blokyPryc || []).reduce((a, b) => a.concat(SODP_SYMBOLY_BLOKU[b] || []), []); }
 function sodProjCinnosti(sablona) { return SODP_CINNOSTI.filter(c => !c.v6 || sodProjMaBlok(sablona, c.blok)); }
 /* POČÁTEK LHŮTY DPZ (#916 SOD1, šablona v6 čl. III: „Dokumentace pro povolení
  * záměru – do 12 týdnů od {{SODP_DPZ_OD}}."). S projednáním na OPP od
@@ -666,7 +671,7 @@ function sodProjRozsah(d, L, sablona) {
   const ano = cin.filter(c => nab.indexOf(c.sekce) >= 0);
   const pryc = cin.filter(c => ano.indexOf(c) < 0).map(c => c.blok);
   if (ano.length) d.placeholders.SODP_ROZSAH_DILA = sodProjRozsahText(ano.map(c => c.nazev), L);
-  if (nab.indexOf('dpz') >= 0) d.placeholders.SODP_DPZ_OD = sodProjDpzOd(nab, L);
+  if (nab.indexOf('dpz') >= 0 && sodProjMaBlok(sablona, 'SODP_DPZ_OD', '')) d.placeholders.SODP_DPZ_OD = sodProjDpzOd(nab, L);   // jen šablona v6 (v5 a náhled beze změny)
   if (pryc.length) d.blokyPryc = (d.blokyPryc || []).concat(pryc);
 }
 

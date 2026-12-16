@@ -110,6 +110,11 @@ const VSE = NP.NABIDKA_PROJ_SEKCE.slice();
   test('3) bez projednání se zaměřením: od výstupů ze zaměření', dpz(['zamereni', 'dpz', 'ic']) === 'dokončení výstupů ze zaměření', dpz(['zamereni', 'dpz', 'ic']));
   test('3) bez zaměření i projednání: od předání podkladů', dpz(['dpz', 'ic', 'dps']) === 'předání podkladů objednatelem', dpz(['dpz', 'ic', 'dps']));
   test('3) bez DPZ se symbol neplní', dpz(['studie', 'dps']) === undefined, dpz(['studie', 'dps']));
+  { const z = zakazka(['studie', 'dps']); const d = sod.sodProjData(z, z.varianty[0], 'cz', V6);
+    test('3) bez DPZ: kontrola před tiskem nehlásí začátek lhůty DPZ (věta zmizí s blokem)', (d.blokyPryc || []).indexOf('CIN_DPZ') >= 0 && (d.nevyplnene || []).indexOf('SODP_DPZ_OD') < 0, d.nevyplnene); }
+  { const z = zakazka(['zamereni', 'dpz']);
+    test('3) šablona v5 a náhled: SODP_DPZ_OD se neplní (otisk dokumentu beze změny)', !('SODP_DPZ_OD' in sod.sodProjData(z, z.varianty[0], 'cz', V5).placeholders)
+      && !('SODP_DPZ_OD' in sod.sodProjData(z, z.varianty[0], 'cz', null).placeholders)); }
   test('3) EN: anglický text', sod.sodProjDpzOd(['zamereni', 'dpz'], 'en') === 'completion of the survey outputs', sod.sodProjDpzOd(['zamereni', 'dpz'], 'en'));
 }
 
