@@ -222,10 +222,12 @@ function nwBloky(data, L, o) {
 
   /* 2) POPIS ZÁMĚRU A POHLED NA OBJEKT (šedý blok do konce první strany) */
   bloky.push({ typ: 'popis', nadpis: T('popisNadpis'), odstavce: [
-    { text: ph.POPIS_ZAMERU_OCK },
-    { text: T('popisNase'), styl: 'modry' },
-    { text: ph.OPLASTENI_VETA, styl: 'modry' },
-    { text: T('popisSkladba') }].filter(x => !nwPrazdna(x.text)),
+    /* #902 PZ1: odstavce z pole Popis záměru OCK (modré věty jako ve Wordu) */
+    ...(data.popisOck ? data.popisOck.odstavce.map(x => (x.modry ? { text: x.text, styl: 'modry' } : { text: x.text })) : [
+      { text: ph.POPIS_ZAMERU_OCK },
+      { text: T('popisNase'), styl: 'modry' },
+      { text: ph.OPLASTENI_VETA, styl: 'modry' },
+      { text: T('popisSkladba') }])].filter(x => !nwPrazdna(x.text)),
     /* RYCHLÁ #863: vyplněný popisek fotky místo nadpisu — stejně jako Word (data.odstavceTextNahrad) */
     pohled: (data.odstavceTextNahrad && data.odstavceTextNahrad.text) || T('pohled'), foto: o.foto || '',
     /* PD2 #771 V1: nadpis bez fotky skrýt jen tam, kde ho skryje i Word (data.odstavceTextPryc);
@@ -480,7 +482,11 @@ function nwVarovani(data, zak, o) {
   const z = zak || {};
   o = o || {};
   if (!o.foto) out.push('Chybí úvodní fotka — „Pohled na objekt z ulice" zůstane prázdný.');
-  if (!String(z.popisZameru || '').trim()) out.push('Popis záměru není vyplněný — použije se věta podle typu šachty.');
+  /* #902 revize N2: s polem Popis záměru OCK odkaz na to pole (ZAK.popisZameru je na kartě PROJ) */
+  if (!(data.popisOck && data.popisOck.rucne) && !String(z.popisZameru || '').trim())
+    out.push(data.popisOck ? 'Popis záměru začíná větou podle typu šachty — záměr investora můžete dopsat v poli Popis záměru (karta Cenová nabídka).'
+      : 'Popis záměru není vyplněný — použije se věta podle typu šachty.');
+  if (data.popisOck) (data.popisOck.varovani || []).forEach(t => out.push(t));   // #902 PZ1
   [['OBJEDNATEL', 'zákazník'], ['NAZEV_AKCE', 'název akce'], ['ADRESA', 'adresa stavby'], ['OBJEDNATEL_KONTAKT', 'kontaktní osoba']]
     .forEach(([k, n]) => { if (nwPrazdna(ph[k]) || ph[k] === '…') out.push('V hlavičce chybí ' + n + '.'); });
   [['FIRMA_NAB_POZADAVKY', 'IV. Požadavky pro provedení realizace'], ['NAB_KAP_TERMINY', 'V. Termíny realizace'],

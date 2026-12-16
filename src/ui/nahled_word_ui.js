@@ -236,7 +236,7 @@ async function nabidkaNahled() {
     ${nwStrankovaniSkript()}`);
   w.document.write((sleduj ? neprelozenoSkript(L, neprelozenoKonec(), neprelozenoRucne([
     data.placeholders.OBJEDNATEL, data.placeholders.OBJEDNATEL_KONTAKT, data.placeholders.NAZEV_AKCE,
-    data.placeholders.ADRESA, vt.zak.popisZameru])) : '') + '</body></html>');
+    data.placeholders.ADRESA, ...(data.popisOck ? data.popisOck.odstavce.filter(x => x.rucni).map(x => x.text) : [vt.zak.popisZameru])])) : '') + '</body></html>');   // #902 revize N3
   w.document.close();
   /* Word z náhledu: táž funkce jako tlačítko v aplikaci (zábrany, zámek,
    * šablona). Otázky (varianta, šablona) se ptají v okně aplikace. */

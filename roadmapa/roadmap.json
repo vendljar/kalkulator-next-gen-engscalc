@@ -1276,9 +1276,9 @@
       "kde": "package.json / package-lock.json, netlify/lib/sdilene.mjs (podmíněný zápis), administrace Netlify",
       "dulezitost": "stredni",
       "proc": "Tři poslední body bezpečnostního auditu (#167) nejde udělat z cloudového sezení — potřebují lokální npm, skutečné Netlify Blobs a administraci Netlify. Dokud se nevede zvlášť, drží celý audit v „ke zpracování\" a není z něj poznat, že opravy kódu jsou hotové.",
-      "detail": "1) ZÁMEK ZÁVISLOSTÍ (B11): lokálně `npm install --package-lock-only` a `package-lock.json` commitnout — bez něj si Netlify při každém nasazení tahá závislosti bez zámku verzí a build se může tiše rozejít. V cloudu ho vyrobit poctivě nejde (není tu registr). 2) ETAG A POČÍTADLA (B4/B10): ověřit proti SKUTEČNÝM Netlify Blobs, že podmíněný zápis (`onlyIfMatch`) u rejstříku a u počítadel pokusů opravdu drží — cloudová náhrada úložiště v testech etag nemá, takže tuhle větev testy neprojdou. 3) BRZDA V NETLIFY: zapnout Rate Limiting na `/api/prihlaseni` v administraci jako druhou vrstvu nad serverovou brzdou z B4 — ta chrání účet, tohle chrání funkci samotnou.",
-      "pozn": "Vzniklo rozdělením #167 (23. 8. 2026): opravy kódu jsou hotové, tohle jsou tři úkoly mimo cloud. Informativní nálezy B23–B25 a B30 se sem NEPŘENÁŠEJÍ — jsou vyhodnocené jako přijaté riziko.",
-      "cekaNa": "J. V.: lokální `npm install --package-lock-only` a pár kliknutí v administraci Netlify",
+      "detail": "1) ZÁMEK ZÁVISLOSTÍ (B11) — HOTOVO: `package-lock.json` (lockfileVersion 3, @netlify/blobs 8.2.0 s integritou) je v repu i v main; ověřeno v cloudu 16. 12. 2026: `npm install --package-lock-only` vyrobí bajtově stejný soubor, `npm ci` projde, `npm audit` 0 zranitelností, kolo build+sady zelené. 2) ETAG A POČÍTADLA (B4/B10/B233): nasazená @netlify/blobs 8.2.0 podmíněný zápis (`onlyIfMatch`/`onlyIfNew`) NEMÁ — přibyl až v 10.0.0 (Node ≥ 14.16, stejné závislosti); poslední řada 11.x chce Node ≥ 22.12. Není tedy co ověřovat nad skutečnými Blobs, dokud se balíček nepovýší a počítadla nepřepíšou na podmíněný zápis (dávka s kódem, rozhoduje J. V.). Do té doby drží výhradní úsek (B233) s mezí v BEZPECNOST_MEZE.md. 3) BRZDA V NETLIFY: pravidla Rate Limiting v administraci má jen Enterprise s High-Performance Edge; na ostatních plánech jde jen pravidlo v kódu. J. V. 16. 12. zvolil kartou „Jen brzdu v kódu teď“: `rateLimit` v `config` funkce `prihlaseni.mjs` (20 požadavků / 60 s na adresu a doménu, 429 od Netlify), dávka ve větvi claude/project-thread-tph6o9. Povýšení @netlify/blobs a etag odloženo jako #912.",
+      "pozn": "Vzniklo rozdělením #167 (23. 8. 2026): opravy kódu jsou hotové, tohle jsou tři úkoly mimo cloud. Informativní nálezy B23–B25 a B30 se sem NEPŘENÁŠEJÍ — jsou vyhodnocené jako přijaté riziko. 16. 12. 2026 (vlákno #172): bod 1 hotový a ověřený v cloudu; body 2 a 3 nejsou kliky v administraci, ale změny kódu.",
+      "cekaNa": "J. V.: sloučit brzdu v kódu (rateLimit /api/prihlaseni) do integrace a test",
       "hotovoKdyz": "`package-lock.json` je v repozitáři, podmíněný zápis je vyzkoušený nad skutečnými Blobs a v Netlify svítí zapnutý Rate Limiting na přihlašování.",
       "zavisi": [
         {
@@ -1297,15 +1297,16 @@
     {
       "id": "222",
       "nazev": "Nálezy čekající na rozhodnutí J. V.: V8, N1, N5, V9, V10, V11, V13, V17, V24",
-      "stav": "blokovano",
-      "cekaNa": "J. V.: rozhodnutí J. V. — sloupec „Rozhodnutí J. V.“ na listu Nálezy (sešit VYHODNOCENI_TESTU_KALKULACE); testem se do té doby jen potvrzuje, že se chování nezměnilo",
+      "stav": "hotovo",
       "otazka": "Které z devíti nálezů jsou vady aplikace k opravě, a které chyby předlohy či vědomá rozhodnutí?",
       "proc": "Devět nálezů z testů 2.–8. 9. 2026 je ve stavu K ROZHODNUTÍ. Dokud není rozhodnuto, nemá smysl je plánovat do dávky — každý může skončit „aplikace je správně“ i „opravit“.",
       "dulezitost": "stredni",
       "slozitost": "S",
       "detail": "V8 výška prosklené části s prohlubní (+[řádově desetitisíce Kč] Kubelíkova) · N1 zástupné ceny katalogových příplatků · N5 výchozí hodiny PROJ · V9 lakování v Modelu 2 (lemování, podesty) · V10 dvojí vnitřní lešení v předloze · V11 sklo SKN 176 jen pro exteriér · V13 materiál zasklívacích lišt v předloze 0 · V17 tmelení včetně světlíků · V24 háky na mytí jen pro exteriér (společně s V11/V15/V18: ext-only položky u interiérové šachty).",
       "vlna": "E",
-      "typ": "otazka"
+      "typ": "otazka",
+      "pozn": "Rozhodnuto J. V. 16. 12. 2026 (karta, vše podle doporučení): všech 9 nálezů uzavřeno — aplikace správně / chyba předlohy / V8 hotovo (#387). Cena beze změny. Detail ROZHODNUTI_LOG 16. 12.",
+      "verze": "v16.12.2"
     },
     {
       "id": "260",
@@ -6505,19 +6506,20 @@
     {
       "id": "627",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "otazka",
       "dulezitost": "stredni",
       "slozitost": "S",
       "zavisi": [],
       "nazev": "DP #573 termín DPZ a dotazy obchodu D1–D8, T1",
-      "cekaNa": "J. V.: rozhodnout (obsah v artefaktu dotazů)",
       "alias": [
         "DP-D1–D8",
         "DP-T1"
       ],
       "otazka": "Termín DPZ a dotazy obchodu D1–D8, T1.",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
+      "pozn": "Uzavřeno J. V. 16. 12. 2026 (karta): vše zodpovězeno a zpracováno (zápis kokpitu 3. 12.: D3, D8, D1–D7, T1, #573).",
+      "verze": "v16.12.2"
     },
     {
       "id": "628",
@@ -6534,9 +6536,9 @@
         }
       ],
       "nazev": "Zefektivnění programu",
-      "cekaNa": "koordinace: dávka Z1d (mutace jen změněných souborů, po ověření Z1a v Actions) + Z4a po příštím main; Z1b, Z1c, Z2, Z3 odloženo J. V. 1. 12.",
+      "cekaNa": "koordinace: Z4a úklid kořene (příští main nastal 16. 12., v9.12.12); Z1b, Z1c, Z2, Z3 odloženo J. V. 1. 12.",
       "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
-      "pozn": "Z1a v1.12.3 (1. 12.): mapa chycení mutací (17–24× rychlejší), joby CI souběžně, části server 8 / jádro 2. Doplněk Fable 2: N1 statická kontrola mutací bez mapy i sad; N2 zapsat časy částí z prvního běhu Actions. Z1a-doplněk N1 v1.12.5. Z1d (mutace jen změněných souborů, --zmenene) hotovo v3.12.1 (MD4)."
+      "pozn": "Z1a v1.12.3 (1. 12.): mapa chycení mutací (17–24× rychlejší), joby CI souběžně, části server 8 / jádro 2. Doplněk Fable 2: N1 statická kontrola mutací bez mapy i sad; N2 zapsat časy částí z prvního běhu Actions. Z1a-doplněk N1 v1.12.5. Z1d (mutace jen změněných souborů, --zmenene) hotovo v3.12.1 (MD4). Z1d ověřeno 16. 12. (vlákno #628 Z1d): testy nástroje 12 + 65 + 45 OK, skutečný běh --zmenene origin/main jádro 107/107 a server 137/137 (po částech 3), bez změny = 0 mutací; mapa chycení obnovena z Actions Testy #246 (test v16.12.2, celé mutace zelené: server 2490, jádro 1823), bez mapy 0 mutací."
     },
     {
       "id": "629",
@@ -6553,15 +6555,15 @@
     {
       "id": "630",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "stredni",
       "slozitost": "S",
       "zavisi": [],
       "nazev": "Nahrát skill testovaci-procedura-kng podle osnovy; zkrátit skill kalkulator-next-gen do 25 kB",
-      "cekaNa": "J. V.: nahrát skilly (mimo repo)",
       "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA (S7).",
-      "detail": "Osnova podklady/NAVRH_SKILL_TESTOVACI_PROCEDURA.md."
+      "detail": "Osnova podklady/NAVRH_SKILL_TESTOVACI_PROCEDURA.md. HOTOVO 16. 12. 2026: J. V. uložil do svých skillů v Claude testovaci-procedura-kng (kopie .claude/skills/testovaci-procedura-kng/SKILL.md) a zkrácený kalkulator-next-gen (54 kB → 18 kB: pryč starý tok z Cowork a test-draft, pravidla a rozhodnutí srovnaná podle oblastí, odkazy na CLAUDE.md, BEZPECNOST_MEZE.md a roadmapu). Přílohy references/ skillu zůstaly beze změny.",
+      "verze": "v16.12.2"
     },
     {
       "id": "631",
@@ -6606,18 +6608,19 @@
     {
       "id": "633",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "otazka",
       "dulezitost": "stredni",
       "slozitost": "S",
       "zavisi": [],
       "nazev": "Nástupiště A ↔ C u zrcadlové šachty — opravit?",
-      "cekaNa": "J. V.: pokyn (bez něj se neopravuje, fuzz hlásí jen INFO)",
       "alias": [
         "N46"
       ],
       "otazka": "Opravit záměnu nástupiště A ↔ C u zrcadlové šachty?",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z CLAUDE.md (oddíl Testy)."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z CLAUDE.md (oddíl Testy).",
+      "pozn": "Rozhodnuto J. V. 16. 12. 2026 (karta): neopravovat — rozdíl ceny u exteriéru je správný (plechy čelního rámu, sklo čelní stěny); interiér shodně. Fuzz dál jen INFO.",
+      "verze": "v16.12.2"
     },
     {
       "id": "634",
@@ -6785,7 +6788,7 @@
     {
       "id": "643",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "stredni",
       "slozitost": "S",
@@ -6797,8 +6800,9 @@
         }
       ],
       "nazev": "Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6)",
-      "cekaNa": "J. V.: nahrát upravený skill (mimo repo)",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z návrhu režie S6 (d)."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z návrhu režie S6 (d).",
+      "detail": "HOTOVO 16. 12. 2026: J. V. uložil upravený skill roadmapa-kng — pole typ, alias, verze, kolo, vetev, dopadCena, novinka/jinak; cekaNa „<kdo>: <co>“ u každé nehotové; jedna řada čísel; archiv roadmap_archiv.json; příkazy --zive, --hledej, --archivuj; vlna G. Kopie generátoru a šablony v references/ skillu zůstaly staré, skill odkazuje na roadmapa/ v repu.",
+      "verze": "v16.12.2"
     },
     {
       "id": "644",
@@ -8771,9 +8775,9 @@
       "proc": "J. V. 23. 11. 2026: připravit celou spouštěcí proceduru a vést ji v kokpitu (zrušit filtr 432 v automatizaci, PIPEDRIVE_ZAPIS na engscalc po RA, zápis prodeje #597, token pro ostrý provoz).",
       "detail": "Kontrolní seznam A (ověřeno na testu), B (rozhodnutí J. V.), C (den spuštění) v podklady/PIPEDRIVE_SPUSTENI.md; koordinace ho zrcadlí v kokpitu.",
       "hotovoKdyz": "všechny kroky C ☑, kouřová zkouška na skutečném dealu OK",
-      "cekaNa": "J. V.: schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2); den spuštění: C3–C4, C5 zrušit nebo nahradit podmínku 432 v automatizaci „Vygenerovat nabídku“, C6–C9 (kouřová zkouška)",
+      "cekaNa": "J. V.: den spuštění podle PIPEDRIVE_SPUSTENI.md část D (C3 proměnné Netlify, C7 deploy, C4/C5 dvě automatizace podle TEST v názvu — rozhodnuto 16. 12.); pak C6 a C8 kouřová zkouška (Claude jen čtením)",
       "bezi": "test v25.11.1 ověřen; dávky MD a PD2 (A10), 25. 11. 2026",
-      "pozn": "2. 12.: zapnout až s #850 a #857 (Nepřenesené do Pipedrive). 8. 12.: #850 a #857 jsou v main v7.12.2 — zbývá schválení a den spuštění. 8. 12. 15:08: K75-I3 vyřešeno — webhook „Vygenerovat nabídku“ na testu funguje (deal TEST 464 s filtrem 432 → Odkaz na kalkulaci zapsán); příčinou byla jen podmínka automatizace na deal 432 (krok C5). Reaguje i na změnu přes API."
+      "pozn": "2. 12.: zapnout až s #850 a #857 (Nepřenesené do Pipedrive). 8. 12.: #850 a #857 jsou v main v7.12.2 — zbývá schválení a den spuštění. 8. 12. 15:08: K75-I3 vyřešeno — webhook „Vygenerovat nabídku“ na testu funguje (deal TEST 464 s filtrem 432 → Odkaz na kalkulaci zapsán); příčinou byla jen podmínka automatizace na deal 432 (krok C5). Reaguje i na změnu přes API. 16. 12.: mez PN2 + D1/D2 schválena J. V. (karta); PN1, N6, M1 schváleny 4. 12.; C9 rozhodnuto 30. 11.; C1/C2 fakticky hotové (main v9.12.12)."
     },
     {
       "id": "737",
@@ -11452,6 +11456,183 @@
       "testy": "src/test_901_uix3_texty.js (20; nad #900 19 FAIL), test_pp_pripominky.js, overit_pd_nanecisto.mjs, overit_prodano_zamek.mjs",
       "verze": "v16.12.2",
       "pozn": "U CN OCK i PROJ zůstává jen varování, když otevřená varianta není řídící. Hlášení o zámku krycího listu zůstává (volba J. V. na kartě 16. 12.). Návrh a přehled rozdílů OCK × PROJ: projektové soubory k900/NAVRH_901_*. Větev claude/project-thread-yvssir. v16.12.2 v integraci a test; do main s ostatními."
+    },
+    {
+      "id": "902",
+      "alias": [
+        "PZ1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Úvodní text nabídky OCK (MONTOVANÉ…, Opláštění šachty…, Nabídka se skládá…) předvyplněný v poli Popis záměru, upravitelný obchodníkem",
+      "proc": "J. V. 9. 12. 2026 (2 snímky): tři odstavce pod Popisem záměru má obchodník vidět a smět upravit přímo v poli. Karty J. V. 16. 12.: OCK vlastní pole (PROJ beze změny), po ruční úpravě a změně opláštění jen upozornit, modré věty jako dnes.",
+      "kde": "src/nabidka.js (nabidkaPopisOck), src/docxgen.js (docxPopisOck), src/kryci.js (zmrazení), src/podminky.js (značka pz1Tisk), src/nahled_word.js, src/ui/zakazka_ui.js, src/dokumenty.js",
+      "testy": "src/test_902_pz1_popis.js (35; před úpravou FAIL)",
+      "pozn": "Ruční text v data.kryci.hodnoty.popisZameruOck, neupravený se skládá živě a při zamčení zmrazí. Neupravené pole = týž Word CZ/EN/DE/FR (ověřeno i na skutečné šabloně CN v20). Odeslaná před PZ1 se dotiskne postaru. Vedlejší zjištění: ZAK.popisZameru zámek nezmrazuje (u OCK tím vyřešeno, PROJ dál). Návrh k902/NAVRH_902_popis_zameru.png. Revize poradcem SLOUČIT (podklady/revize/REVIZE_902_PZ1_POPIS_ZAMERU_2026-12-16.md), N1–N3 zapracované (N1: vazba prvního odstavce na Popis záměru PROJ ponechána, štítek to říká). Větev claude/project-thread-sy0eb0. v16.12.3 v integraci a test (karta J. V. 16. 12. „Ano, po revizi poradcem“); do main s ostatními.",
+      "verze": "v16.12.3"
+    },
+    {
+      "id": "906",
+      "alias": [
+        "KOD1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "nazev": "Po nasazení v9.12.12: jen čtením zkontrolovat ostrá data na engscalc — čísla TEST-, platný ceník, minMarze 8 %, zápis do Pipedrive vypnutý",
+      "proc": "Bod 6 návrhu v kokpitu, J. V. schválil 16. 12. 2026; navazuje na #840 (kontrola ostrých dat jen čtením).",
+      "hotovoV": "kontrola dat 16. 12. 2026",
+      "verze": "v9.12.12",
+      "vysledek": "16. 12. 2026 ~11:00 Praha, jen GET (účet KNG_MAIN, role Obchodník; jediný POST = přihlášení) na engscalc: /api/zdravi 9.12.12, prostředí ostré. Zakázky: 85 (113 variant, 76 zamčených). Čísla TEST-: 0 v rejstříku i v obsahu všech 85 kalkulací (cdRejstrikTest/cdZakazkaTest) — kalkulace TEST obchodník podle #868 nevidí, takže to potvrzuje i skrytí; žádná kalkulace nenese název dealu TEST (pdDealNazev). Nález k rozhodnutí J. V.: 2 ostré kalkulace vypadají jako zkušební, ale číslo nezačíná TEST-, takže je pravidlo TEST bere jako ostré (vidí je obchodníci, počítají se do přehledů): 2026-OPR-CN-TEST-09_12_2026 (název „testovací nabídka“, 9. 12., neodeslaná) a 2026-OPR-CN-000 (název „QWER TEST“, 17. 8., neodeslaná). Ceník: platná verze 38 (platí od 24. 11. 2026, build v19.11.11, otisk 2e77c26a); proti testu (verze 12) shodné cenikProj, zahraniční řada, katalog i slevy, cenik OCK se liší jen tím, co má navíc test (10 sazeb můstků = 0 a zkušební popis skla) — ostrý ceník není z testu přepsaný. Slevy: minMarze 0,08 (8 %), stropy Obchodník 3 %, Vedoucí 12 %, Administrátor 100 %. Pipedrive: GET /api/pd/stav vrací nastaveno = false (token a doména na engscalc nejsou), žádná z 85 kalkulací nemá pdDealId ani pdStav → do Pipedrive z ostrého webu nejde nic zapsat; samotnou proměnnou PIPEDRIVE_ZAPIS GETem přečíst nejde (hlásí ji jen POST náhledy), při nenastaveném napojení na ní nezáleží. Neověřeno: přepočet otisku ceníku (vlastní přepočet mimo aplikaci nesedí ani na testu, tedy chyba postupu, ne dat).",
+      "pozn": "Skript jen pro čtení byl v /tmp vlákna (nezapisuje). Do main ani na ostrý web se nic nezapsalo."
+    },
+    {
+      "id": "905",
+      "alias": [
+        "SA3"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Bezpečnostní audit kódu v16.12.2 (jen čtení) — zápis do Pipedrive #849/#885, nová API",
+      "proc": "J. V. 16. 12. 2026 schválil bod 5 návrhu v kokpitu: audit nad v16.12.2, kód neměnit.",
+      "kde": "podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md; podklady/audit_2026-12-16/",
+      "vysledek": "0 kritických, 0 vysokých, 2 střední (#909, #910), 2 nízké (#907, #908), 6 informativních (#911). Nic anonymně zneužitelného; zápis do Pipedrive drží jednotný vzor (vypínač, vazba, pravidlo TEST, otisk, strop). PoC z 20. 11. puštěny znovu.",
+      "verze": "v16.12.2",
+      "vetev": "claude/project-thread-cdvy40"
+    },
+    {
+      "id": "907",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "Obchodník přečte název libovolného dealu Pipedrive uložením vlastní zakázky s jeho číslem (pdDealNazev)",
+      "proc": "Bezpečnostní audit v16.12.2 (#905 SA3, 16. 12. 2026, podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md).",
+      "detail": "zakazkaParTest při změně pdDealId deal přečte bez práva crm.pipedrive a bez stropu čtení a název uloží do zak.pdDealNazev, který GET /api/zakazky vrátí. PoC podklady/audit_2026-12-16/poc_A1_nazev_ciziho_dealu.mjs ZRANITELNÉ. Platí i pro main v9.12.12.",
+      "kde": "netlify/functions/zakazky.mjs zakazkaParTest; netlify/lib/pd_overeni.mjs pdDealNazevZapis",
+      "cekaNa": "koordinace: dávka s opravou (zakazky.mjs GET vyjme pdDealNazev, test s pojistkou)",
+      "kolo": 77,
+      "rozhodnuti": "J. V. 16. 12. 2026 (karta): pdDealNazev klientovi nevracet — pole jen pro server."
+    },
+    {
+      "id": "908",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "#885: osoba jiné organizace (nalezená podle e-mailu) se stane účastníkem, kontaktem i hlavní osobou dealu",
+      "proc": "Bezpečnostní audit v16.12.2 (#905 SA3, 16. 12. 2026, podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md).",
+      "detail": "Režim řídícího bere osobu jina-org / bez-org jako použitelnou: účastník dealu, doplnění prázdného pole Kontakt …, po zaškrtnutí person_id. Mez B288 (doplněk #885) případ nejmenuje. Jen test (main #885 nemá). Doloženo čtením kódu.",
+      "kde": "netlify/lib/pd_kontakty_ridici.mjs pouzitelna, pdKoDoplnPlan, pdKoVolby, pdKoZapisDeal",
+      "cekaNa": "koordinace: dávka s opravou nad #885 a úpravou meze B288",
+      "kolo": 77,
+      "rozhodnuti": "J. V. 16. 12. 2026 (karta): osobu jiné organizace jen po výslovné volbě u řádku v náhledu (účastník, pole, hlavní osoba)."
+    },
+    {
+      "id": "909",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "Evidence: čísla B257–B281 z auditu 20. 11. se v BEZPECNOST_MEZE přidělila znovu jiným mezím; informativní nálezy B257, B260–B269, B273–B283 bez položky",
+      "proc": "Bezpečnostní audit v16.12.2 (#905 SA3, 16. 12. 2026, podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md).",
+      "detail": "Kolize B257, B258, B259, B276–B281 (např. B257 audit = schválení slevy, meze = připomínky). Dál platí B257, B259, B262, B264, B267, B273, B277, B279 auditu (PoC znovu ZRANITELNÉ, viz zpráva).",
+      "kde": "BEZPECNOST_MEZE.md; podklady/2026-11-20_BEZPECNOSTNI_AUDIT_v19.11.11.md",
+      "otazka": "Návrh (podklady): tabulka B čísel auditu 20. 11. → význam v mezích; trvající nálezy převzít do roadmapy nebo přijmout jako meze (J. V.).",
+      "cekaNa": "koordinace: tabulka B čísel v podkladech; J. V. přijetí trvajících nálezů jako mezí",
+      "kolo": 77
+    },
+    {
+      "id": "910",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "Node 22.23.2 v netlify.toml bez tří bezpečnostních vydání (22.23.4, 22.23.5, 22.24.0); @netlify/blobs 8.2.0 (řada 11.x)",
+      "proc": "Bezpečnostní audit v16.12.2 (#905 SA3, 16. 12. 2026, podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md).",
+      "detail": "Zjištěno z nodejs.org/dist/index.json 16. 12. 2026; dopad jednotlivých CVE na funkce Netlify neposouzen. Novější blobs má podmíněný zápis potřebný pro plnou opravu B233. Platí i pro main.",
+      "kde": "netlify.toml NODE_VERSION; package-lock.json",
+      "otazka": "Návrh: samostatná dávka NODE_VERSION → 22.24.0 (nejnovější 22.x) s plným kolem a nasazením na test; přechod blobs posoudit zvlášť.",
+      "cekaNa": "J. V.: pokyn k dávce s novou verzí Node (mění nasazení)",
+      "kolo": 77
+    },
+    {
+      "id": "911",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "Informativní nálezy auditu v16.12.2 (souhrn): skrytí značky PN jen v rejstříku, pomalý GET /api/pd/neprenes, tělo bez stropu v pd_vazba a pd_neprenes, zastaralý PoC B246, nesoulad textů B288 / „mez B???“ / B290",
+      "proc": "Bezpečnostní audit v16.12.2 (#905 SA3, 16. 12. 2026, podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md).",
+      "detail": "Podrobně oddíl #911 zprávy. Žádný nemění cenu ani dokument.",
+      "kde": "podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md",
+      "cekaNa": "koordinace: zařadit do dávky drobností",
+      "kolo": 77
+    },
+    {
+      "id": "904",
+      "alias": [
+        "PRI16"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Příručky obchodníka a správce (a provozní dokumentace) aktualizované z v3.12.6 na v16.12.2",
+      "proc": "Bod 4 návrhu v kokpitu, J. V. schválil 16. 12. 2026: příručky popisovaly stav v3.12.6; po #900/#901 jsou vysvětlení jen v příručce, ne na obrazovce.",
+      "kde": "manual/obsah.json, manual/admin/obsah.json, manual/kompletni/provoz.json",
+      "testy": "src/test_manual_fakta.js 14/0, test_prirucka_admin.js 101/0, test_prirucka_postupy.js 22/0, test_dokumentace_kompletni.js 95/0, overit_prirucka_admin.mjs 51/0, overit_manual.mjs 56/1 (krok bez snímku 6 > 3 — stav i před úpravou)",
+      "verze": "v16.12.2",
+      "pozn": "Jen dokumentace, verze aplikace se nezvyšuje. Obchodník: úvod (vysvětlení jen v příručce), okno Načíst zakázku (#887), OP30 hned po tisku (#890), kontakt volný po tisku (#896), REZERVA (#899), výpis V ZÁKLADNÍ CENĚ (#887), specifikace — nevyplněno, řádek do kterékoli sekce, křížek (#886/#888/#889), fotka Ctrl+V (#900), objednávka PROJ (#897, popis z #901 přesunut do příručky), plán plateb a CN PROJ (#901), Pipedrive: OPR × OVP (#895), kontakty zákazníka dealu (#885), další zákazník (#849). Správce: tlačítko a panel Úkoly (#894), sazba ATYP rezerva (#899), práva zápisu kontaktů, Actions (hodiny, matrix 8/2), test-draft se nepoužívá. Vysvětlivka snímku smluvních podmínek přesunuta (text na obrazovce zrušen #900). Sestaveno lokálně ze snímků se zkušebním ceníkem (testovací prostředí v paměti, nic se nečetlo ani nezapisovalo na web); kompletní dokumentace 218 stran. Větev claude/project-thread-bb5f8f."
+    },
+    {
+      "id": "912",
+      "typ": "ukol",
+      "vlna": "E",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "zavisi": [
+        {
+          "id": "172",
+          "typ": "mekka",
+          "proc": "vzniklo z bodu 2 #172"
+        }
+      ],
+      "nazev": "Povýšit @netlify/blobs (8.2.0 → 10.x) a počítadla pokusů a rejstřík psát podmíněným zápisem (etag)",
+      "proc": "Nasazená @netlify/blobs 8.2.0 nemá onlyIfMatch/onlyIfNew; bez nich zůstává mez B233/B4/B158 (souběh dvou instancí může ztratit zápis počítadla nebo rejstříku). Přijato jako mez (#703); odloženo J. V. 16. 12. 2026 kartou ve vlákně #172.",
+      "detail": "10.0.0 přidává podmíněný zápis, Node ≥ 14.16 a závislosti @netlify/dev-utils, @netlify/runtime-utils; řada 11.x chce Node ≥ 22.12 (netlify.toml 22.23.2 vyhovuje). Dávka: povýšení + package-lock, přepis zápisu počítadel (pokusyNeuspechKlic, pokusyZacatek) a rejstříku na onlyIfMatch s opakováním, náhrada úložiště v testech s etagem, ověření nad skutečnými Blobs na testu, revize poradcem (bezpečnost, úložiště všech dat).",
+      "kde": "package.json, package-lock.json, netlify/lib/sdilene.mjs",
+      "cekaNa": "J. V.: kdy zařadit (odloženo 16. 12. 2026)"
     }
   ],
   "meta": {

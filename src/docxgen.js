@@ -615,6 +615,54 @@ function nahradOdstavceSTextem(xml, nahrada) {
     zac + telo.replace(/<w:p[\s>](?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, uprav) + kon);
   return xml.replace(/<w:p[\s>](?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, uprav);
 }
+/* #902 PZ1 (J. V. 16. 12. 2026): POPIS ZÁMĚRU NABÍDKY OCK Z JEDNOHO POLE. Šablona CN
+ * (v20) nese odstavec {{POPIS_ZAMERU_OCK}} (černý), pevný odstavec „Naše nabídka
+ * obsahuje…“ (modrý, smíšené formátování), odstavec {{OPLASTENI_VETA}} (modrý)
+ * a pevný „Nabídka se skládá…“. Volba `popis` = { odstavce: [{ text, modry,
+ * sablona? }], sablona: { nase: [texty], skladba: [texty] } }: na místo odstavce
+ * {{POPIS_ZAMERU_OCK}} přijdou odstavce pole v jejich pořadí —
+ *   – neupravený pevný odstavec (sablona 'nase' / 'skladba') = odstavec šablony
+ *     beze změny (i s formátováním; texty jsou česky i přeložené),
+ *   – jiný modrý = kopie vzoru {{OPLASTENI_VETA}}, jiný černý = kopie
+ *     {{POPIS_ZAMERU_OCK}};
+ * původní pevné odstavce a vzor {{OPLASTENI_VETA}} na svém místě zmizí. Neupravené
+ * pole tak dá týž dokument jako dřív. Šablona bez {{POPIS_ZAMERU_OCK}} zůstane
+ * beze změny. Šablonu není nutné měnit. */
+function docxPopisOck(xml, popis) {
+  if (!popis || !Array.isArray(popis.odstavce)) return xml;
+  const RE = /<w:p[\s>](?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g;
+  const sab = popis.sablona || {};
+  const mn = k => new Set((sab[k] || []).map(docxTextNorm).filter(Boolean));
+  const textyNase = mn('nase'), textySkladba = mn('skladba');
+  const pevny = p => !/<w:drawing|<w:pict|<v:shape|<w:object/.test(p) && klicePlaceholderu(p).length === 0;
+  let vzorC = null, vzorM = null, pNase = null, pSkladba = null;
+  (xml.match(RE) || []).forEach(p => {
+    const k = klicePlaceholderu(p);
+    if (!vzorC && k.indexOf('POPIS_ZAMERU_OCK') >= 0) vzorC = p;
+    if (!vzorM && k.indexOf('OPLASTENI_VETA') >= 0) vzorM = p;
+    const t = docxTextNorm(odstavecText(p));
+    if (!pNase && pevny(p) && textyNase.has(t)) pNase = p;
+    if (!pSkladba && pevny(p) && textySkladba.has(t)) pSkladba = p;
+  });
+  if (!vzorC) return xml;
+  const vzorModry = vzorM || vzorC;
+  const odst = popis.odstavce.filter(o => o && docxTextNorm(o.text));
+  const jeden = o => {
+    if (o.sablona === 'nase' && pNase) return pNase;
+    if (o.sablona === 'skladba' && pSkladba) return pSkladba;
+    return o.modry ? nahradPlaceholdery(vzorModry, { OPLASTENI_VETA: o.text, POPIS_ZAMERU_OCK: o.text })
+      : nahradPlaceholdery(vzorC, { POPIS_ZAMERU_OCK: o.text });
+  };
+  /* bez odstavců zůstane prázdný černý odstavec (buňka tabulky nesmí zůstat bez odstavce) */
+  const nove = odst.length ? odst.map(jeden).join('') : nahradPlaceholdery(vzorC, { POPIS_ZAMERU_OCK: '' });
+  let vlozeno = false;
+  return xml.replace(RE, p => {
+    if (p === vzorC && !vlozeno) { vlozeno = true; return nove; }
+    if (vzorM && p === vzorM && vzorM !== vzorC) return '';
+    if (p === pNase || p === pSkladba) return '';
+    return p;
+  });
+}
 function docxVBunce(xml, pos) {
   const pred = xml.slice(0, pos);
   return (pred.match(/<w:tc[\s>]/g) || []).length > (pred.match(/<\/w:tc>/g) || []).length;
@@ -1542,6 +1590,7 @@ async function docxVyplnSablonu(arrayBuffer, placeholders, priplatky, obrazky, v
         po = expandujPriplatky(po, priplatky);
         po = docxRadkyNavic(po, volby && volby.radkyNavic);   // řádky bez symbolu v šabloně (obchodník 15. 10. 2026)
         po = odstranPrazdneTsRadky(po, placeholders);   // prázdné/„-“ řádky TS pryč
+        po = docxPopisOck(po, volby && volby.popisOck);   // #902 PZ1: Popis záměru OCK z pole (odstavce, modré věty)
       }
       if (p.nazev === 'word/document.xml' && volby && volby.studieBezZamereni) po = docxStudieBezZamereni(po);   // #569: studie bez zaměření
       if (p.nazev === 'word/document.xml' && volby && volby.dpzBezZamereni) po = docxDpzBezZamereni(po);   // #573: DPZ bez zaměření
@@ -2084,7 +2133,7 @@ function docxCisloStrankyVarovani(c) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { nahradOdstavceSTextem, docxNadpisFotkyNahrada, docxPopisekFotky, DOCX_POPISEK_FOTKY_MAX, odstranOdstavceSTextem, docxPopiskyBezHodnoty, DOCX_AUTOR_FIRMA, docxVlastnostiAutorXml, docxVlastnostiAppXml, docxVlastnostiCustomXml, docxVlastnostiAutor, docxCastiVlastnosti, docxAutorRevizi, docxPrvkyNahrad, docxCisloStranky, docxCisloStrankyXml, docxCisloStrankyVarovani, docxPodbarveniTecek, docxBehRozdel, docxRPrZluta, docxStudieBezZamereni, docxDpzBezZamereni, DOCX_DPZ_STAVAJICI, docxZnackyBloku, docxVyvazene, docxVBunce, docxRadkyNavic, docxObsahZkontroluj, rozvinOdstavceZaRadek, DOCX_ODSTAVCE_ZA_RADEK, rozvinRadkyZaRadek, DOCX_RADKY_ZA_RADEK, docxTextSablony, docxXmlVady, xmlStrukturaVada, docxVyplnSablonu, nahradPlaceholdery, expandujPriplatky, zipPrecti, zipZapis, crc32,
+  module.exports = { docxPopisOck, nahradOdstavceSTextem, docxNadpisFotkyNahrada, docxPopisekFotky, DOCX_POPISEK_FOTKY_MAX, odstranOdstavceSTextem, docxPopiskyBezHodnoty, DOCX_AUTOR_FIRMA, docxVlastnostiAutorXml, docxVlastnostiAppXml, docxVlastnostiCustomXml, docxVlastnostiAutor, docxCastiVlastnosti, docxAutorRevizi, docxPrvkyNahrad, docxCisloStranky, docxCisloStrankyXml, docxCisloStrankyVarovani, docxPodbarveniTecek, docxBehRozdel, docxRPrZluta, docxStudieBezZamereni, docxDpzBezZamereni, DOCX_DPZ_STAVAJICI, docxZnackyBloku, docxVyvazene, docxVBunce, docxRadkyNavic, docxObsahZkontroluj, rozvinOdstavceZaRadek, DOCX_ODSTAVCE_ZA_RADEK, rozvinRadkyZaRadek, DOCX_RADKY_ZA_RADEK, docxTextSablony, docxXmlVady, xmlStrukturaVada, docxVyplnSablonu, nahradPlaceholdery, expandujPriplatky, zipPrecti, zipZapis, crc32,
     odstranPrazdneTsRadky, docxSmyckaSachet, DOCX_CENA_CASTI, DOCX_TECKY, docxTecky, docxTeckySada, jePrazdnaHodnota, klicePlaceholderu, odstranPrazdneBloky, odstranOdstavceSeSymboly, docxZnackyBloku,
     docxVlozObrazky, rozmeryObrazku, dataUrlNaBajty,
     docxDokumentBlob, docxTeloZeSekci, docxSestavBlob, docxPar, docxEsc,
