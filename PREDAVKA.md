@@ -20,6 +20,7 @@ Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradensk�
 Koordinace od 8. 12. 2026 = projekt „Code - Kalkulator Next Gen“ v Claude Code Projects (dřív session_01TMQ5bLDJuS5k5NWWYy7jLx).
 Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný artefakt https://claude.ai/artifact/LLLBVLxKcWDHhd8axapiU2.
 
+- SA4 #907 + #908 (J. V. 16. 12., audit v16.12.2, cena beze změny): #907 GET zakázky nevrací `pdDealNazev`; #908 osoba jiné organizace i bez organizace (karta J. V.) jde do dealu jen po volbě u řádku v kartě Kontakty do Pipedrive. Větev `claude/project-thread-4tdtom` nad integrací fad0b2a; testy `netlify/test_907_deal_nazev.mjs`, `test_885_kontakty.mjs` (9), `src/test_885_kontakty_ui.js` (6); mutace [907] 2, [908] 7; mez B288 doplněna. Kolo 16. 12.: sady 646/646, prohlížeč 112/112, mutace změněných 4/4 + 122/122, statické 16/16, porovnání SHODA 403/403 = ZELENÁ ČÁST. Čeká na kartu J. V. ke sloučení do integrace a test.
 - Šablona CN v20 #880 na test (TESTOVÁNÍ 6, `claude/testovani-6`, čeká na souhlas J. V. se zápisem), pak J. V. na main spolu s PROJ v10 a SoD PROJ v5.
 - **V main v9.12.12 (16. 12.):** #878 K77-N1, #879/#881 ZT, #887, #849, #886/#888/#889, #890, oprava testu, #898, #895, #896, #894, #897 + #893, #900 — předávky přesunuty do `podklady/predavky/2026-12.md`. Jen v testu: #885 (níže; 16. 12. ověřeno na testu s dealem TEST 456, čeká na main).
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.

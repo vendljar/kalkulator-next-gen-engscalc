@@ -11504,9 +11504,9 @@
       "zavisi": [],
       "nazev": "Obchodník přečte název libovolného dealu Pipedrive uložením vlastní zakázky s jeho číslem (pdDealNazev)",
       "proc": "Bezpečnostní audit v16.12.2 (#905 SA3, 16. 12. 2026, podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md).",
-      "detail": "zakazkaParTest při změně pdDealId deal přečte bez práva crm.pipedrive a bez stropu čtení a název uloží do zak.pdDealNazev, který GET /api/zakazky vrátí. PoC podklady/audit_2026-12-16/poc_A1_nazev_ciziho_dealu.mjs ZRANITELNÉ. Platí i pro main v9.12.12.",
+      "detail": "zakazkaParTest při změně pdDealId deal přečte bez práva crm.pipedrive a bez stropu čtení a název uloží do zak.pdDealNazev, který GET /api/zakazky vrátí. PoC podklady/audit_2026-12-16/poc_A1_nazev_ciziho_dealu.mjs ZRANITELNÉ. Platí i pro main v9.12.12. OPRAVA SA4 (větev claude/project-thread-4tdtom, 16. 12.): GET zakázky vyjme pdDealNazev (pdDealNazevSkryj), test netlify/test_907_deal_nazev.mjs, mutace [907]; PoC A1 ODOLNÉ.",
       "kde": "netlify/functions/zakazky.mjs zakazkaParTest; netlify/lib/pd_overeni.mjs pdDealNazevZapis",
-      "cekaNa": "koordinace: dávka s opravou (zakazky.mjs GET vyjme pdDealNazev, test s pojistkou)",
+      "cekaNa": "J. V.: karta ve vlákně dávky SA4 — sloučit do integrace a test (oprava hotová, kolo zelené 16. 12.)",
       "kolo": 77,
       "rozhodnuti": "J. V. 16. 12. 2026 (karta): pdDealNazev klientovi nevracet — pole jen pro server."
     },
@@ -11521,11 +11521,11 @@
       "zavisi": [],
       "nazev": "#885: osoba jiné organizace (nalezená podle e-mailu) se stane účastníkem, kontaktem i hlavní osobou dealu",
       "proc": "Bezpečnostní audit v16.12.2 (#905 SA3, 16. 12. 2026, podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md).",
-      "detail": "Režim řídícího bere osobu jina-org / bez-org jako použitelnou: účastník dealu, doplnění prázdného pole Kontakt …, po zaškrtnutí person_id. Mez B288 (doplněk #885) případ nejmenuje. Jen test (main #885 nemá). Doloženo čtením kódu.",
+      "detail": "Režim řídícího bere osobu jina-org / bez-org jako použitelnou: účastník dealu, doplnění prázdného pole Kontakt …, po zaškrtnutí person_id. Mez B288 (doplněk #885) případ nejmenuje. Jen test (main #885 nemá). Doloženo čtením kódu. OPRAVA SA4 (16. 12.): PD_KO_CIZI = jina-org + bez-org, volby.cizi, zaškrtnutí „přesto použít tuto osobu pro deal“ v kartě Kontakty do Pipedrive; mutace [908], mez B288 doplněna.",
       "kde": "netlify/lib/pd_kontakty_ridici.mjs pouzitelna, pdKoDoplnPlan, pdKoVolby, pdKoZapisDeal",
-      "cekaNa": "koordinace: dávka s opravou nad #885 a úpravou meze B288",
+      "cekaNa": "J. V.: karta ve vlákně dávky SA4 — sloučit do integrace a test (oprava hotová, kolo zelené 16. 12.)",
       "kolo": 77,
-      "rozhodnuti": "J. V. 16. 12. 2026 (karta): osobu jiné organizace jen po výslovné volbě u řádku v náhledu (účastník, pole, hlavní osoba)."
+      "rozhodnuti": "J. V. 16. 12. 2026 (karta): osobu jiné organizace jen po výslovné volbě u řádku v náhledu (účastník, pole, hlavní osoba). J. V. 16. 12. (karta ve vlákně SA4): totéž platí pro osobu BEZ organizace."
     },
     {
       "id": "909",
