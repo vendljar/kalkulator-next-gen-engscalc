@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 16. 12. 2026 | #730 C5: podmínka „Systémové pole - filtr - nemazat = 432“ se nahradí DVĚMA automatizacemi „Vygenerovat nabídku“: stávající → testengscalc s podmínkou „název dealu obsahuje TEST“; nová kopie → engscalc s novým klíčem a podmínkou „název dealu neobsahuje TEST“ (karta ve vlákně #730). Postup v `PIPEDRIVE_SPUSTENI.md` část D. | #730, C4, C5 |
 | 16. 12. 2026 | Mez PN2 (#870, „Pipedrive – nepřeneseno“, rozhraní) včetně D1 (přepočet na stropu 500 nejvýš 1× za 10 min) a D2 (čekající stopa volby O5 při nedoběhlém kontextu PN) schválena tak, jak je zapsaná v `BEZPECNOST_MEZE.md` (karta ve vlákně #730). | #730, #870, PN2 |
 | 16. 12. 2026 | Po sloučení do main doplňuje popis releasu Claude sám (ne J. V.); mazání sloučených větví spouští Claude jako dávku (ne J. V. tlačítkem). Popis v9.12.12 nechat na příště. Zápis z vlákna 16. 12. zastavila ochrana sezení — postup a oprávnění řeší #903. (Zpráva J. V. v chatu projektu 16. 12. 10:11.) | #903, releasy, mazání větví |
 | 9. 12. 2026 | #896 KK896 (karta ve vlákně): jméno, telefon a e-mail kontaktní osoby zákazníka v krycím listu (OCK i PROJ) jdou měnit po tisku cenové nabídky VŽDY — i v chvíli, kdy se zámek nabídky ještě neuložil na server (dřív K7-K2 zmrazil celý krycí list); firma (zákazník) a IČO zůstávají podle dosavadních pravidel. Do Pipedrive změnu kontaktu řeší #885. | #896, Z1-3, K7-K2, #885 |
