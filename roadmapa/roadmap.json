@@ -11673,6 +11673,29 @@
       "alias": [
         "SCHV1"
       ]
+    },
+    {
+      "id": "915",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [
+        {
+          "id": "898",
+          "typ": "mekka",
+          "proc": "tlačítko „Načíst existující zakázku“ z #898 ZL2"
+        }
+      ],
+      "nazev": "ZL3 — po „Načíst existující zakázku“ přepnout rovnou na Kalkulaci OCK nebo Kalkulaci PROJ podle zakázky",
+      "proc": "Podnět J. V. 16. 12. 2026: po načtení zakázky zůstává otevřené okno, ve kterém se volba stiskla, a to je matoucí.",
+      "detail": "UIX: nejdřív vizuální návrh ke kartě J. V., pak dávka s testem s pojistkou.",
+      "cekaNa": "dávka: vizuální návrh, pak karta J. V.",
+      "alias": [
+        "ZL3"
+      ]
     }
   ],
   "meta": {
