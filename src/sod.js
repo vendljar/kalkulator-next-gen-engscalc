@@ -250,7 +250,9 @@ function sodData(zak, varianta, jekly, lang, sablona) {
       kryciPoleHodnota(zak, varianta, 'pokutaDodavka')));
   /* C3 #584: nevyplněná místa smlouvy dostanou ve Wordu tečky „……". */
   const nevyplnene = sodNevyplnene(d.placeholders, sablona, odstavcePryc);
-  return Object.assign({}, d,
+  /* #902 PZ1: Popis záměru OCK patří jen nabídce — smlouva o dílo ho nenese */
+  const { popisOck: _pz1, ...dSod } = d;
+  return Object.assign({}, dSod,
     { nazevSouboru: nazev.replace(/[\\/:*?"<>|]+/g, '-') }, odstavcePryc.length ? { odstavcePryc } : {},
     nevyplnene ? { nevyplnene } : {});
 }
