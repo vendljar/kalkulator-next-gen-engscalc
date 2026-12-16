@@ -11693,9 +11693,10 @@
       "proc": "J. V. 16. 12. 2026 (snímky): po „Načíst existující zakázku“ zůstala otevřená záložka, ze které volbu stiskl (např. Zákazníci), a to je matoucí. Na kartě ve vlákně zvolil „Načíst + Pokračovat mimo zakázku“. Chování rozhraní, ne cena ani dokument.",
       "detail": "Pravidlo zakazkaTabPoOtevreni (zakazka.js) podle vedoucí strany (zámek strany P6): PROJ u řady OVP / jenProj, jinak Kalkulace OCK (i OCK s vynulovanou PROJ a zakázka bez čísla; shoda se sloupcem Druh). Otevření z okna Zakázky online (onlineOtevri, jen když je okno vidět), ze složky a ze souboru přepne vždy; Pokračovat v rozpracované zakázce jen ze záložek mimo zakázku (Zákazníci, Přehled, Ceník, Schvalování). Beze změny: řádek v Přehledu cenových nabídek, znovunačtení po Pipedrive/SoD, schvalování, kolize „Načíst znovu ze serveru“, návrat k poslední zakázce po F5 / přihlášení (#913).",
       "kde": "src/zakazka.js, src/ui/common.js, src/ui/online_ui.js, src/ui/zamek_ui.js, src/ui/uloziste_ui.js",
-      "hotovoKdyz": "src/test_915_prepnuti_kalkulace.js (pojistka: před úpravou FAIL, po 53 / 0); kolo dávky zelené.",
+      "hotovoKdyz": "src/test_915_prepnuti_kalkulace.js (pojistka: před úpravou FAIL, po 53 / 0) a overit_915_prepnuti_kalkulace.mjs (8/5 → 13/0); kolo dávky zelené.",
       "cekaNa": "J. V.: souhlas se sloučením do integrace a test po zeleném kole",
-      "vetev": "claude/project-thread-patwdx"
+      "vetev": "claude/project-thread-patwdx",
+      "pozn": "Kolo dávky 16. 12. 2026 na f0864c0e: sady 648/0 (prohlížeč 112/0), mutace změněných jádro 108/108 a server 193/193, statické 16/16, porovnání SHODA 403/403 — ZELENÁ ČÁST. Harness overit_915_prepnuti_kalkulace.mjs (6875f84b) 13/0, nad dist před úpravou 8/5."
     }
   ],
   "meta": {
