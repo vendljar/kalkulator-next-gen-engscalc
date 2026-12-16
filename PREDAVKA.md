@@ -9,8 +9,8 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 | větev | commit | verze | poznámka |
 |---|---|---|---|
 | `main` | e6ac10c | v16.12.2 | ostrý web; 16. 12. 11:44 fast-forward z v9.12.12 na pokyn J. V. (karta), engscalc hlásí 16.12.2; přidává #885, #899, #901; kolo před main `podklady/kola/STAV_KOLO81.md`: Actions Testy #246 zelené (vč. hodin a mutací), pevná sada SHODA 1103/1103, webhook PD shoda, 85 ostrých zakázek (113 variant) shoda; NOVINKY.md 9.12.12 → 16.12.2; release v16.12.2 čeká (auto mode zablokoval vytvoření z vlákna); PIPEDRIVE_ZAPIS vypnutý |
-| `test` | (merge) | v16.12.9 | = integrace; proti main navíc v16.12.3 PZ1 #902, v16.12.4 #883 + #884, v16.12.5 #172 brzda přihlášení, v16.12.6 SA4 #907 + #908, v16.12.7 PRIH1 #913, v16.12.8 SCHV1 #914 a v16.12.9 ZL3 #915 (16. 12., karty J. V.); vše do v16.12.2 je v main |
-| `claude/integrace-16-10` | (HEAD) | v16.12.9 | = test + podklady; `main` je předkem (16. 12. sloučen main e6ac10c) |
+| `test` | (merge) | v16.12.10 | = integrace; proti main navíc v16.12.3 PZ1 #902, v16.12.4 #883 + #884, v16.12.5 #172 brzda přihlášení, v16.12.6 SA4 #907 + #908, v16.12.7 PRIH1 #913, v16.12.8 SCHV1 #914 , v16.12.9 ZL3 #915 a v16.12.10 AN1 #922 (16. 12., karty J. V.); vše do v16.12.2 je v main |
+| `claude/integrace-16-10` | (HEAD) | v16.12.10 | = test + podklady; `main` je předkem (16. 12. sloučen main e6ac10c) |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
@@ -20,6 +20,7 @@ Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradensk�
 Koordinace od 8. 12. 2026 = projekt „Code - Kalkulator Next Gen“ v Claude Code Projects (dřív session_01TMQ5bLDJuS5k5NWWYy7jLx).
 Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný artefakt https://claude.ai/artifact/LLLBVLxKcWDHhd8axapiU2.
 
+- AN1 #922 = **v16.12.10 v integraci a test** (16. 12., karta J. V.): Analytika — Vývoj po měsících podle vybraného uživatele; čas nad kalkulacemi od nasazení i po účtech (jen administrátor, bez informačního textu). Kolo ZELENÁ ČÁST, SHODA 403/403. Větev `claude/project-thread-ocvuwv`. Do main jen na pokyn J. V.
 - ZL3 #915 = **v16.12.9 v integraci a test** (16. 12., karta J. V.): po otevření zakázky z okna Zakázky online (i složka, soubor) se okno přepne na Kalkulaci PROJ (OVP / jen PROJ) nebo Kalkulaci OCK; Pokračovat v rozpracované jen ze Zákazníků, Přehledu, Ceníku, Schvalování. Kolo ZELENÁ ČÁST, SHODA 403/403. Větev `claude/project-thread-patwdx`. Do main jen na pokyn J. V.
 - SCHV1 #914 = **v16.12.8 v integraci a test** (16. 12., karta J. V.): schválení / zamítnutí slevy se uloží hned i nad zakázkou jen ke čtení, neuložené se v okně vrátí s hláškou, odznak Úkoly se přepočte. Kolo ZELENÁ ČÁST, SHODA 403/403. Větev `claude/project-thread-sm7pqf`. Do main jen na pokyn J. V. Schválení u 2026-OVP-CN-0376 na ostrém webu zopakovat po nasazení.
 - PRIH1 #913 = **v16.12.7 v integraci a test** (16. 12., karta J. V.): jiný účet po přihlášení = Kalkulace OCK a čisté okno (bez kroků Zpět, cizí záloha smazaná), odhlášení čistí okno. Kolo ZELENÁ ČÁST, SHODA 403/403. Větev `claude/project-thread-rk3qeo`. Do main jen na pokyn J. V.

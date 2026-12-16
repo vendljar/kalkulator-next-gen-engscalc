@@ -8,6 +8,17 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v16.12.10 — #922 AN1 — Analytika: čas nad kalkulacemi po uživateli, Vývoj po měsících podle filtru, větev claude/project-thread-ocvuwv
+
+Podnět J. V. 16. 12. (snímky Nastavení → Analytika). Rozhodnutí J. V. kartou 16. 12.: čas po uživatelích od teď,
+bez informačního textu (ROZHODNUTI_LOG). Sloučení do integrace a test kartou J. V. 16. 12. Cena ani text dokumentů
+se nemění. Kolo dávky nad integrací d13a626a: sady 648/0, prohlížeč 112/0 (5 přeskočeno — chybí firemní podklad),
+mutace změněných souborů server 17/17, jádro 0; statické 16/16; porovnání proti testu SHODA 403/403.
+- **Opraveno**: tabulka „Vývoj po měsících“ ignorovala výběr uživatele a ukazovala součty za všechny.
+- **Nové**: čas nad kalkulacemi se od nasazení ukládá i po účtech (e-mail bere server z relace, rozpad od klienta
+  se zahodí, strop 100 účtů na zakázku); výběr uživatele řídí i tabulku času. Vidí jen administrátor. Čas
+  z doby před nasazením rozpad nemá. Heat mapa zůstává anonymní.
+- Testy: `src/test_analytika.js` +14 (#922 A–N, před opravou 14 FAIL), `netlify/test_funkce.mjs` +3 (před opravou FAIL).
 ## v16.12.9 — #915 ZL3 — po načtení zakázky přepnout na její kalkulaci (OCK / PROJ), větev claude/project-thread-patwdx
 
 Zadání J. V. 16. 12. (snímky: po „Načíst existující zakázku“ zůstala záložka Zákazníci). Rozsah kartou J. V.

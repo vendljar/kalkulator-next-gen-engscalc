@@ -517,6 +517,19 @@ const DOCX2 = await docxB64('verze 2');   // jiná data = jiný otisk
   const cas = await uloz.cti('cas/2026-OPR-CN-0777');
   test('analytika: čas zakázky se akumuluje odděleně OCK / PROJ',
     cas && cas.ock === 180 && cas.proj === 30);
+  /* #922 AN1 (J. V. 16. 12. 2026): čas se přičte i k účtu z relace
+   * (e-mail bere server). Pojistka: před opravou poUzivateli chybělo. */
+  test('#922: čas zakázky má rozpad po účtu z relace',
+    cas && cas.poUzivateli && cas.poUzivateli['obchodnik@priklad.cz']
+    && cas.poUzivateli['obchodnik@priklad.cz'].ock === 180 && cas.poUzivateli['obchodnik@priklad.cz'].proj === 30,
+    JSON.stringify(cas));
+  await post(analytika, 'http://x/api/analytika', { akce: 'udalosti',
+    casy: { '2026-OPR-CN-0777': { ock: 1, proj: 0, poUzivateli: { 'cizi@priklad.cz': { ock: 999 } } } } }, cookieObch);
+  const casP = await uloz.cti('cas/2026-OPR-CN-0777');
+  test('#922: rozpad poslaný klientem se nepřičte (podvrh e-mailu)',
+    casP && casP.poUzivateli && !casP.poUzivateli['cizi@priklad.cz'] && casP.poUzivateli['obchodnik@priklad.cz'].ock === 181 && casP.ock === 181,
+    JSON.stringify(casP));
+  await uloz.zapis('cas/2026-OPR-CN-0777', { ock: 180, proj: 30, poUzivateli: { 'obchodnik@priklad.cz': { ock: 180, proj: 30 } } });
 
   /* B35 (13. 10. 2026, J. V. „Ano"): klíč cas/ jen pro zakázku, která
    * v databázi existuje (rejstřík). Číslo jde poslat tak, jak ho nese
@@ -546,6 +559,9 @@ const DOCX2 = await docxB64('verze 2');   // jiná data = jiný otisk
   test('analytika: souhrn nese celkové počty i řadu po měsících',
     preh.celkem.pocty.zakazky === 2 && preh.poMesicich[dnes.slice(0, 7)].pocty.zakazky === 2);
   test('analytika: souhrn nese časy zakázek', preh.casy['2026-OPR-CN-0777'].ock === 180);
+  test('#922: souhrn administrátora nese rozpad času po účtech',
+    preh.casy['2026-OPR-CN-0777'].poUzivateli && preh.casy['2026-OPR-CN-0777'].poUzivateli['obchodnik@priklad.cz'].ock === 180,
+    JSON.stringify(preh.casy['2026-OPR-CN-0777']));
 
   /* retence: den starší 24 měsíců zmizí při dalším zápisu */
   await uloz.zapis('den/2023-01-15', den1);

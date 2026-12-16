@@ -169,11 +169,13 @@ function analytikaCasText(sek) {
 
 /* srovnání měsíc/měsíc a rok/rok z řady poMesicich (rozhodnutí 17. 8.:
  * „24 měsíců s možností porovnávat měsíční a roční vývoj") */
-function analytikaSrovnani(poMesicich) {
-  const mesice = Object.keys(poMesicich || {}).sort();
+function analytikaSrovnani(poMesicich, kdo) {
+  /* #922 AN1: řada se řídí filtrem uživatele stejně jako přehled nahoře. */
+  const rada = analytikaMesiceUzivatele(poMesicich, kdo || '');
+  const mesice = Object.keys(rada);
   if (!mesice.length) return '';
   const radek = (m) => {
-    const p = (poMesicich[m] || analytikaNovyDen()).pocty;
+    const p = rada[m];
     /* NN B256: čísla ze serveru přes esc() — druhá vrstva proti XSS. */
     return `<tr><td>${esc(m)}</td><td style="text-align:right">${esc(p.zakazky)}</td>
       <td style="text-align:right">${esc(p.kalkulace)}</td><td style="text-align:right">${esc(p.tiskyWord)}</td>
@@ -202,7 +204,9 @@ function nastAnalytika() {
   const kdo = ANL.prehledUzivatel || '';
   const c = (typeof analytikaPoctyUzivatele === 'function')
     ? analytikaPoctyUzivatele(p.celkem, kdo) : p.celkem.pocty;
-  const uzivatele = (typeof analytikaUzivatele === 'function') ? analytikaUzivatele(p.celkem) : [];
+  const uzivatele = Array.from(new Set([].concat(
+    (typeof analytikaUzivatele === 'function') ? analytikaUzivatele(p.celkem) : [],
+    analytikaCasUcty(p.casy || {})))).sort();
   const sber = p.rezim && p.rezim.sber !== false;
   /* Od 31. 8. 2026 se filtrem řídí i záložky a prvky — dřív u nich filtr nic
    * nedělal a vypadalo to, že nefunguje (hlášeno J. V.). Starší dny rozpad
@@ -210,15 +214,18 @@ function nastAnalytika() {
   const zalozky = Object.entries((kdo ? c.zalozky : p.celkem.zalozky) || {}).sort((a, b) => b[1] - a[1]);
   const top = Object.entries((kdo ? c.kliky : p.celkem.kliky) || {}).filter(([k]) => k !== '…ostatni')
     .sort((a, b) => b[1] - a[1]).slice(0, 12);
-  const casy = Object.entries(p.casy || {}).sort((a, b) => (b[1].ock + b[1].proj) - (a[1].ock + a[1].proj));
+  /* #922 AN1: čas nad kalkulacemi se od 16. 12. 2026 ukládá i po účtech —
+   * filtr se řídí jím; starší čas rozpad nemá (zůstane jen v souhrnu). */
+  const casy = Object.entries(analytikaCasyUzivatele(p.casy || {}, kdo))
+    .sort((a, b) => (b[1].ock + b[1].proj) - (a[1].ock + a[1].proj));
 
   return `<div class="sec-title">Sběr dat</div>
     <div class="note">Sběr je ${sber ? '<b>zapnutý</b>' : '<b style="color:#b91c1c">vypnutý</b>'}${p.rezim && p.rezim.kdy
       ? ' (naposledy změnil ' + esc(p.rezim.kdo || '?') + ' ' + esc(String(p.rezim.kdy).slice(0, 10)) + ')' : ''}.
       Ukládají se <b>součty za den</b>. Od 20. 8. 2026 se u <b>šesti počítadel</b> (zakázky, kalkulace,
       tisky, přihlášení, chyby) ukládá i rozpad <b>po uživatelích</b>; od 31. 8. 2026 i u <b>otevřených
-      záložek a kliknutých prvků</b> — dá se tedy filtrovat, kdo co používá. <b>Heat mapa (zdržení)
-      a čas nad kalkulacemi zůstávají anonymní</b>: čas se váže k zakázce, ne k účtu.
+      záložek a kliknutých prvků</b>, od 16. 12. 2026 i u <b>času nad kalkulacemi</b> — dá se tedy
+      filtrovat, kdo co používá. <b>Heat mapa (zdržení) zůstává anonymní.</b>
       Denní souhrny se drží 24 měsíců, starší se mažou. Analytika se nezálohuje.</div>
     <div class="btns"><button class="mini" onclick="analytikaVypinac(${sber ? 'false' : 'true'})">
       ${sber ? 'Vypnout sběr' : 'Zapnout sběr'}</button></div>
@@ -226,7 +233,7 @@ function nastAnalytika() {
       ? `<div class="note" style="white-space:pre-wrap">${esc(ANALYTIKA_GDPR_TEXT)}</div>`
       : `<div class="note">Informační text o zpracování údajů pro uživatele se doplní po konzultaci
          s právníkem — do té doby se uživatelům nic nezobrazuje. <b>Pozor:</b> rozpad po uživatelích
-         (počítadla, záložky, kliknuté prvky) už anonymní souhrn není — před zapnutím sběru pro celou
+         (počítadla, záložky, kliknuté prvky, čas nad kalkulacemi) už anonymní souhrn není — před zapnutím sběru pro celou
          firmu patří do informačního textu pro zaměstnance (B89).</div>`}
 
     <div class="sec-title">Přehled užívání (#27)</div>
@@ -238,9 +245,10 @@ function nastAnalytika() {
       </select><span class="u"></span>
     </div>
     ${kdo ? `<div class="note" style="margin-bottom:6px">Filtr <b>${esc(kdo)}</b> platí pro tabulku
-      počítadel, pro <b>záložky</b> i pro <b>prvky</b>. <b>Heat mapa a čas nad kalkulacemi zůstávají
-      anonymní</b> — u nich se neukládá, kdo je způsobil. Dny před 31. 8. 2026 rozpad záložek
-      a prvků nemají, takže u nich zůstane prázdno.</div>` : ''}
+      počítadel, vývoj po měsících, <b>záložky</b>, <b>prvky</b> i <b>čas nad kalkulacemi</b>.
+      <b>Heat mapa zůstává anonymní</b> — u ní se neukládá, kdo ji způsobil. Dny před 31. 8. 2026
+      rozpad záložek a prvků nemají a čas před 16. 12. 2026 rozpad po účtech nemá, takže u nich
+      zůstane prázdno.</div>` : ''}
     ${uzivatele.length ? '' : `<div class="note" style="margin-bottom:6px">Rozpad po uživatelích se
       začal ukládat 20. 8. 2026 — starší dny ho nemají a ve filtru se neobjeví.</div>`}
     <div class="kl-radio">
@@ -257,16 +265,16 @@ function nastAnalytika() {
       <tr><td>Chybové hlášky v prohlížeči</td><td style="text-align:right"><b>${esc(c.chyby)}</b></td></tr>
       <tr><td class="note">Dnů se záznamem</td><td class="note" style="text-align:right">${esc(p.dnu)}</td></tr>
     </table>
-    <div class="note" style="font-weight:600;margin-top:8px">Vývoj po měsících (srovnání měsíc/měsíc, rok/rok):</div>
-    ${analytikaSrovnani(p.poMesicich)}
+    <div class="note" style="font-weight:600;margin-top:8px">Vývoj po měsících${kdo ? ' — ' + esc(kdo) : ''} (srovnání měsíc/měsíc, rok/rok):</div>
+    ${analytikaSrovnani(p.poMesicich, kdo)}
     <div class="note" style="font-weight:600;margin-top:8px">Nejotevíranější záložky${kdo ? ' — ' + esc(kdo) : ''}:</div>
     <div class="note">${zalozky.length ? zalozky.map(([t, n]) => esc(t) + ' (' + esc(n) + '×)').join(', ') : 'zatím nic'}</div>
     <div class="note" style="font-weight:600;margin-top:8px">Nejpoužívanější prvky${kdo ? ' — ' + esc(kdo) : ''}:</div>
     <div class="note">${top.length ? top.map(([k, n]) => esc(k.split('|').pop()) + ' (' + esc(n) + '×)').join(', ') : 'zatím nic'}</div>
 
     <div class="sec-title">Čas nad kalkulacemi (#25)</div>
-    <div class="note">Aktivní práce (mezera nad 2 minuty se nepočítá), odděleně OCK a PROJ. Čas se váže
-      k <b>zakázce</b>, ne k účtu — je to podklad pro sazby, ne pro hodnocení lidí.</div>
+    <div class="note">Aktivní práce (mezera nad 2 minuty se nepočítá), odděleně OCK a PROJ, po zakázkách${kdo
+      ? ' — jen čas účtu <b>' + esc(kdo) + '</b> (měří se po účtech od 16. 12. 2026)' : ''}.</div>
     ${casy.length ? `<table style="max-width:640px">
         <tr><th>Zakázka</th><th>OCK</th><th>PROJ</th><th>Celkem</th></tr>
         ${casy.slice(0, 30).map(([z, cz]) => `<tr><td>${esc(z)}</td>
@@ -274,7 +282,7 @@ function nastAnalytika() {
           <td style="text-align:right">${analytikaCasText(cz.proj)}</td>
           <td style="text-align:right"><b>${analytikaCasText(cz.ock + cz.proj)}</b></td></tr>`).join('')}
       </table>${casy.length > 30 ? `<div class="note">…a dalších ${casy.length - 30} zakázek.</div>` : ''}`
-      : '<div class="note">Zatím žádný změřený čas.</div>'}
+      : `<div class="note">${kdo ? 'U tohoto účtu zatím žádný změřený čas.' : 'Zatím žádný změřený čas.'}</div>`}
 
     <div class="sec-title">Heat mapa (#26)</div>
     <div class="note">Zapíná se přepínačem <b>🔥 Heat mapa</b> vpravo nahoře v liště (vidíte ho jen vy).

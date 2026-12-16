@@ -11849,10 +11849,12 @@
       ],
       "nazev": "AN1 — Analytika: čas nad kalkulacemi (#25) po vybraném uživateli; vada: tabulka Vývoj po měsících (#27) nefiltruje podle uživatele",
       "proc": "Podnět J. V. 16. 12. 2026 (vlákno „Ukázat čas nad kalkulacemi u vybraného uživatele“).",
-      "cekaNa": "dávka: rozbor a oprava s testem s pojistkou (podrobnosti doplní vlákno AN1)",
+      "cekaNa": "J. V.: pokyn ke sloučení do main (v16.12.10 v integraci a test)",
       "alias": [
         "AN1"
-      ]
+      ],
+      "kde": "src/analytika.js (analytikaCasPricti, analytikaCasyUzivatele, analytikaCasUcty, analytikaMesiceUzivatele), netlify/functions/analytika.mjs, src/ui/analytika_ui.js, src/test_analytika.js, netlify/test_funkce.mjs",
+      "detail": "1) VADA (ověřeno v kódu): tabulka „Vývoj po měsících“ brala vždy souhrn pocty za všechny (analytikaSrovnani bez filtru), proto u každého uživatele stejná čísla a rozpor s přehledem nahoře. Oprava: analytikaMesiceUzivatele(poMesicich, kdo) z rozpadu poUzivateli v každém měsíci. 2) ÚKOL: anonymitu času zvolil návrh #25 (17. 8. 2026, čas k zakázce, ne k účtu); GDPR text k analytice J. V. 22. 8. odložil (#160). J. V. 16. 12. 2026 kartou zvolil „Po uživatelích od teď, bez textu“: cas/<číslo> nese navíc poUzivateli {e-mail: {ock, proj}}, e-mail bere server z relace (rozpad od klienta se zahodí), strop 100 účtů na zakázku, vidí jen administrátor; čas před nasazením rozpad nemá (zůstane jen v součtu zakázky). Filtr uživatele řídí i tabulku času a seznam účtů; texty karty Analytika upraveny (heat mapa zůstává anonymní). Testy: test_analytika +14 (#922 A–N), test_funkce +3; pojistka — bez opravy 14 + 1 FAIL."
     },
     {
       "id": "923",
