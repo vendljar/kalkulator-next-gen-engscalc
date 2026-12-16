@@ -1277,8 +1277,7 @@
       "dulezitost": "stredni",
       "proc": "Tři poslední body bezpečnostního auditu (#167) nejde udělat z cloudového sezení — potřebují lokální npm, skutečné Netlify Blobs a administraci Netlify. Dokud se nevede zvlášť, drží celý audit v „ke zpracování\" a není z něj poznat, že opravy kódu jsou hotové.",
       "detail": "1) ZÁMEK ZÁVISLOSTÍ (B11) — HOTOVO: `package-lock.json` (lockfileVersion 3, @netlify/blobs 8.2.0 s integritou) je v repu i v main; ověřeno v cloudu 16. 12. 2026: `npm install --package-lock-only` vyrobí bajtově stejný soubor, `npm ci` projde, `npm audit` 0 zranitelností, kolo build+sady zelené. 2) ETAG A POČÍTADLA (B4/B10/B233): nasazená @netlify/blobs 8.2.0 podmíněný zápis (`onlyIfMatch`/`onlyIfNew`) NEMÁ — přibyl až v 10.0.0 (Node ≥ 14.16, stejné závislosti); poslední řada 11.x chce Node ≥ 22.12. Není tedy co ověřovat nad skutečnými Blobs, dokud se balíček nepovýší a počítadla nepřepíšou na podmíněný zápis (dávka s kódem, rozhoduje J. V.). Do té doby drží výhradní úsek (B233) s mezí v BEZPECNOST_MEZE.md. 3) BRZDA V NETLIFY: pravidla Rate Limiting v administraci má jen Enterprise s High-Performance Edge; na ostatních plánech jde jen pravidlo v kódu. J. V. 16. 12. zvolil kartou „Jen brzdu v kódu teď“: `rateLimit` v `config` funkce `prihlaseni.mjs` (20 požadavků / 60 s na adresu a doménu, 429 od Netlify), dávka ve větvi claude/project-thread-tph6o9. Povýšení @netlify/blobs a etag odloženo jako #912.",
-      "pozn": "Vzniklo rozdělením #167 (23. 8. 2026): opravy kódu jsou hotové, tohle jsou tři úkoly mimo cloud. Informativní nálezy B23–B25 a B30 se sem NEPŘENÁŠEJÍ — jsou vyhodnocené jako přijaté riziko. 16. 12. 2026 (vlákno #172): bod 1 hotový a ověřený v cloudu; body 2 a 3 nejsou kliky v administraci, ale změny kódu. 16. 12. 2026: rateLimit v16.12.5 v integraci a test (karta J. V.); testengscalc hlásí 16.12.5, přihlášení 200, ale 429 z cloudu nevyvolán.",
-      "cekaNa": "J. V.: v Netlify (testengscalc, deploy v16.12.5) ověřit, že se pravidlo rate limit u funkce prihlaseni uplatnilo — z cloudu 110 požadavků za 35 s 429 nevrátilo (možná střídání odchozích adres proxy)",
+      "pozn": "Vzniklo rozdělením #167 (23. 8. 2026): opravy kódu jsou hotové, tohle jsou tři úkoly mimo cloud. Informativní nálezy B23–B25 a B30 se sem NEPŘENÁŠEJÍ — jsou vyhodnocené jako přijaté riziko. 16. 12. 2026 (vlákno #172): bod 1 hotový a ověřený v cloudu; body 2 a 3 nejsou kliky v administraci, ale změny kódu. 16. 12. 2026: rateLimit v16.12.5 v integraci a test (karta J. V.); Ověřeno na testengscalc z jedné adresy (GitHub Actions run 49790858063): 1.–24. neplatný pokus 400, od 25. 429 od Netlify, po 70 s opět 400; přihlášení 200. Etag pokračuje jako #912.",
       "hotovoKdyz": "`package-lock.json` je v repozitáři, podmíněný zápis je vyzkoušený nad skutečnými Blobs a v Netlify svítí zapnutý Rate Limiting na přihlašování.",
       "zavisi": [
         {
@@ -1291,7 +1290,7 @@
       "slozitost": "S",
       "vlna": "E",
       "id": "172",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol"
     },
     {
