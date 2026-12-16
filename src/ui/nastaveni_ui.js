@@ -41,6 +41,11 @@ const NAST_SKUPINY = [
   { id: 'provoz', nazev: 'Provoz' },
 ];
 const NAST_PANEL_ALIAS = { obecne: 'prehled', prenos: 'konfigurace' };
+/* Dřívější jména záložek — jen pro hledání v levém panelu: hlášky aplikace
+ * a příručky na ně ještě odkazují („Nastavení → Smlouvy / Šablony“). */
+const NAST_DRIVE = { prehled: 'Obecné', nahled: 'Obecné Zobrazení', zobrazeni: 'Zobrazení', firma: 'Firma',
+  sablony: 'Smlouvy / Šablony', texty: 'Smlouvy / Šablony Firma', databaze: 'Databáze', pdmapa: 'Mapa polí CRM',
+  konfigurace: 'Konfigurace Databáze', udrzba: 'Databáze' };
 const NAST_PANELY = [
   { id: 'prehled', skupina: 'uvod', nazev: 'Přehled', popis: 'Co v nastavení čeká na pozornost.', telo: () => nastPrehled() },
   { id: 'uzivatele', skupina: 'lide', nazev: 'Uživatelé', popis: 'Účty, role a hesla.', klic: 'nastaveni.uzivatele', telo: () => nastUzivatele() },
@@ -1683,7 +1688,7 @@ function renderNastaveni() {
   const el = document.getElementById('nastaveni-panel'); if (!el) return;
   const akt = nastPanelAktivni();
   const hledat = String(NAST_HLEDAT || '').trim().toLowerCase();
-  const sedi = x => !hledat || (String(x.nazev) + ' ' + (x.popis || '')).toLowerCase().indexOf(hledat) >= 0;
+  const sedi = x => !hledat || (String(x.nazev) + ' ' + (x.popis || '') + ' ' + (NAST_DRIVE[x.id] || '')).toLowerCase().indexOf(hledat) >= 0;
   const tab = x => `<button class="${akt.id === x.id ? 'act' : ''}" onclick="nastPanel('${escJs(x.id)}')">${esc(x.nazev)}</button>`;
   const viditelne = nastPanelyViditelne();
   const zalozky = NAST_SKUPINY.map(g => {
