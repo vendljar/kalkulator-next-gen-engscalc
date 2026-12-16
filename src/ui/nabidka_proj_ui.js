@@ -110,7 +110,7 @@ function nabidkaProjKarta() {
     <label style="display:block;margin-top:10px;font-weight:600">
       <input type="checkbox" id="projNabizetAD" ${nabidkaProjNabiziAD(akt) ? 'checked' : ''}
         onchange="set('PJ.nabizetAD', this.checked)"> Nabízet autorský dozor</label>
-    <div class="note" style="font-weight:600;margin-top:10px">Popis záměru (úvodní odstavec nabídky):</div>
+    <div class="note" style="font-weight:600;margin-top:10px">Popis záměru (úvodní odstavec nabídky PROJ):</div>
     <textarea rows="4" style="width:100%" placeholder="Např.: Bytový dům, přístavba výtahu do zrcadla schodiště…"
       oninput="nabidkaProjPopis(this.value)">${esc(ZAK.popisZameru || '')}</textarea>
     ${/* Úvod „Naše NABÍDKA a doporučení" (D2, 20. 10. 2026): předvyplněný
