@@ -1008,7 +1008,7 @@ function nabidkaPopisZameru(zak, Z, P) {
  *     opláštění jen ohlásí upozornění;
  *   – odstavce „Naše nabídka obsahuje…“ a „Opláštění šachty: …“ zůstávají
  *     v tisku modré a podtržené jako dnes (i po ruční úpravě).
- * Při prvním zamčení se text zmrazí (kryciZmrazPodminky → zmrazeno). Nabídka
+ * Při prvním zamčení se text zmrazí (kryciZmrazPodminky → data.kryci.zmrazenoPopisOck). Nabídka
  * odeslaná před PZ1 (snímek podmínek bez značky pz1Tisk) se dotiskne postaru. */
 const PZ1_POPIS_ID = 'popisZameruOck';
 const PZ1_NASE = 'Naše nabídka obsahuje výrobu, dodání a stavbu MONTOVANÉ ocelové konstrukce výtahové šachty včetně jejího opláštění. Specifikace provedení nabízené šachty je v technické části této nabídky.';
@@ -1047,7 +1047,8 @@ function nabidkaPopisOckVychoziOdst(zak, Zv, oplCz) {
 function nabidkaPopisOckVychoziVarianty(zak, varianta, jekly) {
   try {
     const d = varianta.data;
-    const r = (typeof vypocetZ === 'function') ? vypocetZ(varianta, jekly) : vypocet(d.ock.zadani, d.cenik, jekly, d.ock.fixes);
+    if (typeof vypocetZ !== 'function') return '';
+    const r = vypocetZ(varianta, jekly);   // odeslaná nabídka = otisk (zámek se neobchází)
     return nabidkaPopisOckVychoziOdst(zak, d.ock.zadani, nabidkaPopisOckOplVetaCz(d.techspec, r, d.ock.zadani, d.cenik)).join('\n\n');
   } catch (e) { return ''; }
 }
@@ -1059,7 +1060,7 @@ function nabidkaPopisOck(varianta, o) {
   const h = kl.hodnoty || {};
   const zam = !!(varianta && varianta.zamek && varianta.zamek.zamceno);
   const rucni = typeof h[PZ1_POPIS_ID] === 'string' ? h[PZ1_POPIS_ID] : '';
-  const zmr = zam && kl.zmrazeno && typeof kl.zmrazeno[PZ1_POPIS_ID] === 'string' ? kl.zmrazeno[PZ1_POPIS_ID] : '';
+  const zmr = zam && typeof kl.zmrazenoPopisOck === 'string' ? kl.zmrazenoPopisOck : '';
   const vychoziCz = o.vychoziCz.join('\n\n');
   const rucne = pz1Norm(rucni) !== '';
   const textCz = rucne ? rucni : (pz1Norm(zmr) ? zmr : vychoziCz);

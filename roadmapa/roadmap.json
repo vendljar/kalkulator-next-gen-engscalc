@@ -11418,7 +11418,8 @@
       "proc": "J. V. 9. 12. 2026 (2 snímky): tři odstavce pod Popisem záměru má obchodník vidět a smět upravit přímo v poli. Karty J. V. 16. 12.: OCK vlastní pole (PROJ beze změny), po ruční úpravě a změně opláštění jen upozornit, modré věty jako dnes.",
       "kde": "src/nabidka.js (nabidkaPopisOck), src/docxgen.js (docxPopisOck), src/kryci.js (zmrazení), src/podminky.js (značka pz1Tisk), src/nahled_word.js, src/ui/zakazka_ui.js, src/dokumenty.js",
       "testy": "src/test_902_pz1_popis.js (33; před úpravou FAIL)",
-      "pozn": "Ruční text v data.kryci.hodnoty.popisZameruOck, neupravený se skládá živě a při zamčení zmrazí. Neupravené pole = týž Word CZ/EN/DE/FR (ověřeno i na skutečné šabloně CN v20). Odeslaná před PZ1 se dotiskne postaru. Vedlejší zjištění: ZAK.popisZameru zámek nezmrazuje (u OCK tím vyřešeno, PROJ dál). Návrh k902/NAVRH_902_popis_zameru.png. Větev claude/project-thread-sy0eb0."
+      "pozn": "Ruční text v data.kryci.hodnoty.popisZameruOck, neupravený se skládá živě a při zamčení zmrazí. Neupravené pole = týž Word CZ/EN/DE/FR (ověřeno i na skutečné šabloně CN v20). Odeslaná před PZ1 se dotiskne postaru. Vedlejší zjištění: ZAK.popisZameru zámek nezmrazuje (u OCK tím vyřešeno, PROJ dál). Návrh k902/NAVRH_902_popis_zameru.png. Větev claude/project-thread-sy0eb0.",
+      "cekaNa": "J. V.: schválit sloučení do integrace a test (kód hotový, kolo dávky)"
     }
   ],
   "meta": {

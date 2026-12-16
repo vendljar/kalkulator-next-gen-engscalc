@@ -63,7 +63,7 @@ function zakazka(o) {
 function odesli(zak, pz1) {
   const z = kop(zak); const v = z.varianty[0];
   kryciZmrazPodminky(z, v, J);
-  if (!pz1) { delete v.data.kryci.zmrazenoPodminky.pz1Tisk; delete v.data.kryci.zmrazeno.popisZameruOck; }
+  if (!pz1) { delete v.data.kryci.zmrazenoPodminky.pz1Tisk; delete v.data.kryci.zmrazenoPopisOck; }
   v.zamek = { zamceno: true, kdy: '2026-12-16T10:00:00.000Z', kdo: 'test@priklad.cz', cislo: z.cislo,
     vysledek: kop(zamekVysledekSpocti(v, J, 'test')), snimek: zamekSnimekSpocti(v) };
   return { z, v };
@@ -186,7 +186,7 @@ const CENY = ['CENA_PRED_SLEVOU', 'SLEVA_KC', 'CENA_BEZ_DPH', 'DPH_KC', 'CENA_S_
   /* ---------- G) zamčení ---------- */
   const g = odesli(a.zak, true);
   test('G zamčení: snímek podmínek nese značku pz1Tisk a zmrazený výchozí text',
-    g.v.data.kryci.zmrazenoPodminky.pz1Tisk === 1 && g.v.data.kryci.zmrazeno.popisZameruOck === po.textCz, g.v.data.kryci.zmrazeno);
+    g.v.data.kryci.zmrazenoPodminky.pz1Tisk === 1 && g.v.data.kryci.zmrazenoPopisOck === po.textCz, g.v.data.kryci);
   g.z.popisZameru = 'Po odeslání změněný Popis záměru PROJ.';
   const dg = nabidkaData(g.z, g.v, J, 'cz').popisOck;
   test('G odeslaná nabídka: pozdější změna Popisu záměru PROJ dotisk OCK nezmění',
@@ -195,7 +195,7 @@ const CENY = ['CENA_PRED_SLEVOU', 'SLEVA_KC', 'CENA_BEZ_DPH', 'DPH_KC', 'CENA_S_
     zamekKryciPoleStav(g.v, 'kryci', 'popisZameruOck'));
   const gr = odesli(b.zak, true);
   test('G zamčení s ručním textem: ruční text zůstane, výchozí se nezmrazuje navíc',
-    gr.v.data.kryci.zmrazeno.popisZameruOck === undefined && nabidkaData(gr.z, gr.v, J, 'cz').popisOck.textCz === RUCNI);
+    gr.v.data.kryci.zmrazenoPopisOck === undefined && nabidkaData(gr.z, gr.v, J, 'cz').popisOck.textCz === RUCNI);
   const h = odesli(a.zak, false);
   const dh = nabidkaData(h.z, h.v, J, 'cz');
   test('H odeslaná před PZ1 (bez značky): popisOck není, dotisk postaru', !dh.popisOck && !nabidkaPz1Tisk(h.v));

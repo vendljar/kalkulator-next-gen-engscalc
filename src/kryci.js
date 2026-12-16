@@ -1149,8 +1149,8 @@ function kryciZmrazPodminky(zak, varianta, jekly) {
     const fn = (typeof nabidkaPopisOckVychoziVarianty === 'function') ? nabidkaPopisOckVychoziVarianty
       : ((typeof require === 'function') ? (() => { try { return require('./nabidka.js').nabidkaPopisOckVychoziVarianty; } catch (e) { return null; } })() : null);
     const t = fn ? fn(zak, varianta, jekly) : '';
-    if (t) out.popisZameruOck = t;
-  }
+    if (t) d.kryci.zmrazenoPopisOck = t; else delete d.kryci.zmrazenoPopisOck;
+  } else delete d.kryci.zmrazenoPopisOck;
   d.kryci.zmrazeno = out;
   if (typeof vzKlZmrazeno === 'function') vzKlZmrazeno(d.kryci, zak);   // VZ-E2 U2: čí je snímek (jen víc zákazníků)
   /* K3-N2: s předvyplněnými poli zamrznou i věty platebního kalendáře
