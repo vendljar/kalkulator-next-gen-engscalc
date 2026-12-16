@@ -11725,7 +11725,7 @@
       ],
       "nazev": "AN1 — Analytika: čas nad kalkulacemi (#25) po vybraném uživateli; vada: tabulka Vývoj po měsících (#27) nefiltruje podle uživatele",
       "proc": "Podnět J. V. 16. 12. 2026 (vlákno „Ukázat čas nad kalkulacemi u vybraného uživatele“).",
-      "cekaNa": "J. V.: karta ke sloučení do integrace a test (větev claude/project-thread-ocvuwv)",
+      "cekaNa": "J. V.: pokyn ke sloučení do main (v16.12.9 v integraci a test)",
       "alias": [
         "AN1"
       ],
