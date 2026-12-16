@@ -11667,8 +11667,8 @@
       "nazev": "SCHV1 — schválení / zamítnutí slevy se neuloží a odznak Úkoly nespadne",
       "proc": "Hlášení z provozu 16. 12. 2026 (snímky J. V., ostrý web v16.12.2): schválená sleva 14 % u 2026-OVP-CN-0376 se ukázala jako schválená, po znovuotevření zase čekala a Úkoly ukazovaly dál 1. Ověřeno čtením: v databázi sleva čeká, zakázka uložena naposledy 5. 11.",
       "detail": "Zakázka otevřená z Úkolů / Schvalování je jen ke čtení (#404) a rozhodnutí jen změnilo okno; autosave i onlineUloz v režimu čtení nezapíšou nic. Oprava: rozhodnutí se ukládá hned; zámek čtení ho pustí, když je jedinou změnou (schvalovaniJedinaZmena, mimo zamčené varianty; právo a jméno hlídá server). Neuložené rozhodnutí se v okně vrátí s hláškou proč; po uložení se přepočtou Úkoly a přehled napříč zakázkami. Hláška „stejné číslo nabídky“ ze snímku 3 = okno bez uloženého záznamu po přihlášení (řeší #913).",
-      "kde": "větev claude/project-thread-sm7pqf; prohlížeč overit_914_schvaleni.mjs 18 kontrol (bez opravy 4 FAIL), uzlová sada test_914_schvaleni_cteni.js 33 (bez opravy 14 FAIL), 11 mutací [#914]; kolo dávky ZELENÁ ČÁST, porovnání SHODA 403/403",
-      "cekaNa": "J. V.: karta ke sloučení do integrace a test",
+      "kde": "v16.12.8 v integraci a test (větev claude/project-thread-sm7pqf); src/schvalovani.js, src/ui/schvalovani_ui.js, src/ui/online_ui.js; testy overit_914_schvaleni.mjs (18), src/test_914_schvaleni_cteni.js (33), mutace [#914] 11",
+      "cekaNa": "J. V.: ověřit na testu a pokyn do main",
       "kolo": 82,
       "alias": [
         "SCHV1"
