@@ -1,4 +1,4 @@
-# PREDAVKA — živý stav (16. 12. 2026 9:45 SEČ, koordinace v Claude Code Projects)
+# PREDAVKA — živý stav (16. 12. 2026 11:50 SEČ, koordinace v Claude Code Projects)
 
 Jen živý stav: větve a verze, běžící dávky, co čeká na J. V., další krok. Nejvýš 15 kB (krok `staticke`).
 Předávky dávek: `podklady/predavky/RRRR-MM.md` (nejnovější nahoře). Rozhodnutí J. V.: `podklady/ROZHODNUTI_LOG.md`.
@@ -8,9 +8,9 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 
 | větev | commit | verze | poznámka |
 |---|---|---|---|
-| `main` | 029d7df | v9.12.12 | ostrý web; 16. 12. fast-forward z v7.12.2 na pokyn J. V., engscalc hlásí 9.12.12; Actions Testy #244 nad 029d7df4 celé zelené; tag v9.12.12 + release vydány 16. 12. (J. V.); NOVINKY.md 7.12.2 → 9.12.12; PIPEDRIVE_ZAPIS vypnutý; plné kolo cenových nabídek po nasazení (stupeň 3) hotovo 16. 12. — `podklady/kola/STAV_KOLO80.md`: žádná cena se nezměnila (pevná sada 703, ostrá data 112 variant jen čtením), texty jen #897 a #893 |
-| `test` | (viz integrace) | v16.12.2 | = integrace; v8.12.1 RYCHLÁ #878 (8. 12.) + v9.12.1 ZT #879/#881 + v9.12.2 UI #887 + v9.12.3 ZK849 #849 + v9.12.4 TS #886/#888/#889 + v9.12.5 OP30 #890 + v9.12.6 oprava testu + v9.12.7 ZL2 #898 + v9.12.8 PD #895 + v9.12.9 KK896 #896 + v9.12.10 UA1 #894 + v9.12.11 OBJP #897 s #893 + v9.12.12 UIX2 #900 + v9.12.13 KO885 #885 (9. 12., pokyn J. V.) + v16.12.1 UIX1 #899 + v16.12.2 UIX3 #901 (16. 12., pokyn J. V.); v main je vše do v9.12.12, navíc #885, #899 a #901 |
-| `claude/integrace-16-10` | (HEAD) | v16.12.2 | = test; `main` je předkem (16. 12. sloučen main 029d7df) |
+| `main` | e6ac10c | v16.12.2 | ostrý web; 16. 12. 11:44 fast-forward z v9.12.12 na pokyn J. V. (karta), engscalc hlásí 16.12.2; přidává #885, #899, #901; kolo před main `podklady/kola/STAV_KOLO81.md`: Actions Testy #246 zelené (vč. hodin a mutací), pevná sada SHODA 1103/1103, webhook PD shoda, 85 ostrých zakázek (113 variant) shoda; NOVINKY.md 9.12.12 → 16.12.2; release v16.12.2 čeká (auto mode zablokoval vytvoření z vlákna); PIPEDRIVE_ZAPIS vypnutý |
+| `test` | e6ac10c | v16.12.2 | = main (16. 12.) |
+| `claude/integrace-16-10` | (HEAD) | v16.12.2 | = main + podklady; `main` je předkem (16. 12. sloučen main e6ac10c) |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
@@ -21,7 +21,7 @@ Koordinace od 8. 12. 2026 = projekt „Code - Kalkulator Next Gen“ v Claude Co
 Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný artefakt https://claude.ai/artifact/LLLBVLxKcWDHhd8axapiU2.
 
 - Šablona CN v20 #880 na test (TESTOVÁNÍ 6, `claude/testovani-6`, čeká na souhlas J. V. se zápisem), pak J. V. na main spolu s PROJ v10 a SoD PROJ v5.
-- **V main v9.12.12 (16. 12.):** #878 K77-N1, #879/#881 ZT, #887, #849, #886/#888/#889, #890, oprava testu, #898, #895, #896, #894, #897 + #893, #900 — předávky přesunuty do `podklady/predavky/2026-12.md`. Jen v testu: #885 (níže; 16. 12. ověřeno na testu s dealem TEST 456, čeká na main).
+- **V main v9.12.12 (16. 12.):** #878 K77-N1, #879/#881 ZT, #887, #849, #886/#888/#889, #890, oprava testu, #898, #895, #896, #894, #897 + #893, #900 — předávky přesunuty do `podklady/predavky/2026-12.md`. **V main v16.12.2 (16. 12.):** #885, #899, #901.
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.
 - #885 KO885 (J. V. 9. 12., cena beze změny): změněná kontaktní osoba zákazníka dealu → Pipedrive po náhledu a potvrzení (osoba pod organizací dealu, účastník dealu, hlavní osoba jen zaškrtnutím a s e-mailem i telefonem, pole kontaktů). v9.12.13 v integraci a test (pokyn J. V. 9. 12.), porovnání SHODA. Neověřeno proti skutečnému Pipedrive: /api/v1/deals/{id}/participants — zkouška s dealem TEST jen se souhlasem J. V. ve vlákně. Větev `claude/project-thread-799eq0`.
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
