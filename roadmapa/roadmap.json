@@ -11635,6 +11635,22 @@
       "detail": "10.0.0 přidává podmíněný zápis, Node ≥ 14.16 a závislosti @netlify/dev-utils, @netlify/runtime-utils; řada 11.x chce Node ≥ 22.12 (netlify.toml 22.23.2 vyhovuje). Dávka: povýšení + package-lock, přepis zápisu počítadel (pokusyNeuspechKlic, pokusyZacatek) a rejstříku na onlyIfMatch s opakováním, náhrada úložiště v testech s etagem, ověření nad skutečnými Blobs na testu, revize poradcem (bezpečnost, úložiště všech dat).",
       "kde": "package.json, package-lock.json, netlify/lib/sdilene.mjs",
       "cekaNa": "J. V.: kdy zařadit (odloženo 16. 12. 2026)"
+    },
+    {
+      "id": "913",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "vysoka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "PRIH1: po přihlášení jiného účtu zůstala v okně karta, otevřená zakázka, kroky Zpět a záloha předchozího účtu",
+      "proc": "Hlášeno J. V. 16. 12. 2026 na ostrém webu v16.12.2: kolegyně (Vedoucí) po přihlášení na jeho počítači viděla jeho poslední kartu (Schvalování slev) i otevřenou zakázku. Výchozí stránka má být Kalkulace OCK.",
+      "detail": "Příčina: odhlášení i vypršelá relace shodí účet, ceník a matici, ale ZAK, TAB, HIST (Zpět/Znovu), záloha kng_rozpracovano_v1 a načtené přehledy (Schvalování napříč zakázkami, Zákazníci, controlling, mapa Pipedrive) zůstanou v paměti okna; značka poslední zakázky po F5 nebyla svázaná s účtem. Server žádosti hlídá podle role, únik je jen v okně (kalkulace TEST jen pro administrátora, neuložená práce). Oprava (větev claude/project-thread-rk3qeo): jiný účet než naposledy v prohlížeči = Nová zakázka a Kalkulace OCK, bez kroků Zpět, záloha jiného účtu smazaná, přehledy vyprázdněné; odhlášení okno vyčistí a zálohu nechá jen pro odhlášený účet; týž účet po vypršení relace pokračuje. Testy overit_913_jiny_ucet.mjs, src/test_913_jiny_ucet_ui.js, src/test_uloziste.js, mutace [#913].",
+      "kde": "src/ui/online_ui.js, src/ui/historie.js, src/uloziste.js",
+      "cekaNa": "J. V.: souhlas se sloučením do integrace a test",
+      "kolo": 82
     }
   ],
   "meta": {

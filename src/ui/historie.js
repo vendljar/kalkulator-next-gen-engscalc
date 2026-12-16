@@ -175,6 +175,10 @@ function historieZalohaZapis() {
     nazevAkce: ZAK.nazevAkce || '',
     zakazka: HIST.posledni || JSON.stringify(ZAK),
   };
+  /* #913 PRIH1: záloha patří účtu, pod kterým vznikla — jinému účtu se
+   * nenabídne (uloZalohaRozhodni) a při jeho přihlášení se smaže. */
+  const ucet = historieUcet();
+  if (ucet) zaznam.ucet = ucet;
   /* Prázdná zakázka (bez čísla i názvu akce) nesmí tiše přepsat zálohu
    * s rozpracovanou prací – přesně to se dělo po obnovení stránky, kdy se
    * online přihlášení a načtení ceníku dotkly čerstvě založené zakázky
@@ -229,7 +233,8 @@ function historieNabidniObnovu() {
   try { otevrena = JSON.stringify(ZAK); } catch (e) { /* cyklus v datech – nevadí */ }
   const rozhodnuti = (typeof uloZalohaRozhodni === 'function')
     ? uloZalohaRozhodni(z, { ted: new Date().toISOString(), otevrena,
-                             odlozeno: Uloziste.cti(HIST_ODLOZENO_KLIC) || '' })
+                             odlozeno: Uloziste.cti(HIST_ODLOZENO_KLIC) || '',
+                             ucet: historieUcetPrihlaseny() })
     : { nabidnout: !!z, smazat: false };
 
   if (rozhodnuti.smazat) {
@@ -356,6 +361,47 @@ function historieZapomen(soubor, cislo) {
   }
   if (jeho) { HIST.nabidka = null; historieZalohaHotovo(); historieListaPrekresli(); }
   else historieTlacitka();
+}
+
+/* ---------- záloha a kroky patří účtu (#913 PRIH1, 16. 12. 2026) ----------
+ * Přihlášený účet (e-mail malými písmeny), '' = nikdo. */
+function historieUcetPrihlaseny() {
+  try {
+    const ja = (typeof ONLINE_STAV !== 'undefined' && ONLINE_STAV) ? ONLINE_STAV.ja : null;
+    return ja && ja.email ? String(ja.email).trim().toLowerCase() : '';
+  } catch (e) { return ''; }
+}
+/* Komu záloha patří: přihlášenému, jinak účtu, který v okně pracoval naposledy
+ * (relace vypršela a doběhl odložený zápis). Bez přihlášení v okně nikdy = ''. */
+function historieUcet() {
+  const u = historieUcetPrihlaseny();
+  if (u) return u;
+  try { return (typeof ONLINE_STAV !== 'undefined' && ONLINE_STAV && ONLINE_STAV.predchoziUcet) || ''; } catch (e) { return ''; }
+}
+/* Okno přechází na jiný účet (nebo se odhlašuje): kroky Zpět/Znovu patřily
+ * předchozímu a zahodí se. Záloha v prohlížeči se smaže, když se přihlašuje
+ * `novy` a záloha mu nepatří (bez značky účtu = předchozího `predchozi`);
+ * při odhlášení (`novy` prázdný) zůstane a jen se přestane nabízet. */
+function historieZapomenUcet(predchozi, novy) {
+  if (HIST.autoTimer) { clearTimeout(HIST.autoTimer); HIST.autoTimer = null; }
+  HIST.zpet.length = 0; HIST.znovu.length = 0;   // kroky patřily předchozímu účtu
+  try { HIST.posledni = JSON.stringify(ZAK); } catch (e) { HIST.posledni = null; }
+  const n = String(novy || '').trim().toLowerCase();
+  const z = historieZalohaCti();
+  if (n && z) {
+    const komu = String(z.ucet || predchozi || '').trim().toLowerCase();
+    if (komu && komu !== n) { Uloziste.smaz(HIST_KLIC); Uloziste.smaz(HIST_ODLOZENO_KLIC); }
+  }
+  HIST.autoStav = '';
+  HIST.nabidka = null;
+  historieListaPrekresli();
+  historieTlacitka();
+}
+/* Po přihlášení: záloha označená účtem čekala na přihlášení (bez něj se
+ * nenabízí) — teď se rozhodne znovu. Záloha bez značky se tu neřeší. */
+function historieZalohaPoPrihlaseni() {
+  const z = historieZalohaCti();
+  if (z && z.ucet) historieNabidniObnovu();
 }
 
 /* ---------- vrstva 3: varování před odchodem ---------- */

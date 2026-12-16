@@ -266,6 +266,16 @@ function uloZalohaRozhodni(zaznam, ctx) {
   if (!z || !z.zakazka)
     return { nabidnout: false, smazat: !!z, duvod: 'prázdná záloha' };
 
+  /* #913 PRIH1 (16. 12. 2026): záloha patří účtu, pod kterým vznikla
+   * (`z.ucet`). Jinému přihlášenému se nenabídne a smaže se; bez přihlášení
+   * čeká (nabídne se, až se její účet přihlásí). Záloha bez značky — z doby
+   * před #913 nebo z práce bez přihlášení — se řídí pravidly níž. */
+  const zUcet = String(z.ucet || '').trim().toLowerCase();
+  const ctxUcet = String(c.ucet || '').trim().toLowerCase();
+  if (zUcet && zUcet !== ctxUcet)
+    return ctxUcet ? { nabidnout: false, smazat: true, duvod: 'záloha jiného účtu' }
+      : { nabidnout: false, smazat: false, duvod: 'záloha čeká na přihlášení svého účtu' };
+
   /* Bez čísla nabídky i bez názvu akce se v liště nedá napsat, CO se má
    * obnovit („bez názvu“) – a od zadání ze 4. 8. 2026 se každá zakázka
    * zakládá vyplněnou hlavičkou. Takový záznam je zbytek starého provozu. */
