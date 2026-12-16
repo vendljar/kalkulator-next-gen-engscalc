@@ -2873,6 +2873,14 @@ function prepniTab(t) {
   /* Interní poznámky (IK): výška pole podle obsahu jde změřit jen na viditelné stránce. */
   if (typeof poznamkyPoleVyskaVse === 'function') poznamkyPoleVyskaVse();
 }
+/* #915 ZL3: po načtení zakázky (kdy 'nacist') nebo Pokračovat v rozpracované
+ * (kdy 'pokracovat') přepnout na její kalkulaci — pravidlo zakazkaTabPoOtevreni
+ * (zakazka.js). Skrytá záložka PROJ spadne v prepniTab na Kalkulaci OCK. */
+function zakPrepniNaKalkulaci(kdy) {
+  if (typeof zakazkaTabPoOtevreni !== 'function' || typeof ZAK === 'undefined') return;
+  const t = zakazkaTabPoOtevreni(ZAK, TAB, kdy);
+  if (t !== TAB) prepniTab(t);
+}
 /* promítne viditelnost záložek (Nastavení) do navigace */
 function aplikujViditelnostTabu() {
   TABY.forEach(x => {
@@ -2993,6 +3001,7 @@ function nactiZakazku(ev) {
       // ukázat celá, ne přes zúžení nastavené nad tou předchozí.
       if (typeof seznamReset === 'function') seznamReset();
       render();
+      zakPrepniNaKalkulaci('nacist');   // #915 ZL3
       if (typeof historieOznacUlozeno === 'function') historieOznacUlozeno();
       /* Stav dealu Pipedrive i u zakázky ze souboru (P2, 23. 10. 2026). */
       if (typeof pdStavObnovZak === 'function') pdStavObnovZak();
