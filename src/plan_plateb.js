@@ -403,7 +403,17 @@ function planPopisPredvolby(plan, firemni, ceny) {
   const pv = planPredvolba(plan, firemni);
   let t = PLAN_PROJ_PREDVOLBY_NAZVY[pv];
   if (pv === 'zaloha') { const z = planZalohaEf(plan, firemni); t = z ? 'Záloha ' + z + ' % + zbytek po předání' : 'Bez zálohy — 100 % po předání'; }
-  return t + (planUpraveno(plan, firemni, ceny) ? ' (upraveno)' : '');
+  if (!planUpraveno(plan, firemni, ceny)) return t;
+  /* #921 SOD6 (podnět D. Sikory 10. 12. 2026): u upraveného plánu název
+   * předvolby neříká, kolik se skutečně platí po podpisu — krycí list
+   * hlásil „Záloha 70 % … (upraveno)“ a smlouva nesla Platbu 1 = 50 %.
+   * S cenami se proto doplní skutečný podíl platby po podpisu z dopočtu
+   * (tatáž čísla, která dostane smlouva, i s ručním přepisem částky). */
+  const c = ceny ? planPlatebDopocet(ceny, plan, firemni) : null;
+  if (!c || !(c.cena > 0)) return t + ' (upraveno)';
+  const podpis = c.platby.filter(x => x.klic === 'podpis').reduce((a, x) => a + (+x.castka || 0), 0);
+  const pct = Math.round(podpis / c.cena * 1000) / 10;
+  return t + (podpis > 0 ? ' (upraveno: po podpisu ' + planPct(pct) + ' ceny)' : ' (upraveno: bez platby po podpisu)');
 }
 /* „50 % po podpisu smlouvy / objednávky · 50 % po zhotovení výstupů …" */
 function planRadekText(r) { return planPct(r.p) + ' ' + (r.t || '(milník chybí)'); }
