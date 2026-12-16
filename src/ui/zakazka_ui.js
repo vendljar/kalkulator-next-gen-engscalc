@@ -722,7 +722,7 @@ function pz1PopisBlok(po, v) {
     .map(t => `<div class="warn pz1-varovani" role="alert" style="margin-top:6px">⚠ ${esc(t)} Text se sám nepřepíše.</div>`).join('');
   return `<div class="pz1-popis" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px">
       <div class="note" style="font-weight:600;margin:0">Popis záměru (úvodní text nabídky OCK):</div>${stitek}</div>
-    <textarea class="pz1-text" rows="${radku}" style="width:100%"${zmr}
+    <textarea class="pz1-text" rows="${radku}" style="width:100%;font-family:inherit;line-height:1.45"${zmr}
       onchange="pz1PopisUloz(this.value)">${esc(po.textCz)}</textarea>
     ${tlacitka}${varovani}`;
 }
