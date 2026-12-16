@@ -99,7 +99,7 @@ const NAST = {
   tabViditelnost: { kalk: true, detail: true, spec: true, specdata: true, kryci: true, proj: true, detailproj: true, kryciproj: true, cenik: true, cenikproj: true, zakazka: true, schvalovani: true },
   zobrazitNaklady: true,       // sloupce Náklad/Přirážka v tabulce kalkulace (jen admin)
   kpiViditelne: { naklad: false, hrubyZisk: false, sleva: false, marze: false }, // KPI v hlavičce viditelné i běžnému uživateli
-  panel: 'obecne',             // aktivní vnitřní záložka Nastavení: obecne | uzivatele | slevy
+  panel: 'prehled',            // aktivní stránka Nastavení (id z NAST_PANELY)
   /* Matice „co která role vidí" (#136). Seznam prvků i pravidla jsou v
    * src/zobrazeni.js; tady leží jen zvolené hodnoty. Výchozí matice se rovná
    * dnešnímu chování, takže dokud ji administrátor neotevře, nikdo nepozná,
