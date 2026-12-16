@@ -2901,7 +2901,9 @@ Rozhodnutí J. V. 3. 12. 2026 po revizi #850 (Fable 2 N1–N3), `podklady/ROZHOD
   Poznámky při uložení deal nečtou: server drží poslední známý název dealu `zak.pdDealNazev` (píše ho jen server
   — webhook, navázání v `pd_vazba`, uložení se změnou dealu, ověření odkazem u poznámky; z prohlížeče se bere
   uložená verze, `pdDealNazevDrz`) a před zápisem poznámky ověří pravidlo (`pdParTestPoznamka`); název neznámý →
-  ostrá kalkulace na ostrém webu jako dřív, kalkulace `TEST-…` a testovací web nezapíšou. Testy
+  ostrá kalkulace na ostrém webu jako dřív, kalkulace `TEST-…` a testovací web nezapíšou. **#907 (J. V. 16. 12. 2026):**
+  `pdDealNazev` je jen pro server — GET `/api/zakazky?soubor=` ho vyjme (`pdDealNazevSkryj`), jinak by autor
+  nové zakázky s cizím číslem dealu přečetl jeho název; test `netlify/test_907_deal_nazev.mjs`, mutace [907]. Testy
   `netlify/test_klp_pd_prodej.mjs` (6), `netlify/test_vz_organizace.mjs`, `netlify/test_vsd_pd_poznamka.mjs` (13).
   Výpis existujících křížení (jen čtení): `nastroje/vypis_krizeni_test.mjs`, test `netlify/test_klp3_vypis_krizeni.mjs`.
   **Co nehlídá:** kalkulaci bez dealu (číslo TEST- i ostré se ukládá volně); zobrazení kalkulací TEST v přehledech
@@ -3157,3 +3159,9 @@ i autor“ — **schváleno J. V. 7. 12. 2026: autor ZAKÁZKY** (pole `zak.autor
   dokumentace v1 a simulátoru — **ověřit na testu** nad dealem TEST; změna `person_id` může spustit automatizace
   účtu (proto jen osoba s e-mailem i telefonem — „Povinný kontakt v5“). Testy `netlify/test_885_kontakty.mjs`,
   `src/test_885_kontakty_ui.js`; mutace [885].
+  **#908 (rozhodnutí J. V. 16. 12. 2026, audit v16.12.2):** osoba nalezená podle e-mailu u JINÉ organizace nebo
+  BEZ organizace (`PD_KO_CIZI`, příznak `cizi` v náhledu) se do dealu nepřidá jako účastník, nedoplní do pole
+  kontaktu ani nenastaví jako hlavní osoba, dokud ji obchodník u řádku výslovně nezvolí (zaškrtnutí „přesto použít
+  tuto osobu pro deal“ → `volby.cizi`; hlavní osoba / přepis pole u takové osoby bez volby 409 `volby`, volba
+  u jiného řádku 409). Bez volby ji zápis vynechá (`pdKoZapisDeal`); sama osoba se nikdy nemění. Taková osoba
+  sama kartu po odeslání nenabízí (jen `volitelne`). Mutace [908].
