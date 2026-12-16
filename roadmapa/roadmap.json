@@ -1297,15 +1297,16 @@
     {
       "id": "222",
       "nazev": "Nálezy čekající na rozhodnutí J. V.: V8, N1, N5, V9, V10, V11, V13, V17, V24",
-      "stav": "blokovano",
-      "cekaNa": "J. V.: rozhodnutí J. V. — sloupec „Rozhodnutí J. V.“ na listu Nálezy (sešit VYHODNOCENI_TESTU_KALKULACE); testem se do té doby jen potvrzuje, že se chování nezměnilo",
+      "stav": "hotovo",
       "otazka": "Které z devíti nálezů jsou vady aplikace k opravě, a které chyby předlohy či vědomá rozhodnutí?",
       "proc": "Devět nálezů z testů 2.–8. 9. 2026 je ve stavu K ROZHODNUTÍ. Dokud není rozhodnuto, nemá smysl je plánovat do dávky — každý může skončit „aplikace je správně“ i „opravit“.",
       "dulezitost": "stredni",
       "slozitost": "S",
       "detail": "V8 výška prosklené části s prohlubní (+[řádově desetitisíce Kč] Kubelíkova) · N1 zástupné ceny katalogových příplatků · N5 výchozí hodiny PROJ · V9 lakování v Modelu 2 (lemování, podesty) · V10 dvojí vnitřní lešení v předloze · V11 sklo SKN 176 jen pro exteriér · V13 materiál zasklívacích lišt v předloze 0 · V17 tmelení včetně světlíků · V24 háky na mytí jen pro exteriér (společně s V11/V15/V18: ext-only položky u interiérové šachty).",
       "vlna": "E",
-      "typ": "otazka"
+      "typ": "otazka",
+      "pozn": "Rozhodnuto J. V. 16. 12. 2026 (karta, vše podle doporučení): všech 9 nálezů uzavřeno — aplikace správně / chyba předlohy / V8 hotovo (#387). Cena beze změny. Detail ROZHODNUTI_LOG 16. 12.",
+      "verze": "v16.12.2"
     },
     {
       "id": "260",
@@ -6505,19 +6506,20 @@
     {
       "id": "627",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "otazka",
       "dulezitost": "stredni",
       "slozitost": "S",
       "zavisi": [],
       "nazev": "DP #573 termín DPZ a dotazy obchodu D1–D8, T1",
-      "cekaNa": "J. V.: rozhodnout (obsah v artefaktu dotazů)",
       "alias": [
         "DP-D1–D8",
         "DP-T1"
       ],
       "otazka": "Termín DPZ a dotazy obchodu D1–D8, T1.",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
+      "pozn": "Uzavřeno J. V. 16. 12. 2026 (karta): vše zodpovězeno a zpracováno (zápis kokpitu 3. 12.: D3, D8, D1–D7, T1, #573).",
+      "verze": "v16.12.2"
     },
     {
       "id": "628",
@@ -6606,18 +6608,19 @@
     {
       "id": "633",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "otazka",
       "dulezitost": "stredni",
       "slozitost": "S",
       "zavisi": [],
       "nazev": "Nástupiště A ↔ C u zrcadlové šachty — opravit?",
-      "cekaNa": "J. V.: pokyn (bez něj se neopravuje, fuzz hlásí jen INFO)",
       "alias": [
         "N46"
       ],
       "otazka": "Opravit záměnu nástupiště A ↔ C u zrcadlové šachty?",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z CLAUDE.md (oddíl Testy)."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z CLAUDE.md (oddíl Testy).",
+      "pozn": "Rozhodnuto J. V. 16. 12. 2026 (karta): neopravovat — rozdíl ceny u exteriéru je správný (plechy čelního rámu, sklo čelní stěny); interiér shodně. Fuzz dál jen INFO.",
+      "verze": "v16.12.2"
     },
     {
       "id": "634",

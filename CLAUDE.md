@@ -181,5 +181,5 @@ Cloudové sezení může spadnout a s ním zmizí vše, co není na GitHubu. Pro
   **Po restartu kontejneru** nejdřív `git status`: změněný soubor v `src/`
   nebo `netlify/` bez běžícího mutačního procesu je zbytek mutace →
   `git checkout -- <soubor>`.
-- N46 (nástupiště A ↔ C u zrcadlové šachty) se neopravuje bez pokynu J. V. —
-  fuzz `src/test_fuzz_invarianty.js` rozdíl jen hlásí jako INFO.
+- N46 (nástupiště A ↔ C u zrcadlové šachty) se neopravuje — rozdíl ceny u exteriéru je správný
+  (J. V. 16. 12. 2026, #633); fuzz `src/test_fuzz_invarianty.js` rozdíl jen hlásí jako INFO.
