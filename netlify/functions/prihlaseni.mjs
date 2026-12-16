@@ -99,4 +99,15 @@ export default async (req) => {
       + 'několik minut znovu, nebo se ozvěte správci.' }, 429);
   return json({ ok: false, chyba: 'Nesprávný e-mail nebo heslo.' }, 401);
 };
-export const config = { path: '/api/prihlaseni' };
+/* BRZDA NA OKRAJI NETLIFY (#172, J. V. 16. 12. 2026). Druhá vrstva nad
+ * serverovou brzdou (B4, B75, B233): ta chrání účty a počítá v úložišti,
+ * tahle odmítne nápor dřív, než se funkce vůbec spustí — nezaměstná scrypt
+ * ani úložiště a platí napříč instancemi (zbytek B233). Pravidla v
+ * administraci Netlify má jen Enterprise; pravidlo v kódu platí na všech
+ * plánech. 20 požadavků za 60 s z jedné adresy (na doménu) je pro kancelář
+ * se sdílenou adresou dost, vlna stovek souběžných pokusů dostane 429 od
+ * Netlify (bez JSON — klient ukáže „server odpověděl 429“).
+ * Objekt je doslovně v `config`: Netlify ho čte staticky ze zdrojáku při
+ * sestavení, odkaz na jinou konstantu by nevyhodnotil. */
+export const config = { path: '/api/prihlaseni',
+  rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

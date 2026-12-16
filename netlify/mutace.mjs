@@ -3564,6 +3564,25 @@ const MUTACE = [
     nahrad: '  const pustit = !!ucet && sedi;',
     proc: 'vypnutí účtu by nic neznamenalo' },
 
+  /* ---------- brzda na okraji Netlify (#172, 16. 12. 2026) ---------- */
+  { nazev: '[#172] přihlášení bez rateLimit na okraji', soubor: 'functions/prihlaseni.mjs',
+    hledej: "export const config = { path: '/api/prihlaseni',\n  rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ['ip', 'domain'] } };",
+    nahrad: "export const config = { path: '/api/prihlaseni' };",
+    proc: 'nápor na přihlášení by spouštěl funkci (scrypt, úložiště) bez brzdy napříč instancemi',
+    sady: ['test_prihlaseni.mjs'] },
+
+  { nazev: '[#172] rateLimit nad oknem Netlify (180 s)', soubor: 'functions/prihlaseni.mjs',
+    hledej: "rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ['ip', 'domain'] } };",
+    nahrad: "rateLimit: { windowLimit: 20, windowSize: 600, aggregateBy: ['ip', 'domain'] } };",
+    proc: 'Netlify okno nad 180 s nepřijme — pravidlo by při sestavení neprošlo',
+    sady: ['test_prihlaseni.mjs'] },
+
+  { nazev: '[#172] rateLimit pro všechny adresy dohromady', soubor: 'functions/prihlaseni.mjs',
+    hledej: "aggregateBy: ['ip', 'domain'] } };",
+    nahrad: "aggregateBy: ['domain'] } };",
+    proc: 'jeden útočník by vyčerpal limit celé kanceláři (a bez Enterprise to Netlify ani nepřijme)',
+    sady: ['test_prihlaseni.mjs'] },
+
   /* ---------- brzda proti hádání hesel a čas odpovědi (#92, #93) ---------- */
   { nazev: 'brzda pustí neomezený počet pokusů', soubor: 'functions/prihlaseni.mjs',
     hledej: '  if (pokusy.email.n > POKUSY_MAX)\n    return json({ ok: false, chyba: \'Příliš mnoho neúspěšných pokusů. Zkuste to za \'',

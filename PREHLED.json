@@ -7,11 +7,11 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "05f64408",
-  "verze": "v16.12.3",
+  "sha": "4a9d81b2",
+  "verze": "v16.12.4",
   "datum": "16. 12. 2026"
  },
- "test_navic_commitu": 34,
+ "test_navic_commitu": 44,
  "v_testu_ne_v_main": [
   {
    "id": "902",
@@ -21,9 +21,98 @@
     "PZ1"
    ],
    "verze": "v16.12.3"
+  },
+  {
+   "id": "884",
+   "typ": "ukol",
+   "nazev": "Porovnání sestavení nevidí popisek úvodní fotky (#863) ve Wordu nabídky OCK/PROJ ani v online náhledu Wordu",
+   "verze": "v16.12.4"
+  },
+  {
+   "id": "883",
+   "typ": "nalez",
+   "nazev": "Správce nevidí varování „Platný ceník se zatím nenačetl“ — lištu přepíše hláška o záloze na Disk",
+   "alias": [
+    "K878-I1"
+   ],
+   "verze": "v16.12.4"
   }
  ],
- "vady_ceny": [],
+ "vady_ceny": [
+  {
+   "id": "614",
+   "typ": "nalez",
+   "nazev": "Vada ceny v main: po přepnutí typu šachty se čelní sklo přejmenuje a zůstane vyřazené (opraveno v testu v12.11.1)",
+   "alias": [
+    "K40-N1"
+   ],
+   "verze": "v12.11.1",
+   "kolo": "40",
+   "stav": "oprava ve verzi v12.11.1, v testu ještě ne",
+   "cekaNa": "—"
+  },
+  {
+   "id": "670",
+   "typ": "nalez",
+   "nazev": "K50-N1: statika opláštění u zahraniční řady ceníku počítána českou sazbou (od v19.11.1)",
+   "alias": [
+    "K50-N1"
+   ],
+   "verze": "v19.11.3",
+   "kolo": "50",
+   "stav": "oprava ve verzi v19.11.3, v testu ještě ne",
+   "cekaNa": "—"
+  },
+  {
+   "id": "696",
+   "typ": "nalez",
+   "nazev": "B231: příznak strany zakázky (jenProj/jenOck) po zámku a Prodáno zmrazený",
+   "alias": [
+    "B231",
+    "AZ-1"
+   ],
+   "verze": "v22.11.3",
+   "kolo": "50",
+   "stav": "oprava ve verzi v22.11.3, v testu ještě ne",
+   "cekaNa": "—"
+  },
+  {
+   "id": "733",
+   "typ": "nalez",
+   "nazev": "Kalkulace založená webhookem Pipedrive má marži 0 % a ceny dle nabídky 0",
+   "alias": [
+    "K53-N2"
+   ],
+   "verze": "v23.11.5",
+   "kolo": "53",
+   "stav": "oprava ve verzi v23.11.5, v testu ještě ne",
+   "cekaNa": "—"
+  },
+  {
+   "id": "775",
+   "typ": "nalez",
+   "nazev": "Nová kalkulace: šachta bez opláštění bez plastových kotev, cestovného a čištění",
+   "alias": [
+    "K58-I2"
+   ],
+   "verze": "v25.11.3",
+   "kolo": "58",
+   "stav": "oprava ve verzi v25.11.3, v testu ještě ne",
+   "cekaNa": "—"
+  },
+  {
+   "id": "838",
+   "typ": "nalez",
+   "nazev": "Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí)",
+   "alias": [
+    "S2"
+   ],
+   "verze": "v30.11.6",
+   "kolo": "70",
+   "stav": "oprava ve verzi v30.11.6, v testu ještě ne",
+   "cekaNa": "—"
+  }
+ ],
  "ceka_na_jv": [
   {
    "id": "16",
@@ -101,7 +190,7 @@
  "nehotove_podle_kdo": {
   "J. V.": 25,
   "kolega": 4,
-  "koordinace": 8
+  "koordinace": 6
  },
- "nehotovych": 37
+ "nehotovych": 35
 }
