@@ -11458,6 +11458,24 @@
       "pozn": "U CN OCK i PROJ zůstává jen varování, když otevřená varianta není řídící. Hlášení o zámku krycího listu zůstává (volba J. V. na kartě 16. 12.). Návrh a přehled rozdílů OCK × PROJ: projektové soubory k900/NAVRH_901_*. Větev claude/project-thread-yvssir. v16.12.2 v integraci a test; do main s ostatními."
     },
     {
+      "id": "902",
+      "alias": [
+        "PZ1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Úvodní text nabídky OCK (MONTOVANÉ…, Opláštění šachty…, Nabídka se skládá…) předvyplněný v poli Popis záměru, upravitelný obchodníkem",
+      "proc": "J. V. 9. 12. 2026 (2 snímky): tři odstavce pod Popisem záměru má obchodník vidět a smět upravit přímo v poli. Karty J. V. 16. 12.: OCK vlastní pole (PROJ beze změny), po ruční úpravě a změně opláštění jen upozornit, modré věty jako dnes.",
+      "kde": "src/nabidka.js (nabidkaPopisOck), src/docxgen.js (docxPopisOck), src/kryci.js (zmrazení), src/podminky.js (značka pz1Tisk), src/nahled_word.js, src/ui/zakazka_ui.js, src/dokumenty.js",
+      "testy": "src/test_902_pz1_popis.js (35; před úpravou FAIL)",
+      "pozn": "Ruční text v data.kryci.hodnoty.popisZameruOck, neupravený se skládá živě a při zamčení zmrazí. Neupravené pole = týž Word CZ/EN/DE/FR (ověřeno i na skutečné šabloně CN v20). Odeslaná před PZ1 se dotiskne postaru. Vedlejší zjištění: ZAK.popisZameru zámek nezmrazuje (u OCK tím vyřešeno, PROJ dál). Návrh k902/NAVRH_902_popis_zameru.png. Revize poradcem SLOUČIT (podklady/revize/REVIZE_902_PZ1_POPIS_ZAMERU_2026-12-16.md), N1–N3 zapracované (N1: vazba prvního odstavce na Popis záměru PROJ ponechána, štítek to říká). Větev claude/project-thread-sy0eb0. v16.12.3 v integraci a test (karta J. V. 16. 12. „Ano, po revizi poradcem“); do main s ostatními.",
+      "verze": "v16.12.3"
+    },
+    {
       "id": "906",
       "alias": [
         "KOD1"

@@ -69,6 +69,7 @@ async function dokumentVygeneruj(typ, templateArrayBuffer, zak, varianta, jekly,
       sachty: data.sachtyWord || null,                       // VS-E4 #570: smyčka šachet šablony CN v17 (null = jedna šachta)
       odstavceTextPryc: data.odstavceTextPryc || null,       // PD2 #771 V1, V2: popisek bez hodnoty (nadpis fotky, „Tel:“)
       odstavceTextNahrad: data.odstavceTextNahrad || null,   // RYCHLÁ #863: popisek úvodní fotky místo nadpisu nad ní
+      popisOck: data.popisOck ? { odstavce: data.popisOck.odstavce, sablona: data.popisOck.sablona || {} } : null,   // #902 PZ1: Popis záměru OCK z pole
       nevyplnene: Array.isArray(data.nevyplnene) ? data.nevyplnene : null, nevyplneneVDokumentu });
   if (Array.isArray(data.nevyplnene)) data.nevyplneneVDokumentu = nevyplneneVDokumentu;
   return { blob, nazevSouboru: data.nazevSouboru, data };

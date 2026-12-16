@@ -7,17 +7,16 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 
 | prostředí | verze |
 |---|---|
-| ostrý web (`main`) | **v9.12.12** (`029d7df4`, 9. 12. 2026) |
-| testovací web (`test`) | **v16.12.1** (`8fb8a00b`, 16. 12. 2026) |
+| ostrý web (`main`) | **v16.12.2** (`e6ac10c6`, 16. 12. 2026) |
+| testovací web (`test`) | **v16.12.3** (`05f64408`, 16. 12. 2026) |
 
-Test je proti main napřed o 24 commitů.
+Test je proti main napřed o 34 commitů.
 
 ## V testu, ještě ne v main
 
 | # | typ | co | verze |
 |---|---|---|---|
-| #899 (dřív UIX1) | úkol | UIX: sekce Práce a režie na dva řádky — bez popisu Engineering, jedna REZERVA pro základ i příplatky | v16.12.1 |
-| #885 (dřív KO885) | úkol | Změněnou kontaktní osobu zákazníka dealu (např. Schindler) přidat z kalkulátoru do Pipedrive — náhled a potvrzení | v9.12.13 |
+| #902 (dřív PZ1) | úkol | Úvodní text nabídky OCK (MONTOVANÉ…, Opláštění šachty…, Nabídka se skládá…) předvyplněný v poli Popis záměru, upravitelný obchodníkem | v16.12.3 |
 
 ## Otevřené vady s dopadem na cenu
 
@@ -32,18 +31,15 @@ Test je proti main napřed o 24 commitů.
 | #28 | úkol | Napojit kalkulačku přes MCP na Claude | zadání a priorita (MCP napojení zatím nezařazeno do dávky) |
 | #113 | úkol | CRM-14 — Výběr zakázky z Pipedrive v hlavičce kalkulace | API token a doména v proměnných Netlify (odsunuto 10. 8. 2026) |
 | #117 | úkol | CRM-18 — Souběžný zápis a synchronizace změn z CRM | rozhodnutí o nedopsaných polích v CRM (odsunuto 10. 8. 2026) |
-| #172 | úkol | Dokončení auditu mimo cloud: zámek závislostí, etag, brzda v Netlify | lokální `npm install --package-lock-only` a pár kliknutí v administraci Netlify |
-| #222 | otázka | Nálezy čekající na rozhodnutí J. V.: V8, N1, N5, V9, V10, V11, V13, V17, V24 | rozhodnutí J. V. — sloupec „Rozhodnutí J. V.“ na listu Nálezy (sešit VYHODNOCENI_TESTU_KALKULACE); testem se do té doby jen potvrzuje, že se chování nezměnilo |
+| #172 | úkol | Dokončení auditu mimo cloud: zámek závislostí, etag, brzda v Netlify | sloučit brzdu v kódu (rateLimit /api/prihlaseni) do integrace a test |
 | #625 (dřív K44-I1, B7, B0.8) | úkol | Sazby skladebných můstků v ceníku testu, pak samostatné kolo na můstky | sazby doplní v testu (odložit s datem; sekce Můstky je prázdná, cena se nekazí) |
-| #627 (dřív DP-D1–D8, DP-T1) | otázka | DP #573 termín DPZ a dotazy obchodu D1–D8, T1 | rozhodnout (obsah v artefaktu dotazů) |
 | #629 | rozhodnutí | Jmenovat kolegu s rolí administrátora (jen test) | jmenuje v druhé polovině týdne 7.–11. 12. 2026 (J. V. 2. 12.) |
-| #630 | úkol | Nahrát skill testovaci-procedura-kng podle osnovy; zkrátit skill kalkulator-next-gen do 25 kB | nahrát skilly (mimo repo) |
-| #633 (dřív N46) | otázka | Nástupiště A ↔ C u zrcadlové šachty — opravit? | pokyn (bez něj se neopravuje, fuzz hlásí jen INFO) |
-| #643 | úkol | Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6) | nahrát upravený skill (mimo repo) |
-| #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2); den spuštění: C3–C4, C5 zrušit nebo nahradit podmínku 432 v automatizaci „Vygenerovat nabídku“, C6–C9 (kouřová… |
+| #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | den spuštění podle PIPEDRIVE_SPUSTENI.md část D (C3 proměnné Netlify, C7 deploy, C4/C5 dvě automatizace podle TEST v názvu — rozhodnuto 16. 12.); pak C6 a C8 k… |
+| #910 | nález | Node 22.23.2 v netlify.toml bez tří bezpečnostních vydání (22.23.4, 22.23.5, 22.24.0); @netlify/blobs 8.2.0 (řada 11.x) | pokyn k dávce s novou verzí Node (mění nasazení) |
+| #912 | úkol | Povýšit @netlify/blobs (8.2.0 → 10.x) a počítadla pokusů a rejstřík psát podmíněným zápisem (etag) | kdy zařadit (odloženo 16. 12. 2026) |
 
 K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 36: J. V. 28, kolega 4, koordinace 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 37: J. V. 25, kolega 4, koordinace 8. Výpis: `python3 roadmapa/roadmapa.py --zive`.

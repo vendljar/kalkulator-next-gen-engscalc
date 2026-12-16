@@ -785,7 +785,22 @@ function nabidkaData(zak, varianta, jekly, lang, sablona, moznosti) {
     ...rucniWord.filter(nabidkaRucniZaMustky),
     ...nabidkaRucniCenaKlon(placeholders, P, rozpisRucni, kc),
   ];
+  /* #902 PZ1: Popis záměru OCK z pole varianty (jen neodeslaná a odeslaná po PZ1). */
+  const popisOck = nabidkaPz1Tisk(varianta) ? (() => {
+    const oplCz = nabidkaPopisOckOplVetaCz(TSv, r, Zv, Cv);
+    const vychoziCz = [nabidkaPopisZameru(zak, Zv), PZ1_NASE, oplCz, PZ1_SKLADBA];
+    const vychoziL = [placeholders.POPIS_ZAMERU_OCK, P(PZ1_NASE), placeholders.OPLASTENI_VETA, P(PZ1_SKLADBA)];
+    const i = vychoziCz.map((t, k) => pz1Norm(t) ? k : -1).filter(k => k >= 0);
+    const stav = (L !== 'cz' && typeof trStav === 'function') ? (t => trStav(t, L)) : null;
+    const po = nabidkaPopisOck(varianta, { L, P, stav, oplCz, vychoziCz: i.map(k => vychoziCz[k]), vychoziL: i.map(k => vychoziL[k]) });
+    /* pevné odstavce šablony, které Word vynechá (česky i přeložené — šablona se překládá před vyplněním) */
+    const varianty = t => [t, P(t), (L !== 'cz' && typeof tr === 'function') ? tr(t, L) : t].filter((x, k, a) => a.indexOf(x) === k);
+    po.sablona = { nase: varianty(PZ1_NASE), skladba: varianty(PZ1_SKLADBA) };
+    return po;
+  })() : null;
   return { placeholders, priplatky: priplatkyList, jazyk: L, platbyOck, tsRadkyNavic, tsExtra, mena,
+           /* #902 PZ1: odstavce Popisu záměru OCK (Word: docxPopisOck, online tisk, náhled) */
+           ...(popisOck ? { popisOck } : {}),
            /* RP: ruční položky pro online náhled (jen když nějaké jsou) */
            ...((rucniTsRadky.length || rozpisRucni) ? { rucni: { tsRadky: rucniTsRadky,
              ceny: rozpisRucni ? rozpisRucni.radky.map(x => ({ nazev: x.nazev, cena: kc(x.cena) })) : [] } } : {}),
@@ -979,6 +994,119 @@ function nabidkaPopisZameru(zak, Z, P) {
   const pruchozi = z.pruchoziSachta
     ? ' ' + tr_('Šachta je průchozí – nástupiště jsou na čelní i zadní straně.') : '';
   return tr_(veta) + pruchozi;
+}
+
+/* ===== #902 PZ1: POPIS ZÁMĚRU NABÍDKY OCK V JEDNOM POLI (J. V. 9. a 16. 12. 2026) =====
+ * Úvodní odstavce nabídky OCK pod nadpisem „Popis záměru“ — dřív záměr investora
+ * (POPIS_ZAMERU_OCK) + dva pevné odstavce šablony CN v20 + věta o opláštění ze
+ * specifikace (OPLASTENI_VETA) — jsou nově jedno pole varianty, předvyplněné
+ * všemi čtyřmi odstavci a upravitelné obchodníkem (karty J. V. 16. 12.):
+ *   – OCK má vlastní pole (ruční text v data.kryci.hodnoty.popisZameruOck);
+ *     nabídka PROJ dál tiskne ZAK.popisZameru;
+ *   – neupravený text se skládá živě (věta o opláštění sleduje specifikaci,
+ *     cizí jazyk = překlad slovníkem); ručně upravený se nepřepíše, změnu
+ *     opláštění jen ohlásí upozornění;
+ *   – odstavce „Naše nabídka obsahuje…“ a „Opláštění šachty: …“ zůstávají
+ *     v tisku modré a podtržené jako dnes (i po ruční úpravě).
+ * Při prvním zamčení se text zmrazí (kryciZmrazPodminky → data.kryci.zmrazenoPopisOck). Nabídka
+ * odeslaná před PZ1 (snímek podmínek bez značky pz1Tisk) se dotiskne postaru. */
+const PZ1_POPIS_ID = 'popisZameruOck';
+const PZ1_NASE = 'Naše nabídka obsahuje výrobu, dodání a stavbu MONTOVANÉ ocelové konstrukce výtahové šachty včetně jejího opláštění. Specifikace provedení nabízené šachty je v technické části této nabídky.';
+const PZ1_SKLADBA = 'Nabídka se skládá z Technické a Obchodní části. Objednatelem odsouhlasená Technická část bude použita jako příloha smlouvy o dílo nebo závazné objednávky.';
+const PZ1_OPL_UVOD = { cz: 'Opláštění šachty', en: 'Shaft cladding', de: 'Schachtverkleidung', fr: 'Bardage de la gaine' };
+const PZ1_MODRY_RE = /^(Naše nabídka obsahuje|Opláštění šachty\s*:)/i;
+function pz1Norm(t) { return String(t == null ? '' : t).replace(/[  \t]/g, ' ').replace(/\s+/g, ' ').trim(); }
+/* Tiskne varianta Popis záměru OCK z pole (PZ1)? Neodeslaná ano; odeslaná jen se
+ * značkou pz1Tisk ve snímku podmínek (podminkySnimek). */
+function nabidkaPz1Tisk(varianta) {
+  if (!(varianta && varianta.zamek && varianta.zamek.zamceno)) return true;
+  const sn = varianta.data && varianta.data.kryci && varianta.data.kryci.zmrazenoPodminky;
+  return !!(sn && sn.pz1Tisk === 1);
+}
+/* Text pole → odstavce (oddělené prázdným řádkem; jednoduchý konec řádku
+ * zůstává zalomením uvnitř odstavce). */
+function nabidkaPopisOckOdstavce(text) {
+  return String(text == null ? '' : text).replace(/\r/g, '').split(/\n[ \t ]*\n/)
+    .map(t => t.replace(/^\n+|\n+$/g, '').replace(/[ \t]+$/gm, '')).filter(t => pz1Norm(t) !== '');
+}
+/* Věta o opláštění česky — totéž, co OPLASTENI_VETA v nabidkaData (základ řádku
+ * MATERIÁL OPLÁŠTĚNÍ, bez ruční položky). */
+function nabidkaPopisOckOplVetaCz(TSv, r, Zv, Cv) {
+  const defs = (typeof TECHSPEC_DEF !== 'undefined') ? TECHSPEC_DEF : require('./techspec.js').TECHSPEC_DEF;
+  const tsH = (typeof tsHodnota === 'function') ? tsHodnota : require('./techspec.js').tsHodnota;
+  let p = null;
+  defs.forEach(s => s.pole.forEach(x => { if (x.id === 'materialOplasteni') p = x; }));
+  const m = p ? tsH(p, TSv, r, Zv, Cv, 'cz').text : ' -';
+  return nabidkaHodnotaChybi(m) ? '' : PZ1_OPL_UVOD.cz + ': ' + m + '.';
+}
+/* Výchozí odstavce (česky). `oplCz` = nabidkaPopisOckOplVetaCz. */
+function nabidkaPopisOckVychoziOdst(zak, Zv, oplCz) {
+  return [nabidkaPopisZameru(zak, Zv), PZ1_NASE, oplCz, PZ1_SKLADBA].filter(t => pz1Norm(t) !== '');
+}
+/* Výchozí text celé varianty (pro zmrazení a obrazovku). Chyba výpočtu → ''. */
+function nabidkaPopisOckVychoziVarianty(zak, varianta, jekly) {
+  try {
+    const d = varianta.data;
+    if (typeof vypocetZ !== 'function') return '';
+    const r = vypocetZ(varianta, jekly);   // odeslaná nabídka = otisk (zámek se neobchází)
+    return nabidkaPopisOckVychoziOdst(zak, d.ock.zadani, nabidkaPopisOckOplVetaCz(d.techspec, r, d.ock.zadani, d.cenik)).join('\n\n');
+  } catch (e) { return ''; }
+}
+/* Popis záměru OCK k tisku: { textCz, vychoziCz, rucne, odstavce: [{ text, modry }],
+ * varovani: [] }. `o` = { L, P, stav, vychoziCz: [...], vychoziL: [...], oplCz, oplL }
+ * (vychoziL = tytéž odstavce v jazyce dokumentu). */
+function nabidkaPopisOck(varianta, o) {
+  const kl = (varianta && varianta.data && varianta.data.kryci) || {};
+  const h = kl.hodnoty || {};
+  const zam = !!(varianta && varianta.zamek && varianta.zamek.zamceno);
+  const rucni = typeof h[PZ1_POPIS_ID] === 'string' ? h[PZ1_POPIS_ID] : '';
+  const zmr = zam && typeof kl.zmrazenoPopisOck === 'string' ? kl.zmrazenoPopisOck : '';
+  const vychoziCz = o.vychoziCz.join('\n\n');
+  const rucne = pz1Norm(rucni) !== '';
+  const textCz = rucne ? rucni : (pz1Norm(zmr) ? zmr : vychoziCz);
+  const L = o.L || 'cz';
+  const P = typeof o.P === 'function' ? o.P : (t => t);
+  const mapa = new Map();
+  o.vychoziCz.forEach((t, i) => { if (pz1Norm(t) && !mapa.has(pz1Norm(t))) mapa.set(pz1Norm(t), o.vychoziL[i]); });
+  let neprelozeno = false;
+  /* neupravený pevný odstavec šablony (sablona) — Word ho nechá i s formátováním šablony */
+  const sab = n => (n === pz1Norm(PZ1_NASE) ? { sablona: 'nase' } : (n === pz1Norm(PZ1_SKLADBA) ? { sablona: 'skladba' } : {}));
+  const odstavce = nabidkaPopisOckOdstavce(textCz).map(t => {
+    const n = pz1Norm(t);
+    const modry = PZ1_MODRY_RE.test(n);
+    if (L === 'cz') return Object.assign({ text: t, modry }, sab(n));
+    if (mapa.has(n)) return Object.assign({ text: mapa.get(n), modry }, sab(n));
+    const opl = n.match(/^Opláštění šachty\s*:\s*(.*?)\.?$/i);
+    if (opl) return { text: (PZ1_OPL_UVOD[L] || PZ1_OPL_UVOD.cz) + (L === 'fr' ? ' : ' : ': ') + P(opl[1]) + '.', modry };
+    const st = typeof o.stav === 'function' ? o.stav(t) : null;
+    if (st && st.prelozeno === false) { neprelozeno = true; return { text: P(t), modry, rucni: true }; }   // revize N3: ručně psaný, bez překladu
+    return { text: P(t), modry };
+  });
+  const varovani = [];
+  if (rucne && !zam) {
+    const oplOdst = nabidkaPopisOckOdstavce(textCz).filter(t => /^Opláštění šachty\s*:/i.test(pz1Norm(t)));
+    if (oplOdst.length && oplOdst.some(t => pz1Norm(t) !== pz1Norm(o.oplCz)))
+      varovani.push(o.oplCz ? 'Věta o opláštění v Popisu záměru neodpovídá technické specifikaci. Ve specifikaci je nyní: „' + o.oplCz + '“'
+        : 'Popis záměru zmiňuje opláštění, ale technická specifikace žádné opláštění nemá.');
+  }
+  if (neprelozeno) varovani.push('Ručně upravený odstavec Popisu záměru se do jazyka nabídky nepřeloží — vytiskne se, jak je napsaný.');
+  return { textCz, vychoziCz, rucne, zmrazeny: !rucne && pz1Norm(zmr) !== '', odstavce, varovani, oplCz: o.oplCz || '' };
+}
+/* Ruční text s větou o opláštění podle specifikace (tlačítko „Doplnit větu
+ * o opláštění ze specifikace“): odstavce „Opláštění šachty: …“ nahradí `oplCz`
+ * (bez opláštění je smaže); když v textu žádný není, vloží ji za „Naše nabídka…“. */
+function nabidkaPopisOckSOplVetou(text, oplCz) {
+  const odst = nabidkaPopisOckOdstavce(text);
+  let byl = false;
+  const out = [];
+  odst.forEach(t => {
+    if (/^Opláštění šachty\s*:/i.test(pz1Norm(t))) { if (!byl && oplCz) out.push(oplCz); byl = true; } else out.push(t);
+  });
+  if (!byl && oplCz) {
+    const i = out.findIndex(t => /^Naše nabídka obsahuje/i.test(pz1Norm(t)));
+    out.splice(i >= 0 ? i + 1 : out.length, 0, oplCz);
+  }
+  return out.join('\n\n');
 }
 
 /* Hodnota zástupce, která nic neříká: prázdno nebo samotná pomlčka. */
@@ -1256,4 +1384,6 @@ if (typeof dokumentRegistruj === 'function')
     builder: (zak, varianta, jekly, lang, sablona) => nabidkaData(zak, varianta, jekly, lang, sablona),
   });
 
-if (typeof module !== 'undefined') module.exports = { nabidkaData, nabidkaPriplatkyVyberNovy, nabidkaRpTisk, nabidkaNzTisk, nabidkaZarukaKapText, nabidkaKapitolyFirma, usazeniBocniSloucene, nabidkaNahledSekce, nabidkaPopisZameru, nabidkaVsData };
+if (typeof module !== 'undefined') module.exports = { nabidkaData, nabidkaPriplatkyVyberNovy, nabidkaRpTisk, nabidkaNzTisk, nabidkaZarukaKapText, nabidkaKapitolyFirma, usazeniBocniSloucene, nabidkaNahledSekce, nabidkaPopisZameru, nabidkaVsData,
+  PZ1_POPIS_ID, PZ1_NASE, PZ1_SKLADBA, nabidkaPz1Tisk, nabidkaPopisOck, nabidkaPopisOckOdstavce, nabidkaPopisOckOplVetaCz,
+  nabidkaPopisOckVychoziOdst, nabidkaPopisOckVychoziVarianty, nabidkaPopisOckSOplVetou };

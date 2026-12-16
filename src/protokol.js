@@ -190,7 +190,7 @@ const PROTOKOL_NAZVY = {
   cislo: 'Číslo nabídky', nazevAkce: 'Název akce', adresa: 'Adresa stavby',
   adresaObjednatele: 'Sídlo objednatele', objednatel: 'Objednatel',
   kontakt: 'Kontaktní osoba', ico: 'IČO objednatele', datum: 'Datum nabídky',
-  popisZameru: 'Popis záměru', uvodniFotoNazev: 'Název úvodní fotky',
+  popisZameru: 'Popis záměru', popisZameruOck: 'Popis záměru OCK', uvodniFotoNazev: 'Název úvodní fotky',
   uvodniFotoPopis: 'Popisek úvodní fotky',
   uvodniFotoProjNazev: 'Název úvodní fotky PROJ',
   uvodniFotoProjPopis: 'Popisek úvodní fotky PROJ',
