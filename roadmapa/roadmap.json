@@ -11452,6 +11452,24 @@
       "testy": "src/test_901_uix3_texty.js (20; nad #900 19 FAIL), test_pp_pripominky.js, overit_pd_nanecisto.mjs, overit_prodano_zamek.mjs",
       "verze": "v16.12.2",
       "pozn": "U CN OCK i PROJ zůstává jen varování, když otevřená varianta není řídící. Hlášení o zámku krycího listu zůstává (volba J. V. na kartě 16. 12.). Návrh a přehled rozdílů OCK × PROJ: projektové soubory k900/NAVRH_901_*. Větev claude/project-thread-yvssir. v16.12.2 v integraci a test; do main s ostatními."
+    },
+    {
+      "id": "906",
+      "alias": [
+        "KOD1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "nazev": "Po nasazení v9.12.12: jen čtením zkontrolovat ostrá data na engscalc — čísla TEST-, platný ceník, minMarze 8 %, zápis do Pipedrive vypnutý",
+      "proc": "Bod 6 návrhu v kokpitu, J. V. schválil 16. 12. 2026; navazuje na #840 (kontrola ostrých dat jen čtením).",
+      "hotovoV": "kontrola dat 16. 12. 2026",
+      "verze": "v9.12.12",
+      "vysledek": "16. 12. 2026 ~11:00 Praha, jen GET (účet KNG_MAIN, role Obchodník; jediný POST = přihlášení) na engscalc: /api/zdravi 9.12.12, prostředí ostré. Zakázky: 85 (113 variant, 76 zamčených). Čísla TEST-: 0 v rejstříku i v obsahu všech 85 kalkulací (cdRejstrikTest/cdZakazkaTest) — kalkulace TEST obchodník podle #868 nevidí, takže to potvrzuje i skrytí; žádná kalkulace nenese název dealu TEST (pdDealNazev). Nález k rozhodnutí J. V.: 2 ostré kalkulace vypadají jako zkušební, ale číslo nezačíná TEST-, takže je pravidlo TEST bere jako ostré (vidí je obchodníci, počítají se do přehledů): 2026-OPR-CN-TEST-09_12_2026 (název „testovací nabídka“, 9. 12., neodeslaná) a 2026-OPR-CN-000 (název „QWER TEST“, 17. 8., neodeslaná). Ceník: platná verze 38 (platí od 24. 11. 2026, build v19.11.11, otisk 2e77c26a); proti testu (verze 12) shodné cenikProj, zahraniční řada, katalog i slevy, cenik OCK se liší jen tím, co má navíc test (10 sazeb můstků = 0 a zkušební popis skla) — ostrý ceník není z testu přepsaný. Slevy: minMarze 0,08 (8 %), stropy Obchodník 3 %, Vedoucí 12 %, Administrátor 100 %. Pipedrive: GET /api/pd/stav vrací nastaveno = false (token a doména na engscalc nejsou), žádná z 85 kalkulací nemá pdDealId ani pdStav → do Pipedrive z ostrého webu nejde nic zapsat; samotnou proměnnou PIPEDRIVE_ZAPIS GETem přečíst nejde (hlásí ji jen POST náhledy), při nenastaveném napojení na ní nezáleží. Neověřeno: přepočet otisku ceníku (vlastní přepočet mimo aplikaci nesedí ani na testu, tedy chyba postupu, ne dat).",
+      "pozn": "Skript jen pro čtení byl v /tmp vlákna (nezapisuje). Do main ani na ostrý web se nic nezapsalo."
     }
   ],
   "meta": {
