@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 16. 12. 2026 | SoD PROJ (podněty D. Sikory, #916–#921): pokuta za prodlení se součinností napevno 500,- Kč bez DPH za den v šabloně; správní poplatky bez částky (věta „Cena nezahrnuje správní poplatky … přefakturovány dle skutečnosti“); hlavní projektant = FIRMA_ZASTUPCE_TECHNICKY; do šablony v6 převzít Danovy úpravy II.2, II.5, III.a, III.h, IV.2, IV.4, VI.9 (kalendářní dny), X.7 bez počtu stran; návrh šablony v6 se sledovanými změnami ke schválení, pak do aplikace | šablona SoD PROJ v6 (#919, #920) |
 | 16. 12. 2026 | Schvalování slev přes mobil (#19) odložit (vlna F, otevřít na pokyn); napojení kalkulačky přes MCP na Claude (#28) zrušit. (Zpráva J. V. v chatu projektu 16. 12. 13:07.) | #19, #28 |
 | 16. 12. 2026 | #907 (karta ve vlákně #905): název dealu `pdDealNazev` se prohlížeči NEVRACÍ — pole je jen pro server (pravidlo TEST u poznámek); GET zakázky ho vyjme. Oprava kódu = dávka. | #907, KLP3 D1, audit v16.12.2 |
 | 16. 12. 2026 | #908 (karta ve vlákně #905): u kontaktů zákazníka dealu (#885) se osoba JINÉ organizace (nalezená podle e-mailu) do dealu nepřidá jako účastník, nedoplní do pole kontaktu ani nenastaví jako hlavní osoba, dokud ji obchodník v náhledu u řádku výslovně nezvolí. Mění mez B288 (doplněk #885); oprava kódu = dávka. | #908, #885, B288 |
