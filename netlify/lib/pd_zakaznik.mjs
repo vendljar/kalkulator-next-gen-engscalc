@@ -43,7 +43,7 @@ import { najdiPodleIco, udajeNove, pdOrgVitezNorm } from './pd_org_vitez.mjs';
 import { PD_ODESLANI_TYPY, pdOdeslaniStrany } from './pd_odeslani.mjs';
 import { pdEmailNorm } from './pd_dohledani.mjs';
 import { pdNeprenesKontext, pdNeprenesUdalost, pdNeprenesZrcadla } from './pd_neprenes.mjs';   // #857 PN1
-import { pdKoOrganizace, pdKoDoplnPlan, pdKoOtiskCast, pdKoVolby, pdKoZapisDeal, PD_KO_VETY, PD_KO_DUVODY } from './pd_kontakty_ridici.mjs';   // #885
+import { pdKoOrganizace, pdKoDoplnPlan, pdKoOtiskCast, pdKoVolby, pdKoZapisDeal, pdKoCizi, PD_KO_VETY, PD_KO_DUVODY } from './pd_kontakty_ridici.mjs';   // #885
 
 export const PD_ZAK_POLE = 'pdZakaznici';
 /* Osoby krycího listu zákazníka (rozhodnutí J. V. 1. 12.: „všechny 4 osoby KL
@@ -367,15 +367,17 @@ function radkyOsob(plan) {
   return plan.osoby.map((o) => ({ role: o.role, nazev: o.nazev, jmeno: o.jmeno, email: o.email, tel: o.tel, stav: o.stav,
     id: o.id || null, text: o.text || '', duvod: o.duvod || '',
     ...(plan.ridici ? { ucastnik: o.ucastnik || '', pole: o.pole || null, hlavni: o.hlavni == null ? PD_KO_DUVODY.hlavniBez : o.hlavni,
-      kandidat: o.kandidat || null } : {}) }));
+      kandidat: o.kandidat || null, cizi: !!o.cizi } : {}) }));
 }
 /* #885: u řídícího je co dělat i bez zakládání — účastník, prázdné pole kontaktu,
  * volba u „možná už je“. Výměna hlavní osoby a přepis pole jsou jen volitelné
- * (`pdZakaznikVolitelne`) — samy náhled po odeslání nenabízejí. */
+ * (`pdZakaznikVolitelne`) — samy náhled po odeslání nenabízejí. #908: osoba mimo
+ * organizaci dealu (jiná / žádná) je celá jen volitelná. */
 export const pdZakaznikNicKZalozeni = (plan) => (plan.ridici
-  ? !plan.osoby.some((o) => ['zalozi', 'mozna'].includes(o.stav) || o.ucastnik === 'pridat' || (o.pole && o.pole.stav === 'doplni'))
+  ? !plan.osoby.some((o) => ['zalozi', 'mozna'].includes(o.stav) || (!pdKoCizi(o) && (o.ucastnik === 'pridat' || (o.pole && o.pole.stav === 'doplni'))))
   : plan.org.stav !== 'zalozi' && !plan.osoby.some((o) => o.stav === 'zalozi'));
-export const pdZakaznikVolitelne = (plan) => !!plan.ridici && plan.osoby.some((o) => o.hlavni === '' || (o.pole && o.pole.stav === 'jine'));
+export const pdZakaznikVolitelne = (plan) => !!plan.ridici && plan.osoby.some((o) => o.hlavni === '' || (o.pole && o.pole.stav === 'jine')
+  || (pdKoCizi(o) && (o.ucastnik === 'pridat' || (o.pole && o.pole.stav === 'doplni'))));
 
 /* Záznam stavu do zakázky: výhradní úsek, druhé čtení, protokol (bez osobních údajů), rejstřík, PN. */
 async function zapisStav(ctx, zakId, zaznam, veta, pnUdalost) {
@@ -477,7 +479,7 @@ export async function pdZakaznikAkce(ctx) {
     if (plan.zastaveno) return odpoved(409, { ok: false, kod: 'zastaveno', chyba: plan.zastaveno });
     if (ctx.otisk !== otisk) return odpoved(409, { ok: false, kod: 'zmeneno', chyba: PD_ZAK_VETY.zmeneno });
     /* #885: volby obchodníka (hlavní osoba, přepis polí, „možná už je“) proti plánu. */
-    const volby = plan.ridici ? pdKoVolby(plan, ctx.volby) : { mozna: {}, prepsat: new Set(), hlavni: '' };
+    const volby = plan.ridici ? pdKoVolby(plan, ctx.volby) : { mozna: {}, prepsat: new Set(), hlavni: '', cizi: new Set() };
     if (volby.chyba) return odpoved(409, { ok: false, kod: 'volby', chyba: volby.chyba });
     const zakladat = (o) => o.stav === 'zalozi' || (o.stav === 'mozna' && volby.mozna[o.role] === 'nova');
 
@@ -536,7 +538,8 @@ export async function pdZakaznikAkce(ctx) {
       if (hotovo.pole.length) { zaznam.pole = hotovo.pole.slice(); zalozeno.push('pole dealu: ' + hotovo.pole.map((k) => PD_KO_POLE_TEXT[k] || k).join(', ')); }
     }
     if (chyba) { zaznam.stav = zalozeno.length ? 'castecne' : 'chyba'; zaznam.duvod = chybaObecna; }
-    const varovani = plan.osoby.filter((o) => ['jina-org', 'bez-org', 'vice', 'chyba', 'vice-jmeno'].includes(o.stav))
+    const varovani = plan.osoby.filter((o) => ['jina-org', 'bez-org', 'vice', 'chyba', 'vice-jmeno'].includes(o.stav)
+      && !(plan.ridici && pdKoCizi(o) && volby.cizi.has(o.role)))   // #908: zvolená osoba mimo organizaci = vědomá volba
       .map((o) => o.nazev + ': ' + o.duvod);
     const kdoZak = 'dalšího zákazníka ' + (cil.z.pismeno || cil.z.id);
     const veta = cil.rezim === 'prodej' ? 'V Pipedrive u organizace vítěze (deal ' + deal + ') '

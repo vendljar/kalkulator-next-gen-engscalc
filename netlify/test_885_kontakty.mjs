@@ -3,7 +3,7 @@
  * POST /api/pd/zakaznik { soubor, zakaznik: 'z1', varianta, akce, otisk, volby } (režim „ridici“):
  *  1) náhled (jeden zákazník, vypínač Víc zákazníků VYP): kontakt nový → „založí se“ + účastník,
  *     smluvní u organizace dealu → nalezena + pole doplní, obchodní se stejným JMÉNEM u organizace
- *     → „možná už je“ (kandidát), technický u jiné organizace → použije se + účastník; nic se nepíše
+ *     → „možná už je“ (kandidát), technický u jiné organizace → jen po výslovné volbě (#908); nic se nepíše
  *  2) volby proti náhledu: bez volby u „možná“ 409, hlavní osoba bez telefonu 409, tvar 400
  *  3) zápis: osoba pod organizací dealu (vlastník dealu), účastníci (i původní hlavní osoba),
  *     PATCH dealu person_id + prázdná pole kontaktů; stav bez e-mailů, protokol
@@ -12,10 +12,15 @@
  *  6) vyhraný deal: hlavní osobu ani pole neměnit (409 volby), jen založit + účastník, bez PATCH
  *  7) deal bez organizace / jiné IČO organizace / víc osob stejného jména / chyba čtení účastníků
  *  8) cizí obchodník 403, bez otisku 400, starý otisk 409
+ *  9) #908 (J. V. 16. 12.): osoba JINÉ organizace / bez organizace bez volby u řádku nic
+ *     (ani účastník, ani pole, ani hlavní osoba); hlavní / přepis bez volby 409; volba
+ *     u řádku, který není „mimo organizaci“, 409; s volbou účastník, pole i hlavní osoba
  * Jen simulátor Pipedrive; síť je zakázaná.
  * Pojistka: před #885 (pd_zakaznik bez režimu „ridici“) náhled pro z1 u zakázky s jedním
  * zákazníkem vrátí 409 „jeden zákazník“ a padá bod 1; se zakomentovaným voláním
  * pdKoZapisDeal v lib/pd_zakaznik.mjs padá bod 3 (účastníci, PATCH).
+ * Pojistka #908: před opravou (osoba jiné organizace se brala jako použitelná bez volby)
+ * padá 13 bodů v částech 1, 3 a 9 (příznak cizi, účastník, pole, hlavní osoba, volba cizi).
  * Spuštění: node netlify/test_885_kontakty.mjs */
 process.env.TAJEMSTVI_RELACE = 'testovaci-tajemstvi-jen-pro-lokalni-beh';
 process.env.ADMIN_INIT_HESLO = 'Docasne.Heslo.123';
@@ -133,8 +138,9 @@ test('1 smluvní u organizace dealu → nalezena, pole se doplní, hlavní ne (b
   && radek(n1, 'smluvni').pole && radek(n1, 'smluvni').pole.stav === 'doplni' && radek(n1, 'smluvni').hlavni === KO.PD_KO_DUVODY.hlavniTel, radek(n1, 'smluvni'));
 test('1 obchodní: nový e-mail, stejné jméno u organizace → „možná už je“ s kandidátem', radek(n1, 'obchodni').stav === 'mozna'
   && radek(n1, 'obchodni').kandidat && radek(n1, 'obchodni').kandidat.id === kandidat.id, radek(n1, 'obchodni'));
-test('1 technický u jiné organizace → použije se a přidá jako účastník', radek(n1, 'technicky').stav === 'jina-org'
-  && radek(n1, 'technicky').id === ciziOrg.id && radek(n1, 'technicky').ucastnik === 'pridat', radek(n1, 'technicky'));
+test('1 technický u jiné organizace → jen po volbě u řádku (#908)', radek(n1, 'technicky').stav === 'jina-org'
+  && radek(n1, 'technicky').id === ciziOrg.id && radek(n1, 'technicky').ucastnik === 'pridat' && radek(n1, 'technicky').cizi === true
+  && radek(n1, 'technicky').duvod === KO.PD_KO_DUVODY.ciziJinaOrg, radek(n1, 'technicky'));
 test('1 hlavní osoba dealu dnes = původní', n1.ridici && n1.ridici.hlavniDnes === puvodni.id && n1.ridici.hlavniText === 'Původní Hlavní', n1.ridici);
 test('1 náhled nic nezapisuje', zapisy(od).length === 0, zapisy(od));
 
@@ -162,11 +168,12 @@ test('3 založena jedna osoba pod organizací dealu, jméno z hlavičky, telefon
   && nova[0].name === 'Petra Nová' && nova[0].phones[0].value === '+420 123 456 789' && nova[0].owner_id === (D1.owner_id || D1.user_id), nova);
 const dnes = D().dealy.find((d) => d.id === D1.id);
 const ucast = (D().ucastnici || []).filter((u) => u.deal_id === D1.id).map((u) => u.person_id).sort();
-test('3 účastníci: nový kontakt, smluvní, kandidát, osoba jiné organizace i původní hlavní',
-  [nova[0] && nova[0].id, smluvni.id, kandidat.id, ciziOrg.id, puvodni.id].every((id) => ucast.includes(id)), ucast);
+test('3 účastníci: nový kontakt, smluvní, kandidát i původní hlavní',
+  [nova[0] && nova[0].id, smluvni.id, kandidat.id, puvodni.id].every((id) => ucast.includes(id)), ucast);
+test('3 #908 osoba jiné organizace bez volby účastníkem NENÍ', !ucast.includes(ciziOrg.id), ucast);
 test('3 hlavní osoba dealu = nový kontakt', dnes.person_id === (nova[0] && nova[0].id), dnes.person_id);
-test('3 prázdná pole kontaktů doplněna (smluvní, obchodní = kandidát, technický = osoba jiné org.)',
-  dnes.custom_fields[F_SML] === smluvni.id && dnes.custom_fields[F_OBC] === kandidat.id && dnes.custom_fields[F_TEC] === ciziOrg.id, dnes.custom_fields);
+test('3 prázdná pole kontaktů doplněna (smluvní, obchodní = kandidát); technický (jiná org., bez volby) prázdný',
+  dnes.custom_fields[F_SML] === smluvni.id && dnes.custom_fields[F_OBC] === kandidat.id && !dnes.custom_fields[F_TEC], dnes.custom_fields);
 const patche = tela().slice(odT).filter((t) => t.pozadavek === 'PATCH /api/v2/deals/' + D1.id);
 test('3 jeden PATCH dealu jen s person_id a poli kontaktů', patche.length === 1
   && Object.keys(JSON.parse(patche[0].telo)).sort().join(',') === 'custom_fields,person_id', patche);
@@ -246,6 +253,45 @@ const n8 = await ko(S8, 'nahled', cAutor);
 D().dealy.find((d) => d.id === D8.id).person_id = smluvni.id;   // hlavní osoba se mezitím změnila
 const z8 = await ko(S8, 'zapis', cAutor, { otisk: n8.otisk });
 test('8 starý otisk (hlavní osoba se změnila) → 409 zmeneno', z8.status === 409 && z8.kod === 'zmeneno', z8);
+
+/* ---------- 9) #908 osoba mimo organizaci dealu jen po výslovné volbě ---------- */
+const bezOrg = osobaNova('Bez Firmy', 'bez.firmy908@priklad.cz', '+420 000 000 908', null);
+const D9 = dealPro(O1, puvodni);
+const S9 = zakazkaJedna(D9, { ico: ICO, kontakt: 'Bez Firmy', hodnoty: { kontaktZakaznikEmail: 'bez.firmy908@priklad.cz' },
+  zastupci: { technickyJmeno: 'Eva Jinde', technickyEmail: 'eva.jinde885@priklad.cz' } });
+const n9 = await ko(S9, 'nahled', cAutor);
+test('9 náhled: technický „jina-org“ a kontakt „bez-org“ označené cizi s důvodem', n9.status === 200
+  && radek(n9, 'technicky').stav === 'jina-org' && radek(n9, 'technicky').cizi === true && radek(n9, 'technicky').pole.stav === 'doplni'
+  && radek(n9, 'kontakt').stav === 'bez-org' && radek(n9, 'kontakt').cizi === true && radek(n9, 'kontakt').duvod === KO.PD_KO_DUVODY.ciziBezOrg, n9.osoby);
+test('9 jen osoby mimo organizaci → nic samo k zápisu, ale volitelné', n9.nicKZalozeni === true && n9.volitelne === true, [n9.nicKZalozeni, n9.volitelne]);
+od = poz().length;
+const z9a = await ko(S9, 'zapis', cAutor, { otisk: n9.otisk });
+test('9 zápis bez volby: žádný účastník, žádný PATCH dealu', z9a.status === 200 && !zapisy(od).length, [z9a, zapisy(od)]);
+const d9 = () => D().dealy.find((d) => d.id === D9.id);
+test('9 bez volby: pole technický prázdné, hlavní osoba původní', !d9().custom_fields[F_TEC] && d9().person_id === puvodni.id, [d9().custom_fields[F_TEC], d9().person_id]);
+const n9b = await ko(S9, 'nahled', cAutor);
+const z9b = await ko(S9, 'zapis', cAutor, { otisk: n9b.otisk, volby: { hlavni: 'kontakt' } });
+test('9 hlavní osoba mimo organizaci bez volby u řádku → 409 volby', z9b.status === 409 && z9b.chyba === KO.PD_KO_VETY.volbaHlavni, z9b);
+const z9c = await ko(S9, 'zapis', cAutor, { otisk: n9b.otisk, volby: { cizi: ['smluvni'] } });
+test('9 volba cizi u řádku, který není mimo organizaci → 409 volby', z9c.status === 409 && z9c.chyba === KO.PD_KO_VETY.volbaCizi, z9c);
+const z9d = await ko(S9, 'zapis', cAutor, { otisk: n9b.otisk, volby: { cizi: 'technicky' } });
+test('9 neplatný tvar volby cizi → 400', z9d.status === 400, z9d);
+od = poz().length;
+const z9e = await ko(S9, 'zapis', cAutor, { otisk: n9b.otisk, volby: { cizi: ['technicky'] } });
+const ucast9 = () => (D().ucastnici || []).filter((u) => u.deal_id === D9.id).map((u) => u.person_id);
+test('9 s volbou technický: účastník a pole technický = osoba jiné organizace; kontakt bez volby ne', z9e.status === 200
+  && ucast9().includes(ciziOrg.id) && d9().custom_fields[F_TEC] === ciziOrg.id && !ucast9().includes(bezOrg.id) && d9().person_id === puvodni.id,
+  [z9e, ucast9(), d9().custom_fields[F_TEC], d9().person_id]);
+test('9 zvolená osoba mimo organizaci se nehlásí jako varování', !(z9e.varovani || []).some((t) => /JINÉ organizace/.test(t)), z9e.varovani);
+const n9f = await ko(S9, 'nahled', cAutor);
+const z9f = await ko(S9, 'zapis', cAutor, { otisk: n9f.otisk, volby: { cizi: ['kontakt'], hlavni: 'kontakt' } });
+test('9 s volbou u řádku: osoba bez organizace = účastník i hlavní osoba dealu', z9f.status === 200 && d9().person_id === bezOrg.id
+  && ucast9().includes(bezOrg.id) && ucast9().includes(puvodni.id), [z9f, d9().person_id, ucast9()]);
+test('9 pdKoVolby bez volby cizi: přepis pole u osoby mimo organizaci 409', (() => {
+  const plan = { osoby: [{ role: 'technicky', stav: 'jina-org', cizi: true, pole: { stav: 'jine' }, hlavni: '' }], ridici: {} };
+  return KO.pdKoVolby(plan, { prepsat: ['technicky'] }).chyba === KO.PD_KO_VETY.volbaPole
+    && KO.pdKoVolby(plan, { prepsat: ['technicky'], cizi: ['technicky'] }).prepsat.has('technicky');
+})());
 
 /* ---------- čisté funkce ---------- */
 test('pdKoUcastniciZOdpovedi: obě podoby person_id', KO.pdKoUcastniciZOdpovedi([{ person_id: { value: 5, name: 'A' } }, { person_id: 6 }, { person: { id: 7, name: 'C' } }, null])

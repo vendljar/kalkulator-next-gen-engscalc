@@ -7,9 +7,13 @@
  *   3. zápis až po potvrzení, s otiskem a volbami; Ne = nic; volba hlavní osoby
  *      u „možná“ přepnutého na existující bez telefonu se zahodí;
  *   4. po zapsaném odeslání nabídky se karta nabídne jen, je-li co dělat;
- *   5. krycí list OCK i PROJ kartu vkládá.
+ *   5. krycí list OCK i PROJ kartu vkládá;
+ *   6. #908 (J. V. 16. 12.): osoba JINÉ organizace / bez organizace — bez zaškrtnutí
+ *      u řádku se nenabízí účastník, pole ani hlavní osoba a zápis ji neposílá;
+ *      zaškrtnutím se nabídne vše a zápis pošle volby.cizi; odškrtnutí zruší i hlavní osobu.
  * Server testuje netlify/test_885_kontakty.mjs.
  * Pojistka: před #885 koPdHtml / koPdNahled nejsou → sada padá v bodě 0.
+ * Pojistka #908: před opravou chybí zaškrtnutí data-kopd-cizi a volby.cizi → padá bod 3 a 6.
  * Spuštění: node src/test_885_kontakty_ui.js
  * ============================================================ */
 const fs = require('fs');
@@ -106,7 +110,7 @@ function prostredi(volby = {}) {
   await p.ctx.koPdZapis();
   const zap = p.volani.find(x => x[1].akce === 'zapis');
   test('3 Ano → zápis s otiskem, variantou a volbami', !!zap && JSON.stringify(zap[1]) === JSON.stringify({ soubor: 'Z-0885.json', zakaznik: 'z1', akce: 'zapis',
-    varianta: 'v1', otisk: 'b'.repeat(32), volby: { hlavni: 'kontakt', prepsat: ['smluvni'], mozna: { obchodni: 'nova' } } }), zap);
+    varianta: 'v1', otisk: 'b'.repeat(32), volby: { hlavni: 'kontakt', prepsat: ['smluvni'], mozna: { obchodni: 'nova' }, cizi: [] } }), zap);
   test('3 po zápisu hlášení v kartě', /Zapsáno do Pipedrive: osoba kontakt zákazníka, účastníci dealu: 2/.test(p.ctx.KO_PD.info), p.ctx.KO_PD.info);
   p = prostredi({ ano: true, nahled: { osoby: [Object.assign({}, NAHLED.osoby[2], { tel: '+420 000 000 001' })] } });
   await p.ctx.koPdNahled(false);
@@ -137,6 +141,33 @@ function prostredi(volby = {}) {
   test('5 krycí list OCK i PROJ vkládá kartu', /koPdKarta\(\)/.test(KL) && /koPdKarta\(\)/.test(KLP));
   p = prostredi(); p.zak.pdDealId = '';
   test('5 bez dealu karta není', p.ctx.koPdKarta() === '');
+
+  /* 6 #908 */
+  const CIZI = { role: 'technicky', nazev: 'Ve věcech technických', jmeno: 'Eva <b>Jinde</b>', email: 'eva@priklad.cz', tel: '+420 000 000 002', stav: 'jina-org',
+    id: 11, text: 'Eva Jinde (Jiná firma)', duvod: 'osoba je u JINÉ organizace', cizi: true, ucastnik: 'pridat',
+    pole: { klic: 'kontaktTechnicky', nazev: 'Kontakt – ve věcech technických', dnes: 0, dnesText: '', stav: 'doplni' }, hlavni: '', kandidat: null };
+  p = prostredi({ ano: true, nahled: { osoby: [CIZI], nicKZalozeni: true } });
+  await p.ctx.koPdNahled(false);
+  let h6 = p.ctx.koPdHtml(false);
+  test('6 bez volby: zaškrtnutí „přesto použít“, ale ne účastník, pole ani hlavní osoba', /data-kopd-cizi="technicky"/.test(h6) && !/data-kopd-cizi="technicky" checked/.test(h6)
+    && !/přidá se jako účastník/.test(h6) && !/doplní se do prázdného pole/.test(h6) && !/data-kopd-hlavni="technicky"/.test(h6), h6.slice(0, 2000));
+  test('6 bez volby: plán prázdný, tlačítko vypnuté s větou o zaškrtnutí', p.ctx.koPdPlan(p.ctx.KO_PD.data).length === 0
+    && /Samo se nic nezapíše/.test(h6) && /id="koPdZapsat"[^>]*disabled/.test(h6));
+  test('6 jméno osoby mimo organizaci escapované', !/<b>Jinde<\/b>/.test(h6));
+  p.ctx.koPdVolba('cizi', 'technicky', true);
+  h6 = p.ctx.koPdHtml(false);
+  test('6 se zaškrtnutím: nabídne účastníka, pole i hlavní osobu', /data-kopd-cizi="technicky" checked/.test(h6) && /přidá se jako účastník/.test(h6)
+    && /doplní se do prázdného pole/.test(h6) && /data-kopd-hlavni="technicky"/.test(h6), h6.slice(0, 2000));
+  p.ctx.koPdVolba('hlavni', 'technicky', true);
+  await p.ctx.koPdZapis();
+  const zap6 = p.volani.find(x => x[1].akce === 'zapis');
+  test('6 zápis pošle volby.cizi a hlavní osobu; otázka ji jmenuje', !!zap6 && JSON.stringify(zap6[1].volby.cizi) === '["technicky"]' && zap6[1].volby.hlavni === 'technicky'
+    && /použít osobu Eva Jinde \(Jiná firma\) \(je u jiné organizace\)/.test(p.otazky[0] || ''), [zap6, p.otazky]);
+  p = prostredi({ ano: true, nahled: { osoby: [CIZI] } });
+  await p.ctx.koPdNahled(false);
+  p.ctx.koPdVolba('cizi', 'technicky', true); p.ctx.koPdVolba('hlavni', 'technicky', true); p.ctx.koPdVolba('cizi', 'technicky', false);
+  test('6 odškrtnutí zruší i hlavní osobu; nic k zápisu', p.ctx.KO_PD.volby.hlavni === '' && p.ctx.koPdPlan(p.ctx.KO_PD.data).length === 0
+    && JSON.stringify(p.ctx.koPdTelo(p.ctx.KO_PD.data, 'zapis').volby.cizi) === '[]', p.ctx.KO_PD.volby);
 
   console.log(`\n${ok} OK, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);
