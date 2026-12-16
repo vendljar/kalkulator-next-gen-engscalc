@@ -11403,6 +11403,23 @@
       "testy": "src/test_900_uix2_texty.js (24; před úpravou 18 FAIL), test_vychozi_po_refreshi.js, test_pg_tlacitka.js, test_priplatky_volitelne.js, overit_ock_cela_cesta.mjs, overit_priplatky.mjs",
       "verze": "v9.12.12",
       "pozn": "Poznámky * a ** techspec jen na obrazovce — dokument je nese z nahled_word.js a šablony Wordu, tisk stránky .note skrývá. Návrh se snímky (projektové soubory k900/) a volba J. V. na kartě „Ano, i s PROJ“. Větev claude/project-thread-yvssir. v9.12.12 v integraci a test (pokyn J. V. 9. 12.); do main s ostatními. Navazuje #901 UIX3."
+    },
+    {
+      "id": "899",
+      "alias": [
+        "UIX1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "UIX: sekce Práce a režie na dva řádky — bez popisu Engineering, jedna REZERVA pro základ i příplatky",
+      "proc": "J. V. 9. 12. 2026 (začátek odladění UIX kalkulátoru, v kokpitu podsekce UIX): Engineering je samostatný řádek příplatků (#757), rezerva má jedno zdrojové pole.",
+      "pozn": "J. V. 9. 12. na kartách: „Ceny se samy nemění“ (uložená zakázka s rezervami 10 % / 20 % je drží, dokud obchodník pole nepřepíše; přepočet ceníku je nesrovná) a jedna sazba ATYP v ceníku 10 % (C.atypRezervaZakladPct; C.atypRezervaPriplatkyPct v definici zůstává kvůli otisku, skrytý). Data ostrého webu (jen čtení 9. 12.): 14 variant ATYP 10/20 %, 10 zamčených, 4 otevřené. Engine beze změny.",
+      "bezi": "9. 12. 2026: kolo dávky — sady 635/1 (overit_proj17 hlídal starý popis, opraveno, 55/0), prohlížeč 110/1 (totéž), mutace změněných souborů jádro 61/61 a server 70/70, statické 16/16, porovnání proti testu SHODA 403/403. 16. 12.: J. V. na kartě odsouhlasil vzhled a poslání do testu; sloučeno do integrace a test jako v16.12.1.",
+      "verze": "v16.12.1"
     }
   ],
   "meta": {

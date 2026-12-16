@@ -22,6 +22,9 @@
  * ceník; administrátorova značka může přidat další položku, ale tuhle sadu
  * nemůže omylem zrušit. Cestovní náklady sem schválně NEPATŘÍ — po ČR se
  * jezdí taky a jejich zahraniční odchylka je jen jiná cena, ne jiná položka. */
+/* Řádky ceníku, které se na obrazovce ceníku nezobrazují, ale v definici
+ * zůstávají kvůli otisku uložených ceníků (#899 UIX1, J. V. 9. 12. 2026). */
+const CENIK_SKRYTE_RADKY = ['C.atypRezervaPriplatkyPct'];
 const CENIK_JEN_ZAHR = ['C.prekladyKc'];
 
 const CENIK_DEF = [
@@ -92,8 +95,13 @@ const CENIK_DEF = [
      'předvyplní pole „Projekce – atyp navíc"', 'pct'],
     ['C.atypZamecnikKc', 'ATYP: zámečník atyp – předvyplněná částka', 'Kč',
      'prázdné = nepředvyplňovat; v zakázce jde přepsat'],
-    ['C.atypRezervaZakladPct', 'ATYP: rezerva základ', '%', 'předvyplní pole „REZERVA základ"', 'pct'],
-    ['C.atypRezervaPriplatkyPct', 'ATYP: rezerva příplatky', '%', 'předvyplní pole „REZERVA příplatky"', 'pct'],
+    /* #899 UIX1 (J. V. 9. 12. 2026): jedna rezerva pro základ i příplatky.
+     * Řádek C.atypRezervaPriplatkyPct v definici ZŮSTÁVÁ (otisk ceníku
+     * cenikOtisk() jde přes všechny řádky — jeho odebrání by změnilo otisk
+     * každého uloženého ceníku), jen se v ceníku nezobrazí
+     * (CENIK_SKRYTE_RADKY) a nic ho nečte. */
+    ['C.atypRezervaZakladPct', 'ATYP: rezerva (základ i příplatky)', '%', 'předvyplní pole „REZERVA (základ i příplatky)"', 'pct'],
+    ['C.atypRezervaPriplatkyPct', 'ATYP: rezerva příplatky (nepoužívá se, #899)', '%', 'nahrazeno sazbou „ATYP: rezerva (základ i příplatky)"', 'pct'],
   ]],
   ['OPLÁŠTĚNÍ', [
     /* Název „Izolační dvojsklo" (J. V. 26. 10. 2026, #517): dřívější „Sklo boky
@@ -885,7 +893,7 @@ function cenikAplikuj(zmeny, C, PC) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { CENIK_DEF, CENIK_DEF_PROJ, CENIK_JEN_ZAHR, cenikGet, cenikSet, cenikTyp, cenikVychozi,
+  module.exports = { CENIK_DEF, CENIK_DEF_PROJ, CENIK_JEN_ZAHR, CENIK_SKRYTE_RADKY, cenikGet, cenikSet, cenikTyp, cenikVychozi,
     CENIK_BARVA_MEZ_KC, cenikJednotkaKc, cenikBunkaTrida,
     cenikPopis, cenikPopisNastav,
     CENIK_DLE_NABIDKY_VYCHOZI, cenikDleNabidkySmi, cenikDleNabidkyProZverejneni, cenikDleNabidkyJe, cenikDleNabidkyNastav, cenikDleNabidkyOciste,
