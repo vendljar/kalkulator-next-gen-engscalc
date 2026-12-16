@@ -8,6 +8,22 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v16.12.5 — #172 — brzda přihlášení na okraji Netlify (rateLimit), zámek závislostí ověřen, větev claude/project-thread-tph6o9
+
+Dokončení auditu mimo cloud (#172, B4/B11/B233). Volba J. V. 16. 12. na kartě „Jen brzdu v kódu teď“, sloučení
+do integrace a test kartou 16. 12. Cena ani text dokumentů se nemění. Kolo dávky nad integrací v16.12.2 + #172
+(sady 644/1 — jen `overit_controlling.mjs` TimeoutError, opakování 2× 63/63; prohlížeč 111/1/5; mutace změněných
+souborů server 20/20, jádro 0/0; statické 16/16; porovnání proti testu SHODA 403/403); po dorovnání s v16.12.4
+cílené sady a kontrola mutací znovu.
+- **Přihlášení** (`/api/prihlaseni`): pravidlo Rate Limiting v kódu funkce (`config.rateLimit`, 20 požadavků
+  za 60 s na adresu a doménu). Nad limitem odmítne Netlify další pokusy kódem 429 dřív, než se funkce spustí —
+  druhá vrstva nad serverovou brzdou, platí napříč instancemi. Pravidla v administraci Netlify má jen Enterprise.
+- **Zámek závislostí** `package-lock.json` (B11) je v repu; v cloudu ověřeno, že `npm install --package-lock-only`
+  dá stejný soubor, `npm ci` projde a `npm audit` hlásí 0 zranitelností.
+- Etag (podmíněný zápis) nasazená @netlify/blobs 8.2.0 nemá — povýšení odloženo jako #912.
+- Testy: `netlify/test_prihlaseni.mjs` +5 kontrol (bez opravy 4 FAIL); mutace serveru [#172] ×3.
+
+
 ## v16.12.4 — #883 K878-I1 + #884 — varování o čekání na ceník u správce, porovnání sestavení vidí popisek fotky, větev claude/project-thread-uswgwv
 
 Nález K878-I1 z ověření #878 na testu (8. 12.) a úkol z revize ZT N4; spuštění J. V. 16. 12. (bod 3 návrhu v kokpitu),

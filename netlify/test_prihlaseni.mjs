@@ -289,5 +289,21 @@ console.log('\n===== B107: bootstrap hlavního účtu =====');
     !/heslo === process\.env\.ADMIN_INIT_HESLO/.test(readFileSync(resolve(KOREN, 'functions/prihlaseni.mjs'), 'utf8')));
 }
 
+/* #172 (16. 12. 2026): brzda na okraji Netlify v kódu funkce. Netlify bere
+ * pravidlo jen z `config.rateLimit` (ne z netlify.toml); okno 1–180 s,
+ * seskupení podle adresy, jinak by jedna adresa vyčerpala limit všem. */
+{
+  const { config } = await import('./functions/prihlaseni.mjs');
+  const rl = config && config.rateLimit;
+  test('#172: přihlášení má rateLimit v config', !!rl && typeof rl === 'object', JSON.stringify(config));
+  test('#172: rateLimit — cesta zůstává /api/prihlaseni', config && config.path === '/api/prihlaseni');
+  test('#172: rateLimit — okno 1–180 s a limit 5–100 požadavků', !!rl
+    && Number.isInteger(rl.windowSize) && rl.windowSize >= 1 && rl.windowSize <= 180
+    && Number.isInteger(rl.windowLimit) && rl.windowLimit >= 5 && rl.windowLimit <= 100, JSON.stringify(rl));
+  test('#172: rateLimit — seskupení podle adresy (ip)', !!rl && Array.isArray(rl.aggregateBy)
+    && rl.aggregateBy.includes('ip'), JSON.stringify(rl));
+  test('#172: rateLimit — bez akce rewrite (odpověď 429)', !!rl && (rl.action === undefined || rl.action === 'rate_limit'));
+}
+
 console.log(`\n${ok} prošlo, ${fail} selhalo`);
 process.exit(fail ? 1 : 0);

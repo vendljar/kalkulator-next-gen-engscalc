@@ -91,7 +91,7 @@
     {
       "pozn": "po #11 + #12 (obojí hotovo); schvalovací limity určeny a schvalování v aplikaci hotové (#100) — zbývá už jen upozornění do telefonu. **ROZHODNUTO J. V. 16. 9. 2026 (otázka 3 z návrhu):** „vedoucí musí vidět ve zjednodušeném rozhraní klíčové informace, tj. včetně slevy, ceny a marže.\" Tím padá dosavadní zásada, že rejstřík `/api/schvalovani` je ZÁMĚRNĚ bez částek. POZOR NA ZPŮSOB PROVEDENÍ: do rejstříku se smí ptát každý přihlášený (#103), takže částky nesmí přibýt do odpovědi plošně — musí je vydávat podle role a matice zobrazení toho, kdo se ptá, jinak by jedním dotazem marži uviděl i obchodník, kterému ji správce nepřidělil. ZBÝVÁ ROZHODNOUT: jestli první krok zůstává odznak s počtem čekajících žádostí, nebo se má rovnou stavět odesílání pošty (nová infrastruktura). Magic link v e-mailu nedoporučen — je to heslo poslané poštou a rozhodnutí se podepisuje jménem.",
       "detail": "Rozhodovací část je od 5. 8. 2026 hotová v aplikaci (#100): sleva nad strop role čeká na rozhodnutí, vedoucí nebo administrátor ji v záložce Schvalování slev schválí či zamítne a rozhodnutí se podepíše jménem a časem.\nZbývá to, co ze schvalování dělá „přes mobil\": aby schvalovatel nemusel čekat, až se do kalkulačky náhodou podívá. Tedy upozornění — e-mailem nebo push zprávou — ve chvíli, kdy žádost vznikne, a rozhraní, které se dá ovládat palcem na telefonu.\nPozor na jednu věc, která se bude řešit spolu s tím: dnešní fronta ukazuje jen otevřenou zakázku (#102). Upozornění na zakázku, kterou schvalovatel nemá otevřenou, nemá kam vést, dokud #102 nebude rozhodnuté.",
-      "vlna": "D",
+      "vlna": "F",
       "proc": "Slevu nad limit dnes schvaluje ten, kdo kalkulaci dělá — tedy nikdo. Schvalovací kolečko po telefonu se nikam nezapíše a u sporné zakázky se pak nedá dohledat, kdo ústupek povolil.",
       "dulezitost": "stredni",
       "slozitost": "L",
@@ -118,10 +118,10 @@
       "hotovoKdyz": "Vznik žádosti o slevu pošle schvalovateli upozornění, ten ji z telefonu potvrdí nebo zamítne, rozhodnutí je vidět u zakázky i v protokolu a bez schválení se taková nabídka nedá vytisknout.",
       "id": "19",
       "typ": "ukol",
-      "cekaNa": "J. V.: zadání a priorita (notifikace přes mobil zatím nezařazeny do dávky)"
+      "cekaNa": "J. V.: odloženo 16. 12. 2026 — schvalování slev přes mobil zatím ne; otevřít na pokyn"
     },
     {
-      "pozn": "po #11; dává smysl až nad databází zakázek",
+      "pozn": "po #11; dává smysl až nad databází zakázek · J. V. 16. 12. 2026: zrušit (ROZHODNUTI_LOG).",
       "nazev": "Napojit kalkulačku přes MCP na Claude",
       "zavisi": [
         {
@@ -136,11 +136,12 @@
       "proc": "Až budou zakázky v databázi, dá se nad nimi ptát přirozeným jazykem — kolik jsme letos nabídli, které nabídky visí neuzavřené, jaká je průměrná sleva. Dnes se na to odpovídá ručním počítáním v seznamu.",
       "detail": "Vystavit nad databází zakázek rozhraní MCP, kterým se Claude dostane k přehledům (seznam zakázek, stavy, částky) a případně k založení kalkulace. Oprávnění je potřeba držet úzce: čtení přehledů ano, zásah do cen jen po potvrzení člověkem. Nákladové údaje a ceníky ven nesmí — platí totéž pravidlo jako pro GitHub.",
       "id": "28",
-      "stav": "ceka",
+      "stav": "hotovo",
       "slozitost": "L",
       "vlna": "D",
       "typ": "ukol",
-      "cekaNa": "J. V.: zadání a priorita (MCP napojení zatím nezařazeno do dávky)"
+      "hotovoV": "zrušeno — rozhodnutí J. V. 16. 12. 2026 (napojení přes MCP se nebude dělat), kód beze změny",
+      "verze": "v16.12.5"
     },
     {
       "hotovoV": "hotovo",
@@ -1277,8 +1278,7 @@
       "dulezitost": "stredni",
       "proc": "Tři poslední body bezpečnostního auditu (#167) nejde udělat z cloudového sezení — potřebují lokální npm, skutečné Netlify Blobs a administraci Netlify. Dokud se nevede zvlášť, drží celý audit v „ke zpracování\" a není z něj poznat, že opravy kódu jsou hotové.",
       "detail": "1) ZÁMEK ZÁVISLOSTÍ (B11) — HOTOVO: `package-lock.json` (lockfileVersion 3, @netlify/blobs 8.2.0 s integritou) je v repu i v main; ověřeno v cloudu 16. 12. 2026: `npm install --package-lock-only` vyrobí bajtově stejný soubor, `npm ci` projde, `npm audit` 0 zranitelností, kolo build+sady zelené. 2) ETAG A POČÍTADLA (B4/B10/B233): nasazená @netlify/blobs 8.2.0 podmíněný zápis (`onlyIfMatch`/`onlyIfNew`) NEMÁ — přibyl až v 10.0.0 (Node ≥ 14.16, stejné závislosti); poslední řada 11.x chce Node ≥ 22.12. Není tedy co ověřovat nad skutečnými Blobs, dokud se balíček nepovýší a počítadla nepřepíšou na podmíněný zápis (dávka s kódem, rozhoduje J. V.). Do té doby drží výhradní úsek (B233) s mezí v BEZPECNOST_MEZE.md. 3) BRZDA V NETLIFY: pravidla Rate Limiting v administraci má jen Enterprise s High-Performance Edge; na ostatních plánech jde jen pravidlo v kódu. J. V. 16. 12. zvolil kartou „Jen brzdu v kódu teď“: `rateLimit` v `config` funkce `prihlaseni.mjs` (20 požadavků / 60 s na adresu a doménu, 429 od Netlify), dávka ve větvi claude/project-thread-tph6o9. Povýšení @netlify/blobs a etag odloženo jako #912.",
-      "pozn": "Vzniklo rozdělením #167 (23. 8. 2026): opravy kódu jsou hotové, tohle jsou tři úkoly mimo cloud. Informativní nálezy B23–B25 a B30 se sem NEPŘENÁŠEJÍ — jsou vyhodnocené jako přijaté riziko. 16. 12. 2026 (vlákno #172): bod 1 hotový a ověřený v cloudu; body 2 a 3 nejsou kliky v administraci, ale změny kódu.",
-      "cekaNa": "J. V.: sloučit brzdu v kódu (rateLimit /api/prihlaseni) do integrace a test",
+      "pozn": "Vzniklo rozdělením #167 (23. 8. 2026): opravy kódu jsou hotové, tohle jsou tři úkoly mimo cloud. Informativní nálezy B23–B25 a B30 se sem NEPŘENÁŠEJÍ — jsou vyhodnocené jako přijaté riziko. 16. 12. 2026 (vlákno #172): bod 1 hotový a ověřený v cloudu; body 2 a 3 nejsou kliky v administraci, ale změny kódu. 16. 12. 2026: rateLimit v16.12.5 v integraci a test (karta J. V.); Ověřeno na testengscalc z jedné adresy (GitHub Actions run 49790858063): 1.–24. neplatný pokus 400, od 25. 429 od Netlify, po 70 s opět 400; přihlášení 200. Etag pokračuje jako #912.",
       "hotovoKdyz": "`package-lock.json` je v repozitáři, podmíněný zápis je vyzkoušený nad skutečnými Blobs a v Netlify svítí zapnutý Rate Limiting na přihlašování.",
       "zavisi": [
         {
@@ -1291,8 +1291,10 @@
       "slozitost": "S",
       "vlna": "E",
       "id": "172",
-      "stav": "ceka",
-      "typ": "ukol"
+      "stav": "hotovo",
+      "typ": "ukol",
+      "verze": "v16.12.5",
+      "vetev": "claude/project-thread-tph6o9"
     },
     {
       "id": "222",
@@ -6482,7 +6484,7 @@
       "slozitost": "S",
       "zavisi": [],
       "nazev": "Sazby skladebných můstků v ceníku testu, pak samostatné kolo na můstky",
-      "cekaNa": "J. V.: sazby doplní v testu (odložit s datem; sekce Můstky je prázdná, cena se nekazí)",
+      "cekaNa": "J. V.: potvrdit, že sazby můstků v ceníku testu jsou konečné (kontrola #906 16. 12. 2026 je v ceníku testu našla); pak koordinace pustí samostatné kolo na můstky",
       "alias": [
         "K44-I1",
         "B7",
@@ -11616,7 +11618,7 @@
     {
       "id": "912",
       "typ": "ukol",
-      "vlna": "E",
+      "vlna": "F",
       "stav": "ceka",
       "dulezitost": "nizka",
       "slozitost": "M",
@@ -11633,6 +11635,44 @@
       "detail": "10.0.0 přidává podmíněný zápis, Node ≥ 14.16 a závislosti @netlify/dev-utils, @netlify/runtime-utils; řada 11.x chce Node ≥ 22.12 (netlify.toml 22.23.2 vyhovuje). Dávka: povýšení + package-lock, přepis zápisu počítadel (pokusyNeuspechKlic, pokusyZacatek) a rejstříku na onlyIfMatch s opakováním, náhrada úložiště v testech s etagem, ověření nad skutečnými Blobs na testu, revize poradcem (bezpečnost, úložiště všech dat).",
       "kde": "package.json, package-lock.json, netlify/lib/sdilene.mjs",
       "cekaNa": "J. V.: kdy zařadit (odloženo 16. 12. 2026)"
+    },
+    {
+      "id": "913",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "PRIH1 — po přihlášení jiného účtu zůstane v okně stav předchozího uživatele (záložka, otevřená zakázka, kroky Zpět, záloha)",
+      "proc": "Hlášení z provozu 16. 12. 2026 (snímek J. V.): po odhlášení nebo vypršení relace a přihlášení jiného účtu se otevřela poslední záložka a zakázka předchozího uživatele.",
+      "detail": "Odhlášení a vypršení relace shodí jen účet, ceník a zobrazení podle role; otevřená zakázka, poslední záložka, kroky Zpět a záloha rozpracované práce zůstanou, F5 otevře zapamatovanou zakázku. Server role hlídá u každého požadavku, únik je jen v okně: data načtená vyšší rolí (např. kalkulace TEST, přehled schvalování), neuložená práce, Ctrl+Z. Oprava: jiný účet = Kalkulace OCK s prázdnou zakázkou, bez kroků Zpět, cizí záloha smazána, přehledy znovu; odhlášení čistí okno hned, vlastní záloha zůstane; tentýž účet po vypršení pokračuje.",
+      "kde": "větev claude/project-thread-rk3qeo (cb29013); test v prohlížeči 22 kontrol (bez opravy 14 FAIL), uzlová sada 25, 18 mutací",
+      "cekaNa": "dávka: kolo dávky běží, pak karta J. V. ke sloučení do integrace a test",
+      "kolo": 82,
+      "alias": [
+        "PRIH1"
+      ]
+    },
+    {
+      "id": "914",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "SCHV1 — na ostrém webu se neuloží schválení slevy a odznak Úkoly nezmizí",
+      "proc": "Hlášení z provozu 16. 12. 2026 (main v16.12.2).",
+      "detail": "Schválení slevy na engscalc se neuloží a počet v odznaku Úkoly (#894) zůstává. Příčina se hledá.",
+      "kde": "vlákno SCHV1 (16. 12. 2026)",
+      "cekaNa": "dávka: najít příčinu, pak oprava s testem s pojistkou",
+      "kolo": 82,
+      "alias": [
+        "SCHV1"
+      ]
     }
   ],
   "meta": {
