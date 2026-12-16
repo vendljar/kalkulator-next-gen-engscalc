@@ -1,0 +1,25 @@
+# Jednorázová zkouška #172 (16. 12. 2026): brzda rateLimit u /api/prihlaseni
+# na testengscalc z JEDNÉ odchozí adresy. Posílá jen neplatné tělo (400),
+# nic nezapisuje. Po zkoušce se soubor z větve odstraní.
+name: Zkouška brzdy přihlášení (#172)
+on:
+  push:
+    branches: ['claude/project-thread-tph6o9']
+    paths: ['.github/workflows/brzda_172.yml']
+permissions:
+  contents: read
+jobs:
+  brzda:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: 40 neplatných přihlášení za ~20 s, pak po 70 s jedno
+        run: |
+          U=https://testengscalc.netlify.app/api/prihlaseni
+          for i in $(seq 1 40); do
+            printf '%s ' "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' --data-binary '{' "$U")"
+            sleep 0.5
+          done; echo
+          echo "hlavicky posledni odpovedi:"; curl -s -D - -o /dev/null -X POST -H 'Content-Type: application/json' --data-binary '{' "$U" | head -15
+          sleep 70
+          echo "po 70 s: $(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' --data-binary '{' "$U")"
