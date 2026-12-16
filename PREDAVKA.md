@@ -9,8 +9,8 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 | větev | commit | verze | poznámka |
 |---|---|---|---|
 | `main` | e6ac10c | v16.12.2 | ostrý web; 16. 12. 11:44 fast-forward z v9.12.12 na pokyn J. V. (karta), engscalc hlásí 16.12.2; přidává #885, #899, #901; kolo před main `podklady/kola/STAV_KOLO81.md`: Actions Testy #246 zelené (vč. hodin a mutací), pevná sada SHODA 1103/1103, webhook PD shoda, 85 ostrých zakázek (113 variant) shoda; NOVINKY.md 9.12.12 → 16.12.2; release v16.12.2 čeká (auto mode zablokoval vytvoření z vlákna); PIPEDRIVE_ZAPIS vypnutý |
-| `test` | 05f6440 | v16.12.3 | = integrace; proti main navíc jen v16.12.3 PZ1 #902 (16. 12., pokyn J. V.); vše do v16.12.2 je v main |
-| `claude/integrace-16-10` | (HEAD) | v16.12.3 | = test + podklady; `main` je předkem (16. 12. sloučen main e6ac10c) |
+| `test` | (merge) | v16.12.4 | = integrace; proti main navíc v16.12.3 PZ1 #902 a v16.12.4 #883 + #884 (16. 12., karty J. V.); vše do v16.12.2 je v main |
+| `claude/integrace-16-10` | (HEAD) | v16.12.4 | = test + podklady; `main` je předkem (16. 12. sloučen main e6ac10c) |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
@@ -24,6 +24,7 @@ Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný art
 - **V main v9.12.12 (16. 12.):** #878 K77-N1, #879/#881 ZT, #887, #849, #886/#888/#889, #890, oprava testu, #898, #895, #896, #894, #897 + #893, #900 — předávky přesunuty do `podklady/predavky/2026-12.md`. **V main v16.12.2 (16. 12.):** #885, #899, #901.
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.
 - #885 KO885 (J. V. 9. 12., cena beze změny): změněná kontaktní osoba zákazníka dealu → Pipedrive po náhledu a potvrzení (osoba pod organizací dealu, účastník dealu, hlavní osoba jen zaškrtnutím a s e-mailem i telefonem, pole kontaktů). v9.12.13 v integraci a test (pokyn J. V. 9. 12.), porovnání SHODA. Neověřeno proti skutečnému Pipedrive: /api/v1/deals/{id}/participants — zkouška s dealem TEST jen se souhlasem J. V. ve vlákně. Větev `claude/project-thread-799eq0`.
+- #883 K878-I1 + #884 (16. 12., cena beze změny): správce vidí varování o čekání na platný ceník i vedle hlášky zálohy na Disk (`online_ui.js`); porovnání sestavení má pole `docx-foto-*` / `proj-docx-foto-*` s nadpisem fotky ve Wordu (popisek #863). Kolo dávky zelené, porovnání 403/403 SHODA. Větev `claude/project-thread-uswgwv`; v16.12.4 v integraci a test (karta J. V. 16. 12.), čeká na main.
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
 - #628 Z1d (16. 12., větev `claude/project-thread-yb4f40`): mutace jen změněných souborů ověřeny (jádro 107/107, server 137/137 proti origin/main), mapa chycení obnovena z Actions Testy #246; v integraci od 16. 12. (bc92e3cc, karta J. V.), do test s další dávkou.
 
