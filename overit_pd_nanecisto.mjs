@@ -174,8 +174,10 @@ zkus('#793: obchodník u Prodeje sbalovací náhled nevidí (karta Prodej zůst�
 zkus('#545: náhled jde jen na /api/pd/nanecisto s fází prodano (bez stavu) a číslem prodávané nabídky', JSON.stringify(prod.cesty) === '["/api/pd/nanecisto"]'
   && prod.faze === 'prodano' && prod.stav === undefined && prod.cislo === '2026 - OPR - CN - 0902', JSON.stringify(prod));
 zkus('karta Prodej ukáže tabulku zápisu a „Nic se neodeslalo"', prod.tabulka === 3 && /Nic se neodeslalo/.test(prod.karta), String(prod.tabulka));
-zkus('#545: karta Prodej říká „fáze Vyhrané k podpisu SoD" a že stav se mění až po podepsané SoD',
-  /fáze Vyhrané k podpisu SoD/.test(prod.karta) && /až po\s+doručení podepsané SoD/.test(prod.karta) && !/Vyhráno/.test(prod.karta));
+/* #901 UIX3 (J. V. 9. 12. 2026): vysvětlující odstavec karty Prodej je pryč; fázi
+ * „Vyhrané k podpisu SoD" říká potvrzení po kliknutí (overit_prodano_zamek). */
+zkus('#545 + #901: karta Prodej bez vysvětlujícího odstavce a bez „Vyhráno"',
+  !/Až zákazník nabídku přijme/.test(prod.karta) && !/Vyhráno/.test(prod.karta));
 
 zkus('stránka bez chyb v konzoli', chyby.length === 0, chyby.join(' | '));
 await prohlizec.close();

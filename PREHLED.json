@@ -1,81 +1,38 @@
 {
  "main": {
   "ref": "origin/main",
-  "sha": "6dd182f5",
-  "verze": "v7.12.2",
-  "datum": "7. 12. 2026"
+  "sha": "029d7df4",
+  "verze": "v9.12.12",
+  "datum": "9. 12. 2026"
  },
  "test": {
   "ref": "origin/test",
-  "sha": "15fa41c5",
-  "verze": "v9.12.3",
-  "datum": "9. 12. 2026"
+  "sha": "8fb8a00b",
+  "verze": "v16.12.1",
+  "datum": "16. 12. 2026"
  },
- "test_navic_commitu": 62,
+ "test_navic_commitu": 24,
  "v_testu_ne_v_main": [
   {
-   "id": "887",
+   "id": "899",
    "typ": "ukol",
-   "nazev": "Okno „Zakázky online“ jde viditelně posouvat; výpis „V základní ceně“ v příplatcích sbalený do jednoho řádku",
+   "nazev": "UIX: sekce Práce a režie na dva řádky — bez popisu Engineering, jedna REZERVA pro základ i příplatky",
    "alias": [
-    "K79-UI1"
+    "UIX1"
    ],
-   "verze": "v9.12.2"
+   "verze": "v16.12.1"
   },
   {
-   "id": "881",
-   "typ": "nalez",
-   "nazev": "Pevná sada porovnání nemá zakázku s popiskem úvodní fotky — seznam ocekavane_main_2026-12-06.txt nepokrývá RYCHLOU #863",
-   "alias": [
-    "K77-I1"
-   ],
-   "verze": "v9.12.1"
-  },
-  {
-   "id": "879",
-   "typ": "davka",
-   "nazev": "ZT: zrychlení testů — hodiny jen před main a 1× týdně, rychlejší xss harness, rozdělení test_prava, objemové sady mimo hodiny, souběh po op…",
-   "alias": [
-    "ZT"
-   ],
-   "verze": "v9.12.1"
-  },
-  {
-   "id": "878",
-   "typ": "nalez",
-   "nazev": "Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže…",
-   "alias": [
-    "K77-N1"
-   ],
-   "verze": "v8.12.1"
-  },
-  {
-   "id": "849",
+   "id": "885",
    "typ": "ukol",
-   "nazev": "Víc zákazníků: organizaci a kontaktní osobu dalšího zákazníka založit (synchronizovat) v Pipedrive už při tisku / odeslání cenové nabídky",
-   "verze": "v9.12.3"
-  },
-  {
-   "id": "641",
-   "typ": "ukol",
-   "nazev": "Kokpit: dlaždice „vady ceny v main“ a „Čeká na vás“ z PREHLED.json",
-   "verze": "v9.12.2"
+   "nazev": "Změněnou kontaktní osobu zákazníka dealu (např. Schindler) přidat z kalkulátoru do Pipedrive — náhled a potvrzení",
+   "alias": [
+    "KO885"
+   ],
+   "verze": "v9.12.13"
   }
  ],
- "vady_ceny": [
-  {
-   "id": "878",
-   "typ": "nalez",
-   "nazev": "Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže…",
-   "alias": [
-    "K77-N1"
-   ],
-   "verze": "v8.12.1",
-   "kolo": "77",
-   "stav": "opraveno v testu (v8.12.1), v main ne",
-   "cekaNa": "J. V.: pokyn k main (ověřeno na testu 8. 12.)"
-  }
- ],
+ "vady_ceny": [],
  "ceka_na_jv": [
   {
    "id": "16",
@@ -172,32 +129,13 @@
    "typ": "davka",
    "nazev": "Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md)",
    "cekaNa": "schválit mez PN2 (BEZPECNOST_MEZE, PN2 + D1/D2); den spuštění: C3–C4, C5 zrušit nebo nahradit podmínku 432 v automatizaci „Vygenerovat nabídku“, C6–C9 (kouřová…"
-  },
-  {
-   "id": "878",
-   "typ": "nalez",
-   "nazev": "Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena sníže…",
-   "alias": [
-    "K77-N1"
-   ],
-   "verze": "v8.12.1",
-   "cekaNa": "pokyn k main (ověřeno na testu 8. 12.)"
-  },
-  {
-   "id": "897",
-   "typ": "ukol",
-   "nazev": "Šablona tisku objednávky PROJ podle úprav J. V.: bez sloupce Označení (zkratka v názvu činnosti), vzdušnější rozvržení, souhrnná tabulka od…",
-   "alias": [
-    "OBJP"
-   ],
-   "cekaNa": "odsouhlasení náhledu"
   }
  ],
  "ceka_na_jv_odlozene": 14,
  "nehotove_podle_kdo": {
-  "J. V.": 30,
+  "J. V.": 28,
   "kolega": 4,
   "koordinace": 4
  },
- "nehotovych": 38
+ "nehotovych": 36
 }

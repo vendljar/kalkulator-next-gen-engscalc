@@ -755,7 +755,9 @@ function nabidkaKarta() {
       ${pole('Celkem s DPH', ph.CENA_S_DPH, false)}
       ${pole('Příplatky do nabídky', zakPolozekText(priplNahled) + ' (výběr sloupcem „Nabídka" v kalkulaci OCK)', false)}
     </table>` : `<div class="neg">Chyba výpočtu: ${esc(chyba)}</div>`;
-  return `${typeof vzTiskPruhHtml === 'function' ? vzTiskPruhHtml() : ''}<!-- #900 UIX2: úvodní odstavec karty CN odstraněn (J. V. 9. 12. 2026). -->
+  return `${typeof vzTiskPruhHtml === 'function' ? vzTiskPruhHtml() : ''}<!-- #900 UIX2: úvodní odstavec karty CN odstraněn (J. V. 9. 12. 2026). -->${akt.id !== rid.id
+      /* #901 UIX3: z úvodního odstavce zůstává jen varování, že otevřená varianta není řídící. */
+      ? `<div class="note">Pozor, nabídka se generuje z otevřené varianty „${esc(akt.nazev)}“, řídící je „${esc(rid.nazev)}“; při generování dostanete na výběr.</div>` : ''}
     ${pz1PopisBlok(popisOck, akt)}
     <div class="note" style="font-weight:600;margin-top:8px">Co se vyplní do nabídky (živý náhled):</div>
     ${nahled}

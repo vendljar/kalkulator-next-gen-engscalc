@@ -360,19 +360,14 @@ function planKlpKarta(c) {
       ${edit ? `<button class="mini" onclick="planKlpPridej('${escJs(k)}')">+ splátka</button>` : ''}</div>`;
   };
   const zalohy = PLAN_PROJ_ZALOHY.map(z => `<option value="${z}"${planZalohaEf(plan, f) === z ? ' selected' : ''}>${z ? 'Záloha ' + z + ' %' : 'Bez zálohy'}</option>`).join('');
-  const nenabizene = PLAN_PROJ_SEKCE.filter(k => !(+ef.ceny[k] > 0)).map(k => PLAN_PROJ_ZKRATKY[k]);
   const nedostatky = (ef.kontrola || []).map(x => esc(x.text)).join('<br>');
   const vychozi = planPredvolba(null, f);
   return `<div class="plan-karta" style="margin:10px 0 4px">
     <h3>Plán plateb ${upr ? '<span class="pill warn">upraveno</span>' : ''} ${ef.zmrazeny ? '<span class="pill mut">zmrazeno při odeslání</span>' : ''}</h3>
-    <div class="note" style="margin-top:0">Jeden plán pro <b>nabídku PROJ</b>, tištěný <b>krycí list</b> a <b>platby smlouvy o dílo</b>
-      (dopočítají se níž v „Smlouva o dílo — splátky"). Jen nabízené činnosti; součet u každé musí být 100 %.</div>
     <div class="row"><label>Předvolba</label>
       <select class="plan-sel" onchange="planKlpPredvolba(this.value)"${dis}>${PLAN_PROJ_PREDVOLBY.map(x => `<option value="${esc(x)}"${x === pv ? ' selected' : ''}>${esc(PLAN_PROJ_PREDVOLBY_NAZVY[x])}${x === vychozi ? ' (výchozí)' : ''}</option>`).join('')}</select></div>
     ${pv === 'zaloha' ? `<div class="row"><label>Záloha</label><select class="plan-sel" onchange="planKlpZaloha(this.value)"${dis}>${zalohy}</select></div>` : ''}
     ${nabizene.length ? nabizene.map(cinnost).join('') : '<div class="note">Není nabízena žádná činnost s cenou — plán plateb je prázdný.</div>'}
-    ${nenabizene.length && nabizene.length ? `<div class="note">Neoceněné činnosti se v plánu neuvádějí (${esc(nenabizene.join(', '))}).</div>` : ''}
-    <div class="note">Autorský dozor se fakturuje měsíčně podle skutečně odpracovaných hodin, mimo platby smlouvy.</div>
     ${nedostatky ? `<div class="note" style="color:#b91c1c"><b>Plán plateb má nedostatky:</b><br>${nedostatky}</div>` : ''}
     ${planKlpStareZneni(ef, plan, edit)}
   </div>`;

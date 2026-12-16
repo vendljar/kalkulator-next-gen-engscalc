@@ -10978,7 +10978,7 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "vysoka",
       "slozitost": "S",
       "dopadCena": "ano",
@@ -10986,12 +10986,13 @@
       "nazev": "Zakázka otevřená odkazem ?zakazka= se přepočte vestavěným ceníkem dřív, než se nasadí platný (souběh) — dialog „Ceník se změnil… cena snížena“",
       "proc": "Kolo 77 po main (TESTOVÁNÍ 5, 8. 12. 2026, STAV_KOLO77 na claude/testovani-5): v 5 z 6 běhů ULO_PREPOCET.verze = null, přepočet nad výchozím ceníkem místo platného v38; vada už ve v2.12.5. Cena se pokazí jen, když uživatel přepočet přijme a uloží.",
       "kde": "src/ui/online_ui.js (onlineOtevri: platný ceník nasadit hned u každé zakázky), src/ui/uloziste_ui.js (uloSrovnejSPlatnymCenikem: po přihlášení bez platné verze nepřepočítávat)",
-      "cekaNa": "J. V.: pokyn k main (ověřeno na testu 8. 12.)",
+      "cekaNa": "",
       "bezi": "8. 12. 2026: v8.12.1 sloučena do integrace a test (pokyn J. V. 8. 12. na kartě); revize poradce OK, kolo zelené, porovnání SHODA 401/401; ověřeno na testu 8. 12. (STAV_TEST_878): 0 přepočtů vestavěným ceníkem ze 103 otevření, v7.12.2 vadu ukáže 11/12; drobný nález K878-I1 (správce nevidí varování bez platného ceníku)",
       "pozn": "Do opravy na ostrém webu dialog NEpotvrzovat — zavřít a stránku obnovit (Ctrl+F5).",
       "vetev": "claude/project-thread-67ko5l",
       "testy": "src/test_k77n1_odkaz_cenik.js (20; před opravou 9 FAIL, revize N1 2 FAIL), src/test_pd_cerstva_ui.js (1 kontrola upravena — vědomá změna), mutace [K77] 6",
-      "verze": "v8.12.1"
+      "verze": "v8.12.1",
+      "hotovoV": "v8.12.1 (test 8. 12.); v main v9.12.12 16. 12. 2026 (pokyn J. V.)"
     },
     {
       "id": "883",
@@ -11146,7 +11147,7 @@
       "dopadCena": "ne",
       "nazev": "Změněnou kontaktní osobu zákazníka dealu (např. Schindler) přidat z kalkulátoru do Pipedrive — náhled a potvrzení",
       "proc": "J. V. 9. 12. 2026: obchodník v kalkulátoru změní kontaktní osobu, Pipedrive se to nedozví (PD2 osoby nezakládá, #849 zakládá jen dalšího zákazníka).",
-      "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG). Hotovo 9. 12.: režim „ridici“ v /api/pd/zakaznik (lib/pd_kontakty_ridici.mjs), karta „Kontakty zákazníka dealu v Pipedrive“ v krycím listu OCK/PROJ a po odeslání; tvar /api/v1/deals/{id}/participants ověřen jen simulátorem (ke zkoušce s dealem TEST).",
+      "pozn": "Návrh podklady/navrhy/NAVRH_885_KONTAKT_PD_2026-12-09.md (rozšíření pd_zakaznik.mjs #849 o řídícího zákazníka, mez B288). J. V. 9. 12.: účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje jako #849 P11 (ROZHODNUTI_LOG). Hotovo 9. 12.: režim „ridici“ v /api/pd/zakaznik (lib/pd_kontakty_ridici.mjs), karta „Kontakty zákazníka dealu v Pipedrive“ v krycím listu OCK/PROJ a po odeslání; 16. 12. ověřeno na testu s dealem TEST 456 (souhlas J. V.): účastníci přidáni, hlavní osoba vyměněna, původní zůstala účastníkem, fáze beze změny; hlavní osoba vrácena.",
       "verze": "v9.12.13",
       "bezi": "9. 12. 2026: kolo dávky — sady 635/1 (statická pojistka test_bz_pipedrive, opraveno → 43/0), prohlížeč 111/0 (5 přeskočeno, podklady), mutace změněných souborů jádro 15/15 a server 57/57 (po doplnění testu), statické 16/16, porovnání proti testu SHODA 403/403. Sloučeno do integrace a test (pokyn J. V. 9. 12.)."
     },
@@ -11402,6 +11403,55 @@
       "testy": "src/test_900_uix2_texty.js (24; před úpravou 18 FAIL), test_vychozi_po_refreshi.js, test_pg_tlacitka.js, test_priplatky_volitelne.js, overit_ock_cela_cesta.mjs, overit_priplatky.mjs",
       "verze": "v9.12.12",
       "pozn": "Poznámky * a ** techspec jen na obrazovce — dokument je nese z nahled_word.js a šablony Wordu, tisk stránky .note skrývá. Návrh se snímky (projektové soubory k900/) a volba J. V. na kartě „Ano, i s PROJ“. Větev claude/project-thread-yvssir. v9.12.12 v integraci a test (pokyn J. V. 9. 12.); do main s ostatními. Navazuje #901 UIX3."
+    },
+    {
+      "id": "899",
+      "alias": [
+        "UIX1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "UIX: sekce Práce a režie na dva řádky — bez popisu Engineering, jedna REZERVA pro základ i příplatky",
+      "proc": "J. V. 9. 12. 2026 (začátek odladění UIX kalkulátoru, v kokpitu podsekce UIX): Engineering je samostatný řádek příplatků (#757), rezerva má jedno zdrojové pole.",
+      "pozn": "J. V. 9. 12. na kartách: „Ceny se samy nemění“ (uložená zakázka s rezervami 10 % / 20 % je drží, dokud obchodník pole nepřepíše; přepočet ceníku je nesrovná) a jedna sazba ATYP v ceníku 10 % (C.atypRezervaZakladPct; C.atypRezervaPriplatkyPct v definici zůstává kvůli otisku, skrytý). Data ostrého webu (jen čtení 9. 12.): 14 variant ATYP 10/20 %, 10 zamčených, 4 otevřené. Engine beze změny.",
+      "bezi": "9. 12. 2026: kolo dávky — sady 635/1 (overit_proj17 hlídal starý popis, opraveno, 55/0), prohlížeč 110/1 (totéž), mutace změněných souborů jádro 61/61 a server 70/70, statické 16/16, porovnání proti testu SHODA 403/403. 16. 12.: J. V. na kartě odsouhlasil vzhled a poslání do testu; sloučeno do integrace a test jako v16.12.1.",
+      "verze": "v16.12.1"
+    },
+    {
+      "id": "903",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Po main: popis releasu doplňuje Claude sám a mazání sloučených větví spouští Claude (ne J. V.)",
+      "proc": "J. V. 16. 12. 2026: popis releasu v9.12.12 měl doplnit Claude, ne on; mazání sloučených větví připravit jako dávku, kterou spustí Claude. Z vlákna 16. 12. zápis popisu přes GitHub API (PATCH releases) i spuštění workflow zastavila ochrana sezení — dávka zjistí, kudy to jde (svěřené oprávnění, krok v Actions po vydání releasu, workflow_dispatch smazat_vetve.yml s výstupem jen_vypsat → mazání), a upraví postup v CLAUDE.md.",
+      "kde": "nastroje/release_odkaz.py (--upravit), .github/workflows/smazat_vetve.yml, nastroje/sloucene_vetve.sh, CLAUDE.md (Tagy, releasy a mazání větví)",
+      "cekaNa": "koordinace: spustit dávku (po #901/#902)",
+      "pozn": "Teď: popis v9.12.12 nechat na příště (J. V. 16. 12.); text k vložení je v release_odkaz.py 9.12.12 --upravit."
+    },
+    {
+      "id": "901",
+      "alias": [
+        "UIX3"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Další nápovědné texty pryč z obrazovek a OCK × PROJ sjednoceno — krycí listy, Smlouva o dílo OCK i PROJ (i popis objednávky), Prodej, CN PROJ, plán plateb (Předvolba/Záloha vpravo), autorský dozor, úvod nabídky, Další ujednání, globální přirážka PROJ",
+      "proc": "J. V. 9. 12. 2026 (7 snímků, podsekce UIX): navazuje na #900; rozdíly mezi OCK a PROJ zvýraznit a sjednotit; dokumenty beze změny.",
+      "kde": "src/ui/kryci_ui.js, kryci_proj_ui.js, sod_ui.js, nabidka_proj_ui.js, plan_plateb_ui.js, kalk_proj.js, zakazka_ui.js, app_template.html",
+      "testy": "src/test_901_uix3_texty.js (20; nad #900 19 FAIL), test_pp_pripominky.js, overit_pd_nanecisto.mjs, overit_prodano_zamek.mjs",
+      "verze": "v16.12.2",
+      "pozn": "U CN OCK i PROJ zůstává jen varování, když otevřená varianta není řídící. Hlášení o zámku krycího listu zůstává (volba J. V. na kartě 16. 12.). Návrh a přehled rozdílů OCK × PROJ: projektové soubory k900/NAVRH_901_*. Větev claude/project-thread-yvssir. v16.12.2 v integraci a test; do main s ostatními."
     },
     {
       "id": "902",

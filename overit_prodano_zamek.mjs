@@ -207,8 +207,9 @@ await dlg();
 
 /* ---- 2) texty karty a potvrzení (#545) ---- */
 const karta = await page.evaluate(() => (document.getElementById('prodejKarta_ock') || {}).textContent || '');
-test('karta Prodej: fáze „Vyhrané k podpisu SoD", žádné „deal → Vyhráno"',
-  /fáze\s+Vyhrané k podpisu SoD/.test(karta) && !/Vyhráno/.test(karta), karta.slice(0, 400));
+/* #901 UIX3: vysvětlující odstavec karty pryč — fázi nese potvrzení níže. */
+test('karta Prodej: bez vysvětlujícího odstavce (#901), žádné „deal → Vyhráno"',
+  !/Až zákazník nabídku přijme/.test(karta) && !/Vyhráno/.test(karta), karta.slice(0, 400));
 test('tlačítko Prodáno je u odeslané nabídky povolené',
   await page.locator('#prodejKarta_ock button', { hasText: 'Prodáno' }).first().isEnabled());
 
