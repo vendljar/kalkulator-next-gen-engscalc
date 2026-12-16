@@ -8,6 +8,21 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v16.12.2 — #901 UIX3 — další nápovědné texty pryč, OCK × PROJ jednotně, větev claude/project-thread-yvssir
+
+Zadání J. V. 9. 12. 2026 (7 snímků), návrh se snímky a přehledem rozdílů OCK × PROJ, volba na kartě 16. 12. („Ano, řádek
+o zámku nechat“). Cena ani text dokumentů se nemění. Kolo dávky nad v9.12.13 + #901 (sady 644/0, prohlížeč 112/0,
+mutace změněných souborů jádro 42/42 a server 12/12, statické 15/16 — jen verze, porovnání proti testu SHODA 403/403);
+po dorovnání s v16.12.1 cílené sady, statické a porovnání znovu. Sloučeno do integrace a test.
+- **Krycí listy OCK i PROJ**: bez úvodního odstavce; hlášení o zámku zůstává.
+- **Smlouva o dílo**: u OCK bez popisu smlouvy a věty o anglické smlouvě; u PROJ bez popisu objednávky, plné moci a smlouvy a věty o jazyku tisku.
+- **Prodej** (OCK i PROJ): bez vysvětlujícího odstavce; fázi dealu říká potvrzení po kliknutí.
+- **Cenová nabídka PROJ**: bez úvodu, poznámky u autorského dozoru, pod úvodem nabídky a pod Dalšími ujednáními; dole bez věty o globální přirážce.
+  U CN OCK i PROJ zůstává jen varování, když otevřená varianta není řídící.
+- **Plán plateb PROJ**: bez úvodu, věty o neoceněných činnostech a o autorském dozoru; Předvolba a Záloha stojí vpravo u výběru.
+- Testy: nová `src/test_901_uix3_texty.js` (20, nad #900 19 FAIL); upraveny sady, které hlídaly zrušené texty.
+
+
 ## v16.12.1 — #899 UIX1 — sekce Práce a režie na dva řádky, jedna REZERVA pro základ i příplatky, větev claude/project-thread-a4asq5
 
 Začátek odladění UIX kalkulátoru (J. V. 9. 12. 2026). Rozhodnutí J. V. 9. 12. na kartách: „Ceny se samy nemění“

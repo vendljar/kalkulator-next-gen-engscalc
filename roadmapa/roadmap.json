@@ -11434,6 +11434,24 @@
       "kde": "nastroje/release_odkaz.py (--upravit), .github/workflows/smazat_vetve.yml, nastroje/sloucene_vetve.sh, CLAUDE.md (Tagy, releasy a mazání větví)",
       "cekaNa": "koordinace: spustit dávku (po #901/#902)",
       "pozn": "Teď: popis v9.12.12 nechat na příště (J. V. 16. 12.); text k vložení je v release_odkaz.py 9.12.12 --upravit."
+    },
+    {
+      "id": "901",
+      "alias": [
+        "UIX3"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Další nápovědné texty pryč z obrazovek a OCK × PROJ sjednoceno — krycí listy, Smlouva o dílo OCK i PROJ (i popis objednávky), Prodej, CN PROJ, plán plateb (Předvolba/Záloha vpravo), autorský dozor, úvod nabídky, Další ujednání, globální přirážka PROJ",
+      "proc": "J. V. 9. 12. 2026 (7 snímků, podsekce UIX): navazuje na #900; rozdíly mezi OCK a PROJ zvýraznit a sjednotit; dokumenty beze změny.",
+      "kde": "src/ui/kryci_ui.js, kryci_proj_ui.js, sod_ui.js, nabidka_proj_ui.js, plan_plateb_ui.js, kalk_proj.js, zakazka_ui.js, app_template.html",
+      "testy": "src/test_901_uix3_texty.js (20; nad #900 19 FAIL), test_pp_pripominky.js, overit_pd_nanecisto.mjs, overit_prodano_zamek.mjs",
+      "verze": "v16.12.2",
+      "pozn": "U CN OCK i PROJ zůstává jen varování, když otevřená varianta není řídící. Hlášení o zámku krycího listu zůstává (volba J. V. na kartě 16. 12.). Návrh a přehled rozdílů OCK × PROJ: projektové soubory k900/NAVRH_901_*. Větev claude/project-thread-yvssir. v16.12.2 v integraci a test; do main s ostatními."
     }
   ],
   "meta": {
