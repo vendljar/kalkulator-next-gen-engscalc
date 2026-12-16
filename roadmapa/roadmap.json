@@ -11641,16 +11641,61 @@
       "typ": "nalez",
       "vlna": "G",
       "stav": "ceka",
-      "dulezitost": "vysoka",
+      "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
       "zavisi": [],
-      "nazev": "PRIH1: po přihlášení jiného účtu zůstala v okně karta, otevřená zakázka, kroky Zpět a záloha předchozího účtu",
-      "proc": "Hlášeno J. V. 16. 12. 2026 na ostrém webu v16.12.2: kolegyně (Vedoucí) po přihlášení na jeho počítači viděla jeho poslední kartu (Schvalování slev) i otevřenou zakázku. Výchozí stránka má být Kalkulace OCK.",
-      "detail": "Příčina: odhlášení i vypršelá relace shodí účet, ceník a matici, ale ZAK, TAB, HIST (Zpět/Znovu), záloha kng_rozpracovano_v1 a načtené přehledy (Schvalování napříč zakázkami, Zákazníci, controlling, mapa Pipedrive) zůstanou v paměti okna; značka poslední zakázky po F5 nebyla svázaná s účtem. Server žádosti hlídá podle role, únik je jen v okně (kalkulace TEST jen pro administrátora, neuložená práce). Oprava (větev claude/project-thread-rk3qeo): jiný účet než naposledy v prohlížeči = Nová zakázka a Kalkulace OCK, bez kroků Zpět, záloha jiného účtu smazaná, přehledy vyprázdněné; odhlášení okno vyčistí a zálohu nechá jen pro odhlášený účet; týž účet po vypršení relace pokračuje. Testy overit_913_jiny_ucet.mjs, src/test_913_jiny_ucet_ui.js, src/test_uloziste.js, mutace [#913].",
-      "kde": "src/ui/online_ui.js, src/ui/historie.js, src/uloziste.js",
-      "cekaNa": "J. V.: souhlas se sloučením do integrace a test",
-      "kolo": 82
+      "nazev": "PRIH1 — po přihlášení jiného účtu zůstane v okně stav předchozího uživatele (záložka, otevřená zakázka, kroky Zpět, záloha)",
+      "proc": "Hlášení z provozu 16. 12. 2026 (snímek J. V.): po odhlášení nebo vypršení relace a přihlášení jiného účtu se otevřela poslední záložka a zakázka předchozího uživatele.",
+      "detail": "Odhlášení a vypršení relace shodí jen účet, ceník a zobrazení podle role; otevřená zakázka, poslední záložka, kroky Zpět a záloha rozpracované práce zůstanou, F5 otevře zapamatovanou zakázku. Server role hlídá u každého požadavku, únik je jen v okně: data načtená vyšší rolí (např. kalkulace TEST, přehled schvalování), neuložená práce, Ctrl+Z. Oprava: jiný účet = Kalkulace OCK s prázdnou zakázkou, bez kroků Zpět, cizí záloha smazána, přehledy znovu; odhlášení čistí okno hned, vlastní záloha zůstane; tentýž účet po vypršení pokračuje.",
+      "kde": "větev claude/project-thread-rk3qeo (cb29013); test v prohlížeči 22 kontrol (bez opravy 14 FAIL), uzlová sada 25, 18 mutací",
+      "cekaNa": "dávka: kolo dávky běží, pak karta J. V. ke sloučení do integrace a test",
+      "kolo": 82,
+      "alias": [
+        "PRIH1"
+      ]
+    },
+    {
+      "id": "914",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "SCHV1 — na ostrém webu se neuloží schválení slevy a odznak Úkoly nezmizí",
+      "proc": "Hlášení z provozu 16. 12. 2026 (main v16.12.2).",
+      "detail": "Schválení slevy na engscalc se neuloží a počet v odznaku Úkoly (#894) zůstává. Příčina se hledá.",
+      "kde": "vlákno SCHV1 (16. 12. 2026)",
+      "cekaNa": "dávka: najít příčinu, pak oprava s testem s pojistkou",
+      "kolo": 82,
+      "alias": [
+        "SCHV1"
+      ]
+    },
+    {
+      "id": "915",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [
+        {
+          "id": "898",
+          "typ": "mekka",
+          "proc": "tlačítko „Načíst existující zakázku“ z #898 ZL2"
+        }
+      ],
+      "nazev": "ZL3 — po „Načíst existující zakázku“ přepnout rovnou na Kalkulaci OCK nebo Kalkulaci PROJ podle zakázky",
+      "proc": "Podnět J. V. 16. 12. 2026: po načtení zakázky zůstává otevřené okno, ve kterém se volba stiskla, a to je matoucí.",
+      "detail": "UIX: nejdřív vizuální návrh ke kartě J. V., pak dávka s testem s pojistkou.",
+      "cekaNa": "dávka: vizuální návrh, pak karta J. V.",
+      "alias": [
+        "ZL3"
+      ]
     }
   ],
   "meta": {
