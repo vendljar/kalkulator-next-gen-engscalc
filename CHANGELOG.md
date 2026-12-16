@@ -8,6 +8,16 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v16.12.11 — #921 SOD6 — krycí list PROJ: popis upraveného plánu plateb ukáže skutečný podíl po podpisu, větev claude/rychla-921
+
+Podnět D. Sikory (e-maily 9.–10. 12.): krycí list psal „Záloha 70 % + zbytek po předání (upraveno)“, smlouva měla
+Platbu 1 = 50 %. Oprava na pokyn J. V. „oprav také“, sloučení do test kartou J. V. 16. 12. (nový postup: běžná
+dávka rovnou do test, integrace se dorovná). Cena se nemění, mění se jen text popisu plánu v krycím listu PROJ.
+Kolo dávky `--bez-mutaci --zmenene origin/test --proti origin/test`: ZELENÁ ČÁST (sady, prohlížeč, mutace změněných
+souborů, statické).
+- **Opraveno**: u upraveného plánu s cenami popis předvolby doplní „(upraveno: po podpisu N % ceny)“ podle součtu
+  plateb po podpisu; bez platby po podpisu „(upraveno: bez platby po podpisu)“; bez cen beze změny „(upraveno)“.
+- Testy: `src/test_plan_plateb_kryci.js` +3 (SOD6; před opravou 3 FAIL, po opravě 69/69 OK).
 ## v16.12.10 — #922 AN1 — Analytika: čas nad kalkulacemi po uživateli, Vývoj po měsících podle filtru, větev claude/project-thread-ocvuwv
 
 Podnět J. V. 16. 12. (snímky Nastavení → Analytika). Rozhodnutí J. V. kartou 16. 12.: čas po uživatelích od teď,
