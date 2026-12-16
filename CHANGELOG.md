@@ -8,6 +8,24 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v16.12.9 — #915 ZL3 — po načtení zakázky přepnout na její kalkulaci (OCK / PROJ), větev claude/project-thread-patwdx
+
+Zadání J. V. 16. 12. (snímky: po „Načíst existující zakázku“ zůstala záložka Zákazníci). Rozsah kartou J. V.
+„Načíst + Pokračovat mimo zakázku“, sloučení do integrace a test kartou J. V. 16. 12. Cena ani text dokumentů se
+nemění. Kolo dávky nad integrací v16.12.5 (sady 648/0, prohlížeč 112/0, 6 přeskočeno — chybí firemní podklad;
+mutace změněných souborů jádro 108/108 a server 193/193; statické 16/16; porovnání proti testu SHODA 403/403);
+po dorovnání s v16.12.6–v16.12.8 cílené sady, kontrola mutací, statické a porovnání znovu.
+- **Otevření z okna Zakázky online** (tlačítko Načíst existující zakázku, 📂 Načíst zakázku, Nastavení), **ze složky
+  a ze souboru** přepne na Kalkulaci PROJ u projekce (řada OVP, „jen PROJ“), jinak na Kalkulaci OCK — i u zakázky
+  OCK s vynulovanou PROJ částí a u zakázky bez čísla (stejné pravidlo jako zámek strany a sloupec Druh).
+- **Pokračovat v rozpracované zakázce** přepne jen ze Zákazníků, Přehledu cenových nabídek, Ceníku a Schvalování;
+  na kalkulaci, specifikaci nebo krycím listu zakázky okno zůstane.
+- Beze změny: klik na řádek v Přehledu cenových nabídek, znovunačtení po Pipedrive / SoD, schvalování, kolize
+  „Načíst znovu ze serveru“, návrat k poslední zakázce po F5 a přihlášení (#913).
+- Testy: `src/test_915_prepnuti_kalkulace.js` (53; před úpravou FAIL), `overit_915_prepnuti_kalkulace.mjs` (13; před
+  úpravou 5 FAIL); mutace jádra [#915] 7/7.
+
+
 ## v16.12.8 — #914 SCHV1 — schválení / zamítnutí slevy se uloží hned a odznak Úkoly spadne, větev claude/project-thread-sm7pqf
 
 Hlášení J. V. 16. 12. z ostrého webu v16.12.2 (2026-OVP-CN-0376: schválená sleva se po znovuotevření vrátila na
