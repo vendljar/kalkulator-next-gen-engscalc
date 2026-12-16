@@ -633,6 +633,9 @@ function podminkySnimek(firma, casti) {
    * šachty (samostatně jen na přání) a v řádku specifikace, kapitola VI. ZÁRUKA.
    * Nabídka odeslaná bez značky se dotiskne beze změny (nabidkaNzTisk). */
   out.nzTisk = 1;
+  /* #902 PZ1 (J. V. 16. 12. 2026): značka „odesláno po PZ1“ — Popis záměru OCK se tiskne
+   * z pole varianty (zmrazený text). Odeslaná bez značky se dotiskne postaru (nabidkaPz1Tisk). */
+  out.pz1Tisk = 1;
   const lm = podmLhutyModul();
   if (out.nabidkaProj && lm) out.lhutyProj = lm.lhutyProjEf(firma && typeof firma === 'object' ? firma.lhutyProj : undefined);
   return out;

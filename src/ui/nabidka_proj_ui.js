@@ -116,7 +116,7 @@ function nabidkaProjKarta() {
         onchange="set('PJ.nabizetAD', this.checked)"> Nabízet autorský dozor</label>
     <div class="note">Zaškrtnuté: nabídka PROJ (i Word se šablonou PROJ v5) a technická verze krycího listu PROJ
       uvedou blok AUTORSKÝ DOZOR (AD) s měsíční sazbou a platebními podmínkami. Nová varianta autorský dozor nenabízí.</div>
-    <div class="note" style="font-weight:600;margin-top:10px">Popis záměru (úvodní odstavec nabídky):</div>
+    <div class="note" style="font-weight:600;margin-top:10px">Popis záměru (úvodní odstavec nabídky PROJ):</div>
     <textarea rows="4" style="width:100%" placeholder="Např.: Bytový dům, přístavba výtahu do zrcadla schodiště…"
       oninput="nabidkaProjPopis(this.value)">${esc(ZAK.popisZameru || '')}</textarea>
     ${/* Úvod „Naše NABÍDKA a doporučení" (D2, 20. 10. 2026): předvyplněný

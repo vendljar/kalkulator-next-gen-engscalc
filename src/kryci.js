@@ -1142,6 +1142,15 @@ function kryciZmrazPodminky(zak, varianta, jekly) {
     try { v = p.prefill(c); } catch (e) { v = ''; }
     if (v != null && v !== '') out[p.id] = String(v);
   }));
+  /* #902 PZ1: neupravený Popis záměru OCK zamrzne v podobě z okamžiku zamčení
+   * (první odstavec bere i ZAK.popisZameru, které zámek jinak nedrží). */
+  const h902 = d.kryci.hodnoty || {};
+  if (!(typeof h902.popisZameruOck === 'string' && h902.popisZameruOck.trim())) {
+    const fn = (typeof nabidkaPopisOckVychoziVarianty === 'function') ? nabidkaPopisOckVychoziVarianty
+      : ((typeof require === 'function') ? (() => { try { return require('./nabidka.js').nabidkaPopisOckVychoziVarianty; } catch (e) { return null; } })() : null);
+    const t = fn ? fn(zak, varianta, jekly) : '';
+    if (t) out.popisZameruOck = t;
+  }
   d.kryci.zmrazeno = out;
   if (typeof vzKlZmrazeno === 'function') vzKlZmrazeno(d.kryci, zak);   // VZ-E2 U2: čí je snímek (jen víc zákazníků)
   /* K3-N2: s předvyplněnými poli zamrznou i věty platebního kalendáře

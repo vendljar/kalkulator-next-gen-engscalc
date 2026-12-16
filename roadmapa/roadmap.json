@@ -11402,6 +11402,23 @@
       "testy": "src/test_900_uix2_texty.js (24; před úpravou 18 FAIL), test_vychozi_po_refreshi.js, test_pg_tlacitka.js, test_priplatky_volitelne.js, overit_ock_cela_cesta.mjs, overit_priplatky.mjs",
       "verze": "v9.12.12",
       "pozn": "Poznámky * a ** techspec jen na obrazovce — dokument je nese z nahled_word.js a šablony Wordu, tisk stránky .note skrývá. Návrh se snímky (projektové soubory k900/) a volba J. V. na kartě „Ano, i s PROJ“. Větev claude/project-thread-yvssir. v9.12.12 v integraci a test (pokyn J. V. 9. 12.); do main s ostatními. Navazuje #901 UIX3."
+    },
+    {
+      "id": "902",
+      "alias": [
+        "PZ1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "rozpracovano",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Úvodní text nabídky OCK (MONTOVANÉ…, Opláštění šachty…, Nabídka se skládá…) předvyplněný v poli Popis záměru, upravitelný obchodníkem",
+      "proc": "J. V. 9. 12. 2026 (2 snímky): tři odstavce pod Popisem záměru má obchodník vidět a smět upravit přímo v poli. Karty J. V. 16. 12.: OCK vlastní pole (PROJ beze změny), po ruční úpravě a změně opláštění jen upozornit, modré věty jako dnes.",
+      "kde": "src/nabidka.js (nabidkaPopisOck), src/docxgen.js (docxPopisOck), src/kryci.js (zmrazení), src/podminky.js (značka pz1Tisk), src/nahled_word.js, src/ui/zakazka_ui.js, src/dokumenty.js",
+      "testy": "src/test_902_pz1_popis.js (33; před úpravou FAIL)",
+      "pozn": "Ruční text v data.kryci.hodnoty.popisZameruOck, neupravený se skládá živě a při zamčení zmrazí. Neupravené pole = týž Word CZ/EN/DE/FR (ověřeno i na skutečné šabloně CN v20). Odeslaná před PZ1 se dotiskne postaru. Vedlejší zjištění: ZAK.popisZameru zámek nezmrazuje (u OCK tím vyřešeno, PROJ dál). Návrh k902/NAVRH_902_popis_zameru.png. Větev claude/project-thread-sy0eb0."
     }
   ],
   "meta": {
