@@ -1079,7 +1079,7 @@ function nabidkaPopisOck(varianta, o) {
     const opl = n.match(/^Opláštění šachty\s*:\s*(.*?)\.?$/i);
     if (opl) return { text: (PZ1_OPL_UVOD[L] || PZ1_OPL_UVOD.cz) + (L === 'fr' ? ' : ' : ': ') + P(opl[1]) + '.', modry };
     const st = typeof o.stav === 'function' ? o.stav(t) : null;
-    if (st && st.prelozeno === false) neprelozeno = true;
+    if (st && st.prelozeno === false) { neprelozeno = true; return { text: P(t), modry, rucni: true }; }   // revize N3: ručně psaný, bez překladu
     return { text: P(t), modry };
   });
   const varovani = [];

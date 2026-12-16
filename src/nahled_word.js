@@ -482,7 +482,10 @@ function nwVarovani(data, zak, o) {
   const z = zak || {};
   o = o || {};
   if (!o.foto) out.push('Chybí úvodní fotka — „Pohled na objekt z ulice" zůstane prázdný.');
-  if (!(data.popisOck && data.popisOck.rucne) && !String(z.popisZameru || '').trim()) out.push('Popis záměru není vyplněný — použije se věta podle typu šachty.');
+  /* #902 revize N2: s polem Popis záměru OCK odkaz na to pole (ZAK.popisZameru je na kartě PROJ) */
+  if (!(data.popisOck && data.popisOck.rucne) && !String(z.popisZameru || '').trim())
+    out.push(data.popisOck ? 'Popis záměru začíná větou podle typu šachty — záměr investora můžete dopsat v poli Popis záměru (karta Cenová nabídka).'
+      : 'Popis záměru není vyplněný — použije se věta podle typu šachty.');
   if (data.popisOck) (data.popisOck.varovani || []).forEach(t => out.push(t));   // #902 PZ1
   [['OBJEDNATEL', 'zákazník'], ['NAZEV_AKCE', 'název akce'], ['ADRESA', 'adresa stavby'], ['OBJEDNATEL_KONTAKT', 'kontaktní osoba']]
     .forEach(([k, n]) => { if (nwPrazdna(ph[k]) || ph[k] === '…') out.push('V hlavičce chybí ' + n + '.'); });

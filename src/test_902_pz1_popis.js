@@ -220,6 +220,12 @@ const CENY = ['CENA_PRED_SLEVOU', 'SLEVA_KC', 'CENA_BEZ_DPH', 'DPH_KC', 'CENA_S_
     je.odstavce[1].text === tr(PZ1_NASE, 'en') && /^Shaft cladding: /.test(je.odstavce[2].text) && je.odstavce[4].text === tr(PZ1_SKLADBA, 'en'), je.odstavce);
   test('J EN: ručně psaný odstavec zůstane, jak je, a nabídka to ohlásí',
     je.odstavce[0].text === 'Záměrem investora je doplnit výtah ke dvorní fasádě.' && je.varovani.some(t => /nepřeloží/.test(t)), je);
+  test('J EN: ručně psaný nepřeložený odstavec je označený (rucni) pro obarvení v náhledu, přeložené ne (revize N3)',
+    je.odstavce[0].rucni === true && !je.odstavce[1].rucni && !je.odstavce[2].rucni, je.odstavce);
+  const n2 = nwVarovani(nabidkaData(zakazka().zak, zakazka().v, J, 'cz'), zakazka().zak, {});
+  const n2r = nwVarovani(nabidkaData(e4.zak, e4.v, J, 'cz'), e4.zak, {});
+  test('I pruh nad náhledem s polem OCK odkazuje na pole Popis záměru, ne na skryté pole; s ručním textem nic (revize N2)',
+    n2.some(t => /dopsat v poli Popis záměru/.test(t)) && !n2.some(t => /Popis záměru není vyplněný/.test(t)) && !n2r.some(t => /Popis záměru/.test(t)), [n2, n2r]);
   test('J CZ: upozornění na překlad se v české nabídce neukazuje', !db.popisOck.varovani.some(t => /nepřeloží/.test(t)));
 
   console.log('\n' + ok + ' OK, ' + fail + ' FAIL');

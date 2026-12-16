@@ -712,7 +712,7 @@ function pz1PopisBlok(po, v) {
   const stitek = po.rucne
     ? '<span class="pill pz1-stitek" style="background:#fff2d6;color:#8a5a00">upraveno ručně</span>'
     : (zamceno ? '<span class="pill mut pz1-stitek">zmrazeno s odeslanou nabídkou</span>'
-      : '<span class="pill pz1-stitek" style="background:#e4f3ea;color:#1d6b3b">výchozí · sleduje specifikaci</span>');
+      : '<span class="pill pz1-stitek" style="background:#e4f3ea;color:#1d6b3b" title="Věta o opláštění se řídí technickou specifikací, první odstavec Popisem záměru PROJ (prázdný = věta podle typu šachty).">výchozí · sleduje specifikaci a Popis záměru PROJ</span>');
   const radku = Math.min(14, Math.max(6, po.textCz.split('\n').length + 2));
   const tlacitka = (po.rucne && !zamceno) ? `<div class="btns" style="margin-top:6px">
       <button class="mini" onclick="pz1PopisVychozi()">↺ Vrátit výchozí text</button>
@@ -1200,7 +1200,8 @@ async function nabidkaOckDokument() {
     }, Object.assign({ typ: 'nabidkaTisk', varId: varianta.id, jazyk: L,
       datumNabidky: typeof zamekDatumZeSymbolu === 'function' ? zamekDatumZeSymbolu(p.DATUM) : '' }, vzTiskZamekNavic(vt)))}`);
   w.document.write((sleduj ? neprelozenoSkript(L, neprelozenoKonec(), neprelozenoRucne([
-    p.OBJEDNATEL, p.OBJEDNATEL_KONTAKT, p.NAZEV_AKCE, p.ADRESA, vt.zak.popisZameru])) : '')
+    p.OBJEDNATEL, p.OBJEDNATEL_KONTAKT, p.NAZEV_AKCE, p.ADRESA,
+    ...(data.popisOck ? data.popisOck.odstavce.filter(x => x.rucni).map(x => x.text) : [vt.zak.popisZameru])])) : '')   // #902 revize N3
     + '</body></html>');
   w.document.close();
 }
