@@ -1276,9 +1276,9 @@
       "kde": "package.json / package-lock.json, netlify/lib/sdilene.mjs (podmíněný zápis), administrace Netlify",
       "dulezitost": "stredni",
       "proc": "Tři poslední body bezpečnostního auditu (#167) nejde udělat z cloudového sezení — potřebují lokální npm, skutečné Netlify Blobs a administraci Netlify. Dokud se nevede zvlášť, drží celý audit v „ke zpracování\" a není z něj poznat, že opravy kódu jsou hotové.",
-      "detail": "1) ZÁMEK ZÁVISLOSTÍ (B11) — HOTOVO: `package-lock.json` (lockfileVersion 3, @netlify/blobs 8.2.0 s integritou) je v repu i v main; ověřeno v cloudu 16. 12. 2026: `npm install --package-lock-only` vyrobí bajtově stejný soubor, `npm ci` projde, `npm audit` 0 zranitelností, kolo build+sady zelené. 2) ETAG A POČÍTADLA (B4/B10/B233): nasazená @netlify/blobs 8.2.0 podmíněný zápis (`onlyIfMatch`/`onlyIfNew`) NEMÁ — přibyl až v 10.0.0 (Node ≥ 14.16, stejné závislosti); poslední řada 11.x chce Node ≥ 22.12. Není tedy co ověřovat nad skutečnými Blobs, dokud se balíček nepovýší a počítadla nepřepíšou na podmíněný zápis (dávka s kódem, rozhoduje J. V.). Do té doby drží výhradní úsek (B233) s mezí v BEZPECNOST_MEZE.md. 3) BRZDA V NETLIFY: pravidla Rate Limiting v administraci má jen Enterprise s High-Performance Edge; na ostatních plánech jde jen pravidlo v kódu (`rateLimit` v `export const config` funkce `prihlaseni.mjs`, okno 1–180 s, seskupení podle IP) — změna kódu, rozhoduje J. V.",
+      "detail": "1) ZÁMEK ZÁVISLOSTÍ (B11) — HOTOVO: `package-lock.json` (lockfileVersion 3, @netlify/blobs 8.2.0 s integritou) je v repu i v main; ověřeno v cloudu 16. 12. 2026: `npm install --package-lock-only` vyrobí bajtově stejný soubor, `npm ci` projde, `npm audit` 0 zranitelností, kolo build+sady zelené. 2) ETAG A POČÍTADLA (B4/B10/B233): nasazená @netlify/blobs 8.2.0 podmíněný zápis (`onlyIfMatch`/`onlyIfNew`) NEMÁ — přibyl až v 10.0.0 (Node ≥ 14.16, stejné závislosti); poslední řada 11.x chce Node ≥ 22.12. Není tedy co ověřovat nad skutečnými Blobs, dokud se balíček nepovýší a počítadla nepřepíšou na podmíněný zápis (dávka s kódem, rozhoduje J. V.). Do té doby drží výhradní úsek (B233) s mezí v BEZPECNOST_MEZE.md. 3) BRZDA V NETLIFY: pravidla Rate Limiting v administraci má jen Enterprise s High-Performance Edge; na ostatních plánech jde jen pravidlo v kódu. J. V. 16. 12. zvolil kartou „Jen brzdu v kódu teď“: `rateLimit` v `config` funkce `prihlaseni.mjs` (20 požadavků / 60 s na adresu a doménu, 429 od Netlify), dávka ve větvi claude/project-thread-tph6o9. Povýšení @netlify/blobs a etag odloženo jako #912.",
       "pozn": "Vzniklo rozdělením #167 (23. 8. 2026): opravy kódu jsou hotové, tohle jsou tři úkoly mimo cloud. Informativní nálezy B23–B25 a B30 se sem NEPŘENÁŠEJÍ — jsou vyhodnocené jako přijaté riziko. 16. 12. 2026 (vlákno #172): bod 1 hotový a ověřený v cloudu; body 2 a 3 nejsou kliky v administraci, ale změny kódu.",
-      "cekaNa": "J. V.: zda založit dávku na brzdu v kódu (rateLimit u /api/prihlaseni) a na povýšení @netlify/blobs s podmíněným zápisem",
+      "cekaNa": "J. V.: sloučit brzdu v kódu (rateLimit /api/prihlaseni) do integrace a test",
       "hotovoKdyz": "`package-lock.json` je v repozitáři, podmíněný zápis je vyzkoušený nad skutečnými Blobs a v Netlify svítí zapnutý Rate Limiting na přihlašování.",
       "zavisi": [
         {
@@ -11612,6 +11612,27 @@
       "testy": "src/test_manual_fakta.js 14/0, test_prirucka_admin.js 101/0, test_prirucka_postupy.js 22/0, test_dokumentace_kompletni.js 95/0, overit_prirucka_admin.mjs 51/0, overit_manual.mjs 56/1 (krok bez snímku 6 > 3 — stav i před úpravou)",
       "verze": "v16.12.2",
       "pozn": "Jen dokumentace, verze aplikace se nezvyšuje. Obchodník: úvod (vysvětlení jen v příručce), okno Načíst zakázku (#887), OP30 hned po tisku (#890), kontakt volný po tisku (#896), REZERVA (#899), výpis V ZÁKLADNÍ CENĚ (#887), specifikace — nevyplněno, řádek do kterékoli sekce, křížek (#886/#888/#889), fotka Ctrl+V (#900), objednávka PROJ (#897, popis z #901 přesunut do příručky), plán plateb a CN PROJ (#901), Pipedrive: OPR × OVP (#895), kontakty zákazníka dealu (#885), další zákazník (#849). Správce: tlačítko a panel Úkoly (#894), sazba ATYP rezerva (#899), práva zápisu kontaktů, Actions (hodiny, matrix 8/2), test-draft se nepoužívá. Vysvětlivka snímku smluvních podmínek přesunuta (text na obrazovce zrušen #900). Sestaveno lokálně ze snímků se zkušebním ceníkem (testovací prostředí v paměti, nic se nečetlo ani nezapisovalo na web); kompletní dokumentace 218 stran. Větev claude/project-thread-bb5f8f."
+    },
+    {
+      "id": "912",
+      "typ": "ukol",
+      "vlna": "E",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "zavisi": [
+        {
+          "id": "172",
+          "typ": "mekka",
+          "proc": "vzniklo z bodu 2 #172"
+        }
+      ],
+      "nazev": "Povýšit @netlify/blobs (8.2.0 → 10.x) a počítadla pokusů a rejstřík psát podmíněným zápisem (etag)",
+      "proc": "Nasazená @netlify/blobs 8.2.0 nemá onlyIfMatch/onlyIfNew; bez nich zůstává mez B233/B4/B158 (souběh dvou instancí může ztratit zápis počítadla nebo rejstříku). Přijato jako mez (#703); odloženo J. V. 16. 12. 2026 kartou ve vlákně #172.",
+      "detail": "10.0.0 přidává podmíněný zápis, Node ≥ 14.16 a závislosti @netlify/dev-utils, @netlify/runtime-utils; řada 11.x chce Node ≥ 22.12 (netlify.toml 22.23.2 vyhovuje). Dávka: povýšení + package-lock, přepis zápisu počítadel (pokusyNeuspechKlic, pokusyZacatek) a rejstříku na onlyIfMatch s opakováním, náhrada úložiště v testech s etagem, ověření nad skutečnými Blobs na testu, revize poradcem (bezpečnost, úložiště všech dat).",
+      "kde": "package.json, package-lock.json, netlify/lib/sdilene.mjs",
+      "cekaNa": "J. V.: kdy zařadit (odloženo 16. 12. 2026)"
     }
   ],
   "meta": {
