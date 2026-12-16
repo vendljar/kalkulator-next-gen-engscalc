@@ -55,7 +55,7 @@ const NAST_PANELY = [
     smi: () => nastFirmaSmi(), telo: () => nastFirma() },
   { id: 'sablony', skupina: 'firma', nazev: 'Šablony dokumentů', popis: 'Soubory Wordu, ze kterých tisknou všichni přihlášení.',
     klic: 'nastaveni.sablony', telo: () => nastSablony() },
-  { id: 'texty', skupina: 'firma', nazev: 'Podmínky a texty nabídky', popis: 'Platební podmínky, smluvní věty, lhůty a kapitoly nabídky.',
+  { id: 'texty', skupina: 'firma', nazev: 'Podmínky a texty nabídky', popis: 'Platební podmínky, smluvní věty, lhůty a texty kapitol III.–VI.',
     klic: 'nastaveni.sablony', telo: () => nastTexty() },
   { id: 'slovnik', skupina: 'firma', nazev: 'Slovník překladů', popis: 'Překlady hodnot v cizojazyčných dokumentech.',
     klic: 'nastaveni.slovnik', telo: () => nastSlovnik() },
@@ -446,9 +446,9 @@ function nastPrenosCasti() {
 }
 function nastPrenosSmi() { const c = nastPrenosCasti(); return !!(c.konfig || c.cenik || c.slozka || c.nastdb); }
 function nastPrenos() {
-  const c = nastPrenosCasti();
-  return `${c.konfig ? `<div class="sec-title">Nastavení (konfigurace.json)</div>${c.konfig}` : ''}
-    ${c.cenik}${c.slozka}${c.nastdb}`;
+  const { konfig, cenik, slozka, nastdb } = nastPrenosCasti();
+  const hlava = konfig ? '<div class="sec-title">Nastavení (konfigurace.json)</div>' : '';
+  return hlava + konfig + cenik + slozka + nastdb;
 }
 
 /* ---------- Údržba dat (#923): jednorázové kontroly, dřív v Databázi ---------- */
@@ -592,7 +592,7 @@ function nastPrehled() {
   const poradi = { chyba: 0, pozor: 1, ok: 2 };
   d.sort((a, b) => poradi[a.stav] - poradi[b.stav]);
   if (!d.length) return '<div class="note">Nic nečeká na pozornost.</div>';
-  return `<div class="nast-prehled">${d.map(x => `<button type="button" class="nast-dlazdice ${x.stav}"
+  return `<div class="nast-prehled">${d.map(x => `<button type="button" class="nast-dlazdice ${esc(x.stav)}"
       onclick="nastPanel('${escJs(x.id)}')"><b>${esc(x.nadpis)}</b><span>${esc(x.text || '')}</span></button>`).join('')}</div>`;
 }
 
