@@ -9,8 +9,8 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 | větev | commit | verze | poznámka |
 |---|---|---|---|
 | `main` | e6ac10c | v16.12.2 | ostrý web; 16. 12. 11:44 fast-forward z v9.12.12 na pokyn J. V. (karta), engscalc hlásí 16.12.2; přidává #885, #899, #901; kolo před main `podklady/kola/STAV_KOLO81.md`: Actions Testy #246 zelené (vč. hodin a mutací), pevná sada SHODA 1103/1103, webhook PD shoda, 85 ostrých zakázek (113 variant) shoda; NOVINKY.md 9.12.12 → 16.12.2; release v16.12.2 čeká (auto mode zablokoval vytvoření z vlákna); PIPEDRIVE_ZAPIS vypnutý |
-| `test` | (merge) | v16.12.5 | = integrace; proti main navíc v16.12.3 PZ1 #902, v16.12.4 #883 + #884 a v16.12.5 #172 brzda přihlášení (16. 12., karty J. V.); vše do v16.12.2 je v main |
-| `claude/integrace-16-10` | (HEAD) | v16.12.5 | = test + podklady; `main` je předkem (16. 12. sloučen main e6ac10c) |
+| `test` | (merge) | v16.12.6 | = integrace; proti main navíc v16.12.3 PZ1 #902, v16.12.4 #883 + #884, v16.12.5 #172 brzda přihlášení a v16.12.6 SA4 #907 + #908 (16. 12., karty J. V.); vše do v16.12.2 je v main |
+| `claude/integrace-16-10` | (HEAD) | v16.12.6 | = test + podklady; `main` je předkem (16. 12. sloučen main e6ac10c) |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
@@ -20,7 +20,7 @@ Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradensk�
 Koordinace od 8. 12. 2026 = projekt „Code - Kalkulator Next Gen“ v Claude Code Projects (dřív session_01TMQ5bLDJuS5k5NWWYy7jLx).
 Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný artefakt https://claude.ai/artifact/LLLBVLxKcWDHhd8axapiU2.
 
-- SA4 #907 + #908 (J. V. 16. 12., audit v16.12.2, cena beze změny): #907 GET zakázky nevrací `pdDealNazev`; #908 osoba jiné organizace i bez organizace (karta J. V.) jde do dealu jen po volbě u řádku v kartě Kontakty do Pipedrive. Větev `claude/project-thread-4tdtom` nad integrací fad0b2a; testy `netlify/test_907_deal_nazev.mjs`, `test_885_kontakty.mjs` (9), `src/test_885_kontakty_ui.js` (6); mutace [907] 2, [908] 7; mez B288 doplněna. Kolo 16. 12.: sady 646/646, prohlížeč 112/112, mutace změněných 4/4 + 122/122, statické 16/16, porovnání SHODA 403/403 = ZELENÁ ČÁST. Čeká na kartu J. V. ke sloučení do integrace a test.
+- SA4 #907 + #908 = **v16.12.6 v integraci a test** (16. 12., karta J. V. po revizi poradcem SLOUČIT): #907 GET zakázky nevrací `pdDealNazev`; #908 osoba jiné organizace i bez organizace jde do dealu jen po volbě u řádku (karta Kontakty do Pipedrive). Kolo nad v16.12.4 ZELENÁ ČÁST, SHODA 403/403. Do main jen na pokyn J. V.
 - Šablona CN v20 #880 na test (TESTOVÁNÍ 6, `claude/testovani-6`, čeká na souhlas J. V. se zápisem), pak J. V. na main spolu s PROJ v10 a SoD PROJ v5.
 - **V main v9.12.12 (16. 12.):** #878 K77-N1, #879/#881 ZT, #887, #849, #886/#888/#889, #890, oprava testu, #898, #895, #896, #894, #897 + #893, #900 — předávky přesunuty do `podklady/predavky/2026-12.md`. **V main v16.12.2 (16. 12.):** #885, #899, #901.
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.
