@@ -363,6 +363,12 @@ function onlinePrihlas() {
  * server – upravenému klientovi role v prohlížeči nepomůže). */
 function onlinePoPrihlaseni(ja, hesloPrihlaseni) {
   nastaveniVyprazdni();                            // NN PR-T1: nic z okna Nastavení předchozího účtu
+  /* #913 PRIH1: jiný účet než naposledy v tomhle prohlížeči = čisté okno
+   * (Nová zakázka, Kalkulace OCK, bez kroků Zpět a cizí zálohy). Před
+   * nastavením ONLINE_STAV.ja, ať se nic z toho nepřipíše novému účtu. */
+  const predchoziUcet = onlinePredchoziUcet();
+  if (onlineJinyUcet(predchoziUcet, ja && ja.email)) onlinePracovniStavZapomen(predchoziUcet, ja.email);
+  onlineUcetZapamatuj(ja && ja.email);
   ONLINE_STAV.ja = { email: ja.email, jmeno: ja.jmeno || '', role: ja.role,
     titul: ja.titul || '', funkce: ja.funkce || '', telefon: ja.telefon || '',
     podpis: ja.podpis || '',
@@ -441,6 +447,8 @@ function onlinePoPrihlaseni(ja, hesloPrihlaseni) {
     .then(() => {
       if (!byloOdUzivatele && typeof historieOznacUlozeno === 'function') historieOznacUlozeno();
     })
+    /* #913 PRIH1: záloha označená účtem se nabízí až po jeho přihlášení. */
+    .then(() => { if (typeof historieZalohaPoPrihlaseni === 'function') historieZalohaPoPrihlaseni(); })
     .then(() => onlineObnovPosledni())
     /* P2 (23. 10. 2026): stav dealu zakázky, která byla otevřená už před
      * přihlášením (ze souboru, ze zálohy). Návrat k poslední zakázce se ptá
@@ -539,6 +547,12 @@ function onlineOdhlas() {
   return onlineApi('/api/odhlaseni', {}).catch(() => null).then(() => {
     const vladlOnline = ONLINE_STAV.cenikPouzit;
     const vladlaFirma = ONLINE_STAV.firmaPouzita;
+    /* #913 PRIH1: okno po odhlášení neukazuje zakázku ani kartu odhlášeného
+     * účtu. Rozepsaná záloha se nejdřív dopíše (patří jemu — po jeho
+     * přihlášení se nabídne, jiný účet ji smaže). */
+    const odhlasenyUcet = typeof onlinePredchoziUcet === 'function'
+      ? (onlineUcetNorm(ONLINE_STAV.ja && ONLINE_STAV.ja.email) || onlinePredchoziUcet()) : '';
+    if (typeof HIST !== 'undefined' && HIST.autoTimer && typeof historieZalohaZapis === 'function') historieZalohaZapis();
     ONLINE_STAV.ja = null; ONLINE_STAV.db = null; ONLINE_STAV.cenikPouzit = false;
     ONLINE_STAV.firma = null; ONLINE_STAV.firmaPouzita = false;
     ONLINE_STAV.cenikCeka = null;   // #883
@@ -562,6 +576,7 @@ function onlineOdhlas() {
     if (typeof nahledVypni === 'function' && NAST.nahledUzivatel) { NAST.nahledUzivatel = null; NAST.nahledRole = ''; NAST.nahledMenu = false; }
     ONLINE_STAV.otisky = []; ONLINE_STAV.otiskyNacteno = false;
     ONLINE_STAV.sablonyRejstrik = null;   // šablony patří přihlášeným (#139)
+    if (typeof onlinePracovniStavZapomen === 'function') onlinePracovniStavZapomen(odhlasenyUcet, '');   // #913 PRIH1
     /* Zveřejněný slovník (#401) patří přihlášeným stejně jako ceník: po
      * odhlášení se jeho hesla vrátí na znění zabudované v aplikaci. */
     if (ONLINE_STAV.slovnikPolozeno && ONLINE_STAV.slovnikPolozeno.length && typeof slovnikPoloz === 'function')
@@ -1837,6 +1852,70 @@ function onlinePosledniZapamatovana() {
     if (typeof Uloziste === 'undefined' || !Uloziste.kDispozici()) return '';
     return Uloziste.cti(ONLINE_POSLEDNI_KLIC) || '';
   } catch (e) { return ''; }
+}
+
+/* ---------- stav okna patří účtu, ne počítači (#913 PRIH1, 16. 12. 2026) ----------
+ *
+ * Hlášeno J. V.: po přihlášení kolegyně na jeho počítači se jí ukázala jeho
+ * poslední záložka (Schvalování slev) i jeho otevřená zakázka, s jeho kroky
+ * Zpět. Odhlášení (i vypršelá relace) shodilo účet, ceník a matici, ale
+ * otevřená zakázka, karta, historie kroků, záloha v prohlížeči a načtené
+ * přehledy zůstaly v okně a další účet je převzal. Server sice každou žádost
+ * hlídá podle role, jenže tohle už leželo v paměti stránky — kalkulaci TEST
+ * nebo nikde neuloženou rozpracovanou práci by jinak další účet neviděl.
+ *
+ * Pravidlo: přihlásí-li se JINÝ účet, než který v tomhle prohlížeči pracoval
+ * naposledy, začíná se čistě — prázdná Nová zakázka, karta Kalkulace OCK,
+ * bez kroků Zpět, bez cizí zálohy a bez načtených přehledů. Stejný účet
+ * (obnova po F5, nové přihlášení po vypršení relace) pokračuje tam, kde byl.
+ * Účet se pamatuje i v úložišti prohlížeče (jen e-mail), aby platilo i po
+ * zavření okna: jinak by návrat k „poslední zakázce" otevřel cizí zakázku. */
+const ONLINE_UCET_KLIC = 'kng_posledni_ucet_v1';
+
+function onlineUcetNorm(email) { return String(email || '').trim().toLowerCase(); }
+
+/* Účet, který v tomhle okně / prohlížeči pracoval naposledy ('' = nevíme). */
+function onlinePredchoziUcet() {
+  if (ONLINE_STAV.predchoziUcet) return ONLINE_STAV.predchoziUcet;
+  try {
+    if (typeof Uloziste === 'undefined' || !Uloziste.kDispozici()) return '';
+    return onlineUcetNorm(Uloziste.cti(ONLINE_UCET_KLIC));
+  } catch (e) { return ''; }
+}
+
+function onlineUcetZapamatuj(email) {
+  const u = onlineUcetNorm(email);
+  ONLINE_STAV.predchoziUcet = u;
+  try { if (u && typeof Uloziste !== 'undefined' && Uloziste.kDispozici()) Uloziste.zapis(ONLINE_UCET_KLIC, u); } catch (e) {}
+}
+
+/* Jiný účet = předchozí je známý a liší se. Neznámý předchozí (první
+ * přihlášení v prohlížeči) za jiný účet nepovažujeme — nic cizího tu není. */
+function onlineJinyUcet(predchozi, novy) {
+  const p = onlineUcetNorm(predchozi), n = onlineUcetNorm(novy);
+  return !!p && !!n && p !== n;
+}
+
+/* Zapomene vše, co v okně zůstalo po předchozím účtu. Volá se z
+ * onlinePoPrihlaseni (jiný účet) a z onlineOdhlas (okno po odhlášení nemá
+ * ukazovat zakázku nikomu). `predchozi` = e-mail účtu, kterému stav patřil,
+ * `novy` = přihlašovaný účet ('' při odhlášení — záloha odhlášeného zůstane). */
+function onlinePracovniStavZapomen(predchozi, novy) {
+  if (ONLINE_STAV.timer) { clearTimeout(ONLINE_STAV.timer); ONLINE_STAV.timer = null; }
+  ONLINE_STAV.zmenaUzivatele = false;
+  /* Prázdná Nová zakázka (zapomene jméno, razítko, zámek čtení i „kam se vrátit
+   * po F5") a karta Kalkulace OCK — stejná cesta jako tlačítko Nová zakázka. */
+  if (typeof zakNovaZakazkaProved === 'function') zakNovaZakazkaProved();
+  else if (typeof prepniTab === 'function') prepniTab('kalk');
+  /* Kroky Zpět/Znovu a záloha v prohlížeči předchozího účtu. */
+  if (typeof historieZapomenUcet === 'function') historieZapomenUcet(predchozi, novy);
+  /* Přehledy načtené pod předchozím účtem se načtou znovu pod novým. */
+  if (typeof SCHV_CIZI !== 'undefined') { SCHV_CIZI.rozsah = 'zakazka'; SCHV_CIZI.stav = 'nic'; SCHV_CIZI.zadosti = []; SCHV_CIZI.chyba = ''; SCHV_CIZI.vse = false; }
+  if (typeof ZAK_DB !== 'undefined') { ZAK_DB.seznam = []; ZAK_DB.nacteno = false; ZAK_DB.otevreny = null; ZAK_DB.novy = false; ZAK_DB.historie = null; ZAK_DB.hledat = ''; ZAK_DB.hlaska = ''; }
+  if (typeof CTRL_STAV !== 'undefined') { CTRL_STAV.nacteno = false; CTRL_STAV.db = null; CTRL_STAV.data = null; CTRL_STAV.puvodni = ''; CTRL_STAV.protokol = null; CTRL_STAV.import = null; }
+  if (typeof PDM_STAV !== 'undefined') { PDM_STAV.nacteno = false; PDM_STAV.data = null; PDM_STAV.chyba = ''; }
+  if (typeof PDN_UI !== 'undefined') { PDN_UI.data = null; PDN_UI.zak = null; PDN_UI.podklad = null; PDN_UI.otisk = ''; }
+  if (typeof PROD_UI !== 'undefined') { PROD_UI.data = null; PROD_UI.zak = null; PROD_UI.info = ''; PROD_UI.infoZak = null; }
 }
 
 /* Po přihlášení: vrátit se tam, kde uživatel skončil. Otevírá se jen do
