@@ -1,13 +1,13 @@
-# Novinky v7.12.2
+# Novinky v9.12.12
 
-Oproti v2.12.5. Podrobně: CHANGELOG.md.
+Oproti v7.12.2. Podrobně: CHANGELOG.md.
 
-- Nové: ZK2: dialog „Uložit i do karty zákazníka“ se vracel po každém uložení (vada z ostrého provozu).
-- Nové: PN2: rozhraní „Pipedrive – nepřeneseno“ — volba při tisku bez dealu, informační okno, filtr v připomínkách, značka v Přehledu, ruční „Dohrát do Piped…
-- Nové: Nabídka OCK: ruční položka v ceně šachty (samostatně jen na přání), zápis do řádku specifikace, kapitola VI. ZÁRUKA.
-- Nové: Minimální marže po slevě jako hranice schvalování (pod ní rozhoduje jen vedoucí nebo administrátor; tvrdá pojistka jen pro ztrátu).
-- Nové: /api/schvalovani na ostrém webu vypisoval žádosti kalkulací TEST i ostatním rolím.
-- Opraveno: Potvrzení prodeje vítězi hlásí jako prázdná pole, která krycí list vítěze ukazuje vyplněná.
-- Opraveno: Kontakty dealu se nepřepíší na vítěze, když organizace dealu už vítěz je („shoda“).
-- Opraveno: Po KLP si odporují texty o kontaktech dealu vítěze: potvrzení prodeje (přepíše zápis prodeje) × blok po zápisu organizace a protokol (doplnit ručně p…
-- Jinak: vytištěnou nabídku smí autor do 30 minut od prvního tisku sám opravit („Opravit nabídku“); u tisku nabídky bez dealu se aplikace zeptá, zda deal doplníte později. Po nasazení obnovte stránku (Ctrl+F5); zápis do Pipedrive na ostrém webu zůstává vypnutý.
+- Nové: Šablona tisku objednávky PROJ podle úprav J. V.: bez sloupce Označení (zkratka v nadpisu činnosti), popis u čísla položky, vzdušnější rozvržení, souh…
+- Nové: Kontakt zákazníka (jméno, telefon, e-mail) v krycím listu měnit i hned po tisku cenové nabídky.
+- Nové: Zakázka bez čísla OPR / OVP nezapisuje do Pipedrive nic — náhled ukáže obě strany jen pro informaci.
+- Nové: Tlačítko „Úkoly“ s počtem v horní liště administrátora — schválení slev a výjimek, připomínky, Pipedrive – nepřeneseno, zálohy.
+- Nové: Tisk objednávky PROJ: bez záhlaví prohlížeče (datum a název souboru nad hlavičkou) a označení činností s velkým písmenem (Projednání).
+- Opraveno: Oprava do 30 min (#853 OP30): u NOVÉ zakázky se pruh „Opravit nabídku“ po tisku neukáže, dokud autor zakázku znovu neotevře (F5).
+- Opraveno: Rozbalovací seznam po překreslení ukazuje starý výběr místo uložené hodnoty („nevyplněno“ u Ohrazení šachty proti pádu).
+- Opraveno: Oprava do 30 min: když se pruh „Opravit nabídku“ nenabídne, obrazovka neřekne proč.
+- Jinak: beze změny postupu.
