@@ -48,6 +48,8 @@
  *   nahled-*, radky-*, kryci-bo/-tech, spec(-en), sod(-en/-de)             → „dokument"
  *   nahled-np-cz/en/<blok>  Kompletní náhled podkladů po blocích (nwBloky, NP #681; K56-2)  → „dokument"
  *   docx-en/de  Word ze zkušební šablony přeložené do EN/DE (#682; K56-4)   → „dokument"
+ *   docx-foto-cz/en, proj-docx-foto-cz/en  nadpis nad úvodní fotkou ve Wordu OCK / PROJ
+ *              (popisek #863, nadpis bez fotky PD2 #771 V1; #884)           → „dokument"
  *   proj-vyp, proj-cena  výsledek a koncová cena PROJ                      → „cena PROJ"
  *   proj-ph-cz/en  symboly nabídky PROJ po klíčích                          → „symboly"
  *   kryci-proj-bo/-tech, sod-proj, pm, pm-ridici (vz:*), obj-proj           → „dokument"
@@ -86,7 +88,7 @@ const SKUPINY = {
   radky: ['radky'],
   vysledek: ['vyp', 'vypZ'],
   symboly: ['ph-cz', 'ph-en', 'proj-ph-cz', 'proj-ph-en'],
-  dokument: ['docx', 'docx-en', 'docx-de', 'nahled-cz', 'nahled-en', 'nahled-np-cz', 'nahled-np-en', 'vs-word-cz', 'vs-word-en', 'radky-cz', 'radky-en', 'kryci-bo', 'kryci-tech',
+  dokument: ['docx', 'docx-en', 'docx-de', 'docx-foto-cz', 'docx-foto-en', 'proj-docx-foto-cz', 'proj-docx-foto-en', 'nahled-cz', 'nahled-en', 'nahled-np-cz', 'nahled-np-en', 'vs-word-cz', 'vs-word-en', 'radky-cz', 'radky-en', 'kryci-bo', 'kryci-tech',
     'spec', 'spec-en', 'sod', 'sod-en', 'sod-de', 'kryci-proj-bo', 'kryci-proj-tech', 'sod-proj', 'pm', 'pm-ridici', 'obj-proj'],
   ostatni: ['pd', 'ctrl', 'snimek', 'zamek', 'stavba'],
 };
@@ -155,6 +157,7 @@ function radkuListu(x) {
 async function scenar(zak, v, J, jm) {
   const d = v.data;
   const o = {};
+  let fotoOck = null, fotoProj = null;   // #884: text nadpisu fotky (Word CZ) pro kontrolu neprázdnosti
   const ok = !!(d && d.ock && d.cenik);
   const r = ok ? zkus(() => vypocet(kop(d.ock.zadani), kop(d.cenik), J, d.ock.fixes)) : null;
   const rc = predD4Kopie(r);
@@ -174,7 +177,12 @@ async function scenar(zak, v, J, jm) {
       o['nahled-' + L] = otisk(zkus(() => nabidkaNahledSekce(nd.placeholders, L, nd.platbyOck, nd.tsExtra, nd.sachty, nd.rucni,
         { tx: !!nd.txTisk, nzZaruka: nd.nzZaruka || null })));
       o['radky-' + L] = otisk(nd.tsRadkyNavic);
-      Object.assign(o, npPoBlocich('nahled-np-' + L, zkus(() => nwBloky(nd, L, { foto: '' }))));
+      /* #884: náhled podkladů s úvodní fotkou zakázky (jako aplikace, nahled_word.js) — dřív foto: ''. */
+      Object.assign(o, npPoBlocich('nahled-np-' + L, zkus(() => nwBloky(nd, L, { foto: (nd.obrazky && nd.obrazky.UVODNI_FOTO) || '' }))));
+      /* #884: nadpis nad úvodní fotkou ve Wordu nabídky OCK (popisek #863, nadpis bez fotky PD2 #771 V1) */
+      const foto = await zkusA(() => docxFotoText(nd, L));
+      o['docx-foto-' + L] = otisk(foto);
+      if (L === 'cz') fotoOck = foto;
       o['vs-word-' + L] = otisk(nd.sachtyWord || null);   // smyčka šachet Wordu (víc šachet, DS #648)
       if (L === 'cz') o.docx = otisk(await zkusA(() => ZV.docxText(Object.keys(nd.placeholders).sort(), nd.placeholders, nd.tsRadkyNavic)));
     } else o['ph-' + L] = { '(chyba)': otisk(nd) };
@@ -223,6 +231,10 @@ async function scenar(zak, v, J, jm) {
       Object.keys(np.placeholders).sort().forEach(k => { ph[k] = otisk(np.placeholders[k]).slice(0, 12); });
       o['proj-ph-' + L] = ph;
     } else o['proj-ph-' + L] = { '(chyba)': otisk(np) };
+    /* #884: nadpis nad úvodní fotkou ve Wordu nabídky PROJ (i rámeček „POHLED NA OBJEKT“ šablony v9) */
+    const foto = await zkusA(() => docxFotoText(np, L));
+    o['proj-docx-foto-' + L] = otisk(foto);
+    if (L === 'cz') fotoProj = foto;
   }
   const klpBo = zkus(() => kryciProjData(zak, v, J, 'bo')), klpTech = zkus(() => kryciProjData(zak, v, J, 'techdata'));
   o['kryci-proj-bo'] = otisk(klpBo);
@@ -231,6 +243,10 @@ async function scenar(zak, v, J, jm) {
   o['sod-proj'] = otisk(sodP);
   o.pm = otisk(pm);
   o['obj-proj'] = otisk(objP);
+  /* #884: zakázka s fotkou a popiskem — popisek musí nadpis nad fotkou ve Wordu OCK i PROJ opravdu nahradit */
+  if (jm && /^l2:popisek-fotky/.test(jm)) kontrolaZapis(jm, 'l2: popisek nahradil nadpis fotky ve Wordu OCK i PROJ',
+    typeof fotoOck === 'string' && typeof fotoProj === 'string' && fotoOck.length > 0 && fotoProj.length > 0
+    && !/Pohled na objekt z ulice/i.test(fotoOck) && !/Pohled na objekt/i.test(fotoProj));   // OCK rámeček nemá
   /* K56-5: kontrola neprázdnosti (vz:* tiskne jen z pohledu zákazníka — krycí listy tam hlídač zastaví) */
   if (jm && !/^vz:/.test(jm)) {
     kontrolaZapis(jm, 'kryci-bo > 0 řádků polí', radkuListu(klBo) > 0);
@@ -282,6 +298,29 @@ async function docxTextJazyk(ph, radkyNavic, L) {
   const prelozena = await docxPrelozSablonu(cz, L);
   const buf = prelozena instanceof Uint8Array ? prelozena : new Uint8Array(await prelozena.arrayBuffer());
   const vys = await zipPrecti(new Uint8Array(await (await docxVyplnSablonu(buf, ph, [], {}, { radkyNavic })).arrayBuffer()));
+  return new TextDecoder().decode(vys.find(p => p.nazev === 'word/document.xml').data)
+    .replace(/<\/w:tc>/g, ' | ').replace(/<\/w:tr>/g, '\n').replace(/<[^>]+>/g, '');
+}
+
+/* #884 (revize ZT N4, 8. 12. 2026): nadpis nad úvodní fotkou ve Wordu. Zkušební
+ * šablona symbolů (ZV.docxText) nadpis „Pohled na objekt z ulice:“ nemá a generátor
+ * dostával bez `odstavceTextNahrad` — popisek fotky (#863) ani skrytí nadpisu bez
+ * fotky (PD2 #771 V1) se do otisku Wordu nedostaly. Tahle šablona nese oba pevné
+ * nadpisy šablon CN v19 a PROJ v9 (odstavec a rámeček), v cizím jazyce přeložené
+ * jako jazykové šablony; vyplní se volbami z dat nabídky jako v dokumenty.js. */
+const DOCX_FOTO_SEKCE = [
+  { sekce: 'UVODNI FOTO', text: 'Pohled na objekt z ulice:' },
+  { sekce: 'RAMECEK FOTO', text: 'POHLED NA OBJEKT' },
+];
+async function docxFotoText(data, L) {
+  if (!(data && data.placeholders)) return data;
+  let buf = await docxDokumentBlob('Nabídka', DOCX_FOTO_SEKCE).arrayBuffer();
+  if (L && L !== 'cz') {
+    const p = await docxPrelozSablonu(buf, L);
+    buf = p instanceof Uint8Array ? p : new Uint8Array(await p.arrayBuffer());
+  }
+  const vys = await zipPrecti(new Uint8Array(await (await docxVyplnSablonu(buf, data.placeholders, [], {},
+    { odstavceTextPryc: data.odstavceTextPryc || null, odstavceTextNahrad: data.odstavceTextNahrad || null })).arrayBuffer()));
   return new TextDecoder().decode(vys.find(p => p.nazev === 'word/document.xml').data)
     .replace(/<\/w:tc>/g, ' | ').replace(/<\/w:tr>/g, '\n').replace(/<[^>]+>/g, '');
 }

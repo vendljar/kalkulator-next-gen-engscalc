@@ -55,6 +55,7 @@ const ONLINE_STAV = {
   otiskyNacteno: false,
   kopieDisk: null,   // záznam poslední kopie otisku na Disk (#151 N6) — ze serveru, bez dat
   kopieDiskCeka: null,   // #571 DZ: { duvod, text } — denní kopie na Disk se po přihlášení nepořídila (proč)
+  cenikCeka: null,   // #883: { soubor, text } — otevřená zakázka čeká na platný ceník (varování z onlineOtevri)
   prostrediZalohy: null,   // #552: prostředí záloh main | test | jiny — ze serveru (GET /api/zaloha_vynuceno)
   retenceVarovani: null,   // pojistka retence přeskočila mazání (K3-N13) — ze serveru
   zalohySmi: null,   // O-K9 #527: { potvrditUbytek, smazatPredObnovou } — rozhoduje server
@@ -137,6 +138,21 @@ function onlineAdresa() {
 function onlineZprava(text, typ) {
   ONLINE_STAV.hlaska = text || '';
   ONLINE_STAV.hlaskaTyp = typ || '';
+}
+
+/* #883 (K878-I1, ověření #878 na testu 8. 12. 2026): varování „Platný ceník
+ * se zatím nenačetl" z otevření zakázky u správce přepsala souhrnná hláška
+ * záloh po přihlášení („Denní kopie zálohy na Disk čeká…"). Varování
+ * o ceníku má přednost: dokud otevřená zakázka na platný ceník čeká, předřadí
+ * se hlášce, která ho přepsala (obě zůstanou vidět). Jakmile platný ceník
+ * je, nebo je otevřená jiná zakázka, nic se nepřidává. */
+function onlineCenikCekaPredrad() {
+  const c = ONLINE_STAV.cenikCeka;
+  if (!c || !c.text || c.soubor !== ONLINE_STAV.soubor || onlineVerzeInfo().verze != null) return false;
+  const h = ONLINE_STAV.hlaska || '';
+  if (h.indexOf(c.text) >= 0) return false;
+  onlineZprava(c.text + (h ? ' ' + h : ''), 'varovani');
+  return true;
 }
 
 function jeAdminOnline() {
@@ -525,6 +541,7 @@ function onlineOdhlas() {
     const vladlaFirma = ONLINE_STAV.firmaPouzita;
     ONLINE_STAV.ja = null; ONLINE_STAV.db = null; ONLINE_STAV.cenikPouzit = false;
     ONLINE_STAV.firma = null; ONLINE_STAV.firmaPouzita = false;
+    ONLINE_STAV.cenikCeka = null;   // #883
     /* Matice zpět na výchozí: odhlášený nemá čím doložit, komu co přidělil
      * administrátor, a výchozí stav je ten opatrnější (navíc nevidí nikdo). */
     ONLINE_STAV.zobrazeni = null; onlineZobrazeniNasad(null);
@@ -2050,12 +2067,16 @@ async function onlineOtevri(soubor, volby) {
      * ze stejného důvodu jako přepočet: otevření zakázky se samo neukládá. */
     if (typeof standardAtypUklid === 'function') standardAtypUklid();
     ONLINE_STAV.posledni = JSON.stringify(ZAK);
+    /* #883: věta o čekání na ceník se pamatuje — souhrn záloh správce ji nepřepíše. */
+    const cenikVeta = (cerstva && !pripraveno ? 'Kalkulace z Pipedrive čeká na platný ceník — zůstává jen ke čtení; připraví se, jakmile se ceník načte (jinak obnovte stránku F5).' : '')
+      /* K77-N1: bez platného ceníku se nepřepočítává — říct to nahlas. */
+      + (prep && prep.cekaNaCenik && !(cerstva && !pripraveno) ? 'Platný ceník se zatím nenačetl — ceny rozpracovaných variant se nepřepočítaly (obnovte stránku F5).' : '');
+    ONLINE_STAV.cenikCeka = cenikVeta ? { soubor, text: cenikVeta } : null;
     onlineZprava('Otevřeno online: ' + soubor + '.'
       + (pripraveno ? ' Kalkulace z Pipedrive připravena jako nová zakázka (platný ceník a výchozí zaškrtnutí).' : '')
-      + (cerstva && !pripraveno ? ' Kalkulace z Pipedrive čeká na platný ceník — zůstává jen ke čtení; připraví se, jakmile se ceník načte (jinak obnovte stránku F5).' : '')
+      + (cerstva && !pripraveno ? ' ' + cenikVeta : '')
       + (prep && (prep.prepocteno || prep.svetlikyStavba || prep.svetlikyMaterialBez) && typeof uloPrepocetVeta === 'function' ? ' ' + uloPrepocetVeta(prep) : '')
-      /* K77-N1: bez platného ceníku se nepřepočítává — říct to nahlas. */
-      + (prep && prep.cekaNaCenik && !(cerstva && !pripraveno) ? ' Platný ceník se zatím nenačetl — ceny rozpracovaných variant se nepřepočítaly (obnovte stránku F5).' : ''),
+      + (cenikVeta && !(cerstva && !pripraveno) ? ' ' + cenikVeta : ''),
       (prep && prep.cekaNaCenik) || (cerstva && !pripraveno) ? 'varovani' : '');
     /* VS #570 (R21): zakázka s víc šachtami a vypnutá funkce — lišta; vypínač
      * se ze serveru čte jen u takové zakázky. */
@@ -2367,6 +2388,7 @@ function onlineZalohaAuto(hesloPrihlaseni) {
       const ceka = ONLINE_STAV.kopieDiskCeka ? ONLINE_STAV.kopieDiskCeka.text : '';
       const varovani = [chybaZalohy, ceka, rv ? rv.text : '', hl && hl.stara ? hl.text : '', kd && kd.stara && !ceka ? kd.text : ''].filter(Boolean);
       if (varovani.length) onlineZprava(varovani.join(' '), 'varovani');
+      if (typeof onlineCenikCekaPredrad === 'function') onlineCenikCekaPredrad();   // #883: čekání na platný ceník má přednost
       render(); return v;
     });
   }));

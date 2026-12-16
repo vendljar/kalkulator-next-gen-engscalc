@@ -17,10 +17,15 @@
 #      (dočasný commit, jako kolo 56: filtr verze bez polí) → „POZOR … kryci-bo > 0 řádků polí“
 #   8  nástroj #733 --porovnej nad smyšlenými výstupy: vada v B → 1, bez vady → 0,
 #      výstup bez částek a e-mailů; chybné použití → 2
+#   9  #884: Word bez nahrazení nadpisu fotky popiskem (#863; dočasný commit
+#      v docxgen.js) → pole docx-foto-cz a proj-docx-foto-cz u l2:popisek-fotky,
+#      kód 1, kontrola B hlásí POZOR „l2: popisek nahradil nadpis…“; fotka bez
+#      popisku beze změny
 #
 # Pojistka (zapsaná v commitu): s porovnáním dočasně rozbitým tak, že
 # rozdíly nehlásí (rozdilyPripadu vrací vždy []), testy 2 a 3 selžou;
-# s nerozbitým projdou. K56-D: s otiskem náhledu jako celku (npPoBlocich
+# s nerozbitým projdou. #884: s porovnani_sada.js z 2f23477f (bez polí
+# docx-foto) selže 9 (rozdíl Wordu sada nevidí, kód 0). K56-D: s otiskem náhledu jako celku (npPoBlocich
 # vrací jedno pole) selže 6; s kontrolou, která nic nezapisuje, selže 7.
 #
 # Rychlé: --bez-sestaveni a malý fuzz. Spuštění: bash nastroje/test_porovnej_sestaveni.sh
@@ -127,6 +132,19 @@ node "$PDN" --porovnej "$T/pd_ok.json" "$T/pd_vada.json" >"$T/vystup" 2>&1; over
 over "#733 --porovnej: kontakt B má e-mail" "$(grep -c '^  kontakt: má e-mail *ne ✓ *ano ✗' "$T/vystup")" 1
 node "$PDN" --porovnej "$T/pd_ok.json" >"$T/vystup" 2>&1; over "#733 --porovnej: jeden soubor → kód 2" "$?" 2
 k=$(spust HEAD HEAD --pd-webhook --bez-sestaveni); over "--pd-webhook s --bez-sestaveni → kód 2" "$k" 2
+
+# 9) #884: popisek úvodní fotky (#863) ve Wordu nabídky OCK i PROJ
+git -C "$T/klon" checkout --quiet --detach zaklad
+sed -i 's/      if (volby \&\& volby.odstavceTextNahrad) po = nahradOdstavceSTextem(po, volby.odstavceTextNahrad);/      if (false) po = nahradOdstavceSTextem(po, volby.odstavceTextNahrad);/' "$T/klon/src/docxgen.js"
+if git -C "$T/klon" diff --quiet; then echo "FAIL příprava: mutace nahrazení nadpisu fotky se do docxgen.js nedostala"; exit 1; fi
+git -C "$T/klon" -c user.name=test -c user.email=test@priklad.cz commit --quiet -am "TEST: Word bez popisku fotky (jen dočasný klon)" || exit 1
+git -C "$T/klon" branch -q l2-word HEAD
+k=$(spust zaklad l2-word); over "#884: Word bez popisku fotky → kód 1" "$k" 1
+over "#884: rozdíl v docx-foto-cz" "$(grep 'NEOČEKÁVANÝ' "$T/vystup" | grep 'l2:popisek-fotky' | grep -c 'docx-foto-cz' | awk '{print ($1>0)}')" 1
+over "#884: rozdíl v proj-docx-foto-cz" "$(grep 'NEOČEKÁVANÝ' "$T/vystup" | grep 'l2:popisek-fotky' | grep -c 'proj-docx-foto-cz' | awk '{print ($1>0)}')" 1
+over "#884: fotka bez popisku beze změny" "$(grep 'NEOČEKÁVANÝ' "$T/vystup" | grep -c 'l2:foto-bez-popisku')" 0
+over "#884: kontrola B hlásí POZOR u popisku fotky" "$(grep -c 'kontrola sady B: POZOR .*l2: popisek nahradil nadpis' "$T/vystup")" 1
+over "#884: kontrola A čistá" "$(grep -c 'kontrola sady A: nová pole neprázdná' "$T/vystup")" 1
 
 # worktree po sobě uklizené
 over "po běhu nezůstal worktree" "$(git -C "$T/klon" worktree list | wc -l | tr -d ' ')" 1

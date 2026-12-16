@@ -668,16 +668,75 @@ function porovnaniTisk() {
   w.document.close();
 }
 
+/* #902 PZ1 (J. V. 16. 12. 2026): pole Popis záměru nabídky OCK — vlastní text varianty
+ * (data.kryci.hodnoty.popisZameruOck), předvyplněný záměrem investora a třemi odstavci
+ * nabídky. Neupravený text sleduje specifikaci; ruční úprava se nepřepíše, nesoulad
+ * s opláštěním jen ohlásí. Nabídka PROJ má svůj Popis záměru (ZAK.popisZameru). */
+/* výchozí text a věta o opláštění z posledního vykreslení (do atributu by se konce řádků nevešly) */
+const PZ1_UI = { vychozi: '', oplCz: '' };
+function pz1PopisKl() {
+  const v = aktivniVarianta(ZAK);
+  if (!v.data.kryci || typeof v.data.kryci !== 'object') v.data.kryci = { hodnoty: {} };
+  if (!v.data.kryci.hodnoty) v.data.kryci.hodnoty = {};
+  return v.data.kryci;
+}
+function pz1PopisZmeneno() {
+  aktivniVarianta(ZAK).upraveno = new Date().toISOString();
+  if (typeof oznacZmenu === 'function') oznacZmenu();
+  render();
+}
+/* Uloží text pole; text shodný s výchozím (bez ohledu na mezery) = zase výchozí. */
+function pz1PopisUloz(val) {
+  const vychozi = PZ1_UI.vychozi;
+  const kl = pz1PopisKl();
+  const n = t => String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+  if (!n(val) || n(val) === n(vychozi)) delete kl.hodnoty.popisZameruOck; else kl.hodnoty.popisZameruOck = String(val).replace(/\r/g, '');
+  pz1PopisZmeneno();
+}
+function pz1PopisVychozi() { delete pz1PopisKl().hodnoty.popisZameruOck; pz1PopisZmeneno(); }
+function pz1PopisOpl() {
+  const kl = pz1PopisKl();
+  kl.hodnoty.popisZameruOck = nabidkaPopisOckSOplVetou(kl.hodnoty.popisZameruOck || '', PZ1_UI.oplCz);
+  pz1PopisZmeneno();
+}
+function pz1PopisBlok(po, v) {
+  const nadpis = t => `<div class="note" style="font-weight:600;margin-top:10px">${t}</div>`;
+  if (!po) {
+    /* nabídka odeslaná před PZ1 — dotiskne se, jak odešla */
+    return nadpis('Popis záměru (úvodní text nabídky OCK):')
+      + '<div class="note">Nabídka odešla před zavedením tohoto pole — Popis záměru se dotiskne v původní podobě.</div>';
+  }
+  PZ1_UI.vychozi = po.vychoziCz; PZ1_UI.oplCz = po.oplCz;
+  const zmr = typeof zamekPoleAttr === 'function' ? zamekPoleAttr('kryci', 'popisZameruOck') : '';
+  const zamceno = !!(v && v.zamek && v.zamek.zamceno);
+  const stitek = po.rucne
+    ? '<span class="pill pz1-stitek" style="background:#fff2d6;color:#8a5a00">upraveno ručně</span>'
+    : (zamceno ? '<span class="pill mut pz1-stitek">zmrazeno s odeslanou nabídkou</span>'
+      : '<span class="pill pz1-stitek" style="background:#e4f3ea;color:#1d6b3b" title="Věta o opláštění se řídí technickou specifikací, první odstavec Popisem záměru PROJ (prázdný = věta podle typu šachty).">výchozí · sleduje specifikaci a Popis záměru PROJ</span>');
+  const radku = Math.min(14, Math.max(6, po.textCz.split('\n').length + 2));
+  const tlacitka = (po.rucne && !zamceno) ? `<div class="btns" style="margin-top:6px">
+      <button class="mini" onclick="pz1PopisVychozi()">↺ Vrátit výchozí text</button>
+      ${po.varovani.some(t => /opláštění/i.test(t)) ? `<button class="mini" onclick="pz1PopisOpl()">Doplnit větu o opláštění ze specifikace</button>` : ''}
+    </div>` : '';
+  const varovani = po.varovani.filter(t => /opláštění/i.test(t))
+    .map(t => `<div class="warn pz1-varovani" role="alert" style="margin-top:6px">⚠ ${esc(t)} Text se sám nepřepíše.</div>`).join('');
+  return `<div class="pz1-popis" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px">
+      <div class="note" style="font-weight:600;margin:0">Popis záměru (úvodní text nabídky OCK):</div>${stitek}</div>
+    <textarea class="pz1-text" rows="${radku}" style="width:100%;font-family:inherit;line-height:1.45"${zmr}
+      onchange="pz1PopisUloz(this.value)">${esc(po.textCz)}</textarea>
+    ${tlacitka}${varovani}`;
+}
+
 /* Náhled dat nabídky + kontrola vyplnění – vždy z OTEVŘENÉ varianty */
 function nabidkaKarta() {
   const akt = aktivniVarianta(ZAK), rid = ridiciVarianta(ZAK);
   /* Prázdný ceník zhasíná tlačítka, která vyrábějí dokument pro zákazníka. */
   const zab = (typeof ukazkoveZabranaAttr === 'function') ? ukazkoveZabranaAttr() : '';
-  let ph = null, chyba = '', priplNahled = 0;
+  let ph = null, chyba = '', priplNahled = 0, popisOck = null;
   /* VZ-E2 #601: živý náhled z pohledu otevřeného zákazníka (jeden zákazník = ZAK). */
   const TZ = typeof vzTiskZakTicho === 'function' ? vzTiskZakTicho() : ZAK;
   const aktT = (typeof vzTiskVarianta === 'function' ? vzTiskVarianta(TZ, akt) : akt) || akt;
-  try { const nd = nabidkaData(TZ, aktT, JEKLY); ph = nd.placeholders; priplNahled = nd.priplatky.length; }
+  try { const nd = nabidkaData(TZ, aktT, JEKLY); ph = nd.placeholders; priplNahled = nd.priplatky.length; popisOck = nd.popisOck || null; }
   catch (e) { chyba = e.message; }
   const pole = (nazev, hodnota, povinne) => {
     const prazdne = !hodnota || hodnota === '…';
@@ -699,9 +758,7 @@ function nabidkaKarta() {
   return `${typeof vzTiskPruhHtml === 'function' ? vzTiskPruhHtml() : ''}<!-- #900 UIX2: úvodní odstavec karty CN odstraněn (J. V. 9. 12. 2026). -->${akt.id !== rid.id
       /* #901 UIX3: z úvodního odstavce zůstává jen varování, že otevřená varianta není řídící. */
       ? `<div class="note">Pozor, nabídka se generuje z otevřené varianty „${esc(akt.nazev)}“, řídící je „${esc(rid.nazev)}“; při generování dostanete na výběr.</div>` : ''}
-    <div class="note" style="font-weight:600;margin-top:10px">Popis záměru (úvodní odstavec nabídky OCK i PROJ):</div>
-    <textarea rows="3" style="width:100%" placeholder="Prázdné = věta podle typu šachty (např. „Přístavba výtahu v nové ocelové konstrukci výtahové šachty k fasádě objektu.“)"
-      oninput="nabidkaProjPopis(this.value)">${esc(ZAK.popisZameru || '')}</textarea>
+    ${pz1PopisBlok(popisOck, akt)}
     <div class="note" style="font-weight:600;margin-top:8px">Co se vyplní do nabídky (živý náhled):</div>
     ${nahled}
     ${typeof kryciPodminkyBlok === 'function' ? kryciPodminkyBlok() : ''}
@@ -1121,6 +1178,9 @@ async function nabidkaOckDokument() {
     ${/* Popis záměru a věta o opláštění (P6 / K13-N57, schváleno J. V.
        * 25. 9. 2026) — stejné znění jako v šabloně v12, text z hlavičky
        * zakázky, jinak podle typu šachty. */
+      /* #902 PZ1: odstavce z pole Popis záměru OCK */
+      data.popisOck ? (data.popisOck.odstavce.length ? `<h2>${esc(P('Popis záměru'))}</h2>`
+        + data.popisOck.odstavce.map(x => `<p>${esc(x.text).replace(/\n/g, '<br>')}</p>`).join('') : '') :
       p.POPIS_ZAMERU_OCK ? `<h2>${esc(P('Popis záměru'))}</h2><p>${esc(p.POPIS_ZAMERU_OCK)}</p>`
         + (p.OPLASTENI_VETA ? `<p>${esc(p.OPLASTENI_VETA)}</p>` : '') : ''}
     <h1 class="sekce">${esc('I. ' + P('TECHNICKÁ ČÁST – SPECIFIKACE DODÁVKY'))}</h1>
@@ -1140,7 +1200,8 @@ async function nabidkaOckDokument() {
     }, Object.assign({ typ: 'nabidkaTisk', varId: varianta.id, jazyk: L,
       datumNabidky: typeof zamekDatumZeSymbolu === 'function' ? zamekDatumZeSymbolu(p.DATUM) : '' }, vzTiskZamekNavic(vt)))}`);
   w.document.write((sleduj ? neprelozenoSkript(L, neprelozenoKonec(), neprelozenoRucne([
-    p.OBJEDNATEL, p.OBJEDNATEL_KONTAKT, p.NAZEV_AKCE, p.ADRESA, vt.zak.popisZameru])) : '')
+    p.OBJEDNATEL, p.OBJEDNATEL_KONTAKT, p.NAZEV_AKCE, p.ADRESA,
+    ...(data.popisOck ? data.popisOck.odstavce.filter(x => x.rucni).map(x => x.text) : [vt.zak.popisZameru])])) : '')   // #902 revize N3
     + '</body></html>');
   w.document.close();
 }
