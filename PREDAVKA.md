@@ -24,6 +24,7 @@ Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný art
 - **V main v9.12.12 (16. 12.):** #878 K77-N1, #879/#881 ZT, #887, #849, #886/#888/#889, #890, oprava testu, #898, #895, #896, #894, #897 + #893, #900 — předávky přesunuty do `podklady/predavky/2026-12.md`. Jen v testu: #885 (níže; 16. 12. ověřeno na testu s dealem TEST 456, čeká na main).
 - Kontroly ostrého webu jen čtením dělá testovací sezení (J. V. 7. 12.). TESTOVÁNÍ 4 (76 %) a 5 (78 %) jsou plné → další testy TESTOVÁNÍ 6 nebo nové.
 - #885 KO885 (J. V. 9. 12., cena beze změny): změněná kontaktní osoba zákazníka dealu → Pipedrive po náhledu a potvrzení (osoba pod organizací dealu, účastník dealu, hlavní osoba jen zaškrtnutím a s e-mailem i telefonem, pole kontaktů). v9.12.13 v integraci a test (pokyn J. V. 9. 12.), porovnání SHODA. Neověřeno proti skutečnému Pipedrive: /api/v1/deals/{id}/participants — zkouška s dealem TEST jen se souhlasem J. V. ve vlákně. Větev `claude/project-thread-799eq0`.
+- #883 K878-I1 + #884 (16. 12., cena beze změny): správce vidí varování o čekání na platný ceník i vedle hlášky zálohy na Disk (`online_ui.js`); porovnání sestavení má pole `docx-foto-*` / `proj-docx-foto-*` s nadpisem fotky ve Wordu (popisek #863). Kolo dávky zelené, porovnání 403/403 SHODA. Větev `claude/project-thread-uswgwv`, čeká na souhlas J. V. se sloučením.
 - Každá dávka: revize Fable 3/4 → integrace → test → Actions do zelena.
 
 ### Čeká na J. V.

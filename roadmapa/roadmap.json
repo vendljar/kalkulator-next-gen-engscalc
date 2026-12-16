@@ -11009,7 +11009,7 @@
       "proc": "Ověření #878 na testu 8. 12. 2026 (STAV_TEST_878): bez platného ceníku se ceny správně nepřepočítají, obchodník varování vidí, u správce bez vybrané složky zálohy ho přepíše „Denní kopie zálohy na Disk čeká…“. Cena beze změny.",
       "kde": "src/ui/online_ui.js (onlineZprava po otevření × hláška zálohy na Disk)",
       "hotovoKdyz": "Varování o čekání na platný ceník je u správce vidět (přednost před hláškou zálohy, nebo obě).",
-      "cekaNa": "koordinace: zařadit do dávky (neblokuje main)",
+      "cekaNa": "J. V.: souhlas se sloučením dávky #883 + #884 (větev claude/project-thread-uswgwv, kolo 16. 12. zelené)",
       "kolo": 77,
       "pozn": "Kolo 77 = navazující ověření opravy K77-N1 na testu (ne samostatné kolo)."
     },
@@ -11113,7 +11113,7 @@
           "proc": "navazuje na případy l2:* v pevné sadě"
         }
       ],
-      "cekaNa": "koordinace: přibalit k nejbližší dávce testů"
+      "cekaNa": "J. V.: souhlas se sloučením dávky #883 + #884 (větev claude/project-thread-uswgwv, kolo 16. 12. zelené)"
     },
     {
       "id": "882",
