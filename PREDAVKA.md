@@ -10,7 +10,7 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 |---|---|---|---|
 | `main` | e6ac10c | v16.12.2 | ostrý web; 16. 12. 11:44 fast-forward z v9.12.12 na pokyn J. V. (karta), engscalc hlásí 16.12.2; přidává #885, #899, #901; kolo před main `podklady/kola/STAV_KOLO81.md`: Actions Testy #246 zelené (vč. hodin a mutací), pevná sada SHODA 1103/1103, webhook PD shoda, 85 ostrých zakázek (113 variant) shoda; NOVINKY.md 9.12.12 → 16.12.2; release v16.12.2 čeká (auto mode zablokoval vytvoření z vlákna); PIPEDRIVE_ZAPIS vypnutý |
 | `test` | (merge) | v16.12.10 | = integrace; proti main navíc v16.12.3 PZ1 #902, v16.12.4 #883 + #884, v16.12.5 #172 brzda přihlášení, v16.12.6 SA4 #907 + #908, v16.12.7 PRIH1 #913, v16.12.8 SCHV1 #914 , v16.12.9 ZL3 #915 a v16.12.10 AN1 #922 (16. 12., karty J. V.); vše do v16.12.2 je v main |
-| `claude/integrace-16-10` | (HEAD) | v16.12.10 | = test + podklady; `main` je předkem (16. 12. sloučen main e6ac10c) |
+| `claude/integrace-16-10` | (HEAD) | v16.12.10 | = test + podklady (dorovnáno 16. 12.); kód od 16. 12. jde rovnou do test, sem jen podklady a velké změny; `main` je předkem (16. 12. sloučen main e6ac10c) |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
@@ -68,6 +68,7 @@ Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.)
 
 ## Trvalé pokyny mimo CLAUDE.md
 
+- **Od 16. 12. 2026 (J. V.):** kódová dávka po kartě J. V. rovnou do `test` (integrace jen podklady a velké změny, test se do ní dorovnává); UIX a drobné opravy jen zkrácené kolo (~15 min, bez mutací), plné kolo s mutacemi jednou nad testem před main. Pravidla v `CLAUDE.md` (Větve, Testy).
 - Kokpit (J. V. 2. 12.): testovací a poradenská sezení NEzobrazovat; jedna položka „Co se právě testuje“ (co běží, fronta, zbývající čas). Pole „Zbývá“ = vždy délka (≈ 1 h 20 min) + konec, ne čas ani pomlčka (kp.py hlídá).
 
 - **Pipedrive (J. V. 23. 10., 3. a 4. 11.):** Make se pro proces kalkulátor ↔ Pipedrive nepoužívá a v ničem, co jde

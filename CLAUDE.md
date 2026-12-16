@@ -16,7 +16,11 @@ Evidence (úkoly, nálezy, otázky, rozhodnutí, dávky) je jen `roadmapa/roadma
 - Integrační větev je `claude/integrace-…` (jméno drží `PREDAVKA.md`). Koordinace
   do ní slučuje po revizi a zeleném kole dávky. Nové sezení bez jiného pokynu
   začíná z ní (`CLAUDE.md` + `PREDAVKA.md`).
-- Do `test` posílá koordinace integraci po celém zeleném kole.
+- **Kód do testu, podklady do integrace (J. V. 16. 12. 2026):** běžná kódová
+  dávka se po kartě J. V. slučuje ROVNOU do `test` (bez integrace). Integrace
+  zůstává pro podklady (bez ptaní) a pro velké změny, které J. V. na testu
+  zatím nechce; ty jdou do `test` po celém zeleném kole. Test se do integrace
+  průběžně dorovnává (merge `test` → integrace), aby integrace nezaostávala.
 - Do `main` jen na pokyn J. V., se sloučením testu.
 - `main` musí být předkem integrace. Kontrola: `git rev-list --count
   <integrace>..origin/main` je 0 (krok `staticke` jinak upozorní).
@@ -115,6 +119,14 @@ Cloudové sezení může spadnout a s ním zmizí vše, co není na GitHubu. Pro
 - Stupně kol: (1) po každé dávce `testovaci_kolo.sh` a porovnání sestavení
   nad pevnou sadou; (2) cílená sada na změněnou oblast; (3) plné kolo
   cenových nabídek jen před main a po nasazení.
+- **Zkrácené kolo u malých změn (J. V. 16. 12. 2026):** UIX a drobné opravy
+  pouští jen zkrácené kolo (~15 min): cílené sady změněné oblasti, harnessy
+  v prohlížeči nad `dist/` a porovnání sestavení (`testovaci_kolo.sh --jen
+  build,staticke,porovnani --proti origin/test` + cílené `src/test_*.js`,
+  `netlify/test_*.mjs`, `overit_*.mjs`), bez mutací. Plné kolo s mutacemi
+  se pustí jednou nad celým testem před main, spolu s Actions „Testy“ na
+  `test` a porovnáním main × test. Změny ceny a bezpečnostních mezí mají dál
+  kolo dávky s mutacemi změněných souborů (níže) a plné kolo.
 - Porovnání sestavení po dávce (stupeň 1): každá dávka, která sahá do `src/`,
   pustí kolo s `--proti origin/test` (nebo `--jen porovnani --proti
   <předchozí stav>`). Dávka, která výsledek měnit nemá, musí dát „SHODA“;
@@ -170,7 +182,7 @@ Cloudové sezení může spadnout a s ním zmizí vše, co není na GitHubu. Pro
   a prázdný výběr skončí chybou s kódem 2; `--od` navazuje jen na pracovní
   kopii bez zbytku mutace. `KNG_MUTACE_OD` patří k jednomu kroku kola
   (číslování jádra a serveru se liší).
-  **Kolo dávky (Z1d, J. V. 1. 12.):** mutace jen ve změněných souborech —
+  **Kolo dávky (Z1d, J. V. 1. 12.; u UIX a drobných oprav jen zkrácené kolo, J. V. 16. 12.):** mutace jen ve změněných souborech —
   `testovaci_kolo.sh --bez-mutaci --zmenene origin/test` (bez změny = 0 mutací
   a hláška, neznámý ref = kód 2, výsledek „ZELENÁ ČÁST“); celé mutace dál
   v Actions před test → main. **Krok hodiny (+400 dní) jen před main** (týdenní běh J. V. 9. 12. nezapnul)
