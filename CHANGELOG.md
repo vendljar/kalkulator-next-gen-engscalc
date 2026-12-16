@@ -8,6 +8,22 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v16.12.6 — #907 SA4 + #908 — název dealu jen pro server, osoba mimo organizaci dealu jen po volbě, větev claude/project-thread-4tdtom
+
+Nálezy bezpečnostního auditu v16.12.2 (#905 SA3), rozhodnutí J. V. kartami 16. 12. (#908 i pro osobu bez organizace),
+revize poradcem SLOUČIT bez blokujícího nálezu (`podklady/revize/REVIZE_907_SA4_2026-12-16.md`), sloučení kartou 16. 12.
+Cena ani text dokumentů se nemění. Kolo dávky nad testem v16.12.4 (sady 648/0, prohlížeč 112/0, 5 přeskočeno — chybí
+firemní podklad, mutace změněných souborů jádro 4/4 a server 122/122, statické 16/16, porovnání proti testu SHODA 403/403);
+po dorovnání s v16.12.5 (#172, jen přihlášení) cílené sady, kontrola mutací a statické znovu.
+- **Název dealu (#907)**: GET zakázky už prohlížeči nevrací `pdDealNazev` (jen pro server, pravidlo TEST u poznámek).
+  Obchodník tak uložením zakázky s cizím číslem dealu nezjistí jeho název. PoC auditu A1 = ODOLNÉ.
+- **Kontakty do Pipedrive (#908, doplněk #885)**: osoba nalezená podle e-mailu u JINÉ organizace nebo bez organizace se
+  do dealu nepřidá jako účastník, nedoplní do pole kontaktu ani nestane hlavní osobou, dokud ji obchodník u řádku nezaškrtne
+  („přesto použít tuto osobu pro deal“). Server hlídá volbu (409 / 400). Mez B288 doplněna.
+- Testy: nová `netlify/test_907_deal_nazev.mjs` (9; před opravou 4 FAIL), `netlify/test_885_kontakty.mjs` část 9 (54;
+  před opravou 13 FAIL), `src/test_885_kontakty_ui.js` bod 6 (24; před opravou 6 FAIL); mutace [907] 2/2, [908] 7/7.
+
+
 ## v16.12.5 — #172 — brzda přihlášení na okraji Netlify (rateLimit), zámek závislostí ověřen, větev claude/project-thread-tph6o9
 
 Dokončení auditu mimo cloud (#172, B4/B11/B233). Volba J. V. 16. 12. na kartě „Jen brzdu v kódu teď“, sloučení

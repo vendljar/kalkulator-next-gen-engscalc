@@ -7,12 +7,24 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "764378c7",
-  "verze": "v16.12.5",
+  "sha": "2b96b41f",
+  "verze": "v16.12.6",
   "datum": "16. 12. 2026"
  },
- "test_navic_commitu": 52,
+ "test_navic_commitu": 69,
  "v_testu_ne_v_main": [
+  {
+   "id": "908",
+   "typ": "nalez",
+   "nazev": "#885: osoba jiné organizace (nalezená podle e-mailu) se stane účastníkem, kontaktem i hlavní osobou dealu",
+   "verze": "v16.12.6"
+  },
+  {
+   "id": "907",
+   "typ": "nalez",
+   "nazev": "Obchodník přečte název libovolného dealu Pipedrive uložením vlastní zakázky s jeho číslem (pdDealNazev)",
+   "verze": "v16.12.6"
+  },
   {
    "id": "902",
    "typ": "ukol",
@@ -98,14 +110,59 @@
    "typ": "nalez",
    "nazev": "Node 22.23.2 v netlify.toml bez tří bezpečnostních vydání (22.23.4, 22.23.5, 22.24.0); @netlify/blobs 8.2.0 (řada 11.x)",
    "cekaNa": "pokyn k dávce s novou verzí Node (mění nasazení)"
+  },
+  {
+   "id": "916",
+   "typ": "nalez",
+   "nazev": "SOD1 — smlouva PROJ nepřevezme studii proveditelnosti, projednání s OPP, kolaudaci ani geodet (platby 3 a 4 bez opory v rozsahu)",
+   "alias": [
+    "SOD1"
+   ],
+   "cekaNa": "karta rozsahu (jen studie + projednání, nebo všechny 4 sekce)"
+  },
+  {
+   "id": "917",
+   "typ": "nalez",
+   "nazev": "SOD2 — ve smlouvě chybí bankovní spojení a konto zhotovitele (Nastavení → Firma bez banky)",
+   "alias": [
+    "SOD2"
+   ],
+   "cekaNa": "vyplnit Nastavení → Firma → Bankovní spojení na main (a testu)"
+  },
+  {
+   "id": "918",
+   "typ": "ukol",
+   "nazev": "SOD3 — datum „nabídky ze dne“ ve smlouvě u kalkulace přepsané ze staré nabídky",
+   "alias": [
+    "SOD3"
+   ],
+   "cekaNa": "karta (pole v krycím listu, nebo ručně ve Wordu)"
+  },
+  {
+   "id": "919",
+   "typ": "ukol",
+   "nazev": "SOD4 — trvale předepsané řádky smlouvy PROJ a pole krycího listu bez propisu (pokuta za součinnost, cena nezahrnuje, hlavní projektant, lic…",
+   "alias": [
+    "SOD4"
+   ],
+   "cekaNa": "karta, která pole propsat"
+  },
+  {
+   "id": "920",
+   "typ": "ukol",
+   "nazev": "SOD5 — úpravy textu šablony SoD PROJ podle draftu D. Sikory (vícepráce, fikce schválení, inflační doložka, splatnost, počet stran …)",
+   "alias": [
+    "SOD5"
+   ],
+   "cekaNa": "karta, které úpravy převzít"
   }
  ],
  "ceka_na_jv_odlozene": 16,
  "nehotove_podle_kdo": {
-  "J. V.": 23,
+  "J. V.": 28,
   "kolega": 4,
-  "koordinace": 6,
-  "dávka": 1
+  "koordinace": 4,
+  "dávka": 5
  },
- "nehotovych": 34
+ "nehotovych": 41
 }

@@ -174,6 +174,8 @@ const SADY = process.env.KNG_MUTACE_SADY
      'test_849_zakaznik.mjs', '../src/test_849_zakaznik_ui.js',
      /* #885 KO885 (9. 12. 2026): kontakty zákazníka dealu do Pipedrive (simulátor, rychlé sady). */
      'test_885_kontakty.mjs', '../src/test_885_kontakty_ui.js',
+     /* #907 SA4 (16. 12. 2026): název dealu (pdDealNazev) jen pro server — rychlá sada. */
+     'test_907_deal_nazev.mjs',
      /* #542 O-SECM (1. 11. 2026): nálezy security testu SEC-M M2–M9 — rychlá sada (< 1 s). */
      'test_secm.mjs',
      /* #557 SEC-M16 (3. 11. 2026): úvodní fotka jen jako datový obrázek — rychlé sady. */
@@ -11124,6 +11126,43 @@ const MUTACE = [
     hledej: "  if (viceZakazniku !== true && zakaznik !== 'z1') return json(",
     nahrad: "  if (viceZakazniku !== true) return json(",
     proc: "u zakázky s jedním zákazníkem by kontakty do Pipedrive nešly", sady: ["test_885_kontakty.mjs"] },
+  /* #907 + #908 SA4 (J. V. 16. 12. 2026, audit v16.12.2). */
+  { nazev: "[907] GET zakázky vrací název dealu", soubor: "functions/zakazky.mjs",
+    hledej: "    pdDealNazevSkryj(zak);\n",
+    nahrad: "",
+    proc: "obchodník by uložením zakázky s cizím číslem dealu četl názvy cizích dealů", sady: ["test_907_deal_nazev.mjs"] },
+  { nazev: "[907] pdDealNazevSkryj nic neskryje", soubor: "lib/pd_overeni.mjs",
+    hledej: "  if (zak && typeof zak === 'object') delete zak.pdDealNazev;\n",
+    nahrad: "",
+    proc: "název dealu by šel prohlížeči", sady: ["test_907_deal_nazev.mjs"] },
+  { nazev: "[908] osoba jiné organizace bez příznaku cizi", soubor: "lib/pd_kontakty_ridici.mjs",
+    hledej: "export const PD_KO_CIZI = Object.freeze(['jina-org', 'bez-org']);",
+    nahrad: "export const PD_KO_CIZI = Object.freeze(['bez-org']);",
+    proc: "kontakt jiné firmy by se do dealu zapsal bez volby obchodníka", sady: ["test_885_kontakty.mjs"] },
+  { nazev: "[908] osoba bez organizace bez příznaku cizi", soubor: "lib/pd_kontakty_ridici.mjs",
+    hledej: "export const PD_KO_CIZI = Object.freeze(['jina-org', 'bez-org']);",
+    nahrad: "export const PD_KO_CIZI = Object.freeze(['jina-org']);",
+    proc: "osoba bez organizace by se do dealu zapsala bez volby obchodníka", sady: ["test_885_kontakty.mjs"] },
+  { nazev: "[908] zápis nevynechá nezvolenou osobu mimo organizaci", soubor: "lib/pd_kontakty_ridici.mjs",
+    hledej: "  for (const o of plan.osoby) if (pdKoCizi(o) && !cizi.has(o.role)) ids[o.role] = 0;\n",
+    nahrad: "",
+    proc: "osoba jiné organizace by se stala účastníkem a kontaktem dealu bez volby", sady: ["test_885_kontakty.mjs"] },
+  { nazev: "[908] hlavní osoba mimo organizaci bez volby", soubor: "lib/pd_kontakty_ridici.mjs",
+    hledej: "    let smi = !!o && o.hlavni === '' && (!pdKoCizi(o) || out.cizi.has(o.role));",
+    nahrad: "    let smi = !!o && o.hlavni === '';",
+    proc: "hlavní osobou dealu by se stala osoba jiné firmy bez volby u řádku", sady: ["test_885_kontakty.mjs"] },
+  { nazev: "[908] volba cizi u libovolného řádku", soubor: "lib/pd_kontakty_ridici.mjs",
+    hledej: "    if (!o || !pdKoCizi(o)) return { chyba: PD_KO_VETY.volbaCizi };\n",
+    nahrad: "",
+    proc: "volba z prohlížeče by sahala na řádek, který náhled jako cizí neukázal", sady: ["test_885_kontakty.mjs"] },
+  { nazev: "[908] přepis pole mimo organizaci bez volby", soubor: "lib/pd_kontakty_ridici.mjs",
+    hledej: "    const jine = (st === 'jine' && (!pdKoCizi(o) || out.cizi.has(o.role)))",
+    nahrad: "    const jine = (st === 'jine')",
+    proc: "pole kontaktu by se přepsalo osobou jiné firmy bez volby", sady: ["test_885_kontakty.mjs"] },
+  { nazev: "[908] samo se nabídne zápis osoby mimo organizaci", soubor: "lib/pd_zakaznik.mjs",
+    hledej: "(!pdKoCizi(o) && (o.ucastnik === 'pridat'",
+    nahrad: "(true && (o.ucastnik === 'pridat'",
+    proc: "po odeslání nabídky by se karta nabízela kvůli cizí osobě", sady: ["test_885_kontakty.mjs"] },
 ];
 /* ---------- přerušený běh vrátí zmutovaný soubor ----------
  * (nález T5 revize v22.9.9, 22. 9. 2026)

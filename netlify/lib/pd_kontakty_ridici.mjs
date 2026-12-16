@@ -20,6 +20,10 @@
  *     jinou osobou přepíše jen zaškrtnutím u řádku;
  *   · vyhraný deal: jen založit a přidat účastníka (hlavní osobu a pole mění
  *     zápis prodeje, B287); ztracený / smazaný: nic (řeší pd_zakaznik).
+ *   · #908 (J. V. 16. 12. 2026, audit v16.12.2, mez B288): osoba nalezená podle
+ *     e-mailu u JINÉ organizace nebo bez organizace (PD_KO_CIZI) se do dealu
+ *     nepřidá jako účastník, nedoplní do pole kontaktu ani nenastaví jako hlavní
+ *     osoba, dokud ji obchodník v náhledu u řádku výslovně nezvolí (volby.cizi).
  * Existující osoby se nikdy nemění ani nemažou. Tento modul skládá jen plán
  * (čtení) a kroky zápisu dealu; zakládání osob, otisk, stav a protokol dělá
  * pd_zakaznik.mjs.
@@ -32,6 +36,9 @@ export const PD_KO_ROLE_POLE = Object.freeze({ smluvni: 'kontaktSmluvni', obchod
 export const PD_KO_POLE_NAZEV = Object.freeze({ kontaktSmluvni: 'Kontakt – ve věcech smluvních', kontaktObchodni: 'Kontakt – ve věcech obchodních',
   kontaktTechnicky: 'Kontakt – ve věcech technických' });
 export const PD_KO_UCASTNICI_MAX = 100;
+/* #908: stavy osoby „mimo organizaci dealu“ — do dealu jen po výslovné volbě u řádku. */
+export const PD_KO_CIZI = Object.freeze(['jina-org', 'bez-org']);
+export const pdKoCizi = (o) => !!o && PD_KO_CIZI.includes(o.stav);
 
 export const PD_KO_VETY = Object.freeze({
   bezOrgDealu: 'Deal nemá organizaci — osoby zákazníka dealu se nezakládají. Doplňte organizaci dealu v Pipedrive.',
@@ -42,6 +49,7 @@ export const PD_KO_VETY = Object.freeze({
   volbaHlavni: 'Hlavní osobou dealu může být jen osoba z náhledu, která má e-mail i telefon.',
   volbaPole: 'Přepsat jde jen pole, které náhled ukázal jako vyplněné jinou osobou.',
   volbaMozna: 'U osoby „možná už v Pipedrive je“ vyberte použít existující, nebo založit novou.',
+  volbaCizi: 'Osobu mimo organizaci dealu jde použít jen u řádku, který ji náhled ukázal, a jen výslovnou volbou.',
 });
 export const PD_KO_DUVODY = Object.freeze({
   mozna: 'u organizace dealu je osoba se stejným jménem (jiný nebo žádný e-mail) — vyberte, zda ji použít, nebo založit novou',
@@ -51,6 +59,8 @@ export const PD_KO_DUVODY = Object.freeze({
   hlavniUz: 'už je hlavní osobou dealu',
   hlavniTel: 'nemá e-mail i telefon — automatizace by vrátila fázi dealu',
   hlavniBez: 'osobu nejde použít',
+  ciziJinaOrg: 'osoba s tímto e-mailem je v Pipedrive u JINÉ organizace — do dealu se zapíše, jen když ji u řádku výslovně zvolíte',
+  ciziBezOrg: 'osoba s tímto e-mailem je v Pipedrive bez organizace — do dealu se zapíše, jen když ji u řádku výslovně zvolíte',
 });
 
 const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -144,6 +154,7 @@ export async function pdKoDoplnPlan(plan, { dealData, mapaDeal, zavolej, minule 
   const jmeno = (id) => (id ? (ucastnici.get(id) || 'osoba č. ' + id) : '');
   plan.ridici = { vyhrany, hlavniDnes, hlavniText: jmeno(hlavniDnes), ucastnici: [...ucastnici.keys()].sort((a, b) => a - b) };
   for (const o of plan.osoby) {
+    if (pdKoCizi(o)) { o.cizi = true; o.duvod = o.stav === 'jina-org' ? PD_KO_DUVODY.ciziJinaOrg : PD_KO_DUVODY.ciziBezOrg; }
     const id = o.stav === 'mozna' ? 0 : (o.id || 0);
     o.ucastnik = !pouzitelna(o) ? '' : id && id === hlavniDnes ? 'hlavni' : id && ucastnici.has(id) ? 'uz' : 'pridat';
     const klic = PD_KO_ROLE_POLE[o.role];
@@ -169,12 +180,18 @@ export function pdKoOtiskCast(plan) {
       o.kandidat ? [o.kandidat.id, o.kandidat.maEmail ? 1 : 0, o.kandidat.maTel ? 1 : 0].join(':') : ''])];
 }
 
-/* Volby obchodníka z náhledu (prohlížeč) proti plánu → { hlavni, prepsat: Set, mozna: {} } nebo { chyba }.
- * `volby` = { hlavni: role|'', prepsat: [role], mozna: { role: 'existujici'|'nova' } }. */
+/* Volby obchodníka z náhledu (prohlížeč) proti plánu → { hlavni, prepsat: Set, mozna: {}, cizi: Set } nebo { chyba }.
+ * `volby` = { hlavni: role|'', prepsat: [role], mozna: { role: 'existujici'|'nova' }, cizi: [role] }. */
 export function pdKoVolby(plan, volby) {
   const v = obj(volby) ? volby : {};
   const role = (r) => plan.osoby.find((o) => o.role === r);
-  const out = { hlavni: '', prepsat: new Set(), mozna: {} };
+  const out = { hlavni: '', prepsat: new Set(), mozna: {}, cizi: new Set() };
+  /* #908: osoba mimo organizaci dealu jen výslovně a jen u řádku, který ji náhled ukázal. */
+  for (const r of Array.isArray(v.cizi) ? v.cizi : []) {
+    const o = ROLE_OK.includes(r) ? role(r) : null;
+    if (!o || !pdKoCizi(o)) return { chyba: PD_KO_VETY.volbaCizi };
+    out.cizi.add(r);
+  }
   for (const o of plan.osoby) if (o.stav === 'mozna') {
     const x = obj(v.mozna) ? v.mozna[o.role] : undefined;
     if (x !== 'existujici' && x !== 'nova') return { chyba: PD_KO_VETY.volbaMozna };
@@ -182,7 +199,7 @@ export function pdKoVolby(plan, volby) {
   }
   if (v.hlavni) {
     const o = ROLE_OK.includes(v.hlavni) ? role(v.hlavni) : null;
-    let smi = !!o && o.hlavni === '';
+    let smi = !!o && o.hlavni === '' && (!pdKoCizi(o) || out.cizi.has(o.role));
     if (o && o.stav === 'mozna') smi = out.mozna[o.role] === 'nova' ? !!o.tel
       : (o.kandidat.maEmail && o.kandidat.maTel && o.kandidat.id !== (plan.ridici && plan.ridici.hlavniDnes));
     if (!smi) return { chyba: PD_KO_VETY.volbaHlavni };
@@ -191,7 +208,8 @@ export function pdKoVolby(plan, volby) {
   for (const r of Array.isArray(v.prepsat) ? v.prepsat : []) {
     const o = ROLE_OK.includes(r) ? role(r) : null;
     const st = o && o.pole ? o.pole.stav : '';
-    const jine = st === 'jine' || (o && o.stav === 'mozna' && st === 'shoda-kandidat' && out.mozna[o.role] === 'nova');
+    const jine = (st === 'jine' && (!pdKoCizi(o) || out.cizi.has(o.role)))
+      || (o && o.stav === 'mozna' && st === 'shoda-kandidat' && out.mozna[o.role] === 'nova');
     if (!jine) return { chyba: PD_KO_VETY.volbaPole };
     out.prepsat.add(r);
   }
@@ -212,6 +230,10 @@ function volani(zavolej) {
 export async function pdKoZapisDeal({ plan, volby, ids, dealId, mapaDeal, zavolej: predane, hotovo }) {
   const zavolej = volani(predane);
   const r = plan.ridici || {};
+  /* #908: osoba mimo organizaci dealu bez výslovné volby = jako by nebyla (ani účastník, ani pole, ani hlavní). */
+  const cizi = volby && volby.cizi instanceof Set ? volby.cizi : new Set();
+  ids = Object.assign({}, ids);
+  for (const o of plan.osoby) if (pdKoCizi(o) && !cizi.has(o.role)) ids[o.role] = 0;
   const ucast = new Set(r.ucastnici || []);
   if (r.hlavniDnes) ucast.add(r.hlavniDnes);
   const pridat = [];

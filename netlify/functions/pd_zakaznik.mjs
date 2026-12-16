@@ -12,7 +12,8 @@
  *   429 strop, 502/504 Pipedrive, 503 napojení / zápis vypnutý.
  * #885 KO885 — zákazník DEALU (řídící, u jednoho zákazníka `z1`): navíc
  * `varianta` (krycí list které varianty) a u zápisu `volby` { hlavni: role|'',
- * prepsat: [role], mozna: { role: 'existujici'|'nova' } }; vypínač „Víc
+ * prepsat: [role], mozna: { role: 'existujici'|'nova' }, cizi: [role] (#908 osoba mimo
+ * organizaci dealu jen výslovně) }; vypínač „Víc
  * zákazníků“ se pro řídícího nevyžaduje (409 kod 'volby' = volba nesedí s náhledem).
  * Klientovi se nevěří nic kromě jména souboru, id zákazníka a otisku náhledu:
  * údaje zákazníka bere server z ULOŽENÉ zakázky (tiskový pohled zákazníka),
@@ -46,7 +47,9 @@ function volbyZTela(x) {
       mozna[k] = v;
     }
   }
-  return { hlavni, prepsat, mozna };
+  const cizi = x.cizi === undefined ? [] : x.cizi;   // #908
+  if (!Array.isArray(cizi) || cizi.length > 4 || cizi.some((r) => !ROLE_TVAR.includes(r))) return null;
+  return { hlavni, prepsat, mozna, cizi };
 }
 
 let PD_JADRO = null;
