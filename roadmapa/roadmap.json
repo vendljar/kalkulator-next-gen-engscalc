@@ -11673,6 +11673,29 @@
       "alias": [
         "SCHV1"
       ]
+    },
+    {
+      "id": "915",
+      "alias": [
+        "ZL3"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "zavisi": [
+        "865",
+        "898"
+      ],
+      "nazev": "Po načtení existující zakázky přepnout na její kalkulaci (Kalkulace OCK / Kalkulace PROJ)",
+      "proc": "J. V. 16. 12. 2026 (snímky): po „Načíst existující zakázku“ zůstala otevřená záložka, ze které volbu stiskl (např. Zákazníci), a to je matoucí. Na kartě ve vlákně zvolil „Načíst + Pokračovat mimo zakázku“. Chování rozhraní, ne cena ani dokument.",
+      "detail": "Pravidlo zakazkaTabPoOtevreni (zakazka.js) podle vedoucí strany (zámek strany P6): PROJ u řady OVP / jenProj, jinak Kalkulace OCK (i OCK s vynulovanou PROJ a zakázka bez čísla; shoda se sloupcem Druh). Otevření z okna Zakázky online (onlineOtevri, jen když je okno vidět), ze složky a ze souboru přepne vždy; Pokračovat v rozpracované zakázce jen ze záložek mimo zakázku (Zákazníci, Přehled, Ceník, Schvalování). Beze změny: řádek v Přehledu cenových nabídek, znovunačtení po Pipedrive/SoD, schvalování, kolize „Načíst znovu ze serveru“, návrat k poslední zakázce po F5 / přihlášení (#913).",
+      "kde": "src/zakazka.js, src/ui/common.js, src/ui/online_ui.js, src/ui/zamek_ui.js, src/ui/uloziste_ui.js",
+      "hotovoKdyz": "src/test_915_prepnuti_kalkulace.js (pojistka: před úpravou FAIL, po 53 / 0); kolo dávky zelené.",
+      "cekaNa": "J. V.: souhlas se sloučením do integrace a test po zeleném kole",
+      "vetev": "claude/project-thread-patwdx"
     }
   ],
   "meta": {

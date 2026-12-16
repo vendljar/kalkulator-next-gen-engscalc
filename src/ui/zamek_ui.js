@@ -770,6 +770,8 @@ function listaPokracujUI() {
     historieObnovZalohu();
   } else historieSkryjListu();
   render();
+  /* #915 ZL3: ze Zákazníků, Přehledu, Ceníku či Schvalování na kalkulaci zakázky. */
+  if (typeof zakPrepniNaKalkulaci === 'function') zakPrepniNaKalkulaci('pokracovat');
 }
 
 /* Obnova zálohy jiné kalkulace z liště otevřené zakázky (odkaz, #404). */
