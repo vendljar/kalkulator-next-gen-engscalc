@@ -1,7 +1,7 @@
 # Spuštění propojení s Pipedrive na ostrém webu (main) — procedura
 
 Živý kontrolní seznam (J. V. 23. 11. 2026). Koordinace ho vede i v kokpitu („Spuštění Pipedrive na main“).
-Stav k 25. 11. 2026. Stav: ☐ čeká · ◐ rozpracováno · ☑ hotovo. Roadmapa #730 (zastřešuje #16, #510, #597, #623, #723, #728, #729).
+Stav k 16. 12. 2026 (main = ostrý web v9.12.12). Stav: ☐ čeká · ◐ rozpracováno · ☑ hotovo. Roadmapa #730 (zastřešuje #16, #510, #597, #623, #723, #728, #729).
 
 ## A. Ověřeno na testu (testengscalc, deal TEST 432)
 
@@ -28,16 +28,20 @@ Stav k 25. 11. 2026. Stav: ☐ čeká · ◐ rozpracováno · ☑ hotovo. Roadma
 | B2 | Token pro ostrý provoz — **rozhodnuto 23. 10.**: token z účtu J. V., který vidí všechny dealy (mapa polí pro integrátora, otázka 17); zápisy v historii dealů ponesou jeho jméno | ☑ |
 | B3 | Zkušební funkce na main — **J. V. 23. 11.**: přepínač „Víc šachet“ (poznámka šachet) hned; „Víc zákazníků“ (poznámka zákazníků + organizace = vítěz) až po průchodu A9 na testu | ☑ |
 
+## B2. Meze před main
+
+- PN1 (#857) schválena 4. 12. 2026, PN2 (#870) včetně D1/D2 schválena 16. 12. 2026 (`BEZPECNOST_MEZE.md`). ☑
+
 ## C. Den spuštění na main (v tomto pořadí)
 
 | # | krok | kdo | stav |
 |---|---|---|---|
-| C1 | Integrace s A5–A9 a dávkou #597 v test, celé kolo zelené, zkoušky na testu bez vysokých nálezů | koordinace | ◐ test v25.11.1 kola 55/57/58 OK; čeká MD + PD2 |
-| C2 | Sloučení test → main (pokyn J. V.), tag a release | J. V. | ☐ main v24.11.7 (25. 11.) nese #597, ne #116; další main s #116, MD a PD2 |
+| C1 | Integrace s A5–A9 a dávkou #597 v test, celé kolo zelené, zkoušky na testu bez vysokých nálezů | koordinace | ☑ vše (MD, PD2, #850, #857, PN2 #870, #849) v main v9.12.12 (16. 12.) |
+| C2 | Sloučení test → main (pokyn J. V.), tag a release | J. V. | ☑ main v9.12.12 (16. 12.); tag/release dělá J. V. |
 | C3 | Netlify engscalc: `PIPEDRIVE_TOKEN` (uživatel z B2), `PIPEDRIVE_DOMENA`, `PIPEDRIVE_WEBHOOK_KLIC` (nový, ne z testu), `PIPEDRIVE_ZAPIS = ano` | J. V. | ☐ |
 | C4 | Pipedrive automatizace „Vygenerovat nabídku → kalkulátor“: adresa webhooku na **engscalc** (ne testengscalc), klíč z C3 | J. V. | ☐ |
 | C5 | Pipedrive automatizace: **zrušit omezení „Systémové pole - filtr - nemazat = 432“** nebo ho nahradit pravidlem (pipeline / fáze) | J. V. | ☐ |
 | C6 | Automatizace do Make zůstává vypnutá (nebo se nesmí potkat se stejným polem) | J. V. | ☐ |
 | C7 | Nasazení (deploy) engscalc po nastavení proměnných, `/api/zdravi` = nová verze | J. V. / koordinace | ☐ |
 | C8 | Kouřová zkouška na jednom skutečném dealu: odkaz zapsán, kalkulace správná, log webhooku bez chyby | J. V. + koordinace (jen čtení logu) | ☐ |
-| C9 | Testovací web: rozhodnout, zda tam zápis zůstane zapnutý (ostrý účet Pipedrive!) — doporučení: vypnout nebo jen deal TEST | J. V. | ☐ |
+| C9 | Testovací web: rozhodnout, zda tam zápis zůstane zapnutý (ostrý účet Pipedrive!) — doporučení: vypnout nebo jen deal TEST | J. V. | ☑ 30. 11.: zůstává zapnutý, jen dealy TEST |

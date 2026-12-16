@@ -2914,7 +2914,7 @@ Rozhodnutí J. V. 3. 12. 2026 po revizi #850 (Fable 2 N1–N3), `podklady/ROZHOD
   připíše z1 jen u NEZAMČENÉ varianty. Kód `vzKlSdileneBezZnacky`, `vzKlRucni`, `vzKlJenZakaznika`
   (`src/vice_zakazniku.js`); test `src/test_klp_n1_prodej_cteni.js` (H, H2).
 
-## PN1 — „Pipedrive – nepřeneseno“ (#857, dávka PN1, 3. 12. 2026) — KE SCHVÁLENÍ J. V.
+## PN1 — „Pipedrive – nepřeneseno“ (#857, dávka PN1, 3. 12. 2026) — schváleno J. V. 4. 12. 2026
 
 Návrh `podklady/navrhy/NAVRH_PN_NEPRENESENO_2026-12-02.md` § 7 (revize FABLE 2 P1–P8, U1–U4), rozhodnutí J. V. 2. 12.
 O1–O8 v `podklady/ROZHODNUTI_LOG.md`. **Mez ke schválení J. V. před zapnutím Pipedrive na main** (číslo přidělí koordinace).
@@ -2987,7 +2987,7 @@ O1–O8 v `podklady/ROZHODNUTI_LOG.md`. **Mez ke schválení J. V. před zapnut�
   **N6:** Word, který se po zápisu údajů do dealu vůbec nezačal přikládat, se neeviduje — záznam odeslání uzavře
   zápis údajů (J. V. potvrdí).
 
-## PN2 — rozhraní „Pipedrive – nepřeneseno“ (#870, dávka PN2, 4.–5. 12. 2026)
+## PN2 — rozhraní „Pipedrive – nepřeneseno“ (#870, dávka PN2, 4.–5. 12. 2026) — schváleno J. V. 16. 12. 2026 (i D1 a D2)
 
 Rozšiřuje mez PN1 výše (nové číslo meze nezakládá; D1 a D2 jsou zapsané u PN1).
 - **Volba O5 v prohlížeči** jde v těle PRVNÍHO uložení zámku (`zakazka.pdNeprenesVolba`) — server ji dál převezme jen
