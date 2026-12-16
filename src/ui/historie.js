@@ -177,7 +177,7 @@ function historieZalohaZapis() {
   };
   /* #913 PRIH1: záloha patří účtu, pod kterým vznikla — jinému účtu se
    * nenabídne (uloZalohaRozhodni) a při jeho přihlášení se smaže. */
-  const ucet = historieUcet();
+  const ucet = typeof historieUcet === 'function' ? historieUcet() : '';
   if (ucet) zaznam.ucet = ucet;
   /* Prázdná zakázka (bez čísla i názvu akce) nesmí tiše přepsat zálohu
    * s rozpracovanou prací – přesně to se dělo po obnovení stránky, kdy se

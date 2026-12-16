@@ -550,7 +550,8 @@ function onlineOdhlas() {
     /* #913 PRIH1: okno po odhlášení neukazuje zakázku ani kartu odhlášeného
      * účtu. Rozepsaná záloha se nejdřív dopíše (patří jemu — po jeho
      * přihlášení se nabídne, jiný účet ji smaže). */
-    const odhlasenyUcet = onlineUcetNorm(ONLINE_STAV.ja && ONLINE_STAV.ja.email) || onlinePredchoziUcet();
+    const odhlasenyUcet = typeof onlinePredchoziUcet === 'function'
+      ? (onlineUcetNorm(ONLINE_STAV.ja && ONLINE_STAV.ja.email) || onlinePredchoziUcet()) : '';
     if (typeof HIST !== 'undefined' && HIST.autoTimer && typeof historieZalohaZapis === 'function') historieZalohaZapis();
     ONLINE_STAV.ja = null; ONLINE_STAV.db = null; ONLINE_STAV.cenikPouzit = false;
     ONLINE_STAV.firma = null; ONLINE_STAV.firmaPouzita = false;
@@ -575,7 +576,7 @@ function onlineOdhlas() {
     if (typeof nahledVypni === 'function' && NAST.nahledUzivatel) { NAST.nahledUzivatel = null; NAST.nahledRole = ''; NAST.nahledMenu = false; }
     ONLINE_STAV.otisky = []; ONLINE_STAV.otiskyNacteno = false;
     ONLINE_STAV.sablonyRejstrik = null;   // šablony patří přihlášeným (#139)
-    onlinePracovniStavZapomen(odhlasenyUcet);   // #913 PRIH1
+    if (typeof onlinePracovniStavZapomen === 'function') onlinePracovniStavZapomen(odhlasenyUcet, '');   // #913 PRIH1
     /* Zveřejněný slovník (#401) patří přihlášeným stejně jako ceník: po
      * odhlášení se jeho hesla vrátí na znění zabudované v aplikaci. */
     if (ONLINE_STAV.slovnikPolozeno && ONLINE_STAV.slovnikPolozeno.length && typeof slovnikPoloz === 'function')
