@@ -243,22 +243,12 @@ function objKarta() {
 function sodKarta() {
   const zab = (typeof ukazkoveZabranaAttr === 'function') ? ukazkoveZabranaAttr('sod') : '';   // #377
   return `<div class="note" style="font-weight:600;margin-top:14px">Smlouva o dílo — realizace (Word):</div>
-    <div class="note">Smlouva se plní <b>stejnými daty jako cenová nabídka</b> (hlavička zakázky, cena bez DPH,
-      platební podmínky z krycího listu, firemní údaje) – cenu si nikdy nepočítá sama, takže se s nabídkou
-      nemůže rozejít. <b>Objednané příplatky</b> (níž) se k ceně díla přičtou v ceně z nabídky (bez slevy);
-      DPH se počítá z celku. <b>Zástupci a kontakty zákazníka</b> i bankovní údaje se od 20. 8. 2026 berou z krycího
-      listu výše. Co v zakázce chybí (např. <b>termíny, číslo smlouvy, IČO zákazníka</b>), dostane v dokumentu
-      tečky <b>„……"</b> – místa označená …… doplňte ve Wordu; kontrola před tiskem i věta po tisku je vyjmenují.
-      U <b>víc šachet</b> vyjmenuje smlouva šachty v předmětu díla i v rozpisu ceny (šablona SoD realizace v5 a novější).
-      Vytištěná smlouva variantu <b>uzamkne</b> stejně jako odeslaná nabídka.</div>
     ${objKarta()}
     <div class="btns" style="margin-top:6px">
       <button class="primary"${zab} onclick="sodWord('sod')">Vytvořit smlouvu o dílo (Word)</button>
       ${typeof tiskJazykVyber === 'function' ? tiskJazykVyber() : ''}
     </div>
     ${sodDphZabranaNote()}
-    <div class="note">Anglická smlouva (Jazyk tisku „anglicky") vzniká z anglické šablony smlouvy (překlad české,
-      Nastavení → Šablony → EN) s cenou v eurech; bez ní aplikace smlouvu v angličtině nevytvoří.</div>
     <div class="note sodStav_sod" style="margin-top:4px"></div>`;
 }
 
@@ -291,20 +281,12 @@ function sodProjKarta() {
   const zabPm = (typeof ukazkoveZabranaAttr === 'function') ? ukazkoveZabranaAttr('plnaMoc') : '';
   const obj = typeof objednavkaProjTlacitka === 'function';
   return `<div class="note" style="font-weight:600;margin-top:14px">${obj ? 'Objednávka, plná moc a smlouva o dílo:' : 'Smlouva o dílo a plná moc (Word):'}</div>
-    ${obj ? objednavkaProjPopis() : ''}
-    <div class="note"><b>Plná moc</b> je administrativa k objektu – nese firemní údaje zmocněnce a adresu stavby (z hlavičky
-      PROJ, případně OCK); chybějící údaje zmocnitele mají tečky „……", doplní se ručně a varianta se <b>nezamyká</b>.
-      <b>Smlouva o dílo</b> na projekční práce nese <b>cenu z nabídky PROJ</b> (číslo nabídky, celkem
-      bez DPH, podmínky z krycího listu PROJ). Co v zakázce chybí, dostane tečky <b>„……"</b> – místa označená ……
-      doplňte ve Wordu; vytištěná smlouva variantu <b>uzamkne</b>.</div>
     <div class="btns" style="margin-top:6px">
       ${obj ? objednavkaProjTlacitka() : ''}
       <button class="primary"${zabPm} onclick="sodWord('plnaMoc')">Vytvořit plnou moc (Word)</button>
       <button class="primary"${zab} onclick="sodWord('sodProj')">Vytvořit smlouvu o dílo PROJ (Word)</button>
       ${typeof tiskJazykVyber === 'function' ? tiskJazykVyber() : ''}
     </div>
-    <div class="note">Jazyk tisku platí pro smlouvu (anglicky jen s anglickou šablonou smlouvy PROJ, cena v eurech);
-      objednávka a plná moc jsou vždy česky.</div>
     ${obj && typeof objednavkaProjStavHtml === 'function' ? objednavkaProjStavHtml() : ''}
     <div class="note sodStav_sodProj" style="margin-top:4px"></div>
     <div class="note sodStav_plnaMoc"></div>`;
@@ -605,10 +587,6 @@ function prodejKarta(strana) {
       ? '; starší datum (nejdřív ' + prodUiDatumText(mez.tvrda) + ') jen s důvodem'
       : '; starší datum smí s důvodem zapsat vedoucí nebo administrátor') : '');
   return `<div id="prodejKarta_${esc(strana)}" class="prod-karta">
-    <div class="note">Až zákazník nabídku přijme, stiskněte <b>Prodáno</b>: zapíše se datum prodeje a prodaná varianta
-      (podle nich bere zakázku controlling), krycí list se <b>definitivně zamkne</b> a ukáže se, co se zapíše do Pipedrive:
-      údaje krycího listu, hodnota dealu a přesun dealu do fáze <b>Vyhrané k podpisu SoD</b> — zapíše se až po vašem
-      potvrzení; stav dealu (Vyhrané) se mění až po doručení podepsané SoD v Pipedrive. Odemknout smí jen vedoucí nebo administrátor.</div>
     ${proc ? `<div class="note"><b>${esc(proc)}</b></div>` : ''}
     <div class="btns" style="margin-top:6px">
       <label class="note">Datum prodeje <input type="date" id="prodejDatum_${esc(strana)}" value="${esc(dnes)}" max="${esc(dnes)}"${minD ? ' min="' + esc(minD) + '"' : ''}${proc ? ' disabled' : ''}

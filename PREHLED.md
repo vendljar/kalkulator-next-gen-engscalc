@@ -8,14 +8,15 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v9.12.12** (`029d7df4`, 9. 12. 2026) |
-| testovací web (`test`) | **v9.12.13** (`391c18fe`, 9. 12. 2026) |
+| testovací web (`test`) | **v16.12.1** (`8fb8a00b`, 16. 12. 2026) |
 
-Test je proti main napřed o 8 commitů.
+Test je proti main napřed o 24 commitů.
 
 ## V testu, ještě ne v main
 
 | # | typ | co | verze |
 |---|---|---|---|
+| #899 (dřív UIX1) | úkol | UIX: sekce Práce a režie na dva řádky — bez popisu Engineering, jedna REZERVA pro základ i příplatky | v16.12.1 |
 | #885 (dřív KO885) | úkol | Změněnou kontaktní osobu zákazníka dealu (např. Schindler) přidat z kalkulátoru do Pipedrive — náhled a potvrzení | v9.12.13 |
 
 ## Otevřené vady s dopadem na cenu
@@ -45,4 +46,4 @@ K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --ziv
 
 ## Nehotové položky evidence
 
-Celkem 35: J. V. 28, kolega 4, koordinace 3. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 36: J. V. 28, kolega 4, koordinace 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.

@@ -51,10 +51,7 @@ function nabidkaProjDalsiBlok() {
       <td><input type="text" style="width:100%" value="${esc(e.hodnota || '')}"
         onchange="nabidkaProjDalsiNastav(${i}, 'hodnota', this.value)"></td>
       <td style="width:1%"><button class="mini" title="odebrat řádek" onclick="nabidkaProjDalsiSmaz(${i})">✕</button></td></tr>`).join('')}</table>` : ''}
-    <div class="btns" style="margin-top:4px"><button id="projDalsiPridej" onclick="nabidkaProjDalsiPridej()">+ přidat vlastní řádek</button></div>
-    <div class="note">Řádky se vytisknou v sekci <b>DALŠÍ UJEDNÁNÍ</b> za termíny — v online náhledu i ve Wordu
-      (šablona nabídky PROJ v9). Text je bez ceny; cenu nese jen kalkulace („+ přidat položku"). V EN/DE/FR se přeloží
-      jen věty, které zná slovník aplikace; vlastní text zůstane, jak jste ho napsali.</div>`;
+    <div class="btns" style="margin-top:4px"><button id="projDalsiPridej" onclick="nabidkaProjDalsiPridej()">+ přidat vlastní řádek</button></div>`;
 }
 
 /* Karta pod souhrnem Kalkulace PROJ. */
@@ -99,11 +96,10 @@ function nabidkaProjKarta() {
     : `<div class="note">Zatím není oceněná žádná činnost – doplňte hodiny a fixní náklady v sekcích Kalkulace PROJ výše.
        Neoceněné činnosti se v nabídce vypíšou jako „není součástí této nabídky“, nikdy s vymyšlenou cenou.</div>`;
 
-  return `<div class="note">Nabídka se sestavuje z <b>otevřené varianty</b> („${esc(akt.nazev)}")${akt.id !== rid.id
-      ? ` – pozor, řídící je „${esc(rid.nazev)}"` : ''} podle VZORu <b>ENGINEERS CZ (OVP-CN)</b>.
-    Rozsahy činností, platební podmínky a termíny jsou pevné znění VZORu; <b>ceny se berou z Kalkulace PROJ</b>,
-    takže se nabídka nikdy nerozejde s kalkulací. Paušály (varianta pro památkáře, autorský dozor) jsou vedeny
-    zvlášť – v kalkulaci nejsou.</div>
+  /* #901 UIX3 (J. V. 9. 12. 2026): úvodní odstavec karty pryč; zůstává jen varování,
+   * že otevřená varianta není řídící (stejně jako u CN OCK). */
+  return `${akt.id !== rid.id
+      ? `<div class="note">Pozor, nabídka se sestavuje z otevřené varianty „${esc(akt.nazev)}“, řídící je „${esc(rid.nazev)}“.</div>` : ''}
     <div class="note" style="font-weight:600;margin-top:8px">Hlavička nabídky (živý náhled):</div>
     ${nahled}
     <div class="note" style="font-weight:600;margin-top:8px">Rekapitulace cen:</div>
@@ -114,8 +110,6 @@ function nabidkaProjKarta() {
     <label style="display:block;margin-top:10px;font-weight:600">
       <input type="checkbox" id="projNabizetAD" ${nabidkaProjNabiziAD(akt) ? 'checked' : ''}
         onchange="set('PJ.nabizetAD', this.checked)"> Nabízet autorský dozor</label>
-    <div class="note">Zaškrtnuté: nabídka PROJ (i Word se šablonou PROJ v5) a technická verze krycího listu PROJ
-      uvedou blok AUTORSKÝ DOZOR (AD) s měsíční sazbou a platebními podmínkami. Nová varianta autorský dozor nenabízí.</div>
     <div class="note" style="font-weight:600;margin-top:10px">Popis záměru (úvodní odstavec nabídky):</div>
     <textarea rows="4" style="width:100%" placeholder="Např.: Bytový dům, přístavba výtahu do zrcadla schodiště…"
       oninput="nabidkaProjPopis(this.value)">${esc(ZAK.popisZameru || '')}</textarea>
@@ -129,9 +123,6 @@ function nabidkaProjKarta() {
       onchange="nabidkaProjUvodNastav(this.value)">${esc((d.uvod && (d.uvod.rucne || d.uvod.vychoziCz)) || '')}</textarea>
     <div class="btns" style="margin-top:4px"><button class="mini" id="projUvodVychozi" ${d.uvod && d.uvod.rucne ? '' : 'disabled'}
       onclick="nabidkaProjUvodVychozi()">↺ Vrátit výchozí</button></div>
-    <div class="note">Předvyplní se podle nabízených činností (studie, projednání s památkáři, DPZ…). Ruční úprava platí
-      pro tuto variantu a český dokument (online i Word se symbolem <code>{{UVOD_NABIDKY_PROJ}}</code>); EN/DE/FR tisknou
-      výchozí přeložené znění. Odstavce oddělte novým řádkem. Odeslaná (zamčená) varianta drží svůj text.</div>
     ${nabidkaProjDalsiBlok()}
     ${typeof nabidkaFotoKarta === 'function' ? nabidkaFotoKarta('proj') : ''}
     ${typeof kontrolyPanel === 'function' ? kontrolyPanel() : ''}

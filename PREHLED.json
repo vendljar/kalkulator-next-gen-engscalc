@@ -7,12 +7,21 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "391c18fe",
-  "verze": "v9.12.13",
-  "datum": "9. 12. 2026"
+  "sha": "8fb8a00b",
+  "verze": "v16.12.1",
+  "datum": "16. 12. 2026"
  },
- "test_navic_commitu": 8,
+ "test_navic_commitu": 24,
  "v_testu_ne_v_main": [
+  {
+   "id": "899",
+   "typ": "ukol",
+   "nazev": "UIX: sekce Práce a režie na dva řádky — bez popisu Engineering, jedna REZERVA pro základ i příplatky",
+   "alias": [
+    "UIX1"
+   ],
+   "verze": "v16.12.1"
+  },
   {
    "id": "885",
    "typ": "ukol",
@@ -126,7 +135,7 @@
  "nehotove_podle_kdo": {
   "J. V.": 28,
   "kolega": 4,
-  "koordinace": 3
+  "koordinace": 4
  },
- "nehotovych": 35
+ "nehotovych": 36
 }

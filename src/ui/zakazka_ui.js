@@ -696,7 +696,9 @@ function nabidkaKarta() {
       ${pole('Celkem s DPH', ph.CENA_S_DPH, false)}
       ${pole('Příplatky do nabídky', zakPolozekText(priplNahled) + ' (výběr sloupcem „Nabídka" v kalkulaci OCK)', false)}
     </table>` : `<div class="neg">Chyba výpočtu: ${esc(chyba)}</div>`;
-  return `${typeof vzTiskPruhHtml === 'function' ? vzTiskPruhHtml() : ''}<!-- #900 UIX2: úvodní odstavec karty CN odstraněn (J. V. 9. 12. 2026). -->
+  return `${typeof vzTiskPruhHtml === 'function' ? vzTiskPruhHtml() : ''}<!-- #900 UIX2: úvodní odstavec karty CN odstraněn (J. V. 9. 12. 2026). -->${akt.id !== rid.id
+      /* #901 UIX3: z úvodního odstavce zůstává jen varování, že otevřená varianta není řídící. */
+      ? `<div class="note">Pozor, nabídka se generuje z otevřené varianty „${esc(akt.nazev)}“, řídící je „${esc(rid.nazev)}“; při generování dostanete na výběr.</div>` : ''}
     <div class="note" style="font-weight:600;margin-top:10px">Popis záměru (úvodní odstavec nabídky OCK i PROJ):</div>
     <textarea rows="3" style="width:100%" placeholder="Prázdné = věta podle typu šachty (např. „Přístavba výtahu v nové ocelové konstrukci výtahové šachty k fasádě objektu.“)"
       oninput="nabidkaProjPopis(this.value)">${esc(ZAK.popisZameru || '')}</textarea>
