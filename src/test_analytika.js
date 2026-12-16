@@ -242,6 +242,64 @@ test('B8: serverová atribuce také nepřičítá záporné', pu.poUzivateli['a@
   test('B175: analytikaDenOcisti vrátí null u čistého dne', analytikaDenOcisti(den) === null);
 }
 
+/* #922 AN1 (16. 12. 2026): tabulka „Vývoj po měsících" se řídí filtrem
+ * uživatele. Pojistka: před opravou funkce neexistovala a UI bralo vždy
+ * souhrn `pocty` — kontroly A–D padají; po opravě projdou. */
+{
+  const d1 = analytikaNovyDen(), d2 = analytikaNovyDen();
+  analytikaPrictiUzivateli(d1, 'a@priklad.cz', { zakazky: 3, prihlaseni: 2 }, {});
+  analytikaPrictiUzivateli(d1, 'b@priklad.cz', { zakazky: 1, tiskyWord: 4 }, {});
+  d1.pocty.zakazky = 4; d1.pocty.prihlaseni = 2; d1.pocty.tiskyWord = 4;
+  analytikaPrictiUzivateli(d2, 'b@priklad.cz', { zakazky: 5 }, {});
+  d2.pocty.zakazky = 5;
+  const souhrn = analytikaObdobi([['den/2026-11-03', d1], ['den/2026-12-01', d2]]);
+  const vse = typeof analytikaMesiceUzivatele === 'function' ? analytikaMesiceUzivatele(souhrn.poMesicich, '') : {};
+  const a = typeof analytikaMesiceUzivatele === 'function' ? analytikaMesiceUzivatele(souhrn.poMesicich, 'a@priklad.cz') : {};
+  const b = typeof analytikaMesiceUzivatele === 'function' ? analytikaMesiceUzivatele(souhrn.poMesicich, 'B@priklad.cz') : {};
+  test('#922 A: bez filtru souhrn za všechny', vse['2026-11'] && vse['2026-11'].zakazky === 4 && vse['2026-12'].zakazky === 5, vse);
+  test('#922 B: filtr a@ — jen jeho čísla po měsících', a['2026-11'] && a['2026-11'].zakazky === 3 && a['2026-11'].prihlaseni === 2
+    && a['2026-11'].tiskyWord === 0 && a['2026-12'].zakazky === 0, a);
+  test('#922 C: filtr b@ (velikost písmen nerozhoduje)', b['2026-11'] && b['2026-11'].zakazky === 1 && b['2026-11'].tiskyWord === 4
+    && b['2026-12'].zakazky === 5, b);
+  const ui = require('fs').readFileSync(require('path').join(__dirname, 'ui', 'analytika_ui.js'), 'utf8');
+  test('#922 D: UI předává filtr do tabulky měsíců', /analytikaSrovnani\(p\.poMesicich, kdo\)/.test(ui)
+    && /analytikaMesiceUzivatele\(poMesicich/.test(ui));
+}
+
+/* #922 AN1 (J. V. 16. 12. 2026): čas nad kalkulacemi po účtech. Pojistka:
+ * před opravou funkce analytikaCasPricti/analytikaCasyUzivatele/analytikaCasUcty
+ * neexistovaly a UI bralo p.casy bez filtru — kontroly E–K padají. */
+{
+  const ok = typeof analytikaCasPricti === 'function';
+  let c = ok ? analytikaCasPricti(null, 60, 0, 'A@priklad.cz') : null;
+  c = ok ? analytikaCasPricti(c, 30, 10, 'b@priklad.cz') : null;
+  c = ok ? analytikaCasPricti(c, 5, 0, 'a@priklad.cz') : null;
+  test('#922 E: součet zakázky dál roste za všechny', c && c.ock === 95 && c.proj === 10, c);
+  test('#922 F: rozpad po účtech (e-mail malými písmeny)', c && c.poUzivateli && c.poUzivateli['a@priklad.cz'].ock === 65
+    && c.poUzivateli['b@priklad.cz'].ock === 30 && c.poUzivateli['b@priklad.cz'].proj === 10 && !c.poUzivateli['A@priklad.cz'], c);
+  const stary = ok ? analytikaCasPricti({ ock: 600, proj: 0 }, 60, 0, 'a@priklad.cz') : null;
+  test('#922 G: starý čas bez rozpadu zůstane nepřiřazený', stary && stary.ock === 660 && stary.poUzivateli['a@priklad.cz'].ock === 60, stary);
+  const bez = ok ? analytikaCasPricti({ ock: 1, proj: 2 }, 3, 0, '') : null;
+  test('#922 H: bez e-mailu žádný rozpad', bez && bez.ock === 4 && !('poUzivateli' in bez), bez);
+  const proto = ok ? analytikaCasPricti({ ock: 0, poUzivateli: { __proto__x: 1 } }, 1, 0, '__proto__') : null;
+  test('#922 I: __proto__ jako e-mail se nepřiřadí', proto && !Object.prototype.hasOwnProperty.call(proto.poUzivateli || {}, '__proto__'), proto);
+  let plny = { ock: 0, proj: 0, poUzivateli: {} };
+  for (let i = 0; i < (ok ? ANALYTIKA_MAX_UZIV_CAS : 0); i++) plny.poUzivateli['u' + i + '@priklad.cz'] = { ock: 1, proj: 0 };
+  plny = ok ? analytikaCasPricti(plny, 7, 0, 'novy@priklad.cz') : null;
+  test('#922 J: strop účtů u zakázky (nový účet nad stropem jen do součtu)', plny && plny.ock === 7
+    && !plny.poUzivateli['novy@priklad.cz'] && Object.keys(plny.poUzivateli).length === ANALYTIKA_MAX_UZIV_CAS);
+  const casy = { 'Z-1': c, 'Z-2': { ock: 300, proj: 0 }, 'Z-3': ok ? analytikaCasPricti(null, 0, 40, 'b@priklad.cz') : null };
+  const vse = typeof analytikaCasyUzivatele === 'function' ? analytikaCasyUzivatele(casy, '') : {};
+  const jenB = typeof analytikaCasyUzivatele === 'function' ? analytikaCasyUzivatele(casy, 'b@priklad.cz') : {};
+  test('#922 K: filtr času — všichni / jen účet b@', vse['Z-2'] && vse['Z-2'].ock === 300 && vse['Z-1'].ock === 95
+    && jenB['Z-1'] && jenB['Z-1'].ock === 30 && jenB['Z-3'].proj === 40 && !jenB['Z-2'], { vse, jenB });
+  test('#922 L: seznam účtů s časem', typeof analytikaCasUcty === 'function'
+    && analytikaCasUcty(casy).join() === 'a@priklad.cz,b@priklad.cz');
+  const ui = require('fs').readFileSync(require('path').join(__dirname, 'ui', 'analytika_ui.js'), 'utf8');
+  test('#922 M: UI filtruje čas podle vybraného účtu', /analytikaCasyUzivatele\(p\.casy \|\| \{\}, kdo\)/.test(ui));
+  test('#922 N: karta už netvrdí, že čas nad kalkulacemi je anonymní', !/čas nad kalkulacemi zůstávají/.test(ui) && !/ne k účtu/.test(ui));
+}
+
 console.log('\nPASS=' + passes + ' FAIL=' + fails);
 console.log(passes + ' OK, ' + fails + ' FAIL');   // souhrn pro mutace.mjs
 process.exit(fails ? 1 : 0);

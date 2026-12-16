@@ -613,6 +613,7 @@ async function uloOtevriZeSlozky(soubor) {
       + (prep && (prep.prepocteno || prep.svetlikyStavba || prep.svetlikyMaterialBez) ? ' ' + uloPrepocetVeta(prep) : '') + (fotoVar ? ' ' + fotoVar : ''), fotoVar ? 'varovani' : '');
     zavriUloziste();
     render();
+    if (typeof zakPrepniNaKalkulaci === 'function') zakPrepniNaKalkulaci('nacist');   // #915 ZL3
     if (typeof historieOznacUlozeno === 'function') historieOznacUlozeno();
     /* Dialog o přepočtu (#284) až po překreslení: obchodník má za dialogem
      * vidět zakázku, o které se rozhoduje. Nečeká se na něj — otevření

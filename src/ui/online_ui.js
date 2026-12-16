@@ -1811,7 +1811,7 @@ function onlineKolizeNactiTed(k) {
   ONLINE_STAV.kolize = null;
   ONLINE_STAV.posledni = JSON.stringify(ZAK);
   if (typeof historieOznacUlozeno === 'function') historieOznacUlozeno();
-  return onlineOtevri(k.soubor).then(v => {
+  return onlineOtevri(k.soubor, { prepnout: false }).then(v => {   // #915: táž zakázka, záložka zůstává
     if (v) onlineZprava('Načteno znovu ze serveru: ' + k.soubor + '. Moje neuložené změny byly zahozeny.');
     return v;
   });
@@ -2035,6 +2035,13 @@ function onlineObnovPosledni() {
 async function onlineOtevri(soubor, volby) {
   volby = volby || {};
   if (!ONLINE_STAV.ja) return Promise.resolve(false);
+  /* #915 ZL3: z okna Zakázky online (Načíst existující zakázku, 📂 Načíst
+   * zakázku, Nastavení) se po otevření přepne na kalkulaci zakázky. Ostatní
+   * cesty (řádek v Přehledu cenových nabídek, znovunačtení po Pipedrive,
+   * schvalování, návrat k poslední zakázce) záložku nemění. Zjišťuje se
+   * hned, okno se zavírá až po načtení. */
+  const prepnout = volby.prepnout !== undefined ? !!volby.prepnout
+    : (typeof onlineOknoOtevrene === 'function' && onlineOknoOtevrene());
   /* PŘEPNUTÍ NA JINOU ZAKÁZKU SE PTÁ NA TŘI CESTY (nález V35, 14. 9. 2026).
    *
    * Do 14. 9. tu stálo jen „Otevřít jinou a ty změny zahodit?" — tedy zahodit
@@ -2183,6 +2190,7 @@ async function onlineOtevri(soubor, volby) {
     }
     zavriOnline();
     render();
+    if (prepnout && typeof zakPrepniNaKalkulaci === 'function') zakPrepniNaKalkulaci('nacist');
     if (typeof historieOznacUlozeno === 'function') historieOznacUlozeno();
     /* Dialog o přepočtu (#284) — týž, jaký se ukáže při otevření ze složky.
      * Až po překreslení, aby za ním byla vidět zakázka, o které se
@@ -4580,6 +4588,13 @@ function otevriOnline() {
   renderOnlinePanel();
   const o = document.getElementById('online-overlay');
   if (o) o.style.display = 'flex';
+}
+
+/* Je okno Zakázky online vidět? (#915 ZL3) */
+function onlineOknoOtevrene() {
+  if (typeof document === 'undefined') return false;
+  const o = document.getElementById('online-overlay');
+  return !!(o && o.style && o.style.display === 'flex');
 }
 
 function zavriOnline() {

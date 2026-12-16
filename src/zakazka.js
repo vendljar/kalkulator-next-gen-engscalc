@@ -696,6 +696,28 @@ function zakazkaVyrazenaStrana(zak) {
   return v === 'ock' ? 'proj' : (v === 'proj' ? 'ock' : '');
 }
 
+/* ZÁLOŽKA KALKULACE PO NAČTENÍ ZAKÁZKY (#915 ZL3, zadání J. V. 16. 12. 2026:
+ * „po otevření zakázky mě aplikace musí rovnou navést na odpovídající
+ * kalkulaci — Kalkulace OCK anebo Kalkulace PROJ"). Rozhoduje vedoucí strana
+ * (stejné pravidlo jako zámek strany): PROJ jen u počítané projekce (řada
+ * OVP, příznak jenProj); OCK s vynulovanou PROJ částí i zakázka bez čísla
+ * → Kalkulace OCK (sloupec Druh v okně ukazuje totéž).
+ *   kdy 'nacist'     — otevření z okna Zakázky online / složky / souboru:
+ *                      přepne vždy;
+ *   kdy 'pokracovat' — Pokračovat v rozpracované zakázce (karta J. V.
+ *                      16. 12.: „Načíst + Pokračovat mimo zakázku"): ze
+ *                      záložek zakázky (kalkulace, detail, specifikace,
+ *                      krycí listy) se nepřepíná, z ostatních (Zákazníci,
+ *                      Přehled, Ceník, Schvalování) ano. */
+const ZAKAZKA_TABY_ZAKAZKY = ['kalk', 'detail', 'spec', 'specdata', 'kryci', 'proj', 'detailproj', 'kryciproj'];
+function zakazkaKalkulaceTab(zak) {
+  return zakazkaVedouciStrana(zak) === 'proj' ? 'proj' : 'kalk';
+}
+function zakazkaTabPoOtevreni(zak, tab, kdy) {
+  if (kdy === 'pokracovat' && ZAKAZKA_TABY_ZAKAZKY.indexOf(tab) >= 0) return tab;
+  return zakazkaKalkulaceTab(zak);
+}
+
 function stranaZamcena(zak, strana) {
   return !!strana && zakazkaVyrazenaStrana(zak) === strana;
 }
@@ -2110,7 +2132,7 @@ if (typeof module !== 'undefined')
                      ZAK_HLAVICKA_POLE, zajistiProjHlavicku, projHlavicka,
                      projHlavickaEfektivni, projHlavickaZOck, projCisloNabidky,
                      cisloSVariantou, zakazkaDuplicita,
-                     stranaCislo, stranaMaCislo, zakazkaVedouciStrana, zakazkaVyrazenaStrana, stranaZamcena, vysledekStrany,
+                     stranaCislo, stranaMaCislo, zakazkaVedouciStrana, zakazkaKalkulaceTab, zakazkaTabPoOtevreni, ZAKAZKA_TABY_ZAKAZKY, zakazkaVyrazenaStrana, stranaZamcena, vysledekStrany,
                      zakazkaDrivObeStrany, zakazkaVyrazenaText, zahrJenRealizaceNabidnout,
                      zakazkaCisloVedouci, STRANA_NAZEV,
                      ZAK_CISLO_PREDLOHA, hlavickaVyplneno,

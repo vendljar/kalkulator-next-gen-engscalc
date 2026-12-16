@@ -9,11 +9,12 @@
  * POST /api/analytika { akce:'rezim', sber } → globální vypínač — JEN Administrátor
  *
  * Úložiště `analytika`: klíč `rezim`, denní agregáty `den/RRRR-MM-DD`,
- * časy `cas/<číslo zakázky>` = { ock, proj } v sekundách.
+ * časy `cas/<číslo zakázky>` = { ock, proj, poUzivateli? } v sekundách.
  *
- * ZÁSADY: ukládají se jen SOUČTY za všechny uživatele (žádné jméno, žádná
- * stopa jednotlivce — dávka klienta se přičte a zapomene); čas se váže
- * k zakázce, ne k účtu. Analytika NEJDE do záloh (viz zaloha.mjs — klíč
+ * ZÁSADY: dávka klienta se přičte a zapomene; atribuci k účtu dělá jen
+ * server z relace (počítadla od 20. 8., záložky a prvky od 31. 8., čas nad
+ * kalkulacemi od 16. 12. 2026 — #922 AN1, rozhodnutí J. V.). Zdržení (heat
+ * mapa) zůstává anonymní. Analytika NEJDE do záloh (viz zaloha.mjs — klíč
  * `analytika` tam schválně není). Retence: při každém zápisu se smažou dny
  * starší 24 měsíců. */
 import { uloziste, vyzadujRoli, json, hloubkaChyba } from '../lib/sdilene.mjs';
@@ -84,7 +85,11 @@ export default async (req) => {
     const casy = {};
     for (const k of await s.seznam('cas/')) {
       const c = await s.cti(k);
-      if (c && g.analytikaKlicPovolen(k.slice(4))) casy[k.slice(4)] = { ock: +c.ock || 0, proj: +c.proj || 0 };   // B81
+      if (!c || !g.analytikaKlicPovolen(k.slice(4))) continue;   // B81
+      casy[k.slice(4)] = { ock: +c.ock || 0, proj: +c.proj || 0 };
+      /* #922 AN1: rozpad po uživatelích (od 16. 12. 2026) — jen administrátor */
+      const pu = g.analytikaCasPricti(c, 0, 0, '').poUzivateli;
+      if (pu) casy[k.slice(4)].poUzivateli = pu;
     }
     return json({ ok: true, od, do: doD, dnu: dvojice.length,
                   celkem: souhrn.celkem, poMesicich: souhrn.poMesicich,
@@ -163,7 +168,9 @@ export default async (req) => {
           existujici.add(klic);
           stary = { ock: 0, proj: 0 };
         }
-        await s.zapis(klic, { ock: (+stary.ock || 0) + ock, proj: (+stary.proj || 0) + proj });
+        /* #922 AN1 (J. V. 16. 12. 2026): přičte se i k účtu z relace —
+         * e-mail bere server, klient ho neposílá. */
+        await s.zapis(klic, g.analytikaCasPricti(stary, ock, proj, relace && relace.email));
       }
     }
     /* retence: dny starší 24 měsíců pryč (levné — seznam klíčů, ne data) */
