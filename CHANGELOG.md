@@ -8,6 +8,23 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v16.12.1 — #899 UIX1 — sekce Práce a režie na dva řádky, jedna REZERVA pro základ i příplatky, větev claude/project-thread-a4asq5
+
+Začátek odladění UIX kalkulátoru (J. V. 9. 12. 2026). Rozhodnutí J. V. 9. 12. na kartách: „Ceny se samy nemění“
+a jedna sazba ATYP v ceníku 10 %; vzhled a poslání do testu odsouhlasil 16. 12. Výpočet (engine) beze změny.
+Kolo dávky nad testem: sady 635/1 (jen `overit_proj17.mjs` hlídal starý popisek, opraveno → 55/0), prohlížeč 110/1
+(totéž, 5 přeskočeno, chybí firemní podklad), mutace změněných souborů jádro 61/61 a server 70/70, statické 16/16,
+porovnání proti testu SHODA 403/403; po dorovnání s v9.12.13 cílené sady zelené a porovnání proti integraci SHODA 403/403.
+- **Práce a režie**: u nové kalkulace zmizel popis „Engineering — v příplatkových položkách“ (Engineering je
+  samostatný řádek příplatků, #757); místo polí REZERVA základ a REZERVA příplatky je jedno pole
+  „REZERVA (základ i příplatky)“, které zapíše obě hodnoty. Sekce má dva řádky po čtyřech buňkách (starší
+  kalkulace s přepínači Engineering / Výstup / Statika tři).
+- **Uložené zakázky** s různými rezervami (na ostrém webu ATYP 10 % / 20 %) je drží, dokud obchodník pole nepřepíše;
+  pole ukáže poznámku „příplatky N %“ a přepočet na platný ceník příplatky nesrovná. Zamčené nabídky beze změny.
+- **Ceník**: jedna sazba „ATYP: rezerva (základ i příplatky)“ (`C.atypRezervaZakladPct`); `C.atypRezervaPriplatkyPct`
+  zůstává v definici kvůli otisku uložených ceníků, na obrazovce je skrytý a nic ho nečte. Test
+  `test_899_jedna_rezerva.js` (16), mutace [#899] 3.
+
 ## v9.12.13 — #885 KO885 — změněnou kontaktní osobu zákazníka dealu přidat do Pipedrive (náhled a potvrzení), větev claude/project-thread-799eq0
 
 Rozhodnutí J. V. 9. 12. 2026 na kartách (účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje autor,
