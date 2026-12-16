@@ -245,13 +245,19 @@ const sablona = (...symboly) => ({ symboly: new Set(symboly) });
  * výstupů"), nadpis nabídky se nemění. Před doplněním: 3 ze 4 selžou („sURVEY
  * and processing of outputs", české názvy).  */
 {
-  const vse = (sod.SODP_CINNOSTI || []).map(c => c.nazev);
+  const vse = (sod.SODP_CINNOSTI || []).filter(c => !c.v6).map(c => c.nazev);   // #916: činnosti šablony v4/v5
   const t = L => (typeof sod.sodProjRozsahText === 'function' ? sod.sodProjRozsahText(vse, L) : 'ě');
   test('rozsah díla EN/DE/FR: sedm činností bez češtiny', vse.length === 7 && ['en', 'de', 'fr'].every(L => !CESKY.test(t(L))), ['en', 'de', 'fr'].map(t));
   test('rozsah díla EN: „survey and processing of outputs, …, economic tender part and selection of the contractor …"',
     /^survey and processing of outputs, documentation for the project permit, .* and selection of the contractor for the implementation of the project$/.test(t('en')), t('en'));
   test('rozsah díla DE: „Aufmaß und Ausarbeitung der Ergebnisse, … und Auswahl des Ausführungsunternehmens …"',
     /^Aufmaß und Ausarbeitung der Ergebnisse, .* und Auswahl des Ausführungsunternehmens für die Realisierung des Vorhabens$/.test(t('de')), t('de'));
+  /* #916 SOD1: šablona v6 přidává studii, projednání, kolaudaci a geodeta —
+   * všech 11 názvů bez češtiny v EN/DE/FR (před doplněním překladů selže). */
+  const vse6 = (sod.SODP_CINNOSTI || []).map(c => c.nazev);
+  const t6 = L => sod.sodProjRozsahText(vse6, L);
+  test('#916 rozsah díla v6 EN/DE/FR: 11 činností bez češtiny', vse6.length === 11 && ['en', 'de', 'fr'].every(L => !CESKY.test(t6(L))), ['en', 'de', 'fr'].map(t6));
+  test('#916 počátek lhůty DPZ v EN/DE/FR bez češtiny', ['en', 'de', 'fr'].every(L => ['projednani', 'zamereni', ''].every(k => !CESKY.test(sod.sodProjDpzOd([k], L)))));
   test('nadpis nabídky „ZAMĚŘENÍ a zpracování výstupů" překládá slovník dál beze změny', tr('ZAMĚŘENÍ a zpracování výstupů', 'en') === 'SURVEY and processing of outputs', tr('ZAMĚŘENÍ a zpracování výstupů', 'en'));
 }
 

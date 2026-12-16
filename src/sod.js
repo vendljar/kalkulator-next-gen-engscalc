@@ -505,7 +505,7 @@ const SOD_NEVYPLNENE_POPIS = {
   PODM_POKUTA_SPLATNOST_PROC: 'pokuta za prodlení s placením', PODM_POKUTA_LIMIT_PROC: 'limit smluvních pokut',
   PODM_SPLATNOST_DNI_CISLO: 'splatnost faktur (dny)',
   /* smlouva projekce (krycí list PROJ) */
-  SODP_ROZSAH_DILA: 'rozsah díla (žádná nabízená činnost)', SODP_PLATEBNI_KALENDAR: 'platby (plán plateb)',
+  SODP_ROZSAH_DILA: 'rozsah díla (žádná nabízená činnost)', SODP_DPZ_OD: 'začátek lhůty DPZ', SODP_PLATEBNI_KALENDAR: 'platby (plán plateb)',
   SODP_SPRAVNI_POPLATKY: 'správní poplatky', SODP_POKUTA_DENNI: 'pokuta za prodlení se součinností (za den)',
 };
 for (let i = 1; i <= 8; i++) SOD_NEVYPLNENE_POPIS['SODP_PLATBA' + i + '_KC'] = 'platba ' + i;
@@ -580,7 +580,7 @@ function sodProjData(zak, varianta, lang, sablona) {
    * Co obchodník nevyplnil, zůstane ve Wordu vidět jako {{…}}. */
   if (typeof kryciProjSodSymboly === 'function') kryciProjSodSymboly(zak, varianta, d.placeholders);
   sodProjPlatby(d, sablona, L);
-  sodProjRozsah(d, L);
+  sodProjRozsah(d, L, sablona);
   /* Pokuta za prodlení zhotovitele = pokuta za nedodržení termínu (Q6). */
   if (typeof kryciProjPoleHodnota === 'function') {
     const pryc = sodPokutaZhotovitele(d.placeholders, sablona, 'PODM_POKUTA_TERMIN_PROC',
@@ -612,13 +612,44 @@ const SODP_CINNOSTI = [
    * tvar. Ostatní názvy jsou ve slovníku (preklad.js, #380, 18. 10. 2026). */
   { blok: 'CIN_ZAMERENI', sekce: 'zamereni', nazev: 'Zaměření a zpracování výstupů',
     preklad: { en: 'Survey and processing of outputs', de: 'Aufmaß und Ausarbeitung der Ergebnisse', fr: 'Relevé et traitement des résultats' } },
+  /* #916 SOD1 (šablona SoD PROJ v6, J. V. 16. 12. 2026): studie, projednání,
+   * kolaudace a geodet mají bloky jen v čl. III šablony v6. Činnost s `v6`
+   * se počítá JEN u šablony, která její blok má (sodProjMaBlok) — šablona v5
+   * a starší (a náhled bez šablony) dostane přesně to co dřív. */
+  { blok: 'CIN_STUDIE', sekce: 'studie', nazev: 'Studie proveditelnosti', v6: true,
+    preklad: { en: 'Feasibility study', de: 'Machbarkeitsstudie', fr: 'Étude de faisabilité' } },
+  { blok: 'CIN_PROJEDNANI', sekce: 'projednani', nazev: 'Projednání s odborem památkové péče HMP', v6: true },
   { blok: 'CIN_DPZ', sekce: 'dpz', nazev: 'Dokumentace pro povolení záměru' },
   { blok: 'CIN_IC_DOSS', sekce: 'ic', nazev: 'Inženýrská činnost DOSS' },
   { blok: 'CIN_POVOLENI', sekce: 'ic', nazev: 'Podání žádosti na příslušný stavební úřad a vyřízení povolení záměru' },
   { blok: 'CIN_DPS', sekce: 'dps', nazev: 'Dokumentace pro provedení stavby' },
   { blok: 'CIN_EZC', sekce: 'ezc', nazev: 'Ekonomická zadávací část' },
   { blok: 'CIN_VYBER', sekce: 'ezc', nazev: 'Výběr dodavatele pro realizaci záměru' },
+  { blok: 'CIN_KOLAUDACE', sekce: 'kolaudace', nazev: 'Zajištění kolaudačního řízení', v6: true,
+    preklad: { en: 'Arranging the final building approval procedure', de: 'Durchführung des Bauabnahmeverfahrens', fr: 'Organisation de la procédure de réception administrative des travaux' } },
+  { blok: 'CIN_GEODET', sekce: 'geodet', nazev: 'Geodetické zaměření', v6: true,
+    preklad: { en: 'Geodetic survey', de: 'Geodätische Vermessung', fr: 'Relevé géodésique' } },
 ];
+/* Má šablona blok činnosti? Bez informace o šabloně (náhled) = ne. */
+function sodProjMaBlok(sablona, blok) {
+  const sym = sablona && sablona.symboly;
+  return !!sym && (typeof sym.has === 'function' ? sym.has(blok + '_ZAC') : Array.from(sym).indexOf(blok + '_ZAC') >= 0);
+}
+function sodProjCinnosti(sablona) { return SODP_CINNOSTI.filter(c => !c.v6 || sodProjMaBlok(sablona, c.blok)); }
+/* POČÁTEK LHŮTY DPZ (#916 SOD1, šablona v6 čl. III: „Dokumentace pro povolení
+ * záměru – do 12 týdnů od {{SODP_DPZ_OD}}."). S projednáním na OPP od
+ * závazného stanoviska, jinak od výstupů ze zaměření, bez zaměření od předání
+ * podkladů (návrh šablony v6 schválený J. V. 16. 12. 2026). */
+const SODP_DPZ_OD_TEXT = {
+  projednani: { cz: 'obdržení závazného stanoviska Odboru památkové péče HMP', en: 'receipt of the binding opinion of the Prague heritage preservation department',
+    de: 'Erhalt der verbindlichen Stellungnahme des Denkmalschutzamtes der Hauptstadt Prag', fr: 'la réception de l’avis contraignant du service du patrimoine de la Ville de Prague' },
+  zamereni: { cz: 'dokončení výstupů ze zaměření', en: 'completion of the survey outputs', de: 'Fertigstellung der Ergebnisse des Aufmaßes', fr: 'l’achèvement des résultats du relevé' },
+  podklady: { cz: 'předání podkladů objednatelem', en: 'handover of the documents by the Client', de: 'Übergabe der Unterlagen durch den Auftraggeber', fr: 'la remise des documents par le Client' },
+};
+function sodProjDpzOd(nab, L) {
+  const k = nab.indexOf('projednani') >= 0 ? 'projednani' : (nab.indexOf('zamereni') >= 0 ? 'zamereni' : 'podklady');
+  return SODP_DPZ_OD_TEXT[k][L] || SODP_DPZ_OD_TEXT[k].cz;
+}
 /* Výčet činností do věty přílohy: „zaměření a zpracování výstupů, …
  * a výběr dodavatele pro realizaci záměru". Kdyby J. V. chtěl zkratky
  * (DPZ, IČ, DPS, EZČ), mění se jen tahle funkce. */
@@ -629,11 +660,13 @@ function sodProjRozsahText(nazvy, L) {
   const a = { en: ' and ', de: ' und ', fr: ' et ' }[L] || ' a ';
   return n.length < 2 ? (n[0] || '') : n.slice(0, -1).join(', ') + a + n[n.length - 1];
 }
-function sodProjRozsah(d, L) {
+function sodProjRozsah(d, L, sablona) {
   const nab = (d && d.nabizeneSekce) || [];
-  const ano = SODP_CINNOSTI.filter(c => nab.indexOf(c.sekce) >= 0);
-  const pryc = SODP_CINNOSTI.filter(c => ano.indexOf(c) < 0).map(c => c.blok);
+  const cin = sodProjCinnosti(sablona);
+  const ano = cin.filter(c => nab.indexOf(c.sekce) >= 0);
+  const pryc = cin.filter(c => ano.indexOf(c) < 0).map(c => c.blok);
   if (ano.length) d.placeholders.SODP_ROZSAH_DILA = sodProjRozsahText(ano.map(c => c.nazev), L);
+  if (nab.indexOf('dpz') >= 0) d.placeholders.SODP_DPZ_OD = sodProjDpzOd(nab, L);
   if (pryc.length) d.blokyPryc = (d.blokyPryc || []).concat(pryc);
 }
 
@@ -791,6 +824,6 @@ if (typeof dokumentRegistruj === 'function') {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { SOD_OBJ_BEZ_ROZPISU, sodData, sodProjData, sodProjRozsahText, SODP_CINNOSTI, plnaMocData, plnaMocCislo, sodObjednatelDoplna, sodVedouciMontaziDoplna, sodPokutaZhotovitele,
+  module.exports = { SOD_OBJ_BEZ_ROZPISU, sodData, sodProjData, sodProjRozsahText, SODP_CINNOSTI, sodProjCinnosti, sodProjDpzOd, plnaMocData, plnaMocCislo, sodObjednatelDoplna, sodVedouciMontaziDoplna, sodPokutaZhotovitele,
     sodJazykZabrana, sodPrelozHodnoty, sodSachtySymboly, sodRozpisVyrovnani, sodCenaPredSlevou, SOD_SACHTY_SYMBOLY, SOD_SACHTY_BEZ_SABLONY, sodSablonaUmiSachty,
     SOD_TECKY, sodNevyplnene, SOD_NEVYPLNENE_POPIS, sodNevyplnenePopisy, sodNevyplneneText, SOD_NEVYPLNENE_NEPOVINNE, sodNevyplneneRozdel, sodDphSymboly, sodDphZabrana, sodSkladne, SOD_OBJ_SYMBOLY, sodObjednaneSymboly, SOD_DPH_VETY, SOD_DPH_PROHLASENI_SNIZENA, SOD_DPH_PROHLASENI_OZNAMENI };
