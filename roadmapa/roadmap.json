@@ -6553,15 +6553,15 @@
     {
       "id": "630",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "stredni",
       "slozitost": "S",
       "zavisi": [],
       "nazev": "Nahrát skill testovaci-procedura-kng podle osnovy; zkrátit skill kalkulator-next-gen do 25 kB",
-      "cekaNa": "J. V.: nahrát skilly (mimo repo)",
       "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA (S7).",
-      "detail": "Osnova podklady/NAVRH_SKILL_TESTOVACI_PROCEDURA.md."
+      "detail": "Osnova podklady/NAVRH_SKILL_TESTOVACI_PROCEDURA.md. HOTOVO 16. 12. 2026: J. V. uložil do svých skillů v Claude testovaci-procedura-kng (kopie .claude/skills/testovaci-procedura-kng/SKILL.md) a zkrácený kalkulator-next-gen (54 kB → 18 kB: pryč starý tok z Cowork a test-draft, pravidla a rozhodnutí srovnaná podle oblastí, odkazy na CLAUDE.md, BEZPECNOST_MEZE.md a roadmapu). Přílohy references/ skillu zůstaly beze změny.",
+      "verze": "v16.12.2"
     },
     {
       "id": "631",
@@ -6785,7 +6785,7 @@
     {
       "id": "643",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "stredni",
       "slozitost": "S",
@@ -6797,8 +6797,9 @@
         }
       ],
       "nazev": "Skill roadmapa-kng: typy položek, aliasy a pravidlo jedné řady čísel (S6)",
-      "cekaNa": "J. V.: nahrát upravený skill (mimo repo)",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z návrhu režie S6 (d)."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z návrhu režie S6 (d).",
+      "detail": "HOTOVO 16. 12. 2026: J. V. uložil upravený skill roadmapa-kng — pole typ, alias, verze, kolo, vetev, dopadCena, novinka/jinak; cekaNa „<kdo>: <co>“ u každé nehotové; jedna řada čísel; archiv roadmap_archiv.json; příkazy --zive, --hledej, --archivuj; vlna G. Kopie generátoru a šablony v references/ skillu zůstaly staré, skill odkazuje na roadmapa/ v repu.",
+      "verze": "v16.12.2"
     },
     {
       "id": "644",
