@@ -272,7 +272,7 @@ const zamkni = (v, znacky) => {
     h2.varianty[0].zamek.tisky.push({ kdy: '2026-11-26T13:00:00Z', typ: 'sod', kdo: 'Test' });
     test('#808 N1: dotisk SoD, kterou varianta už tiskla → true', ZM.zamekJenDotisk(JSON.stringify(h2), hu) === true);
     const ui = cti('ui/online_ui.js');
-    test('#808 UI: onlineUloz pustí jen dotisk nad zakázkou jen ke čtení', /!onlineJenProdej\(\) && !onlineJenDotisk\(\)\)/.test(ui));
+    test('#808 UI: onlineUloz pustí jen dotisk nad zakázkou jen ke čtení', /!onlineJenProdej\(\) && !onlineJenDotisk\(\)( && !onlineJenSchvaleni\(\))?\)/.test(ui));
     test('#808 UI: dialog při přepnutí nesvádí na ATYP a nabídne Uložit záznam', /const jenDotisk = jenCteni && onlineJenDotisk\(\);/.test(ui) && /Uložit záznam a otevřít jinou/.test(ui));
   }
 

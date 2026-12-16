@@ -20,7 +20,7 @@ import { pdUlozeniDealObsazeny } from '../lib/pd_navazani.mjs';   // #866: druh�
 import { cdTestSkryto, cdTestOdmitni } from '../lib/cd_viditelnost.mjs';   // #868 (M2): kalkulace TEST jen administrátorovi
 import { pdNastaveno, pdZavolej, PdChyba } from '../lib/pipedrive.mjs';   // pravidlo TEST (KLP2): název dealu
 import { pdNeprenesKontext, pdNeprenesZrcadla } from '../lib/pd_neprenes.mjs';   // #857 PN1
-import { pdDealNazevZapis } from '../lib/pd_overeni.mjs';   // KLP3 D1: poslední známý název dealu
+import { pdDealNazevZapis, pdDealNazevSkryj } from '../lib/pd_overeni.mjs';   // KLP3 D1: poslední známý název dealu
 
 /* Jméno k e-mailu z účtů (P7 / K16-N87) — jen pro hlášku o kolizi verzí
  * u zakázek uložených dřív, než se jméno začalo zapisovat. Jedno čtení,
@@ -75,6 +75,8 @@ export default async (req) => {
       return obrazek ? json({ ok: true, otisk: zs.podpisOtisk, obrazek })
                      : json({ ok: false, chyba: 'Odeslaná nabídka nemá uložený podpis zpracovatele.' }, 404);
     }
+    /* #907: název dealu (pdDealNazev) je jen pro server — prohlížeči se nevrací. */
+    pdDealNazevSkryj(zak);
     /* Stav dealu Pipedrive (P1): poslední známý z úložiště pd_stav. */
     return zak ? json({ ok: true, zakazka: await pdStavPripoj(zak) })
                : json({ ok: false, chyba: 'Zakázka nenalezena: ' + soubor }, 404);

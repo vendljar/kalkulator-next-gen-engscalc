@@ -66,6 +66,15 @@ export function pdDealNazevDrz(stara, zak, volby = {}) {
   const v = pdDealNazevNorm(zdroj && zdroj.pdDealNazev);
   if (v) zak.pdDealNazev = v; else delete zak.pdDealNazev;
 }
+/* #907 (J. V. 16. 12. 2026, audit v16.12.2): název dealu je JEN pro server (pravidlo TEST
+ * u poznámek) — prohlížeči se nevrací. Autor nové zakázky smí zadat číslo libovolného
+ * dealu a uložení ten deal kvůli pravidlu TEST přečte; kdyby GET zakázky vracel
+ * `pdDealNazev`, obchodník by tak četl názvy cizích dealů (i bez práva crm.pipedrive).
+ * Prohlížeč pole nepotřebuje: uložení ho drží z uložené verze (pdDealNazevDrz). */
+export function pdDealNazevSkryj(zak) {
+  if (zak && typeof zak === 'object') delete zak.pdDealNazev;
+  return zak;
+}
 /* Poznámka při uložení: známý název dealu → pravidlo TEST; neznámý → ostrá kalkulace
  * na ostrém webu jako dřív, kalkulace TEST-… a testovací web nic nezapíšou. → '' | věta. */
 export function pdParTestPoznamka(zak, dealId, G = globalThis) {
