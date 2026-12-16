@@ -313,7 +313,7 @@
             },
             {
               "pojem": "Analytika, Controlling, Mapa polí CRM",
-              "vyklad": "Jen administrátor — kapitola A6."
+              "vyklad": "Jen administrátor, Controlling i vedoucí — kapitola A6."
             },
             {
               "pojem": "Zkušební funkce",
@@ -643,7 +643,7 @@
       "bloky": [
         {
           "typ": "text",
-          "text": "Tři záložky **jen pro administrátora** (natvrdo, v matici zobrazení nejsou)."
+          "text": "Tři záložky **jen pro administrátora** (natvrdo, v matici zobrazení nejsou); **Controlling** má od 16. 12. 2026 se stejnými právy i **vedoucí**."
         },
         {
           "typ": "seznam",

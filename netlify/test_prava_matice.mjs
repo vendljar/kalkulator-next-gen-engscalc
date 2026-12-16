@@ -47,6 +47,8 @@ const hesloRole = (r) => (UCTY[r] ? UCTY[r].heslo : '');
 
 const PRIHLASENY_OK = { 'nepřihlášený': 401, 'Obchodník': 'ok', 'Vedoucí': 'ok', 'Administrátor': 'ok' };
 const JEN_ADMIN = { 'nepřihlášený': 401, 'Obchodník': 403, 'Vedoucí': 403, 'Administrátor': 'ok' };
+/* #923 (J. V. 16. 12. 2026): Controlling smí i vedoucí obchodu. */
+const VEDOUCI_A_ADMIN = { 'nepřihlášený': 401, 'Obchodník': 403, 'Vedoucí': 'ok', 'Administrátor': 'ok' };
 
 /* Šablona pro řádek zveřejnění: skutečný .docx (B99 — server obsah rozbalí
  * a zkontroluje; samotná hlavička „UEsDB" už neprojde). */
@@ -277,30 +279,30 @@ const MATICE = [
     prava: JEN_ADMIN },
 
   /* Controlling (#447, C1): číselník nákladových skupin a mapování klíčů
-   * ceníku — čtení i zápis jen administrátor (rozhodnutí J. V. 20. 10. 2026, J7). */
+   * ceníku — čtení i zápis vedoucí a administrátor (#923, J. V. 16. 12. 2026; dřív jen administrátor, J7). */
   { fn: controllingFn, soubor: 'controlling.mjs', nazev: 'controlling — čtení (GET /api/controlling)', metoda: 'GET',
     url: 'http://x/api/controlling',
-    proc: 'controlling a export předkalkulace jsou jen pro správce (J7, 20. 10. 2026)',
-    prava: JEN_ADMIN },
+    proc: 'controlling a export předkalkulace jsou pro vedoucího a správce (#923, 16. 12. 2026)',
+    prava: VEDOUCI_A_ADMIN },
 
   { fn: controllingFn, nazev: 'controlling — zápis (POST /api/controlling)', metoda: 'POST',
     url: 'http://x/api/controlling',
     telo: (r) => { const d = require('../src/controlling.js').ctrlVychozi();
       d.skupiny[0].nazev = 'Cestovné ' + r; return { data: d, poznamka: 'matice' }; },
-    proc: 'mapování určuje, do které kapitoly controllingu jde který náklad — mění ho jen administrátor (J7)',
-    prava: JEN_ADMIN },
+    proc: 'mapování určuje, do které kapitoly controllingu jde který náklad — mění ho vedoucí a administrátor (#923)',
+    prava: VEDOUCI_A_ADMIN },
 
   /* C3 (21. 10. 2026): hromadný export předkalkulace za období a protokol
-   * exportů — nákupní ceny a marže celé firmy, jen administrátor (J7). */
+   * exportů — nákupní ceny a marže celé firmy, vedoucí a administrátor (#923). */
   { fn: controllingExportFn, soubor: 'controlling_export.mjs', nazev: 'controlling — hromadný export (GET /api/controlling/export)', metoda: 'GET',
     url: 'http://x/api/controlling/export?od=2026-10-01&do=2026-10-31',
-    proc: 'export nese nákupní ceny a marže všech odeslaných nabídek za období — jen správce (J7, rozhodnutí J. V. 21. 10. 2026)',
-    prava: JEN_ADMIN },
+    proc: 'export nese nákupní ceny a marže všech odeslaných nabídek za období — vedoucí a správce (#923, J. V. 16. 12. 2026)',
+    prava: VEDOUCI_A_ADMIN },
 
   { fn: controllingExportFn, nazev: 'controlling — protokol exportů (GET /api/controlling/export?protokol=1)', metoda: 'GET',
     url: 'http://x/api/controlling/export?protokol=1',
-    proc: 'protokol říká, kdo si kdy vyvezl náklady — vidí ho jen správce',
-    prava: JEN_ADMIN },
+    proc: 'protokol říká, kdo si kdy vyvezl náklady — vidí ho vedoucí a správce',
+    prava: VEDOUCI_A_ADMIN },
 
   { fn: zakazky, soubor: 'zakazky.mjs', nazev: 'zakázky — rejstřík (GET /api/zakazky)', metoda: 'GET',
     url: 'http://x/api/zakazky',

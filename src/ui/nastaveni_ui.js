@@ -53,9 +53,11 @@ const NAST_PANELY = [
    * matici zobrazení: časy zakázek a čísla provozu se nepřidělují (rozhodnutí
    * 17. 8. 2026), takže by řádek v matici jen sváděl k omylu. */
   { id: 'analytika', nazev: 'Analytika', jenAdmin: true, telo: () => nastAnalytika() },
-  /* Controlling (#447, C2) — JEN administrátor (rozhodnutí J. V. 20. 10. 2026,
-   * J7), natvrdo jako Analytika; hranici drží /api/controlling. */
-  { id: 'controlling', nazev: 'Controlling', jenAdmin: true, telo: () => nastControlling() },
+  /* Controlling (#447, C2) — vedoucí a administrátor (#923, rozhodnutí J. V.
+   * 16. 12. 2026; do té doby jen administrátor, J7). Natvrdo, ne přes matici;
+   * hranici drží /api/controlling. */
+  { id: 'controlling', nazev: 'Controlling', smi: () => typeof ctrlUiPanelSmi === 'function' && ctrlUiPanelSmi(),
+    telo: () => nastControlling() },
   /* Mapa polí CRM (#114, 26. 10. 2026) — JEN administrátor, natvrdo;
    * hranici drží /api/pd/pole (ostatním 403). Kreslí ui/pd_mapa_ui.js. */
   { id: 'pdmapa', nazev: 'Mapa polí CRM', jenAdmin: true, telo: () => nastPdMapa() },
@@ -64,6 +66,7 @@ const NAST_PANELY = [
   { id: 'funkce', nazev: 'Zkušební funkce', jenAdmin: true, telo: () => nastFunkce() },
 ];
 function nastPanelSmi(x) {
+  if (x.smi) return !!x.smi();
   if (x.jenAdmin && !(typeof jeAdmin === 'function' && jeAdmin())) return false;
   return !x.klic || typeof smiZobrazit !== 'function' || smiZobrazit(x.klic);
 }

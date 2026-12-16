@@ -5,11 +5,13 @@
  *                          poznamka, data: { skupiny, mapa } }, historie: [ … bez dat ] } | null }
  * POST /api/controlling { data: { skupiny, mapa }, poznamka } → nová verze
  *
- * OBOJÍ JEN ADMINISTRÁTOR (rozhodnutí J. V. 20. 10. 2026, J7: controlling
- * a export předkalkulace jsou jen pro správce). Mapování samo ceny nenese,
- * ale celá sekce je správcovská — a jedna hranice se hlídá snáz než dvě.
+ * OBOJÍ JEN VEDOUCÍ A ADMINISTRÁTOR (#923, rozhodnutí J. V. 16. 12. 2026:
+ * vedoucí obchodu má v Controllingu plný přístup jako administrátor; do té
+ * doby jen administrátor — J7, 20. 10. 2026). Obchodník dál 403. Stejná
+ * hranice platí pro export (controlling_export.mjs) — jedna se hlídá snáz
+ * než dvě.
  *
- * Heslo správce se u zápisu NEŽÁDÁ (na rozdíl od matice zobrazení, B168):
+ * Heslo se u zápisu NEŽÁDÁ (na rozdíl od matice zobrazení, B168):
  * mapování nepřiděluje žádná práva ani nemění cenu, jen říká, do které
  * kapitoly patří který klíč. Podvržené mapování by rozházelo export, ne
  * přístup k datům.
@@ -30,7 +32,7 @@ export default async (req) => {
   const s = await uloziste('program');
 
   if (req.method !== 'GET' && req.method !== 'POST') return json({ ok: false, chyba: 'Použijte GET nebo POST.' }, 405);
-  const { chyba, relace } = await vyzadujRoli(req, 'Administrátor');
+  const { chyba, relace } = await vyzadujRoli(req, 'Vedoucí', 'Administrátor');
   if (chyba) return chyba;
 
   if (req.method === 'GET') {

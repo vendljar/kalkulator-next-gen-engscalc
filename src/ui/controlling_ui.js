@@ -41,7 +41,19 @@ const CTRL_STAV = { nacteno: false, nacita: false, chyba: '', db: null, data: nu
 
 function ctrlUiPrekresli() { if (typeof render === 'function') render(); }
 function ctrlUiZprava(text, chyba) { CTRL_STAV.hlaska = text || ''; CTRL_STAV.hlaskaChyba = !!chyba; ctrlUiPrekresli(); }
-function ctrlUiSmi() { return typeof jeAdminOnline === 'function' && jeAdminOnline(); }
+function ctrlUiSmi() {
+  const ja = (typeof ONLINE_STAV !== 'undefined' && ONLINE_STAV) ? ONLINE_STAV.ja : null;
+  return !!(ja && ctrlSmiRole(ja.role));
+}
+/* Záložka Nastavení → Controlling (#923). Vedoucí ji vidí vždy. Administrátor
+ * jen ve svém pohledu, nebo v náhledu role / účtu, který ji vidí také —
+ * v náhledu obchodníka se nekreslí (P16), stejně jako dřív s `jenAdmin`. */
+function ctrlUiPanelSmi() {
+  if (!ctrlUiSmi()) return false;
+  if (ONLINE_STAV.ja.role !== 'Administrátor') return true;
+  if (typeof jeAdmin === 'function' && jeAdmin()) return true;
+  return typeof nahledJakykoli === 'function' && nahledJakykoli() && ctrlSmiRole(NAST.nahledRole);
+}
 /* Server je na dosah jen přes http(s) — otevřený soubor (file://) se ptát
  * nesmí: dotaz by jen skončil chybou v konzoli (nález kola C2: harnessy,
  * které kreslí kartu ceníku jako správce, hlásily „Fetch API cannot load
@@ -123,7 +135,7 @@ async function ctrlUiZahod() {
   ctrlUiZprava('Neuložené změny zahozeny.');
 }
 async function ctrlUiUloz() {
-  if (!ctrlUiSmi()) return ctrlUiZprava('Controlling ukládá jen administrátor přihlášený online.', true);
+  if (!ctrlUiSmi()) return ctrlUiZprava('Controlling ukládá jen vedoucí nebo administrátor přihlášený online.', true);
   if (!ctrlUiZmeneno()) return ctrlUiZprava('Od platné verze se nic nezměnilo — není co ukládat.');
   const data = ctrlOdchylky(CTRL_STAV.data);
   const k = ctrlDataKontrola(data);
@@ -191,7 +203,7 @@ function ctrlUiExportVarianta() {
   return { zak, v };
 }
 function ctrlUiExport(format) {
-  if (!ctrlUiSmi()) return ctrlUiZprava('Export předkalkulace smí jen administrátor přihlášený online.', true);
+  if (!ctrlUiSmi()) return ctrlUiZprava('Export předkalkulace smí jen vedoucí nebo administrátor přihlášený online.', true);
   const { zak, v } = ctrlUiExportVarianta();
   const p = CTRL_STAV.db && CTRL_STAV.db.platny;
   const data = p ? p.data : null;
@@ -222,7 +234,7 @@ function ctrlUiExport(format) {
  * Přehled nemá vlastní lištu hlášek, takže chyba jde do dialogu; zdařilý
  * export ohlásí prohlížeč stažením souboru. */
 async function ctrlUiExportPrehled(format) {
-  if (!ctrlUiSmi()) return hlaska('Export pro controlling smí jen administrátor přihlášený online.');
+  if (!ctrlUiSmi()) return hlaska('Export pro controlling smí jen vedoucí nebo administrátor přihlášený online.');
   if (!CTRL_STAV.nacteno) await ctrlUiNacti();
   if (CTRL_STAV.chyba) return hlaska('Controlling se nepodařilo načíst: ' + CTRL_STAV.chyba);
   ctrlUiExport(format || 'xlsx');
@@ -235,7 +247,7 @@ function ctrlUiPrehledTlacitko(r) {
   if (!r || !r.ridici || !r.zamceno || !ctrlUiSmi()) return '';
   if (typeof nahledJakykoli === 'function' && nahledJakykoli()) return '';
   return `<button class="mini" onclick="ctrlUiExportPrehled('xlsx')" data-ctrl-prehled="1"
-        title="Export pro controlling — předkalkulace zamčené řídící varianty (.xlsx), jen administrátor">Export pro controlling</button>`;
+        title="Export pro controlling — předkalkulace zamčené řídící varianty (.xlsx), jen vedoucí a administrátor">Export pro controlling</button>`;
 }
 
 /* C4 (rozhodnutí J. V. 21. 10. 2026, bod 5): ruční zadání / oprava deal id
@@ -282,7 +294,7 @@ function ctrlUiProtokolNacti() {
     .then(() => ctrlUiPrekresli());
 }
 async function ctrlUiHromadny(format) {
-  if (!ctrlUiSmi()) return ctrlUiZprava('Hromadný export smí jen administrátor přihlášený online.', true);
+  if (!ctrlUiSmi()) return ctrlUiZprava('Hromadný export smí jen vedoucí nebo administrátor přihlášený online.', true);
   const h = ctrlUiHrom();
   const f = ctrlHromadnyFiltr(ctrlUiHromDotaz(h));
   if (!f.ok) return ctrlUiZprava(f.chyba, true);
@@ -484,7 +496,7 @@ function ctrlUiKartaExport() {
     ${ctrlUiKartaHromadny()}`;
 }
 function nastControlling() {
-  if (!ctrlUiSmi()) return `<div class="note">Controlling je dostupný <b>jen administrátorovi přihlášenému online</b>
+  if (!ctrlUiSmi()) return `<div class="note">Controlling je dostupný <b>jen vedoucímu a administrátorovi přihlášenému online</b>
       — číselník i mapování leží na serveru.</div>`;
   if (!ctrlUiServer()) return `<div class="note">Controlling leží na serveru — otevřete aplikaci z webu (ne ze souboru).</div>`;
   if (!CTRL_STAV.nacteno) { ctrlUiNactiBrzy(); return `<div class="note">Načítám controlling ze serveru…</div>`; }

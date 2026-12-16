@@ -56,12 +56,21 @@ await post(uzivatele, 'http://x/api/uzivatele',
 const r2 = await post(prihlaseni, 'http://x/api/prihlaseni', { email: 'vedouci@priklad.cz', heslo: 'VedouciHeslo1' });
 const cVed = (r2.headers.get('set-cookie') || '').split(';')[0];
 test('vedoucí se přihlásí', !!cVed);
+await post(uzivatele, 'http://x/api/uzivatele',
+  { akce: 'zaloz', email: 'obchodnik923@priklad.cz', jmeno: 'Test Obchodník', role: 'Obchodník', heslo: 'ObchodnikHeslo1' }, cAdmin);
+const r3 = await post(prihlaseni, 'http://x/api/prihlaseni', { email: 'obchodnik923@priklad.cz', heslo: 'ObchodnikHeslo1' });
+const cObch = (r3.headers.get('set-cookie') || '').split(';')[0];
+test('obchodník se přihlásí', !!cObch);
 
 /* ---- čtení a práva ---- */
 const g0 = await (await get(controllingFn, URL_C, cAdmin)).json();
 test('prázdná databáze: GET vrátí db null', g0.ok === true && g0.db === null, g0);
-test('vedoucí controlling nečte (403)', (await get(controllingFn, URL_C, cVed)).status === 403);
-test('vedoucí controlling nezapíše (403)', (await post(controllingFn, URL_C, { data: C.ctrlVychozi() }, cVed)).status === 403);
+/* #923 (J. V. 16. 12. 2026): vedoucí má plný přístup, obchodník dál nic. */
+test('#923: obchodník controlling nečte (403)', (await get(controllingFn, URL_C, cObch)).status === 403);
+test('#923: obchodník controlling nezapíše (403)', (await post(controllingFn, URL_C, { data: C.ctrlVychozi() }, cObch)).status === 403);
+{ const gv = await get(controllingFn, URL_C, cVed); const ov = await gv.json();
+  test('#923: vedoucí controlling čte (200)', gv.status === 200 && ov.ok === true && ov.db === null, ov);
+  test('#923: obchodníkův zápis nic neuložil', (await (await get(controllingFn, URL_C, cAdmin)).json()).db === null); }
 test('nepřihlášený nic (401)', (await get(controllingFn, URL_C)).status === 401);
 test('jiná metoda → 405', (await controllingFn(new Request(URL_C, { method: 'DELETE', headers: { cookie: cAdmin } }))).status === 405);
 
@@ -179,7 +188,7 @@ test('vadná starší verze vypadne, platná se obnoví', o2.ok === true && poO2
   const sPd = (q) => /protokol=/.test(q) ? q
     : q + (/[?&]pd=/.test(q) ? '' : '&pd=vse') + (/[?&]podle=/.test(q) ? '' : '&podle=zamceni');   // výchozí je prodej + vyhrané
   const ex = async (q, c) => { const r = await get(controllingExport, URL_E + sPd(q), c); return { st: r.status, o: await r.json() }; };
-  test('C3: vedoucí hromadný export nedostane (403)', (await get(controllingExport, URL_E + '?od=2026-10-01&do=2026-10-31', cVed)).status === 403);
+  test('#923 C3: obchodník hromadný export nedostane (403)', (await get(controllingExport, URL_E + '?od=2026-10-01&do=2026-10-31', cObch)).status === 403);
   test('C3: nepřihlášený nic (401)', (await get(controllingExport, URL_E + '?od=2026-10-01&do=2026-10-31')).status === 401);
   test('C3: POST → 405', (await post(controllingExport, URL_E, {}, cAdmin)).status === 405);
   test('C3: neplatné období → 400', (await ex('?od=2026-10-31&do=2026-10-01', cAdmin)).st === 400);
@@ -225,7 +234,9 @@ test('vadná starší verze vypadne, platná se obnoví', o2.ok === true && poO2
   test('C3: každý export je v protokolu (kdo, rozsah, počet)', prot.st === 200 && prot.o.zaznamy.length === 6
     && prot.o.zaznamy[0].podle === 'prodej' && prot.o.zaznamy[1].oblast === 'ock' && prot.o.zaznamy[0].kdo === ADMIN_EMAIL && prot.o.zaznamy[1].zakazek === 2, prot.o.zaznamy && prot.o.zaznamy[0]);
   test('C3: odmítnutý dotaz se do protokolu nezapíše', prot.o.zaznamy.every(z => z.od <= z.do));
-  test('C3: protokol vedoucí nečte (403)', (await get(controllingExport, URL_E + '?protokol=1', cVed)).status === 403);
+  test('#923 C3: protokol obchodník nečte (403)', (await get(controllingExport, URL_E + '?protokol=1', cObch)).status === 403);
+  { const pv = await ex('?protokol=1', cVed);
+    test('#923 C3: protokol vedoucí čte (200)', pv.st === 200 && Array.isArray(pv.o.zaznamy) && pv.o.zaznamy.length === prot.o.zaznamy.length, pv); }
 
   /* #540 (rozhodnutí J. V. 27. 10. 2026, otázka 6): protokol exportů jde do
    * stažené zálohy i otisku (doklad, kdo si vyvezl nákupní ceny), obnova ho
