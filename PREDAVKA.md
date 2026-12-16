@@ -28,7 +28,7 @@ Každá dávka = vlákno projektu; větve dál `claude/…`. Kokpit: stejný art
 
 ### Čeká na J. V.
 
-- Smazat sloučené větve (Actions). Tag a release v9.12.12 hotové (16. 12.). Šablony CN v20, PROJ v10, SoD PROJ v5 na main zveřejněny 8. 12.
+- Tag a release v9.12.12 hotové (16. 12.); popis releasu prázdný — příště ho doplní Claude sám, mazání sloučených větví spustí Claude (J. V. 16. 12., dávka #903; zápis z vlákna 16. 12. zastavila ochrana sezení). Šablony CN v20, PROJ v10, SoD PROJ v5 na main zveřejněny 8. 12.
 - Pipedrive na main (#730): webhook ověřen 8. 12. (K75-I3, deal TEST 464; příčinou byla podmínka automatizace na deal 432). Zbývá schválit mez PN2 a v den spuštění C5 = zrušit/nahradit podmínku 432, pak C3–C9.
 - Pak úklid dat TEST (test 9974/9975/9977/9985/9987/9988/9989/9990/9996/9998/9999, karta „TEST K76 Zkušební s.r.o.“, dealy TEST 439–464), Z4a.
 - NÁVRH ATA; PDF Doprava a přesun hmot (OCK); #630/#643. #629 jen v roadmapě (9.–11. 12.).

@@ -11403,6 +11403,20 @@
       "testy": "src/test_900_uix2_texty.js (24; před úpravou 18 FAIL), test_vychozi_po_refreshi.js, test_pg_tlacitka.js, test_priplatky_volitelne.js, overit_ock_cela_cesta.mjs, overit_priplatky.mjs",
       "verze": "v9.12.12",
       "pozn": "Poznámky * a ** techspec jen na obrazovce — dokument je nese z nahled_word.js a šablony Wordu, tisk stránky .note skrývá. Návrh se snímky (projektové soubory k900/) a volba J. V. na kartě „Ano, i s PROJ“. Větev claude/project-thread-yvssir. v9.12.12 v integraci a test (pokyn J. V. 9. 12.); do main s ostatními. Navazuje #901 UIX3."
+    },
+    {
+      "id": "903",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Po main: popis releasu doplňuje Claude sám a mazání sloučených větví spouští Claude (ne J. V.)",
+      "proc": "J. V. 16. 12. 2026: popis releasu v9.12.12 měl doplnit Claude, ne on; mazání sloučených větví připravit jako dávku, kterou spustí Claude. Z vlákna 16. 12. zápis popisu přes GitHub API (PATCH releases) i spuštění workflow zastavila ochrana sezení — dávka zjistí, kudy to jde (svěřené oprávnění, krok v Actions po vydání releasu, workflow_dispatch smazat_vetve.yml s výstupem jen_vypsat → mazání), a upraví postup v CLAUDE.md.",
+      "kde": "nastroje/release_odkaz.py (--upravit), .github/workflows/smazat_vetve.yml, nastroje/sloucene_vetve.sh, CLAUDE.md (Tagy, releasy a mazání větví)",
+      "cekaNa": "koordinace: spustit dávku (po #901/#902)",
+      "pozn": "Teď: popis v9.12.12 nechat na příště (J. V. 16. 12.); text k vložení je v release_odkaz.py 9.12.12 --upravit."
     }
   ],
   "meta": {
