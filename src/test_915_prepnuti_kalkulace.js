@@ -113,7 +113,7 @@ const ULOZ = fs.readFileSync(__dirname + '/ui/uloziste_ui.js', 'utf8');
   test('otevriOnline okno zobrazuje jako flex', /function otevriOnline\(\)[\s\S]{0,200}style\.display = 'flex'/.test(ONLINE));
 
   const otevri = usek(ONLINE, 'async function onlineOtevri(soubor, volby) {', '/* ---------- stav dealu Pipedrive');
-  const iPrep = otevri.indexOf('const prepnout = volby.prepnout !== undefined ? !!volby.prepnout : onlineOknoOtevrene();');
+  const iPrep = otevri.indexOf("const prepnout = volby.prepnout !== undefined ? !!volby.prepnout\n    : (typeof onlineOknoOtevrene === 'function' && onlineOknoOtevrene());");
   const iAwait = otevri.indexOf('await ');
   test('onlineOtevri zjistí okno PŘED prvním await (okno se pak zavírá)', iPrep > 0 && iAwait > iPrep, [iPrep, iAwait]);
   const iZavri = otevri.indexOf('zavriOnline();');

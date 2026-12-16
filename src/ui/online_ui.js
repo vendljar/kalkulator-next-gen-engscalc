@@ -1951,7 +1951,8 @@ async function onlineOtevri(soubor, volby) {
    * cesty (řádek v Přehledu cenových nabídek, znovunačtení po Pipedrive,
    * schvalování, návrat k poslední zakázce) záložku nemění. Zjišťuje se
    * hned, okno se zavírá až po načtení. */
-  const prepnout = volby.prepnout !== undefined ? !!volby.prepnout : onlineOknoOtevrene();
+  const prepnout = volby.prepnout !== undefined ? !!volby.prepnout
+    : (typeof onlineOknoOtevrene === 'function' && onlineOknoOtevrene());
   /* PŘEPNUTÍ NA JINOU ZAKÁZKU SE PTÁ NA TŘI CESTY (nález V35, 14. 9. 2026).
    *
    * Do 14. 9. tu stálo jen „Otevřít jinou a ty změny zahodit?" — tedy zahodit
