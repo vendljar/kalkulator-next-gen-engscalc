@@ -1291,7 +1291,9 @@
       "vlna": "E",
       "id": "172",
       "stav": "hotovo",
-      "typ": "ukol"
+      "typ": "ukol",
+      "verze": "v16.12.5",
+      "vetev": "claude/project-thread-tph6o9"
     },
     {
       "id": "222",
