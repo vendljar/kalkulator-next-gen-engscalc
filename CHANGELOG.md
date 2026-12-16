@@ -8,6 +8,22 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v16.12.4 — #883 K878-I1 + #884 — varování o čekání na ceník u správce, porovnání sestavení vidí popisek fotky, větev claude/project-thread-uswgwv
+
+Nález K878-I1 z ověření #878 na testu (8. 12.) a úkol z revize ZT N4; spuštění J. V. 16. 12. (bod 3 návrhu v kokpitu),
+sloučení do integrace a test kartou 16. 12. Cena ani text dokumentů se nemění. Kolo dávky nad testem v16.12.2
+(sady 646/0, prohlížeč 112/0, 5 přeskočeno — chybí firemní podklad, mutace změněných souborů jádro 28/28 a server
+134/134, statické 16/16, porovnání proti testu SHODA 403/403); po dorovnání s v16.12.3 cílené sady, statické a porovnání znovu.
+- **Lišta správce (#883)**: věta „Platný ceník se zatím nenačetl…“ (i „Kalkulace z Pipedrive čeká na platný ceník…“)
+  už nezmizí pod souhrnem záloh po přihlášení („Denní kopie zálohy na Disk čeká…“) — stojí první, hláška o záloze za ní.
+  Po načtení platného ceníku nebo u jiné zakázky se nepřidává. Obchodník beze změny.
+- **Porovnání sestavení (#884)**: nová pole `docx-foto-cz/en` a `proj-docx-foto-cz/en` (nadpis nad úvodní fotkou ve Wordu
+  nabídky OCK a PROJ, popisek #863, skrytí nadpisu bez fotky PD2 #771), náhled podkladů s fotkou zakázky
+  a kontrola neprázdnosti u `l2:popisek-fotky`.
+- Testy: nová `src/test_883_cenik_varovani_spravce.js` (12; před opravou 3 FAIL + výjimka), mutace [#883] 6/6;
+  `nastroje/test_porovnej_sestaveni.sh` krok 9 (43; se starou sadou 4 FAIL).
+
+
 ## v16.12.3 — #902 PZ1 — úvodní text nabídky OCK v poli Popis záměru, větev claude/project-thread-sy0eb0
 
 Zadání J. V. 9. 12. 2026 (2 snímky), návrh s maketou, volby na kartách 16. 12.: OCK vlastní pole (PROJ beze změny),

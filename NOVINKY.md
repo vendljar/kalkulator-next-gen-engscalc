@@ -1,13 +1,9 @@
-# Novinky v9.12.12
+# Novinky v16.12.2
 
-Oproti v7.12.2. Podrobně: CHANGELOG.md.
+Oproti v9.12.12. Podrobně: CHANGELOG.md.
 
-- Nové: Šablona tisku objednávky PROJ podle úprav J. V.: bez sloupce Označení (zkratka v nadpisu činnosti), popis u čísla položky, vzdušnější rozvržení, souh…
-- Nové: Kontakt zákazníka (jméno, telefon, e-mail) v krycím listu měnit i hned po tisku cenové nabídky.
-- Nové: Zakázka bez čísla OPR / OVP nezapisuje do Pipedrive nic — náhled ukáže obě strany jen pro informaci.
-- Nové: Tlačítko „Úkoly“ s počtem v horní liště administrátora — schválení slev a výjimek, připomínky, Pipedrive – nepřeneseno, zálohy.
-- Nové: Tisk objednávky PROJ: bez záhlaví prohlížeče (datum a název souboru nad hlavičkou) a označení činností s velkým písmenem (Projednání).
-- Opraveno: Oprava do 30 min (#853 OP30): u NOVÉ zakázky se pruh „Opravit nabídku“ po tisku neukáže, dokud autor zakázku znovu neotevře (F5).
-- Opraveno: Rozbalovací seznam po překreslení ukazuje starý výběr místo uložené hodnoty („nevyplněno“ u Ohrazení šachty proti pádu).
-- Opraveno: Oprava do 30 min: když se pruh „Opravit nabídku“ nenabídne, obrazovka neřekne proč.
+- Nové: Příručky obchodníka a správce (a provozní dokumentace) aktualizované z v3.12.6 na v16.12.2.
+- Nové: UIX: sekce Práce a režie na dva řádky — bez popisu Engineering, jedna REZERVA pro základ i příplatky.
+- Nové: Změněnou kontaktní osobu zákazníka dealu (např. Schindler) přidat z kalkulátoru do Pipedrive — náhled a potvrzení.
+- Nové: Další nápovědné texty pryč z obrazovek, OCK a PROJ sjednoceno (krycí listy, Smlouva o dílo, Prodej, CN PROJ, plán plateb). Dokumenty i ceny beze změny.
 - Jinak: beze změny postupu.
