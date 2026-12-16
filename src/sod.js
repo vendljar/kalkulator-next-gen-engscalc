@@ -643,7 +643,7 @@ function sodProjCinnosti(sablona) { return SODP_CINNOSTI.filter(c => !c.v6 || so
 const SODP_DPZ_OD_TEXT = {
   projednani: { cz: 'obdržení závazného stanoviska Odboru památkové péče HMP', en: 'receipt of the binding opinion of the Prague heritage preservation department',
     de: 'Erhalt der verbindlichen Stellungnahme des Denkmalschutzamtes der Hauptstadt Prag', fr: 'la réception de l’avis contraignant du service du patrimoine de la Ville de Prague' },
-  zamereni: { cz: 'dokončení výstupů ze zaměření', en: 'completion of the survey outputs', de: 'Fertigstellung der Ergebnisse des Aufmaßes', fr: 'l’achèvement des résultats du relevé' },
+  zamereni: { cz: 'dokončení výstupů ze zaměření', en: 'completion of the survey outputs', de: 'Fertigstellung der Ergebnisse der Bestandsaufnahme', fr: 'l’achèvement des livrables du relevé' },
   podklady: { cz: 'předání podkladů objednatelem', en: 'handover of the documents by the Client', de: 'Übergabe der Unterlagen durch den Auftraggeber', fr: 'la remise des documents par le Client' },
 };
 function sodProjDpzOd(nab, L) {
