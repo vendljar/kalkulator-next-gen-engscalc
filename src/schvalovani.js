@@ -545,6 +545,53 @@ function schvalovaniKdyBlizko(kdy, ted) {
 const SCHV_ROZHODNUTI_POLE = ['stav', 'schvalenoProc', 'schvalil', 'schvalilKdy', 'schvalilEmail', 'schvalilRole',
                               'schvalenoPodMezi', 'schvalenoZtrata',
                               'zamitnutoProc', 'zamitl', 'zamitlKdy', 'zamitlEmail', 'zamitnutoDuvod'];
+/* #914 SCHV1 (J. V. 16. 12. 2026): ROZHODNUTÍ O SLEVĚ NAD ZAKÁZKOU JEN KE ČTENÍ.
+ * Zakázka se online otevírá jen ke čtení (#404) a zápis výpočtu z ní hlídá
+ * zámek čtení. Schválení / zamítnutí slevy se zapisuje do zakázky — do
+ * v16.12.2 se proto jen ukázalo v okně, neuložilo se, a po znovuotevření
+ * sleva zase čekala (odznak Úkoly dál 1). Rozhodnutí je povolená akce
+ * schvalovatele (jako zápisník a Prodáno): zámek čtení ho pustí, když je
+ * JEDINOU změnou proti uložené verzi pole rozhodnutí slevy (a příznaky
+ * posledního přepočtu podMezi / ztrata) v NEZAMČENÉ variantě. Výběr otevřené
+ * varianty (`aktivni`) není změna obsahu. Cokoli jiného zápis zastaví dál;
+ * právo rozhodnout a jméno schvalovatele hlídá server sám
+ * (schvalovaniServerKontrola). `ted`, `ulozeno` = zakázka nebo její JSON. */
+const SCHV_JEN_ROZHODNUTI_POLE = SCHV_ROZHODNUTI_POLE.concat(['podMezi', 'ztrata']);
+function schvalovaniStabilne(v) {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+  if (Array.isArray(v)) return '[' + v.map(schvalovaniStabilne).join(',') + ']';
+  return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort()
+    .map(k => JSON.stringify(k) + ':' + schvalovaniStabilne(v[k])).join(',') + '}';
+}
+function schvalovaniJedinaZmena(ted, ulozeno) {
+  const rozbal = (x) => {
+    if (typeof x === 'string') { try { return JSON.parse(x); } catch (e) { return null; } }
+    return (x && typeof x === 'object' && !Array.isArray(x)) ? JSON.parse(JSON.stringify(x)) : null;
+  };
+  const a = rozbal(ted), b = rozbal(ulozeno);
+  if (!a || !b) return false;
+  [a, b].forEach(z => {
+    delete z.aktivni;
+    /* K40-S1: razítko přijetí zámku píše jen server (jako v prodJedinaZmena). */
+    (Array.isArray(z.varianty) ? z.varianty : []).forEach(v => {
+      if (v && v.zamek && typeof v.zamek === 'object') delete v.zamek.prijato;
+    });
+  });
+  if (schvalovaniStabilne(a) === schvalovaniStabilne(b)) return false;   // nic se nezměnilo
+  const bezRozhodnuti = z => {
+    (Array.isArray(z.varianty) ? z.varianty : []).forEach(v => {
+      if (!v || !v.data || typeof v.data !== 'object') return;
+      if (v.zamek && v.zamek.zamceno) return;   // odeslaná nabídka: rozhodnutí v ní se neodpouští
+      ['sleva', 'slevaProj'].forEach(c => {
+        const sl = v.data[c];
+        if (sl && typeof sl === 'object') SCHV_JEN_ROZHODNUTI_POLE.forEach(p => { delete sl[p]; });
+      });
+    });
+    return schvalovaniStabilne(z);
+  };
+  return bezRozhodnuti(a) === bezRozhodnuti(b);
+}
+
 function schvalovaniServerKontrola(stara, nova, relace, nast, podMez, opts) {
   relace = relace || {};
   opts = opts || {};
@@ -844,7 +891,7 @@ function schvalovaniMarzeCasti(v, jekly, cast, nast) {
 
 if (typeof module !== 'undefined')
   module.exports = { SCHV_BEZ, SCHV_AUTO, SCHV_CEKA, SCHV_SCHVALENO, SCHV_ZAMITNUTO, SCHV_STAVY, schvalovaniKdyBlizko,
-                     schvalovaniRozhodnutiKlic, schvalovaniServerKontrola,
+                     schvalovaniRozhodnutiKlic, schvalovaniServerKontrola, schvalovaniJedinaZmena,
                      schvalovaniZakladCasti, schvalovaniServerMarze, schvalovaniMarzeCasti,
                      schvalovaniVyhodnotCast, schvalovaniPodMezi, schvalovaniRolePodMezi,
                      schvalovaniMezCasti, schvalovaniRoleZtrata, schvalovaniSchvaleniKryje,

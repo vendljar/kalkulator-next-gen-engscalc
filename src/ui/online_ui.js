@@ -1434,6 +1434,15 @@ function onlineJenDotisk() {
   try { return zamekJenDotisk(JSON.stringify(ZAK), ONLINE_STAV.posledni); }
   catch (e) { return false; }
 }
+/* #914 SCHV1: jedinou změnou je rozhodnutí o slevě (Schválit / Zamítnout / Vrátit
+ * rozhodnutí) — uloží se i nad zakázkou jen ke čtení (model schvalovaniJedinaZmena
+ * ve schvalovani.js; právo rozhodnout a jméno schvalovatele hlídá server). Dřív
+ * rozhodnutí zůstalo jen v okně a po znovuotevření sleva zase čekala. */
+function onlineJenSchvaleni() {
+  if (typeof schvalovaniJedinaZmena !== 'function' || !ONLINE_STAV.posledni) return false;
+  try { return schvalovaniJedinaZmena(JSON.stringify(ZAK), ONLINE_STAV.posledni); }
+  catch (e) { return false; }
+}
 
 /* CHYBA ULOŽENÍ ČESKY (K7-K4, audit 23. 10. 2026). Výpadek sítě hlásí
  * prohlížeč anglicky („Failed to fetch", „NetworkError…", „Load failed") jako
@@ -1586,7 +1595,7 @@ function onlineUloz(opts) {
    * a nález C6 byl přesně o tom, že ho autosave přes tenhle zámek zahazoval.
    * Rozhoduje `poznamkyJedinaZmena()` — ne „je mezi změnami poznámka?", ale
    * „je poznámka JEDINÁ změna?". */
-  if (typeof zamekCteniJe === 'function' && zamekCteniJe() && !onlineJenZapisnik() && !onlineJenProdej() && !onlineJenDotisk()) {
+  if (typeof zamekCteniJe === 'function' && zamekCteniJe() && !onlineJenZapisnik() && !onlineJenProdej() && !onlineJenDotisk() && !onlineJenSchvaleni()) {
     if (!opts.tiche) {
       onlineZprava('Zakázka je otevřená jen ke čtení, takže se výpočet neukládá. '
         + 'Chcete-li změny zapsat, nejdřív ji vědomě odemkněte. '

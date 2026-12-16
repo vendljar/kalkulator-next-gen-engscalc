@@ -127,10 +127,52 @@ function schvRozhodni(id, co, cast) {
     return;
   }
   const klic = id + '|' + (cast === 'proj' ? 'proj' : 'ock');
+  const predtim = JSON.parse(JSON.stringify(sl));   // #914: návrat, když se rozhodnutí neuloží
   if (co === 'schvalit') schvalovaniSchval(sl, schvKdoJsem(), null, role);
   else if (co === 'zamitnout') schvalovaniZamitni(sl, schvKdoJsem(), null, SCHV_DUVODY[klic] || SCHV_DUVODY[id] || '');
   else schvalovaniVrat(sl);
   render();
+  return schvUlozRozhodnuti(sl, predtim);
+}
+
+/* #914 SCHV1 (J. V. 16. 12. 2026): ROZHODNUTÍ SE UKLÁDÁ HNED.
+ * Do v16.12.2 schválení jen změnilo zakázku v okně a čekalo na automatické
+ * ukládání. Zakázka otevřená z Úkolů / Schvalování je ale jen ke čtení (#404)
+ * — autosave v ní mlčí, takže se rozhodnutí neuložilo nikdy: po znovuotevření
+ * sleva zase čekala a odznak Úkoly dál ukazoval 1. Teď se online zakázka
+ * uloží hned (zámek čtení pustí rozhodnutí jako jedinou změnu,
+ * onlineJenSchvaleni). Když zápis neprojde, rozhodnutí se v okně vrátí
+ * a řekne se proč — nikdy „schváleno“ jen na obrazovce. Po uložení se
+ * přepočte odznak Úkoly i přehled Všechny zakázky. */
+function schvUlozRozhodnuti(sl, predtim) {
+  if (typeof zakKanal !== 'function' || zakKanal() !== 'online' || typeof onlineUloz !== 'function')
+    return Promise.resolve(null);   // složka / bez databáze: beze změny (uloží se s zakázkou)
+  const jenCteni = typeof zamekCteniJe === 'function' && zamekCteniJe();
+  /* Rozpracovaná vlastní zakázka, která ještě v databázi není: uloží se
+   * běžnou cestou (autosave), jako každá jiná změna. */
+  if (!ONLINE_STAV.soubor && !jenCteni) return Promise.resolve(null);
+  const vrat = (duvod) => {
+    Object.keys(sl).forEach(k => { delete sl[k]; });
+    Object.assign(sl, predtim);
+    render();
+    if (typeof hlaska === 'function')
+      hlaska('Rozhodnutí o slevě se NEULOŽILO do databáze, takže platí dál původní stav.'
+        + (duvod ? '\n\nDůvod: ' + duvod : '')
+        + '\n\nZakázku otevřete znovu ze seznamu zakázek (nebo z Úkolů) a rozhodněte znovu.');
+    return false;
+  };
+  if (!ONLINE_STAV.soubor)
+    return Promise.resolve(vrat('zakázka v tomto okně není spojená s uloženým záznamem v databázi.'));
+  if (jenCteni && !(typeof onlineJenSchvaleni === 'function' && onlineJenSchvaleni()))
+    return Promise.resolve(vrat('zakázka je otevřená jen ke čtení a liší se od uložené i jinak než rozhodnutím '
+      + '(například přepočtem na dnešní ceník).'));
+  return Promise.resolve(onlineUloz()).then(ulozeno => {
+    if (!ulozeno) return vrat(String((ONLINE_STAV && ONLINE_STAV.hlaska) || ''));
+    if (typeof ukolyNacti === 'function') { try { ukolyNacti(false); } catch (e) { /* lišta chybí */ } }
+    if (typeof SCHV_CIZI !== 'undefined' && SCHV_CIZI.stav === 'hotovo' && typeof schvNactiCizi === 'function') schvNactiCizi();
+    render();
+    return true;
+  }, e => vrat(String((e && e.message) || e || '')));
 }
 
 /* Přepnutí do kalkulace na variantu, o které se rozhoduje – vedoucí si chce
