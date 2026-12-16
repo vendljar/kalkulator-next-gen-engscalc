@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 16. 12. 2026 | Schvalování slev přes mobil (#19) odložit (vlna F, otevřít na pokyn); napojení kalkulačky přes MCP na Claude (#28) zrušit. (Zpráva J. V. v chatu projektu 16. 12. 13:07.) | #19, #28 |
 | 16. 12. 2026 | #907 (karta ve vlákně #905): název dealu `pdDealNazev` se prohlížeči NEVRACÍ — pole je jen pro server (pravidlo TEST u poznámek); GET zakázky ho vyjme. Oprava kódu = dávka. | #907, KLP3 D1, audit v16.12.2 |
 | 16. 12. 2026 | #908 (karta ve vlákně #905): u kontaktů zákazníka dealu (#885) se osoba JINÉ organizace (nalezená podle e-mailu) do dealu nepřidá jako účastník, nedoplní do pole kontaktu ani nenastaví jako hlavní osoba, dokud ji obchodník v náhledu u řádku výslovně nezvolí. Mění mez B288 (doplněk #885); oprava kódu = dávka. | #908, #885, B288 |
 | 16. 12. 2026 | #730 C5: podmínka „Systémové pole - filtr - nemazat = 432“ se nahradí DVĚMA automatizacemi „Vygenerovat nabídku“: stávající → testengscalc s podmínkou „název dealu obsahuje TEST“; nová kopie → engscalc s novým klíčem a podmínkou „název dealu neobsahuje TEST“ (karta ve vlákně #730). Postup v `PIPEDRIVE_SPUSTENI.md` část D. | #730, C4, C5 |

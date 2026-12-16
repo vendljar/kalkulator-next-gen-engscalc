@@ -7,11 +7,11 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "4a9d81b2",
-  "verze": "v16.12.4",
+  "sha": "764378c7",
+  "verze": "v16.12.5",
   "datum": "16. 12. 2026"
  },
- "test_navic_commitu": 44,
+ "test_navic_commitu": 52,
  "v_testu_ne_v_main": [
   {
    "id": "902",
@@ -36,101 +36,27 @@
     "K878-I1"
    ],
    "verze": "v16.12.4"
+  },
+  {
+   "id": "172",
+   "typ": "ukol",
+   "nazev": "Dokončení auditu mimo cloud: zámek závislostí, etag, brzda v Netlify",
+   "verze": "v16.12.5"
+  },
+  {
+   "id": "28",
+   "typ": "ukol",
+   "nazev": "Napojit kalkulačku přes MCP na Claude",
+   "verze": "v16.12.5"
   }
  ],
- "vady_ceny": [
-  {
-   "id": "614",
-   "typ": "nalez",
-   "nazev": "Vada ceny v main: po přepnutí typu šachty se čelní sklo přejmenuje a zůstane vyřazené (opraveno v testu v12.11.1)",
-   "alias": [
-    "K40-N1"
-   ],
-   "verze": "v12.11.1",
-   "kolo": "40",
-   "stav": "oprava ve verzi v12.11.1, v testu ještě ne",
-   "cekaNa": "—"
-  },
-  {
-   "id": "670",
-   "typ": "nalez",
-   "nazev": "K50-N1: statika opláštění u zahraniční řady ceníku počítána českou sazbou (od v19.11.1)",
-   "alias": [
-    "K50-N1"
-   ],
-   "verze": "v19.11.3",
-   "kolo": "50",
-   "stav": "oprava ve verzi v19.11.3, v testu ještě ne",
-   "cekaNa": "—"
-  },
-  {
-   "id": "696",
-   "typ": "nalez",
-   "nazev": "B231: příznak strany zakázky (jenProj/jenOck) po zámku a Prodáno zmrazený",
-   "alias": [
-    "B231",
-    "AZ-1"
-   ],
-   "verze": "v22.11.3",
-   "kolo": "50",
-   "stav": "oprava ve verzi v22.11.3, v testu ještě ne",
-   "cekaNa": "—"
-  },
-  {
-   "id": "733",
-   "typ": "nalez",
-   "nazev": "Kalkulace založená webhookem Pipedrive má marži 0 % a ceny dle nabídky 0",
-   "alias": [
-    "K53-N2"
-   ],
-   "verze": "v23.11.5",
-   "kolo": "53",
-   "stav": "oprava ve verzi v23.11.5, v testu ještě ne",
-   "cekaNa": "—"
-  },
-  {
-   "id": "775",
-   "typ": "nalez",
-   "nazev": "Nová kalkulace: šachta bez opláštění bez plastových kotev, cestovného a čištění",
-   "alias": [
-    "K58-I2"
-   ],
-   "verze": "v25.11.3",
-   "kolo": "58",
-   "stav": "oprava ve verzi v25.11.3, v testu ještě ne",
-   "cekaNa": "—"
-  },
-  {
-   "id": "838",
-   "typ": "nalez",
-   "nazev": "Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí)",
-   "alias": [
-    "S2"
-   ],
-   "verze": "v30.11.6",
-   "kolo": "70",
-   "stav": "oprava ve verzi v30.11.6, v testu ještě ne",
-   "cekaNa": "—"
-  }
- ],
+ "vady_ceny": [],
  "ceka_na_jv": [
   {
    "id": "16",
    "typ": "ukol",
    "nazev": "CRM-12 — Pipedrive (zastřešující)",
    "cekaNa": "spuštění na main podle PIPEDRIVE_SPUSTENI C3–C9 (#730); na testu vše ověřeno 25. 11."
-  },
-  {
-   "id": "19",
-   "typ": "ukol",
-   "nazev": "Notifikace a schvalování slev přes mobil",
-   "cekaNa": "zadání a priorita (notifikace přes mobil zatím nezařazeny do dávky)"
-  },
-  {
-   "id": "28",
-   "typ": "ukol",
-   "nazev": "Napojit kalkulačku přes MCP na Claude",
-   "cekaNa": "zadání a priorita (MCP napojení zatím nezařazeno do dávky)"
   },
   {
    "id": "113",
@@ -143,12 +69,6 @@
    "typ": "ukol",
    "nazev": "CRM-18 — Souběžný zápis a synchronizace změn z CRM",
    "cekaNa": "rozhodnutí o nedopsaných polích v CRM (odsunuto 10. 8. 2026)"
-  },
-  {
-   "id": "172",
-   "typ": "ukol",
-   "nazev": "Dokončení auditu mimo cloud: zámek závislostí, etag, brzda v Netlify",
-   "cekaNa": "sloučit brzdu v kódu (rateLimit /api/prihlaseni) do integrace a test"
   },
   {
    "id": "625",
@@ -186,11 +106,11 @@
    "cekaNa": "kdy zařadit (odloženo 16. 12. 2026)"
   }
  ],
- "ceka_na_jv_odlozene": 14,
+ "ceka_na_jv_odlozene": 15,
  "nehotove_podle_kdo": {
-  "J. V.": 25,
+  "J. V.": 23,
   "kolega": 4,
   "koordinace": 6
  },
- "nehotovych": 35
+ "nehotovych": 33
 }

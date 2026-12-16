@@ -91,7 +91,7 @@
     {
       "pozn": "po #11 + #12 (obojí hotovo); schvalovací limity určeny a schvalování v aplikaci hotové (#100) — zbývá už jen upozornění do telefonu. **ROZHODNUTO J. V. 16. 9. 2026 (otázka 3 z návrhu):** „vedoucí musí vidět ve zjednodušeném rozhraní klíčové informace, tj. včetně slevy, ceny a marže.\" Tím padá dosavadní zásada, že rejstřík `/api/schvalovani` je ZÁMĚRNĚ bez částek. POZOR NA ZPŮSOB PROVEDENÍ: do rejstříku se smí ptát každý přihlášený (#103), takže částky nesmí přibýt do odpovědi plošně — musí je vydávat podle role a matice zobrazení toho, kdo se ptá, jinak by jedním dotazem marži uviděl i obchodník, kterému ji správce nepřidělil. ZBÝVÁ ROZHODNOUT: jestli první krok zůstává odznak s počtem čekajících žádostí, nebo se má rovnou stavět odesílání pošty (nová infrastruktura). Magic link v e-mailu nedoporučen — je to heslo poslané poštou a rozhodnutí se podepisuje jménem.",
       "detail": "Rozhodovací část je od 5. 8. 2026 hotová v aplikaci (#100): sleva nad strop role čeká na rozhodnutí, vedoucí nebo administrátor ji v záložce Schvalování slev schválí či zamítne a rozhodnutí se podepíše jménem a časem.\nZbývá to, co ze schvalování dělá „přes mobil\": aby schvalovatel nemusel čekat, až se do kalkulačky náhodou podívá. Tedy upozornění — e-mailem nebo push zprávou — ve chvíli, kdy žádost vznikne, a rozhraní, které se dá ovládat palcem na telefonu.\nPozor na jednu věc, která se bude řešit spolu s tím: dnešní fronta ukazuje jen otevřenou zakázku (#102). Upozornění na zakázku, kterou schvalovatel nemá otevřenou, nemá kam vést, dokud #102 nebude rozhodnuté.",
-      "vlna": "D",
+      "vlna": "F",
       "proc": "Slevu nad limit dnes schvaluje ten, kdo kalkulaci dělá — tedy nikdo. Schvalovací kolečko po telefonu se nikam nezapíše a u sporné zakázky se pak nedá dohledat, kdo ústupek povolil.",
       "dulezitost": "stredni",
       "slozitost": "L",
@@ -118,10 +118,10 @@
       "hotovoKdyz": "Vznik žádosti o slevu pošle schvalovateli upozornění, ten ji z telefonu potvrdí nebo zamítne, rozhodnutí je vidět u zakázky i v protokolu a bez schválení se taková nabídka nedá vytisknout.",
       "id": "19",
       "typ": "ukol",
-      "cekaNa": "J. V.: zadání a priorita (notifikace přes mobil zatím nezařazeny do dávky)"
+      "cekaNa": "J. V.: odloženo 16. 12. 2026 — schvalování slev přes mobil zatím ne; otevřít na pokyn"
     },
     {
-      "pozn": "po #11; dává smysl až nad databází zakázek",
+      "pozn": "po #11; dává smysl až nad databází zakázek · J. V. 16. 12. 2026: zrušit (ROZHODNUTI_LOG).",
       "nazev": "Napojit kalkulačku přes MCP na Claude",
       "zavisi": [
         {
@@ -136,11 +136,12 @@
       "proc": "Až budou zakázky v databázi, dá se nad nimi ptát přirozeným jazykem — kolik jsme letos nabídli, které nabídky visí neuzavřené, jaká je průměrná sleva. Dnes se na to odpovídá ručním počítáním v seznamu.",
       "detail": "Vystavit nad databází zakázek rozhraní MCP, kterým se Claude dostane k přehledům (seznam zakázek, stavy, částky) a případně k založení kalkulace. Oprávnění je potřeba držet úzce: čtení přehledů ano, zásah do cen jen po potvrzení člověkem. Nákladové údaje a ceníky ven nesmí — platí totéž pravidlo jako pro GitHub.",
       "id": "28",
-      "stav": "ceka",
+      "stav": "hotovo",
       "slozitost": "L",
       "vlna": "D",
       "typ": "ukol",
-      "cekaNa": "J. V.: zadání a priorita (MCP napojení zatím nezařazeno do dávky)"
+      "hotovoV": "zrušeno — rozhodnutí J. V. 16. 12. 2026 (napojení přes MCP se nebude dělat), kód beze změny",
+      "verze": "v16.12.5"
     },
     {
       "hotovoV": "hotovo",
