@@ -6484,7 +6484,7 @@
       "slozitost": "S",
       "zavisi": [],
       "nazev": "Sazby skladebných můstků v ceníku testu, pak samostatné kolo na můstky",
-      "cekaNa": "J. V.: sazby doplní v testu (odložit s datem; sekce Můstky je prázdná, cena se nekazí)",
+      "cekaNa": "J. V.: potvrdit, že sazby můstků v ceníku testu jsou konečné (kontrola #906 16. 12. 2026 je v ceníku testu našla); pak koordinace pustí samostatné kolo na můstky",
       "alias": [
         "K44-I1",
         "B7",
@@ -11618,7 +11618,7 @@
     {
       "id": "912",
       "typ": "ukol",
-      "vlna": "E",
+      "vlna": "F",
       "stav": "ceka",
       "dulezitost": "nizka",
       "slozitost": "M",
