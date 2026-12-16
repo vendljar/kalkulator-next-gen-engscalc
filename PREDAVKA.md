@@ -9,8 +9,8 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 | větev | commit | verze | poznámka |
 |---|---|---|---|
 | `main` | 029d7df | v9.12.12 | ostrý web; 16. 12. fast-forward z v7.12.2 na pokyn J. V., engscalc hlásí 9.12.12; Actions Testy #244 nad 029d7df4 celé zelené; tag v9.12.12 + release vydány 16. 12. (J. V.); NOVINKY.md 7.12.2 → 9.12.12; PIPEDRIVE_ZAPIS vypnutý; plné kolo cenových nabídek po nasazení (stupeň 3) zatím neběželo |
-| `test` | (viz integrace) | v9.12.13 | = integrace; v8.12.1 RYCHLÁ #878 (8. 12.) + v9.12.1 ZT #879/#881 + v9.12.2 UI #887 + v9.12.3 ZK849 #849 + v9.12.4 TS #886/#888/#889 + v9.12.5 OP30 #890 + v9.12.6 oprava testu + v9.12.7 ZL2 #898 + v9.12.8 PD #895 + v9.12.9 KK896 #896 + v9.12.10 UA1 #894 + v9.12.11 OBJP #897 s #893 + v9.12.12 UIX2 #900 + v9.12.13 KO885 #885 (9. 12., pokyn J. V.); v main je vše do v9.12.12, navíc jen #885 |
-| `claude/integrace-16-10` | (HEAD) | v9.12.13 | = test; `main` je předkem (16. 12. sloučen main 029d7df) |
+| `test` | (viz integrace) | v16.12.1 | = integrace; v8.12.1 RYCHLÁ #878 (8. 12.) + v9.12.1 ZT #879/#881 + v9.12.2 UI #887 + v9.12.3 ZK849 #849 + v9.12.4 TS #886/#888/#889 + v9.12.5 OP30 #890 + v9.12.6 oprava testu + v9.12.7 ZL2 #898 + v9.12.8 PD #895 + v9.12.9 KK896 #896 + v9.12.10 UA1 #894 + v9.12.11 OBJP #897 s #893 + v9.12.12 UIX2 #900 + v9.12.13 KO885 #885 (9. 12., pokyn J. V.) + v16.12.1 UIX1 #899 (16. 12., pokyn J. V.); v main je vše do v9.12.12, navíc #885 a #899 |
+| `claude/integrace-16-10` | (HEAD) | v16.12.1 | = test; `main` je předkem (16. 12. sloučen main 029d7df) |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.

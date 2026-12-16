@@ -145,7 +145,8 @@ const vCeniku = await p.evaluate(() => {
     montaz: /ATYP: montáž navíc/.test(html),
     projekce: /ATYP: projekce navíc/.test(html),
     zamecnik: /ATYP: zámečník atyp/.test(html),
-    rezervy: /ATYP: rezerva základ/.test(html) && /ATYP: rezerva příplatky/.test(html),
+    /* #899 UIX1: jedna sazba „ATYP: rezerva (základ i příplatky)“. */
+    rezervy: /ATYP: rezerva \(základ i příplatky\)/.test(html) && !/ATYP: rezerva příplatky/.test(html),
     vychozi: /Výchozí: montáž – základ/.test(html) && /Výchozí: projekce – základ/.test(html)
       && /Výchozí: oplechování ostatní – materiál/.test(html)
       && /Výchozí: oplechování ostatní – práce/.test(html),
@@ -186,8 +187,9 @@ const predvypln = await p.evaluate(() => {
   return { rezZ: Z.rezervaZakladPct, rezP: Z.rezervaPriplatkyPct, zam: Z.zamecnikAtypKc,
            mont: Z.montazAtypHod, proj: Z.projekceAtypHod };
 });
-zkus('zaškrtnutí ATYP vezme rezervy z ceníku',
-  predvypln.rezZ === 0.40 && predvypln.rezP === 0.25, JSON.stringify(predvypln));
+/* #899 UIX1: obě rezervy z jedné sazby (C.atypRezervaPriplatkyPct 0,25 se nečte). */
+zkus('zaškrtnutí ATYP vezme rezervy z ceníku (jedna sazba pro obě)',
+  predvypln.rezZ === 0.40 && predvypln.rezP === 0.40, JSON.stringify(predvypln));
 zkus('a částku za zámečníka taky', predvypln.zam === 70000, predvypln.zam);
 zkus('a hodiny navíc podle ceníkových podílů',
   predvypln.mont >= 12 && predvypln.proj === 5, JSON.stringify(predvypln));

@@ -174,7 +174,9 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 function cenikRows(def, zahrSloupec) {
   const dleMapa = (def === CENIK_DEF && cenikDleNabidkySloupec()) ? cenikDleNabidkyMapaRelace() : {};
   return def.map(([grp, items]) => {
-    const body = items.map(([path, l, u, note, typ]) => {
+    /* #899 UIX1: skryté řádky (CENIK_SKRYTE_RADKY v cenik.js) jen nekreslit. */
+    const skryte = (typeof CENIK_SKRYTE_RADKY !== 'undefined') ? CENIK_SKRYTE_RADKY : [];
+    const body = items.filter(it => skryte.indexOf(it[0]) < 0).map(([path, l, u, note, typ]) => {
       const val = get(path);
       /* JE TO POLOŽKA, KTERÁ V TUZEMSKU NENÍ? (P4, nález N6, 21. 9. 2026.)
        * Počítá se dřív než editor ceny, protože u takové položky se tuzemské
