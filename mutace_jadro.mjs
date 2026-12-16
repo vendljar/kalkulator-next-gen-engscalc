@@ -1815,7 +1815,7 @@ const MUTACE = [
     nahrad: 'const SOD_ZNACKA_RE = /^$/;',
     proc: 'kontrola by hlásila značky bloků jako chybějící údaje', sady: ['test_sod_tecky.js'] },
   { nazev: 'C3: SoD projekce bez teček [C3]', soubor: 'sod.js',
-    hledej: '  const nevyplnene = sodNevyplnene(d.placeholders, sablona, d.odstavcePryc);   // C3 #584: tečky',
+    hledej: '  const nevyplnene = sodNevyplnene(d.placeholders, sablona, (d.odstavcePryc || []).concat(sodProjSymbolyBloku(d.blokyPryc)));   // C3 #584: tečky',
     nahrad: '  const nevyplnene = null;',
     proc: 'smlouva o dílo PROJ by dál nesla {{…}}', sady: ['test_sod_tecky.js'] },
   { nazev: 'C3: plná moc bez teček [C3]', soubor: 'sod.js',
