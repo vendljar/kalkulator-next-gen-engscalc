@@ -11635,6 +11635,25 @@
       "detail": "10.0.0 přidává podmíněný zápis, Node ≥ 14.16 a závislosti @netlify/dev-utils, @netlify/runtime-utils; řada 11.x chce Node ≥ 22.12 (netlify.toml 22.23.2 vyhovuje). Dávka: povýšení + package-lock, přepis zápisu počítadel (pokusyNeuspechKlic, pokusyZacatek) a rejstříku na onlyIfMatch s opakováním, náhrada úložiště v testech s etagem, ověření nad skutečnými Blobs na testu, revize poradcem (bezpečnost, úložiště všech dat).",
       "kde": "package.json, package-lock.json, netlify/lib/sdilene.mjs",
       "cekaNa": "J. V.: kdy zařadit (odloženo 16. 12. 2026)"
+    },
+    {
+      "id": "913",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "PRIH1 — po přihlášení jiného účtu zůstane v okně stav předchozího uživatele (záložka, otevřená zakázka, kroky Zpět, záloha)",
+      "proc": "Hlášení z provozu 16. 12. 2026 (snímek J. V.): po odhlášení nebo vypršení relace a přihlášení jiného účtu se otevřela poslední záložka a zakázka předchozího uživatele.",
+      "detail": "Odhlášení a vypršení relace shodí jen účet, ceník a zobrazení podle role; otevřená zakázka, poslední záložka, kroky Zpět a záloha rozpracované práce zůstanou, F5 otevře zapamatovanou zakázku. Server role hlídá u každého požadavku, únik je jen v okně: data načtená vyšší rolí (např. kalkulace TEST, přehled schvalování), neuložená práce, Ctrl+Z. Oprava: jiný účet = Kalkulace OCK s prázdnou zakázkou, bez kroků Zpět, cizí záloha smazána, přehledy znovu; odhlášení čistí okno hned, vlastní záloha zůstane; tentýž účet po vypršení pokračuje.",
+      "kde": "větev claude/project-thread-rk3qeo (cb29013); test v prohlížeči 22 kontrol (bez opravy 14 FAIL), uzlová sada 25, 18 mutací",
+      "cekaNa": "dávka: kolo dávky běží, pak karta J. V. ke sloučení do integrace a test",
+      "kolo": 82,
+      "alias": [
+        "PRIH1"
+      ]
     }
   ],
   "meta": {
