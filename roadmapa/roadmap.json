@@ -11452,6 +11452,24 @@
       "testy": "src/test_901_uix3_texty.js (20; nad #900 19 FAIL), test_pp_pripominky.js, overit_pd_nanecisto.mjs, overit_prodano_zamek.mjs",
       "verze": "v16.12.2",
       "pozn": "U CN OCK i PROJ zůstává jen varování, když otevřená varianta není řídící. Hlášení o zámku krycího listu zůstává (volba J. V. na kartě 16. 12.). Návrh a přehled rozdílů OCK × PROJ: projektové soubory k900/NAVRH_901_*. Větev claude/project-thread-yvssir. v16.12.2 v integraci a test; do main s ostatními."
+    },
+    {
+      "id": "904",
+      "alias": [
+        "PRI16"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "Příručky obchodníka a správce (a provozní dokumentace) aktualizované z v3.12.6 na v16.12.2",
+      "proc": "Bod 4 návrhu v kokpitu, J. V. schválil 16. 12. 2026: příručky popisovaly stav v3.12.6; po #900/#901 jsou vysvětlení jen v příručce, ne na obrazovce.",
+      "kde": "manual/obsah.json, manual/admin/obsah.json, manual/kompletni/provoz.json",
+      "testy": "src/test_manual_fakta.js 14/0, test_prirucka_admin.js 101/0, test_prirucka_postupy.js 22/0, test_dokumentace_kompletni.js 95/0, overit_prirucka_admin.mjs 51/0, overit_manual.mjs 56/1 (krok bez snímku 6 > 3 — stav i před úpravou)",
+      "verze": "v16.12.2",
+      "pozn": "Jen dokumentace, verze aplikace se nezvyšuje. Obchodník: úvod (vysvětlení jen v příručce), okno Načíst zakázku (#887), OP30 hned po tisku (#890), kontakt volný po tisku (#896), REZERVA (#899), výpis V ZÁKLADNÍ CENĚ (#887), specifikace — nevyplněno, řádek do kterékoli sekce, křížek (#886/#888/#889), fotka Ctrl+V (#900), objednávka PROJ (#897, popis z #901 přesunut do příručky), plán plateb a CN PROJ (#901), Pipedrive: OPR × OVP (#895), kontakty zákazníka dealu (#885), další zákazník (#849). Správce: tlačítko a panel Úkoly (#894), sazba ATYP rezerva (#899), práva zápisu kontaktů, Actions (hodiny, matrix 8/2), test-draft se nepoužívá. Vysvětlivka snímku smluvních podmínek přesunuta (text na obrazovce zrušen #900). Sestaveno lokálně ze snímků se zkušebním ceníkem (testovací prostředí v paměti, nic se nečetlo ani nezapisovalo na web); kompletní dokumentace 218 stran. Větev claude/project-thread-bb5f8f."
     }
   ],
   "meta": {
