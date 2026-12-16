@@ -24,6 +24,10 @@
  * neslučuje duplicity, nic nemaže, nespouští se samo (jen tlačítkem po
  * náhledu), ze webhooku ne. E-maily, telefony a jména osob nejdou do stavu
  * zakázky ani do protokolu — jen role a id záznamů Pipedrive.
+ * VÝJIMKA #885 (režim „ridici“, lib/pd_kontakty_ridici.mjs): u zákazníka DEALU
+ * se osoby zakládají pod organizací dealu a deal se mění jen takto — účastníci,
+ * hlavní osoba (jen zaškrtnutím, jen s e-mailem i telefonem) a pole kontaktů
+ * (prázdné doplní, vyplněné jen zaškrtnutím). Vypínač „Víc zákazníků“ nepotřebuje.
  * Zbytkové riziko jako B226: souběh dvou instancí a zpožděný index hledání
  * mohou osobu / organizaci založit dvakrát; id založených se pamatují
  * a opakování je nejdřív ověří (GET), aby nevznikla druhá.
@@ -39,6 +43,7 @@ import { najdiPodleIco, udajeNove, pdOrgVitezNorm } from './pd_org_vitez.mjs';
 import { PD_ODESLANI_TYPY, pdOdeslaniStrany } from './pd_odeslani.mjs';
 import { pdEmailNorm } from './pd_dohledani.mjs';
 import { pdNeprenesKontext, pdNeprenesUdalost, pdNeprenesZrcadla } from './pd_neprenes.mjs';   // #857 PN1
+import { pdKoOrganizace, pdKoDoplnPlan, pdKoOtiskCast, pdKoVolby, pdKoZapisDeal, PD_KO_VETY, PD_KO_DUVODY } from './pd_kontakty_ridici.mjs';   // #885
 
 export const PD_ZAK_POLE = 'pdZakaznici';
 /* Osoby krycího listu zákazníka (rozhodnutí J. V. 1. 12.: „všechny 4 osoby KL
@@ -137,8 +142,10 @@ export function pdZakaznikOsobaPosud(items, email, org) {
   const it = hit[0];
   const o = idCislo(it.organization) || idCislo(it.org_id);
   const text = txt(it.name, 120) + (it.organization && it.organization.name ? ' (' + txt(it.organization.name, 120) + ')' : '');
-  if (!o) return { stav: org ? 'bez-org' : 'nalezena', id: idCislo(it), text };
-  return { stav: org && o === org ? 'nalezena' : 'jina-org', id: idCislo(it), text };
+  /* #885: telefon v Pipedrive (hlavní osoba dealu jen s e-mailem i telefonem). */
+  const telPd = (Array.isArray(it.phones) ? it.phones : []).some((p) => !!(obj(p) ? p.value : p));
+  if (!o) return { stav: org ? 'bez-org' : 'nalezena', id: idCislo(it), text, telPd };
+  return { stav: org && o === org ? 'nalezena' : 'jina-org', id: idCislo(it), text, telPd };
 }
 
 /* Tělo POST /api/v2/persons (B288): jméno, e-mail, telefon, organizace, vlastník. */
@@ -152,7 +159,8 @@ export function pdZakaznikOsobaTelo(o, org, vlastnik) {
 
 /* Otisk náhledu: plán zakládání (deal, zákazník, organizace, osoby i s údaji). */
 export function pdZakaznikOtisk(deal, zakId, plan) {
-  const t = JSON.stringify({ d: String(deal), z: String(zakId), o: plan.org, p: plan.osoby.map((o) => [o.role, o.stav, o.id || 0, o.jmeno, o.email, o.tel]) });
+  const t = JSON.stringify({ d: String(deal), z: String(zakId), o: plan.org, p: plan.osoby.map((o) => [o.role, o.stav, o.id || 0, o.jmeno, o.email, o.tel]),
+    ...(plan.ridici ? { r: pdKoOtiskCast(plan) } : {}) });
   return createHash('sha256').update(t).digest('hex').slice(0, 32);
 }
 
@@ -161,7 +169,7 @@ export function pdZakaznikOtisk(deal, zakId, plan) {
  *   org: { id, zdroj: 'nalezena'|'zalozena'|'deal'|'' }, osoby: { <role>: { id, stav } },
  *   duvod? } } — jen id a stavy, žádné e-maily, telefony ani jména osob. */
 const STAVY = ['zapsano', 'castecne', 'chyba'];
-const OSOBA_STAVY = ['zalozena', 'nalezena', 'jina-org', 'bez-org', 'vice', 'chyba', 'bez'];
+const OSOBA_STAVY = ['zalozena', 'nalezena', 'jina-org', 'bez-org', 'vice', 'chyba', 'bez', 'existujici', 'mozna', 'vice-jmeno'];
 const ORG_ZDROJE = ['nalezena', 'zalozena', 'deal', ''];
 export function pdZakaznikZaznamNorm(x) {
   if (!obj(x) || !STAVY.includes(x.stav)) return null;
@@ -178,8 +186,15 @@ export function pdZakaznikZaznamNorm(x) {
   }
   const duvod = txt(x.duvod, 400);
   if (duvod) o.duvod = duvod;
+  /* #885 řídící: role nové hlavní osoby, přepsaná / doplněná pole kontaktů, počet přidaných účastníků. */
+  if (ROLE.includes(x.hlavni)) o.hlavni = x.hlavni;
+  const pole = Array.isArray(x.pole) ? [...new Set(x.pole.filter((k) => PD_ZAK_POLE_KONTAKTU.includes(k)))] : [];
+  if (pole.length) o.pole = pole;
+  if (Number.isInteger(x.ucastnici) && x.ucastnici > 0 && x.ucastnici <= 100) o.ucastnici = x.ucastnici;
+  if (x.rezim === 'ridici') o.rezim = 'ridici';
   return o;
 }
+const PD_ZAK_POLE_KONTAKTU = ['kontaktSmluvni', 'kontaktObchodni', 'kontaktTechnicky'];
 export function pdZakaznikNorm(x) {
   if (!obj(x)) return null;
   const o = {};
@@ -211,23 +226,38 @@ function odeslanaZakaznikovi(zak, zid) {
   }
   return nej;
 }
-export function pdZakaznikCil(zak, zakId, G = globalThis) {
+/* #885: varianta, z jejíhož krycího listu se berou osoby zákazníka dealu —
+ * zvolená v prohlížeči (otevřená), jinak aktivní, jinak první. */
+function variantaRidici(zak, varId) {
+  const vs = Array.isArray(zak.varianty) ? zak.varianty.filter(obj) : [];
+  return vs.find((x) => varId && x.id === varId) || vs.find((x) => x.id === zak.aktivni) || vs[0] || null;
+}
+/* `volby` = { vice: vypínač Víc zákazníků (výchozí zapnuto), varianta: id varianty pro řídícího (#885) }. */
+export function pdZakaznikCil(zak, zakId, G = globalThis, volby = {}) {
   const ne = (chyba, status = 409) => ({ chyba, status });
-  if (!obj(zak) || !obj(zak.vzRidici) || !Array.isArray(zak.dalsiZakaznici) || !zak.dalsiZakaznici.length) return ne(PD_ZAK_VETY.jeden);
-  const z = typeof G.vzZakaznik === 'function' ? G.vzZakaznik(zak, zakId) : null;
+  const vice = volby.vice !== false && obj(zak) && obj(zak.vzRidici) && Array.isArray(zak.dalsiZakaznici) && zak.dalsiZakaznici.length > 0;
+  const z = obj(zak) && typeof G.vzZakaznik === 'function' ? G.vzZakaznik(zak, zakId) : null;
+  /* #885 KO885: zákazník DEALU (řídící; u zakázky s jedním zákazníkem jediný) —
+   * osoby krycího listu pod organizací dealu, účastníci, hlavní osoba, pole kontaktů. */
+  const ridici = (extra = {}) => {
+    const v = variantaRidici(zak, volby.varianta);
+    return v ? Object.assign({ rezim: 'ridici', z, v }, extra) : ne('Zakázka nemá variantu.', 404);
+  };
+  if (!vice) return z && z.ridici ? ridici() : ne(PD_ZAK_VETY.neniZakaznik, 404);
   if (!z) return ne(PD_ZAK_VETY.neniZakaznik, 404);
   if (!z.ridici) {
     const v = odeslanaZakaznikovi(zak, z.id);
     return v ? { rezim: 'odeslani', z, v } : ne(PD_ZAK_VETY.neodeslano);
   }
-  /* Řídící = jen vítěz po prodeji jinému zákazníkovi (záchrana, rozhodnutí 1. 12.). */
+  /* Řídící po prodeji jinému zákazníkovi = záchrana pro vítěze (rozhodnutí 1. 12.);
+   * jinak režim řídícího (#885) — organizaci dealu hlídá i shoda IČO. */
   const p = typeof G.prodStav === 'function' ? G.prodStav(zak) : null;
-  if (!p || !obj(p.prodano)) return ne(PD_ZAK_VETY.ridici);
+  if (!p || !obj(p.prodano)) return ridici();
   const deal = typeof G.ctrlPdDealIdNorm === 'function' ? (G.ctrlPdDealIdNorm(zak.pdDealId) || '') : '';
   const ov = pdOrgVitezNorm(zak.pdOrgVitez);
-  if (!ov || ov.deal !== deal || !ov.org) return ne(ov && ov.stav === 'shoda' ? PD_ZAK_VETY.ridici : PD_ZAK_VETY.orgNeniVitez);
-  if (ov.stav === 'shoda' && z.id === PD_ZAK_PUVODNI) return ne(PD_ZAK_VETY.ridici);
-  if (ov.stav !== 'zapsano' && ov.stav !== 'shoda') return ne(PD_ZAK_VETY.orgNeniVitez);
+  if (!ov || ov.deal !== deal) return ridici();
+  if (ov.stav === 'shoda' && z.id === PD_ZAK_PUVODNI) return ridici();
+  if (!ov.org || (ov.stav !== 'zapsano' && ov.stav !== 'shoda')) return ne(PD_ZAK_VETY.orgNeniVitez);
   return { rezim: 'prodej', z, v: p.v, org: ov.org };
 }
 
@@ -247,6 +277,11 @@ export function pdZakaznikKdoSmi(zak, cil, relace) {
 /* Osoby z krycího listu zákazníka: tiskový pohled zákazníka (jeho hlavička,
  * zástupci a ruční hodnoty KL) nad odeslanou / prodanou variantou. */
 export function pdZakaznikPodklad(zak, cil, G, jekly) {
+  if (cil.rezim === 'ridici') {   // #885: krycí list zakázky (řídící) nad zvolenou variantou
+    const pod = pdOdeslaniStrany(zak, cil.v, G, jekly);
+    if (pod.chyba) return { chyba: pod.chyba };
+    return { osoby: pdZakaznikOsobyKl(pod.strany), hlavicka: cil.z.hlavicka || {} };
+  }
   const pohled = typeof G.vzTiskPohled === 'function' ? G.vzTiskPohled(zak, cil.z.id, cil.v.id) : null;
   const vp = pohled && typeof G.vzTiskVarianta === 'function' ? G.vzTiskVarianta(pohled, cil.v.id) : null;
   if (!pohled || !vp) return { chyba: 'Údaje zákazníka pro Pipedrive nejde složit.' };
@@ -266,9 +301,14 @@ function volani(termin) {
 /* Plán: organizace a osoby (jen čtení Pipedrive). `minule` = uložený záznam
  * zákazníka (id založených minule se ověří přímo — zpožděný index hledání).
  * → { org: { stav, id, nazev, ico, duvod }, osoby: [...], zastaveno }. */
-async function planuj({ cil, pod, mapaOrg, dealData, zavolej, minule }) {
+async function planuj({ cil, pod, mapaOrg, mapaDeal, dealData, zavolej, minule }) {
   const plan = { org: { stav: '', id: 0, nazev: '', ico: '', duvod: '' }, osoby: [], zastaveno: '' };
-  if (cil.rezim === 'prodej') {
+  if (cil.rezim === 'ridici') {
+    const ico = aresIcoNorm(pod.hlavicka.ico);
+    const o = await pdKoOrganizace({ dealData, ico: ico && aresIcoPlatne(ico) ? ico : '', mapaOrg, zavolej });
+    if (o.zastaveno) { plan.zastaveno = o.zastaveno; return plan; }
+    plan.org = o;
+  } else if (cil.rezim === 'prodej') {
     plan.org = { stav: 'deal', id: cil.org, nazev: '', ico: '', duvod: 'organizace dealu (vítěz) — nezakládá se' };
   } else {
     const ico = aresIcoNorm(pod.hlavicka.ico);
@@ -300,12 +340,13 @@ async function planuj({ cil, pod, mapaOrg, dealData, zavolej, minule }) {
         if (p && p.active_flag !== false) items = [Object.assign({}, p, { emails: (p.emails || []).map((e) => (obj(e) ? e.value : e)),
           organization: idCislo(p.org_id) ? { id: idCislo(p.org_id), name: '' } : null })];
       }
+      if (items.length) items[0].phones = (items[0].phones || []).map((e) => (obj(e) ? e.value : e));
       if (!items.length || !items.some((it) => (it.emails || []).some((e) => pdEmailNorm(e) === o.email))) {
         const data = await zavolej('/api/v2/persons/search', { dotaz: { term: o.email, fields: 'email', exact_match: 'true', limit: 10 } });
         items = (data && Array.isArray(data.items) ? data.items : []).map((x) => (x && x.item) || null).filter(Boolean);
       }
       const pos = pdZakaznikOsobaPosud(items, o.email, org);
-      r.stav = pos.stav; r.id = pos.id || 0; r.text = pos.text || '';
+      r.stav = pos.stav; r.id = pos.id || 0; r.text = pos.text || ''; r.telPd = !!pos.telPd;
       r.duvod = { zalozi: PD_ZAK_OSOBA_DUVODY.zalozi, nalezena: PD_ZAK_OSOBA_DUVODY.nalezena, 'jina-org': PD_ZAK_OSOBA_DUVODY.jinaOrg,
         'bez-org': PD_ZAK_OSOBA_DUVODY.bezOrg, vice: PD_ZAK_OSOBA_DUVODY.vice }[pos.stav];
       /* Bez organizace zákazníka (bez IČO) je shoda e-mailem prostě nalezená osoba. */
@@ -317,15 +358,24 @@ async function planuj({ cil, pod, mapaOrg, dealData, zavolej, minule }) {
     }
     plan.osoby.push(r);
   }
+  if (cil.rezim === 'ridici') await pdKoDoplnPlan(plan, { dealData, mapaDeal, zavolej, minule });
   return plan;
 }
 
 /* Řádky pro prohlížeč (bez interních klíčů). */
 function radkyOsob(plan) {
   return plan.osoby.map((o) => ({ role: o.role, nazev: o.nazev, jmeno: o.jmeno, email: o.email, tel: o.tel, stav: o.stav,
-    id: o.id || null, text: o.text || '', duvod: o.duvod || '' }));
+    id: o.id || null, text: o.text || '', duvod: o.duvod || '',
+    ...(plan.ridici ? { ucastnik: o.ucastnik || '', pole: o.pole || null, hlavni: o.hlavni == null ? PD_KO_DUVODY.hlavniBez : o.hlavni,
+      kandidat: o.kandidat || null } : {}) }));
 }
-export const pdZakaznikNicKZalozeni = (plan) => plan.org.stav !== 'zalozi' && !plan.osoby.some((o) => o.stav === 'zalozi');
+/* #885: u řídícího je co dělat i bez zakládání — účastník, prázdné pole kontaktu,
+ * volba u „možná už je“. Výměna hlavní osoby a přepis pole jsou jen volitelné
+ * (`pdZakaznikVolitelne`) — samy náhled po odeslání nenabízejí. */
+export const pdZakaznikNicKZalozeni = (plan) => (plan.ridici
+  ? !plan.osoby.some((o) => ['zalozi', 'mozna'].includes(o.stav) || o.ucastnik === 'pridat' || (o.pole && o.pole.stav === 'doplni'))
+  : plan.org.stav !== 'zalozi' && !plan.osoby.some((o) => o.stav === 'zalozi'));
+export const pdZakaznikVolitelne = (plan) => !!plan.ridici && plan.osoby.some((o) => o.hlavni === '' || (o.pole && o.pole.stav === 'jine'));
 
 /* Záznam stavu do zakázky: výhradní úsek, druhé čtení, protokol (bez osobních údajů), rejstřík, PN. */
 async function zapisStav(ctx, zakId, zaznam, veta, pnUdalost) {
@@ -355,6 +405,7 @@ async function zapisStav(ctx, zakId, zaznam, veta, pnUdalost) {
 }
 
 const ROLE_TEXT = Object.fromEntries(PD_ZAK_ROLE.map((r) => [r.role, r.nazev.toLowerCase()]));
+const PD_KO_POLE_TEXT = { kontaktSmluvni: 'kontakt smluvní', kontaktObchodni: 'kontakt obchodní', kontaktTechnicky: 'kontakt technický' };
 
 /* Hlavní akce. ctx = { soubor, zakaznik, akce, otisk, relace, matice, s, ULO, vyhradne, G, JEKLY,
  * poleMapa, req?, aresFetch?, nastaveno }. Vrací { status, telo }. */
@@ -364,7 +415,7 @@ export async function pdZakaznikAkce(ctx) {
   const odpoved = (status, telo) => ({ status, telo });
   const ulozena = await s.cti('z/' + soubor);
   if (!ulozena || typeof ulozena !== 'object') return odpoved(404, { ok: false, chyba: 'Zakázka nenalezena.' });
-  const cil = pdZakaznikCil(ulozena, ctx.zakaznik, G);
+  const cil = pdZakaznikCil(ulozena, ctx.zakaznik, G, { vice: ctx.vice !== false, varianta: ctx.varianta || '' });
   if (cil.chyba) return odpoved(cil.status, { ok: false, chyba: cil.chyba });
   if (!pdZakaznikKdoSmi(ulozena, cil, relace)) return odpoved(403, { ok: false, chyba: PD_ZAK_VETY.kdo });
   if (!pdPoznamkaSmi(relace, ctx.matice, G)) return odpoved(403, { ok: false, chyba: PD_ZAK_VETY.bezPrava });
@@ -385,9 +436,11 @@ export async function pdZakaznikAkce(ctx) {
   const zavolej = volani(termin);
 
   const prace = async () => {
-    let plan, dealData, mapaOrg;
+    let plan, dealData, mapaOrg, mapaDeal;
     try {
-      mapaOrg = ((await ctx.poleMapa()) || {}).mapaOrganizace || {};
+      const pm = (await ctx.poleMapa()) || {};
+      mapaOrg = pm.mapaOrganizace || {};
+      mapaDeal = pm.mapa || {};
       const ov = await pdDealPatriZakazce(ulozena, deal, { zavolej, poleMapa: ctx.poleMapa, odkaz: ctx.req ? pdWebhookOdkaz(soubor, ctx.req) : '' }, G);
       if (!ov.ok) return odpoved(409, { ok: false, kod: 'neovereno', chyba: ov.duvod });
       dealData = ov.deal || await zavolej('/api/v2/deals/' + Number(deal));
@@ -406,7 +459,7 @@ export async function pdZakaznikAkce(ctx) {
         const m = (pdZakaznikNorm(znovu && znovu[PD_ZAK_POLE]) || {})[cil.z.id];
         minuleTed = m && m.deal === deal ? m : null;
       }
-      plan = await planuj({ cil, pod, mapaOrg, dealData, zavolej, minule: minuleTed });
+      plan = await planuj({ cil, pod, mapaOrg, mapaDeal, dealData, zavolej, minule: minuleTed });
     } catch (e) {
       if (!(e instanceof PdChyba)) throw e;
       return odpoved(e.stav === 504 ? 504 : e.stav === 404 ? 404 : 502, { ok: false, chyba: 'Pipedrive: ' + e.message });
@@ -416,16 +469,26 @@ export async function pdZakaznikAkce(ctx) {
     if (!zapis) {
       return odpoved(200, { ok: true, zakaznik: zakaznikInfo, deal: { id: dealData.id, nazev: String(dealData.title || '') },
         organizace: plan.org, osoby: radkyOsob(plan), zastaveno: plan.zastaveno, nicKZalozeni: pdZakaznikNicKZalozeni(plan),
-        otisk, zapisPovolen: pdZapisPovolen(), stav: minuleDeal || null });
+        ...(plan.ridici ? { volitelne: pdZakaznikVolitelne(plan) } : {}),
+        otisk, zapisPovolen: pdZapisPovolen(), stav: minuleDeal || null,
+        ...(plan.ridici ? { ridici: { vyhrany: plan.ridici.vyhrany, hlavniDnes: plan.ridici.hlavniDnes || null, hlavniText: plan.ridici.hlavniText || '',
+          varianta: cil.v.id, poznamka: plan.ridici.vyhrany ? PD_KO_VETY.vyhrany : '' } } : {}) });
     }
     if (plan.zastaveno) return odpoved(409, { ok: false, kod: 'zastaveno', chyba: plan.zastaveno });
     if (ctx.otisk !== otisk) return odpoved(409, { ok: false, kod: 'zmeneno', chyba: PD_ZAK_VETY.zmeneno });
+    /* #885: volby obchodníka (hlavní osoba, přepis polí, „možná už je“) proti plánu. */
+    const volby = plan.ridici ? pdKoVolby(plan, ctx.volby) : { mozna: {}, prepsat: new Set(), hlavni: '' };
+    if (volby.chyba) return odpoved(409, { ok: false, kod: 'volby', chyba: volby.chyba });
+    const zakladat = (o) => o.stav === 'zalozi' || (o.stav === 'mozna' && volby.mozna[o.role] === 'nova');
 
     /* ---------- ZÁPIS: organizace, pak osoby ---------- */
     const vlastnik = Number(dealData.owner_id || dealData.user_id) || 0;
     const zaznam = { deal, stav: 'zapsano', org: { id: plan.org.id || 0, zdroj: plan.org.stav === 'deal' ? 'deal' : plan.org.stav === 'nalezena' ? 'nalezena' : '' }, osoby: {} };
-    for (const o of plan.osoby) zaznam.osoby[o.role] = { id: o.id || 0, stav: o.stav === 'zalozi' ? 'bez' : o.stav };
+    for (const o of plan.osoby) zaznam.osoby[o.role] = o.stav === 'mozna' && volby.mozna[o.role] === 'existujici'
+      ? { id: o.kandidat.id, stav: 'existujici' } : { id: o.stav === 'mozna' ? 0 : (o.id || 0), stav: zakladat(o) ? 'bez' : o.stav };
+    if (plan.ridici) zaznam.rezim = 'ridici';
     const zalozeno = [];
+    const hotovo = { ucastnici: [], hlavni: 0, pole: [] };
     let chyba = '', chybaObecna = '';
     const vlastni = (zprava, stav) => Object.assign(new PdChyba(zprava, stav), { vlastni: true });
     try {
@@ -443,11 +506,19 @@ export async function pdZakaznikAkce(ctx) {
         zalozeno.push('organizace „' + txt(o.name || u.nazev, 200) + '“');
       }
       for (const o of plan.osoby) {
-        if (o.stav !== 'zalozi') continue;
+        if (!zakladat(o)) continue;
         const p = await zavolej('/api/v2/persons', { metoda: 'POST', telo: pdZakaznikOsobaTelo(o, zaznam.org.id, vlastnik) });
         if (!p || !(Number(p.id) > 0)) throw vlastni('Pipedrive nevrátil id nové osoby.', 502);
         zaznam.osoby[o.role] = { id: Number(p.id), stav: 'zalozena' };
         zalozeno.push('osoba ' + ROLE_TEXT[o.role]);
+      }
+      if (plan.ridici) {   // #885: účastníci, hlavní osoba, pole kontaktů
+        const ids = {};
+        for (const o of plan.osoby) {
+          const z = zaznam.osoby[o.role];
+          ids[o.role] = z && ['zalozena', 'nalezena', 'jina-org', 'bez-org', 'existujici'].includes(z.stav) ? z.id : 0;
+        }
+        await pdKoZapisDeal({ plan, volby, ids, dealId: Number(deal), mapaDeal, zavolej, hotovo });
       }
     } catch (e) {
       if (!(e instanceof PdChyba)) throw e;
@@ -456,14 +527,21 @@ export async function pdZakaznikAkce(ctx) {
        * do odpovědi prohlížeči; do stavu, protokolu a PN jen obecná věta podle kódu. */
       chybaObecna = e.vlastni ? e.message : 'Pipedrive zápis odmítl' + (e.stav ? ' (kód ' + e.stav + ')' : '') + '.';
     }
-    const chybi = plan.osoby.filter((o) => o.stav === 'zalozi' && !(zaznam.osoby[o.role] && zaznam.osoby[o.role].stav === 'zalozena'));
+    const chybi = plan.osoby.filter((o) => zakladat(o) && !(zaznam.osoby[o.role] && zaznam.osoby[o.role].stav === 'zalozena'));
     for (const o of chybi) zaznam.osoby[o.role] = { id: 0, stav: 'chyba' };
+    if (plan.ridici) {
+      if (hotovo.ucastnici.length) { zaznam.ucastnici = hotovo.ucastnici.length; zalozeno.push('účastníci dealu: ' + hotovo.ucastnici.length); }
+      const hl = hotovo.hlavni ? plan.osoby.find((o) => (zaznam.osoby[o.role] || {}).id === hotovo.hlavni) : null;
+      if (hl) { zaznam.hlavni = hl.role; zalozeno.push('hlavní osoba dealu = ' + ROLE_TEXT[hl.role]); }
+      if (hotovo.pole.length) { zaznam.pole = hotovo.pole.slice(); zalozeno.push('pole dealu: ' + hotovo.pole.map((k) => PD_KO_POLE_TEXT[k] || k).join(', ')); }
+    }
     if (chyba) { zaznam.stav = zalozeno.length ? 'castecne' : 'chyba'; zaznam.duvod = chybaObecna; }
-    const varovani = plan.osoby.filter((o) => ['jina-org', 'bez-org', 'vice', 'chyba'].includes(o.stav))
+    const varovani = plan.osoby.filter((o) => ['jina-org', 'bez-org', 'vice', 'chyba', 'vice-jmeno'].includes(o.stav))
       .map((o) => o.nazev + ': ' + o.duvod);
     const kdoZak = 'dalšího zákazníka ' + (cil.z.pismeno || cil.z.id);
-    const veta = cil.rezim === 'prodej' ? 'V Pipedrive u organizace vítěze (deal ' + deal + ') ' : 'V Pipedrive pro ' + kdoZak + ' (deal ' + deal + ') ';
-    const text = veta + (zalozeno.length ? 'založeno: ' + zalozeno.join(', ') : 'nebylo co zakládat') + (chyba ? '; nepovedlo se: ' + chybaObecna : '') + '.';
+    const veta = cil.rezim === 'prodej' ? 'V Pipedrive u organizace vítěze (deal ' + deal + ') '
+      : cil.rezim === 'ridici' ? 'Kontakty zákazníka dealu v Pipedrive (deal ' + deal + ') ' : 'V Pipedrive pro ' + kdoZak + ' (deal ' + deal + ') ';
+    const text = veta + (zalozeno.length ? (cil.rezim === 'ridici' ? 'zapsáno: ' : 'založeno: ') + zalozeno.join(', ') : cil.rezim === 'ridici' ? 'nebylo co zapisovat' : 'nebylo co zakládat') + (chyba ? '; nepovedlo se: ' + chybaObecna : '') + '.';
     const pnU = chyba ? { zaloz: Object.assign({ druh: 'zakaznik', duvod: zalozeno.length ? 'castecne' : 'pipedrive', veta: chybaObecna }, pnZaklad) }
       : { uzavri: [{ druh: 'zakaznik', varianta: pnZaklad.varianta, zamekKdy: pnZaklad.zamekKdy }] };
     const ul = await zapisStav(ctx, cil.z.id, zaznam, text, pnU);

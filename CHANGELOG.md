@@ -8,6 +8,24 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v9.12.13 — #885 KO885 — změněnou kontaktní osobu zákazníka dealu přidat do Pipedrive (náhled a potvrzení), větev claude/project-thread-799eq0
+
+Rozhodnutí J. V. 9. 12. 2026 na kartách (účastník dealu + volitelně hlavní osoba zaškrtnutím; potvrzuje autor,
+odesílatel, vedoucí obchodu a admin jako #849). Cena ani text dokumentů se nemění. Kolo dávky nad testem: sady 635/1
+(jen statická pojistka `test_bz_pipedrive.mjs`, opraveno → 43/0), prohlížeč 111/0 (5 přeskočeno, chybí firemní
+podklad), mutace změněných souborů jádro 15/15 a server 57/57 (po doplnění testu vyhraného dealu; předtím 56/57), statické 16/16, porovnání proti testu SHODA 403/403;
+po dorovnání s v9.12.12 (#896, #894, #897, #900) sady 640/0 a prohlížeč 112/0 (nad v9.12.10), cílené sady, statické kontroly a porovnání znovu. Sloučeno do integrace a test (pokyn J. V. 9. 12.).
+- **Pipedrive — kontakty zákazníka dealu**: když obchodník v krycím listu (OCK i PROJ) změní kontaktní osobu nebo
+  zástupce zákazníka dealu (např. Schindler), karta „Kontakty zákazníka dealu v Pipedrive“ ukáže náhled a po
+  potvrzení chybějící osobu (podle e-mailu) založí pod organizací dealu a přidá ji jako účastníka dealu. Hlavní
+  osobu dealu vymění jen zaškrtnutím a jen za osobu s e-mailem i telefonem (automatizace „Povinný kontakt v5“);
+  původní hlavní osoba zůstane účastníkem. Pole Kontakt smluvní / obchodní / technický: prázdné doplní, vyplněné
+  jinou osobou přepíše jen zaškrtnutím. Proti duplicitám hledá i jméno u organizace dealu (jedna shoda = volba
+  „použít existující / založit novou“, víc shod = nic). Organizace se nezakládá ani nemění; u vyhraného dealu jen
+  osoby a účastníci, u prohraného nic. Karta se nabídne i po odeslání nabídky. Režim „ridici“ akce
+  `POST /api/pd/zakaznik` (mez B288 doplněk #885), simulátor účastníků v1. Testy `test_885_kontakty.mjs` (41)
+  a `test_885_kontakty_ui.js` (18), mutace [885] 13. Tvar `/api/v1/deals/{id}/participants` ověřen jen simulátorem.
+
 ## v9.12.12 — #900 UIX2 — informativní texty pryč z obrazovek, větev claude/project-thread-yvssir
 
 Zadání J. V. 9. 12. 2026 (8 snímků), návrh se snímky před/po a volba na kartě „Ano, i s PROJ“. Cena ani text dokumentů

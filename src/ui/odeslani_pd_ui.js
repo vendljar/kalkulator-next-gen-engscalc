@@ -217,6 +217,8 @@ async function odeslPdZapis() {
   ODESL_PD.zak = ZAK; ODESL_PD.varId = v.id;
   ODESL_PD.info = zpravy.join(' ');
   if (overitZa) odeslPdOverPlanuj(cil, overitZa, 0);
+  /* #885 KO885: po zapsaném odeslání zkontrolovat kontakty zákazníka dealu (karta se ukáže, jen je-li co dělat). */
+  if (!chyba && !odeslPdJinyZakaznik(v)) koPdNahled(true);
   /* PN2 #870 (návrh § 3): informační okno „Nabídka je vytištěná a platí. Do Pipedrive se nepřenesla.“
    * s důvodem a záznamem; změněný náhled (zmeneno) není selhání — jen se načte znovu. */
   if (chyba && !znovu && typeof pnUiOknoNeprenos === 'function') {
@@ -403,7 +405,10 @@ function odeslPdKarta() {
   const btnNezap = !(rec && rec.pole && rec.pole.stav === 'zapsano') && !nezap && !jiny
     ? ` <button class="mini" id="odeslPdNezapisovat" onclick="odeslPdNezapisovatUI()" ${ODESL_PD.nacita ? 'disabled' : ''}
       title="do dealu se nic nezapíše — zůstane jen stopa kdo a kdy; záznam „Pipedrive – nepřeneseno“ nevznikne">Nezapisovat do Pipedrive</button>` : '';
-  if (!d) return `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta"><span>${hlava}${fazeBlok}${info}${chybaBlok}</span><span class="sp"></span>${btnNahled}${souborBtn}${btnNezap}</div>`;
+  /* #885 KO885: po zápisu odeslání nabídnout kontakty zákazníka dealu (jen je-li co dělat). */
+  const koBlok = koPdHtml(true);
+  if (!d) return koBlok ? `<div class="zamek-odeslpd prod-karta" id="odeslPdKarta"><div class="zamek-lista" style="margin:0"><span>${hlava}${fazeBlok}${info}${chybaBlok}</span><span class="sp"></span>${btnNahled}${souborBtn}${btnNezap}</div>${koBlok}</div>`
+    : `<div class="zamek-lista zamek-odeslpd" id="odeslPdKarta"><span>${hlava}${fazeBlok}${info}${chybaBlok}</span><span class="sp"></span>${btnNahled}${souborBtn}${btnNezap}</div>`;
   const nelze = d.zastaveno ? 'Zápis se neprovede: ' + d.zastaveno : !d.zapisPovolen ? 'Zápis do Pipedrive je na serveru vypnutý (PIPEDRIVE_ZAPIS) — nic se neodešle.' : '';
   return `<div class="zamek-odeslpd prod-karta" id="odeslPdKarta">${hlava}${fazeBlok}
     <div class="note">Deal ${esc(d.deal.id)} „${esc(d.deal.nazev)}“ · ${esc((typeof PDN_REZIM !== 'undefined' && PDN_REZIM[d.rezim]) || d.rezim || '')}.
@@ -520,8 +525,187 @@ function zakPdHtml(x) {
     <div class="btns" style="margin:6px 0"><button class="primary" id="zakPdZalozit" onclick="zakPdZapis()" ${nelze || ZAK_PD.nacita ? 'disabled' : ''}>Potvrdit a založit v Pipedrive</button> ${btnNahled}</div>`;
 }
 
+/* ============================================================
+ * KONTAKTY ZÁKAZNÍKA DEALU DO PIPEDRIVE (#885 KO885, J. V. 9. 12. 2026, mez B288)
+ * Obchodník u zákazníka DEALU (např. Schindler) přepíše v krycím listu kontakt
+ * nebo zástupce → karta ukáže osoby krycího listu proti Pipedrive (je / chybí /
+ * je jinde / možná už je) a po POTVRZENÍ: chybějící osobu založí pod organizací
+ * dealu, přidá osoby jako účastníky dealu, volitelně (zaškrtnutím) vymění hlavní
+ * osobu dealu a přepíše vyplněné pole kontaktu. Nabízí se po zápisu odeslání
+ * nabídky (jen je-li co dělat) a kdykoli tlačítkem v krycím listu. Náhled
+ * i zápis skládá server (POST /api/pd/zakaznik, zákazník = řídící) z ULOŽENÉ
+ * zakázky; prohlížeč posílá jen id, variantu, otisk a volby.
+ * ============================================================ */
+const KO_PD = { klic: '', nacita: false, data: null, chyba: '', info: '', nabidka: false, volby: { hlavni: '', prepsat: {}, mozna: {} } };
+const KO_PD_STAV = { zalozi: 'chybí — založí se', nalezena: 'je u organizace dealu', 'jina-org': 'je u jiné organizace', 'bez-org': 'je bez organizace',
+  mozna: 'možná už v Pipedrive je', existujici: 'použita existující osoba', vice: 'víc shod e-mailu', 'vice-jmeno': 'víc osob stejného jména',
+  bez: 'nezakládá se', chyba: 'nelze ověřit' };
+const KO_PD_TRIDA = { zalozi: 'warn', mozna: 'warn', nalezena: 'pd', existujici: 'pd', 'jina-org': 'bad', 'bez-org': 'bad', vice: 'bad', 'vice-jmeno': 'bad', chyba: 'bad', bez: 'mut' };
+function koPdZid() { return (typeof vzRidiciId === 'function' && ZAK) ? String(vzRidiciId(ZAK) || 'z1') : 'z1'; }
+function koPdKlic() { return (typeof ONLINE_STAV !== 'undefined' && ONLINE_STAV.soubor ? ONLINE_STAV.soubor : '') + '|' + koPdZid(); }
+function koPdReset() {
+  if (KO_PD.klic !== koPdKlic()) Object.assign(KO_PD, { klic: koPdKlic(), nacita: false, data: null, chyba: '', info: '', nabidka: false,
+    volby: { hlavni: '', prepsat: {}, mozna: {} } });
+}
+/* Náhled. `nabidnout` = po zápisu odeslání: kartu ukázat, jen když je co dělat. */
+function koPdNahled(nabidnout) {
+  if (typeof ZAK === 'undefined' || !ZAK || !ZAK.pdDealId || KO_PD.nacita || !odeslPdMuze()) return Promise.resolve(false);
+  koPdReset();
+  const v = aktivniVarianta(ZAK);
+  KO_PD.nacita = true; KO_PD.chyba = ''; render();
+  return onlineApi('/api/pd/zakaznik', { soubor: ONLINE_STAV.soubor, zakaznik: koPdZid(), akce: 'nahled', varianta: v ? v.id : '' })
+    .then(d => {
+      KO_PD.data = d;
+      const mozna = {};
+      (d.osoby || []).forEach(o => { if (o.stav === 'mozna') mozna[o.role] = 'existujici'; });   // výchozí = existující osoba (nic nového)
+      KO_PD.volby = { hlavni: '', prepsat: {}, mozna };
+      KO_PD.nabidka = !nabidnout || !(d.nicKZalozeni || d.zastaveno || !d.zapisPovolen);
+      return true;
+    })
+    .catch(e => { KO_PD.data = null; if (!nabidnout) KO_PD.chyba = (e && e.message) || String(e); return false; })
+    .then(r => { KO_PD.nacita = false; render(); return r; });
+}
+async function koPdNahledUI() {
+  if (typeof pdVazbaPripraveno === 'function' && !await pdVazbaPripraveno()) return;
+  koPdReset(); KO_PD.info = '';
+  await koPdNahled(false);
+}
+/* Volby z karty: hlavní osoba (jedna), přepis pole, „možná už je“. */
+function koPdVolba(typ, role, hodnota) {
+  const v = KO_PD.volby;
+  if (typ === 'hlavni') v.hlavni = hodnota ? role : (v.hlavni === role ? '' : v.hlavni);
+  else if (typ === 'prepsat') { if (hodnota) v.prepsat[role] = true; else delete v.prepsat[role]; }
+  else if (typ === 'mozna' && (hodnota === 'existujici' || hodnota === 'nova')) {
+    v.mozna[role] = hodnota;
+    if (v.hlavni === role && !koPdHlavniSmi((KO_PD.data.osoby || []).find(o => o.role === role))) v.hlavni = '';
+  }
+  render();
+}
+/* Smí být osoba hlavní? Server rozhodl `hlavni` ('' = smí); u „možná už je“ podle volby. */
+function koPdHlavniSmi(o) {
+  if (!o) return false;
+  if (o.stav !== 'mozna') return o.hlavni === '';
+  const d = KO_PD.data || {};
+  if (d.ridici && d.ridici.vyhrany) return false;
+  if (KO_PD.volby.mozna[o.role] === 'nova') return !!o.tel;
+  return !!(o.kandidat && o.kandidat.maEmail && o.kandidat.maTel && !(d.ridici && o.kandidat.id === d.ridici.hlavniDnes));
+}
+function koPdPrepsatSmi(o) {
+  const st = o && o.pole ? o.pole.stav : '';
+  return st === 'jine' || (o && o.stav === 'mozna' && st === 'shoda-kandidat' && KO_PD.volby.mozna[o.role] === 'nova');
+}
+/* Co se zapíše (věty do potvrzení a pro stav tlačítka). */
+function koPdPlan(d) {
+  const v = KO_PD.volby, co = [];
+  (d.osoby || []).forEach(o => {
+    const nova = o.stav === 'zalozi' || (o.stav === 'mozna' && v.mozna[o.role] === 'nova');
+    if (nova) co.push('· založit osobu ' + o.jmeno + ' (' + o.nazev.toLowerCase() + ') pod organizací dealu');
+    if (o.ucastnik === 'pridat' && !['bez', 'vice', 'vice-jmeno', 'chyba'].includes(o.stav)) co.push('· přidat ' + (o.stav === 'mozna' && v.mozna[o.role] === 'existujici' ? o.kandidat.text : o.jmeno) + ' jako účastníka dealu');
+    if (o.pole && (o.pole.stav === 'doplni' || (v.prepsat[o.role] && koPdPrepsatSmi(o)))) co.push('· pole „' + o.pole.nazev + '“: ' + (o.pole.dnesText || '(prázdné)') + ' → ' + o.jmeno);
+  });
+  const hl = (d.osoby || []).find(o => o.role === v.hlavni);
+  if (hl && koPdHlavniSmi(hl)) co.push('· hlavní kontaktní osoba dealu: ' + ((d.ridici && d.ridici.hlavniText) || '(žádná)') + ' → ' + hl.jmeno
+    + (d.ridici && d.ridici.hlavniDnes ? ' (původní zůstane účastníkem dealu)' : ''));
+  return co;
+}
+function koPdTelo(d, akce) {
+  const v = KO_PD.volby;
+  const telo = { soubor: ONLINE_STAV.soubor, zakaznik: d.zakaznik.id, akce, varianta: (d.ridici && d.ridici.varianta) || '' };
+  if (akce === 'zapis') {
+    telo.otisk = d.otisk;
+    const hl = (d.osoby || []).find(o => o.role === v.hlavni);
+    telo.volby = { hlavni: hl && koPdHlavniSmi(hl) ? v.hlavni : '',
+      prepsat: (d.osoby || []).filter(o => v.prepsat[o.role] && koPdPrepsatSmi(o)).map(o => o.role), mozna: Object.assign({}, v.mozna) };
+  }
+  return telo;
+}
+async function koPdZapis() {
+  const d = KO_PD.data;
+  if (!d || !d.zakaznik || KO_PD.nacita || d.zastaveno || !d.zapisPovolen) return;
+  if (typeof nahledStop === 'function' && nahledStop('zápis kontaktů do Pipedrive')) return;
+  const co = koPdPlan(d);
+  if (!co.length) return;
+  if (!await potvrd('Zapsat kontakty zákazníka do Pipedrive (deal ' + d.deal.id + ')?\n\n' + co.join('\n')
+    + '\n\nExistující osoby se nemění ani nemažou.', { nadpis: 'Kontakty do Pipedrive', ano: 'Zapsat', ne: 'Zpět' })) return;
+  const telo = koPdTelo(d, 'zapis');
+  KO_PD.nacita = true; render();
+  let t = '', chyba = '', znovu = false;
+  try {
+    const o = await onlineApi('/api/pd/zakaznik', telo);
+    t = (o.zalozeno && o.zalozeno.length ? 'Zapsáno do Pipedrive: ' + o.zalozeno.join(', ') + '.' : 'Nebylo co zapisovat.')
+      + ((o.varovani || []).length ? ' ' + o.varovani.join(' ') : '');
+  } catch (e) { chyba = (e && e.message) || String(e); znovu = !!(e && e.data && ['zmeneno', 'volby'].includes(e.data.kod)); }
+  KO_PD.nacita = false; KO_PD.data = null;
+  try { if (typeof onlineOtevri === 'function') await onlineOtevri(ONLINE_STAV.soubor); } catch (e) { /* zůstane, jak je */ }
+  koPdReset();
+  KO_PD.info = t; KO_PD.chyba = chyba; KO_PD.nabidka = true;
+  render();
+  if (chyba && znovu) await koPdNahled(false);
+  else if (chyba) await hlaska('Zápis kontaktů do Pipedrive se nepovedl: ' + chyba + '\n\nZkusit to můžete znovu.');
+}
+function koPdStavText() {
+  const r = ZAK && ZAK.pdZakaznici && ZAK.pdZakaznici[koPdZid()];
+  if (!r || r.rezim !== 'ridici' || String(r.deal) !== String(ZAK.pdDealId || '')) return '';
+  const kdy = r.kdy ? ' ' + String(r.kdy).slice(0, 10).split('-').reverse().map(x => String(+x)).join('. ') : '';
+  return r.stav === 'zapsano' ? 'zapsáno' + kdy : r.stav === 'castecne' ? 'zčásti (zkuste znovu)' + kdy : 'NEPOVEDLO SE' + (r.duvod ? ' — ' + r.duvod : '');
+}
+function koPdTabulka(d) {
+  const v = KO_PD.volby;
+  const tr = (d.osoby || []).map(o => {
+    const r = escJs(o.role);
+    const kdoHtml = `<b>${esc(o.jmeno || '—')}</b><div class="note">${esc([o.email || 'bez e-mailu', o.tel].filter(Boolean).join(' · '))}${o.text && o.stav !== 'zalozi' ? ' → ' + esc(o.text) : ''}</div>`;
+    const co = [];
+    if (o.stav === 'mozna' && o.kandidat) co.push(`<div class="note">U organizace dealu je ${esc(o.kandidat.text)}.</div>
+      <label class="note"><input type="radio" name="koPdMozna_${esc(o.role)}" data-kopd-mozna="${esc(o.role)}" value="existujici" ${v.mozna[o.role] !== 'nova' ? 'checked' : ''}
+        onchange="koPdVolba('mozna', '${r}', 'existujici')"> použít existující osobu (beze změny)</label><br>
+      <label class="note"><input type="radio" name="koPdMozna_${esc(o.role)}" data-kopd-mozna="${esc(o.role)}" value="nova" ${v.mozna[o.role] === 'nova' ? 'checked' : ''}
+        onchange="koPdVolba('mozna', '${r}', 'nova')"> založit novou osobu s e-mailem z krycího listu</label>`);
+    else if (o.duvod) co.push(`<div class="note">${esc(o.duvod)}</div>`);
+    if (o.ucastnik === 'pridat' && !['bez', 'vice', 'vice-jmeno', 'chyba'].includes(o.stav)) co.push('<div class="note">přidá se jako účastník dealu</div>');
+    else if (o.ucastnik === 'uz') co.push('<div class="note">už je účastníkem dealu</div>');
+    else if (o.ucastnik === 'hlavni') co.push('<div class="note">je hlavní kontaktní osobou dealu</div>');
+    if (o.pole && o.pole.stav === 'doplni') co.push(`<div class="note">doplní se do prázdného pole „${esc(o.pole.nazev)}“</div>`);
+    if (koPdPrepsatSmi(o)) co.push(`<label class="note"><input type="checkbox" data-kopd-prepsat="${esc(o.role)}" ${v.prepsat[o.role] ? 'checked' : ''}
+      onchange="koPdVolba('prepsat', '${r}', this.checked)"> přepsat pole „${esc(o.pole.nazev)}“ (v dealu je ${esc(o.pole.dnesText || '—')})</label>`);
+    if (koPdHlavniSmi(o)) co.push(`<label class="note"><input type="checkbox" data-kopd-hlavni="${esc(o.role)}" ${v.hlavni === o.role ? 'checked' : ''}
+      onchange="koPdVolba('hlavni', '${r}', this.checked)"> nastavit jako hlavní kontaktní osobu dealu${d.ridici && d.ridici.hlavniText ? ' (dnes ' + esc(d.ridici.hlavniText) + ')' : ''}</label>`);
+    return `<tr data-kopd-stav="${esc(o.stav)}" data-kopd-role="${esc(o.role)}"><td class="note">${esc(o.nazev)}</td><td>${kdoHtml}</td>
+      <td><span class="pill ${KO_PD_TRIDA[o.stav] || 'mut'}">${esc(KO_PD_STAV[o.stav] || o.stav)}</span></td><td>${co.join('')}</td></tr>`;
+  }).join('');
+  return `<div style="overflow-x:auto"><table id="koPdTabulka" class="ceniktbl" style="font-size:11px"><thead><tr><th>Role v krycím listu</th><th>Osoba</th>
+    <th>V Pipedrive</th><th>Co se stane</th></tr></thead><tbody>${tr}</tbody></table></div>`;
+}
+/* Obsah karty. `poOdeslani` = blok v kartě odeslání (jen když je co nabídnout). */
+function koPdHtml(poOdeslani) {
+  if (typeof ZAK === 'undefined' || !ZAK || !ZAK.pdDealId) return '';
+  if (KO_PD.klic !== koPdKlic()) koPdReset();
+  const d = KO_PD.data;
+  if (poOdeslani && !(d && KO_PD.nabidka) && !KO_PD.info && !KO_PD.chyba) return '';
+  const stav = koPdStavText();
+  const hlava = `<div class="note" id="koPdStav"><b>Kontakty do Pipedrive</b> (osoby krycího listu s e-mailem pod organizací dealu, účastníci dealu): ${esc(stav || 'nezapsáno')}</div>`;
+  if (!odeslPdMuze()) return hlava;
+  const info = KO_PD.info ? `<div class="note" id="koPdInfo"><b>${esc(KO_PD.info)}</b></div>` : '';
+  const chybaHtml = KO_PD.chyba ? `<div class="note" id="koPdChyba" style="color:var(--red, #c0392b)">${esc(KO_PD.chyba)}</div>` : '';
+  const btnNahled = `<button class="mini" id="koPdNahled" onclick="koPdNahledUI()" ${KO_PD.nacita ? 'disabled' : ''}>${KO_PD.nacita ? '⏳ Pracuji…'
+    : d ? 'Načíst znovu' : 'Zkontrolovat kontakty v Pipedrive'}</button>`;
+  if (!d) return `${hlava}${info}${chybaHtml}<div class="btns" style="margin:4px 0">${btnNahled}</div>`;
+  const co = koPdPlan(d);
+  const nelze = d.zastaveno ? 'Nic se nezapíše: ' + d.zastaveno : !d.zapisPovolen ? 'Zápis do Pipedrive je na serveru vypnutý (PIPEDRIVE_ZAPIS) — nic se nezapíše.'
+    : !co.length ? 'Kontakty v Pipedrive odpovídají krycímu listu — není co zapsat.' : '';
+  const poznHtml = d.ridici && d.ridici.poznamka ? `<div class="note" id="koPdPozn">${esc(d.ridici.poznamka)}</div>` : '';
+  return `${hlava}${info}${chybaHtml}<div class="note">Deal ${esc(d.deal.id)} „${esc(d.deal.nazev)}“${d.organizace && d.organizace.nazev ? ' · organizace ' + esc(d.organizace.nazev) : ''}.
+    Existující osoby se nemění ani nemažou.</div>${poznHtml}${nelze ? `<div class="note" id="koPdNelze"><b>${esc(nelze)}</b></div>` : ''}${d.zastaveno ? '' : koPdTabulka(d)}
+    <div class="btns" style="margin:6px 0"><button class="primary" id="koPdZapsat" onclick="koPdZapis()" ${nelze || KO_PD.nacita ? 'disabled' : ''}>Potvrdit a zapsat do Pipedrive</button> ${btnNahled}</div>`;
+}
+/* Karta v krycím listu (OCK i PROJ). */
+function koPdKarta() {
+  if (typeof ZAK === 'undefined' || !ZAK || !ZAK.pdDealId || !odeslPdMuze()) return '';
+  return `<div class="noprint" style="margin-top:14px" id="koPdKarta">${card('Kontakty do Pipedrive', koPdHtml(false))}</div>`;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { odeslPdStareText, odeslPdOp30Html, ODESL_PD, ODESL_PD_TYPY, odeslPdSoubor, odeslPdBlob, odeslPdPoZamku, odeslPdKarta, odeslPdOdeslana, odeslPdNahled, odeslPdNahledUI, odeslPdRidiciVolba, odeslPdNeRidici, odeslPdZapis, odeslPdPrilozUI, odeslPdBase64, odeslPdJinyZakaznik, pdMenaPotvrzeniHtml, pdMenaBlokuje, pdMenaTelo, odeslPdMena,
     ODESL_PD_OVER, ODESL_PD_OVER_POKUSU, odeslPdOverPlanuj, odeslPdOver, odeslPdOverUI, odeslPdFaze, odeslPdNezapisovano, odeslPdNezapisovatUI,
-    ZAK_PD, zakPdId, zakPdNahled, zakPdZapis, zakPdHtml, zakPdTabulka, zakPdStavText };
+    ZAK_PD, zakPdId, zakPdNahled, zakPdZapis, zakPdHtml, zakPdTabulka, zakPdStavText,
+    KO_PD, koPdZid, koPdNahled, koPdNahledUI, koPdVolba, koPdHlavniSmi, koPdPlan, koPdTelo, koPdZapis, koPdHtml, koPdKarta, koPdTabulka };
 }

@@ -11,7 +11,7 @@
  *  4) zápis bez otisku 400, se starým otiskem 409 zmeneno — nic se nezaloží
  *  5) bez IČO: organizace se nezakládá, osoba bez org_id
  *  6) víc organizací s IČO zákazníka → zastaveno, zápis 409, nic
- *  7) zákazník bez odeslané nabídky 409, řídící bez prodeje 409, neznámý 404
+ *  7) zákazník bez odeslané nabídky 409, řídící bez prodeje = režim #885, neznámý 404
  *  8) cizí obchodník 403, vypínač VYP 409, deal ztracený 409
  *  9) záchrana při prodeji: vítěz (řídící po prodeji, pdOrgVitez „zapsano“)
  *     → osoby u organizace dealu, organizace se nezakládá; org dealu jiná 409
@@ -208,7 +208,8 @@ const S7 = zakazkaB(D7, { ico: ICO_B, odeslano: false });
 const n7 = await zak(S7, 'nahled', cAutor);
 test('7 neodeslaná nabídka → 409 s větou', n7.status === 409 && n7.chyba === PZ.PD_ZAK_VETY.neodeslano, n7);
 const n7r = await postJ(zakFn, 'http://x/api/pd/zakaznik', { soubor: S1, zakaznik: 'z1', akce: 'nahled' }, cAutor);
-test('7 řídící bez prodeje → 409', n7r.status === 409 && n7r.chyba === PZ.PD_ZAK_VETY.ridici, n7r);
+/* #885 KO885 (J. V. 9. 12.): řídící bez prodeje = zákazník dealu — režim „ridici“ (kontakty do Pipedrive), ne 409. */
+test('7 řídící bez prodeje → režim zákazníka dealu (#885)', n7r.status === 200 && n7r.zakaznik && n7r.zakaznik.rezim === 'ridici', n7r);
 const n7n = await postJ(zakFn, 'http://x/api/pd/zakaznik', { soubor: S1, zakaznik: 'z9', akce: 'nahled' }, cAutor);
 test('7 neznámý zákazník → 404', n7n.status === 404, n7n);
 const n7x = await postJ(zakFn, 'http://x/api/pd/zakaznik', { soubor: S1, zakaznik: '../z2', akce: 'nahled' }, cAutor);
