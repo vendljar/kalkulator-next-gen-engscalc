@@ -8,19 +8,28 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v16.12.2** (`e6ac10c6`, 16. 12. 2026) |
-| testovací web (`test`) | **v16.12.3** (`05f64408`, 16. 12. 2026) |
+| testovací web (`test`) | **v16.12.4** (`4a9d81b2`, 16. 12. 2026) |
 
-Test je proti main napřed o 34 commitů.
+Test je proti main napřed o 44 commitů.
 
 ## V testu, ještě ne v main
 
 | # | typ | co | verze |
 |---|---|---|---|
 | #902 (dřív PZ1) | úkol | Úvodní text nabídky OCK (MONTOVANÉ…, Opláštění šachty…, Nabídka se skládá…) předvyplněný v poli Popis záměru, upravitelný obchodníkem | v16.12.3 |
+| #884 | úkol | Porovnání sestavení nevidí popisek úvodní fotky (#863) ve Wordu nabídky OCK/PROJ ani v online náhledu Wordu | v16.12.4 |
+| #883 (dřív K878-I1) | nález | Správce nevidí varování „Platný ceník se zatím nenačetl“ — lištu přepíše hláška o záloze na Disk | v16.12.4 |
 
 ## Otevřené vady s dopadem na cenu
 
-Žádná.
+| # | co | kolo | stav | čeká na |
+|---|---|---|---|---|
+| #614 (dřív K40-N1) | Vada ceny v main: po přepnutí typu šachty se čelní sklo přejmenuje a zůstane vyřazené (opraveno v testu v12.11.1) | 40 | oprava ve verzi v12.11.1, v testu ještě ne | — |
+| #670 (dřív K50-N1) | K50-N1: statika opláštění u zahraniční řady ceníku počítána českou sazbou (od v19.11.1) | 50 | oprava ve verzi v19.11.3, v testu ještě ne | — |
+| #696 (dřív B231, AZ-1) | B231: příznak strany zakázky (jenProj/jenOck) po zámku a Prodáno zmrazený | 50 | oprava ve verzi v22.11.3, v testu ještě ne | — |
+| #733 (dřív K53-N2) | Kalkulace založená webhookem Pipedrive má marži 0 % a ceny dle nabídky 0 | 53 | oprava ve verzi v23.11.5, v testu ještě ne | — |
+| #775 (dřív K58-I2) | Nová kalkulace: šachta bez opláštění bez plastových kotev, cestovného a čištění | 58 | oprava ve verzi v25.11.3, v testu ještě ne | — |
+| #838 (dřív S2) | Server nekontroluje zadání druhé a dalších šachet (neznámá hodnota se tiše počítá jako výchozí) | 70 | oprava ve verzi v30.11.6, v testu ještě ne | — |
 
 ## Čeká na J. V.
 
@@ -42,4 +51,4 @@ K tomu 14 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --ziv
 
 ## Nehotové položky evidence
 
-Celkem 37: J. V. 25, kolega 4, koordinace 8. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 35: J. V. 25, kolega 4, koordinace 6. Výpis: `python3 roadmapa/roadmapa.py --zive`.
