@@ -6426,7 +6426,7 @@
     {
       "id": "622",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "stredni",
       "slozitost": "S",
@@ -6438,8 +6438,9 @@
         }
       ],
       "nazev": "Apps Script kopie zálohy na Disk na testu",
-      "cekaNa": "kolega: nasadit Apps Script pro test (ověřeno 17. 12. 2026: na Disku jsou denní kopie jen otisk_main_…, otisk_test_… žádný)",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
+      "verze": "v16.12.2",
+      "pozn": "uzavřeno jako nepotřebné 17. 12. 2026 (J. V.: test zálohovat nemusíme); denní kopie běží jen pro main"
     },
     {
       "id": "623",

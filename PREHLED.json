@@ -204,12 +204,21 @@
     "UIX4"
    ],
    "cekaNa": "ověřit na testu (v17.12.2 — krok 1 Controlling pro vedoucího i krok 2 nové rozvržení jsou v test od 17. 12., karty J. V.), pak sloučení do main; možný krok 3:…"
+  },
+  {
+   "id": "927",
+   "typ": "nalez",
+   "nazev": "Online náhled podkladů ořízne mezery na konci řádků ručně psaného Popisu záměru (od #902) — v prohlížeči neviditelné, Word beze změny",
+   "alias": [
+    "K83-I2"
+   ],
+   "cekaNa": "jen na vědomí (doporučení: neřešit)"
   }
  ],
  "ceka_na_jv_odlozene": 16,
  "nehotove_podle_kdo": {
-  "J. V.": 27,
-  "kolega": 2,
+  "J. V.": 28,
+  "kolega": 1,
   "koordinace": 3,
   "dávka": 4
  },

@@ -49,9 +49,10 @@ Test je proti main napřed o 129 commitů.
 | #915 (dřív ZL3) | úkol | Po načtení existující zakázky přepnout na její kalkulaci (Kalkulace OCK / Kalkulace PROJ) | ověřit na testu a pokyn do main |
 | #922 (dřív AN1) | úkol | AN1 — Analytika: čas nad kalkulacemi (#25) po vybraném uživateli; vada: tabulka Vývoj po měsících (#27) nefiltruje podle uživatele | pokyn ke sloučení do main (v16.12.10 v integraci a test) |
 | #923 (dřív UIX4) | úkol | UIX4 — Nastavení: nové rozvržení (15 záložek → levý panel s 5 skupinami), zrušení záložky Obecné, přístup vedoucího obchodu vč. Controllingu | ověřit na testu (v17.12.2 — krok 1 Controlling pro vedoucího i krok 2 nové rozvržení jsou v test od 17. 12., karty J. V.), pak sloučení do main; možný krok 3:… |
+| #927 (dřív K83-I2) | nález | Online náhled podkladů ořízne mezery na konci řádků ručně psaného Popisu záměru (od #902) — v prohlížeči neviditelné, Word beze změny | jen na vědomí (doporučení: neřešit) |
 
 K tomu 16 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 36: J. V. 27, kolega 2, koordinace 3, dávka 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 36: J. V. 28, kolega 1, koordinace 3, dávka 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.
