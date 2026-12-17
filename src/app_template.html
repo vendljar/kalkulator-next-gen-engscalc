@@ -479,6 +479,13 @@
     background:#fff7ed; border-bottom:1px solid #fdba74; color:#7c2d12;
     padding:10px 22px; font-size:13px; line-height:1.5; }
   .zamek-lista .ikona { font-size:17px; }
+  /* UIX5 #929 (J. V. 17. 12. 2026): křížek k zavření informační lišty — vlevo, nenápadný. */
+  button.lista-krizek, #obnovaLista button.lista-krizek, .zamek-lista button.lista-krizek { flex:0 0 auto; width:24px; height:24px; padding:0; margin:0 -2px 0 -6px;
+    border:none; border-radius:50%; background:transparent; color:inherit; opacity:.65;
+    font-size:14px; line-height:24px; text-align:center; cursor:pointer; box-shadow:none; }
+  button.lista-krizek:hover, button.lista-krizek:focus-visible { opacity:1; background:rgba(0,0,0,.08); }
+  .cteni-zamceno button.lista-krizek.cteni-ok { background:transparent; }
+  .cteni-zamceno button.lista-krizek.cteni-ok:hover { background:rgba(0,0,0,.08); }
   .zamek-lista .sp { flex:1 1 auto; }
   .zamek-lista button { padding:5px 12px; font-size:12.5px; }
   .zamek-stav { font-size:12px; white-space:nowrap; color:#6b7686; }
@@ -1037,7 +1044,7 @@
   .vz-chips { display:flex; flex-wrap:wrap; gap:4px; flex:1; min-width:0; }
   .vz-chip { font:600 12.5px "Segoe UI", sans-serif; cursor:pointer; border-radius:999px; border:1px solid #c3cde0; background:#fff; color:#1b2333; padding:4px 10px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .vz-chip.on { background:#1b2333; border-color:#1b2333; color:#fff; }
-  .vz-chip:disabled { opacity:.55; cursor:default; }
+  .vz-chip:disabled { opacity:.65; cursor:default; }
   .vz-chip-plus { border-style:dashed; padding:4px 9px; }
   .vz-blok { margin:10px 0; }
   .vz-form, .vz-potvrzeni { margin-top:10px; border:2px solid #b98900; border-radius:8px; padding:10px 12px; background:#fffaf0; }
@@ -1120,7 +1127,7 @@
   .pozn-seznam { list-style:none; margin:10px 0 0; padding:0; }
   .pozn-radek { border-top:1px solid var(--line); padding:8px 2px; }
   .pozn-radek:first-child { border-top:0; }
-  .pozn-radek.smazana { opacity:.55; }
+  .pozn-radek.smazana { opacity:.65; }
   .pozn-radek.smazana .pozn-text { text-decoration:line-through; }
   .pozn-hlava { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
   .pozn-druh { font-size:11px; font-weight:700; letter-spacing:.02em; text-transform:uppercase;

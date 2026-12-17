@@ -8,13 +8,26 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
-## v17.12.4 — #933 — vedoucí vidí ozubené kolo Nastavení (cesta ke Controllingu), větev claude/project-thread-y2yrbn
+## v17.12.5 — #933 — vedoucí vidí ozubené kolo Nastavení (cesta ke Controllingu), větev claude/project-thread-y2yrbn
 
 Hlášení J. V. 17. 12. z v17.12.2: vedoucí neměl ozubené kolo, a tedy ani Controlling povolený v #923. Kolo řídilo jen
 právo matice „Ozubené kolo – vstup do Nastavení“ (výchozí: vedoucí ne). Sloučení do test kartou J. V. 17. 12. Cena
 ani dokumenty se nemění. Zkrácené kolo: cílené sady, prohlížeč u Nastavení (5 sad, 0 selhalo), statické, SHODA 403/403.
 - **Opraveno**: kolo vidí i ten, komu patří Controlling (vedoucí); ostatní stránky Nastavení dál řídí matice.
 - Testy: `src/test_923_controlling_vedouci_ui.js` oddíl 3b (+7; nad v17.12.2 padá, po opravě 35/35).
+## v17.12.4 — #929 UIX5 — křížek vlevo k zavření informačních lišt, větev claude/project-thread-los86u
+
+Podnět J. V. 17. 12. (snímek): „přidej na levou stranu informativních lišt křížek k jejich zavírání“. Sloučeno
+rovnou do test kartou J. V. 17. 12. Cena ani text dokumentů se nemění. Zkrácené kolo (f28d1c32): Node sady 541/0,
+prohlížeč cíleně 14 harnessů zelených (smoke, online 285/0, xss 403/0, lišty, zámek…), statické 16/16, porovnání
+proti testu SHODA 403/403.
+- **Nové**: ✕ vlevo na liště odeslané nabídky (oranžová), „Odeslanou nabídku můžete odemknout“ (modrá), pruhu
+  „Opravit nabídku“ (30 min), žluté liště „Rozpracovaná zakázka“ a liště stáří sestavení. Zavření lištu jen skryje
+  v okně — nic se neukládá, zámek ani data se nemění; znovu se ukáže po načtení / založení jiné zakázky, po F5,
+  u jiné varianty, po novém tisku nebo u novější zálohy.
+- Záměrně bez křížku: zápis do složky selhal, ukázková data, náhled uživatele, prostředí, karta odeslání do Pipedrive.
+- Testy: `overit_929_krizek_listy.mjs` (21; nad sestavením před úpravou 12/9); upraveny vm sady
+  `test_zl865_lista_tlacitka.js`, `test_zl2_898_nacti_odeslana.js`, `test_op30_zamek.js`.
 ## v17.12.3 — #932 SOD7 — kontrola šablony při nahrání nevaruje u záměrně vyřazených symbolů, větev claude/project-thread-38y1we
 
 Podnět J. V. 17. 12. (nahrání SoD PROJ v6 na main hlásilo „chybí symboly SODP_POKUTA_DENNI, SODP_SPRAVNI_POPLATKY“);
