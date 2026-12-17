@@ -99,7 +99,7 @@ export default async (req) => {
   if (Number(req.headers.get('content-length') || 0) > PD_NEPRENES_TELO_MAX) return json({ ok: false, chyba: 'Požadavek je příliš velký.' }, 413);
   try {
     const text = await req.text();
-    if (text.length > PD_NEPRENES_TELO_MAX) return json({ ok: false, chyba: 'Požadavek je příliš velký.' }, 413);
+    if (Buffer.byteLength(text) > PD_NEPRENES_TELO_MAX) return json({ ok: false, chyba: 'Požadavek je příliš velký.' }, 413);
     t = JSON.parse(text);
   } catch (e) { return json({ ok: false, chyba: 'Vstup není platný JSON.' }, 400); }
   { const stop = hloubkaChyba(t); if (stop) return stop; }

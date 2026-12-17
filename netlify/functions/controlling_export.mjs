@@ -88,7 +88,12 @@ export default async (req) => {
   /* Bez stropu počtu (#504, J. V. 22. 10.): počet čtení na jeden dotaz drží dávka. */
   /* Samooprava (K7-S1): zakázky, které v rejstříku chybí (ztracený zápis
    * při souběžném uložení), se doplní ze seznamu úložiště a čtou se vždy. */
-  const kandidati = G.ctrlHromadnyKandidati(await s.cti('_rejstrik'), filtr, await s.seznam('z/'));
+  /* #925 (#928 SA6, revize FABLE 4 N1): kalkulace TEST podle jména / čísla pryč už
+   * z kandidátů — jinak by kurzor `dalsi` a počet `kandidatu` prozradily jejich čísla. */
+  const testVidi = await cdTestVidi(relace);
+  const jeTestJmeno = (k) => G.cdCisloTest(String((k && k.soubor) || '')) || G.cdCisloTest(String((k && k.cislo) || ''));
+  const kandidati = G.ctrlHromadnyKandidati(await s.cti('_rejstrik'), filtr, await s.seznam('z/'))
+    .filter((k) => testVidi || !jeTestJmeno(k));
   const zbyva = G.ctrlHromadnyZa(kandidati, po);
 
   /* Čas exportu je jeden pro všechny dávky (z první dávky v protokolu). */
@@ -99,11 +104,9 @@ export default async (req) => {
   let bajty = 0;
   /* #925 (#928 SA6, audit #924 SA5 17. 12. 2026): kalkulace TEST (#868) vidí na ostrém
    * webu jen administrátor — od #923 export smí i vedoucí. Skrytá kalkulace TEST je
-   * „mimo výběr“ (ne mezi přeskočenými), jméno souboru se kontroluje před čtením,
-   * obsah (číslo TEST jen v hlavičce PROJ) po něm. Stejné pravidlo jako rejstřík. */
-  const testVidi = await cdTestVidi(relace);
+   * „mimo výběr“ (ne mezi přeskočenými); jméno a číslo vyřadí už výběr kandidátů
+   * (výše), obsah (číslo TEST jen v hlavičce PROJ) se kontroluje po čtení. */
   const zpracuj = async (k) => {
-    if (!testVidi && (G.cdCisloTest(String(k.soubor || '')) || G.cdCisloTest(String(k.cislo || '')))) return {};
     let zak = null;
     try {
       const raw = await s.cti('z/' + k.soubor);

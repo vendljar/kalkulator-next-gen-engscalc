@@ -18,7 +18,7 @@
  * mapa) zůstává anonymní. Analytika NEJDE do záloh (viz zaloha.mjs — klíč
  * `analytika` tam schválně není). Retence: při každém zápisu se smažou dny
  * starší 24 měsíců. */
-import { uloziste, vyzadujRoli, json, hloubkaChyba } from '../lib/sdilene.mjs';
+import { uloziste, vyzadujRoli, json, hloubkaChyba, vyhradne } from '../lib/sdilene.mjs';
 import { jadro, jadroChyba } from '../lib/jadro.mjs';
 
 /* Jména souborů zakázek, ke kterým smí vzniknout klíč `cas/` (B35,
@@ -49,6 +49,8 @@ async function zakazkyZRejstriku(ULO) {
 function zakazkaVRejstriku(cisla, cislo) {
   return cisla.has(cislo);
 }
+
+const ANALYTIKA_CAS_FRONTA = 'analytika/';   // revize FABLE 4 N2 (#928 SA6)
 
 export default async (req) => {
   let ULO;
@@ -94,8 +96,13 @@ export default async (req) => {
       const cisty = g.analytikaCasPricti(c, 0, 0, '', dnes);
       const pu = cisty.poUzivateli;
       if (pu) casy[k.slice(4)].poUzivateli = pu;
+      /* Revize FABLE 4 N2: zpětný zápis jen ve výhradním úseku klíče a nad ZNOVU
+       * přečteným záznamem — souběžné přičtení v POST se tak nepřepíše starším stavem. */
       if (Object.keys(pu || {}).length !== Object.keys((c.poUzivateli && typeof c.poUzivateli === 'object') ? c.poUzivateli : {}).length)
-        await s.zapis(k, cisty);
+        await vyhradne(ANALYTIKA_CAS_FRONTA + k, async () => {
+          const cerstvy = await s.cti(k);
+          if (cerstvy) await s.zapis(k, g.analytikaCasPricti(cerstvy, 0, 0, '', dnes));
+        });
     }
     return json({ ok: true, od, do: doD, dnu: dvojice.length,
                   celkem: souhrn.celkem, poMesicich: souhrn.poMesicich,
@@ -161,6 +168,9 @@ export default async (req) => {
         const ock = g.analytikaCislo(c && c.ock);
         const proj = g.analytikaCislo(c && c.proj);
         if (!ock && !proj) continue;
+        /* Revize FABLE 4 N2: čtení–změna–zápis ve výhradním úseku klíče (jako GET
+         * souhrnu); mezi instancemi funkcí souběh zůstává (mez jako B158). */
+        await vyhradne(ANALYTIKA_CAS_FRONTA + klic, async () => {
         let stary = await s.cti(klic);
         if (!stary) {
           /* B35 (13. 10. 2026, J. V. „Ano"): strop sám nestačil — jeden účet
@@ -168,15 +178,16 @@ export default async (req) => {
            * Nový klíč jen pro zakázku, která v databázi existuje; strop
            * zůstává jako druhá pojistka. */
           if (!vRejstriku) vRejstriku = await zakazkyZRejstriku(ULO);
-          if (!zakazkaVRejstriku(vRejstriku, cislo)) continue;
+          if (!zakazkaVRejstriku(vRejstriku, cislo)) return;
           if (!existujici) existujici = new Set(await s.seznam('cas/'));
-          if (!existujici.has(klic) && existujici.size >= g.ANALYTIKA_MAX_CASU) continue;   // B35
+          if (!existujici.has(klic) && existujici.size >= g.ANALYTIKA_MAX_CASU) return;   // B35
           existujici.add(klic);
           stary = { ock: 0, proj: 0 };
         }
         /* #922 AN1 (J. V. 16. 12. 2026): přičte se i k účtu z relace —
          * e-mail bere server, klient ho neposílá. */
         await s.zapis(klic, g.analytikaCasPricti(stary, ock, proj, relace && relace.email, dnes));   // #926: den přičtení + retence
+        });
       }
     }
     /* retence: dny starší 24 měsíců pryč (levné — seznam klíčů, ne data) */

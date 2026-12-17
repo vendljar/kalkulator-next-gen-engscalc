@@ -88,7 +88,7 @@ export default async (req) => {
   if (Number(req.headers.get('content-length') || 0) > PD_VAZBA_TELO_MAX) return json({ ok: false, chyba: 'Požadavek je příliš velký.' }, 413);
   try {
     const text = await req.text();
-    if (text.length > PD_VAZBA_TELO_MAX) return json({ ok: false, chyba: 'Požadavek je příliš velký.' }, 413);
+    if (Buffer.byteLength(text) > PD_VAZBA_TELO_MAX) return json({ ok: false, chyba: 'Požadavek je příliš velký.' }, 413);
     telo = JSON.parse(text || 'null');
   } catch (e) { return json({ ok: false, chyba: 'Neplatný JSON.' }, 400); }
   if (!telo || typeof telo !== 'object' || Array.isArray(telo)) return json({ ok: false, chyba: 'Neplatný požadavek.' }, 400);

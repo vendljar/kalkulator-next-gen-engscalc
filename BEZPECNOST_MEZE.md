@@ -3191,7 +3191,12 @@ Zprávy: `podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md` (#909
   nese `den` posledního přičtení; souhrn administrátora rozpad starší 12 měsíců nevrátí a v úložišti smaže. Součet
   zakázky { ock, proj } zůstává (bez e-mailu). Záznamy bez dne se počítají od 16. 12. 2026. **Mez:** mazání běží při
   otevření souhrnu analytiky (ne časovačem) — dokud ho nikdo neotevře, prošlý rozpad v úložišti leží dál (nikomu
-  se neukazuje; záloha ho nese do příštího souhrnu).
+  se neukazuje; záloha ho nese do příštího souhrnu). Zpětný zápis souhrnu i přičtení času jsou ve výhradním úseku
+  klíče (`vyhradne`, revize FABLE 4 N2) a souhrn záznam před zápisem čte znovu; **mez:** mezi instancemi funkcí
+  souběh zůstává (jako B158) — nejhůř se ztratí sekundy jednoho přičtení.
+- **#925 doplněk (revize FABLE 4 N1):** kalkulace TEST podle jména a čísla vyřadí už výběr kandidátů, takže kurzor
+  dávky (`dalsi`) ani počet `kandidatu` je vedoucímu neprozradí. Protokol exportů (`?protokol=1`) ukazuje vedoucímu
+  i záznamy administrátora (kdo, počty zakázek a řádků) — jen počty; platí od #923 (rozhodne J. V., viz #930).
 - **#926 bod 3 / B277** — `Cross-Origin-Opener-Policy: same-origin` a `Cross-Origin-Resource-Policy: same-origin`
   (`netlify.toml`). Náhled tisku (`window.open('')`) je téže stránky, `window.opener` mu zůstává. Zbytek B277
   (`upgrade-insecure-requests`, HSTS `preload`) **přijato**: web jde jen po https a HSTS ho drží.

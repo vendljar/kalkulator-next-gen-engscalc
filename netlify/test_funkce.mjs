@@ -578,6 +578,29 @@ const DOCX2 = await docxB64('verze 2');   // jiná data = jiný otisk
       && !c926.poUzivateli['stary@priklad.cz'] && c926.ock === 180 && c926.poUzivateli['obchodnik@priklad.cz'].ock === 180,
       JSON.stringify(c926)); }
 
+  /* Revize FABLE 4 N2 (#928 SA6): souhrn (úklid retence) a souběžné přičtení času
+   * k téže zakázce — přičtení se nesmí ztratit. Úložiště čte i zapisuje pomalu, aby
+   * se okna překryla. Pojistka: před opravou GET přepsal přičtení starším stavem. */
+  { await uloz.zapis('cas/2026-OPR-CN-0777', { ock: 180, proj: 30, poUzivateli: {
+      'obchodnik@priklad.cz': { ock: 180, proj: 30, den: dnes }, 'stary@priklad.cz': { ock: 5, proj: 0, den: '2020-01-01' } } });
+    const puvU = globalThis.__TEST_ULOZISTE;
+    const cekej = (ms) => new Promise((h) => setTimeout(h, ms));
+    let prvniZapis = 0;   // první zápis cas/ (zpětný zápis souhrnu) se zdrží — přičtení doběhne mezi
+    globalThis.__TEST_ULOZISTE = (nazev) => { const u = puvU(nazev); if (nazev !== 'analytika') return u;
+      return { ...u, async cti(k) { const v = await u.cti(k); if (k.startsWith('cas/')) await cekej(40); return v; },
+        async zapis(k, v) { if (k.startsWith('cas/') && !prvniZapis++) await cekej(150); return u.zapis(k, v); } }; };
+    try {
+      await Promise.all([
+        get(analytika, 'http://x/api/analytika?od=2020-01-01&do=2099-12-31', cookie),
+        (async () => { await cekej(10); return post(analytika, 'http://x/api/analytika', { akce: 'udalosti',
+          casy: { '2026-OPR-CN-0777': { ock: 10, proj: 0 } } }, cookieObch); })(),
+      ]);
+    } finally { globalThis.__TEST_ULOZISTE = puvU; }
+    const cN2 = await uloz.cti('cas/2026-OPR-CN-0777');
+    test('N2: souběžné přičtení času se úklidem retence neztratí', cN2 && cN2.ock === 190
+      && cN2.poUzivateli['obchodnik@priklad.cz'].ock === 190 && !cN2.poUzivateli['stary@priklad.cz'], JSON.stringify(cN2));
+    await uloz.zapis('cas/2026-OPR-CN-0777', { ock: 180, proj: 30, poUzivateli: { 'obchodnik@priklad.cz': { ock: 180, proj: 30, den: dnes } } }); }
+
   /* retence: den starší 24 měsíců zmizí při dalším zápisu */
   await uloz.zapis('den/2023-01-15', den1);
   await post(analytika, 'http://x/api/analytika', { akce: 'udalosti', den: den1 }, cookieObch);

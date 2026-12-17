@@ -497,6 +497,17 @@ test('vadná starší verze vypadne, platná se obnoví', o2.ok === true && poO2
     const puvProstredi = process.env.PROSTREDI;
     delete process.env.PROSTREDI;
     const eV = await ex(q, cVed);
+    /* Revize FABLE 4 N1: export po dávkách (1 zakázka na dávku) — kurzor `dalsi`
+     * ani počet kandidátů nesmí prozradit kalkulaci TEST. Pojistka: před opravou
+     * dalsi = TEST-2026-OPR-CN-0902.json a kandidatu započítal TEST. */
+    { const MH = G.CTRL_HROMADNY; const puvM = { ...MH }; Object.assign(MH, { davkaMax: 1, soubeh: 1 });
+      const odpovedi = []; let o = (await ex(q, cVed)).o; odpovedi.push(o);
+      for (let i = 0; i < 10 && o && o.dalsi; i++) {
+        o = (await ex(q + '&export=' + o.export + '&po=' + encodeURIComponent(o.dalsi), cVed)).o; odpovedi.push(o); }
+      Object.assign(MH, puvM);
+      test('#925 N1: vedoucí, export po dávkách — žádná odpověď (kurzor, počty) nenese TEST', odpovedi.length >= 1
+        && odpovedi.every((x) => x && x.ok && !JSON.stringify(x).includes('TEST')),
+        odpovedi.map((x) => x && { dalsi: x.dalsi, kandidatu: x.kandidatu, chyba: x.chyba })); }
     const eA = await ex(q, cAdmin);
     process.env.PROSTREDI = 'test';
     /* Relace testovacího webu je oddělená od ostrého (B263) — přihlásit znovu. */
