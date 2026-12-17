@@ -11811,7 +11811,8 @@
       "detail": "Křížek ✕ vlevo před ikonou. Zavření jen skryje lištu v tomto okně: nic se neukládá, zámek ani data zakázky se nemění. Lišta se ukáže znovu po načtení / založení jiné zakázky, po F5, u jiné varianty, po novém tisku nebo u novější zálohy. Varovné lišty (zápis do složky selhal, ukázková data, náhled uživatele, prostředí) a karta odeslání do Pipedrive křížek nemají záměrně.",
       "kde": "src/ui/zamek_ui.js (listaKrizek, listaZavrena, zamekLista, renderListaZakazky), src/ui/build_info_ui.js, src/app_template.html (button.lista-krizek); harness overit_929_krizek_listy.mjs; snímky /mnt/project-files/k929/",
       "hotovoKdyz": "overit_929_krizek_listy.mjs (pojistka: nad origin/test 12/9, po úpravě 21/0); zkrácené kolo zelené.",
-      "cekaNa": "J. V.: karta ke sloučení do test",
+      "pozn": "Zkrácené kolo 17. 12. 2026 na f28d1c32: Node sady 541/0, prohlížeč 14 harnessů zelených, statické 16/16, porovnání SHODA 403/403. Sloučeno do test kartou J. V. 17. 12. jako v17.12.3.",
+      "cekaNa": "J. V.: sloučení do main (v17.12.3 je v test od 17. 12., karta J. V.)",
       "alias": [
         "UIX5"
       ]
