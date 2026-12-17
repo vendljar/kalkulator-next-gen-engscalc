@@ -216,7 +216,7 @@ async function sablKontrolaSouboru(data, lang, symbolyVzor, typ) {
   const odstavce = await docxTextSablony(data);
   const jaz = sablonaJazykOdhad(odstavce);
   const symboly = sablonaSymboly(odstavce);
-  const out = { jaz, symboly, rozdil: symbolyVzor ? sablonaSymbolyRozdil(symbolyVzor, symboly) : null, chyby: [], varovani: [] };
+  const out = { jaz, symboly, rozdil: symbolyVzor ? sablonaSymbolyRozdil(symbolyVzor, symboly, typ) : null, chyby: [], varovani: [] };
   if (!odstavce.length) out.chyby.push('V souboru není žádný text — je to šablona Word (.docx)?');
   /* Poškozená struktura (25. 9. 2026): Word by soubor otevřel jen s opravou. */
   if (typeof docxXmlVady === 'function') {
@@ -335,11 +335,16 @@ function sablPruvodceHtml() {
     radky.push(k.symboly && k.symboly.length ? `<div class="sabl-kontrola"><b class="ok">✓</b><span>Symboly: ${k.symboly.length} různých {{…}}</span></div>` : '');
     if (k.rozdil) {
       const r = k.rozdil;
-      radky.push(!r.pribylo.length && !r.ubylo.length
+      const vyr = r.vyrazeno || [];
+      radky.push(!r.pribylo.length && !r.ubylo.length && !vyr.length
         ? '<div class="sabl-kontrola"><b class="ok">✓</b><span>Symboly stejné jako v platné verzi</span></div>'
+        : !r.pribylo.length && !r.ubylo.length ? ''
         : `<div class="sabl-kontrola"><b class="${r.ubylo.length ? 'warn' : 'ok'}">${r.ubylo.length ? '⚠' : 'i'}</b><span>Proti platné verzi:
             ${r.pribylo.length ? 'přibylo ' + esc(r.pribylo.join(', ')) : ''}${r.pribylo.length && r.ubylo.length ? '; ' : ''}
             ${r.ubylo.length ? '<b>chybí ' + esc(r.ubylo.join(', ')) + '</b> (tyto údaje se nedosadí)' : ''}</span></div>`);
+      /* #932 SOD7: záměrně vyřazené symboly jen jako informace */
+      if (vyr.length) radky.push(`<div class="sabl-kontrola"><b class="ok">i</b><span>Záměrně vyřazené symboly: ${esc(vyr.join(', '))}
+        — šablona je už nepoužívá (${esc((r.duvod || []).join('; '))}).</span></div>`);
     }
     if (shoda && d.jazyky)
       radky.push(`<div class="sabl-kontrola"><b class="ok">i</b><span>Soubor je shodný s platnou českou verzí ${esc(shoda.verze)} —
