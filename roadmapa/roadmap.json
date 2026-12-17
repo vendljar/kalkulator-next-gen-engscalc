@@ -11553,7 +11553,7 @@
       "id": "909",
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11569,14 +11569,14 @@
       "detail": "Kolize B257, B258, B259, B276–B281 (např. B257 audit = schválení slevy, meze = připomínky). Dál platí B257, B259, B262, B264, B267, B273, B277, B279 auditu (PoC znovu ZRANITELNÉ, viz zpráva). Stav 17. 12.: tabulka čísel B auditu 20. 11. hotová v BEZPECNOST_MEZE (oddíl SA6, #928); trvající nálezy převzaty do #930.",
       "kde": "BEZPECNOST_MEZE.md; podklady/2026-11-20_BEZPECNOSTNI_AUDIT_v19.11.11.md",
       "otazka": "Návrh (podklady): tabulka B čísel auditu 20. 11. → význam v mezích; trvající nálezy převzít do roadmapy nebo přijmout jako meze (J. V.).",
-      "cekaNa": "J. V.: karta ke sloučení dávky #928 SA6 do testu (po kole před main nad v17.12.2)",
-      "kolo": 77
+      "kolo": 77,
+      "verze": "v17.12.8"
     },
     {
       "id": "910",
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11592,14 +11592,14 @@
       "detail": "Zjištěno z nodejs.org/dist/index.json 16. 12. 2026; dopad jednotlivých CVE na funkce Netlify neposouzen. Novější blobs má podmíněný zápis potřebný pro plnou opravu B233. Platí i pro main. Stav 17. 12.: Node 22.24.0 v netlify.toml a Actions (J. V. kartou 17. 12., #928); blobs 11.x zvlášť.",
       "kde": "netlify.toml NODE_VERSION; package-lock.json",
       "otazka": "Návrh: samostatná dávka NODE_VERSION → 22.24.0 (nejnovější 22.x) s plným kolem a nasazením na test; přechod blobs posoudit zvlášť.",
-      "cekaNa": "J. V.: karta ke sloučení dávky #928 SA6 do testu (po kole před main nad v17.12.2)",
-      "kolo": 77
+      "kolo": 77,
+      "verze": "v17.12.8"
     },
     {
       "id": "911",
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11614,8 +11614,8 @@
       "proc": "Bezpečnostní audit v16.12.2 (#905 SA3, 16. 12. 2026, podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md).",
       "detail": "Podrobně oddíl #911 zprávy. Žádný nemění cenu ani dokument. Stav 17. 12.: body 3–5 opraveny v #928, body 1, 2 a 6 přijaty jako meze (BEZPECNOST_MEZE oddíl SA6).",
       "kde": "podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md",
-      "cekaNa": "J. V.: karta ke sloučení dávky #928 SA6 do testu (po kole před main nad v17.12.2)",
-      "kolo": 77
+      "kolo": 77,
+      "verze": "v17.12.8"
     },
     {
       "id": "904",
@@ -11924,7 +11924,7 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11945,8 +11945,8 @@
       "detail": "netlify/functions/controlling_export.mjs bere kandidáty z rejstříku a seznamu z/ bez cdTestViditelne / cdRejstrikTest / cdZakazkaTest. Dřív to nevadilo (export jen administrátor, ten TEST vidí). Dopad malý: TEST kalkulace jsou smyšlené, výchozí filtr pd=won je většinou vyřadí; jde o porušení pravidla #868 a míchání TEST do controllingu. Návrh opravy (dávka, kód): v exportu vynechat TEST kalkulace, když !cdTestViditelne(relace.role, testWeb); test v netlify/test_controlling.mjs s pojistkou + mutace. Stav 17. 12.: oprava v #928 (controlling_export + test_controlling, PoC B1 ODOLNÉ).",
       "kde": "netlify/functions/controlling_export.mjs (zpracuj / ctrlHromadnyKandidati)",
       "hotovoKdyz": "PoC B1 ODOLNÉ, test_controlling má případ vedoucí × TEST na ostrém webu",
-      "cekaNa": "J. V.: karta ke sloučení dávky #928 SA6 do testu (po kole před main nad v17.12.2)",
-      "kolo": 83
+      "kolo": 83,
+      "verze": "v17.12.8"
     },
     {
       "id": "926",
@@ -11955,7 +11955,7 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11970,8 +11970,8 @@
       "proc": "Bezpečnostní audit #924 SA5 (17. 12. 2026).",
       "detail": "1) Úvodní komentář netlify/functions/controlling_export.mjs dál říká „JEN ADMINISTRÁTOR (J7)“, kód i BEZPECNOST_MEZE už pustí vedoucího (#923) — opravit text. 2) #922: cas/<číslo> v úložišti analytika nese od 16. 12. e-maily účtů (poUzivateli); retence 24 měsíců maže jen den/, cas/ zůstává napořád — rozhodnout retenci (J. V.). 3) testengscalc vrací CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, ale ne Cross-Origin-Opener-Policy / Cross-Origin-Resource-Policy (B277 z 20. 11. trvá). 4) Brzdu přihlášení na okraji Netlify (#172) z cloudu ověřit nejde (proxy střídá adresy) — 24 pokusů různými e-maily 429 nevyvolalo; ověřeno dřív z Actions. Stav 17. 12.: body 1–3 opraveny v #928 (retence 12 měsíců J. V. kartou 17. 12.), bod 4 jen informace.",
       "kde": "netlify/functions/controlling_export.mjs, netlify/functions/analytika.mjs, netlify.toml",
-      "cekaNa": "J. V.: karta ke sloučení dávky #928 SA6 do testu (po kole před main nad v17.12.2)",
-      "kolo": 83
+      "kolo": 83,
+      "verze": "v17.12.8"
     },
     {
       "id": "927",
@@ -12038,7 +12038,7 @@
       ],
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "M",
       "dopadCena": "ne",
@@ -12056,10 +12056,10 @@
       ],
       "nazev": "SA6 — oprava nálezů bezpečnostních auditů #905 a #924: #925, #926, #910, #911, #909 (B259, B260, B262, B267, B273, B277, B281)",
       "proc": "Pokyn J. V. 17. 12. 2026 (vlákno „#928 SA6“): připravit dávku pro opravu všech nálezů bezpečnostního auditu, aktualizovat kokpit a roadmapu.",
-      "detail": "Kód: export Controllingu bez TEST (#925), retence času po účtech 12 měsíců (#926 b. 2, J. V. kartou), COOP/CORP (#926 b. 3), Node 22.24.0 (#910, J. V. kartou), strop těla pd/vazba a pd/neprenes (#911 b. 3), B259 jadroChyba bez textu výjimky, B260 e-mail bez řídicích znaků, B267 id z dealu jen číslo, B273 r:id escapovat, B262 označení starého serveru. Podklady: tabulka čísel B auditu 20. 11. → mez (#909), B108 zapsán, B279 doplněk SEC-I9, #911 b. 1/2 přijato (BEZPECNOST_MEZE oddíl SA6). Zbytek trvajících nálezů → #930. Cena ani dokument se nemění.",
+      "detail": "Kód: export Controllingu bez TEST (#925), retence času po účtech 12 měsíců (#926 b. 2, J. V. kartou), COOP/CORP (#926 b. 3), Node 22.24.0 (#910, J. V. kartou), strop těla pd/vazba a pd/neprenes (#911 b. 3), B259 jadroChyba bez textu výjimky, B260 e-mail bez řídicích znaků, B267 id z dealu jen číslo, B273 r:id escapovat, B262 označení starého serveru. Podklady: tabulka čísel B auditu 20. 11. → mez (#909), B108 zapsán, B279 doplněk SEC-I9, #911 b. 1/2 přijato (BEZPECNOST_MEZE oddíl SA6). Zbytek trvajících nálezů → #930. Cena ani dokument se nemění. Revize FABLE 4 (podklady/revize/REVIZE_927_SA6_2026-12-17.md, větev claude/revize-927-sa6): OPRAVIT → N1 (kurzor exportu) a N2 (souběh retence) opraveny; mutace změněných 158/158. V test v17.12.8 (karta J. V. 17. 12.).",
       "kde": "větev claude/project-thread-y06lou; BEZPECNOST_MEZE.md oddíl SA6",
-      "cekaNa": "dávka: plné kolo a revize poradcem; pak J. V.: karta ke sloučení dávky #928 SA6 do testu (po kole před main nad v17.12.2)",
-      "kolo": 84
+      "kolo": 84,
+      "verze": "v17.12.8"
     },
     {
       "id": "930",
@@ -12083,6 +12083,57 @@
       "otazka": "B257 a B261 opravit, nebo přijmout jako mez? B280 uzavřít jako nedohledatelné?",
       "cekaNa": "J. V.: rozhodnout B257, B261 a B280; koordinace: nástroje kola B265, B274, B282, B283",
       "kolo": 84
+    },
+    {
+      "id": "929",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "UIX5 — křížek vlevo k zavření informačních lišt (odeslaná nabídka, odemknout, oprava 30 min, rozpracovaná zakázka, stáří sestavení)",
+      "proc": "Podnět J. V. 17. 12. 2026 (snímek): „přidej na levou stranu informativních lišt křížek k jejich zavírání — někdy nepotřebuji žádnou volbu a chci je prostě jen zhasnout.“",
+      "detail": "Křížek ✕ vlevo před ikonou. Zavření jen skryje lištu v tomto okně: nic se neukládá, zámek ani data zakázky se nemění. Lišta se ukáže znovu po načtení / založení jiné zakázky, po F5, u jiné varianty, po novém tisku nebo u novější zálohy. Varovné lišty (zápis do složky selhal, ukázková data, náhled uživatele, prostředí) a karta odeslání do Pipedrive křížek nemají záměrně.",
+      "kde": "src/ui/zamek_ui.js (listaKrizek, listaZavrena, zamekLista, renderListaZakazky), src/ui/build_info_ui.js, src/app_template.html (button.lista-krizek); harness overit_929_krizek_listy.mjs; snímky /mnt/project-files/k929/",
+      "hotovoKdyz": "overit_929_krizek_listy.mjs (pojistka: nad origin/test 12/9, po úpravě 21/0); zkrácené kolo zelené.",
+      "pozn": "Zkrácené kolo 17. 12. 2026 na f28d1c32: Node sady 541/0, prohlížeč 14 harnessů zelených, statické 16/16, porovnání SHODA 403/403. Sloučeno do test kartou J. V. 17. 12. jako v17.12.4.",
+      "cekaNa": "J. V.: sloučení do main (v17.12.4 je v test od 17. 12., karta J. V.)",
+      "alias": [
+        "UIX5"
+      ]
+    },
+    {
+      "id": "931",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "vysoka",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "zavisi": [
+        "914"
+      ],
+      "nazev": "SCHV2 — po uloženém schválení slevy se další rozhodnutí v témže okně neuloží („liší se od uložené i jinak“)",
+      "proc": "Hlášení J. V. 17. 12. 2026 (snímek, ostrý web v17.12.2, 2026-OVP-CN-0376): po schválení hláška „Rozhodnutí o slevě se NEULOŽILO … liší se od uložené i jinak než rozhodnutím“. Čtením ověřeno: schválení z 10:30 v databázi JE; zastavilo se až další rozhodnutí.",
+      "detail": "Po uložení okno převezme ze serveru razítka rozhodnutí (schvalilEmail, čas, role) a protokol změn je po 2 s zapíše jako nové řádky (ZAK.protokol). Okno se pak od uložené verze liší i protokolem a schvalovaniJedinaZmena (#914) další rozhodnutí odmítne. Reprodukováno lokálně nad daty 0376 (kopie, jen čtením). Oprava: řádky protokolu připojené na konec, jen pro pole rozhodnutí slevy (Sleva OCK / Sleva PROJ) v nezamčené variantě, se nepočítají; jiné pole, zamčená varianta, přepsaný protokol dál zastaví.",
+      "kde": "v17.12.7 v testu (větev claude/project-thread-sm7pqf); src/schvalovani.js; testy src/test_914_schvaleni_cteni.js A17–A24 (na main 2 FAIL), overit_914_schvaleni.mjs krok 2b (na main FAIL), 4 mutace [#931]; kolo dávky ZELENÁ ČÁST (sady 657/0, prohlížeč 116/0, mutace server 39/39, statické 16/16), porovnání SHODA 403/403",
+      "cekaNa": "J. V.: ověřit na testu a pokyn do main (před main plné kolo s celými mutacemi v Actions)",
+      "kolo": 82,
+      "alias": [
+        "SCHV2"
+      ]
+    },
+    {
+      "id": "933",
+      "typ": "nalez",
+      "kolo": "83",
+      "vlna": "G",
+      "stav": "hotovo",
+      "verze": "v17.12.5",
+      "dulezitost": "stredni",
+      "nazev": "Vedoucí na v17.12.2 nevidí ozubené kolo Nastavení, a tedy ani Controlling povolený v #923",
+      "detail": "Hlášení J. V. 17. 12. z testu v17.12.2. Příčina: ozubené kolo Nastavení řídilo jen právo nastaveni.otevrit, které má vedoucí ve výchozím stavu vypnuté. Oprava ve vlákně #923 (větev claude/project-thread-y2yrbn), v testu v17.12.5 (5eb88bd4) kartou J. V. 17. 12."
     }
   ],
   "meta": {

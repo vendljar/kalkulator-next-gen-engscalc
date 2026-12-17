@@ -26,12 +26,14 @@ const test = (n, cond, info) => { if (cond) { ok++; console.log('OK  ' + n); } e
 const htmlKod = usek(ZAMEK, 'function listaKdyText(kdy) {', 'function renderListaZakazky() {');
 const nactiKod = usek(ZAKULO, 'function zakKanal() {', 'function zakTextZakazky()')
   + usek(ZAKULO, 'function zakNactiUI() {', '/* Nová zakázka MUSÍ zapomenout');
-test('úseky zdroje nalezeny', !!htmlKod && !!nactiKod, { htmlKod: !!htmlKod, nactiKod: !!nactiKod });
+const krizekKod = usek(ZAMEK, 'function listaZavrenaStav() {', '/* ---------- lišta se stavem zámku');   // UIX5 #929
+test('úseky zdroje nalezeny', !!htmlKod && !!nactiKod && !!krizekKod, { htmlKod: !!htmlKod, nactiKod: !!nactiKod });
 
 function kontext(o = {}) {
   const c = {
     Date, Number, JSON, String,
     esc: (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
+    escJs: (s) => String(s),
     zamekCteniJe: () => !!o.cteni,
     ONLINE_STAV: { ja: o.online ? { email: 'obchod@priklad.cz' } : null },
     ULO_STAV: { pripraveno: !!o.slozka },
@@ -43,13 +45,15 @@ function kontext(o = {}) {
     document: { getElementById: (id) => (id === 'fileIn' ? { click: () => c.okna.push('soubor') } : null) },
   };
   vm.createContext(c);
-  vm.runInContext(htmlKod + '\n' + nactiKod, c);
+  vm.runInContext(krizekKod + '\n' + htmlKod + '\n' + nactiKod, c);
   return c;
 }
 
 const R = (uprav) => Object.assign({ lista: 'rozpracovana', co: '2026 - OPR - CN - 865 Zkušební šachta', kdy: '2026-12-03T08:00:00Z',
   pokracovat: true, obnovit: false, zahodit: false, jinaZaloha: null, cizi: '' }, uprav || {});
-const tlacitka = (html) => [...html.matchAll(/<button[^>]*onclick="([^"]*)"[^>]*>([^<]*)<\/button>/g)].map(m => ({ onclick: m[1], text: m[2].trim() }));
+const tlacitka = (html) => [...html.matchAll(/<button[^>]*onclick="([^"]*)"[^>]*>([^<]*)<\/button>/g)]
+  .filter(m => !/lista-krizek/.test(m[0]))   // UIX5 #929: křížek zavření není volba lišty
+  .map(m => ({ onclick: m[1], text: m[2].trim() }));
 
 { /* 1–3: texty a pořadí tlačítek */
   const c = kontext({ cteni: true, online: true });
@@ -88,8 +92,8 @@ const tlacitka = (html) => [...html.matchAll(/<button[^>]*onclick="([^"]*)"[^>]*
   test('složka _DB: okno úložiště; bez přihlášení: výběr souboru', s.okna.join() === 'uloziste' && f.okna.join() === 'soubor', [s.okna, f.okna]);
 }
 { /* bez zakNactiUI v sestavení se tlačítko nekreslí */
-  const c = vm.createContext({ Date, Number, String, esc: String, zamekCteniJe: () => false, HIST: {} });
-  vm.runInContext(htmlKod, c);
+  const c = vm.createContext({ Date, Number, String, esc: String, escJs: String, zamekCteniJe: () => false, HIST: {} });
+  vm.runInContext(krizekKod + '\n' + htmlKod, c);
   test('bez zakNactiUI tlačítko Načíst existující chybí', !/Načíst existující zakázku/.test(vm.runInContext('listaZakazkyHtml', c)(R())));
 }
 { /* 4: navazující texty v common.js */

@@ -14,7 +14,8 @@
  *   4) Vrátit rozhodnutí a Zamítnout se uloží stejně;
  *   5) jiná neuložená změna nad zakázkou jen ke čtení → rozhodnutí se neuloží,
  *      v okně se vrátí a hláška řekne proč (žádné „schváleno" jen na obrazovce).
- * Pojistka: na integraci 3f9b2fb (před opravou) padají kroky 2–4.
+ *   2b) #931 SCHV2: hned v témže okně Vrátit a znovu Schválit (bez F5) — uloží se.
+ * Pojistka: na integraci 3f9b2fb (před opravou) padají kroky 2–4; na v17.12.2 (main 5e150d6) krok 2b.
  * Spuštění: ADMIN_EMAIL=spravce@priklad.cz node overit_914_schvaleni.mjs (po python3 build.py) */
 process.env.ADMIN_INIT_HESLO = 'Zkusebni.Heslo.123';
 process.env.TAJEMSTVI_RELACE = 'zkusebni-tajemstvi-pro-pokus-914';
@@ -161,6 +162,22 @@ test('schválení: okno „schváleno", dál jen ke čtení', o.stav === 'schvá
 await cekejOdznak('0');
 test('schválení: odznak Úkoly spadl na 0', await odznak() === '0', await odznak());
 test('schválení: žádná hláška o chybě', hlasky.length === 0, hlasky);
+
+console.log('\n2b) další rozhodnutí hned v témže okně (#931 SCHV2)');
+/* Protokol zapíše razítka převzatá ze serveru po 2 s klidu (PROTOKOL_KLID) — počkat na ně. */
+await page.waitForTimeout(2600);
+test('#931 příprava: protokol po uložení zapsal razítka ze serveru', await page.evaluate(() => (ZAK.protokol || []).length > JSON.parse(ONLINE_STAV.posledni).protokol.length), await page.evaluate(() => [(ZAK.protokol || []).length, (JSON.parse(ONLINE_STAV.posledni).protokol || []).length]));
+await page.click('#page-schvalovani button:has-text("Vrátit rozhodnutí")');
+await cekej(() => !ONLINE_STAV.pracuje && ZAK.varianty[0].data.sleva.stav === 'čeká na schválení', 8000);
+await page.waitForTimeout(1200);
+ul = ulozena();
+test('#931 vrátit hned po schválení: uloženo (čeká), bez hlášky', ul.sleva.stav === 'čeká na schválení' && hlasky.length === 0, [ul.sleva, hlasky]);
+await page.click('#page-schvalovani button:has-text("Schválit")');
+await cekej(() => !ONLINE_STAV.pracuje && ZAK.varianty[0].data.sleva.stav === 'schváleno', 8000);
+await page.waitForTimeout(1200);
+ul = ulozena();
+test('#931 znovu schválit v témže okně: uloženo, bez hlášky', ul.sleva.stav === 'schváleno' && hlasky.length === 0, [ul.sleva, hlasky]);
+await cekejOdznak('0');
 
 console.log('\n3) znovuotevření a F5');
 await page.evaluate(async (s) => { await onlineOtevri(s); }, o.soubor);

@@ -16,7 +16,9 @@
  *     neuložené rozhodnutí se v okně vrátí a hláška řekne proč (selhání
  *     zápisu, okno bez uloženého záznamu, jiná změna nad zakázkou jen ke
  *     čtení); složka / offline a vlastní neuložená zakázka beze změny.
- * Pojistka: na 3f9b2fb (před opravou) chybí model i volání uložení — sada
+ *  A17–A24 (#931 SCHV2): řádky protokolu připojené po uložení (razítka ze serveru)
+ *     u polí rozhodnutí se nepočítají; jiné pole, zamčená varianta, přepsaný protokol ano.
+ * Pojistka: A17 a A18 na v17.12.2 (main 5e150d6) selžou. Na 3f9b2fb (před opravou) chybí model i volání uložení — sada
  * padá v A (funkce chybí), B a C (onlineUloz se nezavolá, nic se nevrátí).
  * Spuštění: cd src && node test_914_schvaleni_cteni.js */
 'use strict';
@@ -78,6 +80,26 @@ const u14 = zak(); delete u14.varianty[0].data.slevaProj.schvalil;
 test('A14 pole rozhodnutí bez změny stavu (chybějící × prázdné jméno) = jediná změna', jz(z, u14) === true);
 z = zak(); z.varianty[1].zamek.prijato = '2026-12-16';
 test('A15 razítko přijetí zámku (píše server) není změna', jz(z, ulozeno) === false);
+/* #931 SCHV2: po uložení schválení zapíše protokol řádky za razítka ze serveru. */
+const radek = (co, varianta, kde) => ({ id: 'p' + co, kdy: '2026-12-17T09:33:29.069Z', kdo: 'Admin', kde: kde || 'Sleva PROJ', co, po: 'x', varianta: varianta || 'v1' });
+const ulP = zak(); ulP.protokol = [radek('procenta')]; S.schvalovaniSchval(ulP.varianty[0].data.slevaProj, 'Admin', '2026-12-17T09:30:17.000Z', 'Administrátor');
+const ulPText = JSON.stringify(ulP);
+z = JSON.parse(ulPText); z.protokol.push(radek('schvalilRole'), radek('schvalilEmail')); S.schvalovaniVrat(z.varianty[0].data.slevaProj);
+test('A17 #931 vrácení po uložení + řádky protokolu o razítkách = jediná změna', jz(z, ulPText) === true);
+z = JSON.parse(ulPText); z.protokol.push(radek('schvalilEmail')); S.schvalovaniZamitni(z.varianty[0].data.slevaProj, 'Admin', null, 'ne');
+test('A18 #931 zamítnutí po uložení + řádek protokolu = jediná změna', jz(z, ulPText) === true);
+z = JSON.parse(ulPText); z.protokol.push(radek('zdvih', 'v1', 'Zadání šachty')); S.schvalovaniVrat(z.varianty[0].data.slevaProj);
+test('A19 #931 řádek protokolu o jiném poli = ne', jz(z, ulPText) === false);
+z = JSON.parse(ulPText); z.protokol.push(radek('poznamka')); S.schvalovaniVrat(z.varianty[0].data.slevaProj);
+test('A23 #931 řádek protokolu slevy o jiném poli než rozhodnutí (poznámka) = ne', jz(z, ulPText) === false);
+z = JSON.parse(ulPText); z.protokol.push(radek('schvalil', 'v2')); S.schvalovaniVrat(z.varianty[0].data.slevaProj);
+test('A20 #931 řádek protokolu v zamčené variantě = ne', jz(z, ulPText) === false);
+z = JSON.parse(ulPText); z.protokol = [radek('schvalil')]; S.schvalovaniVrat(z.varianty[0].data.slevaProj);
+test('A21 #931 přepsaný (ne připojený) protokol = ne', jz(z, ulPText) === false);
+z = JSON.parse(ulPText); z.protokol[0].po = 'přepsáno'; z.protokol.push(radek('schvalilEmail')); S.schvalovaniVrat(z.varianty[0].data.slevaProj);
+test('A24 #931 přepsaný starší řádek + připojený řádek rozhodnutí = ne', jz(z, ulPText) === false);
+z = JSON.parse(ulPText); z.protokol.push(radek('schvalilEmail'));
+test('A22 #931 jen řádek protokolu bez rozhodnutí = ne (nic k uložení)', jz(z, ulPText) === false);
 const vstup = zak(); const vstupText = JSON.stringify(vstup); jz(vstup, ulozeno);
 test('A16 model vstupy nemění', JSON.stringify(vstup) === vstupText);
 
