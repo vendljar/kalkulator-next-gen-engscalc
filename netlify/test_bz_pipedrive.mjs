@@ -375,6 +375,14 @@ const uloz = async (z, c) => { const r = await post(zakazky, 'http://x/api/zakaz
   if (simPred !== undefined) process.env.PIPEDRIVE_SIMULATOR = simPred;
 }
 
+/* #911 bod 3 (#927 SA6): /api/pd/vazba má vlastní strop těla 16 kB (dřív jen limit
+ * Netlify). Pojistka: před opravou obří tělo prošlo do kontroly polí (400), ne 413. */
+{ const velke = JSON.stringify({ soubor: 'x.json', akce: 'navazat', vypln: 'x'.repeat(20000) });
+  const r = await vazbaFn(new Request('http://x/api/pd/vazba', { method: 'POST', headers: { cookie: cA }, body: velke }));
+  test('#911: /api/pd/vazba tělo nad 16 kB → 413', r.status === 413, r.status);
+  const rH = await vazbaFn(new Request('http://x/api/pd/vazba', { method: 'POST', headers: { cookie: cA, 'content-length': '999999' }, body: '{}' }));
+  test('#911: /api/pd/vazba hlášená délka nad strop → 413', rH.status === 413, rH.status); }
+
 console.log(`\n${ok} prošlo, ${fail} selhalo`);
 if (fail) console.log('\nSelhalo:\n - ' + selhalo.join('\n - '));
 process.exit(fail ? 1 : 0);

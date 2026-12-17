@@ -535,6 +535,11 @@ if (kl.klic) {
   }
 }
 
+/* #911 bod 3 (#927 SA6): POST /api/pd/neprenes má vlastní strop těla 8 kB.
+ * Pojistka: před opravou obří důvod prošel až ke kontrole záznamu (ne 413). */
+{ const r = await zrusit({ soubor: 'x.json', id: 'PN-1', duvod: 'x'.repeat(9000) }, cV);
+  test('#911: POST /api/pd/neprenes tělo nad 8 kB → 413', r.status === 413, r); }
+
 console.log = puvodniLog;
 console.log('\n' + ok + ' OK, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);

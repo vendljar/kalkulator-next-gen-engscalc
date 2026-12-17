@@ -1,5 +1,5 @@
 /* /api/pd/neprenes — SEZNAM A ZRUŠENÍ záznamů „Pipedrive – nepřeneseno“ (#857 PN1,
- * návrh podklady/navrhy/NAVRH_PN_NEPRENESENO_2026-12-02.md § 4–6, mez B???).
+ * návrh podklady/navrhy/NAVRH_PN_NEPRENESENO_2026-12-02.md § 4–6, mez PN1/PN2 v BEZPECNOST_MEZE.md; „B???“ opraveno #911 bod 5).
  *
  * GET  /api/pd/neprenes
  *   → 200 { ok, ted, polozky: [ { soubor, cisloZakazky, autor, zaznamy: [ { id?, druh, druhText, duvod,
@@ -39,6 +39,8 @@ function polozkaZaznamu(z, odvozeny) {
     deal: z.deal || '', kdo: z.kdo || { email: '', jmeno: '' }, kdy: z.kdy || '', pocet: z.pocet || 1,
     posledni: z.posledni || { kdy: '', veta: z.veta || '' }, pole: z.pole || [], ...(odvozeny ? { odvozeny: true } : {}) };
 }
+
+const PD_NEPRENES_TELO_MAX = 8192;   // #911 bod 3 (#927 SA6)
 
 export default async (req) => {
   let ULO;
@@ -93,7 +95,13 @@ export default async (req) => {
 
   if (req.method !== 'POST') return json({ ok: false, chyba: 'Použijte GET nebo POST.' }, 405);
   let t;
-  try { t = await req.json(); } catch (e) { return json({ ok: false, chyba: 'Vstup není platný JSON.' }, 400); }
+  /* #911 bod 3 (#927 SA6): vlastní strop těla (akce, soubor, id, důvod). */
+  if (Number(req.headers.get('content-length') || 0) > PD_NEPRENES_TELO_MAX) return json({ ok: false, chyba: 'Požadavek je příliš velký.' }, 413);
+  try {
+    const text = await req.text();
+    if (text.length > PD_NEPRENES_TELO_MAX) return json({ ok: false, chyba: 'Požadavek je příliš velký.' }, 413);
+    t = JSON.parse(text);
+  } catch (e) { return json({ ok: false, chyba: 'Vstup není platný JSON.' }, 400); }
   { const stop = hloubkaChyba(t); if (stop) return stop; }
   if (!t || typeof t !== 'object' || Array.isArray(t) || t.akce !== 'zrusit') return json({ ok: false, chyba: 'Neznámá akce.' }, 400);
   if (!jeSpravce(relace)) return json({ ok: false, chyba: 'Záznam „Pipedrive – nepřeneseno“ zruší jen vedoucí nebo administrátor.' }, 403);
