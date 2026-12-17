@@ -570,6 +570,21 @@ function schvalovaniJedinaZmena(ted, ulozeno) {
   };
   const a = rozbal(ted), b = rozbal(ulozeno);
   if (!a || !b) return false;
+  /* #931 SCHV2 (17. 12. 2026): po uložení rozhodnutí převezme okno ze serveru jeho
+   * razítka (schvalilEmail, čas, roli) a protokol změn je zapíše jako nové řádky —
+   * okno se pak od uložené verze liší i protokolem a DALŠÍ rozhodnutí (Vrátit,
+   * Zamítnout) zámek čtení zastavil. Řádky protokolu PŘIPOJENÉ na konec, které se
+   * týkají jen polí rozhodnutí slevy v nezamčené variantě, se proto nepočítají. */
+  const zamcene = new Set((Array.isArray(b.varianty) ? b.varianty : [])
+    .filter(v => v && v.zamek && v.zamek.zamceno).map(v => v.id));
+  const pa = Array.isArray(a.protokol) ? a.protokol : null, pb = Array.isArray(b.protokol) ? b.protokol : [];
+  if (pa && pa.length > pb.length
+      && schvalovaniStabilne(pa.slice(0, pb.length)) === schvalovaniStabilne(pb)
+      && pa.slice(pb.length).every(z => z && typeof z === 'object'
+        && (z.kde === 'Sleva OCK' || z.kde === 'Sleva PROJ')
+        && SCHV_JEN_ROZHODNUTI_POLE.indexOf(z.co) >= 0 && !zamcene.has(z.varianta))) {
+    if (Array.isArray(b.protokol)) a.protokol = b.protokol.slice(); else delete a.protokol;
+  }
   [a, b].forEach(z => {
     delete z.aktivni;
     /* K40-S1: razítko přijetí zámku píše jen server (jako v prodJedinaZmena). */

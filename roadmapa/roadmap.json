@@ -12022,6 +12022,27 @@
       ]
     },
     {
+      "id": "931",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "vysoka",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "zavisi": [
+        "914"
+      ],
+      "nazev": "SCHV2 — po uloženém schválení slevy se další rozhodnutí v témže okně neuloží („liší se od uložené i jinak“)",
+      "proc": "Hlášení J. V. 17. 12. 2026 (snímek, ostrý web v17.12.2, 2026-OVP-CN-0376): po schválení hláška „Rozhodnutí o slevě se NEULOŽILO … liší se od uložené i jinak než rozhodnutím“. Čtením ověřeno: schválení z 10:30 v databázi JE; zastavilo se až další rozhodnutí.",
+      "detail": "Po uložení okno převezme ze serveru razítka rozhodnutí (schvalilEmail, čas, role) a protokol změn je po 2 s zapíše jako nové řádky (ZAK.protokol). Okno se pak od uložené verze liší i protokolem a schvalovaniJedinaZmena (#914) další rozhodnutí odmítne. Reprodukováno lokálně nad daty 0376 (kopie, jen čtením). Oprava: řádky protokolu připojené na konec, jen pro pole rozhodnutí slevy (Sleva OCK / Sleva PROJ) v nezamčené variantě, se nepočítají; jiné pole, zamčená varianta, přepsaný protokol dál zastaví.",
+      "kde": "v17.12.7 v testu (větev claude/project-thread-sm7pqf); src/schvalovani.js; testy src/test_914_schvaleni_cteni.js A17–A24 (na main 2 FAIL), overit_914_schvaleni.mjs krok 2b (na main FAIL), 4 mutace [#931]; kolo dávky ZELENÁ ČÁST (sady 657/0, prohlížeč 116/0, mutace server 39/39, statické 16/16), porovnání SHODA 403/403",
+      "cekaNa": "J. V.: ověřit na testu a pokyn do main (před main plné kolo s celými mutacemi v Actions)",
+      "kolo": 82,
+      "alias": [
+        "SCHV2"
+      ]
+    },
+    {
       "id": "933",
       "typ": "nalez",
       "kolo": "83",

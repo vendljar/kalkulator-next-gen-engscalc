@@ -8,6 +8,21 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v17.12.7 — #931 SCHV2 — další rozhodnutí o slevě v témže okně se uloží, větev claude/project-thread-sm7pqf
+
+Hlášení J. V. 17. 12. z ostrého webu v17.12.2 (2026-OVP-CN-0376: po schválení hláška „Rozhodnutí o slevě se
+NEULOŽILO … liší se od uložené i jinak“; čtením ověřeno, že první schválení v databázi je). Sloučení do testu
+kartou J. V. 17. 12. Cena ani text dokumentů se nemění. Kolo dávky nad v17.12.2 (sady 657/0, prohlížeč 116/0,
+5 přeskočeno — chybí firemní podklad; mutace serveru změněných souborů 39/39; statické 16/16; porovnání SHODA
+403/403); po dorovnání s testem v17.12.5 cílené sady, kontrola mutací, statické a porovnání znovu.
+- **Příčina**: po uložení rozhodnutí okno převezme ze serveru jeho razítka a protokol změn je zapíše jako nové
+  řádky; kontrola z #914 je brala jako jinou změnu a další rozhodnutí (Vrátit, Zamítnout) zastavila.
+- **Oprava**: řádky protokolu připojené na konec, jen pro pole rozhodnutí slevy v nezamčené variantě, se
+  nepočítají. Jiné pole, odeslaná varianta i přepsaný protokol zápis dál zastaví.
+- Testy: `src/test_914_schvaleni_cteni.js` A17–A24 (41; na v17.12.2 2 FAIL), `overit_914_schvaleni.mjs` krok 2b
+  (21; na v17.12.2 FAIL); mutace [#931] 4/4.
+
+
 ## v17.12.5 — #933 — vedoucí vidí ozubené kolo Nastavení (cesta ke Controllingu), větev claude/project-thread-y2yrbn
 
 Hlášení J. V. 17. 12. z v17.12.2: vedoucí neměl ozubené kolo, a tedy ani Controlling povolený v #923. Kolo řídilo jen
