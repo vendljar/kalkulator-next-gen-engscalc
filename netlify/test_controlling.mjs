@@ -478,6 +478,51 @@ test('vadná starší verze vypadne, platná se obnoví', o2.ok === true && poO2
     for (const z of rej504) await sZ.smaz('z/' + z.soubor);
     await sZ.zapis('_rejstrik', { schema: 1, zakazky: rejstrik });
   }
+  /* #925 (#928 SA6, audit #924 SA5 17. 12. 2026): hromadný export Controllingu
+   * vyřadí kalkulace TEST, když je relace nesmí vidět (#868) — na ostrém webu
+   * je dostane jen administrátor, vedoucí ne; testovací web (PROSTREDI=test)
+   * je ukazuje všem. Před opravou: vedoucí na ostrém webu dostal 0901 i TEST-0902. */
+  {
+    const nRej = rejstrik.length;
+    await vloz(zamcena('2026 - OPR - CN - 0901', '2026-08-10T09:00:00Z'));
+    const sTest = await vloz(zamcena('TEST-2026-OPR-CN-0902', '2026-08-11T09:00:00Z'));
+    /* PROJ s číslem TEST jen v hlavičce PROJ (cdZakazkaTest): soubor bez TEST, obsah TEST. */
+    { const z = zamcena('2026 - OPR - CN - 0903', '2026-08-12T09:00:00Z'); z.projHlavicka = Object.assign(z.projHlavicka || {}, { cislo: 'TEST-2026-OVP-CN-0903' });
+      await vloz(z); }
+    /* Nečitelná kalkulace TEST: dřív by se vedoucímu ukázala mezi přeskočenými s číslem. */
+    await sZ.zapis('z/TEST-2026-OPR-CN-0904.json', { schema: 2, varianty: 'nesmysl' });
+    rejstrik.push({ soubor: 'TEST-2026-OPR-CN-0904.json', cislo: 'TEST-2026-OPR-CN-0904', odeslane: 1, upraveno: '2026-08-15T09:00:00Z' });
+    await sZ.zapis('_rejstrik', { schema: 1, zakazky: rejstrik });
+    const q = '?od=2026-08-01&do=2026-08-31';
+    const puvProstredi = process.env.PROSTREDI;
+    delete process.env.PROSTREDI;
+    const eV = await ex(q, cVed);
+    /* Revize FABLE 4 N1: export po dávkách (1 zakázka na dávku) — kurzor `dalsi`
+     * ani počet kandidátů nesmí prozradit kalkulaci TEST. Pojistka: před opravou
+     * dalsi = TEST-2026-OPR-CN-0902.json a kandidatu započítal TEST. */
+    { const MH = G.CTRL_HROMADNY; const puvM = { ...MH }; Object.assign(MH, { davkaMax: 1, soubeh: 1 });
+      const odpovedi = []; let o = (await ex(q, cVed)).o; odpovedi.push(o);
+      for (let i = 0; i < 10 && o && o.dalsi; i++) {
+        o = (await ex(q + '&export=' + o.export + '&po=' + encodeURIComponent(o.dalsi), cVed)).o; odpovedi.push(o); }
+      Object.assign(MH, puvM);
+      test('#925 N1: vedoucí, export po dávkách — žádná odpověď (kurzor, počty) nenese TEST', odpovedi.length >= 1
+        && odpovedi.every((x) => x && x.ok && !JSON.stringify(x).includes('TEST')),
+        odpovedi.map((x) => x && { dalsi: x.dalsi, kandidatu: x.kandidatu, chyba: x.chyba })); }
+    const eA = await ex(q, cAdmin);
+    process.env.PROSTREDI = 'test';
+    /* Relace testovacího webu je oddělená od ostrého (B263) — přihlásit znovu. */
+    const cVedT = ((await post(prihlaseni, 'http://x/api/prihlaseni', { email: 'vedouci@priklad.cz', heslo: 'VedouciHeslo1' })).headers.get('set-cookie') || '').split(';')[0];
+    const eVT = await ex(q, cVedT);
+    if (puvProstredi === undefined) delete process.env.PROSTREDI; else process.env.PROSTREDI = puvProstredi;
+    test('#925: vedoucí na ostrém webu — export bez kalkulací TEST (ani v přeskočených)', eV.st === 200
+      && cisla(eV.o) === '2026 - OPR - CN - 0901' && !JSON.stringify(eV.o).includes('TEST'), cisla(eV.o));
+    test('#925: administrátor na ostrém webu TEST dál vyveze', eA.st === 200 && /TEST-2026-OPR-CN-0902/.test(cisla(eA.o))
+      && cisla(eA.o).split(',').length === 3, cisla(eA.o));
+    test('#925: testovací web — vedoucí TEST vidí', eVT.st === 200 && cisla(eVT.o).split(',').length === 3, { st: eVT.st, c: cisla(eVT.o) });
+    for (const z of rejstrik.splice(nRej)) await sZ.smaz('z/' + z.soubor);
+    await sZ.zapis('_rejstrik', { schema: 1, zakazky: rejstrik });
+    test('#925: úklid zakázek sady', !(await sZ.cti('z/' + sTest)));
+  }
 }
 
 console.log('\n' + ok + ' OK, ' + fail + ' FAIL');

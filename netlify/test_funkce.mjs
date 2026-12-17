@@ -66,6 +66,8 @@ const get = (fn, url, cookie) => fn(new Request(url, { headers: cookie ? { cooki
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { jadroChyba } from './lib/jadro.mjs';   // B259 (#928 SA6)
+import { emailPlatny } from './lib/sdilene.mjs';   // B260 (#928 SA6)
 
 const KOREN = dirname(fileURLToPath(import.meta.url));
 const serverovéSoubory = [
@@ -563,6 +565,42 @@ const DOCX2 = await docxB64('verze 2');   // jiná data = jiný otisk
     preh.casy['2026-OPR-CN-0777'].poUzivateli && preh.casy['2026-OPR-CN-0777'].poUzivateli['obchodnik@priklad.cz'].ock === 180,
     JSON.stringify(preh.casy['2026-OPR-CN-0777']));
 
+  /* #926 bod 2 (#928 SA6, J. V. 17. 12.): přičtení zapíše den; souhrn smaže rozpad
+   * účtu starší 12 měsíců, součet zakázky nechá. Pojistka: před opravou den chyběl
+   * a prošlý rozpad v souhrnu i v úložišti zůstal. */
+  test('#926: přičtený čas účtu nese dnešní den', casP && casP.poUzivateli['obchodnik@priklad.cz'].den === dnes, JSON.stringify(casP));
+  await uloz.zapis('cas/2026-OPR-CN-0777', { ock: 180, proj: 30, poUzivateli: {
+    'obchodnik@priklad.cz': { ock: 180, proj: 30, den: dnes }, 'stary@priklad.cz': { ock: 5, proj: 0, den: '2020-01-01' } } });
+  { const p926 = await (await get(analytika, 'http://x/api/analytika?od=2020-01-01&do=2099-12-31', cookie)).json();
+    const c926 = await uloz.cti('cas/2026-OPR-CN-0777');
+    test('#926: souhrn prošlý rozpad účtu nevrátí a v úložišti smaže, součet a čerstvý účet zůstanou',
+      p926.casy['2026-OPR-CN-0777'] && !p926.casy['2026-OPR-CN-0777'].poUzivateli['stary@priklad.cz']
+      && !c926.poUzivateli['stary@priklad.cz'] && c926.ock === 180 && c926.poUzivateli['obchodnik@priklad.cz'].ock === 180,
+      JSON.stringify(c926)); }
+
+  /* Revize FABLE 4 N2 (#928 SA6): souhrn (úklid retence) a souběžné přičtení času
+   * k téže zakázce — přičtení se nesmí ztratit. Úložiště čte i zapisuje pomalu, aby
+   * se okna překryla. Pojistka: před opravou GET přepsal přičtení starším stavem. */
+  { await uloz.zapis('cas/2026-OPR-CN-0777', { ock: 180, proj: 30, poUzivateli: {
+      'obchodnik@priklad.cz': { ock: 180, proj: 30, den: dnes }, 'stary@priklad.cz': { ock: 5, proj: 0, den: '2020-01-01' } } });
+    const puvU = globalThis.__TEST_ULOZISTE;
+    const cekej = (ms) => new Promise((h) => setTimeout(h, ms));
+    let prvniZapis = 0;   // první zápis cas/ (zpětný zápis souhrnu) se zdrží — přičtení doběhne mezi
+    globalThis.__TEST_ULOZISTE = (nazev) => { const u = puvU(nazev); if (nazev !== 'analytika') return u;
+      return { ...u, async cti(k) { const v = await u.cti(k); if (k.startsWith('cas/')) await cekej(40); return v; },
+        async zapis(k, v) { if (k.startsWith('cas/') && !prvniZapis++) await cekej(150); return u.zapis(k, v); } }; };
+    try {
+      await Promise.all([
+        get(analytika, 'http://x/api/analytika?od=2020-01-01&do=2099-12-31', cookie),
+        (async () => { await cekej(10); return post(analytika, 'http://x/api/analytika', { akce: 'udalosti',
+          casy: { '2026-OPR-CN-0777': { ock: 10, proj: 0 } } }, cookieObch); })(),
+      ]);
+    } finally { globalThis.__TEST_ULOZISTE = puvU; }
+    const cN2 = await uloz.cti('cas/2026-OPR-CN-0777');
+    test('N2: souběžné přičtení času se úklidem retence neztratí', cN2 && cN2.ock === 190
+      && cN2.poUzivateli['obchodnik@priklad.cz'].ock === 190 && !cN2.poUzivateli['stary@priklad.cz'], JSON.stringify(cN2));
+    await uloz.zapis('cas/2026-OPR-CN-0777', { ock: 180, proj: 30, poUzivateli: { 'obchodnik@priklad.cz': { ock: 180, proj: 30, den: dnes } } }); }
+
   /* retence: den starší 24 měsíců zmizí při dalším zápisu */
   await uloz.zapis('den/2023-01-15', den1);
   await post(analytika, 'http://x/api/analytika', { akce: 'udalosti', den: den1 }, cookieObch);
@@ -797,6 +835,28 @@ const DOCX2 = await docxB64('verze 2');   // jiná data = jiný otisk
     sNovou.prekladyKc === 70000, sNovou.prekladyKc);
 }
 
+/* B259 (audit 20. 11., #909 / #928 SA6): odpověď při nenačteném jádru nenese text
+ * výjimky (cesty na serveru). Pojistka: před opravou ho nesla za „Podrobnost:“. */
+{ const puvErr = console.error; console.error = () => {};
+  const r = jadroChyba(new Error("Cannot find module '/var/task/netlify/lib/jadro_moduly.cjs'"));
+  console.error = puvErr;
+  const t = await r.text();
+  test('B259: chyba jádra → 500 bez textu výjimky', r.status === 500 && !/var\/task|jadro_moduly|Cannot find/.test(t) && /nenačetla/.test(t), t); }
+/* B260 (audit 20. 11., #909 / #928 SA6): e-mail účtu bez řídicích znaků a znaků nulové
+ * šířky. Pojistka: před opravou 'a\u200b@priklad.cz' i 'a\u0007@…' prošly. */
+test('B260: e-mail se znakem nulové šířky nebo řídicím znakem neplatí',
+  !emailPlatny('a\u200b@priklad.cz') && !emailPlatny('a\u0007b@priklad.cz') && !emailPlatny('\ufeffa@priklad.cz')
+  && emailPlatny('jan.novak@priklad.cz') && emailPlatny('Ondřej@příklad.cz'));
+/* #926 bod 3 / B277 a #910 (#928 SA6): netlify.toml nese COOP/CORP a Actions běží na
+ * téže verzi Node jako nasazení. Pojistka: před opravou hlavičky chyběly. */
+{ const koren = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const toml = readFileSync(join(koren, 'netlify.toml'), 'utf8');
+  const wf = readFileSync(join(koren, '.github/workflows/testy.yml'), 'utf8');
+  const nv = (/NODE_VERSION = "([\d.]+)"/.exec(toml) || [])[1];
+  test('#926: netlify.toml posílá Cross-Origin-Opener-Policy a Cross-Origin-Resource-Policy same-origin',
+    /Cross-Origin-Opener-Policy = "same-origin"/.test(toml) && /Cross-Origin-Resource-Policy = "same-origin"/.test(toml));
+  const wfVerze = [...wf.matchAll(/node-version: '([\d.]+)'/g)].map((m) => m[1]);
+  test('#910: Actions „Testy“ běží na verzi Node z netlify.toml', !!nv && wfVerze.length > 0 && wfVerze.every((v) => v === nv), { nv, wfVerze }); }
 
 console.log(`\n${ok} prošlo, ${fail} selhalo`);
 process.exit(fail ? 1 : 0);

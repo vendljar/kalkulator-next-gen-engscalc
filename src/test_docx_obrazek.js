@@ -334,6 +334,21 @@ const ZPRAC = { ZPRAC_JMENO: 'Ing. Jan Zkušební', ZPRAC_TEL: '+420 111 222 333
     }
   }
 
+  /* B273 (audit 20. 11., #909 / #928 SA6): r:id tvaru se zvláštním znakem („rId7(“)
+   * nesmí shodit generování s podpisem. Pojistka: před opravou výjimka SyntaxError. */
+  { const sab = async (rid) => (await zipZapis([
+      { nazev: '[Content_Types].xml', data: enc.encode('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="png" ContentType="image/png"/></Types>') },
+      { nazev: 'word/document.xml', data: enc.encode('<w:document xmlns:w="w" xmlns:v="v" xmlns:o="o" xmlns:r="r"><w:body><w:p><w:r><w:pict><v:shape style="width:10pt;height:10pt"><v:imagedata r:id="' + rid + '" o:title="{{ZPRAC_PODPIS}}"/></v:shape></w:pict></w:r></w:p></w:body></w:document>') },
+      { nazev: 'word/_rels/document.xml.rels', data: enc.encode('<Relationships><Relationship Id="' + rid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/p.png"/></Relationships>') },
+      { nazev: 'word/media/p.png', data: new Uint8Array([1, 2, 3]) },
+    ]).arrayBuffer());
+    for (const rid of ['rId7(', '(a+)+$', 'rId.7']) {
+      let chyba = '';
+      try { await docxVyplnSablonu(await sab(rid), ZPRAC, [], { ZPRAC_PODPIS: 'data:image/png;base64,' + PNG_6x2 }, {}); }
+      catch (e) { chyba = e.name + ': ' + e.message; }
+      test('B273: r:id ' + JSON.stringify(rid) + ' generování nespadne', !chyba, chyba);
+    } }
+
   console.log(fail ? `\n${fail} TESTŮ SELHALO` : `\nVŠECHNY TESTY (${ok}) OK`);
   process.exit(fail ? 1 : 0);
 })();

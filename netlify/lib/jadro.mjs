@@ -39,11 +39,15 @@ export async function jadro() {
 /* Odpověď pro případ, že jádro nejde načíst. Text je psaný pro obchodníka
  * u počítače, ne pro logy: řekne, že je chyba na serveru, že o práci nepřijde
  * (může ji uložit do souboru) a co má vyřídit dál. */
+/* B259 (audit 20. 11., #909 / #928 SA6): text výjimky (cesty, názvy modulů) jde
+ * jen do logu funkce, ne v odpovědi — 11 funkcí načítá jádro před přihlášením,
+ * takže by ho dostal i anonym. Správce ho najde v Netlify → Logs. */
 export function jadroChyba(e) {
+  try { console.error('[jadro] nenačetlo se:', e && e.stack ? e.stack : e); } catch (x) { /* nic */ }
   return Response.json({
     ok: false,
     chyba: 'Serverová část aplikace se nenačetla, proto se teď do databáze uložit nedá. '
       + 'Práci si zatím odložte tlačítkem „Uložit do souboru (JSON)" a dejte vědět správci – '
-      + 'jde o chybu nasazení, ne o vaši zakázku. Podrobnost: ' + (e && e.message ? e.message : e),
+      + 'jde o chybu nasazení, ne o vaši zakázku (podrobnost je v protokolu serveru).',
   }, { status: 500 });
 }

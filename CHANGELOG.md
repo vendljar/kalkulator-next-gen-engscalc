@@ -8,6 +8,21 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v17.12.8 — #928 SA6 — opravy nálezů bezpečnostních auditů #905 a #924, větev claude/project-thread-y06lou
+
+Pokyn J. V. 17. 12. („připrav dávku pro opravu všech nálezů z bezpečnostního auditu“); sloučení do testu kartou J. V.
+17. 12. po revizi poradcem (FABLE 4: OPRAVIT → N1, N2 opraveny). Cena ani text dokumentů se nemění. Kolo dávky
+(STAV_KOLO84): sady 657/0, prohlížeč 116/0, mutace změněných 120/120 jádro + 155/155 server, statické 16/16,
+porovnání SHODA 403/403; po revizi mutace změněných 158/158.
+- **#925**: hromadný export Controllingu nedá vedoucímu na ostrém webu kalkulace TEST (ani v kurzoru dávky a počtech).
+- **#926**: časy nad kalkulacemi po účtech se drží 12 měsíců po posledním přičtení (J. V. kartou); hlavičky
+  Cross-Origin-Opener-Policy a Cross-Origin-Resource-Policy; opravená hlavička exportu (vedoucí od #923).
+- **#910**: Node 22.24.0 na Netlify i v Actions (J. V. kartou).
+- **#911**: strop těla `/api/pd/vazba` 16 kB a `POST /api/pd/neprenes` 8 kB; opravený PoC a texty mezí.
+- **Audit 20. 11.**: B259 chyba jádra bez textu výjimky, B260 e-mail bez neviditelných znaků, B267 id z dealu jen
+  číslo, B273 šablona s neobvyklým r:id neshodí podpis, B262 starý server označen. Tabulka čísel B (#909) a nové
+  meze v `BEZPECNOST_MEZE.md` oddíl SA6. Zbylé nálezy k rozhodnutí J. V.: #930.
+
 ## v17.12.7 — #931 SCHV2 — další rozhodnutí o slevě v témže okně se uloží, větev claude/project-thread-sm7pqf
 
 Hlášení J. V. 17. 12. z ostrého webu v17.12.2 (2026-OVP-CN-0376: po schválení hláška „Rozhodnutí o slevě se

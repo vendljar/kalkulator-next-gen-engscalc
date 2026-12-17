@@ -297,6 +297,28 @@ test('B8: serverová atribuce také nepřičítá záporné', pu.poUzivateli['a@
     && analytikaCasUcty(casy).join() === 'a@priklad.cz,b@priklad.cz');
   const ui = require('fs').readFileSync(require('path').join(__dirname, 'ui', 'analytika_ui.js'), 'utf8');
   test('#922 M: UI filtruje čas podle vybraného účtu', /analytikaCasyUzivatele\(p\.casy \|\| \{\}, kdo\)/.test(ui));
+  /* #926 bod 2 (#928 SA6, J. V. 17. 12. 2026): rozpad účtu se drží 12 měsíců po
+   * posledním přičtení. Pojistka: před opravou funkce den nenesla a rozpad nemazala. */
+  { const r = typeof analytikaHranice === 'function';
+    let x = analytikaCasPricti(null, 10, 0, 'a@priklad.cz', '2027-01-05');
+    x = analytikaCasPricti(x, 5, 0, 'b@priklad.cz', '2027-06-01');
+    test('#926 O: čas účtu nese den posledního přičtení', r && x.poUzivateli['a@priklad.cz'].den === '2027-01-05'
+      && x.poUzivateli['b@priklad.cz'].den === '2027-06-01', x);
+    const x2 = analytikaCasPricti(x, 1, 0, 'a@priklad.cz', '2027-09-01');
+    test('#926 O2: další přičtení posune den účtu', r && x2.poUzivateli['a@priklad.cz'].den === '2027-09-01' && x2.poUzivateli['a@priklad.cz'].ock === 11, x2);
+    const y = analytikaCasPricti(x, 0, 0, '', '2028-01-06');
+    test('#926 P: po 12 měsících rozpad účtu pryč, součet zůstane', r && y.ock === 15 && !y.poUzivateli['a@priklad.cz']
+      && y.poUzivateli['b@priklad.cz'].ock === 5, y);
+    const z = analytikaCasPricti(x, 0, 0, '', '2028-01-05');
+    test('#926 Q: přesně 12 měsíců = ještě drží', r && !!z.poUzivateli['a@priklad.cz'], z);
+    const stare = analytikaCasPricti({ ock: 9, poUzivateli: { 'c@priklad.cz': { ock: 9, proj: 0 } } }, 0, 0, '', '2027-12-17');
+    const stare2 = analytikaCasPricti({ ock: 9, poUzivateli: { 'c@priklad.cz': { ock: 9, proj: 0 } } }, 0, 0, '', '2027-12-15');
+    test('#926 R: záznam bez dne se počítá od 16. 12. 2026', r && !stare.poUzivateli && stare.ock === 9 && !!stare2.poUzivateli['c@priklad.cz'], { stare, stare2 });
+    const w = analytikaCasPricti({ ock: 0, poUzivateli: { 'a@priklad.cz': { ock: 1, proj: 0, den: '2026-01-01' } } }, 2, 0, 'a@priklad.cz', '2027-03-01');
+    test('#926 S: nové přičtení starého účtu začne znovu (starý rozpad pryč, den dnešní)', r && w.poUzivateli['a@priklad.cz'].ock === 2
+      && w.poUzivateli['a@priklad.cz'].den === '2027-03-01', w);
+    test('#926 T: bez dne (volání bez data) retence nic nemaže', r && !!analytikaCasPricti(x, 0, 0, '').poUzivateli['a@priklad.cz']);
+  }
   test('#922 N: karta už netvrdí, že čas nad kalkulacemi je anonymní', !/čas nad kalkulacemi zůstávají/.test(ui) && !/ne k účtu/.test(ui));
 }
 

@@ -154,6 +154,9 @@ export const HESLO_MAX = 200;
 export const HESLO_PRAVIDLO = 'Heslo musí mít aspoň ' + HESLO_MIN + ' a nejvýš ' + HESLO_MAX + ' znaků.';
 export function emailPlatny(email) {
   const e = String(email == null ? '' : email);
+  /* B260 (audit 20. 11., #909 / #928 SA6): bez řídicích znaků a znaků nulové šířky
+   * (dva účty by jinak vypadaly stejně). */
+  if (/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/.test(e)) return false;
   return e.length > 0 && e.length <= EMAIL_MAX && /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(e);
 }
 export function hesloPlatne(heslo) {

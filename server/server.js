@@ -1,6 +1,9 @@
 /* ============================================================
  * SERVER KALKULÁTORU (#24, krok K3 — kostra, 3. 8. 2026)
  *
+ * NENASAZOVAT (B262, #928 SA6): historická kostra BEZ PŘIHLÁŠENÍ A PRÁV.
+ * Provoz je od 4. 8. 2026 na Netlify (netlify/functions) — viz server/NASAZENI.md.
+ *
  * Malý server bez jediné závislosti (jen vestavěné moduly Node.js):
  *   – vydává sestavenou aplikaci (dist/kalkulacka.html),
  *   – /api/zdravi       → { ok, verze }  (kontrola, že server žije),
