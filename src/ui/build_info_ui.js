@@ -17,7 +17,9 @@ function buildStariLista() {
   const s = buildStari();
   const veta = buildStariText(s);
   if (!veta) return '';
+  /* UIX5 #929: křížek vlevo jako u ostatních informačních lišt (táž funkce jako „Rozumím, skrýt"). */
   return `<div class="build-lista ${s.stupen === 'stare' ? 'durazne' : ''}">
+    <button class="lista-krizek" onclick="buildListaSkryj()" title="zavřít lištu — jen do zavření okna" aria-label="Zavřít lištu">✕</button>
     <span class="ikona">${s.stupen === 'stare' ? '⏳' : '🕗'}</span>
     <span>${esc(veta)}</span>
     <span class="sp"></span>

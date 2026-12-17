@@ -107,7 +107,9 @@ function zakazka(prijato = iso(T0)) {
   const zdroj = UI('zamek_ui.js');
   const lista = vyrizni(zdroj, 'function zamekLista(');
   test('lišta zámku: pruh „Opravit nabídku — zbývá …“ s varováním a tlačítkem', /Opravit nabídku — zbývá \$\{esc\(op30ZbyvaText\(op30\.zbyvaMs\)\)\}/.test(lista)
-    && /esc\(OP30_VAROVANI\)/.test(lista) && /zamekOpravUI\(/.test(lista) && /op30\.smi \?/.test(lista));
+    && /esc\(OP30_VAROVANI\)/.test(lista) && /zamekOpravUI\(/.test(lista)
+    /* UIX5 #929: pruh se kreslí, když op30.smi a uživatel ho křížkem nezavřel. */
+    && (/op30\.smi \?/.test(lista) || (/ukazOp30 = op30\.smi && !listaZavrena\(/.test(lista) && /ukazOp30 \?/.test(lista))));
   test('varování J. V. doslova', ZM.OP30_VAROVANI === 'Pokud už nabídka odešla zákazníkovi, vytvořte novou variantu.');
   const kod = vyrizni(zdroj, 'function zamekOp30Posud(') + '\n' + vyrizni(zdroj, 'async function zamekOpravUI(');
   const spust = async (ulozeno, odpoved = 'opraveno') => {

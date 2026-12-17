@@ -609,6 +609,36 @@ function zamekPoTiskuUloz() {
   return true;
 }
 
+/* ---------- UIX5 #929: křížek k zavření informačních lišt ----------
+ * Zadání J. V. 17. 12. 2026: „přidej na levou stranu informativních lišt křížek
+ * k jejich zavírání — někdy nepotřebuji žádnou volbu a chci je jen zhasnout."
+ * Zavření lištu JEN SKRYJE v tomto okně: nic se neukládá, zámek ani data
+ * zakázky se nemění. Platí pro tutéž zakázku (stejný objekt ZAK, nebo stejné
+ * číslo — uložení online zakázku znovu načte) — po načtení / založení jiné
+ * zakázky, po F5 nebo když se stav lišty změní (nový tisk, jiná varianta,
+ * novější záloha) se lišta ukáže znovu. Varovné lišty (zápis do složky
+ * selhal, ukázková data, náhled uživatele, prostředí) křížek nemají záměrně. */
+function listaZavrenaStav() {
+  let st = globalThis.LISTY_ZAVRENE;
+  const cislo = (typeof ZAK !== 'undefined' && ZAK && ZAK.cislo) || '';
+  if (!st || !(st.zak === ZAK || (cislo && st.cislo === cislo))) {
+    st = globalThis.LISTY_ZAVRENE = { zak: (typeof ZAK !== 'undefined') ? ZAK : null, cislo, klice: new Set() };
+  }
+  st.zak = (typeof ZAK !== 'undefined') ? ZAK : null;
+  return st;
+}
+function listaZavrena(klic) { return listaZavrenaStav().klice.has(klic); }
+function listaZavriUI(klic) {
+  listaZavrenaStav().klice.add(klic);
+  if (typeof renderZamekLista === 'function') renderZamekLista();
+}
+/* Křížek stojí vlevo, před ikonou; třída cteni-ok = živý i v režimu jen ke čtení. */
+function listaKrizek(klic, co) {
+  return `<button class="lista-krizek cteni-ok" onclick="listaZavriUI('${escJs(klic)}')"
+      title="zavřít ${esc(co || 'lištu')} — jen skryje v tomto okně, nic se nemění; po načtení jiné zakázky se ukáže znovu"
+      aria-label="Zavřít lištu">✕</button>`;
+}
+
 /* ---------- lišta se stavem zámku ---------- */
 
 function zamekLista() {
@@ -636,7 +666,15 @@ function zamekLista() {
   /* OP30 #853: autor v lhůtě 30 min od prvního tisku — pruh se zbývajícím časem. */
   const op30 = zamekOp30Posud(v);
   if (op30.smi) zamekOp30Planuj();
-  return `<div class="zamek-lista">
+  /* UIX5 #929: klíče zavřených lišt — nový tisk / jiná varianta = lišta znovu. */
+  const kZamek = 'zamek|' + v.id + '|' + (z.kdy || '') + '|' + pocet;
+  const kOdemk = 'odemknout|' + v.id + '|' + (z.kdy || '');
+  const kOp30 = 'op30|' + v.id + '|' + (z.kdy || '');
+  const ukazZamek = !listaZavrena(kZamek);
+  const ukazModra = modra && !listaZavrena(kOdemk);
+  const ukazOp30 = op30.smi && !listaZavrena(kOp30);
+  return `${ukazZamek ? `<div class="zamek-lista">
+    ${listaKrizek(kZamek, 'lištu odeslané nabídky')}
     <span class="ikona">🔒</span>
     <span><b>Odeslaná nabídka ${esc(v.nazev)} (${esc((typeof vzCisloDokladu === 'function' && vzCisloDokladu(ZAK, v)) || (typeof zamekCisloPapir === 'function' && zamekCisloPapir(ZAK, v, v.zamek && v.zamek.typ)) || variantaCislo(ZAK, v))})</b>
       (vytištěno ${esc(kdy)} jako ${esc(z.popis || 'cenová nabídka')}${pocet > 1 ? `, výtisků: ${pocet}` : ''}) — needituje se.${overeni
@@ -654,14 +692,16 @@ function zamekLista() {
     <!-- ZL2 #898 (J. V. 9. 12. 2026): tlačítko načtení zakázky všude, kde je
          založení nové — táž cesta jako ve žluté liště (#865). -->
     ${listaNactiTlacitko()}
-  </div>${modra ? `
+  </div>` : ''}${ukazModra ? `
   <div class="zamek-lista zamek-cteni zamek-odemknout">
+    ${listaKrizek(kOdemk, 'lištu odemčení')}
     <span class="ikona">🔓</span>
     <span class="sp"><b>Odeslanou nabídku můžete odemknout k úpravám.</b>
       Odemčení se zapíše do zakázky i s důvodem; obchodník tuhle možnost nemá.</span>
     <button class="primary cteni-ok" onclick="zamekOdemkniUI('${escJs(v.id)}')">Odemknout k úpravám</button>
-  </div>` : ''}${op30.smi ? `
+  </div>` : ''}${ukazOp30 ? `
   <div class="zamek-lista zamek-cteni zamek-op30" id="zamekOp30">
+    ${listaKrizek(kOp30, 'lištu opravy nabídky')}
     <span class="ikona">🕒</span>
     <span class="sp"><b>Opravit nabídku — zbývá ${esc(op30ZbyvaText(op30.zbyvaMs))}</b> z lhůty 30 minut od prvního tisku
       (čas určuje server). ${esc(OP30_VAROVANI)}</span>
@@ -703,6 +743,11 @@ function listaKdyText(kdy) {
   return Number.isNaN(t) ? '' : new Date(t).toLocaleString('cs-CZ');
 }
 
+/* UIX5 #929: klíč žluté lišty — novější záloha nebo jiná zakázka ji ukáže znovu. */
+function listaZakazkyKlic(r) {
+  return 'rozpracovana|' + (r.co || '') + '|' + (r.kdy || '') + '|' + (r.jinaZaloha ? (r.jinaZaloha.kdy || '1') : '');
+}
+
 function listaZakazkyHtml(r) {
   if (r.lista !== 'rozpracovana') return '';
   const kdy = listaKdyText(r.kdy);
@@ -711,7 +756,7 @@ function listaZakazkyHtml(r) {
   const jina = r.jinaZaloha
     ? `<button class="odkaz" onclick="listaObnovJinouUI()" title="otevřít místo téhle zakázky rozpracovanou práci uloženou v prohlížeči">obnovit zálohu jiné kalkulace (${esc(r.jinaZaloha.co)}${
         listaKdyText(r.jinaZaloha.kdy) ? ', ' + esc(listaKdyText(r.jinaZaloha.kdy)) : ''})</button>` : '';
-  return `<span>✎ <b>Rozpracovaná zakázka</b> ${esc(r.co)}${zdroj}${kdy ? ', naposledy ' + esc(kdy) : ''}.${
+  return `${listaKrizek(listaZakazkyKlic(r), 'lištu rozpracované zakázky')}<span>✎ <b>Rozpracovaná zakázka</b> ${esc(r.co)}${zdroj}${kdy ? ', naposledy ' + esc(kdy) : ''}.${
       r.cizi ? ' ' + esc(r.cizi) : ''}</span>
     <span class="sp"></span>
     ${r.pokracovat ? `<button class="cteni-ok" onclick="listaPokracujUI()"
@@ -743,7 +788,8 @@ function renderListaZakazky() {
     historieZalohaZahodTise(HIST.nabidka);
     r = listaZakazkyStav();
   }
-  const html = listaZakazkyHtml(r);
+  /* UIX5 #929: zavřená žlutá lišta (táž zakázka, táž záloha) se nekreslí. */
+  const html = (r.lista === 'rozpracovana' && listaZavrena(listaZakazkyKlic(r))) ? '' : listaZakazkyHtml(r);
   el.innerHTML = html;
   el.classList.toggle('zobraz', !!html);
 }
