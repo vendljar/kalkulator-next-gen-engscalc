@@ -8,6 +8,24 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v17.12.2 — #923 UIX4 — Nastavení: nové rozvržení (levý panel se skupinami), Controlling i pro vedoucího, větev claude/project-thread-y2yrbn
+
+Podnět J. V. 16. 12. (přehlednější Nastavení, přístup vedoucího obchodu do Controllingu); prototyp a rozhodnutí
+kartami J. V. 16. 12. (ROZHODNUTI_LOG), sloučení obou kroků rovnou do test kartami J. V. 17. 12. Cena ani text
+dokumentů se nemění. Krok 1 (935fd844): kolo dávky — sady 652, prohlížeč 114/0, mutace jádra 85/85, serveru 228/228,
+statické 16/16, SHODA 403/403; revize poradcem (N1–N4 opraveny). Krok 2 (55f8f6dc): zkrácené kolo — sady 655,
+prohlížeč 116/0 (5 přeskočeno — chybí firemní podklad), statické 16/16, porovnání proti testu SHODA 403/403.
+- **Nové (krok 1)**: Controlling (stránka v Nastavení, `/api/controlling`, export) smí vedoucí stejně jako
+  administrátor; pole Pipedrive deal id vedoucí u cizí uložené zakázky nemění. Mez popsána v `BEZPECNOST_MEZE.md`.
+- **Nové (krok 2)**: Nastavení má levý panel — Přehled a skupiny Lidé a práva, Firma a dokumenty, Ceny a pravidla,
+  Napojení a data, Provoz (18 stránek místo 15 záložek); hledání (i podle dřívějších jmen záložek); vysvětlivky
+  pod ikonou „i“. Obecné zaniklo (→ Přehled, Náhled a moje obrazovka); Smlouvy / Šablony → Šablony dokumentů
+  + Podmínky a texty nabídky; Databáze → Databáze a zálohy + Export a import + Údržba dat; logo zpět u Firemních
+  údajů. Vedoucí vidí Firemní údaje jen ke čtení.
+- Nedoděláno (možný krok 3): hlášky aplikace a části příruček píšou dřívější jména záložek; jednotný stavový řádek
+  a tlačítko Náhled u řádku uživatele z prototypu.
+- Testy: `src/test_923_controlling_vedouci_ui.js` (28), `netlify/test_controlling.mjs`, `test_prava_matice.mjs`,
+  5 mutací `[#923]`; `overit_923_rozvrzeni.mjs` (26; nad sestavením před úpravou padá v první kontrole).
 ## v17.12.1 — #916 SOD1 (+ #919, #920) — smlouva PROJ ze šablony v6: termíny studie, projednání, kolaudace a geodeta, počátek lhůty DPZ, větev claude/project-thread-38y1we
 
 Podněty D. Sikory (e-maily 9.–10. 12.), šablona SoD PROJ v6 schválená J. V. 16. 12. (ROZHODNUTI_LOG), sloučení do test

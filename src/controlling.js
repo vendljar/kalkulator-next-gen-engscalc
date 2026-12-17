@@ -167,6 +167,14 @@ const CTRL_MAPA_VYCHOZI = (() => {
   return m;
 })();
 
+/* Kdo smí do Controllingu (#923, rozhodnutí J. V. 16. 12. 2026): vedoucí
+ * obchodu má plný přístup jako administrátor — číselník, mapování, export
+ * předkalkulace i protokol. Do 16. 12. jen administrátor (J7, 20. 10. 2026).
+ * Server role jmenuje sám (functions/controlling*.mjs), tohle řídí jen to,
+ * co aplikace nabídne. */
+const CTRL_ROLE = ['Vedoucí', 'Administrátor'];
+function ctrlSmiRole(role) { return CTRL_ROLE.indexOf(role) >= 0; }
+
 /* Meze uloženého záznamu — server klientovi nevěří (vzor slovníku #401). */
 const CTRL_MEZE = {
   skupin: 100,
@@ -1434,7 +1442,7 @@ function ctrlImportZListu(sheets, data) {
 }
 
 if (typeof module !== 'undefined' && module.exports)
-  module.exports = { ctrlCisloZakaznika, CTRL_NENI_NAKLAD, CTRL_NEZARAZENO, CTRL_TYPY, CTRL_CHOVANI, CTRL_OBLASTI,
+  module.exports = { CTRL_ROLE, ctrlSmiRole, ctrlCisloZakaznika, CTRL_NENI_NAKLAD, CTRL_NEZARAZENO, CTRL_TYPY, CTRL_CHOVANI, CTRL_OBLASTI,
     CTRL_SKUPINY_VYCHOZI, CTRL_MAPA_VYCHOZI, CTRL_MEZE, CTRL_NAZEV_ATYP_PRIRAZKA,
     ctrlVychozi, ctrlZakazniciText, ctrlKliceCeniku, ctrlPlatne, ctrlKlicRadku, ctrlSkupinaKlice, ctrlRozvrhOck, ctrlRozvrhProj,
     ctrlKapitoly, ctrlNezarazene, ctrlKliceKatalogu, ctrlBajty, ctrlDataKontrola, ctrlBezeZmeny,

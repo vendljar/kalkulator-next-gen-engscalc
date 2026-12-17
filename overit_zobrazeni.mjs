@@ -179,8 +179,9 @@ test('po přihlášení se matice zobrazení načetla ze serveru',
 await page.evaluate(() => { otevriNastaveni(); nastPanel('zobrazeni'); });
 await klid();
 
-test('v liště Nastavení je záložka „Zobrazení"',
-  await page.locator('.nast-tabs >> text=Zobrazení').isVisible());
+/* #923 UIX4: stránka se v levém panelu jmenuje „Co kdo vidí“ */
+test('v liště Nastavení je stránka „Co kdo vidí"',
+  await page.locator('.nast-tabs >> text=Co kdo vidí').isVisible());
 /* Od #539 (27. 10. 2026) má matice i sloupec Administrátor: přepínatelné
  * políčko u každého prvku kromě zamčených (adminZamek). */
 test('panel vypíše všechny prvky matice',
@@ -865,10 +866,12 @@ test('každá záložka lišty (kromě domovské) se dá řídit maticí',
     ));
 test('v Nastavení → Obecné už druhý seznam záložek není',
   await page.evaluate(() => {
+    /* #923 UIX4: záložka Obecné zanikla; staré id vede na Přehled */
     otevriNastaveni(); nastPanel('obecne');
     const h = document.getElementById('nastaveni-panel').innerHTML;
+    const naPrehledu = nastPanelAktivni().id === 'prehled';
     zavriNastaveni();
-    return !h.includes('nastToggleTab') && h.includes('Přesunuto do záložky');
+    return !h.includes('nastToggleTab') && naPrehledu;
   }));
 
 /* ---------- úpravy krycích listů z 20. 8. 2026 odpoledne ---------- */
@@ -912,23 +915,26 @@ test('krycí list PROJ má odpovědnou osobu za projekci (vyplňuje obchodník)'
 /* ---------- Nastavení: Smlouvy / Šablony a filtr analytiky ---------- */
 /* NS #645 (pokyn J. V. 18. 11. 2026): šablony stojí hned pod přepínačem OCK | PROJ,
  * tedy PŘED standardy a logem (dřív až za logem). */
-test('záložka Nastavení se jmenuje „Smlouvy / Šablony", šablony jsou před standardy a logem',
+/* #923 UIX4 (J. V. 16. 12. 2026): „Smlouvy / Šablony“ se dělí na stránky
+ * „Šablony dokumentů“ a „Podmínky a texty nabídky“; logo se vrací k Firemním údajům. */
+test('#923: stránka „Šablony dokumentů" má šablony, standardy jsou na „Podmínky a texty nabídky"',
   await page.evaluate(() => {
     otevriNastaveni(); nastPanel('sablony');
-    const panel = document.getElementById('nastaveni-panel').innerHTML;
-    const zalozky = [...document.querySelectorAll('#nastaveni-panel, #nastaveni')]
-      .map(e => e.textContent).join(' ');
-    const iStd = panel.indexOf('Smluvní standardy');
-    const iLogo = panel.indexOf('Logo firmy');
-    const iSab = panel.indexOf('Šablony dokumentů');
-    return zalozky.includes('Smlouvy / Šablony')
-      && iSab >= 0 && iStd > iSab && iLogo > iStd;
+    const sab = document.getElementById('nastaveni-panel').innerHTML;
+    const zalozky = document.querySelector('#nastaveni-panel .nast-tabs').textContent;
+    nastPanel('texty');
+    const tex = document.getElementById('nastaveni-panel').innerHTML;
+    return zalozky.includes('Šablony dokumentů') && zalozky.includes('Podmínky a texty nabídky')
+      && !zalozky.includes('Smlouvy / Šablony')
+      && sab.includes('<div class="sec-title">Šablony dokumentů') && !sab.includes('Smluvní standardy')
+      && tex.includes('Smluvní standardy') && !tex.includes('<div class="sec-title">Šablony dokumentů')
+      && !sab.includes('>Logo firmy<') && !tex.includes('>Logo firmy<');
   }));
-test('v Nastavení → Firma už standardy ani logo nejsou',
+test('#923: v Nastavení → Firemní údaje je logo, standardy tam nejsou',
   await page.evaluate(() => {
     nastPanel('firma');
     const panel = document.getElementById('nastaveni-panel').innerHTML;
-    return !panel.includes('>Logo firmy<') && panel.includes('Smlouvy / Šablony');
+    return panel.includes('>Logo firmy<') && !panel.includes('<div class="sec-title">Smluvní standardy');
   }));
 /* Nastavení se schválně NEZAVÍRÁ — pozdější krok sady zakládá účet
  * v panelu Uživatelé a potřebuje ho otevřený. */
@@ -1253,7 +1259,7 @@ test('Nastavení má novou záložku Databáze s kartou online databáze',
   await page.evaluate(() => {
     otevriNastaveni();
     const je = [...document.querySelectorAll('#nastaveni-panel .nast-tabs button')]
-      .some(b => b.textContent.trim() === 'Databáze');
+      .some(b => b.textContent.trim() === 'Databáze a zálohy');
     nastPanel('databaze');
     const html = document.getElementById('nastaveni-panel').innerHTML;
     zavriNastaveni();

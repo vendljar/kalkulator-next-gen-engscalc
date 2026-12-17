@@ -33,7 +33,7 @@ await p.evaluate(() => {
   NAST.jeAdmin = true;
   NAST.firma = firmaDefault();
   otevriNastaveni();
-  nastPanel('sablony');
+  nastPanel('texty');
 });
 await p.waitForTimeout(200);
 
@@ -110,7 +110,11 @@ await p.waitForTimeout(150);
 o = await obrazovka();
 ok('karta PROJ: Platební podmínky PROJ a plán plateb projekce', /Platební podmínky PROJ/i.test(o.text) && /Plán plateb projekce/i.test(o.text));
 ok('karta PROJ nemá kapitoly nabídky OCK ani podmínky OCK', !/Kapitoly nabídky/i.test(o.text) && !/Platební podmínky OCK/i.test(o.text));
+/* #923 UIX4: šablony mají vlastní stránku Nastavení; přepínač OCK | PROJ platí pro obě */
+await p.evaluate(() => nastPanel('sablony')); await p.waitForTimeout(150);
+o = await obrazovka();
 ok('karta PROJ: šablony jen PROJ', /PROJEKČNÍ PRÁCE/.test(o.text) && !/REALIZACE/.test(o.text));
+await p.evaluate(() => nastPanel('texty')); await p.waitForTimeout(150);
 await p.evaluate(() => podmSet('proj', 'pokutaTermin', '0,1 % / den'));
 await p.waitForTimeout(100);
 ok('krycí list PROJ: pokuta za prodlení s odevzdáním z Firmy', await kl('pokutaTermin', 'proj') === '0,1 % / den', await kl('pokutaTermin', 'proj'));
@@ -118,10 +122,11 @@ o = await obrazovka();
 ok('karta PROJ: texty nabídky PROJ, doložky a licence', /Texty nabídky PROJ/i.test(o.text) && /DOLOŽKY/.test(o.text) && /Licence k projektové/.test(o.text));
 await p.evaluate(() => podmTextProjSet('dolozkyTisk', null, true));
 ok('zaškrtnutí „Tisknout doložky" se zapíše do Firmy', await p.evaluate(() => NAST.firma.podminky.nabidkaProj.dolozkyTisk === true));
-await p.evaluate(() => podmSablonyVse(true));
+await p.evaluate(() => { nastPanel('sablony'); podmSablonyVse(true); });
 await p.waitForTimeout(100);
 o = await obrazovka();
 ok('volba „všechny šablony" ukáže i šablony OCK', /REALIZACE/.test(o.text) && /PROJEKČNÍ PRÁCE/.test(o.text));
+await p.evaluate(() => nastPanel('texty')); await p.waitForTimeout(150);
 
 // --- 5) běžný uživatel jen čte -----------------------------------------------------
 await p.evaluate(() => { NAST.jeAdmin = false; nastRefresh(); });
