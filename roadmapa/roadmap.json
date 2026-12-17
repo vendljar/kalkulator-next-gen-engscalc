@@ -11797,6 +11797,24 @@
       "alias": [
         "UIX4"
       ]
+    },
+    {
+      "id": "929",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "UIX5 — křížek vlevo k zavření informačních lišt (odeslaná nabídka, odemknout, oprava 30 min, rozpracovaná zakázka, stáří sestavení)",
+      "proc": "Podnět J. V. 17. 12. 2026 (snímek): „přidej na levou stranu informativních lišt křížek k jejich zavírání — někdy nepotřebuji žádnou volbu a chci je prostě jen zhasnout.“",
+      "detail": "Křížek ✕ vlevo před ikonou. Zavření jen skryje lištu v tomto okně: nic se neukládá, zámek ani data zakázky se nemění. Lišta se ukáže znovu po načtení / založení jiné zakázky, po F5, u jiné varianty, po novém tisku nebo u novější zálohy. Varovné lišty (zápis do složky selhal, ukázková data, náhled uživatele, prostředí) a karta odeslání do Pipedrive křížek nemají záměrně.",
+      "kde": "src/ui/zamek_ui.js (listaKrizek, listaZavrena, zamekLista, renderListaZakazky), src/ui/build_info_ui.js, src/app_template.html (button.lista-krizek); harness overit_929_krizek_listy.mjs; snímky /mnt/project-files/k929/",
+      "hotovoKdyz": "overit_929_krizek_listy.mjs (pojistka: nad origin/test 12/9, po úpravě 21/0); zkrácené kolo zelené.",
+      "cekaNa": "J. V.: karta ke sloučení do test",
+      "alias": [
+        "UIX5"
+      ]
     }
   ],
   "meta": {
