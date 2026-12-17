@@ -263,7 +263,8 @@
       "id": "31",
       "vlna": "E",
       "slozitost": "?",
-      "typ": "ukol"
+      "typ": "ukol",
+      "verze": "v16.12.2"
     },
     {
       "stav": "blokovano",
