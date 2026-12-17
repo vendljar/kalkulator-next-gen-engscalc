@@ -8,7 +8,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
-## v17.12.3 — #929 UIX5 — křížek vlevo k zavření informačních lišt, větev claude/project-thread-los86u
+## v17.12.4 — #929 UIX5 — křížek vlevo k zavření informačních lišt, větev claude/project-thread-los86u
 
 Podnět J. V. 17. 12. (snímek): „přidej na levou stranu informativních lišt křížek k jejich zavírání“. Sloučeno
 rovnou do test kartou J. V. 17. 12. Cena ani text dokumentů se nemění. Zkrácené kolo (f28d1c32): Node sady 541/0,
@@ -21,6 +21,15 @@ proti testu SHODA 403/403.
 - Záměrně bez křížku: zápis do složky selhal, ukázková data, náhled uživatele, prostředí, karta odeslání do Pipedrive.
 - Testy: `overit_929_krizek_listy.mjs` (21; nad sestavením před úpravou 12/9); upraveny vm sady
   `test_zl865_lista_tlacitka.js`, `test_zl2_898_nacti_odeslana.js`, `test_op30_zamek.js`.
+## v17.12.3 — #932 SOD7 — kontrola šablony při nahrání nevaruje u záměrně vyřazených symbolů, větev claude/project-thread-38y1we
+
+Podnět J. V. 17. 12. (nahrání SoD PROJ v6 na main hlásilo „chybí symboly SODP_POKUTA_DENNI, SODP_SPRAVNI_POPLATKY“);
+sloučení do test kartou J. V. 17. 12. Cena ani text dokumentů se nemění. Zkrácené kolo: statické 16/16, porovnání
+proti testu SHODA 403/403, cílené sady šablon zelené.
+- **Opravené**: `SABLONA_SYMBOLY_VYRAZENE` (`src/sablony_online.js`) — u SoD projekce (i jazykových verzí) jsou pokuta
+  a správní poplatky záměrně vyřazené (šablona v6: pokuta napevno 500 Kč, poplatky bez částky). Průvodce nahrání
+  je ukáže jen jako informaci „záměrně vyřazené symboly“ s důvodem, bez ⚠ a bez varování. Ostatní typy beze změny.
+- Testy: `src/test_sablony_online.js` (3 testy #932, před opravou selžou).
 ## v17.12.2 — #923 UIX4 — Nastavení: nové rozvržení (levý panel se skupinami), Controlling i pro vedoucího, větev claude/project-thread-y2yrbn
 
 Podnět J. V. 16. 12. (přehlednější Nastavení, přístup vedoucího obchodu do Controllingu); prototyp a rozhodnutí
