@@ -11793,7 +11793,7 @@
       "proc": "Podnět J. V. 16. 12. 2026 (vlákno „Přeskládat nastavení do přehlednějšího rozvržení“): návrh logických úprav rozvržení Nastavení, nejdřív HTML prototyp; doplněno: zvážit, co má vidět vedoucí obchodu, a dát mu přístup do Controllingu.",
       "detail": "Návrh: skupiny Lidé a práva / Firma a dokumenty / Ceny a pravidla / Napojení a data / Provoz + úvodní Přehled; Smlouvy / Šablony rozdělit na Šablony dokumentů a Podmínky a texty nabídky; Databázi rozdělit (Databáze a zálohy, Export a import, Údržba dat); historické texty a „návrhy“ vypustit, vysvětlivky pod ikonu i; jednotná stavová lišta. Vedoucí: nově Controlling (dnes natvrdo Administrátor v ctrlUiSmi i /api/controlling a controlling_export — změna serveru = bezpečnostní mez, rozhoduje J. V.), firemní údaje ke čtení, Moje obrazovka. Kód se nemění do odsouhlasení kartou.",
       "kde": "prototyp: artefakt „Návrh rozvržení Nastavení“ (https://claude.ai/artifact/1AVHJnzryu1F1kS2ttfMmz), zdroj /mnt/project-files/k923/index.html; dnešní kód src/ui/nastaveni_ui.js (NAST_PANELY), src/zobrazeni.js",
-      "cekaNa": "J. V.: odsouhlasit prototyp k programování (karta). Rozhodnuto 16. 12.: levý panel se skupinami; vysvětlivky pod ikonu i; vedoucí má v Controllingu plný přístup jako administrátor",
+      "cekaNa": "J. V.: ověřit na testu (v17.12.2 — krok 1 Controlling pro vedoucího i krok 2 nové rozvržení jsou v test od 17. 12., karty J. V.), pak sloučení do main; možný krok 3: jména stránek v hláškách a příručkách, jednotný stavový řádek, Náhled u řádku uživatele",
       "alias": [
         "UIX4"
       ]

@@ -28,42 +28,74 @@ function nastRefresh() {
  * a rozejít se nesmí — jinak by šlo otevřít panel, ke kterému není tlačítko.
  *
  * Záložky bez klíče (Obecné) vidí každý, kdo se do Nastavení dostal. */
+/* #923 UIX4 (16. 12. 2026, prototyp schválený J. V.): místo patnácti záložek
+ * ve dvou řadách levý panel s pěti skupinami a úvodním Přehledem. Id panelů,
+ * které jen změnily jméno nebo skupinu, zůstávají (odkazy z aplikace i testů
+ * na nastPanel('firma') apod. platí dál); zaniklé `obecne` vede na Přehled. */
+const NAST_SKUPINY = [
+  { id: 'uvod', nazev: '' },
+  { id: 'lide', nazev: 'Lidé a práva' },
+  { id: 'firma', nazev: 'Firma a dokumenty' },
+  { id: 'ceny', nazev: 'Ceny a pravidla' },
+  { id: 'data', nazev: 'Napojení a data' },
+  { id: 'provoz', nazev: 'Provoz' },
+];
+const NAST_PANEL_ALIAS = { obecne: 'prehled', prenos: 'konfigurace' };
+/* Dřívější jména záložek — jen pro hledání v levém panelu: hlášky aplikace
+ * a příručky na ně ještě odkazují („Nastavení → Smlouvy / Šablony“). */
+const NAST_DRIVE = { prehled: 'Obecné', nahled: 'Obecné Zobrazení', zobrazeni: 'Zobrazení', firma: 'Firma',
+  sablony: 'Smlouvy / Šablony', texty: 'Smlouvy / Šablony Firma', databaze: 'Databáze', pdmapa: 'Mapa polí CRM',
+  konfigurace: 'Konfigurace Databáze', udrzba: 'Databáze' };
 const NAST_PANELY = [
-  { id: 'obecne', nazev: 'Obecné', telo: () => nastObecne() },
-  { id: 'firma', nazev: 'Firma', klic: 'nastaveni.firma', telo: () => nastFirma() },
-  { id: 'uzivatele', nazev: 'Uživatelé', klic: 'nastaveni.uzivatele', telo: () => nastUzivatele() },
-  /* Připomínky z aplikace (dávka PR, 21. 11. 2026) — JEN administrátor,
-   * natvrdo (snímky a kontext vidí jen správce); hranici drží /api/pripominky.
-   * Název nese počet nepřečtených, proto getter. Kreslí ui/pripominky_ui.js. */
-  { id: 'pripominky', get nazev() { return typeof pripominkyZalozkaNazev === 'function' ? pripominkyZalozkaNazev() : '💬 Připomínky'; },
-    jenAdmin: true, telo: () => nastPripominky() },
-  /* Databáze (21. 8. 2026 večer, zadání J. V.: „Online databáze přesuň do nové
-   * záložky v nastavení s názvem Databáze"). Karta stála na začátku Přehledu
-   * cenových nabídek, kde se pletla do cesty práci s nabídkami — je to
-   * nastavení spojení, ne nástroj obchodníka. Vidí ji každý přihlášený:
-   * jsou v ní tlačítka „Uložit online", „Zakázky online…" a odhlášení. */
-  { id: 'databaze', nazev: 'Databáze', telo: () => nastDatabaze() },
-  { id: 'slevy', nazev: 'Slevy', klic: 'nastaveni.slevy', telo: () => nastSlevy() },
-  { id: 'sablony', nazev: 'Smlouvy / Šablony', klic: 'nastaveni.sablony', telo: () => nastSablony() },
-  { id: 'standard', nazev: 'Standard OCK', klic: 'nastaveni.standard', telo: () => nastStandard() },
-  { id: 'zobrazeni', nazev: 'Zobrazení', klic: 'nastaveni.zobrazeni', telo: () => nastZobrazeni() },
-  { id: 'konfigurace', nazev: 'Konfigurace', klic: 'nastaveni.konfigurace', telo: () => nastKonfigurace() },
-  { id: 'slovnik', nazev: 'Slovník', klic: 'nastaveni.slovnik', telo: () => nastSlovnik() },
-  /* Analytika (#25+#26+#27) je JEN pro administrátora — natvrdo, ne přes
-   * matici zobrazení: časy zakázek a čísla provozu se nepřidělují (rozhodnutí
-   * 17. 8. 2026), takže by řádek v matici jen sváděl k omylu. */
-  { id: 'analytika', nazev: 'Analytika', jenAdmin: true, telo: () => nastAnalytika() },
-  /* Controlling (#447, C2) — JEN administrátor (rozhodnutí J. V. 20. 10. 2026,
-   * J7), natvrdo jako Analytika; hranici drží /api/controlling. */
-  { id: 'controlling', nazev: 'Controlling', jenAdmin: true, telo: () => nastControlling() },
-  /* Mapa polí CRM (#114, 26. 10. 2026) — JEN administrátor, natvrdo;
-   * hranici drží /api/pd/pole (ostatním 403). Kreslí ui/pd_mapa_ui.js. */
-  { id: 'pdmapa', nazev: 'Mapa polí CRM', jenAdmin: true, telo: () => nastPdMapa() },
-  /* Zkušební funkce (VS #570, 10. 11. 2026) — JEN administrátor, natvrdo;
-   * hranici drží /api/funkce (POST ostatním 403). Kreslí ui/online_ui.js. */
-  { id: 'funkce', nazev: 'Zkušební funkce', jenAdmin: true, telo: () => nastFunkce() },
+  { id: 'prehled', skupina: 'uvod', nazev: 'Přehled', popis: 'Co v nastavení čeká na pozornost.', telo: () => nastPrehled() },
+  { id: 'uzivatele', skupina: 'lide', nazev: 'Uživatelé', popis: 'Účty, role a hesla.', klic: 'nastaveni.uzivatele', telo: () => nastUzivatele() },
+  { id: 'zobrazeni', skupina: 'lide', nazev: 'Co kdo vidí', popis: 'Které části aplikace vidí obchodník, vedoucí a administrátor.',
+    klic: 'nastaveni.zobrazeni', telo: () => nastZobrazeni() },
+  /* Bez klíče: vypínač „Moje obrazovka“ je pro každého, kdo se do Nastavení
+   * dostal (dřív na záložce Obecné); náhled cizí role uvnitř jen správci. */
+  { id: 'nahled', skupina: 'lide', nazev: 'Náhled a moje obrazovka', popis: 'Pohled jiné role a vypínače pro tuto obrazovku.', telo: () => nastNahled() },
+  /* Firemní údaje: měnit smí jen administrátor (klíč drží server); vedoucí je
+   * od #923 vidí jen ke čtení. */
+  { id: 'firma', skupina: 'firma', nazev: 'Firemní údaje', popis: 'Údaje zhotovitele pro nabídku, smlouvu a krycí list.',
+    smi: () => nastFirmaSmi(), telo: () => nastFirma() },
+  { id: 'sablony', skupina: 'firma', nazev: 'Šablony dokumentů', popis: 'Soubory Wordu, ze kterých tisknou všichni přihlášení.',
+    klic: 'nastaveni.sablony', telo: () => nastSablony() },
+  { id: 'texty', skupina: 'firma', nazev: 'Podmínky a texty nabídky', popis: 'Platební podmínky, smluvní věty, lhůty a texty kapitol III.–VI.',
+    klic: 'nastaveni.sablony', telo: () => nastTexty() },
+  { id: 'slovnik', skupina: 'firma', nazev: 'Slovník překladů', popis: 'Překlady hodnot v cizojazyčných dokumentech.',
+    klic: 'nastaveni.slovnik', telo: () => nastSlovnik() },
+  { id: 'slevy', skupina: 'ceny', nazev: 'Slevy a marže', popis: 'Stropy slev podle role a spodní mez marže.', klic: 'nastaveni.slevy', telo: () => nastSlevy() },
+  { id: 'standard', skupina: 'ceny', nazev: 'Standard OCK', popis: 'Limity, podle kterých je šachta standard, nebo atyp.',
+    klic: 'nastaveni.standard', telo: () => nastStandard() },
+  /* Databáze vidí každý přihlášený: jsou v ní tlačítka „Uložit online",
+   * „Zakázky online…" a odhlášení (21. 8. 2026). */
+  { id: 'databaze', skupina: 'data', nazev: 'Databáze a zálohy', popis: 'Spojení s online databází, ukládání a zálohy.', telo: () => nastDatabaze() },
+  /* Controlling (#447, C2) — vedoucí a administrátor (#923, rozhodnutí J. V.
+   * 16. 12. 2026; do té doby jen administrátor, J7). Natvrdo, ne přes matici;
+   * hranici drží /api/controlling. */
+  { id: 'controlling', skupina: 'data', nazev: 'Controlling', popis: 'Nákladové skupiny, mapování položek a export předkalkulace.',
+    smi: () => typeof ctrlUiPanelSmi === 'function' && ctrlUiPanelSmi(),
+    telo: () => nastControlling() },
+  /* Mapa polí CRM (#114) — JEN administrátor, natvrdo; hranici drží /api/pd/pole. */
+  { id: 'pdmapa', skupina: 'data', nazev: 'Pipedrive – mapa polí', popis: 'Která pole kalkulace se zapisují do kterých polí v Pipedrive.',
+    jenAdmin: true, telo: () => nastPdMapa() },
+  { id: 'konfigurace', skupina: 'data', nazev: 'Export a import', popis: 'Přenos nastavení a ceníku souborem, složka na disku.',
+    smi: () => nastPrenosSmi(), telo: () => nastPrenos() },
+  { id: 'udrzba', skupina: 'data', nazev: 'Údržba dat', popis: 'Jednorázové kontroly a opravy uložených zakázek.',
+    smi: () => nastUdrzbaSmi(), telo: () => nastUdrzba() },
+  /* Připomínky z aplikace (dávka PR) — JEN administrátor, natvrdo; hranici
+   * drží /api/pripominky. Název nese počet nepřečtených, proto getter. */
+  { id: 'pripominky', skupina: 'provoz', get nazev() { return typeof pripominkyZalozkaNazev === 'function' ? pripominkyZalozkaNazev() : '💬 Připomínky'; },
+    popis: 'Podněty, které uživatelé poslali z aplikace.', jenAdmin: true, telo: () => nastPripominky() },
+  /* Analytika (#25+#26+#27) — JEN administrátor, natvrdo (rozhodnutí 17. 8. 2026). */
+  { id: 'analytika', skupina: 'provoz', nazev: 'Analytika', popis: 'Jak se aplikace používá a kolik času zabírají kalkulace.',
+    jenAdmin: true, telo: () => nastAnalytika() },
+  /* Zkušební funkce (VS #570) — JEN administrátor, natvrdo; hranici drží /api/funkce. */
+  { id: 'funkce', skupina: 'provoz', nazev: 'Zkušební funkce', popis: 'Funkce ve vývoji. Na ostrém webu je nechte vypnuté.',
+    jenAdmin: true, telo: () => nastFunkce() },
 ];
 function nastPanelSmi(x) {
+  if (x.smi) return !!x.smi();
   if (x.jenAdmin && !(typeof jeAdmin === 'function' && jeAdmin())) return false;
   return !x.klic || typeof smiZobrazit !== 'function' || smiZobrazit(x.klic);
 }
@@ -72,17 +104,18 @@ function nastPanelyViditelne() { return NAST_PANELY.filter(nastPanelSmi); }
  * z dřívějška panel, na který uživatel po změně matice nárok nemá (nebo se
  * funkce zavolala z konzole), spadne to zpátky na Obecné, ne na prázdno. */
 function nastPanelAktivni() {
-  const p = NAST.panel || 'obecne';
+  const p = NAST_PANEL_ALIAS[NAST.panel] || NAST.panel || 'prehled';
   return nastPanelyViditelne().find(x => x.id === p) || NAST_PANELY[0];
 }
 /* #ON (19. 11. 2026): přepnutí na Uživatele načte seznam účtů znovu na
  * pozadí — ať tečka „online“ a „Naposledy aktivní“ nejsou z doby přihlášení.
  * Do příchodu odpovědi zůstane vidět dosavadní seznam (žádné „Načítám…"). */
 function nastPanel(p) {
+  p = NAST_PANEL_ALIAS[p] || p;
   const obnovUcty = p === 'uzivatele' && NAST.panel !== 'uzivatele' && typeof ONLINE_STAV !== 'undefined'
     && ONLINE_STAV.uzivateleNacteno && ONLINE_STAV.bezi && typeof jeAdminOnline === 'function' && jeAdminOnline();
   if (p !== 'pripominky' && typeof pripominkyOpustit === 'function') pripominkyOpustit();   // PR N2
-  NAST.panel = p; renderNastaveni();
+  NAST.panel = NAST_PANEL_ALIAS[p] || p; renderNastaveni();
   if (obnovUcty) onlineUzivateleNacti().then(() => {
     if (nastOtevreno() && NAST.panel === 'uzivatele') renderNastaveni(); });
 }
@@ -326,7 +359,7 @@ function nastStandard() {
       <input type="checkbox" ${je ? 'checked' : ''}
         onchange="stdZaskleniPrepni('${vetev}', '${escJs(v.hodnota)}', this.checked)"> ${esc(v.popis)}</label>`;
   }).join('');
-  const zaskleniBlok = (vetev) => `<div class="note" style="margin:8px 0 2px"><b>Povolené způsoby
+  const zaskleniBlok = (vetev) => `<div class="note vysv" style="margin:8px 0 2px"><b>Povolené způsoby
       zasklení</b> — odpovídají volbě „Způsob zasklení" v zadání šachty. Nezaškrtnutý způsob je atyp;
       když nezaškrtnete žádný, zasklení se nekontroluje vůbec.</div>${zaskleniChk(vetev)}`;
 
@@ -340,10 +373,10 @@ function nastStandard() {
         placeholder="nekontrolovat"
         title="Přesný počet sloupků ve standardu. Jakýkoli jiný počet je atyp. Prázdné pole kontrolu vypne."
         onchange="stdSet('${vetev}.sloupkyStandard', this.value)"><span class="u">ks</span></div>
-    <div class="note" style="margin:2px 0 0">Hlídá se <b>přesná</b> hodnota, ne strop — méně sloupků
+    <div class="note vysv" style="margin:2px 0 0">Hlídá se <b>přesná</b> hodnota, ne strop — méně sloupků
       je stejně nestandardní jako víc. Prázdné pole kontrolu vypne.</div>`;
 
-  return `<div class="note" style="margin-top:0">Podle téhle tabulky se v <b>Kalkulaci OCK</b>
+  return `<div class="note vysv" style="margin-top:0">Podle téhle tabulky se v <b>Kalkulaci OCK</b>
       i v <b>Technické specifikaci</b> rozhoduje, jestli je šachta <b>standardní</b>, nebo <b>atyp</b>.
       Kontrola <b>nikdy nic neblokuje</b> — ukazuje štítek a seznam nálezů; od 21. 8. 2026 večer
       navíc u nálezu <b>zaškrtne ATYP</b> (zadání J. V.), a to jde kdykoli vrátit ručně.
@@ -365,13 +398,13 @@ function nastStandard() {
     ${sloupkyBlok('exterier')}
 
     <div class="sec-title">Můstek mezi budovou a OCK</div>
-    <div class="note" style="margin-top:0">Platí pro <b>venkovní i vnitřní</b> šachtu — limity jsou
+    <div class="note vysv" style="margin-top:0">Platí pro <b>venkovní i vnitřní</b> šachtu — limity jsou
       společné, proto stojí mimo obě tabulky (rozhodnutí J. V. 17. 9. 2026). Hlídá se jen tehdy,
       když má zakázka v zadání šachty aspoň jeden můstek (pole Můstky mezi budovou a OCK).</div>
     <div class="row"><label>Délka max <span class="note">(mezi budovou a OCK)</span></label>
       <input ${CISLO_POLE} step="10" style="width:100px" value="${esc(s.mustek.hloubkaMaxMm)}"
         onchange="stdSet('mustek.hloubkaMaxMm', +this.value)"><span class="u">mm</span></div>
-    <div class="note" style="margin-top:0">Šířka můstku je šířka šachty, proto se nehlídá (#354, 26. 10. 2026).</div>
+    <div class="note vysv" style="margin-top:0">Šířka můstku je šířka šachty, proto se nehlídá (#354, 26. 10. 2026).</div>
     <div class="row"><label>Konstrukční řešení ${stdNehlidame(STD_NEHLIDAME.mustekReseni)}</label>
       <input type="text" value="jedno řešení, mění se pouze hloubkový rozměr" disabled><span class="u"></span></div>
 
@@ -384,14 +417,14 @@ function nastStandard() {
     <label style="display:flex;align-items:center;gap:8px;margin:6px 0">
       <input type="checkbox" ${s.jedenTypZaskleni ? 'checked' : ''}
         onchange="stdSet('jedenTypZaskleni', this.checked)"> Standard je <b>jeden typ zasklení</b> — míchání druhů skel je atyp</label>
-    <div class="note" style="margin-top:2px">Dva druhy skla v nabídce hlásí aplikace jako
+    <div class="note vysv" style="margin-top:2px">Dva druhy skla v nabídce hlásí aplikace jako
       <b>„nelze posoudit"</b>, ne jako atyp: z dat nepozná rozdíl mezi dvěma variantami na výběr
       pro zákazníka a dvěma skly na jedné šachtě.</div>
 
     <div class="btns" style="margin-top:12px">
       <button class="mini" onclick="stdObnovVychozi()">↺ Vrátit výchozí znění</button>
     </div>
-    <div class="note" style="margin-top:6px">Standard se ukládá do konfigurace aplikace stejně jako
+    <div class="note vysv" style="margin-top:6px">Standard se ukládá do konfigurace aplikace stejně jako
       firemní údaje. Zakázka si při uložení pamatuje jen svoje zadání — vyhodnocení se počítá
       vždy podle <b>aktuálního</b> znění standardu, takže po jeho změně se štítky u starších
       nabídek přepočítají.</div>`;
@@ -402,18 +435,34 @@ function nastStandard() {
  * stály na začátku Přehledu cenových nabídek. Složková databáze je mrtvý
  * archiv (rozhodnutí #150) a vidí ji jen ten, kdo na ni má právo. */
 function nastDatabaze() {
-  const online = (typeof renderOnlineKarta === 'function') ? renderOnlineKarta() : '';
-  const slozka = (smiZobrazit('uloziste.slozka') && typeof renderUlozisteKarta === 'function')
-    ? renderUlozisteKarta() : '';
-  const prenos = (typeof cenikPrenosKarta === 'function') ? cenikPrenosKarta() : '';
-  /* Ukázková data se kreslí jen na testovacím webu — karta se na ostrém
-   * vrátí prázdná (testDataKarta se ptá serveru na PROSTREDI). */
-  const testdata = (typeof testDataKarta === 'function') ? testDataKarta() : '';
-  const pripony = (typeof priponyKarta === 'function') ? priponyKarta() : '';
-  return `<div class="note" style="margin-top:0">Spojení s databází, ukládání a zálohy.
-      Zakázku samotnou ukládá tlačítko <b>Uložit zakázku</b> v liště nad kalkulací —
-      tady je jen to, co se nastavuje jednou.</div>${online}${slozka}${prenos}${testdata}${pripony}`;
+  return (typeof renderOnlineKarta === 'function') ? renderOnlineKarta() : '';
 }
+
+/* ---------- Export a import (#923): přenosy souborem na jednom místě ----------
+ * Konfigurace (dřív vlastní záložka), přenos ceníku a složka na disku (dřív
+ * v Databázi), stav nastavení ve složce (dřív v Obecné). Každá část si dál
+ * hlídá své právo sama; stránka se ukáže, když má uživatel aspoň jednu. */
+function nastPrenosCasti() {
+  const konfig = smiZobrazit('nastaveni.konfigurace') && jeAdmin() ? nastKonfigurace() : '';
+  const cenik = (typeof cenikPrenosKarta === 'function') ? cenikPrenosKarta() : '';
+  const slozka = (smiZobrazit('uloziste.slozka') && typeof renderUlozisteKarta === 'function') ? renderUlozisteKarta() : '';
+  const nastdb = (jeAdmin() && typeof nastdbBlok === 'function') ? nastdbBlok() : '';
+  return { konfig, cenik, slozka, nastdb };
+}
+function nastPrenosSmi() { const c = nastPrenosCasti(); return !!(c.konfig || c.cenik || c.slozka || c.nastdb); }
+function nastPrenos() {
+  const { konfig, cenik, slozka, nastdb } = nastPrenosCasti();
+  const hlava = konfig ? '<div class="sec-title">Nastavení (konfigurace.json)</div>' : '';
+  return hlava + konfig + cenik + slozka + nastdb;
+}
+
+/* ---------- Údržba dat (#923): jednorázové kontroly, dřív v Databázi ---------- */
+function nastUdrzbaCasti() {
+  return { pripony: (typeof priponyKarta === 'function') ? priponyKarta() : '',
+    testdata: (typeof testDataKarta === 'function') ? testDataKarta() : '' };
+}
+function nastUdrzbaSmi() { const c = nastUdrzbaCasti(); return !!(c.pripony || c.testdata); }
+function nastUdrzba() { const c = nastUdrzbaCasti(); return c.pripony + c.testdata; }
 
 /* ---------- kontrola přípony první varianty (K13-P1, 25. 9. 2026) ----------
  *
@@ -433,7 +482,7 @@ function priponyKarta() {
         : n.chyba ? '<span style="color:#b00">' + esc(n.chyba) + '</span>' : 'lze opravit'}</td></tr>`).join('');
   const lze = PRIPONY.nalezy.filter(n => !n.opraveno && !n.zamcena && !n.holeZabrane).length;
   return `<div class="card"><h2 style="cursor:default">Kontrola čísla první varianty (K13-P1)</h2><div class="body">
-    <div class="note" style="margin-top:0">Zakázky uložené před 24. 9. 2026 můžou mít u první varianty
+    <div class="note vysv" style="margin-top:0">Zakázky uložené před 24. 9. 2026 můžou mít u první varianty
       příponu (např. „…555.3") místo holého čísla, které je na odeslaném papíře. Kontrola projde
       všechny uložené zakázky a <b>nic nemění</b>. Oprava vrátí první variantě holé číslo — jen
       u neodeslaných variant, ukládá se běžnou cestou (server hlídá zámky).</div>
@@ -506,65 +555,105 @@ async function priponyOprav() {
 }
 
 /* ---------- vnitřní záložka: Obecné ---------- */
-function nastObecne() {
+/* Přehled (#923): co v nastavení čeká na pozornost. Jen z dat, která už
+ * aplikace má načtená — nic se kvůli němu ze serveru nestahuje — a jen pro
+ * stránky, na které uživatel smí. Dlaždice vede na stránku. */
+function nastPrehledDlazdice() {
+  const d = [];
+  const smi = id => { const x = NAST_PANELY.find(y => y.id === id); return !!x && nastPanelSmi(x); };
+  const pridej = (id, stav, nadpis, text) => { if (smi(id)) d.push({ id, stav, nadpis, text }); };
+  const ON = (typeof ONLINE_STAV !== 'undefined' && ONLINE_STAV) ? ONLINE_STAV : {};
+  const f = NAST.firma || null;
+  if (typeof PRIP !== 'undefined' && PRIP && PRIP.sp && PRIP.sp.neprectenych > 0)
+    pridej('pripominky', 'chyba', 'Nepřečtené připomínky: ' + PRIP.sp.neprectenych, 'od uživatelů z aplikace');
+  if (f && typeof firmaKontrola === 'function' && jeAdmin()) {
+    const k = firmaKontrola(f);
+    if (!k.ok) pridej('firma', 'pozor', 'Firemní údaje: nevyplněná povinná pole (' + k.pocet + ')', k.chybi.join(', '));
+  }
+  if (f && typeof firmaKapitolyPrazdne === 'function') {
+    const pr = firmaKapitolyPrazdne(f, 'cz');
+    if (pr.length) pridej('texty', 'pozor', 'Texty nabídky: česky nevyplněno (' + pr.length + ')',
+      pr.map(k => k.popis).join(', ') + '. Nabídka tyto kapitoly vypustí.');
+  }
+  if (jeAdmin() && typeof onlineFirmaZverejnitMozne === 'function' && onlineFirmaZverejnitMozne() && typeof onlineFirmaShoda === 'function') {
+    const sh = onlineFirmaShoda();
+    if (!sh.shodne) pridej('firma', 'pozor', 'Firemní údaje a podmínky nejsou zveřejněné online',
+      sh.maOnline ? 'liší se od zveřejněné verze' : 'online zatím není žádná verze');
+  }
+  if (typeof ctrlUiNezarazene === 'function' && typeof CTRL_STAV !== 'undefined' && CTRL_STAV.data) {
+    const n = ctrlUiNezarazene().length;
+    if (n) pridej('controlling', 'pozor', 'Controlling: nezařazené položky (' + n + ')', 'chybí nákladová skupina');
+  }
+  if (typeof onlineSlovnikNezverejneno === 'function' && ON.ja && onlineSlovnikNezverejneno() > 0)
+    pridej('slovnik', 'pozor', 'Slovník: nezveřejněné změny (' + onlineSlovnikNezverejneno() + ')', 'ostatním se projeví až po zveřejnění');
+  pridej('databaze', ON.ja ? 'ok' : 'pozor', ON.ja ? 'Databáze připojena' : 'Nejste přihlášen k online databázi',
+    ON.ja ? (ON.ja.email || '') + ' · ' + (ON.ja.role || '') : 'změny se ukládají jen v tomto prohlížeči');
+  if (Array.isArray(ON.uzivatele) && ON.uzivatele.length)
+    pridej('uzivatele', 'ok', 'Účtů: ' + ON.uzivatele.length, 'správa účtů, rolí a hesel');
+  return d;
+}
+function nastPrehled() {
+  const d = nastPrehledDlazdice();
+  const poradi = { chyba: 0, pozor: 1, ok: 2 };
+  d.sort((a, b) => poradi[a.stav] - poradi[b.stav]);
+  if (!d.length) return '<div class="note">Nic nečeká na pozornost.</div>';
+  return `<div class="nast-prehled">${d.map(x => `<button type="button" class="nast-dlazdice ${esc(x.stav)}"
+      onclick="nastPanel('${escJs(x.id)}')"><b>${esc(x.nadpis)}</b><span>${esc(x.text || '')}</span></button>`).join('')}</div>`;
+}
+
+/* Náhled a moje obrazovka (#923): náhled role a účtu (dřív v Zobrazení,
+ * duplicitně i jako přepínač v Obecné) a vypínač sloupců Náklad / Přirážka
+ * (dřív Obecné → Moje obrazovka). Náhled cizí role jen tomu, kdo smí pohled
+ * administrátora — ostatním zůstane jen Moje obrazovka. */
+function nastNahled() {
   const chk = (checked, on) => `<input type="checkbox" ${checked ? 'checked' : ''} onchange="${on}">`;
-  /* Seznam „Přístupová práva (příprava pro role)" zanikl 20. 8. 2026.
-   * Byl to výčet toho, co JEDNOU BUDE skryté běžným uživatelům — jenže od
-   * 5. 8. 2026 to skutečně skryté JE a nastavuje se po jednotlivých prvcích
-   * v záložce Zobrazení. Seznam už tedy jen popisoval budoucnost, která
-   * nastala, a mátl: čtenář v něm hledal ovládání, které je jinde. */
-
-  const navrhy = [
-        '<b>Číselné řady CN</b> – automatické číslování nové zakázky (2026-OPR-CN-xxxx).',
-    '<b>Výchozí hodnoty</b> – DPH, globální přirážka, splatnost, záruka, platební milníky.',
-    '<b>Rozvržení</b> – pořadí a přejmenování záložek, výchozí otevřená záložka.',
-    '<b>Vzhled</b> – světlý/tmavý motiv, firemní barvy, jazyk.',
-    '<b>Zálohy / export</b> – hromadný export všech zakázek, napojení na databázi (rosti.cz / Pipedrive).',
-  ];
-
-  return `
-    ${typeof nastdbBlok === 'function' ? nastdbBlok() : ''}
-    <div class="sec-title">Role a přístup</div>
+  const smiNahled = typeof smiPohledAdmina === 'function' ? smiPohledAdmina() : jeAdmin();
+  const ON = (typeof ONLINE_STAV !== 'undefined' && ONLINE_STAV) ? ONLINE_STAV : {};
+  const nahled = !smiNahled ? '' : `<div class="sec-title">Prohlížet aplikaci jako</div>
+    <div class="note vysv">Náhled přepíná jen to, co je vidět na obrazovce, a je <b>jen ke čtení</b> —
+      v cizím pohledu se nic nezapíše, aby v zakázce nezůstala změna bez jasného autora.
+      Co se smí skutečně provést, hlídá server podle role účtu — náhledem se práva nezískávají.
+      <b>Administrátor (skutečný pohled)</b> se řídí sloupcem Administrátor na stránce Co kdo vidí.
+      Náhled se dá zapnout i <b>klikem na vlastní jméno vpravo nahoře</b>.</div>
     <div class="kl-radio">
-      <label><input type="radio" name="nastRole" ${NAST.jeAdmin ? 'checked' : ''} onchange="nastSetAdmin(true)"> Administrátor</label>
-      <label><input type="radio" name="nastRole" ${!NAST.jeAdmin ? 'checked' : ''} onchange="nastSetAdmin(false)"> Běžný uživatel (náhled)</label>
+      <label><input type="radio" name="nastNahled" ${NAST.jeAdmin ? 'checked' : ''}
+        onchange="zobrNahled('')"> Administrátor (skutečný pohled)</label>
+      ${ZOBRAZENI_ROLE_PRIDELITELNE.map(r => `<label><input type="radio" name="nastNahled"
+        ${!NAST.jeAdmin && !nahledAktivni() && NAST.nahledRole === r ? 'checked' : ''}
+        onchange="zobrNahled('${escJs(r)}')"> ${esc(r)} (obecný náhled role)</label>`).join('')}
     </div>
-    <div class="note">Role chodí z přihlášení (záložka <b>Uživatelé</b>); tenhle přepínač je jen náhled pro administrátora.
-      Co přesně „běžný uživatel" uvidí, se od 5. 8. 2026 nastavuje po jednotlivých prvcích v záložce
-      <b>Zobrazení</b> — dokud tam nic nezměníte, platí dosavadní stav: skryté ceníky, detail výpočtu,
-      data specifikace a sloupce Náklad/Přirážka. Náhled konkrétní role (obchodník / vedoucí) je také tam.</div>
-
-    <div class="sec-title">Viditelnost záložek</div>
-    <div class="note">Přesunuto do záložky <b>Zobrazení</b> (20. 8. 2026). Býval tu druhý seznam
-      zaškrtávátek, který dělal totéž — jenže platil <b>všem včetně administrátora</b>, žil jen
-      v paměti prohlížeče a po odhlášení se ztratil. Matice v Zobrazení má každou záložku po
-      rolích a ukládá se na server, takže platí všem a přežije obnovení stránky.</div>
-
+    <div class="row" style="margin-top:8px">
+      <label>Prohlížet aplikaci jako konkrétní účet</label>
+      <select onchange="this.value ? nahledZapni(this.value) : nahledVypni()">
+        <option value="">— skutečný pohled —</option>
+        ${(ON.uzivatele || []).filter(u => u.email && u.email !== (ON.ja || {}).email)
+          .map(u => `<option value="${esc(u.email)}" ${nahledAktivni() && NAST.nahledUzivatel.email === u.email ? 'selected' : ''}>${esc(u.jmeno || u.email)} · ${esc(u.role || 'Obchodník')}</option>`).join('')}
+      </select><span class="u"></span>
+    </div>`;
+  return `${nahled}
     <div class="sec-title">Moje obrazovka</div>
-    <label style="display:flex;align-items:center;gap:8px">${chk(NAST.zobrazitNaklady, 'nastSetNaklady(this.checked)')} Zobrazovat sloupce <b>Náklad</b> a <b>Přirážka</b> v kalkulaci</label>
-    <div class="note">Tohle <b>není</b> nastavení práv a nikoho jiného se netýká — je to vypínač
+    <div class="note vysv">Tohle <b>není</b> nastavení práv a nikoho jiného se netýká — je to vypínač
       pro <b>tuhle obrazovku a tuhle relaci</b>, hodí se, když si k monitoru sedne zákazník.
-      Kdo nákladové sloupce vidí vůbec, se nastavuje v <b>Zobrazení</b> (prvek
+      Kdo nákladové sloupce vidí vůbec, se nastavuje na stránce <b>Co kdo vidí</b> (prvek
       „Sloupce Náklad a Přirážka v kalkulaci").</div>
-
-    <div class="sec-title">Návrhy dalších možností do Nastavení</div>
-    <ul style="margin:6px 0 0;padding-left:20px;font-size:13px">${navrhy.map(x => `<li style="margin:4px 0">${x}</li>`).join('')}</ul>`;
+    <label style="display:flex;align-items:center;gap:8px">${chk(NAST.zobrazitNaklady, 'nastSetNaklady(this.checked)')} Zobrazovat sloupce <b>Náklad</b> a <b>Přirážka</b> v kalkulaci</label>`;
 }
 
 /* ---------- vnitřní záložka: Firma (SET-3) ---------- */
 function nastFirma() {
-  if (!jeAdmin()) return `<div class="note">Firemní údaje pro dokumenty smí měnit <b>jen administrátor</b>.</div>`;
+  const ro = !jeAdmin();
+  if (ro && !nastFirmaSmi()) return `<div class="note">Firemní údaje pro dokumenty smí měnit <b>jen administrátor</b>.</div>`;
   const f = NAST.firma || (NAST.firma = firmaDefault());
   const kontrola = firmaKontrola(f);
 
   const poleHtml = p => {
     if (p.typ === 'check')
       return `<label style="display:flex;align-items:center;gap:8px;margin:6px 0">
-        <input type="checkbox" ${f[p.id] ? 'checked' : ''} onchange="firmaSet('${escJs(p.id)}', this.checked)"> ${esc(p.label)}</label>`;
+        <input type="checkbox" ${f[p.id] ? 'checked' : ''}${ro ? ' disabled' : ''} onchange="firmaSet('${escJs(p.id)}', this.checked)"> ${esc(p.label)}</label>`;
     const chybi = p.povinne && !String(f[p.id] || '').trim();
     return `<div class="row"><label>${esc(p.label)}${p.povinne ? ' <span class="mut">*</span>' : ''}</label>
       <input type="text" value="${esc(f[p.id] == null ? '' : f[p.id])}"
-        ${chybi ? 'style="border-color:var(--warn)"' : ''}
+        ${chybi ? 'style="border-color:var(--warn)"' : ''}${ro ? ' disabled' : ''}
         onchange="firmaSet('${escJs(p.id)}', this.value)">
       ${p.symbol ? `<span class="note" style="flex:none;width:210px;font-size:11.5px"><code>{{${p.symbol}}}</code></span>` : '<span style="flex:none;width:210px"></span>'}</div>`;
   };
@@ -587,7 +676,7 @@ function nastFirma() {
 
   const symboly = firmaSymboly().map(s => `<code>{{${s}}}</code>`).join(' ');
 
-  return `<div class="note">Údaje <b>naší firmy</b> (zhotovitele). Propisují se do <b>cenové nabídky</b>
+  return `<div class="note vysv">Údaje <b>naší firmy</b> (zhotovitele). Propisují se do <b>cenové nabídky</b>
       (zástupné symboly <code>{{FIRMA_…}}</code> v šabloně a v tiskovém náhledu) a do <b>krycího listu</b>
       (sekce „Dodavatel (naše firma)"). Ukládají se do <code>konfigurace.json</code>, sekce Nastavení.
       Editace = <b>jen administrátor</b>.</div>
@@ -598,20 +687,37 @@ function nastFirma() {
 
     ${sekce}
 
-    ${typeof lhutyProjKarta === 'function' ? lhutyProjKarta() : ''}
+    ${nastLogo(ro)}
 
-    <div class="note" style="margin-top:10px">Smluvní standardy a logo firmy najdete na záložce
-      <b>Smlouvy / Šablony</b> — patří k dokumentům, ne k identifikaci firmy.</div>
-
-    <div class="sec-title">Zástupné symboly do .docx šablon</div>
+    <details class="nast-symboly"><summary>Zástupné symboly do .docx šablon</summary>
     <div class="note" style="line-height:1.9">${symboly}</div>
     <div class="note" style="margin-top:6px">Odvozené symboly skládají více polí do jednoho řádku:
       <code>{{FIRMA_SIDLO}}</code>, <code>{{FIRMA_KORESPONDENCNI}}</code>, <code>{{FIRMA_BANKA_RADEK}}</code>,
-      <code>{{FIRMA_ICO_DIC}}</code> a <code>{{FIRMA_PATICKA}}</code> (celá firemní patička dokumentu).</div>
+      <code>{{FIRMA_ICO_DIC}}</code> a <code>{{FIRMA_PATICKA}}</code> (celá firemní patička dokumentu).</div></details>
 
-    ${typeof onlineFirmaPanel === 'function' ? onlineFirmaPanel() : ''}
+    ${!ro && typeof onlineFirmaPanel === 'function' ? onlineFirmaPanel() : ''}
 
-    <div class="btns" style="margin-top:12px"><button class="mini" onclick="firmaObnovVychozi()">↺ Obnovit výchozí údaje</button></div>`;
+    ${ro ? '' : '<div class="btns" style="margin-top:12px"><button class="mini" onclick="firmaObnovVychozi()">↺ Obnovit výchozí údaje</button></div>'}`;
+}
+/* Kdo stránku Firemní údaje vidí (#923): kdo na ni má právo v matici
+ * (klíč drží server — jen administrátor), a navíc vedoucí, jen ke čtení. */
+function nastFirmaSmi() {
+  return smiZobrazit('nastaveni.firma') || (typeof zobrazeniRole === 'function' && zobrazeniRole() === 'Vedoucí');
+}
+/* Logo firmy (20. 8. 2026 u šablon, #923 zpět u firemních údajů). */
+function nastLogo(ro) {
+  const f = NAST.firma || (NAST.firma = firmaDefault());
+  return `<div class="sec-title">Logo firmy</div>
+    <div class="note vysv"><b>Logo jde vložit klávesami Ctrl+V</b> ze schránky.
+      PNG / JPG / SVG do 400 kB. Ukládá se přímo do konfigurace (data URL),
+      aby se přeneslo spolu s ostatním nastavením. Logo se zobrazuje v hlavičce tiskových náhledů.</div>
+    <div data-vlozobrazek="logo" title="logo jde vložit i klávesami Ctrl+V ze schránky"
+      style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      ${f.logo ? `<img src="${esc(f.logo)}" alt="logo" style="max-height:56px;max-width:220px;border:1px solid var(--line);border-radius:6px;padding:4px">` : '<span class="note">Logo zatím nenahráno.</span>'}
+      ${ro ? '' : `<div class="btns"><button onclick="firmaLogoNahraj()">Nahrát logo</button>
+        ${f.logo ? '<button class="mini" onclick="firmaLogoSmaz()">Odebrat</button>' : ''}</div>`}
+      ${f.logoNazev ? `<span class="note">${esc(f.logoNazev)}</span>` : ''}
+    </div>`;
 }
 
 /* ---------- vnitřní záložka: Uživatelé ----------
@@ -661,47 +767,32 @@ function nastSlevy() {
     </tr>`).join('');
 
   return `
-    <div class="note" style="margin-bottom:8px"><b>Návrh</b> slevového modelu. Sleva se zadává na úrovni
-      <b>řídící varianty / cenové nabídky</b> jako % (nebo pevná částka) z ceny bez DPH. Model má tři vrstvy:
-      schémata slev, stropy dle role a schvalování nad rámec stropu.</div>
-
-    <div class="sec-title">1) Mez marže (rozhoduje vedení)</div>
+    <div class="sec-title">Mez marže</div>
     <div class="row" style="max-width:420px"><label>Minimální marže po slevě</label>
       <span class="pct-wrap"><input ${CISLO_POLE} step="0.5" style="width:80px;text-align:right" value="${pct(NAST.slevy.minMarze)}" onchange="slMinMarze(this.value)"> %</span></div>
-    <div class="note">Pod tuto hranici smí slevu schválit jen vedoucí nebo administrátor; zadá-li ji sám ve stropu
+    <div class="note vysv">Pod tuto hranici smí slevu schválit jen vedoucí nebo administrátor; zadá-li ji sám ve stropu
       své role, projde automaticky. Z hranice aplikace u každé nabídky spočítá slevu, při které marže klesne na mez,
       a ukáže ji u pole Sleva. Slevu, po které by cena klesla pod náklady (ztráta), smí zadat nebo schválit jen administrátor.</div>
 
     <div class="row" style="max-width:420px;margin-top:8px"><label>Maximální globální sleva</label>
       <span class="pct-wrap"><input ${CISLO_POLE} step="0.5" style="width:80px;text-align:right" value="${pct(NAST.slevy.maxGlobalni != null ? NAST.slevy.maxGlobalni : 0.30)}" onchange="slMaxGlobalni(this.value)"> %</span></div>
-    <div class="note">Strop pole „Globální sleva PROJ" v kartě slevy (zadání 2. 8. 2026, výchozích 30 %).
+    <div class="note vysv">Strop pole „Globální sleva PROJ" v kartě slevy (zadání 2. 8. 2026, výchozích 30 %).
       Sleva na nabídku ZAK-10 má vlastní stropy dle role níže. Hodnota nad strop se při zadání přistřihne;
       přijde-li vyšší importem starší zakázky, rozsvítí se kontrola.</div>
 
-    <div class="sec-title">2) Stropy slev dle role (bez schválení)</div>
+    <div class="sec-title">Strop slevy bez schválení</div>
     <table class="sd-tbl" style="max-width:480px">
       <thead><tr><th>Role</th><th style="text-align:right">Max sleva bez schválení</th></tr></thead>
       <tbody>${stropRows}</tbody>
     </table>
-    <div class="note">Do stropu si sleva „projde" sama. Nad strop → stav <b>„Čeká na schválení"</b> a putuje nadřízenému.</div>
+    <div class="note vysv">Do stropu si sleva „projde" sama. Nad strop → stav <b>„Čeká na schválení"</b> a putuje nadřízenému.</div>
 
-    <div class="sec-title">3) Schémata slev</div>
+    <div class="sec-title">Schémata slev</div>
     <table class="sd-tbl">
       <thead><tr><th>Název schématu</th><th>Typ</th><th>Popis</th><th></th></tr></thead>
       <tbody>${schemaRows}</tbody>
     </table>
-    <div class="noprint" style="margin-top:8px"><button class="mini" onclick="slSchemaAdd()">+ přidat schéma</button></div>
-
-    <div class="sec-title">4) Workflow schvalování (návrh)</div>
-    <ol style="margin:6px 0 0;padding-left:20px;font-size:13px">
-      <li>Obchodník zadá slevu u řídící varianty (schéma + %).</li>
-      <li>Je-li ≤ strop jeho role a marže ≥ pojistka → <b>schváleno automaticky</b>.</li>
-      <li>Je-li &gt; strop role → stav <b>„Čeká na schválení"</b>, nabídku/SoD nelze generovat, dokud nadřízený neschválí.</li>
-      <li>Nadřízený (vyšší role) <b>schválí / zamítne</b> s poznámkou; uloží se <b>kdo, kdy, důvod</b>.</li>
-      <li>Po schválení lze slevu propsat do Pipedrive jako <i>deal discount</i> (viz API manuál).</li>
-    </ol>
-    <div class="note" style="margin-top:8px">Toto je návrh k odsouhlasení. Po tvém OK zapracuji zadávání slevy do
-      hlavičky kalkulace (řídící varianta) a stav schválení do přehledu zakázky (<code>ZAK-10</code>).</div>`;
+    <div class="noprint" style="margin-top:8px"><button class="mini" onclick="slSchemaAdd()">+ přidat schéma</button></div>`;
 }
 
 /* ---------- vnitřní záložka: Šablony dokumentů (SET-6) ---------- */
@@ -852,7 +943,7 @@ function nastKapitolyNabidky() {
         (Word jen se šablonou CN v13 a novější, starší nechá nadpis a prázdný rámeček) —
         zákazník je nedostane. Vyplňte je níž.</div>` : '';
   return `<div class="sec-title">Kapitoly nabídky III.–VI.</div>${varovani}
-    <div class="note" style="margin-top:0">Texty, které se tisknou pod cenou v <b>každé</b> nabídce.
+    <div class="note vysv" style="margin-top:0">Texty, které se tisknou pod cenou v <b>každé</b> nabídce.
       <b>Jeden řádek = jedna odrážka</b>, prázdné řádky se přeskočí.
       <b>Kapitola III. Platební podmínky se tady nevyplňuje</b> — skládá se ze zálohy, splatnosti
       a platnosti nabídky z krycího listu, aby se dvě místa nemohla rozejít.
@@ -896,7 +987,7 @@ async function firmaKapitolaVychozi(id) {
 /* `sablonyBlok` (NS, pokyn J. V. 18. 11. 2026): správa šablon stojí hned pod
  * přepínačem OCK | PROJ, nad platebními podmínkami — přepínač ji filtruje
  * (PODM_SABLONY_CAST), tak má být u něj. */
-function nastSmluvniStandardy(sablonyBlok) {
+function nastTexty() {
   const f = NAST.firma || (NAST.firma = firmaDefault());
   /* #367 fáze 2 (19. 10. 2026): platnost nabídky je ve společném bloku nad
    * přepínačem OCK | PROJ, způsob fakturace PROJ na kartě PROJ, ostatní
@@ -928,8 +1019,8 @@ function nastSmluvniStandardy(sablonyBlok) {
   };
   const hlava = typeof nastPodminkyHlava === 'function' ? nastPodminkyHlava() : '';
   const podminky = typeof nastPodminkyOck !== 'function' ? '' : (cast === 'proj' ? nastPodminkyProj() : nastPodminkyOck());
-  return `${hlava}${sablonyBlok || ''}${podminky}${!pole.length ? '' : `<div class="sec-title">Smluvní standardy${cast === 'proj' ? ' PROJ' : ' OCK'}</div>
-    <div class="note" style="margin-top:0">Věty, které platí pro celou firmu a propisují se do
+  return `${hlava}${podminky}${!pole.length ? '' : `<div class="sec-title">Smluvní standardy${cast === 'proj' ? ' PROJ' : ' OCK'}</div>
+    <div class="note vysv" style="margin-top:0">Věty, které platí pro celou firmu a propisují se do
       <b>každé</b> nabídky, smlouvy i krycího listu. Mění se jednou za čas a pro všechny naráz —
       proto tady, a ne v každé zakázce zvlášť. <b>Nejsou to duplicitní pole ke krycímu listu:</b>
       tohle je jejich <b>zdroj</b>, krycí list je jen předvyplní a v konkrétní zakázce jdou
@@ -941,17 +1032,7 @@ function nastSmluvniStandardy(sablonyBlok) {
 
     ${cast === 'ock' ? nastKapitolyNabidky() : ''}
 
-    <div class="sec-title">Logo firmy</div>
-    <div data-vlozobrazek="logo" title="logo jde vložit i klávesami Ctrl+V ze schránky"
-      style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-      ${f.logo ? `<img src="${esc(f.logo)}" alt="logo" style="max-height:56px;max-width:220px;border:1px solid var(--line);border-radius:6px;padding:4px">` : '<span class="note">Logo zatím nenahráno.</span>'}
-      <div class="btns"><button onclick="firmaLogoNahraj()">Nahrát logo</button>
-        ${f.logo ? '<button class="mini" onclick="firmaLogoSmaz()">Odebrat</button>' : ''}</div>
-      ${f.logoNazev ? `<span class="note">${esc(f.logoNazev)}</span>` : ''}
-    </div>
-    <div class="note" style="margin-top:6px"><b>Logo jde vložit klávesami Ctrl+V</b> ze schránky.
-      PNG / JPG / SVG do 400 kB. Ukládá se přímo do konfigurace (data URL),
-      aby se přeneslo spolu s ostatním nastavením. Logo se zobrazuje v hlavičce tiskových náhledů.</div>`;
+    ${cast === 'proj' && typeof lhutyProjKarta === 'function' ? lhutyProjKarta() : ''}`;
 }
 
 /* Popisek filtru šablon podle přepínače OCK | PROJ (#367) + volba „všechny". */
@@ -1026,7 +1107,7 @@ function nastSablony() {
           <option value="prisny" ${rezim === 'prisny' ? 'selected' : ''}>PŘÍSNÝ — bez serverové šablony dokument nevznikne (doporučeno)</option>
           <option value="mekky" ${rezim === 'mekky' ? 'selected' : ''}>MĚKKÝ — při výpadku serveru lze tisknout z místního souboru</option>
         </select></div>
-      <div class="note" style="margin-top:6px">Přísný režim zaručuje, že žádný obchodník netiskne ze staré verze.
+      <div class="note vysv" style="margin-top:6px">Přísný režim zaručuje, že žádný obchodník netiskne ze staré verze.
         Měkký je nouzová výjimka pro výpadek online části — každý tisk z místního souboru se zapíše do zámku
         varianty jako „místní šablona", takže zůstává dohledatelný.
         ${r.rezimZmenil ? `Naposledy přepnul ${esc(r.rezimZmenil)} ${esc((r.rezimKdy || '').slice(0, 10))}.` : ''}</div>
@@ -1035,18 +1116,18 @@ function nastSablony() {
   /* Přihlášený online: nová správa šablon (#349, sablony_sprava_ui.js).
    * Stará obrazovka níž zůstává pro práci bez serveru. */
   if (sablonyOnlineAktivni() && typeof sablonySpravaHtml === 'function')
-    return nastSmluvniStandardy(`
+    return (typeof podmPrepinac === 'function' ? podmPrepinac() : '') + (`
     <div class="sec-title">Šablony dokumentů ${nastSablonyFiltr()}</div>
-    <div class="note">Platí to, co je zveřejněné na serveru — z toho tisknou všichni přihlášení. Jazykové verze
+    <div class="note vysv">Platí to, co je zveřejněné na serveru — z toho tisknou všichni přihlášení. Jazykové verze
       (EN/DE/FR) se nahrávají jako přeložené soubory — z české šablony se nevyrábějí. Každá jazyková verze ví, ke které
       české verzi patří; po nové české verzi je potřeba nahrát nový překlad. Smlouvu, která je z víc než
       ${Math.round((typeof SABLONA_CESTINA_MEZ === 'number' ? SABLONA_CESTINA_MEZ : 0.2) * 100)} % česky, nejde zveřejnit ani vytisknout.
       ${jeAdmin() ? 'Klikněte na dokument v tabulce: dole se ukáže jeho detail, jazykové verze a historie.' : ''}</div>
     ${sablonySpravaHtml()}
     ${rezimBlok()}`);
-  return nastSmluvniStandardy(`
+  return (typeof podmPrepinac === 'function' ? podmPrepinac() : '') + (`
     <div class="sec-title">Šablony dokumentů ${nastSablonyFiltr()}</div>
-    <div class="note">Šablony <b>.docx</b> se od 13. 8. 2026 řídí <b>centrálně</b> (#139): administrátor je zveřejní
+    <div class="note vysv">Šablony <b>.docx</b> se od 13. 8. 2026 řídí <b>centrálně</b> (#139): administrátor je zveřejní
     na serveru a všichni přihlášení z nich automaticky tisknou — nikdo nemůže omylem použít starou verzi. Nahrání
     souboru níže je příprava (a nouzová cesta pro práci bez serveru); teprve <b>„Zveřejnit online"</b> ji učiní platnou
     pro všechny. Šablony se plní zástupnými symboly <code>{{KLÍČ}}</code> a jsou součástí všech záloh.</div>
@@ -1060,7 +1141,7 @@ function nastSablony() {
       'Sablona_SOD_PROJEKCE.docx – strany, cena, sankce a platby po fázích přes symboly {{…}}')}
     ${radek('plnaMoc', 'Šablona plné moci',
       'Sablona_PLNA_MOC.docx – zmocnitel, nemovitost a firemní údaje přes symboly {{…}}')}
-    <div class="note" style="margin-top:10px">Mutace je <b>přeložený soubor</b> šablony (od překladatele); z české šablony
+    <div class="note vysv" style="margin-top:10px">Mutace je <b>přeložený soubor</b> šablony (od překladatele); z české šablony
       se nevyrábí. Seznam nepřeložených frází (CSV) je podklad pro překladatele. <b>Hodnoty</b> dosazované do <code>{{…}}</code> se překládají zvlášť podle
       jazyka zvoleného v technické specifikaci. Nahrávání mutací a export seznamů = <b>jen administrátor</b>.</div>`);
 }
@@ -1146,11 +1227,11 @@ function nastKonfigurace() {
   const sekce = KONFIG_SEKCE.map(s => `<div class="row" style="align-items:flex-start">
       <label style="flex:none;width:auto"><input type="checkbox" ${KONFIG_VOLBY[s.kod] ? 'checked' : ''}
         onchange="konfigVolba('${escJs(s.kod)}', this.checked)"> ${esc(s.nazev)}</label></div>`).join('');
-  return `<div class="note">Přenos nastavení mezi relacemi a počítači jedním souborem
+  return `<div class="note vysv">Přenos nastavení mezi relacemi a počítači jedním souborem
       <code>konfigurace.json</code>. Vyberte, co má soubor obsahovat (výběr platí i pro import –
       z načteného souboru se použijí jen zaškrtnuté sekce).
       <b>Zakázka se sem neukládá</b>, ta má vlastní soubor. Export i import = <b>jen administrátor</b>.</div>
-    <div class="note">Od chvíle, kdy je připojená složka, je zdrojem pravdy ona: nastavení si drží
+    <div class="note vysv">Od chvíle, kdy je připojená složka, je zdrojem pravdy ona: nastavení si drží
       <code>${esc(typeof NASTDB_SOUBOR !== 'undefined' ? NASTDB_SOUBOR : '_nastaveni.json')}</code>,
       ceny, slevové stropy a katalog verzovaný <code>_program.json</code>. Konfigurace zůstává
       <b>cestou mezi počítači</b> – vezme se ze složky, přenese a na druhé straně se do složky zase zapíše.
@@ -1160,7 +1241,7 @@ function nastKonfigurace() {
     <div class="btns"><button class="primary" onclick="konfigExportSoubor()">⤓ Uložit konfiguraci do souboru</button>
       <button onclick="konfigImportSoubor()">⤒ Načíst konfiguraci ze souboru</button></div>
     <div id="konfigStav" class="note" style="margin-top:8px"></div>
-    <div class="note" style="margin-top:12px">Šablony <code>.docx</code> se přenášejí <b>jen názvem</b> – binární obsah
+    <div class="note vysv" style="margin-top:12px">Šablony <code>.docx</code> se přenášejí <b>jen názvem</b> – binární obsah
       by soubor neúměrně nafoukl, po importu je nahrajte znovu v záložce Šablony. Role administrátora se z konfigurace
       nikdy nepřebírá.</div>`;
 }
@@ -1328,7 +1409,7 @@ function nastSlovnikOnline() {
 
 function nastSlovnik() {
   if (!jeAdmin()) return `<div class="note">Porovnání slovníku s tabulkou Vocabulary je dostupné <b>jen administrátorovi</b>.</div>`;
-  const uvod = `<div class="note">Slovník aplikace (<code>PREKLAD</code>) a tabulka
+  const uvod = `<div class="note vysv">Slovník aplikace (<code>PREKLAD</code>) a tabulka
       <code>EngineersCZ_Vocabulary_*.xlsx</code> se časem rozejdou. Vyberte soubor a aplikace ukáže, kde se liší.
       <b>Nic se nezapíše samo</b> – doplnění i převzetí odlišného znění je vždy vaše kliknutí. Soubor zůstává
       ve vašem počítači, nikam se neodesílá. Převzaté změny platí hned v této relaci; <b>pro všechny
@@ -1338,7 +1419,7 @@ function nastSlovnik() {
     <div class="btns"><button class="primary" onclick="slovNacti()">⤒ Vybrat tabulku Vocabulary (.xlsx)</button>
       <button onclick="slovXlsxExport()">⤓ Stáhnout celý slovník (.xlsx)</button>
       ${SLOV_STAV ? `<button onclick="slovCsvJenVApp()">⤓ Hesla jen v aplikaci (CSV pro překladatele)</button>` : ''}</div>
-    <div class="note">Stažený sešit má list <b>PŘEHLED</b> se všemi jazyky vedle sebe a pak list
+    <div class="note vysv">Stažený sešit má list <b>PŘEHLED</b> se všemi jazyky vedle sebe a pak list
       <b>EN</b>, <b>DE</b> a <b>FR</b> zvlášť — překladateli se posílá jeho jazyk, ne tabulka se třemi
       cizími sloupci. Sloupec <b>stav</b> odlišuje přeložená hesla od chybějících, aby šlo v Excelu
       filtrovat, co ještě není hotové. Exportuje se <b>živý stav</b> slovníku: máte-li načtenou
@@ -1519,9 +1600,9 @@ function nastZobrazeni() {
     const radky = prvky.map(p => `<tr>
       <td>
         <b>${esc(p.nazev)}</b>${p.pevne ? ' <span class="note" style="display:inline">(drží server)</span>' : ''}${p.adminZamek ? ' <span class="note" style="display:inline">(administrátorovi nejde skrýt)</span>' : ''}
-        <div class="note" style="margin:2px 0 0">${esc(p.kde)}</div>
-        <div class="note" style="margin:2px 0 0">${esc(p.popis)}</div>
-        <div class="note" style="margin:2px 0 0;font-style:italic">${esc(p.proc)}</div>
+        <div class="note vysv" style="margin:2px 0 0">${esc(p.kde)}</div>
+        <div class="note vysv" style="margin:2px 0 0">${esc(p.popis)}</div>
+        <div class="note vysv" style="margin:2px 0 0;font-style:italic">${esc(p.proc)}</div>
       </td>
       ${ZOBRAZENI_ROLE_MATICE.map(r => bunka(p, r)).join('')}
       <td class="note" style="font-size:11.5px">${ZOBRAZENI_ROLE_MATICE
@@ -1535,7 +1616,7 @@ function nastZobrazeni() {
       </tr></thead><tbody>${radky}</tbody></table>`;
   }).join('');
 
-  return `<div class="note" style="margin-top:0">Tabulka říká, co uvidí <b>obchodník</b>, <b>vedoucí</b>
+  return `<div class="note vysv" style="margin-top:0">Tabulka říká, co uvidí <b>obchodník</b>, <b>vedoucí</b>
       a <b>administrátor</b>. Sloupec Administrátor je jen o tom, co máte na obrazovce — co smíte provést,
       se skrytím nemění. Prvky se zámkem 🔒 administrátorovi skrýt nejde: bez nich by se nedostal zpátky
       sem, k účtům ani k zálohám a obnově. Tlačítka <b>Použít doporučení</b> a <b>Vrátit na dnešní stav</b>
@@ -1554,54 +1635,86 @@ function nastZobrazeni() {
       <button class="mini" onclick="zobrPredloha('navrh')">Použít doporučení</button>
       <button class="mini" onclick="zobrPredloha('vychozi')">Vrátit na dnešní stav</button>
     </div>
-    <div class="note">Zaškrtnutí se ukládá samo krátce po změně; tlačítko <b>Uložit teď</b> je jen
+    <div class="note vysv">Zaškrtnutí se ukládá samo krátce po změně; tlačítko <b>Uložit teď</b> je jen
       pro jistotu, když nechcete čekat. Matice bydlí na serveru, protože obchodník ani vedoucí
       složku <code>_DB</code> nemapují — a proto se zaškrtnutí, které se neuloží, při dalším
       načtení stránky ztratí.</div>
 
-    <div class="sec-title">Náhled pohledem uživatele</div>
-    <div class="kl-radio">
-      <label><input type="radio" name="nastNahled" ${NAST.jeAdmin ? 'checked' : ''}
-        onchange="zobrNahled('')"> Administrátor (skutečný pohled)</label>
-      ${ZOBRAZENI_ROLE_PRIDELITELNE.map(r => `<label><input type="radio" name="nastNahled"
-        ${!NAST.jeAdmin && !nahledAktivni() && NAST.nahledRole === r ? 'checked' : ''}
-        onchange="zobrNahled('${escJs(r)}')"> ${esc(r)} (obecný náhled role)</label>`).join('')}
-    </div>
-    <div class="row" style="margin-top:8px">
-      <label>Prohlížet aplikaci jako konkrétní účet</label>
-      <select onchange="this.value ? nahledZapni(this.value) : nahledVypni()">
-        <option value="">— skutečný pohled —</option>
-        ${(ONLINE_STAV.uzivatele || []).filter(u => u.email && u.email !== (ONLINE_STAV.ja || {}).email)
-          .map(u => `<option value="${esc(u.email)}" ${nahledAktivni() && NAST.nahledUzivatel.email === u.email ? 'selected' : ''}>${esc(u.jmeno || u.email)} · ${esc(u.role || 'Obchodník')}</option>`).join('')}
-      </select><span class="u"></span>
-    </div>
-    <div class="note">Náhled se dá zapnout i <b>klikem na vlastní jméno vpravo nahoře</b> — zelená
-      postavička 👤 se v náhledu změní na červené oko 👁 a přes celou šířku svítí oranžový pruh.
-      Seznam účtů se bere z panelu <b>Uživatelé</b>; když je prázdný, otevřete ho jednou, ať se načte.</div>
-    <div class="note">Náhled přepíná jen to, co je vidět na obrazovce, a je <b>jen ke čtení</b> —
-      v cizím pohledu se nic nezapíše, aby v zakázce nezůstala změna bez jasného autora.
-      Co se smí skutečně provést, hlídá server podle role účtu — náhledem se práva nezískávají.
-      <b>Administrátor (skutečný pohled)</b> se řídí sloupcem Administrátor — co v něm odškrtnete,
-      zmizí i vám.</div>
+    <div class="btns"><button class="mini" onclick="nastPanel('nahled')">Vyzkoušet v náhledu role…</button></div>
 
     ${skupiny}`;
 }
 
+/* Vysvětlivky pod ikonou „i“ (#923, rozhodnutí J. V. 16. 12. 2026): odstavec
+ * s třídou `note vysv` se po vykreslení schová a před něj (nebo do nadpisu
+ * oddílu nad ním) přijde tlačítko „i“. Sousední vysvětlivky sdílejí jedno
+ * tlačítko. Varování a stavy třídu nemají a zůstávají vidět. Co je rozbalené,
+ * si okno pamatuje do zavření stránky (překreslení po změně pole nesbalí). */
+const NAST_VYSV = {};
+let NAST_HLEDAT = '';   // hledání v levém panelu — jen do zavření stránky, do konfigurace nepatří
+function nastVysvPrepni(id) {
+  NAST_VYSV[id] = !NAST_VYSV[id];
+  const el = document.getElementById('nastaveni-panel'); if (!el) return;
+  el.querySelectorAll('.note.vysv').forEach(v => { if (v.getAttribute('data-vysv') === id) v.hidden = !NAST_VYSV[id]; });
+  el.querySelectorAll('button.nast-i').forEach(b => { if (b.getAttribute('data-vysv') === id) b.setAttribute('aria-expanded', NAST_VYSV[id] ? 'true' : 'false'); });
+}
+function nastVysvUprav(el, panel) {
+  if (!el || !el.querySelectorAll) return;
+  let n = 0, posledni = null, id = '';
+  el.querySelectorAll('.note.vysv').forEach(v => {
+    if (!(posledni && v.previousElementSibling === posledni)) {
+      id = panel + ':' + (n++);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'nast-i'; b.textContent = 'i';
+      b.title = 'Vysvětlivka'; b.setAttribute('aria-label', 'Vysvětlivka');
+      b.setAttribute('data-vysv', id); b.setAttribute('aria-expanded', NAST_VYSV[id] ? 'true' : 'false');
+      b.setAttribute('onclick', "nastVysvPrepni('" + id + "')");
+      const pred = v.previousElementSibling;
+      const k = pred && pred.classList;
+      if (k && (k.contains('sec-title') || k.contains('nast-popis') || k.contains('btns'))) pred.appendChild(b);
+      else v.parentNode.insertBefore(b, v);
+    }
+    v.setAttribute('data-vysv', id); v.hidden = !NAST_VYSV[id];
+    posledni = v;
+  });
+}
+function nastHledej(v) {
+  NAST_HLEDAT = String(v || '');
+  renderNastaveni();
+  const q = document.getElementById('nastHledat');
+  if (q) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) { /* starý prohlížeč */ } }
+}
 function renderNastaveni() {
   const el = document.getElementById('nastaveni-panel'); if (!el) return;
   const akt = nastPanelAktivni();
+  const hledat = String(NAST_HLEDAT || '').trim().toLowerCase();
+  const sedi = x => !hledat || (String(x.nazev) + ' ' + (x.popis || '') + ' ' + (NAST_DRIVE[x.id] || '')).toLowerCase().indexOf(hledat) >= 0;
   const tab = x => `<button class="${akt.id === x.id ? 'act' : ''}" onclick="nastPanel('${escJs(x.id)}')">${esc(x.nazev)}</button>`;
-  const zalozky = nastPanelyViditelne().map(tab).join('');
+  const viditelne = nastPanelyViditelne();
+  const zalozky = NAST_SKUPINY.map(g => {
+    const ps = viditelne.filter(x => x.skupina === g.id && sedi(x));
+    return ps.length ? (g.nazev ? `<div class="nast-skupina">${esc(g.nazev)}</div>` : '') + ps.map(tab).join('') : '';
+  }).join('');
+  const skupina = NAST_SKUPINY.find(g => g.id === akt.skupina);
   const body = akt.telo();
-  /* Podtitulek už nesmí říkat „jen administrátor" natvrdo: od zavedení matice
-   * (#136) se sem může dostat i vedoucí, kterému administrátor Nastavení
-   * přidělil — a ten by se z nadpisu dozvěděl, že tu vlastně nemá co dělat. */
   const komu = jeAdmin() ? '— jen administrátor' : '— vidíte části, které vám přidělil administrátor';
 
   el.innerHTML = `
-    <h2>⚙ Nastavení <span class="note" style="font-weight:400">${esc(komu)}</span></h2>
-    <div class="nast-tabs noprint">${zalozky}</div>
-    <div class="body">${body}
-      <div class="btns" style="margin-top:18px"><button class="primary" onclick="zavriNastaveni()">Zavřít</button></div>
+    <h2>⚙ Nastavení <span class="note" style="font-weight:400">${esc(komu)}</span>
+      <button class="noprint" style="margin-left:auto" onclick="zavriNastaveni()">Zavřít</button></h2>
+    <div class="nast-okno">
+      <div class="nast-tabs nast-nav noprint">
+        <input type="text" id="nastHledat" placeholder="Hledat v nastavení…" aria-label="Hledat v nastavení"
+          value="${esc(NAST_HLEDAT)}" oninput="nastHledej(this.value)">
+        ${zalozky || '<div class="note">Nic nenalezeno.</div>'}
+      </div>
+      <div class="body nast-telo">
+        <div class="nast-drobek">${esc((skupina && skupina.nazev) || 'Nastavení')}</div>
+        <h3 class="nast-nadpis">${esc(akt.nazev)}</h3>
+        ${akt.popis ? `<div class="nast-popis">${esc(akt.popis)}</div>` : ''}
+        ${body}
+        <div class="btns" style="margin-top:18px"><button class="primary" onclick="zavriNastaveni()">Zavřít</button></div>
+      </div>
     </div>`;
+  nastVysvUprav(el, akt.id);
 }

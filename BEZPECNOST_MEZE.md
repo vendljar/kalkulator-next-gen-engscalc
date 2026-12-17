@@ -985,9 +985,17 @@ Podklad `podklady/K3_AUDIT_19_10.md` (K3-N14: tyto meze tu chyběly).
 
 ## Controlling #447 — číselník skupin a mapování (dávka C1, 20. 10. 2026)
 
-- **`/api/controlling` čte i zapisuje jen Administrátor** (rozhodnutí J. V.
-  20. 10. 2026, J7). Hlídá server (`vyzadujRoli`), matice zobrazení na to
-  vliv nemá; řádky v `netlify/test_prava.mjs`, mutace „#447“.
+- **`/api/controlling` čte i zapisuje jen Vedoucí a Administrátor** (#923,
+  rozhodnutí J. V. 16. 12. 2026: vedoucí obchodu má v Controllingu plný
+  přístup jako administrátor; do té doby jen Administrátor — J7,
+  20. 10. 2026). Obchodník 403. Hlídá server (`vyzadujRoli`), matice
+  zobrazení na to vliv nemá; řádky v `netlify/test_prava_matice.mjs`
+  (`VEDOUCI_A_ADMIN`), mutace „#447“ a „#923“.
+  **Mez (#923):** vedoucí si hromadným exportem vyveze nákupní ceny a marže
+  všech odeslaných nabídek firmy a vidí protokol exportů; každý jeho export
+  v protokolu zůstane (kdo, kdy, rozsah). Deal id zakázky v kartě exportu
+  mění dál jen administrátor nebo autor vlastní zakázky
+  (`ctrlPdDealSmiMenit`) — vedoucí má pole u cizí zakázky jen ke čtení.
 - **Zápis nechce heslo správce** (na rozdíl od matice, B168). Vědomě:
   mapování nepřiděluje práva ani nemění cenu, jen říká, do které kapitoly
   controllingu patří který klíč. Kdo má relaci správce, může mapování
@@ -998,8 +1006,9 @@ Podklad `podklady/K3_AUDIT_19_10.md` (K3-N14: tyto meze tu chyběly).
   zápis (`ctrlDbOciste`) — mapování na neexistující skupinu ani prototypový
   klíč do databáze nepustí.
 - **Export předkalkulace jedné varianty (C2) běží v prohlížeči** z dat
-  otevřené zakázky — tlačítko je jen v záložce Controlling (`jenAdmin`) a
-  mapování se čte z `/api/controlling` (jen admin). **Mez:** hranici tu drží
+  otevřené zakázky — tlačítko je jen v záložce Controlling (vedoucí
+  a administrátor, `ctrlUiPanelSmi`, #923) a mapování se čte
+  z `/api/controlling` (vedoucí a administrátor). **Mez:** hranici tu drží
   jen klient; nákladová data zakázky v prohlížeči jsou už dnes (B88), takže
   se tím nic nového neodkrývá, ale XLSX je přenosný soubor s nákupními
   cenami a marží. Hromadný export za období (C3) běží na serveru s kontrolou
@@ -1007,7 +1016,7 @@ Podklad `podklady/K3_AUDIT_19_10.md` (K3-N14: tyto meze tu chyběly).
 - **CSV exportu** jde přes `csvBunka` (ochrana proti vzorcům, text „=…" se
   nespustí); čísla bez uvozovek s desetinnou čárkou.
 - **Hromadný export za období (C3, 21. 10. 2026) počítá server:**
-  `GET /api/controlling/export` jen Administrátor (`vyzadujRoli`, matice
+  `GET /api/controlling/export` jen Vedoucí a Administrátor (#923; `vyzadujRoli`, matice
   `test_prava`, mutace „#447 C3“); export i protokol exportů. Heslo správce
   se nežádá (rozhodnutí J. V. 21. 10. 2026, bod 4; export nic nemění).
   Parametry se ověří (`ctrlHromadnyFiltr`: datum RRRR-MM-DD, oblast a řada
@@ -1075,7 +1084,7 @@ Podklad `podklady/K3_AUDIT_19_10.md` (K3-N14: tyto meze tu chyběly).
   **Datum prodeje (K6-S5, rozhodnutí J. V. — PONECHAT):** bez spodní meze —
   obchodník může prodej přesunout i do už vyexportovaného období `podle=prodej`.
 - **Tlačítko „Export pro controlling“ v Přehledu (C3)** kreslí jen
-  administrátorovi online a ne v rolovém náhledu; export jedné varianty běží
+  vedoucímu a administrátorovi online (#923) a ne v rolovém náhledu; export jedné varianty běží
   dál v prohlížeči (mez jako u C2 výše).
 
 ## Audit K7 — opravy O-K7 (roadmapa #507, v23.10.1, 23. 10. 2026)

@@ -160,6 +160,8 @@ const SADY = process.env.KNG_MUTACE_SADY
      'test_k54n1_smazana.mjs', '../src/test_k54n1_smazani_ui.js',
      /* #913 PRIH1 (16. 12. 2026): stav okna patří účtu, ne počítači. [#913] */
      '../src/test_913_jiny_ucet_ui.js',
+     /* #923 UIX4 (16. 12. 2026): Controlling smí i vedoucí obchodu — klientská strana. [#923] */
+     '../src/test_923_controlling_vedouci_ui.js',
      /* PV #734 / #597 (23. 11. 2026): autor = vlastník dealu, zápis prodeje do dealu (simulátor, rychlé sady). */
      'test_pv_734_autor.mjs', 'test_pv_597_zapis.mjs',
      /* NAV-A #835 (30. 11. 2026): ruční navázání zakázky na deal (simulátor, rychlé sady). */
@@ -857,6 +859,27 @@ const MUTACE = [
     nahrad: "  if (typeof seznamReset === 'function') seznamReset();   // #18 – viz nactiZakazku",
     proc: "nová zakázka by se uložila pod jménem a razítkem smazané", sady: ["../src/test_k54n1_smazani_ui.js"] },
   /* Revize Fable K54-N1 (24. 11. 2026): N1/N2 historie a záloha, N5 409 smazana, N6 potvrzení, N7 souběh. [K54N1] */
+  /* #923 UIX4 krok 1 (16. 12. 2026): Controlling smí vedoucí a administrátor, nikdo další. [#923] */
+  { nazev: "#923: do Controllingu smí každá role [#923]", soubor: "../src/controlling.js",
+    hledej: "function ctrlSmiRole(role) { return CTRL_ROLE.indexOf(role) >= 0; }",
+    nahrad: "function ctrlSmiRole(role) { return true; }",
+    proc: "obchodníkovi by aplikace nabídla Controlling a export nákladů (server by ho odmítl)", sady: ["../src/test_923_controlling_vedouci_ui.js"] },
+  { nazev: "#923: záložka Controlling i v náhledu obchodníka [#923]", soubor: "../src/ui/controlling_ui.js",
+    hledej: "nahledJakykoli() && ctrlSmiRole(NAST.nahledRole);",
+    nahrad: "nahledJakykoli();",
+    proc: "náhled obchodníka by ukazoval záložku, kterou obchodník nemá (P16)", sady: ["../src/test_923_controlling_vedouci_ui.js"] },
+  { nazev: "#923: deal id v kartě exportu smí každý s přístupem [#923]", soubor: "../src/ui/controlling_ui.js",
+    hledej: "  return ctrlPdDealSmiMenit(stara, ja.role, ja.email);",
+    nahrad: "  return true;",
+    proc: "vedoucí by změnil deal id cizí zakázky a server by mu odmítl celé její uložení (403)", sady: ["../src/test_923_controlling_vedouci_ui.js"] },
+  { nazev: "#923: do Controllingu smí jen administrátor (vedoucí vypadne) [#923]", soubor: "../src/controlling.js",
+    hledej: "const CTRL_ROLE = ['Vedoucí', 'Administrátor'];",
+    nahrad: "const CTRL_ROLE = ['Administrátor'];",
+    proc: "vedoucí by o Controlling přišel, ač mu ho J. V. 16. 12. 2026 přidělil", sady: ["../src/test_923_controlling_vedouci_ui.js"] },
+  { nazev: "#923: záložka s vlastní podmínkou se kreslí vždy [#923]", soubor: "../src/ui/nastaveni_ui.js",
+    hledej: "  if (x.smi) return !!x.smi();",
+    nahrad: "  if (x.smi) return true;",
+    proc: "záložku Controlling by v Nastavení viděl i obchodník", sady: ["../src/test_923_controlling_vedouci_ui.js"] },
   /* #913 PRIH1 (16. 12. 2026): stav okna patří účtu, ne počítači. [#913] */
   { nazev: "#913: jiný účet se nepozná [#913]", soubor: "../src/ui/online_ui.js",
     hledej: "  return !!p && !!n && p !== n;",
@@ -4460,9 +4483,9 @@ const MUTACE = [
   /* Controlling (#447, dávka C1, 20. 10. 2026): číselník nákladových skupin
    * a mapování klíčů ceníku. Každá kontrola serveru má svou mutaci. */
   { nazev: '#447: controlling čte a zapisuje kdokoli přihlášený', soubor: 'functions/controlling.mjs',
-    hledej: "  const { chyba, relace } = await vyzadujRoli(req, 'Administrátor');",
+    hledej: "  const { chyba, relace } = await vyzadujRoli(req, 'Vedoucí', 'Administrátor');",
     nahrad: "  const { chyba, relace } = await vyzadujRoli(req);",
-    proc: 'obchodník by přeskládal kapitoly controllingu a viděl jejich nastavení (J7: jen správce)' },
+    proc: 'obchodník by přeskládal kapitoly controllingu a viděl jejich nastavení (#923: jen vedoucí a správce)' },
   { nazev: '#447: data controllingu bez kontroly', soubor: 'functions/controlling.mjs',
     hledej: "  if (!k.ok) return json({ ok: false, chyba: k.chyba }, 400);",
     nahrad: "  if (!k.ok) { k.ok = true; k.data = (t && t.data) || {}; }",
@@ -4552,9 +4575,9 @@ const MUTACE = [
     proc: 'položka by v exportu skončila v kapitole, která v číselníku není' },
   /* C3 (21. 10. 2026): hromadný export předkalkulace za období na serveru. */
   { nazev: '#447 C3: hromadný export dostane kdokoli přihlášený', soubor: 'functions/controlling_export.mjs',
-    hledej: "  const { chyba, relace } = await vyzadujRoli(req, 'Administrátor');",
+    hledej: "  const { chyba, relace } = await vyzadujRoli(req, 'Vedoucí', 'Administrátor');",
     nahrad: "  const { chyba, relace } = await vyzadujRoli(req);",
-    proc: 'obchodník by si stáhl nákupní ceny a marže všech nabídek firmy za období (J7: jen správce)' },
+    proc: 'obchodník by si stáhl nákupní ceny a marže všech nabídek firmy za období (#923: jen vedoucí a správce)' },
   { nazev: '#447 C3: export za období se nezapíše do protokolu', soubor: 'functions/controlling_export.mjs',
     hledej: "  await sProg.zapis('controlling_exporty', navaz ? G.ctrlProtokolDavka(prot, id, davka, stav)",
     nahrad: "  if (false) await sProg.zapis('controlling_exporty', navaz ? G.ctrlProtokolDavka(prot, id, davka, stav)",

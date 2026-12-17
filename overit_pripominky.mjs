@@ -136,8 +136,10 @@ test('založení obchodníka', zalozen);
 await page.evaluate(() => { otevriNastaveni(); nastPanel('pripominky'); });
 await page.waitForTimeout(500);
 const tabs = await page.evaluate(() => [...document.querySelectorAll('#nastaveni-panel .nast-tabs button')].map(b => b.textContent.trim()));
-const iU = tabs.indexOf('Uživatelé');
-test('záložka „💬 Připomínky (0)" stojí hned za Uživateli', iU >= 0 && tabs[iU + 1] === '💬 Připomínky (0)', tabs);
+/* #923 UIX4: Připomínky jsou ve skupině Provoz (dřív hned za Uživateli) */
+const skup = await page.evaluate(() => { const b = [...document.querySelectorAll('#nastaveni-panel .nast-tabs button')].find(x => /Připomínky/.test(x.textContent));
+  let e = b; while (e && !(e.classList && e.classList.contains('nast-skupina'))) e = e.previousElementSibling; return e ? e.textContent.trim() : ''; });
+test('záložka „💬 Připomínky (0)" je ve skupině Provoz', tabs.includes('💬 Připomínky (0)') && skup === 'Provoz', [skup].concat(tabs));
 await page.check('#prip-n-zapnuto');
 await page.click('text=Uložit nastavení připomínek');
 await page.waitForTimeout(600);

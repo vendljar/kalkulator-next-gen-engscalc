@@ -36,7 +36,7 @@ async function stranka(sirka) {
     NAST.jeAdmin = true;
     NAST.firma = firmaDefault();
     otevriNastaveni();
-    nastPanel('sablony');
+    nastPanel('texty');
   });
   await p.waitForTimeout(200);
   return p;

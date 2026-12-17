@@ -39,7 +39,7 @@ export default async (req) => {
   let J;
   try { J = await jadro(); } catch (e) { return jadroChyba(e); }
   if (req.method !== 'GET') return json({ ok: false, chyba: 'Použijte GET.' }, 405);
-  const { chyba, relace } = await vyzadujRoli(req, 'Administrátor');
+  const { chyba, relace } = await vyzadujRoli(req, 'Vedoucí', 'Administrátor');
   if (chyba) return chyba;
   /* PŮVOD I U GET (SEC-M5, #542, security test SEC-M 28. 10. 2026). Export
    * zapisuje protokol (a čerpá limity) — GET s vedlejším účinkem. Cizí stránka

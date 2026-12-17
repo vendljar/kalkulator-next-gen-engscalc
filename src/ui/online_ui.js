@@ -430,8 +430,9 @@ function onlinePoPrihlaseni(ja, hesloPrihlaseni) {
                       typeof ukolyPoPrihlaseni === 'function' ? ukolyPoPrihlaseni().catch(() => false) : Promise.resolve(),
                       /* zveřejněný slovník překladů (#401) — na ceníku nezávisí */
                       onlineNactiSlovnik(),
-                      /* controlling (#447) — jen administrátor; chyba načtení
-                       * přihlášení nezastaví (ctrlUiNacti ji jen zapíše) */
+                      /* controlling (#447) — přednačtení jen administrátorovi (kvůli
+                       * upozornění u ceníku); vedoucímu (#923) se načte líně při
+                       * otevření záložky. Chyba načtení přihlášení nezastaví. */
                       (typeof ctrlUiNacti === 'function' && typeof jeAdminOnline === 'function' && jeAdminOnline())
                         ? ctrlUiNacti() : Promise.resolve(),
                       /* analytika (#27): zjistit, jestli je sběr zapnutý, a nastartovat ho */
