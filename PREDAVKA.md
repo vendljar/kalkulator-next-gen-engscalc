@@ -8,8 +8,8 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 
 | větev | commit | verze | poznámka |
 |---|---|---|---|
-| `main` | e6ac10c | v16.12.2 | ostrý web; 16. 12. 11:44 fast-forward z v9.12.12 na pokyn J. V. (karta), engscalc hlásí 16.12.2; přidává #885, #899, #901; kolo před main `podklady/kola/STAV_KOLO81.md`: Actions Testy #246 zelené (vč. hodin a mutací), pevná sada SHODA 1103/1103, webhook PD shoda, 85 ostrých zakázek (113 variant) shoda; NOVINKY.md 9.12.12 → 16.12.2; release v16.12.2 čeká (auto mode zablokoval vytvoření z vlákna); PIPEDRIVE_ZAPIS vypnutý |
-| `test` | (merge) | v17.12.2 | integrace se dorovná; proti main navíc v16.12.3 PZ1 #902, v16.12.4 #883 + #884, v16.12.5 #172 brzda přihlášení, v16.12.6 SA4 #907 + #908, v16.12.7 PRIH1 #913, v16.12.8 SCHV1 #914 , v16.12.9 ZL3 #915 v16.12.10 AN1 #922, v16.12.11 SOD6 #921 (16. 12., karty J. V.) v17.12.1 SOD1 #916 a v17.12.2 UIX4 #923 (17. 12., karty J. V.); vše do v16.12.2 je v main |
+| `main` | 5e150d6 | v17.12.2 | ostrý web; 17. 12. 9:23 fast-forward z v16.12.2 na test na pokyn J. V. (karta), engscalc hlásí 17.12.2; přidává #902, #883/#884, #172, #907/#908, #913, #914, #915, #922, #921, #916 (+#919, #920), #923 kroky 1–2; kolo před main `podklady/kola/STAV_KOLO83.md` (Actions #248 zelené, SHODA 1103/1103, webhook shoda, 83 ostrých zakázek bez rozdílu ceny); NOVINKY.md 16.12.2 → 17.12.2; release v17.12.2 odkazem J. V.; čeká nahrání šablon SoD PROJ v6 (CZ/EN/DE/FR) a realizace v7 EN/DE/FR; PIPEDRIVE_ZAPIS vypnutý |
+| `test` | 5e150d6 | v17.12.2 | = main (17. 12.) |
 | `claude/integrace-16-10` | (HEAD) | v17.12.2 | = test + podklady (dorovnáno 17. 12. merge test → integrace); `main` je předkem (16. 12. sloučen main e6ac10c) |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
