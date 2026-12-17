@@ -7,12 +7,30 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "2b96b41f",
-  "verze": "v16.12.6",
+  "sha": "a4ac03af",
+  "verze": "v16.12.11",
   "datum": "16. 12. 2026"
  },
- "test_navic_commitu": 69,
+ "test_navic_commitu": 111,
  "v_testu_ne_v_main": [
+  {
+   "id": "921",
+   "typ": "nalez",
+   "nazev": "SOD6 — drobné nesoulady krycí list × smlouva PROJ (telefon dvakrát u „k rukám“, záloha 70 % × platba 1 = 50 %)",
+   "alias": [
+    "SOD6"
+   ],
+   "verze": "v16.12.11"
+  },
+  {
+   "id": "915",
+   "typ": "ukol",
+   "nazev": "Po načtení existující zakázky přepnout na její kalkulaci (Kalkulace OCK / Kalkulace PROJ)",
+   "alias": [
+    "ZL3"
+   ],
+   "verze": "v16.12.9"
+  },
   {
    "id": "908",
    "typ": "nalez",
@@ -112,57 +130,49 @@
    "cekaNa": "pokyn k dávce s novou verzí Node (mění nasazení)"
   },
   {
-   "id": "916",
+   "id": "913",
    "typ": "nalez",
-   "nazev": "SOD1 — smlouva PROJ nepřevezme studii proveditelnosti, projednání s OPP, kolaudaci ani geodet (platby 3 a 4 bez opory v rozsahu)",
+   "nazev": "PRIH1 — po přihlášení jiného účtu zůstane v okně stav předchozího uživatele (záložka, otevřená zakázka, kroky Zpět, záloha)",
    "alias": [
-    "SOD1"
+    "PRIH1"
    ],
-   "cekaNa": "karta rozsahu (jen studie + projednání, nebo všechny 4 sekce)"
+   "cekaNa": "ověřit na testu a pokyn do main"
   },
   {
-   "id": "917",
+   "id": "914",
    "typ": "nalez",
-   "nazev": "SOD2 — ve smlouvě chybí bankovní spojení a konto zhotovitele (Nastavení → Firma bez banky)",
+   "nazev": "SCHV1 — schválení / zamítnutí slevy se neuloží a odznak Úkoly nespadne",
    "alias": [
-    "SOD2"
+    "SCHV1"
    ],
-   "cekaNa": "vyplnit Nastavení → Firma → Bankovní spojení na main (a testu)"
+   "cekaNa": "ověřit na testu a pokyn do main"
   },
   {
-   "id": "918",
+   "id": "915",
    "typ": "ukol",
-   "nazev": "SOD3 — datum „nabídky ze dne“ ve smlouvě u kalkulace přepsané ze staré nabídky",
+   "nazev": "Po načtení existující zakázky přepnout na její kalkulaci (Kalkulace OCK / Kalkulace PROJ)",
    "alias": [
-    "SOD3"
+    "ZL3"
    ],
-   "cekaNa": "karta (pole v krycím listu, nebo ručně ve Wordu)"
+   "verze": "v16.12.9",
+   "cekaNa": "ověřit na testu a pokyn do main"
   },
   {
-   "id": "919",
+   "id": "922",
    "typ": "ukol",
-   "nazev": "SOD4 — trvale předepsané řádky smlouvy PROJ a pole krycího listu bez propisu (pokuta za součinnost, cena nezahrnuje, hlavní projektant, lic…",
+   "nazev": "AN1 — Analytika: čas nad kalkulacemi (#25) po vybraném uživateli; vada: tabulka Vývoj po měsících (#27) nefiltruje podle uživatele",
    "alias": [
-    "SOD4"
+    "AN1"
    ],
-   "cekaNa": "karta, která pole propsat"
-  },
-  {
-   "id": "920",
-   "typ": "ukol",
-   "nazev": "SOD5 — úpravy textu šablony SoD PROJ podle draftu D. Sikory (vícepráce, fikce schválení, inflační doložka, splatnost, počet stran …)",
-   "alias": [
-    "SOD5"
-   ],
-   "cekaNa": "karta, které úpravy převzít"
+   "cekaNa": "pokyn ke sloučení do main (v16.12.10 v integraci a test)"
   }
  ],
  "ceka_na_jv_odlozene": 16,
  "nehotove_podle_kdo": {
-  "J. V.": 28,
+  "J. V.": 27,
   "kolega": 4,
   "koordinace": 4,
-  "dávka": 5
+  "dávka": 4
  },
- "nehotovych": 41
+ "nehotovych": 39
 }
