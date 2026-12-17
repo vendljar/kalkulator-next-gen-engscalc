@@ -252,19 +252,19 @@
       "pozn": "právní znění a šablony UZAVŘENO 19. 8. 2026 (postřeh uživatele: „není náhodou úkol č. 15 už hotový?\"): věcně naplněno položkou #143 (17. 8. 2026) — smlouva o dílo OCK, smlouva o dílo PROJ i plná moc se generují ze zakázky šablonami .docx se symboly {{...}}, ceny výhradně z výpočtu, vytištěná smlouva variantu zamyká (plná moc ne). Jediný rozdíl proti původnímu znění: šablony neleží ve složce _CN, ale v centrálním úložišti šablon na serveru (#139) — to je novější a lepší řešení, položka se tím považuje za splněnou."
     },
     {
-      "cekaNa": "kolega: přeposlání seznamů připomínek obchodníků a obchodního technika",
       "hotovoKdyz": "Seznamy jsou přeposlané a rozebrané; každá připomínka má buď opravu v konkrétním buildu, nebo vlastní položku v roadmapě, nebo zapsané zdůvodnění, proč se nedělá.",
       "nazev": "FB-8 / FB-9 — připomínky obchodníků a obchodního technika",
-      "pozn": "přeposlat seznamy",
+      "pozn": "uzavřeno 17. 12. 2026 (volba J. V. „Uzavřít“): další seznamy připomínek nepřijdou; podněty ke smlouvě řeší #916–#921; nové připomínky jdou jako nové položky",
       "detail": "Sesbírat připomínky od obchodníků a obchodního technika, roztřídit je na chyby, drobná vylepšení a nové funkce, a to drobné zařadit do nejbližší dávky. Zbytek se přidá do roadmapy jako samostatné položky s vlastní důležitostí, ať se neztratí v jednom společném balíku.",
       "proc": "Připomínky od lidí, kteří s aplikací pracují, jsou nejlevnější zdroj oprav — dokud ale zůstávají v e-mailech a v hlavách, nedají se naplánovat ani odškrtnout a stejná výtka se vrací na každé schůzce.",
       "dulezitost": "stredni",
       "kde": "výstup patří do Claude Data jako seznam s odkazy na položky roadmapy",
-      "stav": "blokovano",
+      "stav": "hotovo",
       "id": "31",
       "vlna": "E",
       "slozitost": "?",
-      "typ": "ukol"
+      "typ": "ukol",
+      "verze": "v16.12.2"
     },
     {
       "stav": "blokovano",
@@ -6426,7 +6426,7 @@
     {
       "id": "622",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "stredni",
       "slozitost": "S",
@@ -6438,8 +6438,9 @@
         }
       ],
       "nazev": "Apps Script kopie zálohy na Disk na testu",
-      "cekaNa": "kolega: nasadit (bez něj nejsou otisky denní)",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
+      "verze": "v16.12.2",
+      "pozn": "uzavřeno jako nepotřebné 17. 12. 2026 (J. V.: test zálohovat nemusíme); denní kopie běží jen pro main"
     },
     {
       "id": "623",
@@ -6496,14 +6497,15 @@
     {
       "id": "626",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "nizka",
       "slozitost": "S",
       "zavisi": [],
       "nazev": "Pole DIČ v Pipedrive",
-      "cekaNa": "kolega: správce Pipedrive založí pole (oprava firmy DIČ zatím přeskakuje)",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
+      "verze": "v16.12.2",
+      "pozn": "ověřeno čtením 17. 12. 2026: organizace v Pipedrive má vlastní pole „DIČ“ (varchar, zapisovatelné) — název i typ sedí s definicí v pd_mapa.mjs, server ho najde podle názvu. Zbytek: simulátor má DIČ dál v PD_DOSUD_NEZALOZENA (pd_mapa.mjs) — srovnat v nejbližší dávce drobností."
     },
     {
       "id": "627",
@@ -11658,7 +11660,7 @@
       "id": "913",
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11667,17 +11669,17 @@
       "proc": "Hlášení z provozu 16. 12. 2026 (snímek J. V.): po odhlášení nebo vypršení relace a přihlášení jiného účtu se otevřela poslední záložka a zakázka předchozího uživatele.",
       "detail": "Odhlášení a vypršení relace shodí jen účet, ceník a zobrazení podle role; otevřená zakázka, poslední záložka, kroky Zpět a záloha rozpracované práce zůstanou, F5 otevře zapamatovanou zakázku. Server role hlídá u každého požadavku, únik je jen v okně: data načtená vyšší rolí (např. kalkulace TEST, přehled schvalování), neuložená práce, Ctrl+Z. Oprava: jiný účet = Kalkulace OCK s prázdnou zakázkou, bez kroků Zpět, cizí záloha smazána, přehledy znovu; odhlášení čistí okno hned, vlastní záloha zůstane; tentýž účet po vypršení pokračuje.",
       "kde": "v16.12.7 v integraci a test (větev claude/project-thread-rk3qeo); src/ui/online_ui.js, src/ui/historie.js, src/uloziste.js; testy overit_913_jiny_ucet.mjs (22), src/test_913_jiny_ucet_ui.js (25), mutace [#913]",
-      "cekaNa": "J. V.: ověřit na testu a pokyn do main",
       "kolo": 82,
       "alias": [
         "PRIH1"
-      ]
+      ],
+      "verze": "v16.12.7"
     },
     {
       "id": "914",
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "vysoka",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11686,17 +11688,17 @@
       "proc": "Hlášení z provozu 16. 12. 2026 (snímky J. V., ostrý web v16.12.2): schválená sleva 14 % u 2026-OVP-CN-0376 se ukázala jako schválená, po znovuotevření zase čekala a Úkoly ukazovaly dál 1. Ověřeno čtením: v databázi sleva čeká, zakázka uložena naposledy 5. 11.",
       "detail": "Zakázka otevřená z Úkolů / Schvalování je jen ke čtení (#404) a rozhodnutí jen změnilo okno; autosave i onlineUloz v režimu čtení nezapíšou nic. Oprava: rozhodnutí se ukládá hned; zámek čtení ho pustí, když je jedinou změnou (schvalovaniJedinaZmena, mimo zamčené varianty; právo a jméno hlídá server). Neuložené rozhodnutí se v okně vrátí s hláškou proč; po uložení se přepočtou Úkoly a přehled napříč zakázkami. Hláška „stejné číslo nabídky“ ze snímku 3 = okno bez uloženého záznamu po přihlášení (řeší #913).",
       "kde": "v16.12.8 v integraci a test (větev claude/project-thread-sm7pqf); src/schvalovani.js, src/ui/schvalovani_ui.js, src/ui/online_ui.js; testy overit_914_schvaleni.mjs (18), src/test_914_schvaleni_cteni.js (33), mutace [#914] 11",
-      "cekaNa": "J. V.: ověřit na testu a pokyn do main",
       "kolo": 82,
       "alias": [
         "SCHV1"
-      ]
+      ],
+      "verze": "v16.12.8"
     },
     {
       "id": "915",
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "XS",
       "dopadCena": "ne",
@@ -11710,7 +11712,6 @@
       "nazev": "Po načtení existující zakázky přepnout na její kalkulaci (Kalkulace OCK / Kalkulace PROJ)",
       "proc": "J. V. 16. 12. 2026 (snímky): po „Načíst existující zakázku“ zůstala otevřená záložka, ze které volbu stiskl (např. Zákazníci), a to je matoucí. Na kartě ve vlákně zvolil „Načíst + Pokračovat mimo zakázku“. Chování rozhraní, ne cena ani dokument.",
       "detail": "Pravidlo zakazkaTabPoOtevreni (zakazka.js) podle vedoucí strany (zámek strany P6): PROJ u řady OVP / jenProj, jinak Kalkulace OCK (i OCK s vynulovanou PROJ a zakázka bez čísla; shoda se sloupcem Druh). Otevření z okna Zakázky online (onlineOtevri, jen když je okno vidět), ze složky a ze souboru přepne vždy; Pokračovat v rozpracované zakázce jen ze záložek mimo zakázku (Zákazníci, Přehled, Ceník, Schvalování). Beze změny: řádek v Přehledu cenových nabídek, znovunačtení po Pipedrive/SoD, schvalování, kolize „Načíst znovu ze serveru“, návrat k poslední zakázce po F5 / přihlášení (#913).",
-      "cekaNa": "J. V.: ověřit na testu a pokyn do main",
       "alias": [
         "ZL3"
       ],
@@ -11849,7 +11850,7 @@
       "id": "922",
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11867,12 +11868,12 @@
       ],
       "nazev": "AN1 — Analytika: čas nad kalkulacemi (#25) po vybraném uživateli; vada: tabulka Vývoj po měsících (#27) nefiltruje podle uživatele",
       "proc": "Podnět J. V. 16. 12. 2026 (vlákno „Ukázat čas nad kalkulacemi u vybraného uživatele“).",
-      "cekaNa": "J. V.: pokyn ke sloučení do main (v16.12.10 v integraci a test)",
       "alias": [
         "AN1"
       ],
       "kde": "src/analytika.js (analytikaCasPricti, analytikaCasyUzivatele, analytikaCasUcty, analytikaMesiceUzivatele), netlify/functions/analytika.mjs, src/ui/analytika_ui.js, src/test_analytika.js, netlify/test_funkce.mjs",
-      "detail": "1) VADA (ověřeno v kódu): tabulka „Vývoj po měsících“ brala vždy souhrn pocty za všechny (analytikaSrovnani bez filtru), proto u každého uživatele stejná čísla a rozpor s přehledem nahoře. Oprava: analytikaMesiceUzivatele(poMesicich, kdo) z rozpadu poUzivateli v každém měsíci. 2) ÚKOL: anonymitu času zvolil návrh #25 (17. 8. 2026, čas k zakázce, ne k účtu); GDPR text k analytice J. V. 22. 8. odložil (#160). J. V. 16. 12. 2026 kartou zvolil „Po uživatelích od teď, bez textu“: cas/<číslo> nese navíc poUzivateli {e-mail: {ock, proj}}, e-mail bere server z relace (rozpad od klienta se zahodí), strop 100 účtů na zakázku, vidí jen administrátor; čas před nasazením rozpad nemá (zůstane jen v součtu zakázky). Filtr uživatele řídí i tabulku času a seznam účtů; texty karty Analytika upraveny (heat mapa zůstává anonymní). Testy: test_analytika +14 (#922 A–N), test_funkce +3; pojistka — bez opravy 14 + 1 FAIL."
+      "detail": "1) VADA (ověřeno v kódu): tabulka „Vývoj po měsících“ brala vždy souhrn pocty za všechny (analytikaSrovnani bez filtru), proto u každého uživatele stejná čísla a rozpor s přehledem nahoře. Oprava: analytikaMesiceUzivatele(poMesicich, kdo) z rozpadu poUzivateli v každém měsíci. 2) ÚKOL: anonymitu času zvolil návrh #25 (17. 8. 2026, čas k zakázce, ne k účtu); GDPR text k analytice J. V. 22. 8. odložil (#160). J. V. 16. 12. 2026 kartou zvolil „Po uživatelích od teď, bez textu“: cas/<číslo> nese navíc poUzivateli {e-mail: {ock, proj}}, e-mail bere server z relace (rozpad od klienta se zahodí), strop 100 účtů na zakázku, vidí jen administrátor; čas před nasazením rozpad nemá (zůstane jen v součtu zakázky). Filtr uživatele řídí i tabulku času a seznam účtů; texty karty Analytika upraveny (heat mapa zůstává anonymní). Testy: test_analytika +14 (#922 A–N), test_funkce +3; pojistka — bez opravy 14 + 1 FAIL.",
+      "verze": "v16.12.10"
     },
     {
       "id": "923",
@@ -11893,7 +11894,7 @@
       "proc": "Podnět J. V. 16. 12. 2026 (vlákno „Přeskládat nastavení do přehlednějšího rozvržení“): návrh logických úprav rozvržení Nastavení, nejdřív HTML prototyp; doplněno: zvážit, co má vidět vedoucí obchodu, a dát mu přístup do Controllingu.",
       "detail": "Návrh: skupiny Lidé a práva / Firma a dokumenty / Ceny a pravidla / Napojení a data / Provoz + úvodní Přehled; Smlouvy / Šablony rozdělit na Šablony dokumentů a Podmínky a texty nabídky; Databázi rozdělit (Databáze a zálohy, Export a import, Údržba dat); historické texty a „návrhy“ vypustit, vysvětlivky pod ikonu i; jednotná stavová lišta. Vedoucí: nově Controlling (dnes natvrdo Administrátor v ctrlUiSmi i /api/controlling a controlling_export — změna serveru = bezpečnostní mez, rozhoduje J. V.), firemní údaje ke čtení, Moje obrazovka. Kód se nemění do odsouhlasení kartou.",
       "kde": "prototyp: artefakt „Návrh rozvržení Nastavení“ (https://claude.ai/artifact/1AVHJnzryu1F1kS2ttfMmz), zdroj /mnt/project-files/k923/index.html; dnešní kód src/ui/nastaveni_ui.js (NAST_PANELY), src/zobrazeni.js",
-      "cekaNa": "J. V.: ověřit na testu (v17.12.2 — krok 1 Controlling pro vedoucího i krok 2 nové rozvržení jsou v test od 17. 12., karty J. V.), pak sloučení do main; možný krok 3: jména stránek v hláškách a příručkách, jednotný stavový řádek, Náhled u řádku uživatele",
+      "cekaNa": "J. V.: krok 3 (jména stránek v hláškách a příručkách, jednotný stavový řádek, Náhled u řádku uživatele) na pokyn; kroky 1+2 v main v17.12.2 (17. 12.), vada práv vedoucího řeší #933",
       "alias": [
         "UIX4"
       ]
