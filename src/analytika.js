@@ -107,7 +107,7 @@ function analytikaKlicPovolen(k) { return ANALYTIKA_PROTO.indexOf(String(k)) < 0
  * rozpad nemá — zůstane „nepřiřazený" (jen v souhrnu zakázky). Vidí jen
  * administrátor (GET souhrn). Strop počtu účtů u jedné zakázky je pojistka. */
 const ANALYTIKA_MAX_UZIV_CAS = 100;
-/* #926 bod 2 (#927 SA6, J. V. kartou 17. 12. 2026 „12 měsíců"): čas účtu
+/* #926 bod 2 (#928 SA6, J. V. kartou 17. 12. 2026 „12 měsíců"): čas účtu
  * u zakázky nese `den` posledního přičtení; rozpad účtu se smaže 12 měsíců
  * po něm. Součet zakázky { ock, proj } zůstává. Záznamy z doby před retencí
  * (bez `den`) se počítají ode dne nasazení #922 (16. 12. 2026). */

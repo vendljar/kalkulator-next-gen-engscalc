@@ -39,7 +39,7 @@ export async function jadro() {
 /* Odpověď pro případ, že jádro nejde načíst. Text je psaný pro obchodníka
  * u počítače, ne pro logy: řekne, že je chyba na serveru, že o práci nepřijde
  * (může ji uložit do souboru) a co má vyřídit dál. */
-/* B259 (audit 20. 11., #909 / #927 SA6): text výjimky (cesty, názvy modulů) jde
+/* B259 (audit 20. 11., #909 / #928 SA6): text výjimky (cesty, názvy modulů) jde
  * jen do logu funkce, ne v odpovědi — 11 funkcí načítá jádro před přihlášením,
  * takže by ho dostal i anonym. Správce ho najde v Netlify → Logs. */
 export function jadroChyba(e) {

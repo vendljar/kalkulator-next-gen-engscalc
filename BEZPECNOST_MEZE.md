@@ -3177,12 +3177,12 @@ i autor“ — **schváleno J. V. 7. 12. 2026: autor ZAKÁZKY** (pole `zak.autor
 
 ---
 
-## SA6 — opravy nálezů auditů 16. a 17. 12. 2026 a čísla B auditu 20. 11. (#927, dávka SA6, 17. 12. 2026)
+## SA6 — opravy nálezů auditů 16. a 17. 12. 2026 a čísla B auditu 20. 11. (#928, dávka SA6, 17. 12. 2026)
 
 Zprávy: `podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md` (#909–#911) a
 `podklady/kola/STAV_TEST_SA5_2026-12-17.md` (#925, #926). Nová čísla jen `#` (CLAUDE.md).
 
-**Opraveno v #927 (kód, každé s testem a mutací):**
+**Opraveno v #928 (kód, každé s testem a mutací):**
 - **#925** — hromadný export Controllingu (`controlling_export.mjs`) vyřadí kalkulaci TEST, když ji relace nesmí
   vidět (`cdTestVidi`, #868): jméno souboru / číslo z rejstříku před čtením, obsah (TEST jen v hlavičce PROJ) po něm.
   Skrytá kalkulace je „mimo výběr“, ne mezi přeskočenými. Na ostrém webu ji vyveze jen administrátor.
@@ -3214,7 +3214,7 @@ o záznam k zakázce, kterou uživatel stejně čte celou.
 **#911 bod 2 — přijato:** `GET /api/pd/neprenes` je pomalé (prochází index zrcadel), ne nebezpečné.
 **#911 bod 6 / B241, B242, B195, B253–B255** — dál vedené jako meze (beze změny).
 
-**B108 / B281 — klouzavé okno počítadla pokusů (VĚDOMÁ MEZ, zapsáno #927).** Počítadlo neúspěšných přihlášení
+**B108 / B281 — klouzavé okno počítadla pokusů (VĚDOMÁ MEZ, zapsáno #928).** Počítadlo neúspěšných přihlášení
 (e-mail i adresa) se vynuluje až 15 minut po POSLEDNÍM neúspěchu (`pokusyStavKlic`, `POKUSY_OKNO_MS`), ne 15 minut
 po prvním. Kdo z jedné adresy zkouší dál, zůstává nad limitem adresy (429) bez konce; kdo sdílí stejnou adresu
 (firemní síť za jedním NAT), čeká s ním. Počítadlo e-mailu správné heslo nezastaví (B241), takže cizí člověk z jiné
@@ -3232,29 +3232,29 @@ Audit 20. 11. (`podklady/2026-11-20_BEZPECNOSTNI_AUDIT_v19.11.11.md`) přidělil
 
 | číslo | v auditu 20. 11. | v těchto mezích | stav nálezu auditu (17. 12. 2026) |
 |---|---|---|---|
-| B257 | schválení slevy na id varianty, ne obsah | připomínky z aplikace (PR) | **trvá** — #928 (rozhodne J. V.) |
-| B258 | rejstřík žádostí čte nejvýš 500 zakázek | potvrzení vazby webhooku (#723) | trvá, informativní — #928 |
-| B259 | text výjimky jádra anonymovi | číslo PROJ po zámku (#724) | opraveno #927 |
-| B260 | `emailPlatny` pustí řídicí znaky | — | opraveno #927 |
-| B261 | profil jiného správce bez `hesloSpravce` | — | **trvá** — #928 (rozhodne J. V.) |
-| B262 | `server/server.js` bez přihlášení | — | zúženo #927 (označeno; smazání J. V.) |
-| B263 | oddělení cookie test × ostrý shodou okolností | — | trvá, informativní — #928 |
+| B257 | schválení slevy na id varianty, ne obsah | připomínky z aplikace (PR) | **trvá** — #930 (rozhodne J. V.) |
+| B258 | rejstřík žádostí čte nejvýš 500 zakázek | potvrzení vazby webhooku (#723) | trvá, informativní — #930 |
+| B259 | text výjimky jádra anonymovi | číslo PROJ po zámku (#724) | opraveno #928 |
+| B260 | `emailPlatny` pustí řídicí znaky | — | opraveno #928 |
+| B261 | profil jiného správce bez `hesloSpravce` | — | **trvá** — #930 (rozhodne J. V.) |
+| B262 | `server/server.js` bez přihlášení | — | zúženo #928 (označeno; smazání J. V.) |
+| B263 | oddělení cookie test × ostrý shodou okolností | — | trvá, informativní — #930 |
 | B264 | pohled zákazníka B nese snímek adresáta A | — | přijato jako mez (do dokumentu se netiskne) |
-| B265 | kontrola úniku víc zákazníků zná 8 souborů | — | trvá, nástroje kola — #928 |
-| B266 | obnova karet přijme nesouhlasný klíč | — | trvá, jen administrátor — #928 |
-| B267 | id z odpovědi v cestě bez `Number()` | — | opraveno #927 |
+| B265 | kontrola úniku víc zákazníků zná 8 souborů | — | trvá, nástroje kola — #930 |
+| B266 | obnova karet přijme nesouhlasný klíč | — | trvá, jen administrátor — #930 |
+| B267 | id z odpovědi v cestě bez `Number()` | — | opraveno #928 |
 | B268 | odkaz do dealu z hostitele požadavku bez `URL` | — | přijato (Netlify `URL` nastavuje vždy) |
 | B269 | `pd_org_vitez` bez mutací | — | opraveno dřív (30 mutací) |
 | B270–B272 | názvy ZIPu, pole počítače, strop XML | totéž (SA, 23. 11.) | opraveno 23. 11. |
-| B273 | `r:id` do `RegExp` | — | opraveno #927 |
-| B274 | hlídač escapování (`T`, `nahled_word.js`) | — | trvá, nástroje kola — #928 |
+| B273 | `r:id` do `RegExp` | — | opraveno #928 |
+| B274 | hlídač escapování (`T`, `nahled_word.js`) | — | trvá, nástroje kola — #930 |
 | B275 | kontrola údajů jen pro tagy | — | opraveno dřív (push všech větví) |
 | B276 | PNG ve stromu nikdo nečte | číslo prodané nabídky (#727) | opraveno dřív (PNG v repu nejsou) |
-| B277 | COOP/CORP, `upgrade-insecure-requests`, HSTS preload | okno čtení → zápis dealu (PV) | COOP/CORP #927, zbytek přijat |
-| B278 | Node 22.23.2, blobs 8.2.0 | mez data nabídky (`zamek.kdy`) | Node #927 (#910); blobs zvlášť |
+| B277 | COOP/CORP, `upgrade-insecure-requests`, HSTS preload | okno čtení → zápis dealu (PV) | COOP/CORP #928, zbytek přijat |
+| B278 | Node 22.23.2, blobs 8.2.0 | mez data nabídky (`zamek.kdy`) | Node #928 (#910); blobs zvlášť |
 | B279 | CSP po XSS (navigace ven) | obsah Wordu u dealu (PO) | přijato jako mez (doplněk SEC-I9) |
-| B280 | staré B34–B132 bez popisu | idempotence přiložení (PO) | **trvá** — #928 (J. V. dohledá, nebo uzavřít) |
-| B281 | B108 nezapsaný mezi mezemi | okno čtení → zápis (jako B277) | opraveno #927 (B108 výše) |
-| B282 | staré PoC hlásí falešné FAIL | — | zčásti #927 (B246); zbytek #928 |
-| B283 | mutace vzorů B131 / B17 pro nové funkce | — | trvá, nástroje kola — #928 |
+| B280 | staré B34–B132 bez popisu | idempotence přiložení (PO) | **trvá** — #930 (J. V. dohledá, nebo uzavřít) |
+| B281 | B108 nezapsaný mezi mezemi | okno čtení → zápis (jako B277) | opraveno #928 (B108 výše) |
+| B282 | staré PoC hlásí falešné FAIL | — | zčásti #928 (B246); zbytek #930 |
+| B283 | mutace vzorů B131 / B17 pro nové funkce | — | trvá, nástroje kola — #930 |
 

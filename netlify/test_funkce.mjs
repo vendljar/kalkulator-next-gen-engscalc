@@ -66,8 +66,8 @@ const get = (fn, url, cookie) => fn(new Request(url, { headers: cookie ? { cooki
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { jadroChyba } from './lib/jadro.mjs';   // B259 (#927 SA6)
-import { emailPlatny } from './lib/sdilene.mjs';   // B260 (#927 SA6)
+import { jadroChyba } from './lib/jadro.mjs';   // B259 (#928 SA6)
+import { emailPlatny } from './lib/sdilene.mjs';   // B260 (#928 SA6)
 
 const KOREN = dirname(fileURLToPath(import.meta.url));
 const serverovéSoubory = [
@@ -565,7 +565,7 @@ const DOCX2 = await docxB64('verze 2');   // jiná data = jiný otisk
     preh.casy['2026-OPR-CN-0777'].poUzivateli && preh.casy['2026-OPR-CN-0777'].poUzivateli['obchodnik@priklad.cz'].ock === 180,
     JSON.stringify(preh.casy['2026-OPR-CN-0777']));
 
-  /* #926 bod 2 (#927 SA6, J. V. 17. 12.): přičtení zapíše den; souhrn smaže rozpad
+  /* #926 bod 2 (#928 SA6, J. V. 17. 12.): přičtení zapíše den; souhrn smaže rozpad
    * účtu starší 12 měsíců, součet zakázky nechá. Pojistka: před opravou den chyběl
    * a prošlý rozpad v souhrnu i v úložišti zůstal. */
   test('#926: přičtený čas účtu nese dnešní den', casP && casP.poUzivateli['obchodnik@priklad.cz'].den === dnes, JSON.stringify(casP));
@@ -812,19 +812,19 @@ const DOCX2 = await docxB64('verze 2');   // jiná data = jiný otisk
     sNovou.prekladyKc === 70000, sNovou.prekladyKc);
 }
 
-/* B259 (audit 20. 11., #909 / #927 SA6): odpověď při nenačteném jádru nenese text
+/* B259 (audit 20. 11., #909 / #928 SA6): odpověď při nenačteném jádru nenese text
  * výjimky (cesty na serveru). Pojistka: před opravou ho nesla za „Podrobnost:“. */
 { const puvErr = console.error; console.error = () => {};
   const r = jadroChyba(new Error("Cannot find module '/var/task/netlify/lib/jadro_moduly.cjs'"));
   console.error = puvErr;
   const t = await r.text();
   test('B259: chyba jádra → 500 bez textu výjimky', r.status === 500 && !/var\/task|jadro_moduly|Cannot find/.test(t) && /nenačetla/.test(t), t); }
-/* B260 (audit 20. 11., #909 / #927 SA6): e-mail účtu bez řídicích znaků a znaků nulové
+/* B260 (audit 20. 11., #909 / #928 SA6): e-mail účtu bez řídicích znaků a znaků nulové
  * šířky. Pojistka: před opravou 'a\u200b@priklad.cz' i 'a\u0007@…' prošly. */
 test('B260: e-mail se znakem nulové šířky nebo řídicím znakem neplatí',
   !emailPlatny('a\u200b@priklad.cz') && !emailPlatny('a\u0007b@priklad.cz') && !emailPlatny('\ufeffa@priklad.cz')
   && emailPlatny('jan.novak@priklad.cz') && emailPlatny('Ondřej@příklad.cz'));
-/* #926 bod 3 / B277 a #910 (#927 SA6): netlify.toml nese COOP/CORP a Actions běží na
+/* #926 bod 3 / B277 a #910 (#928 SA6): netlify.toml nese COOP/CORP a Actions běží na
  * téže verzi Node jako nasazení. Pojistka: před opravou hlavičky chyběly. */
 { const koren = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const toml = readFileSync(join(koren, 'netlify.toml'), 'utf8');

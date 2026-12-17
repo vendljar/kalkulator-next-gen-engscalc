@@ -34,7 +34,7 @@
 import { uloziste, vyzadujRoli, json, vyhradne, JSON_HLAVICKY, cizihoPuvodu } from '../lib/sdilene.mjs';
 import { jadro, jadroChyba } from '../lib/jadro.mjs';
 import { pdStavPripoj } from '../lib/pd_stav.mjs';
-import { cdTestVidi } from '../lib/cd_viditelnost.mjs';   // #925 (#927 SA6): kalkulace TEST jen tomu, kdo je smí vidět (#868)
+import { cdTestVidi } from '../lib/cd_viditelnost.mjs';   // #925 (#928 SA6): kalkulace TEST jen tomu, kdo je smí vidět (#868)
 import { randomUUID } from 'node:crypto';
 
 export default async (req) => {
@@ -97,7 +97,7 @@ export default async (req) => {
 
   /* Jedna zakázka → { exp } | { preskoc } | { pd } (vyřazená filtrem stavu) | {} (mimo výběr). */
   let bajty = 0;
-  /* #925 (#927 SA6, audit #924 SA5 17. 12. 2026): kalkulace TEST (#868) vidí na ostrém
+  /* #925 (#928 SA6, audit #924 SA5 17. 12. 2026): kalkulace TEST (#868) vidí na ostrém
    * webu jen administrátor — od #923 export smí i vedoucí. Skrytá kalkulace TEST je
    * „mimo výběr“ (ne mezi přeskočenými), jméno souboru se kontroluje před čtením,
    * obsah (číslo TEST jen v hlavičce PROJ) po něm. Stejné pravidlo jako rejstřík. */

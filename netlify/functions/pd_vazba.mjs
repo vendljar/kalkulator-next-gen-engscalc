@@ -76,14 +76,14 @@ async function pnPoVazbe(s, ULO, soubor, relace) {
     rejstrik: (zak, razitko) => pdRejstrikZapis(s, ULO, vyhradne, zak, soubor, razitko, String(relace.email || '')) }, () => ({}));
 }
 
-const PD_VAZBA_TELO_MAX = 16384;   // #911 bod 3 (#927 SA6)
+const PD_VAZBA_TELO_MAX = 16384;   // #911 bod 3 (#928 SA6)
 
 export default async (req) => {
   const { chyba, relace } = await pdPristup(req, { bezPrava: true });
   if (chyba) return chyba;
   if (req.method !== 'POST') return json({ ok: false, chyba: 'Použijte POST.' }, 405);
   let telo;
-  /* #911 bod 3 (#927 SA6): vlastní strop těla jako pd_zakaznik — tělo nese jen
+  /* #911 bod 3 (#928 SA6): vlastní strop těla jako pd_zakaznik — tělo nese jen
    * pár krátkých polí; dřív drželo jen limit Netlify (6 MB). */
   if (Number(req.headers.get('content-length') || 0) > PD_VAZBA_TELO_MAX) return json({ ok: false, chyba: 'Požadavek je příliš velký.' }, 413);
   try {

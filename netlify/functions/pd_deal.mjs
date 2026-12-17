@@ -70,7 +70,7 @@ export default async (req) => {
     const deal = await pdZavolej('/api/v2/deals/' + id, { dotaz: { include_option_labels: true } });
     if (!deal) return json({ ok: false, chyba: 'Pipedrive takový případ nezná.' }, 404);
 
-    /* B267 (audit 20. 11., #909/#927 SA6): id z odpovědi jde do cesty jen jako
+    /* B267 (audit 20. 11., #909/#928 SA6): id z odpovědi jde do cesty jen jako
      * kladné celé číslo — jinak se firma / osoba nenačte (dřív SEC-M15 odloženo). */
     const kladneId = (x) => { const n = typeof x === 'number' ? x : (typeof x === 'string' && /^\d{1,15}$/.test(x) ? Number(x) : NaN);
       return Number.isSafeInteger(n) && n > 0 ? n : null; };

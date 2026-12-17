@@ -375,7 +375,7 @@ const uloz = async (z, c) => { const r = await post(zakazky, 'http://x/api/zakaz
   if (simPred !== undefined) process.env.PIPEDRIVE_SIMULATOR = simPred;
 }
 
-/* #911 bod 3 (#927 SA6): /api/pd/vazba má vlastní strop těla 16 kB (dřív jen limit
+/* #911 bod 3 (#928 SA6): /api/pd/vazba má vlastní strop těla 16 kB (dřív jen limit
  * Netlify). Pojistka: před opravou obří tělo prošlo do kontroly polí (400), ne 413. */
 { const velke = JSON.stringify({ soubor: 'x.json', akce: 'navazat', vypln: 'x'.repeat(20000) });
   const r = await vazbaFn(new Request('http://x/api/pd/vazba', { method: 'POST', headers: { cookie: cA }, body: velke }));

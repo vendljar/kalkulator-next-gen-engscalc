@@ -89,7 +89,7 @@ export default async (req) => {
       if (!c || !g.analytikaKlicPovolen(k.slice(4))) continue;   // B81
       casy[k.slice(4)] = { ock: +c.ock || 0, proj: +c.proj || 0 };
       /* #922 AN1: rozpad po uživatelích (od 16. 12. 2026) — jen administrátor.
-       * #926 bod 2 (#927 SA6, J. V. 17. 12.): rozpad účtu 12 měsíců po posledním
+       * #926 bod 2 (#928 SA6, J. V. 17. 12.): rozpad účtu 12 měsíců po posledním
        * přičtení pryč; souhrn čte všechny klíče, tak prošlé rovnou i smaže. */
       const cisty = g.analytikaCasPricti(c, 0, 0, '', dnes);
       const pu = cisty.poUzivateli;

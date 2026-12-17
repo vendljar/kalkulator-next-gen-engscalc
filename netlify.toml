@@ -15,7 +15,7 @@
   # jeho binárku nešlo rozbalit přes poškozenou složku v cache, Node se začal
   # kompilovat ze zdrojů a build spadl na časový limit 18 min. Povýšení verze
   # dělat vědomě a hlídat první nasazení.
-  # 22.24.0 (#910, dávka #927 SA6, J. V. 17. 12. 2026): bezpečnostní vydání
+  # 22.24.0 (#910, dávka #928 SA6, J. V. 17. 12. 2026): bezpečnostní vydání
   # 7. 12. 2026, doplňuje 22.23.4 a 22.23.5; Actions běží na téže verzi.
   [build.environment]
     NODE_VERSION = "22.24.0"
@@ -40,7 +40,7 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    # #926 bod 3 / B277 (#927 SA6): okno aplikace se neváže s cizími okny
+    # #926 bod 3 / B277 (#928 SA6): okno aplikace se neváže s cizími okny
     # (náhled tisku window.open('') je téže stránky, window.opener mu zůstane)
     # a cizí web si nenačte naše soubory jako obrázek či skript.
     Cross-Origin-Opener-Policy = "same-origin"

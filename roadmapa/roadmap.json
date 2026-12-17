@@ -11557,17 +11557,17 @@
       "dopadCena": "ne",
       "zavisi": [
         {
-          "id": "927",
+          "id": "928",
           "typ": "tvrda",
           "proc": "oprava v dávce SA6"
         }
       ],
       "nazev": "Evidence: čísla B257–B281 z auditu 20. 11. se v BEZPECNOST_MEZE přidělila znovu jiným mezím; informativní nálezy B257, B260–B269, B273–B283 bez položky",
       "proc": "Bezpečnostní audit v16.12.2 (#905 SA3, 16. 12. 2026, podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md).",
-      "detail": "Kolize B257, B258, B259, B276–B281 (např. B257 audit = schválení slevy, meze = připomínky). Dál platí B257, B259, B262, B264, B267, B273, B277, B279 auditu (PoC znovu ZRANITELNÉ, viz zpráva). Stav 17. 12.: tabulka čísel B auditu 20. 11. hotová v BEZPECNOST_MEZE (oddíl SA6, #927); trvající nálezy převzaty do #928.",
+      "detail": "Kolize B257, B258, B259, B276–B281 (např. B257 audit = schválení slevy, meze = připomínky). Dál platí B257, B259, B262, B264, B267, B273, B277, B279 auditu (PoC znovu ZRANITELNÉ, viz zpráva). Stav 17. 12.: tabulka čísel B auditu 20. 11. hotová v BEZPECNOST_MEZE (oddíl SA6, #928); trvající nálezy převzaty do #930.",
       "kde": "BEZPECNOST_MEZE.md; podklady/2026-11-20_BEZPECNOSTNI_AUDIT_v19.11.11.md",
       "otazka": "Návrh (podklady): tabulka B čísel auditu 20. 11. → význam v mezích; trvající nálezy převzít do roadmapy nebo přijmout jako meze (J. V.).",
-      "cekaNa": "J. V.: karta ke sloučení dávky #927 SA6 do testu (po kole před main nad v17.12.2)",
+      "cekaNa": "J. V.: karta ke sloučení dávky #928 SA6 do testu (po kole před main nad v17.12.2)",
       "kolo": 77
     },
     {
@@ -11580,17 +11580,17 @@
       "dopadCena": "ne",
       "zavisi": [
         {
-          "id": "927",
+          "id": "928",
           "typ": "tvrda",
           "proc": "oprava v dávce SA6"
         }
       ],
       "nazev": "Node 22.23.2 v netlify.toml bez tří bezpečnostních vydání (22.23.4, 22.23.5, 22.24.0); @netlify/blobs 8.2.0 (řada 11.x)",
       "proc": "Bezpečnostní audit v16.12.2 (#905 SA3, 16. 12. 2026, podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md).",
-      "detail": "Zjištěno z nodejs.org/dist/index.json 16. 12. 2026; dopad jednotlivých CVE na funkce Netlify neposouzen. Novější blobs má podmíněný zápis potřebný pro plnou opravu B233. Platí i pro main. Stav 17. 12.: Node 22.24.0 v netlify.toml a Actions (J. V. kartou 17. 12., #927); blobs 11.x zvlášť.",
+      "detail": "Zjištěno z nodejs.org/dist/index.json 16. 12. 2026; dopad jednotlivých CVE na funkce Netlify neposouzen. Novější blobs má podmíněný zápis potřebný pro plnou opravu B233. Platí i pro main. Stav 17. 12.: Node 22.24.0 v netlify.toml a Actions (J. V. kartou 17. 12., #928); blobs 11.x zvlášť.",
       "kde": "netlify.toml NODE_VERSION; package-lock.json",
       "otazka": "Návrh: samostatná dávka NODE_VERSION → 22.24.0 (nejnovější 22.x) s plným kolem a nasazením na test; přechod blobs posoudit zvlášť.",
-      "cekaNa": "J. V.: karta ke sloučení dávky #927 SA6 do testu (po kole před main nad v17.12.2)",
+      "cekaNa": "J. V.: karta ke sloučení dávky #928 SA6 do testu (po kole před main nad v17.12.2)",
       "kolo": 77
     },
     {
@@ -11603,16 +11603,16 @@
       "dopadCena": "ne",
       "zavisi": [
         {
-          "id": "927",
+          "id": "928",
           "typ": "tvrda",
           "proc": "oprava v dávce SA6"
         }
       ],
       "nazev": "Informativní nálezy auditu v16.12.2 (souhrn): skrytí značky PN jen v rejstříku, pomalý GET /api/pd/neprenes, tělo bez stropu v pd_vazba a pd_neprenes, zastaralý PoC B246, nesoulad textů B288 / „mez B???“ / B290",
       "proc": "Bezpečnostní audit v16.12.2 (#905 SA3, 16. 12. 2026, podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md).",
-      "detail": "Podrobně oddíl #911 zprávy. Žádný nemění cenu ani dokument. Stav 17. 12.: body 3–5 opraveny v #927, body 1, 2 a 6 přijaty jako meze (BEZPECNOST_MEZE oddíl SA6).",
+      "detail": "Podrobně oddíl #911 zprávy. Žádný nemění cenu ani dokument. Stav 17. 12.: body 3–5 opraveny v #928, body 1, 2 a 6 přijaty jako meze (BEZPECNOST_MEZE oddíl SA6).",
       "kde": "podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md",
-      "cekaNa": "J. V.: karta ke sloučení dávky #927 SA6 do testu (po kole před main nad v17.12.2)",
+      "cekaNa": "J. V.: karta ke sloučení dávky #928 SA6 do testu (po kole před main nad v17.12.2)",
       "kolo": 77
     },
     {
@@ -11934,17 +11934,17 @@
           "proc": "vedoucí má Controlling od #923"
         },
         {
-          "id": "927",
+          "id": "928",
           "typ": "tvrda",
           "proc": "oprava v dávce SA6"
         }
       ],
       "nazev": "Hromadný export Controllingu nefiltruje kalkulace TEST — od #923 je vedoucí na ostrém webu dostane, ačkoli mu je rejstřík skrývá (#868)",
       "proc": "Bezpečnostní audit #924 SA5 (17. 12. 2026). PoC podklady/audit_2026-12-17/poc_B1_export_test_vedouci.mjs = ZRANITELNÉ.",
-      "detail": "netlify/functions/controlling_export.mjs bere kandidáty z rejstříku a seznamu z/ bez cdTestViditelne / cdRejstrikTest / cdZakazkaTest. Dřív to nevadilo (export jen administrátor, ten TEST vidí). Dopad malý: TEST kalkulace jsou smyšlené, výchozí filtr pd=won je většinou vyřadí; jde o porušení pravidla #868 a míchání TEST do controllingu. Návrh opravy (dávka, kód): v exportu vynechat TEST kalkulace, když !cdTestViditelne(relace.role, testWeb); test v netlify/test_controlling.mjs s pojistkou + mutace. Stav 17. 12.: oprava v #927 (controlling_export + test_controlling, PoC B1 ODOLNÉ).",
+      "detail": "netlify/functions/controlling_export.mjs bere kandidáty z rejstříku a seznamu z/ bez cdTestViditelne / cdRejstrikTest / cdZakazkaTest. Dřív to nevadilo (export jen administrátor, ten TEST vidí). Dopad malý: TEST kalkulace jsou smyšlené, výchozí filtr pd=won je většinou vyřadí; jde o porušení pravidla #868 a míchání TEST do controllingu. Návrh opravy (dávka, kód): v exportu vynechat TEST kalkulace, když !cdTestViditelne(relace.role, testWeb); test v netlify/test_controlling.mjs s pojistkou + mutace. Stav 17. 12.: oprava v #928 (controlling_export + test_controlling, PoC B1 ODOLNÉ).",
       "kde": "netlify/functions/controlling_export.mjs (zpracuj / ctrlHromadnyKandidati)",
       "hotovoKdyz": "PoC B1 ODOLNÉ, test_controlling má případ vedoucí × TEST na ostrém webu",
-      "cekaNa": "J. V.: karta ke sloučení dávky #927 SA6 do testu (po kole před main nad v17.12.2)",
+      "cekaNa": "J. V.: karta ke sloučení dávky #928 SA6 do testu (po kole před main nad v17.12.2)",
       "kolo": 83
     },
     {
@@ -11960,20 +11960,20 @@
       "dopadCena": "ne",
       "zavisi": [
         {
-          "id": "927",
+          "id": "928",
           "typ": "tvrda",
           "proc": "oprava v dávce SA6"
         }
       ],
       "nazev": "Informativní nálezy auditu v17.12.2: zastaralá hlavička controlling_export (JEN ADMINISTRÁTOR), časy analytiky po účtech bez retence, chybí hlavičky COOP/CORP (B277 trvá)",
       "proc": "Bezpečnostní audit #924 SA5 (17. 12. 2026).",
-      "detail": "1) Úvodní komentář netlify/functions/controlling_export.mjs dál říká „JEN ADMINISTRÁTOR (J7)“, kód i BEZPECNOST_MEZE už pustí vedoucího (#923) — opravit text. 2) #922: cas/<číslo> v úložišti analytika nese od 16. 12. e-maily účtů (poUzivateli); retence 24 měsíců maže jen den/, cas/ zůstává napořád — rozhodnout retenci (J. V.). 3) testengscalc vrací CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, ale ne Cross-Origin-Opener-Policy / Cross-Origin-Resource-Policy (B277 z 20. 11. trvá). 4) Brzdu přihlášení na okraji Netlify (#172) z cloudu ověřit nejde (proxy střídá adresy) — 24 pokusů různými e-maily 429 nevyvolalo; ověřeno dřív z Actions. Stav 17. 12.: body 1–3 opraveny v #927 (retence 12 měsíců J. V. kartou 17. 12.), bod 4 jen informace.",
+      "detail": "1) Úvodní komentář netlify/functions/controlling_export.mjs dál říká „JEN ADMINISTRÁTOR (J7)“, kód i BEZPECNOST_MEZE už pustí vedoucího (#923) — opravit text. 2) #922: cas/<číslo> v úložišti analytika nese od 16. 12. e-maily účtů (poUzivateli); retence 24 měsíců maže jen den/, cas/ zůstává napořád — rozhodnout retenci (J. V.). 3) testengscalc vrací CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, ale ne Cross-Origin-Opener-Policy / Cross-Origin-Resource-Policy (B277 z 20. 11. trvá). 4) Brzdu přihlášení na okraji Netlify (#172) z cloudu ověřit nejde (proxy střídá adresy) — 24 pokusů různými e-maily 429 nevyvolalo; ověřeno dřív z Actions. Stav 17. 12.: body 1–3 opraveny v #928 (retence 12 měsíců J. V. kartou 17. 12.), bod 4 jen informace.",
       "kde": "netlify/functions/controlling_export.mjs, netlify/functions/analytika.mjs, netlify.toml",
-      "cekaNa": "J. V.: karta ke sloučení dávky #927 SA6 do testu (po kole před main nad v17.12.2)",
+      "cekaNa": "J. V.: karta ke sloučení dávky #928 SA6 do testu (po kole před main nad v17.12.2)",
       "kolo": 83
     },
     {
-      "id": "927",
+      "id": "928",
       "alias": [
         "SA6"
       ],
@@ -11996,14 +11996,14 @@
         }
       ],
       "nazev": "SA6 — oprava nálezů bezpečnostních auditů #905 a #924: #925, #926, #910, #911, #909 (B259, B260, B262, B267, B273, B277, B281)",
-      "proc": "Pokyn J. V. 17. 12. 2026 (vlákno „#927 SA6“): připravit dávku pro opravu všech nálezů bezpečnostního auditu, aktualizovat kokpit a roadmapu.",
-      "detail": "Kód: export Controllingu bez TEST (#925), retence času po účtech 12 měsíců (#926 b. 2, J. V. kartou), COOP/CORP (#926 b. 3), Node 22.24.0 (#910, J. V. kartou), strop těla pd/vazba a pd/neprenes (#911 b. 3), B259 jadroChyba bez textu výjimky, B260 e-mail bez řídicích znaků, B267 id z dealu jen číslo, B273 r:id escapovat, B262 označení starého serveru. Podklady: tabulka čísel B auditu 20. 11. → mez (#909), B108 zapsán, B279 doplněk SEC-I9, #911 b. 1/2 přijato (BEZPECNOST_MEZE oddíl SA6). Zbytek trvajících nálezů → #928. Cena ani dokument se nemění.",
+      "proc": "Pokyn J. V. 17. 12. 2026 (vlákno „#928 SA6“): připravit dávku pro opravu všech nálezů bezpečnostního auditu, aktualizovat kokpit a roadmapu.",
+      "detail": "Kód: export Controllingu bez TEST (#925), retence času po účtech 12 měsíců (#926 b. 2, J. V. kartou), COOP/CORP (#926 b. 3), Node 22.24.0 (#910, J. V. kartou), strop těla pd/vazba a pd/neprenes (#911 b. 3), B259 jadroChyba bez textu výjimky, B260 e-mail bez řídicích znaků, B267 id z dealu jen číslo, B273 r:id escapovat, B262 označení starého serveru. Podklady: tabulka čísel B auditu 20. 11. → mez (#909), B108 zapsán, B279 doplněk SEC-I9, #911 b. 1/2 přijato (BEZPECNOST_MEZE oddíl SA6). Zbytek trvajících nálezů → #930. Cena ani dokument se nemění.",
       "kde": "větev claude/project-thread-y06lou; BEZPECNOST_MEZE.md oddíl SA6",
-      "cekaNa": "dávka: plné kolo a revize poradcem; pak J. V.: karta ke sloučení dávky #927 SA6 do testu (po kole před main nad v17.12.2)",
+      "cekaNa": "dávka: plné kolo a revize poradcem; pak J. V.: karta ke sloučení dávky #928 SA6 do testu (po kole před main nad v17.12.2)",
       "kolo": 84
     },
     {
-      "id": "928",
+      "id": "930",
       "typ": "nalez",
       "vlna": "G",
       "stav": "ceka",
@@ -12018,7 +12018,7 @@
         }
       ],
       "nazev": "Trvající nálezy auditu 20. 11. bez opravy: B257 schválení slevy na id varianty, B261 profil jiného správce bez hesla, B280 staré B bez popisu; informativní B258, B263, B265, B266, B274, B282, B283",
-      "proc": "Zbytek #909 po dávce #927 SA6 (17. 12. 2026), tabulka v BEZPECNOST_MEZE.md oddíl SA6.",
+      "proc": "Zbytek #909 po dávce #928 SA6 (17. 12. 2026), tabulka v BEZPECNOST_MEZE.md oddíl SA6.",
       "detail": "B257 a B261 mění pravidla schvalování a správy účtů (rozhoduje J. V.): návrh — u B257 vázat schválení na otisk obsahu varianty (rozměry, ceník, sleva), u B261 chtít heslo správce i u profilu jiného správce. B280: J. V. dohledá audity 9. 9. na Disku, jinak uzavřít jako nedohledatelné. B258, B263, B266 informativní (jen administrátor / bez dopadu). B265, B274, B282, B283 nástroje kola (svěřeno koordinaci).",
       "kde": "podklady/2026-11-20_BEZPECNOSTNI_AUDIT_v19.11.11.md; BEZPECNOST_MEZE.md oddíl SA6",
       "otazka": "B257 a B261 opravit, nebo přijmout jako mez? B280 uzavřít jako nedohledatelné?",

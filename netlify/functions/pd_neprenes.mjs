@@ -40,7 +40,7 @@ function polozkaZaznamu(z, odvozeny) {
     posledni: z.posledni || { kdy: '', veta: z.veta || '' }, pole: z.pole || [], ...(odvozeny ? { odvozeny: true } : {}) };
 }
 
-const PD_NEPRENES_TELO_MAX = 8192;   // #911 bod 3 (#927 SA6)
+const PD_NEPRENES_TELO_MAX = 8192;   // #911 bod 3 (#928 SA6)
 
 export default async (req) => {
   let ULO;
@@ -95,7 +95,7 @@ export default async (req) => {
 
   if (req.method !== 'POST') return json({ ok: false, chyba: 'Použijte GET nebo POST.' }, 405);
   let t;
-  /* #911 bod 3 (#927 SA6): vlastní strop těla (akce, soubor, id, důvod). */
+  /* #911 bod 3 (#928 SA6): vlastní strop těla (akce, soubor, id, důvod). */
   if (Number(req.headers.get('content-length') || 0) > PD_NEPRENES_TELO_MAX) return json({ ok: false, chyba: 'Požadavek je příliš velký.' }, 413);
   try {
     const text = await req.text();

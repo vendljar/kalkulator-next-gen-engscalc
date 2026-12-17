@@ -478,7 +478,7 @@ test('odmítnutý token řekne, kde se opravuje',
 
 rezim = 'normal';
 
-/* B267 (audit 20. 11., #909 / #927 SA6): org_id / person_id z odpovědi Pipedrive
+/* B267 (audit 20. 11., #909 / #928 SA6): org_id / person_id z odpovědi Pipedrive
  * jdou do cesty jen jako kladné celé číslo. Pojistka: před opravou šlo volání
  * na /api/v2/organizations/5/../../v1/users a /api/v2/persons/9?x=1. */
 { DEALY.push({ ...DEAL(77, 'CN-77 Podvržené id'), org_id: '5/../../v1/users', person_id: '9?x=1' });

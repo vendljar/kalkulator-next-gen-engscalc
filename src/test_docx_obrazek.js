@@ -334,7 +334,7 @@ const ZPRAC = { ZPRAC_JMENO: 'Ing. Jan Zkušební', ZPRAC_TEL: '+420 111 222 333
     }
   }
 
-  /* B273 (audit 20. 11., #909 / #927 SA6): r:id tvaru se zvláštním znakem („rId7(“)
+  /* B273 (audit 20. 11., #909 / #928 SA6): r:id tvaru se zvláštním znakem („rId7(“)
    * nesmí shodit generování s podpisem. Pojistka: před opravou výjimka SyntaxError. */
   { const sab = async (rid) => (await zipZapis([
       { nazev: '[Content_Types].xml', data: enc.encode('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="png" ContentType="image/png"/></Types>') },

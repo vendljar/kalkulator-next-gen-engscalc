@@ -478,7 +478,7 @@ test('vadná starší verze vypadne, platná se obnoví', o2.ok === true && poO2
     for (const z of rej504) await sZ.smaz('z/' + z.soubor);
     await sZ.zapis('_rejstrik', { schema: 1, zakazky: rejstrik });
   }
-  /* #925 (#927 SA6, audit #924 SA5 17. 12. 2026): hromadný export Controllingu
+  /* #925 (#928 SA6, audit #924 SA5 17. 12. 2026): hromadný export Controllingu
    * vyřadí kalkulace TEST, když je relace nesmí vidět (#868) — na ostrém webu
    * je dostane jen administrátor, vedoucí ne; testovací web (PROSTREDI=test)
    * je ukazuje všem. Před opravou: vedoucí na ostrém webu dostal 0901 i TEST-0902. */

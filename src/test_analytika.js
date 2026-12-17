@@ -297,7 +297,7 @@ test('B8: serverová atribuce také nepřičítá záporné', pu.poUzivateli['a@
     && analytikaCasUcty(casy).join() === 'a@priklad.cz,b@priklad.cz');
   const ui = require('fs').readFileSync(require('path').join(__dirname, 'ui', 'analytika_ui.js'), 'utf8');
   test('#922 M: UI filtruje čas podle vybraného účtu', /analytikaCasyUzivatele\(p\.casy \|\| \{\}, kdo\)/.test(ui));
-  /* #926 bod 2 (#927 SA6, J. V. 17. 12. 2026): rozpad účtu se drží 12 měsíců po
+  /* #926 bod 2 (#928 SA6, J. V. 17. 12. 2026): rozpad účtu se drží 12 měsíců po
    * posledním přičtení. Pojistka: před opravou funkce den nenesla a rozpad nemazala. */
   { const r = typeof analytikaHranice === 'function';
     let x = analytikaCasPricti(null, 10, 0, 'a@priklad.cz', '2027-01-05');

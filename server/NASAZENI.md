@@ -1,4 +1,4 @@
-> **NEPOUŽÍVAT — historický návod (B262, audit 20. 11. 2026; #927 SA6 17. 12. 2026).**
+> **NEPOUŽÍVAT — historický návod (B262, audit 20. 11. 2026; #928 SA6 17. 12. 2026).**
 > Aplikace běží od 4. 8. 2026 na Netlify (`netlify.toml`, `netlify/functions`). `server/server.js`
 > je nenasazovaná kostra z kroku K3 **bez přihlášení a bez práv** — nasadit ji kamkoli by
 > zveřejnilo výpočetní rozhraní každému. Zůstává jen jako historie; nové nasazení jen přes Netlify.

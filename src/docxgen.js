@@ -1401,7 +1401,7 @@ function docxVlozObrazky(polozky, obrazky) {
         : /<a:blip[^>]*r:embed="([^"]+)"/.exec(xml.slice(poz, poz + 4000));
       const rels = najdi(relsNazev);
       let relsXml = rels ? dekoder.decode(rels.data) : '';
-      /* B273 (audit 20. 11., #909 / #927 SA6): r:id ze šablony se escapuje — „rId7(“
+      /* B273 (audit 20. 11., #909 / #928 SA6): r:id ze šablony se escapuje — „rId7(“
        * dřív shodil generování s podpisem výjimkou neplatného regulárního výrazu. */
       const mRel = mId && new RegExp('<Relationship[^>]*Id="' + mId[1].replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + '"[^>]*>').exec(relsXml);
       const mCil = mRel && /Target="([^"]+)"/.exec(mRel[0]);

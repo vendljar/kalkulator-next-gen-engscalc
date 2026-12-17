@@ -54,7 +54,7 @@ process.env.PIPEDRIVE_DOMENA = 'mojefirma';
 /* b) výchozí časový limit čtení */
 rezim = 'visi';
 const t0 = Date.now();
-/* #911 bod 4 (#927 SA6): výchozí limit je PD_CAS_LIMIT_MS (8 s, NN B246) — čeká se o chvíli déle než on. */
+/* #911 bod 4 (#928 SA6): výchozí limit je PD_CAS_LIMIT_MS (8 s, NN B246) — čeká se o chvíli déle než on. */
 const v = await Promise.race([PD.pdZavolej('/api/v2/deals/1').then(() => 'hotovo', () => 'chyba'), new Promise((h) => setTimeout(() => h('stále čeká'), (PD.PD_CAS_LIMIT_MS || 1000) + 1500))]);
 bod('pdZavolej bez volby casLimitMs má vlastní časový limit', v !== 'stále čeká', v + ' po ' + (Date.now() - t0) + ' ms');
 const v2 = await Promise.race([PD.pdZavolej('/api/v2/deals/1', { casLimitMs: 300 }).then(() => 'hotovo', (e) => 'chyba ' + e.stav), new Promise((h) => setTimeout(() => h('stále čeká'), 1500))]);
