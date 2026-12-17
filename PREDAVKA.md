@@ -9,7 +9,7 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 | větev | commit | verze | poznámka |
 |---|---|---|---|
 | `main` | e6ac10c | v16.12.2 | ostrý web; 16. 12. 11:44 fast-forward z v9.12.12 na pokyn J. V. (karta), engscalc hlásí 16.12.2; přidává #885, #899, #901; kolo před main `podklady/kola/STAV_KOLO81.md`: Actions Testy #246 zelené (vč. hodin a mutací), pevná sada SHODA 1103/1103, webhook PD shoda, 85 ostrých zakázek (113 variant) shoda; NOVINKY.md 9.12.12 → 16.12.2; release v16.12.2 čeká (auto mode zablokoval vytvoření z vlákna); PIPEDRIVE_ZAPIS vypnutý |
-| `test` | (merge) | v17.12.4 | integrace se dorovná; proti main navíc v16.12.3 PZ1 #902, v16.12.4 #883 + #884, v16.12.5 #172 brzda přihlášení, v16.12.6 SA4 #907 + #908, v16.12.7 PRIH1 #913, v16.12.8 SCHV1 #914 , v16.12.9 ZL3 #915 v16.12.10 AN1 #922, v16.12.11 SOD6 #921 (16. 12., karty J. V.) v17.12.1 SOD1 #916 a v17.12.2 UIX4 #923, v17.12.3 SOD7 #932, v17.12.4 UIX5 #929 (17. 12., karty J. V.); vše do v16.12.2 je v main |
+| `test` | (merge) | v17.12.5 | integrace se dorovná; proti main navíc v16.12.3 PZ1 #902, v16.12.4 #883 + #884, v16.12.5 #172 brzda přihlášení, v16.12.6 SA4 #907 + #908, v16.12.7 PRIH1 #913, v16.12.8 SCHV1 #914 , v16.12.9 ZL3 #915 v16.12.10 AN1 #922, v16.12.11 SOD6 #921 (16. 12., karty J. V.) v17.12.1 SOD1 #916 a v17.12.2 UIX4 #923, v17.12.3 SOD7 #932, v17.12.4 UIX5 #929 a v17.12.5 #933 kolo Nastavení pro vedoucího (17. 12., karty J. V.); vše do v16.12.2 je v main |
 | `claude/integrace-16-10` | (HEAD) | v16.12.10 | = test + podklady; `main` je předkem (16. 12. sloučen main e6ac10c) |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.

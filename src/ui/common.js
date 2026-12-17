@@ -3224,7 +3224,9 @@ function renderTelo() {
   /* Ozubené kolo je jediný prvek, který se dál schovává třídou (je v šabloně,
    * ne v generovaném HTML). Dřív se řídilo třídou `role-user`; teď právem
    * `nastaveni.otevrit`, aby šlo Nastavení otevřít i vedoucímu. */
-  document.body.classList.toggle('smi-nastaveni', smiZobrazit('nastaveni.otevrit'));
+  /* #933 (J. V. 17. 12. 2026): kolo vidí i ten, kdo má v Nastavení stránku
+   * danou natvrdo rolí (vedoucí → Controlling) — viz nastOtevritSmi. */
+  document.body.classList.toggle('smi-nastaveni', typeof nastOtevritSmi === 'function' ? nastOtevritSmi() : smiZobrazit('nastaveni.otevrit'));
   /* „Zobrazit náklady" je přepínač uživatele, `sloupce.naklad` je právo od
    * administrátora. Sloupce se ukážou jen když platí obojí — bez práva zůstává
    * přepínač bez účinku, aby si obchodník nemohl nákladovou cenu odemknout sám. */
