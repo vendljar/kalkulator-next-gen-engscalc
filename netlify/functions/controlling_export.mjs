@@ -13,8 +13,9 @@
  * GET /api/controlling/export?protokol=1
  *   → { ok, zaznamy: [ { kdy, kdo, od, do, oblast, rada, zakazek, radku } ] }
  *
- * JEN ADMINISTRÁTOR (J7) — export nese nákupní ceny a marže celé firmy za
- * období; hranici drží tahle funkce, ne skrytí tlačítka. Heslo správce se
+ * ADMINISTRÁTOR A VEDOUCÍ (J7; vedoucí od #923, J. V. 16. 12. 2026) — export
+ * nese nákupní ceny a marže celé firmy za období; hranici drží tahle funkce,
+ * ne skrytí tlačítka. Obchodník 403. Kalkulace TEST jen podle #868 (#925). Heslo správce se
  * nežádá (bod 4 rozhodnutí: nastavení controllingu dál bez hesla; export
  * nic nemění).
  *
@@ -33,6 +34,7 @@
 import { uloziste, vyzadujRoli, json, vyhradne, JSON_HLAVICKY, cizihoPuvodu } from '../lib/sdilene.mjs';
 import { jadro, jadroChyba } from '../lib/jadro.mjs';
 import { pdStavPripoj } from '../lib/pd_stav.mjs';
+import { cdTestVidi } from '../lib/cd_viditelnost.mjs';   // #925 (#928 SA6): kalkulace TEST jen tomu, kdo je smí vidět (#868)
 import { randomUUID } from 'node:crypto';
 
 export default async (req) => {
@@ -86,7 +88,12 @@ export default async (req) => {
   /* Bez stropu počtu (#504, J. V. 22. 10.): počet čtení na jeden dotaz drží dávka. */
   /* Samooprava (K7-S1): zakázky, které v rejstříku chybí (ztracený zápis
    * při souběžném uložení), se doplní ze seznamu úložiště a čtou se vždy. */
-  const kandidati = G.ctrlHromadnyKandidati(await s.cti('_rejstrik'), filtr, await s.seznam('z/'));
+  /* #925 (#928 SA6, revize FABLE 4 N1): kalkulace TEST podle jména / čísla pryč už
+   * z kandidátů — jinak by kurzor `dalsi` a počet `kandidatu` prozradily jejich čísla. */
+  const testVidi = await cdTestVidi(relace);
+  const jeTestJmeno = (k) => G.cdCisloTest(String((k && k.soubor) || '')) || G.cdCisloTest(String((k && k.cislo) || ''));
+  const kandidati = G.ctrlHromadnyKandidati(await s.cti('_rejstrik'), filtr, await s.seznam('z/'))
+    .filter((k) => testVidi || !jeTestJmeno(k));
   const zbyva = G.ctrlHromadnyZa(kandidati, po);
 
   /* Čas exportu je jeden pro všechny dávky (z první dávky v protokolu). */
@@ -95,6 +102,10 @@ export default async (req) => {
 
   /* Jedna zakázka → { exp } | { preskoc } | { pd } (vyřazená filtrem stavu) | {} (mimo výběr). */
   let bajty = 0;
+  /* #925 (#928 SA6, audit #924 SA5 17. 12. 2026): kalkulace TEST (#868) vidí na ostrém
+   * webu jen administrátor — od #923 export smí i vedoucí. Skrytá kalkulace TEST je
+   * „mimo výběr“ (ne mezi přeskočenými); jméno a číslo vyřadí už výběr kandidátů
+   * (výše), obsah (číslo TEST jen v hlavičce PROJ) se kontroluje po čtení. */
   const zpracuj = async (k) => {
     let zak = null;
     try {
@@ -102,6 +113,7 @@ export default async (req) => {
       zak = raw ? G.importZakazka(raw) : null;
     } catch (e) { zak = null; }
     if (!zak) return { preskoc: { soubor: k.soubor, cislo: k.cislo, duvod: 'zakázku se nepodařilo přečíst' } };
+    if (!testVidi && G.cdZakazkaTest(zak)) return {};
     /* Sloupec „Stav Pipedrive" (P1): poslední známý stav dealu z úložiště pd_stav. */
     await pdStavPripoj(zak);
     /* Nečekaný tvar uložené zakázky shodí jen ji, ne celý export (K6-S6). */

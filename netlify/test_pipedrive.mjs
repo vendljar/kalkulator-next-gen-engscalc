@@ -478,6 +478,21 @@ test('odmítnutý token řekne, kde se opravuje',
 
 rezim = 'normal';
 
+/* B267 (audit 20. 11., #909 / #928 SA6): org_id / person_id z odpovědi Pipedrive
+ * jdou do cesty jen jako kladné celé číslo. Pojistka: před opravou šlo volání
+ * na /api/v2/organizations/5/../../v1/users a /api/v2/persons/9?x=1. */
+{ DEALY.push({ ...DEAL(77, 'CN-77 Podvržené id'), org_id: '5/../../v1/users', person_id: '9?x=1' });
+  volani = [];
+  const r = await get(pdDeal, 'http://x/api/pd/deal?id=77', cObch);
+  const cesty = volani.map((v) => { const u = new URL(v.url); return u.pathname + u.search; });
+  test('B267: podvržené org_id / person_id se do cesty nedostane', r.status === 200
+    && !cesty.some((c) => /organizations\/|persons\/|v1\/users|x=1/.test(c)), cesty.join(' ; '));
+  DEALY.pop();
+  volani = [];
+  await get(pdDeal, 'http://x/api/pd/deal?id=3', cObch);
+  test('B267: číselné id firmy a osoby se dál načte', volani.some((v) => /\/organizations\/900$/.test(new URL(v.url).pathname))
+    && volani.some((v) => /\/persons\/800$/.test(new URL(v.url).pathname)), volani.map((v) => v.url).join(' ; ')); }
+
 console.log(`\n${ok} prošlo, ${fail} selhalo`);
 if (fail) console.log('\nSelhalo:\n - ' + selhalo.join('\n - '));
 process.exit(fail ? 1 : 0);

@@ -107,7 +107,23 @@ function analytikaKlicPovolen(k) { return ANALYTIKA_PROTO.indexOf(String(k)) < 0
  * rozpad nemá — zůstane „nepřiřazený" (jen v souhrnu zakázky). Vidí jen
  * administrátor (GET souhrn). Strop počtu účtů u jedné zakázky je pojistka. */
 const ANALYTIKA_MAX_UZIV_CAS = 100;
-function analytikaCasPricti(stary, ock, proj, email) {
+/* #926 bod 2 (#928 SA6, J. V. kartou 17. 12. 2026 „12 měsíců"): čas účtu
+ * u zakázky nese `den` posledního přičtení; rozpad účtu se smaže 12 měsíců
+ * po něm. Součet zakázky { ock, proj } zůstává. Záznamy z doby před retencí
+ * (bez `den`) se počítají ode dne nasazení #922 (16. 12. 2026). */
+const ANALYTIKA_RETENCE_UZIV_MESICU = 12;
+const ANALYTIKA_UZIV_CAS_OD = '2026-12-16';
+const _analytikaDen = (d) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) ? d : '';
+/* Hranice „před N měsíci" ke dni RRRR-MM-DD ('' = neplatný den). */
+function analytikaHranice(dnesIso, mesicu) {
+  const [r, m, d] = String(dnesIso).split('-').map(Number);
+  if (!r || !m) return '';
+  let hranR = r, hranM = m - mesicu;
+  while (hranM <= 0) { hranM += 12; hranR--; }
+  return hranR + '-' + String(hranM).padStart(2, '0') + '-' + String(d || 1).padStart(2, '0');
+}
+/* `dnes` (RRRR-MM-DD, volitelný): den přičtení a zároveň retence rozpadu. */
+function analytikaCasPricti(stary, ock, proj, email, dnes) {
   const s = (stary && typeof stary === 'object') ? stary : {};
   const ven = { ock: (+s.ock || 0) + (+ock || 0), proj: (+s.proj || 0) + (+proj || 0) };
   const pu = {};
@@ -115,12 +131,17 @@ function analytikaCasPricti(stary, ock, proj, email) {
   Object.keys(stUz).forEach(e => {
     if (!analytikaKlicPovolen(e)) return;
     const c = stUz[e] || {};
-    pu[e] = { ock: +c.ock || 0, proj: +c.proj || 0 };
+    const den = _analytikaDen(c.den) || ANALYTIKA_UZIV_CAS_OD;
+    pu[e] = { ock: +c.ock || 0, proj: +c.proj || 0, den };
   });
+  const dnesD = _analytikaDen(dnes);
+  const hranice = dnesD ? analytikaHranice(dnesD, ANALYTIKA_RETENCE_UZIV_MESICU) : '';
+  if (hranice) Object.keys(pu).forEach(k => { if (pu[k].den < hranice) delete pu[k]; });
   const e = String(email || '').trim().toLowerCase();
   if (e && analytikaKlicPovolen(e) && (Object.prototype.hasOwnProperty.call(pu, e) || Object.keys(pu).length < ANALYTIKA_MAX_UZIV_CAS)) {
-    const c = pu[e] || (pu[e] = { ock: 0, proj: 0 });
+    const c = pu[e] || (pu[e] = { ock: 0, proj: 0, den: dnesD || ANALYTIKA_UZIV_CAS_OD });
     c.ock += (+ock || 0); c.proj += (+proj || 0);
+    if (dnesD) c.den = dnesD;
   }
   if (Object.keys(pu).length) ven.poUzivateli = pu;
   return ven;
@@ -350,11 +371,8 @@ function analytikaDenOcisti(den) {
  * Vrací klíče „den/RRRR-MM-DD" starší než 24 měsíců od `dnes`. Cizí prefixy
  * a vadná data se nechávají být — mazat se smí jen to, čemu rozumíme. */
 function analytikaRetence(klice, dnesIso) {
-  const [r, m, d] = String(dnesIso).split('-').map(Number);
-  if (!r || !m) return [];
-  let hranR = r, hranM = m - ANALYTIKA_RETENCE_MESICU;
-  while (hranM <= 0) { hranM += 12; hranR--; }
-  const hranice = hranR + '-' + String(hranM).padStart(2, '0') + '-' + String(d || 1).padStart(2, '0');
+  const hranice = analytikaHranice(dnesIso, ANALYTIKA_RETENCE_MESICU);
+  if (!hranice) return [];
   return (klice || []).filter(k => {
     const mch = /^den\/(\d{4}-\d{2}-\d{2})$/.exec(String(k));
     return !!mch && mch[1] < hranice;
@@ -385,7 +403,7 @@ function analytikaRezimNastav(rezim, sber, kdo, kdy) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { analytikaMesiceUzivatele, ANALYTIKA_MAX_UZIV_CAS, analytikaCasPricti, analytikaCasyUzivatele, analytikaCasUcty, ANALYTIKA_GDPR_TEXT, ANALYTIKA_NECINNOST_MS, ANALYTIKA_MAX_KLICU,
+  module.exports = { analytikaMesiceUzivatele, ANALYTIKA_MAX_UZIV_CAS, ANALYTIKA_RETENCE_UZIV_MESICU, ANALYTIKA_UZIV_CAS_OD, analytikaHranice, analytikaCasPricti, analytikaCasyUzivatele, analytikaCasUcty, ANALYTIKA_GDPR_TEXT, ANALYTIKA_NECINNOST_MS, ANALYTIKA_MAX_KLICU,
                      ANALYTIKA_MAX_KLIC_ZNAKU, ANALYTIKA_MAX_HODNOTA,
                      analytikaCislo, analytikaKlicOrez, analytikaDavkaOcisti, analytikaKlicPovolen, ANALYTIKA_MAX_CASU,
     ANALYTIKA_RETENCE_MESICU, analytikaKlic, analytikaNovyDen, analytikaPridej,

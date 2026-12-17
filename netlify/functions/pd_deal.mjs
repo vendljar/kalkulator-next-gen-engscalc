@@ -70,8 +70,12 @@ export default async (req) => {
     const deal = await pdZavolej('/api/v2/deals/' + id, { dotaz: { include_option_labels: true } });
     if (!deal) return json({ ok: false, chyba: 'Pipedrive takový případ nezná.' }, 404);
 
-    const idFirmy = deal.org_id || null;
-    const idOsoby = deal.person_id || null;
+    /* B267 (audit 20. 11., #909/#928 SA6): id z odpovědi jde do cesty jen jako
+     * kladné celé číslo — jinak se firma / osoba nenačte (dřív SEC-M15 odloženo). */
+    const kladneId = (x) => { const n = typeof x === 'number' ? x : (typeof x === 'string' && /^\d{1,15}$/.test(x) ? Number(x) : NaN);
+      return Number.isSafeInteger(n) && n > 0 ? n : null; };
+    const idFirmy = kladneId(deal.org_id);
+    const idOsoby = kladneId(deal.person_id);
 
     const [organizace, osoba] = await Promise.all([
       idFirmy ? bezpecne('/api/v2/organizations/' + idFirmy) : null,

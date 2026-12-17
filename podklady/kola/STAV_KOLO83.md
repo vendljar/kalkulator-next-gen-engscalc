@@ -49,7 +49,11 @@ Jako kolo 81: `porovnej_sestaveni.sh origin/main origin/test --fuzz 1000 --pd-we
 `porovnej_sestaveni.sh origin/main origin/test --repo <repo> --fuzz 0` (bez `--cenik`). Přiřazení rozdílů: totéž
 po dvojicích verzí; surové texty přes `otisk = JSON.stringify` v kopii `zlata_vs.js`. Worktree odstraněn, data smazána.
 
-## Po sloučení do main
+## Sloučení a kolo po main (17. 12. 2026)
 
-- Nahrát šablony: SoD PROJ v6 CZ + EN/DE/FR (až po kódu #916 na main), SoD realizace v7 EN/DE/FR.
-- Plné kolo po main (stupeň 3), release odkazem.
+- J. V. kartou 9:22 „Ano, sloučit teď“ → main fast-forward `e6ac10c..5e150d6`, engscalc `/api/zdravi` = 17.12.2 (prostředí ostré).
+- Release v17.12.2 zveřejnil J. V. (tag na `5e150d6`); NOVINKY.md 16.12.2 → 17.12.2.
+- Kolo po main (stupeň 3): sestavení `5e150d6` (`KNG_NEZVYSOVAT_VERZI=1 python3 build.py`) — sha256 `dist/index.html` = engscalc.
+  Actions „Testy“ #249 na main (push, běh 50019902592): **OK** — sady 657/0, prohlížeč 116/0, hodiny 538/0, mutace jádra
+  1833/1833, serveru 2547/2547. Porovnání main před × po = výsledky výše (main po = kandidát kola, týž SHA).
+- Zbývá (J. V.): nahrát šablony SoD PROJ v6 CZ + EN/DE/FR a SoD realizace v7 EN/DE/FR na main.

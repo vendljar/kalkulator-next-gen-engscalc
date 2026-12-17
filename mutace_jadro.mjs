@@ -380,6 +380,11 @@ function najdiSady() {
  *   proc   … co by se v praxi pokazilo, kdyby tuhle chybu někdo udělal doopravdy
  * ============================================================ */
 const MUTACE = [
+  /* #928 SA6 (17. 12. 2026): B273 r:id ze šablony escapovat (src/test_docx_obrazek.js). [#928] */
+  { nazev: "[#928] B273 r:id do RegExp bez escapování", soubor: "docxgen.js",
+    hledej: "mId[1].replace(/[.*+?^${}()|[\\]\\\\/]/g, '\\\\$&')",
+    nahrad: "mId[1]",
+    proc: "šablona s r:id se závorkou by shodila generování dokumentu s podpisem", sady: ["test_docx_obrazek.js"] },
   /* OP30 #853 (3. 12. 2026): lhůta, autor, SoD, prodej, číslo, vrácení zámku (src/test_op30_zamek.js). [OP30] */
   { nazev: "[OP30] lhůta 30 min se neuplatní", soubor: "zamek.js",
     hledej: "  if (zbyva <= 0) return ne(",
