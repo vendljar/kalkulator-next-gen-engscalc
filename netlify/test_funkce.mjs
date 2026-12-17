@@ -66,6 +66,7 @@ const get = (fn, url, cookie) => fn(new Request(url, { headers: cookie ? { cooki
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { jadroChyba } from './lib/jadro.mjs';   // B259 (#927 SA6)
 
 const KOREN = dirname(fileURLToPath(import.meta.url));
 const serverovéSoubory = [
@@ -810,6 +811,13 @@ const DOCX2 = await docxB64('verze 2');   // jiná data = jiný otisk
     sNovou.prekladyKc === 70000, sNovou.prekladyKc);
 }
 
+/* B259 (audit 20. 11., #909 / #927 SA6): odpověď při nenačteném jádru nenese text
+ * výjimky (cesty na serveru). Pojistka: před opravou ho nesla za „Podrobnost:“. */
+{ const puvErr = console.error; console.error = () => {};
+  const r = jadroChyba(new Error("Cannot find module '/var/task/netlify/lib/jadro_moduly.cjs'"));
+  console.error = puvErr;
+  const t = await r.text();
+  test('B259: chyba jádra → 500 bez textu výjimky', r.status === 500 && !/var\/task|jadro_moduly|Cannot find/.test(t) && /nenačetla/.test(t), t); }
 
 console.log(`\n${ok} prošlo, ${fail} selhalo`);
 process.exit(fail ? 1 : 0);
