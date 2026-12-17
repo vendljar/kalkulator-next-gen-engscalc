@@ -34,7 +34,7 @@ const vyjmi = (zdroj, jmeno) => {
 const CU = fs.readFileSync(__dirname + '/ui/controlling_ui.js', 'utf8');
 const NU = fs.readFileSync(__dirname + '/ui/nastaveni_ui.js', 'utf8');
 const panely = (() => { const a = NU.indexOf('const NAST_PANELY = ['); return NU.slice(a, NU.indexOf('\n];\n', a) + 4); })();
-const KOD = [vyjmi(CU, 'ctrlUiSmi'), vyjmi(CU, 'ctrlUiPanelSmi'), vyjmi(CU, 'ctrlUiPdDealSmi'), vyjmi(CU, 'ctrlUiPdDeal'), panely, vyjmi(NU, 'nastPanelSmi'),
+const KOD = [vyjmi(CU, 'ctrlUiSmi'), vyjmi(CU, 'ctrlUiPanelSmi'), vyjmi(CU, 'ctrlUiPdDealSmi'), vyjmi(CU, 'ctrlUiPdDeal'), panely, vyjmi(NU, 'nastPanelSmi'), vyjmi(NU, 'nastOtevritSmi'),
   'function vidi(id) { return nastPanelSmi(NAST_PANELY.find(x => x.id === id)); }'];
 test('funkce jsou ve zdrojích', KOD.every(Boolean));
 
@@ -48,7 +48,7 @@ function svet(role, jeAdmin, nahled) {
     set: (cesta, h) => { ctx.zapsano.push([cesta, h]); ctx.ZAK.pdDealId = h; },
     jeAdmin: () => !!ctx.NAST.jeAdmin,
     nahledJakykoli: () => !!ctx.NAST.nahledRole,
-    smiZobrazit: () => true };
+    matice: true, smiZobrazit: () => ctx.matice };
   vm.createContext(ctx); vm.runInContext(KOD.join('\n'), ctx);
   return ctx;
 }
@@ -70,6 +70,20 @@ test('Analytika zůstává jen administrátorovi (vedoucí ne)', svet('Vedoucí'
   && svet('Administrátor', true).vidi('analytika') === true);
 test('Mapa polí CRM, Zkušební funkce a Připomínky vedoucí nevidí',
   ['pdmapa', 'funkce', 'pripominky'].every(id => svet('Vedoucí').vidi(id) === false));
+
+/* #933 (hlášení J. V. 17. 12. 2026): vedoucí neměl ozubené kolo — matice má
+ * `nastaveni.otevrit` u vedoucího ve výchozím stavu vypnuté. Pojistka: nad
+ * 5e150d6c (v17.12.2) funkce nastOtevritSmi není a kontroly padají. */
+console.log('3b) ozubené kolo (#933)');
+const kolo = (role, jeAdmin, nahled, matice) => { const c = svet(role, jeAdmin, nahled); c.matice = matice;
+  return typeof c.nastOtevritSmi === 'function' ? c.nastOtevritSmi() : 'chybí'; };
+test('vedoucí bez práva v matici kolo vidí (má Controlling)', kolo('Vedoucí', false, '', false) === true);
+test('obchodník bez práva v matici kolo nevidí', kolo('Obchodník', false, '', false) === false);
+test('obchodník s právem v matici kolo vidí', kolo('Obchodník', false, '', true) === true);
+test('nepřihlášený bez práva kolo nevidí', kolo('', false, '', false) === false);
+test('administrátor v náhledu obchodníka bez práva kolo nevidí', kolo('Administrátor', false, 'Obchodník', false) === false);
+test('administrátor v náhledu vedoucího kolo vidí', kolo('Administrátor', false, 'Vedoucí', false) === true);
+test('render kolo řídí přes nastOtevritSmi', /classList\.toggle\('smi-nastaveni', typeof nastOtevritSmi === 'function' \? nastOtevritSmi\(\)/.test(fs.readFileSync(__dirname + '/ui/common.js', 'utf8')));
 
 console.log('4) pole Pipedrive deal id');
 {
