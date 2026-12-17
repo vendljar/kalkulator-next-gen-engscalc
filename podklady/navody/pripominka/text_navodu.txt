@@ -1,0 +1,106 @@
+Připomínka k aplikaci
+Návod pro obchodníky: jak nahlásit chybu, nesedící cenu, návrh nebo dotaz přímo z kalkulačky a kde potom najdete
+odpověď. Zabere to minutu a správce hned vidí, o jakou obrazovku a zakázku jde.
+
+1. Otevřete panel
+ Vpravo dole na každé obrazovce je modré tlačítko
+ Připomínka. Klikněte na něj a zprava se vysune panel
+ Připomínka k aplikaci se dvěma záložkami: Nová
+                                                                                                   Tlačítko vpravo dole
+ připomínka a Moje připomínky.
+ Rozepsanou zakázku nijak neovlivníte: panel je nad
+ aplikací, a když ho zavřete křížkem ✕, práce pokračuje tam,
+ kde jste skončili.
+ Tlačítko vidí jen uživatelé, kterým správce funkci zapnul.
+ Pokud ho nevidíte, obraťte se na správce.
+ 2. Zvolte, co chcete nahlásit
+ V části 1 · Co chcete nahlásit? klikněte na jednu ze čtyř
+ dlaždic:
+    Chyba – něco nefunguje (tlačítko nereaguje, okno se
+     nezavře, tisk vypadá špatně).
+    Cena – cena nesedí (položka nebo součet vychází jinak,
+     než čekáte).
+    Návrh – šlo by to líp (co by vám ušetřilo práci).
+    Dotaz – nevíte, jak na to.
+
+ 3. Popište to vlastními slovy
+ Do pole 2 · Popište to vlastními slovy napište, co jste dělali
+ a co se stalo, případně jakou hodnotu jste čekali. Po výběru
+ typu se v poli objeví nápověda, co napsat. Stačí pár vět,
+ nejméně však 10 znaků.
+ Tlačítko Odeslat připomínku zůstane šedé, dokud nezvolíte
+ typ a nenapíšete popis.
+
+ 4. Ukažte, kde to je (nepovinné)
+ V části 3 · Kde to je? máte dvě možnosti. Můžete použít
+ jednu, obě, nebo žádnou.
+    Zakroužkovat problém na snímku – otevře se snímek
+     obrazovky přes celé okno. Nahoře zvolte Rámeček
+     nebo Kroužek a tažením myši ho nakreslete přes místo
+     s problémem. Značek může být víc. Zpět (nebo Ctrl+Z)
+     vrátí poslední značku, Smazat vše je odstraní. Hotovo                          Panel Nová připomínka: zvolený typ Cena a popis
+     vyznačení uloží, Zrušit (nebo Esc) ho zahodí.
+    Kliknout na prvek – panel se schová a nahoře se objeví
+     lišta „Klikněte na místo, kterého se připomínka týká“.
+     Prvek pod myší se orámuje; kliknutím ho označíte.
+     Kliknutí prvek nespustí, takže se nic neuloží ani
+
+           📍
+     nepřepne. Označený prvek se v panelu ukáže jako
+     štítek , křížkem ho zrušíte. Lištu zavře Zrušit nebo
+     Esc.
+
+
+
+
+                             Kalkulačka – Připomínka k aplikaci · návod pro obchodníky · verze aplikace v17.12.2
+                                                                                           Kliknout na prvek: orámovaný prvek pod myší
+
+
+
+            Zakroužkovat problém na snímku: rámeček kolem ceny
+
+5. Co se přiloží automaticky
+    Rámeček Přiložíme automaticky – nic nevyplňujete
+    ukazuje, co odejde spolu s vaším textem:
+        obrazovka, na které právě jste (např. Kalkulace OCK),
+        zakázka – číslo nabídky a otevřená varianta,
+        verze aplikace,
+        snímek obrazovky (náhled vlevo), pokud je zaškrtnuté
+         Přiložit snímek obrazovky.
+    Snímek se pořídí v okamžiku odeslání, takže odpovídá
+    tomu, co máte na obrazovce. Když jste na snímku něco
+    zakroužkovali, odejde přesně ten snímek se značkami.
+    Pořídit nový snímek nahradí náhled aktuální obrazovkou
+                                                                                             Vyznačené místo, označený prvek a přílohy
+    (dosavadní značky se tím smažou). Když snímek odškrtnete,
+    odejde jen popis obrazovky a vyznačená místa se
+    neodešlou. Panel samotný ani hesla na snímku nejsou.
+    6. Odešlete
+    Klikněte na Odeslat připomínku. Panel poděkuje a ukáže
+    číslo připomínky (např. P-0001) a co bude dál: správce si                                        Nová odpověď na tlačítku
+    připomínku přečte, rozhodne, jestli jde o opravu, návrh
+    nebo dotaz, a odpověď vám přijde do aplikace. Tlačítkem
+    Napsat další založíte další připomínku.
+    Odesláním se nic v zakázce nezmění. Počet připomínek za
+    den je omezený; když limit vyčerpáte, aplikace to napíše.
+
+    7. Sledujte stav a odpověď v záložce Moje
+    připomínky
+    Když správce odpoví, objeví se na tlačítku Připomínka
+    červené číslo s počtem nových odpovědí. Kliknutím se
+    panel otevře rovnou na záložce Moje připomínky. Nová
+    odpověď je orámovaná a označená „● nová odpověď“;
+    otevřením záložky se označí jako přečtená a číslo zmizí.
+    Každá karta ukazuje číslo, stav, typ a datum, váš text,
+    průběh Přijato → Řeší se → Testuje se → Hotovo a
+    odpověď správce s datem. Oranžově je označená odpověď                                            Záložka Moje připomínky
+    u připomínky, která byla odložena, zamítnuta nebo je
+    duplicitní s jinou (pak je uvedeno, se kterou).
+
+Tipy
+       Jedna připomínka = jedna věc. Dvě různé chyby pošlete zvlášť, ať se dají řešit nezávisle.
+       U ceny napište, která položka nesedí a jakou hodnotu jste čekali. Zakroužkujte ji na snímku.
+       Než připomínku odešlete, otevřete zakázku a obrazovku, které se týká. Správce pak vidí přesně totéž co vy.
+                                  Kalkulačka – Připomínka k aplikaci · návod pro obchodníky · verze aplikace v17.12.2
+

@@ -11985,6 +11985,22 @@
       "detail": "Oprava na větvi claude/project-thread-38y1we (9afcd0f5): SABLONA_SYMBOLY_VYRAZENE v src/sablony_online.js (sodProj i sodProj_xx), sablonaSymbolyRozdil(stare, nove, typ) je vynechá z ubylo a vrátí ve vyrazeno s důvodem; průvodce je ukáže jen jako informaci. Test src/test_sablony_online.js (#932, pojistka). Pole krycího listu sodpPokutaDenni/sodpSpravniPoplatky zatím zůstávají (u šablony v5 se dál dosazují).",
       "cekaNa": "J. V.: karta ke sloučení do testu",
       "kolo": 83
+    },
+    {
+      "id": "934",
+      "alias": [
+        "NAV1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "NAV1 — dvoustránkový návod pro obchodníky k funkci Připomínka k aplikaci (PDF + DOCX)",
+      "proc": "Zadání J. V. 17. 12. 2026: jednoduchý návod, jak pracovat s panelem Připomínka (typ, popis, označení místa, přílohy, odeslání, Moje připomínky).",
+      "detail": "Hotovo k revizi: PDF a DOCX v projektových souborech navody/ (Navod_Pripominka_k_aplikaci_v17.12.2), zdroj a postup přestavění podklady/navody/ (snímky z paměťového serveru, text bez #čísel a historie). Bez změny kódu. Čeká na připomínky J. V.",
+      "cekaNa": "J. V.: připomínky k návodu, případně přání vydat ho obchodníkům"
     }
   ],
   "meta": {
