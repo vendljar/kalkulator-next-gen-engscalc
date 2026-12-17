@@ -252,15 +252,14 @@
       "pozn": "právní znění a šablony UZAVŘENO 19. 8. 2026 (postřeh uživatele: „není náhodou úkol č. 15 už hotový?\"): věcně naplněno položkou #143 (17. 8. 2026) — smlouva o dílo OCK, smlouva o dílo PROJ i plná moc se generují ze zakázky šablonami .docx se symboly {{...}}, ceny výhradně z výpočtu, vytištěná smlouva variantu zamyká (plná moc ne). Jediný rozdíl proti původnímu znění: šablony neleží ve složce _CN, ale v centrálním úložišti šablon na serveru (#139) — to je novější a lepší řešení, položka se tím považuje za splněnou."
     },
     {
-      "cekaNa": "kolega: přeposlání seznamů připomínek obchodníků a obchodního technika",
       "hotovoKdyz": "Seznamy jsou přeposlané a rozebrané; každá připomínka má buď opravu v konkrétním buildu, nebo vlastní položku v roadmapě, nebo zapsané zdůvodnění, proč se nedělá.",
       "nazev": "FB-8 / FB-9 — připomínky obchodníků a obchodního technika",
-      "pozn": "přeposlat seznamy",
+      "pozn": "uzavřeno 17. 12. 2026 (volba J. V. „Uzavřít“): další seznamy připomínek nepřijdou; podněty ke smlouvě řeší #916–#921; nové připomínky jdou jako nové položky",
       "detail": "Sesbírat připomínky od obchodníků a obchodního technika, roztřídit je na chyby, drobná vylepšení a nové funkce, a to drobné zařadit do nejbližší dávky. Zbytek se přidá do roadmapy jako samostatné položky s vlastní důležitostí, ať se neztratí v jednom společném balíku.",
       "proc": "Připomínky od lidí, kteří s aplikací pracují, jsou nejlevnější zdroj oprav — dokud ale zůstávají v e-mailech a v hlavách, nedají se naplánovat ani odškrtnout a stejná výtka se vrací na každé schůzce.",
       "dulezitost": "stredni",
       "kde": "výstup patří do Claude Data jako seznam s odkazy na položky roadmapy",
-      "stav": "blokovano",
+      "stav": "hotovo",
       "id": "31",
       "vlna": "E",
       "slozitost": "?",
