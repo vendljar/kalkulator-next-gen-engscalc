@@ -8,7 +8,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
-## v17.12.1 — #923 UIX4 — Nastavení: nové rozvržení (levý panel se skupinami), Controlling i pro vedoucího, větev claude/project-thread-y2yrbn
+## v17.12.2 — #923 UIX4 — Nastavení: nové rozvržení (levý panel se skupinami), Controlling i pro vedoucího, větev claude/project-thread-y2yrbn
 
 Podnět J. V. 16. 12. (přehlednější Nastavení, přístup vedoucího obchodu do Controllingu); prototyp a rozhodnutí
 kartami J. V. 16. 12. (ROZHODNUTI_LOG), sloučení obou kroků rovnou do test kartami J. V. 17. 12. Cena ani text
@@ -26,6 +26,20 @@ prohlížeč 116/0 (5 přeskočeno — chybí firemní podklad), statické 16/16
   a tlačítko Náhled u řádku uživatele z prototypu.
 - Testy: `src/test_923_controlling_vedouci_ui.js` (28), `netlify/test_controlling.mjs`, `test_prava_matice.mjs`,
   5 mutací `[#923]`; `overit_923_rozvrzeni.mjs` (26; nad sestavením před úpravou padá v první kontrole).
+## v17.12.1 — #916 SOD1 (+ #919, #920) — smlouva PROJ ze šablony v6: termíny studie, projednání, kolaudace a geodeta, počátek lhůty DPZ, větev claude/project-thread-38y1we
+
+Podněty D. Sikory (e-maily 9.–10. 12.), šablona SoD PROJ v6 schválená J. V. 16. 12. (ROZHODNUTI_LOG), sloučení do test
+kartou J. V. 17. 12. Revize poradce (Fable): schváleno s připomínkami, obě doporučené opraveny. Cena se nemění; text
+smlouvy PROJ se mění jen se šablonou v6 (v5 a starší beze změny). Kolo dávky: sady 654/0, prohlížeč 115/0
+(5 přeskočeno — chybí firemní podklad), mutace změněných souborů jádro 54/54 a server 15/15, statické 16/16,
+porovnání proti testu SHODA 403/403.
+- **Nové**: smlouva PROJ ze šablony v6 zná studii proveditelnosti, projednání s OPP HMP, kolaudaci a geodetické
+  zaměření — v čl. III termín každé nabízené činnosti, nenabízené zmizí (dřív smlouva znala jen 5 z 9 sekcí a platby
+  plánu visely bez rozsahu). Termín DPZ „od {{SODP_DPZ_OD}}“: s projednáním od stanoviska OPP, jinak od výstupů ze
+  zaměření, bez zaměření od předání podkladů (CZ/EN/DE/FR).
+- **Co udělat**: nahrát šablony Sablona_SOD_PROJEKCE_v6 (CZ, EN, DE, FR) pod novým jménem; do té doby platí v5.
+- Testy: `src/test_916_sod_proj_v6.js` (22, shoda sekcí nabídka × objednávka × smlouva; před opravou selže),
+  `src/test_sod_en.js` +2; mutace server +7, jádro C3 přepsaná na nové znění.
 ## v16.12.11 — #921 SOD6 — krycí list PROJ: popis upraveného plánu plateb ukáže skutečný podíl po podpisu, větev claude/rychla-921
 
 Podnět D. Sikory (e-maily 9.–10. 12.): krycí list psal „Záloha 70 % + zbytek po předání (upraveno)“, smlouva měla
