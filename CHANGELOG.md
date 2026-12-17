@@ -8,6 +8,50 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v17.12.7 — #931 SCHV2 — další rozhodnutí o slevě v témže okně se uloží, větev claude/project-thread-sm7pqf
+
+Hlášení J. V. 17. 12. z ostrého webu v17.12.2 (2026-OVP-CN-0376: po schválení hláška „Rozhodnutí o slevě se
+NEULOŽILO … liší se od uložené i jinak“; čtením ověřeno, že první schválení v databázi je). Sloučení do testu
+kartou J. V. 17. 12. Cena ani text dokumentů se nemění. Kolo dávky nad v17.12.2 (sady 657/0, prohlížeč 116/0,
+5 přeskočeno — chybí firemní podklad; mutace serveru změněných souborů 39/39; statické 16/16; porovnání SHODA
+403/403); po dorovnání s testem v17.12.5 cílené sady, kontrola mutací, statické a porovnání znovu.
+- **Příčina**: po uložení rozhodnutí okno převezme ze serveru jeho razítka a protokol změn je zapíše jako nové
+  řádky; kontrola z #914 je brala jako jinou změnu a další rozhodnutí (Vrátit, Zamítnout) zastavila.
+- **Oprava**: řádky protokolu připojené na konec, jen pro pole rozhodnutí slevy v nezamčené variantě, se
+  nepočítají. Jiné pole, odeslaná varianta i přepsaný protokol zápis dál zastaví.
+- Testy: `src/test_914_schvaleni_cteni.js` A17–A24 (41; na v17.12.2 2 FAIL), `overit_914_schvaleni.mjs` krok 2b
+  (21; na v17.12.2 FAIL); mutace [#931] 4/4.
+
+
+## v17.12.5 — #933 — vedoucí vidí ozubené kolo Nastavení (cesta ke Controllingu), větev claude/project-thread-y2yrbn
+
+Hlášení J. V. 17. 12. z v17.12.2: vedoucí neměl ozubené kolo, a tedy ani Controlling povolený v #923. Kolo řídilo jen
+právo matice „Ozubené kolo – vstup do Nastavení“ (výchozí: vedoucí ne). Sloučení do test kartou J. V. 17. 12. Cena
+ani dokumenty se nemění. Zkrácené kolo: cílené sady, prohlížeč u Nastavení (5 sad, 0 selhalo), statické, SHODA 403/403.
+- **Opraveno**: kolo vidí i ten, komu patří Controlling (vedoucí); ostatní stránky Nastavení dál řídí matice.
+- Testy: `src/test_923_controlling_vedouci_ui.js` oddíl 3b (+7; nad v17.12.2 padá, po opravě 35/35).
+## v17.12.4 — #929 UIX5 — křížek vlevo k zavření informačních lišt, větev claude/project-thread-los86u
+
+Podnět J. V. 17. 12. (snímek): „přidej na levou stranu informativních lišt křížek k jejich zavírání“. Sloučeno
+rovnou do test kartou J. V. 17. 12. Cena ani text dokumentů se nemění. Zkrácené kolo (f28d1c32): Node sady 541/0,
+prohlížeč cíleně 14 harnessů zelených (smoke, online 285/0, xss 403/0, lišty, zámek…), statické 16/16, porovnání
+proti testu SHODA 403/403.
+- **Nové**: ✕ vlevo na liště odeslané nabídky (oranžová), „Odeslanou nabídku můžete odemknout“ (modrá), pruhu
+  „Opravit nabídku“ (30 min), žluté liště „Rozpracovaná zakázka“ a liště stáří sestavení. Zavření lištu jen skryje
+  v okně — nic se neukládá, zámek ani data se nemění; znovu se ukáže po načtení / založení jiné zakázky, po F5,
+  u jiné varianty, po novém tisku nebo u novější zálohy.
+- Záměrně bez křížku: zápis do složky selhal, ukázková data, náhled uživatele, prostředí, karta odeslání do Pipedrive.
+- Testy: `overit_929_krizek_listy.mjs` (21; nad sestavením před úpravou 12/9); upraveny vm sady
+  `test_zl865_lista_tlacitka.js`, `test_zl2_898_nacti_odeslana.js`, `test_op30_zamek.js`.
+## v17.12.3 — #932 SOD7 — kontrola šablony při nahrání nevaruje u záměrně vyřazených symbolů, větev claude/project-thread-38y1we
+
+Podnět J. V. 17. 12. (nahrání SoD PROJ v6 na main hlásilo „chybí symboly SODP_POKUTA_DENNI, SODP_SPRAVNI_POPLATKY“);
+sloučení do test kartou J. V. 17. 12. Cena ani text dokumentů se nemění. Zkrácené kolo: statické 16/16, porovnání
+proti testu SHODA 403/403, cílené sady šablon zelené.
+- **Opravené**: `SABLONA_SYMBOLY_VYRAZENE` (`src/sablony_online.js`) — u SoD projekce (i jazykových verzí) jsou pokuta
+  a správní poplatky záměrně vyřazené (šablona v6: pokuta napevno 500 Kč, poplatky bez částky). Průvodce nahrání
+  je ukáže jen jako informaci „záměrně vyřazené symboly“ s důvodem, bez ⚠ a bez varování. Ostatní typy beze změny.
+- Testy: `src/test_sablony_online.js` (3 testy #932, před opravou selžou).
 ## v17.12.2 — #923 UIX4 — Nastavení: nové rozvržení (levý panel se skupinami), Controlling i pro vedoucího, větev claude/project-thread-y2yrbn
 
 Podnět J. V. 16. 12. (přehlednější Nastavení, přístup vedoucího obchodu do Controllingu); prototyp a rozhodnutí

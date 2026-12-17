@@ -190,6 +190,15 @@ test('sablonaPlatna snese chybějící rejstřík', sablonaPlatna(null, 'nabidka
   test('symboly: unikátní a seřazené', sablonaSymboly(['{{B}} a {{A}}', '{{B}}', 'bez']).join() === 'A,B');
   const r = sablonaSymbolyRozdil(['A', 'B', 'C'], ['B', 'C', 'D']);
   test('rozdíl symbolů', r.pribylo.join() === 'D' && r.ubylo.join() === 'A', r);
+  /* #932 SOD7 (J. V. 17. 12. 2026): PROJ v6 záměrně vypustila pokutu a správní
+   * poplatky → při nahrání nesmí svítit „chybí — údaje se nedosadí". */
+  const v5 = ['SODP_CENA', 'SODP_POKUTA_DENNI', 'SODP_SPRAVNI_POPLATKY', 'SODP_XYZ'], v6 = ['SODP_CENA'];
+  const r6 = sablonaSymbolyRozdil(v5, v6, 'sodProj'), r6en = sablonaSymbolyRozdil(v5, v6, 'sodProj_en');
+  test('#932 vyřazené symboly PROJ nejsou mezi chybějícími', r6.ubylo.join() === 'SODP_XYZ' && r6en.ubylo.join() === 'SODP_XYZ', r6);
+  test('#932 vyřazené symboly PROJ jsou jen informace s důvodem',
+    r6.vyrazeno.join() === 'SODP_POKUTA_DENNI,SODP_SPRAVNI_POPLATKY' && r6.duvod.length === 2 && /500/.test(r6.duvod[0]), r6);
+  test('#932 u jiného typu šablony se nic nevyřazuje', sablonaSymbolyRozdil(v5, v6, 'sod').ubylo.length === 3
+    && sablonaSymbolyRozdil(v5, v6).ubylo.length === 3);
 }
 
 // ---- #474 (O12, 21. 10. 2026): jazykové verze k už platné češtině ----------

@@ -99,6 +99,13 @@ function nastPanelSmi(x) {
   if (x.jenAdmin && !(typeof jeAdmin === 'function' && jeAdmin())) return false;
   return !x.klic || typeof smiZobrazit !== 'function' || smiZobrazit(x.klic);
 }
+/* #933 (hlášení J. V. 17. 12. 2026 z v17.12.2): vedoucí má od #923 Controlling
+ * natvrdo rolí, ale ozubené kolo se řídilo jen právem `nastaveni.otevrit`
+ * (výchozí: vedoucí ne) — ke stránce se tak neměl jak dostat. Kolo proto vidí
+ * i ten, komu Controlling patří; ostatní stránky dál řídí matice. */
+function nastOtevritSmi() {
+  return !!(smiZobrazit('nastaveni.otevrit') || (typeof ctrlUiPanelSmi === 'function' && ctrlUiPanelSmi()));
+}
 function nastPanelyViditelne() { return NAST_PANELY.filter(nastPanelSmi); }
 /* Vybraný panel se dohledává přes „smí ho vidět" — kdyby v NAST.panel zůstal
  * z dřívějška panel, na který uživatel po změně matice nárok nemá (nebo se
