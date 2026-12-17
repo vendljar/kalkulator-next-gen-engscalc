@@ -20,7 +20,8 @@ const test = (n, cond, info) => { if (cond) { ok++; console.log('OK  ' + n); } e
 
 const listaKod = usek(ZAMEK, 'function zamekLista() {', 'function renderZamekLista() {');
 const nactiKod = usek(ZAMEK, 'function listaNactiTlacitko() {', 'function renderListaZakazky() {');
-test('úseky zdroje nalezeny', !!listaKod && !!nactiKod);
+const krizekKod = usek(ZAMEK, 'function listaZavrenaStav() {', '/* ---------- lišta se stavem zámku');   // UIX5 #929
+test('úseky zdroje nalezeny', !!listaKod && !!nactiKod && !!krizekKod);
 
 function vykresli(o = {}) {
   const v = { id: 'v1', nazev: 'Varianta 1', zamek: { typ: 'cn' } };
@@ -35,10 +36,11 @@ function vykresli(o = {}) {
   };
   if (o.nacti !== false) c.zakNactiUI = () => {};
   vm.createContext(c);
-  vm.runInContext(listaKod + '\n' + nactiKod, c);
+  vm.runInContext(krizekKod + '\n' + listaKod + '\n' + nactiKod, c);
   return vm.runInContext('zamekLista()', c);
 }
-const tlacitka = (html) => [...html.matchAll(/<button class="([^"]*)"[^>]*onclick="([^"]*)"[^>]*>([^<]*)<\/button>/g)].map(m => ({ trida: m[1], onclick: m[2], text: m[3].trim() }));
+const tlacitka = (html) => [...html.matchAll(/<button class="([^"]*)"[^>]*onclick="([^"]*)"[^>]*>([^<]*)<\/button>/g)].map(m => ({ trida: m[1], onclick: m[2], text: m[3].trim() }))
+  .filter(x => !/\blista-krizek\b/.test(x.trida));   // UIX5 #929: křížek zavření není volba lišty
 const prvniPruh = (html) => html.slice(0, html.indexOf('</div>'));
 
 {
@@ -67,8 +69,8 @@ const prvniPruh = (html) => html.slice(0, html.indexOf('</div>'));
 
 { /* Žlutá lišta rozpracované zakázky — J. V. 9. 12. (karta „Ano, i ve žluté liště“). */
   const kod = usek(ZAMEK, 'function listaKdyText(kdy) {', 'function renderListaZakazky() {');
-  const c = { Date, Number, String, esc: (s) => String(s), zamekCteniJe: () => false, zakNactiUI: () => {} };
-  vm.createContext(c); vm.runInContext(kod, c);
+  const c = { Date, Number, String, esc: (s) => String(s), escJs: (s) => String(s), zamekCteniJe: () => false, zakNactiUI: () => {} };
+  vm.createContext(c); vm.runInContext(krizekKod + '\n' + kod, c);
   const html = vm.runInContext('listaZakazkyHtml', c)({ lista: 'rozpracovana', co: 'TEST', kdy: '', pokracovat: true,
     obnovit: false, zahodit: false, jinaZaloha: null, cizi: '' });
   const t = tlacitka(html);
