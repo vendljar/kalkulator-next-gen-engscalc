@@ -215,16 +215,24 @@ await page.waitForTimeout(150);
 /* ---- nastavení včetně Slovníku (#5) ---- */
 await page.evaluate(() => { NAST.jeAdmin = true; otevriNastaveni(); });
 await page.waitForTimeout(200);
-const panely = ['obecne', 'firma', 'uzivatele', 'slevy', 'sablony', 'konfigurace', 'slovnik'];
+/* #923 UIX4: všechny stránky nového rozvržení (levý panel se skupinami) */
+const panely = await page.evaluate(() => nastPanelyViditelne().map(x => x.id));
+test('Nastavení má stránky nového rozvržení', ['prehled', 'firma', 'uzivatele', 'slevy', 'sablony', 'texty', 'konfigurace', 'slovnik'].every(x => panely.includes(x)), panely);
 for (const p of panely) {
   await page.evaluate(x => nastPanel(x), p);
   await page.waitForTimeout(80);
-  const delka = (await page.locator('#nastaveni-panel .body').innerHTML()).length;
+  const delka = (await page.locator('#nastaveni-panel .nast-telo').innerHTML()).length;
   test('panel nastavení „' + p + '" se vykreslil', delka > 200, delka);
 }
+await page.evaluate(() => nastPanel('slovnik')); await page.waitForTimeout(80);
 test('záložka Slovník je v liště', (await page.locator('.nast-tabs').innerText()).includes('Slovník'));
-test('Slovník vysvětlí, že se nic nezapíše samo',
-  (await page.locator('#nastaveni-panel .body').innerText()).includes('Nic se nezapíše samo'));
+/* #923 UIX4 (J. V. 16. 12. 2026): vysvětlivky jsou schované pod ikonou „i“ */
+const TELO = page.locator('#nastaveni-panel .nast-telo');
+test('#923: vysvětlivka Slovníku je napřed schovaná', !(await TELO.innerText()).includes('Nic se nezapíše samo')
+  && (await TELO.evaluate(e => e.textContent)).includes('Nic se nezapíše samo'));
+for (const b of await page.locator('#nastaveni-panel .nast-telo button.nast-i').all()) await b.click();
+test('Slovník vysvětlí, že se nic nezapíše samo (po kliknutí na „i“)',
+  (await TELO.innerText()).includes('Nic se nezapíše samo'));
 await page.evaluate(() => zavriNastaveni());
 
 /* ---- ATYP přirážka (#22) ----

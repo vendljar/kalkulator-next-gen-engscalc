@@ -371,6 +371,36 @@
   .modal .nast-tabs button { border:1px solid var(--line); border-bottom:none; background:#f3f6fa; color:var(--ink);
     padding:7px 14px; border-radius:8px 8px 0 0; font-size:13px; cursor:pointer; }
   .modal .nast-tabs button.act { background:#fff; font-weight:600; color:#1d4ed8; position:relative; top:1px; }
+  /* #923 UIX4: Nastavení s levým panelem skupin (místo dvou řad záložek). */
+  .modal .nast-okno { display:grid; grid-template-columns:236px minmax(0,1fr); min-height:560px; }
+  .modal .nast-tabs.nast-nav { display:block; padding:12px 10px; border-bottom:none; border-right:1px solid var(--line); background:#fafbfd; }
+  .modal .nast-tabs.nast-nav input { width:100%; margin-bottom:6px; text-align:left; }
+  .modal .nast-tabs.nast-nav .nast-skupina { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--mut);
+    font-weight:700; margin:14px 8px 4px; }
+  .modal .nast-tabs.nast-nav button { display:block; width:100%; text-align:left; border:none; background:transparent;
+    border-radius:6px; padding:5px 8px; font-size:13px; }
+  .modal .nast-tabs.nast-nav button:hover { background:var(--sec); }
+  .modal .nast-tabs.nast-nav button.act { background:#e8efff; color:#1d4ed8; font-weight:600; top:0; }
+  .modal .nast-telo { min-width:0; }
+  .modal .nast-drobek { font-size:12px; color:var(--mut); }
+  .modal .nast-nadpis { font-size:18px; margin:2px 0; }
+  .modal .nast-popis { color:var(--mut); margin:0 0 10px; }
+  .modal .note.vysv { background:var(--sec); border-radius:6px; padding:7px 10px; margin:4px 0 8px; }
+  .modal .note.vysv[hidden] { display:none; }
+  .modal button.nast-i { width:18px; height:18px; padding:0; margin-left:6px; border-radius:50%; border:1px solid var(--line);
+    background:#fff; color:var(--mut); font-size:11px; font-weight:700; line-height:1; cursor:pointer; text-transform:none;
+    vertical-align:middle; }
+  .modal button.nast-i[aria-expanded=true] { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .modal .nast-prehled { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; }
+  .modal .nast-dlazdice { display:flex; flex-direction:column; gap:3px; text-align:left; border:1px solid var(--line);
+    border-left:4px solid #10b981; border-radius:8px; padding:10px 12px; background:#fff; cursor:pointer; }
+  .modal .nast-dlazdice span { color:var(--mut); font-size:12.5px; }
+  .modal .nast-dlazdice.pozor { border-left-color:#f59e0b; }
+  .modal .nast-dlazdice.chyba { border-left-color:#dc2626; }
+  .modal details.nast-symboly { border:1px solid var(--line); border-radius:6px; padding:6px 10px; margin:14px 0 6px; }
+  .modal details.nast-symboly summary { cursor:pointer; font-weight:600; }
+  @media (max-width:760px) { .modal .nast-okno { grid-template-columns:1fr; }
+    .modal .nast-tabs.nast-nav { border-right:none; border-bottom:1px solid var(--line); } }
   .sd-tbl { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:4px; }
   .sd-tbl th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.03em; color:var(--mut);
     border-bottom:2px solid var(--line); padding:4px 6px; }

@@ -75,7 +75,7 @@
               }
             },
             {
-              "text": "V Nastavení jsou záložky **Obecné, Firma, Uživatelé, Databáze, Slevy, Smlouvy / Šablony, Standard OCK, Zobrazení, Konfigurace, Slovník, Analytika, Controlling** a **Mapa polí CRM**. Co je kde, popisují kapitoly A3–A6.",
+              "text": "Nastavení má vlevo panel se stránkami ve skupinách: **Přehled**; **Lidé a práva** (Uživatelé, Co kdo vidí, Náhled a moje obrazovka); **Firma a dokumenty** (Firemní údaje, Šablony dokumentů, Podmínky a texty nabídky, Slovník překladů); **Ceny a pravidla** (Slevy a marže, Standard OCK); **Napojení a data** (Databáze a zálohy, Controlling, Pipedrive – mapa polí, Export a import, Údržba dat); **Provoz** (Připomínky, Analytika, Zkušební funkce). Co je kde, popisují kapitoly A3–A6.",
               "snimek": "a-nast-zalozky",
               "klik": {
                 "obsahuje": "Databáze"
@@ -270,50 +270,50 @@
       "bloky": [
         {
           "typ": "text",
-          "text": "Nastavení otevře ozubené kolo **⚙** vpravo nahoře. Správce vidí všechny záložky; vedoucímu se ukážou jen ty, které mu správce přidělil v matici (podtitulek pak říká „vidíte části, které vám přidělil administrátor“). Záložka **Databáze** je vidět každému přihlášenému, ale zálohy a obnova v ní jsou jen pro správce."
+          "text": "Nastavení otevře ozubené kolo **⚙** vpravo nahoře. Vlevo je panel se stránkami ve skupinách a pole **Hledat v nastavení** (najde stránku i podle dřívějšího jména záložky, třeba „Smlouvy“ nebo „Databáze“). Delší vysvětlivky jsou schované pod ikonou **i** u nadpisu. Správce vidí všechny stránky; vedoucímu se ukážou jen ty, které mu správce přidělil v matici (podtitulek pak říká „vidíte části, které vám přidělil administrátor“), a navíc **Firemní údaje jen ke čtení** a **Controlling**. Stránka **Databáze a zálohy** je vidět každému přihlášenému, ale zálohy a obnova v ní jsou jen pro správce. Další kapitoly a hlášky aplikace místy ještě používají dřívější jména záložek; převod je v seznamu níže."
         },
         {
           "typ": "seznam",
           "polozky": [
             {
-              "pojem": "Obecné",
-              "vyklad": "Přepínač **Administrátor / Běžný uživatel (náhled)** a vypínač **Moje obrazovka** (skrýt si sloupce Náklad a Přirážka, když u monitoru sedí zákazník — platí jen pro vaši obrazovku). Viditelnost záložek se tu už nenastavuje — je v Zobrazení."
+              "pojem": "Přehled",
+              "vyklad": "Úvodní stránka: co v nastavení čeká na pozornost (nepřihlášení k databázi, neúplné firemní údaje, prázdné kapitoly nabídky). Dřív záložka **Obecné**."
             },
             {
-              "pojem": "Firma",
-              "vyklad": "Údaje naší firmy (zhotovitele) pro nabídky, krycí listy a smlouvy, zveřejnění online."
+              "pojem": "Firemní údaje",
+              "vyklad": "Údaje naší firmy (zhotovitele) pro nabídky, krycí listy a smlouvy, logo, zveřejnění online. Dřív záložka **Firma**; vedoucí je vidí jen ke čtení."
             },
             {
               "pojem": "Uživatelé",
               "vyklad": "Účty — kapitola A3."
             },
             {
-              "pojem": "Databáze",
-              "vyklad": "Online databáze, zálohy, obnova, přenos ceníku, ukázkové zakázky testovacího webu — kapitoly A7 a A8."
+              "pojem": "Databáze a zálohy",
+              "vyklad": "Online databáze, zálohy a obnova — kapitoly A7 a A8. Přenos ceníku je na stránce **Export a import**, ukázkové zakázky testovacího webu a kontrola přípon na stránce **Údržba dat** (dřív vše v záložce **Databáze**)."
             },
             {
-              "pojem": "Slevy",
-              "vyklad": "Mez marže (pod ní rozhoduje vedení), stropy slev podle role, schémata slev."
+              "pojem": "Slevy a marže",
+              "vyklad": "Mez marže (pod ní rozhoduje vedení), stropy slev podle role, schémata slev. Dřív záložka **Slevy**."
             },
             {
-              "pojem": "Smlouvy / Šablony",
-              "vyklad": "Platební podmínky, smluvní standardy, kapitoly nabídky, logo, šablony dokumentů — kapitola A5."
+              "pojem": "Šablony dokumentů, Podmínky a texty nabídky",
+              "vyklad": "Dřív jedna záložka **Smlouvy / Šablony**: šablony dokumentů mají vlastní stránku; platební podmínky, smluvní standardy, kapitoly nabídky a lhůty PROJ jsou na druhé — kapitola A5."
             },
             {
               "pojem": "Standard OCK",
               "vyklad": "Limity firemního standardu (atyp ano / ne) — kapitola A5."
             },
             {
-              "pojem": "Zobrazení",
-              "vyklad": "Matice zobrazení po rolích (Obchodník, Vedoucí, Administrátor) a náhled pohledem uživatele — kapitola A2."
+              "pojem": "Co kdo vidí, Náhled a moje obrazovka",
+              "vyklad": "Matice zobrazení po rolích (Obchodník, Vedoucí, Administrátor) — kapitola A2; dřív záložka **Zobrazení**. Náhled pohledem role nebo uživatele a vypínač **Moje obrazovka** (skrýt si sloupce Náklad a Přirážka, když u monitoru sedí zákazník) mají vlastní stránku."
             },
             {
-              "pojem": "Konfigurace, Slovník",
-              "vyklad": "Přenos nastavení souborem a údržba překladů — kapitola A5."
+              "pojem": "Export a import, Slovník překladů",
+              "vyklad": "Přenos nastavení souborem (dřív záložka **Konfigurace**) a údržba překladů — kapitola A5."
             },
             {
-              "pojem": "Analytika, Controlling, Mapa polí CRM",
-              "vyklad": "Jen administrátor — kapitola A6."
+              "pojem": "Analytika, Controlling, Pipedrive – mapa polí",
+              "vyklad": "Jen administrátor, Controlling i vedoucí — kapitola A6. Mapa polí se dřív jmenovala **Mapa polí CRM**."
             },
             {
               "pojem": "Zkušební funkce",
@@ -323,8 +323,8 @@
         },
         {
           "typ": "obrazek",
-          "snimek": "a-nast-obecne",
-          "titulek": "Nastavení → Obecné: náhled role a vypínač sloupců nákladu pro vlastní obrazovku."
+          "snimek": "a-nast-prehled",
+          "titulek": "Nastavení → Přehled: levý panel se skupinami stránek a dlaždice toho, co čeká na pozornost."
         },
         {
           "typ": "podnadpis",
@@ -643,7 +643,7 @@
       "bloky": [
         {
           "typ": "text",
-          "text": "Tři záložky **jen pro administrátora** (natvrdo, v matici zobrazení nejsou)."
+          "text": "Tři záložky **jen pro administrátora** (natvrdo, v matici zobrazení nejsou); **Controlling** má se stejnými právy i **vedoucí**."
         },
         {
           "typ": "seznam",

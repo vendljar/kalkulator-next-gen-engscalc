@@ -315,17 +315,17 @@ await vezmi('a-prostredi-lista', '#prostrediLista', { tema: 'test' });
 /* ---------- 3) Nastavení po záložkách ---------- */
 const PANELY = await page.evaluate(() => nastPanelyViditelne().map(x => ({ id: x.id, nazev: x.nazev })));
 krok('záložky Nastavení: ' + PANELY.map(x => x.nazev).join(', '));
-await panel('obecne');
+await panel('prehled');
 await vezmi('a-nast-zalozky', () => document.querySelector('#nastaveni-panel .nast-tabs'));
 /* Krátké panely celé, dlouhé jen výřezem — celý panel Šablon nebo Zobrazení
  * má přes 3 000 px a v tisku by zabral několik stran. */
-const CELE = ['obecne', 'slevy', 'standard', 'konfigurace', 'slovnik', 'analytika', 'pdmapa', 'funkce'];
+const CELE = ['prehled', 'slevy', 'standard', 'konfigurace', 'slovnik', 'analytika', 'pdmapa', 'funkce'];
 for (const p of PANELY.filter(x => CELE.includes(x.id))) {
   krok('Nastavení → ' + p.nazev);
   await panel(p.id);
   await vezmi('a-nast-' + p.id, () => document.querySelector('#nastaveni-panel'));
 }
-const BODY = '#nastaveni-panel .body';
+const BODY = '#nastaveni-panel .nast-telo';
 const vyrez = (od, po) => new Function('return vyrezSekce(' + JSON.stringify(BODY) + ', '
   + JSON.stringify(od) + ', ' + JSON.stringify(po || '') + ')');
 krok('Nastavení → Firma (výřezy)');
@@ -335,6 +335,7 @@ await vezmi('a-firma-online', vyrez('Firemní údaje v online databázi', '^\\s*
 krok('Nastavení → Smlouvy / Šablony (výřezy)');
 await panel('sablony');
 await vezmi('a-sablony-dokumenty', vyrez('Šablony dokumentů', '^\\s*Zavřít\\s*$'));
+await panel('texty');
 await vezmi('a-sablony-podminky', vyrez('Platební podmínky OCK', 'Věty platebního kalendáře'));
 krok('Nastavení → Controlling (výřez)');
 await panel('controlling');
@@ -367,7 +368,7 @@ await page.evaluate(() => { Object.assign(ONLINE_STAV.uzForm, { email: '', titul
  * pár řádků) — celá matice má přes 5 000 px. */
 krok('Zobrazení: výřez matice');
 await panel('zobrazeni');
-await vezmi('a-zobr-matice', () => document.querySelector('#nastaveni-panel .body'), { uprav:
+await vezmi('a-zobr-matice', () => document.querySelector('#nastaveni-panel .nast-telo'), { uprav:
   "var t = [].slice.call(klon.querySelectorAll('table')); t.slice(1).forEach(function (x) { x.remove(); });"
   + " if (t[0]) [].slice.call(t[0].querySelectorAll('tr')).slice(5).forEach(function (r) { r.remove(); });"
   + " [].slice.call(klon.querySelectorAll('h3, h4, .zobr-skupina')).forEach(function (h, i) { if (i > 1) h.remove(); });"

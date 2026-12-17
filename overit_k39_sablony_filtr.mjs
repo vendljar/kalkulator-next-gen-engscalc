@@ -57,11 +57,15 @@ const poradi = await s.evaluate(() => {
   });
   const out = {};
   podmSablonyVse(false);
-  podmPrepni('ock'); out.ock = mista(nastSablony(), 'OCK');
-  podmPrepni('proj'); out.proj = mista(nastSablony(), 'PROJ');
+  /* #923 UIX4: šablony a podmínky jsou dvě stránky Nastavení; pořadí se měří
+   * nad oběma za sebou (Šablony dokumentů → Podmínky a texty nabídky). */
+  const obe = () => { const a = nastSablony(); const t = nastTexty(); return a + t.replace(/podm-prepinac/g, 'podm-prepinac-2'); };
+  out.dvePrepinace = /podm-prepinac/.test(nastSablony()) && /podm-prepinac/.test(nastTexty());
+  podmPrepni('ock'); out.ock = mista(obe(), 'OCK');
+  podmPrepni('proj'); out.proj = mista(obe(), 'PROJ');
   /* online obrazovka (správa šablon ze serveru) — bez serveru stačí zástupce */
   window.sablonyOnlineAktivni = () => true;
-  try { podmPrepni('ock'); out.onlineOck = mista(nastSablony(), 'OCK'); out.onlineSprava = /sabl-banner|sabl-tab/.test(nastSablony()); }
+  try { podmPrepni('ock'); out.onlineOck = mista(obe(), 'OCK'); out.onlineSprava = /sabl-banner|sabl-tab/.test(nastSablony()); }
   finally { window.sablonyOnlineAktivni = pred.online; }
   podmSablonyVse(!!pred.vse); NAST.panelPodminky = pred.panel;
   return out;
@@ -73,6 +77,7 @@ zkus('NS: OCK — přepínač → šablony → Platební podmínky OCK → Smluv
 zkus('NS: PROJ — přepínač → šablony → Platební podmínky PROJ; Smluvní standardy PROJ zrušeny (PD2)',
   poradi.proj && poradi.proj.prepinac >= 0 && poradi.proj.prepinac < poradi.proj.sablony && poradi.proj.sablony < poradi.proj.platebni
   && poradi.proj.standardy === -1, JSON.stringify(poradi.proj));
+zkus('#923: přepínač OCK | PROJ je na stránce šablon i podmínek', poradi.dvePrepinace);
 zkus('NS: online správa šablon — totéž pořadí', vPoradi(poradi.onlineOck) && poradi.onlineSprava, JSON.stringify(poradi));
 zkus('žádná chyba stránky', chyby.length === 0, chyby.join(' | '));
 
