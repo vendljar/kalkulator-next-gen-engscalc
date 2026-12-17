@@ -67,6 +67,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { jadroChyba } from './lib/jadro.mjs';   // B259 (#927 SA6)
+import { emailPlatny } from './lib/sdilene.mjs';   // B260 (#927 SA6)
 
 const KOREN = dirname(fileURLToPath(import.meta.url));
 const serverovéSoubory = [
@@ -818,6 +819,11 @@ const DOCX2 = await docxB64('verze 2');   // jiná data = jiný otisk
   console.error = puvErr;
   const t = await r.text();
   test('B259: chyba jádra → 500 bez textu výjimky', r.status === 500 && !/var\/task|jadro_moduly|Cannot find/.test(t) && /nenačetla/.test(t), t); }
+/* B260 (audit 20. 11., #909 / #927 SA6): e-mail účtu bez řídicích znaků a znaků nulové
+ * šířky. Pojistka: před opravou 'a\u200b@priklad.cz' i 'a\u0007@…' prošly. */
+test('B260: e-mail se znakem nulové šířky nebo řídicím znakem neplatí',
+  !emailPlatny('a\u200b@priklad.cz') && !emailPlatny('a\u0007b@priklad.cz') && !emailPlatny('\ufeffa@priklad.cz')
+  && emailPlatny('jan.novak@priklad.cz') && emailPlatny('Ondřej@příklad.cz'));
 
 console.log(`\n${ok} prošlo, ${fail} selhalo`);
 process.exit(fail ? 1 : 0);
