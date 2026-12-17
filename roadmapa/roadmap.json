@@ -11969,7 +11969,23 @@
       "cekaNa": "J. V.: jen na vědomí (doporučení: neřešit)",
       "kolo": 83
     },
-    {"id": "932", "typ": "nalez", "vlna": "G", "stav": "hotovo", "verze": "v17.12.3", "dulezitost": "nizka", "slozitost": "S", "dopadCena": "ne", "zavisi": ["916"], "nazev": "SOD7 — kontrola šablony při nahrání varuje „chybí symboly“ i u symbolů záměrně vyřazených (PROJ v6: SODP_POKUTA_DENNI, SODP_SPRAVNI_POPLATKY)", "proc": "J. V. 17. 12. 2026 při nahrání SoD PROJ v6 na main: hláška je neškodná, ale nechce ji příště vidět — systém má vědět, že symbol se ze šablony už nepoužívá.", "detail": "SABLONA_SYMBOLY_VYRAZENE v src/sablony_online.js (sodProj i sodProj_xx), sablonaSymbolyRozdil(stare, nove, typ) je vynechá z ubylo a vrátí ve vyrazeno s důvodem; průvodce je ukáže jen jako informaci. Test src/test_sablony_online.js (#932, pojistka). Pole krycího listu sodpPokutaDenni/sodpSpravniPoplatky zůstávají (u šablony v5 se dál dosazují). Sloučeno do test kartou J. V. 17. 12. (v17.12.3).", "kolo": 83},
+    {
+      "id": "932",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "hotovo",
+      "verze": "v17.12.3",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [
+        "916"
+      ],
+      "nazev": "SOD7 — kontrola šablony při nahrání varuje „chybí symboly“ i u symbolů záměrně vyřazených (PROJ v6: SODP_POKUTA_DENNI, SODP_SPRAVNI_POPLATKY)",
+      "proc": "J. V. 17. 12. 2026 při nahrání SoD PROJ v6 na main: hláška je neškodná, ale nechce ji příště vidět — systém má vědět, že symbol se ze šablony už nepoužívá.",
+      "detail": "SABLONA_SYMBOLY_VYRAZENE v src/sablony_online.js (sodProj i sodProj_xx), sablonaSymbolyRozdil(stare, nove, typ) je vynechá z ubylo a vrátí ve vyrazeno s důvodem; průvodce je ukáže jen jako informaci. Test src/test_sablony_online.js (#932, pojistka). Pole krycího listu sodpPokutaDenni/sodpSpravniPoplatky zůstávají (u šablony v5 se dál dosazují). Sloučeno do test kartou J. V. 17. 12. (v17.12.3).",
+      "kolo": 83
+    },
     {
       "id": "934",
       "alias": [
@@ -12004,6 +12020,17 @@
       "alias": [
         "UIX5"
       ]
+    },
+    {
+      "id": "933",
+      "typ": "nalez",
+      "kolo": "83",
+      "vlna": "G",
+      "stav": "hotovo",
+      "verze": "v17.12.5",
+      "dulezitost": "stredni",
+      "nazev": "Vedoucí na v17.12.2 nevidí ozubené kolo Nastavení, a tedy ani Controlling povolený v #923",
+      "detail": "Hlášení J. V. 17. 12. z testu v17.12.2. Příčina: ozubené kolo Nastavení řídilo jen právo nastaveni.otevrit, které má vedoucí ve výchozím stavu vypnuté. Oprava ve vlákně #923 (větev claude/project-thread-y2yrbn), v testu v17.12.5 (5eb88bd4) kartou J. V. 17. 12."
     }
   ],
   "meta": {
