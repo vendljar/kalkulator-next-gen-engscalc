@@ -23,8 +23,8 @@
 | PoC B1 (nový) | NÁLEZ | `podklady/audit_2026-12-17/poc_B1_export_test_vedouci.mjs` ZRANITELNÉ → #925 |
 | Statika | OK | `test_escape` 42/0, `kontrola_udaju` čistá, innerHTML 93 = main, eval/new Function 0 |
 | Brzda přihlášení | NEOVĚŘENO z cloudu | serverová brzda na e-mail: 10× 401, pak 429; brzda Netlify na adresu z cloudu ověřit nejde (proxy), ověřena 16. 12. z Actions (#172) |
-| Porovnání main × test | SHODA (kolo 83) | 1103/1103 + webhook; ostré zakázky ceny shodné |
-| Actions „Testy“ 50013504036 | viz STAV_KOLO83 | v době zápisu: staticke, hodiny, mutace jádra 2/2 zelené; sady a mutace serveru běží |
+| Porovnání main × test 5e150d6 | SHODA (kolo 83) | 1103/1103 (fuzz 1000) + webhook; 83 ostrých zakázek / 118 variant: ceny shodné, 5 textových rozdílů záměrných (#921 ×2, #902 ×3 → #927) |
+| Actions „Testy“ #248 (50013504036) | ZELENÉ (kolo 83) | sady 657/0/6 přeskočeno, prohlížeč 116/0/5, hodiny 538/0, mutace jádra 1833/1833, serveru 2547/2547 |
 
 ## 3 · Nálezy
 
