@@ -357,6 +357,23 @@ const filtr = filtrZArgv(process.argv.slice(2));
  * čím se nahradí, a proč nás zajímá — co by se v praxi stalo, kdyby tuhle
  * chybu někdo udělal doopravdy. */
 const MUTACE = [
+  /* #931 SCHV2 (17. 12. 2026): řádky protokolu o razítkách rozhodnutí (src/test_914_schvaleni_cteni.js A17–A22). [#931] */
+  { nazev: "#931: připojené řádky protokolu se nepočítají vůbec [#931]", soubor: "../src/schvalovani.js",
+    hledej: "    if (Array.isArray(b.protokol)) a.protokol = b.protokol.slice(); else delete a.protokol;",
+    nahrad: "",
+    proc: "druhé rozhodnutí v témže okně by se zase neuložilo (vada #931)", sady: ["../src/test_914_schvaleni_cteni.js"] },
+  { nazev: "#931: řádek protokolu o jakémkoli poli projde [#931]", soubor: "../src/schvalovani.js",
+    hledej: "        && SCHV_JEN_ROZHODNUTI_POLE.indexOf(z.co) >= 0 && !zamcene.has(z.varianta))) {",
+    nahrad: "        && !zamcene.has(z.varianta))) {",
+    proc: "zámek čtení by pustil zápis změny, kterou protokol zaznamenal mimo rozhodnutí", sady: ["../src/test_914_schvaleni_cteni.js"] },
+  { nazev: "#931: řádek protokolu v zamčené variantě projde [#931]", soubor: "../src/schvalovani.js",
+    hledej: "        && SCHV_JEN_ROZHODNUTI_POLE.indexOf(z.co) >= 0 && !zamcene.has(z.varianta))) {",
+    nahrad: "        && SCHV_JEN_ROZHODNUTI_POLE.indexOf(z.co) >= 0)) {",
+    proc: "protokol by odpustil změnu v odeslané nabídce", sady: ["../src/test_914_schvaleni_cteni.js"] },
+  { nazev: "#931: přepsaný protokol se bere jako připojený [#931]", soubor: "../src/schvalovani.js",
+    hledej: "      && schvalovaniStabilne(pa.slice(0, pb.length)) === schvalovaniStabilne(pb)\n",
+    nahrad: "",
+    proc: "uložením by se přepsala historie změn zakázky", sady: ["../src/test_914_schvaleni_cteni.js"] },
   /* #914 SCHV1 (16. 12. 2026): rozhodnutí o slevě nad zakázkou jen ke čtení (src/test_914_schvaleni_cteni.js). [#914] */
   { nazev: "#914: jediná změna nebere pole rozhodnutí [#914]", soubor: "../src/schvalovani.js",
     hledej: "        if (sl && typeof sl === 'object') SCHV_JEN_ROZHODNUTI_POLE.forEach(p => { delete sl[p]; });",
