@@ -6438,7 +6438,7 @@
         }
       ],
       "nazev": "Apps Script kopie zálohy na Disk na testu",
-      "cekaNa": "kolega: nasadit (bez něj nejsou otisky denní)",
+      "cekaNa": "kolega: nasadit Apps Script pro test (ověřeno 17. 12. 2026: na Disku jsou denní kopie jen otisk_main_…, otisk_test_… žádný)",
       "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA."
     },
     {
@@ -6496,14 +6496,15 @@
     {
       "id": "626",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "nizka",
       "slozitost": "S",
       "zavisi": [],
       "nazev": "Pole DIČ v Pipedrive",
-      "cekaNa": "kolega: správce Pipedrive založí pole (oprava firmy DIČ zatím přeskakuje)",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
+      "verze": "v16.12.2",
+      "pozn": "ověřeno čtením 17. 12. 2026: organizace v Pipedrive má vlastní pole „DIČ“ (varchar, zapisovatelné) — název i typ sedí s definicí v pd_mapa.mjs, server ho najde podle názvu. Zbytek: simulátor má DIČ dál v PD_DOSUD_NEZALOZENA (pd_mapa.mjs) — srovnat v nejbližší dávce drobností."
     },
     {
       "id": "627",
