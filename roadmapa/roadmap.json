@@ -252,19 +252,19 @@
       "pozn": "právní znění a šablony UZAVŘENO 19. 8. 2026 (postřeh uživatele: „není náhodou úkol č. 15 už hotový?\"): věcně naplněno položkou #143 (17. 8. 2026) — smlouva o dílo OCK, smlouva o dílo PROJ i plná moc se generují ze zakázky šablonami .docx se symboly {{...}}, ceny výhradně z výpočtu, vytištěná smlouva variantu zamyká (plná moc ne). Jediný rozdíl proti původnímu znění: šablony neleží ve složce _CN, ale v centrálním úložišti šablon na serveru (#139) — to je novější a lepší řešení, položka se tím považuje za splněnou."
     },
     {
-      "cekaNa": "kolega: přeposlání seznamů připomínek obchodníků a obchodního technika",
       "hotovoKdyz": "Seznamy jsou přeposlané a rozebrané; každá připomínka má buď opravu v konkrétním buildu, nebo vlastní položku v roadmapě, nebo zapsané zdůvodnění, proč se nedělá.",
       "nazev": "FB-8 / FB-9 — připomínky obchodníků a obchodního technika",
-      "pozn": "přeposlat seznamy",
+      "pozn": "uzavřeno 17. 12. 2026 (volba J. V. „Uzavřít“): další seznamy připomínek nepřijdou; podněty ke smlouvě řeší #916–#921; nové připomínky jdou jako nové položky",
       "detail": "Sesbírat připomínky od obchodníků a obchodního technika, roztřídit je na chyby, drobná vylepšení a nové funkce, a to drobné zařadit do nejbližší dávky. Zbytek se přidá do roadmapy jako samostatné položky s vlastní důležitostí, ať se neztratí v jednom společném balíku.",
       "proc": "Připomínky od lidí, kteří s aplikací pracují, jsou nejlevnější zdroj oprav — dokud ale zůstávají v e-mailech a v hlavách, nedají se naplánovat ani odškrtnout a stejná výtka se vrací na každé schůzce.",
       "dulezitost": "stredni",
       "kde": "výstup patří do Claude Data jako seznam s odkazy na položky roadmapy",
-      "stav": "blokovano",
+      "stav": "hotovo",
       "id": "31",
       "vlna": "E",
       "slozitost": "?",
-      "typ": "ukol"
+      "typ": "ukol",
+      "verze": "v16.12.2"
     },
     {
       "stav": "blokovano",
@@ -6426,7 +6426,7 @@
     {
       "id": "622",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "stredni",
       "slozitost": "S",
@@ -6438,8 +6438,9 @@
         }
       ],
       "nazev": "Apps Script kopie zálohy na Disk na testu",
-      "cekaNa": "kolega: nasadit (bez něj nejsou otisky denní)",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
+      "verze": "v16.12.2",
+      "pozn": "uzavřeno jako nepotřebné 17. 12. 2026 (J. V.: test zálohovat nemusíme); denní kopie běží jen pro main"
     },
     {
       "id": "623",
@@ -6496,14 +6497,15 @@
     {
       "id": "626",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "typ": "ukol",
       "dulezitost": "nizka",
       "slozitost": "S",
       "zavisi": [],
       "nazev": "Pole DIČ v Pipedrive",
-      "cekaNa": "kolega: správce Pipedrive založí pole (oprava firmy DIČ zatím přeskakuje)",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA.",
+      "verze": "v16.12.2",
+      "pozn": "ověřeno čtením 17. 12. 2026: organizace v Pipedrive má vlastní pole „DIČ“ (varchar, zapisovatelné) — název i typ sedí s definicí v pd_mapa.mjs, server ho najde podle názvu. Zbytek: simulátor má DIČ dál v PD_DOSUD_NEZALOZENA (pd_mapa.mjs) — srovnat v nejbližší dávce drobností."
     },
     {
       "id": "627",
@@ -11561,7 +11563,7 @@
       "detail": "Kolize B257, B258, B259, B276–B281 (např. B257 audit = schválení slevy, meze = připomínky). Dál platí B257, B259, B262, B264, B267, B273, B277, B279 auditu (PoC znovu ZRANITELNÉ, viz zpráva).",
       "kde": "BEZPECNOST_MEZE.md; podklady/2026-11-20_BEZPECNOSTNI_AUDIT_v19.11.11.md",
       "otazka": "Návrh (podklady): tabulka B čísel auditu 20. 11. → význam v mezích; trvající nálezy převzít do roadmapy nebo přijmout jako meze (J. V.).",
-      "cekaNa": "koordinace: tabulka B čísel v podkladech; J. V. přijetí trvajících nálezů jako mezí",
+      "cekaNa": "dávka: oprava evidence B čísel v dávka „Opravit nálezy bezpečnostního auditu“ (pokyn J. V. 17. 12. 2026); J. V.: přijetí trvajících nálezů jako mezí",
       "kolo": 77
     },
     {
@@ -11578,7 +11580,7 @@
       "detail": "Zjištěno z nodejs.org/dist/index.json 16. 12. 2026; dopad jednotlivých CVE na funkce Netlify neposouzen. Novější blobs má podmíněný zápis potřebný pro plnou opravu B233. Platí i pro main.",
       "kde": "netlify.toml NODE_VERSION; package-lock.json",
       "otazka": "Návrh: samostatná dávka NODE_VERSION → 22.24.0 (nejnovější 22.x) s plným kolem a nasazením na test; přechod blobs posoudit zvlášť.",
-      "cekaNa": "J. V.: pokyn k dávce s novou verzí Node (mění nasazení)",
+      "cekaNa": "dávka: nová verze Node v dávka „Opravit nálezy bezpečnostního auditu“ (pokyn J. V. 17. 12. 2026); nasazení na main jen na pokyn J. V.",
       "kolo": 77
     },
     {
@@ -11640,7 +11642,7 @@
       "id": "913",
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11649,17 +11651,17 @@
       "proc": "Hlášení z provozu 16. 12. 2026 (snímek J. V.): po odhlášení nebo vypršení relace a přihlášení jiného účtu se otevřela poslední záložka a zakázka předchozího uživatele.",
       "detail": "Odhlášení a vypršení relace shodí jen účet, ceník a zobrazení podle role; otevřená zakázka, poslední záložka, kroky Zpět a záloha rozpracované práce zůstanou, F5 otevře zapamatovanou zakázku. Server role hlídá u každého požadavku, únik je jen v okně: data načtená vyšší rolí (např. kalkulace TEST, přehled schvalování), neuložená práce, Ctrl+Z. Oprava: jiný účet = Kalkulace OCK s prázdnou zakázkou, bez kroků Zpět, cizí záloha smazána, přehledy znovu; odhlášení čistí okno hned, vlastní záloha zůstane; tentýž účet po vypršení pokračuje.",
       "kde": "v16.12.7 v integraci a test (větev claude/project-thread-rk3qeo); src/ui/online_ui.js, src/ui/historie.js, src/uloziste.js; testy overit_913_jiny_ucet.mjs (22), src/test_913_jiny_ucet_ui.js (25), mutace [#913]",
-      "cekaNa": "J. V.: ověřit na testu a pokyn do main",
       "kolo": 82,
       "alias": [
         "PRIH1"
-      ]
+      ],
+      "verze": "v16.12.7"
     },
     {
       "id": "914",
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "vysoka",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11668,17 +11670,17 @@
       "proc": "Hlášení z provozu 16. 12. 2026 (snímky J. V., ostrý web v16.12.2): schválená sleva 14 % u 2026-OVP-CN-0376 se ukázala jako schválená, po znovuotevření zase čekala a Úkoly ukazovaly dál 1. Ověřeno čtením: v databázi sleva čeká, zakázka uložena naposledy 5. 11.",
       "detail": "Zakázka otevřená z Úkolů / Schvalování je jen ke čtení (#404) a rozhodnutí jen změnilo okno; autosave i onlineUloz v režimu čtení nezapíšou nic. Oprava: rozhodnutí se ukládá hned; zámek čtení ho pustí, když je jedinou změnou (schvalovaniJedinaZmena, mimo zamčené varianty; právo a jméno hlídá server). Neuložené rozhodnutí se v okně vrátí s hláškou proč; po uložení se přepočtou Úkoly a přehled napříč zakázkami. Hláška „stejné číslo nabídky“ ze snímku 3 = okno bez uloženého záznamu po přihlášení (řeší #913).",
       "kde": "v16.12.8 v integraci a test (větev claude/project-thread-sm7pqf); src/schvalovani.js, src/ui/schvalovani_ui.js, src/ui/online_ui.js; testy overit_914_schvaleni.mjs (18), src/test_914_schvaleni_cteni.js (33), mutace [#914] 11",
-      "cekaNa": "J. V.: ověřit na testu a pokyn do main",
       "kolo": 82,
       "alias": [
         "SCHV1"
-      ]
+      ],
+      "verze": "v16.12.8"
     },
     {
       "id": "915",
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "XS",
       "dopadCena": "ne",
@@ -11692,7 +11694,6 @@
       "nazev": "Po načtení existující zakázky přepnout na její kalkulaci (Kalkulace OCK / Kalkulace PROJ)",
       "proc": "J. V. 16. 12. 2026 (snímky): po „Načíst existující zakázku“ zůstala otevřená záložka, ze které volbu stiskl (např. Zákazníci), a to je matoucí. Na kartě ve vlákně zvolil „Načíst + Pokračovat mimo zakázku“. Chování rozhraní, ne cena ani dokument.",
       "detail": "Pravidlo zakazkaTabPoOtevreni (zakazka.js) podle vedoucí strany (zámek strany P6): PROJ u řady OVP / jenProj, jinak Kalkulace OCK (i OCK s vynulovanou PROJ a zakázka bez čísla; shoda se sloupcem Druh). Otevření z okna Zakázky online (onlineOtevri, jen když je okno vidět), ze složky a ze souboru přepne vždy; Pokračovat v rozpracované zakázce jen ze záložek mimo zakázku (Zákazníci, Přehled, Ceník, Schvalování). Beze změny: řádek v Přehledu cenových nabídek, znovunačtení po Pipedrive/SoD, schvalování, kolize „Načíst znovu ze serveru“, návrat k poslední zakázce po F5 / přihlášení (#913).",
-      "cekaNa": "J. V.: ověřit na testu a pokyn do main",
       "alias": [
         "ZL3"
       ],
@@ -11702,7 +11703,25 @@
       "pozn": "Kolo dávky 16. 12. 2026 na f0864c0e: sady 648/0 (prohlížeč 112/0), mutace změněných jádro 108/108 a server 193/193, statické 16/16, porovnání SHODA 403/403 — ZELENÁ ČÁST. Harness overit_915_prepnuti_kalkulace.mjs (6875f84b) 13/0, nad dist před úpravou 8/5. Sloučeno do integrace a test 16. 12. 2026 (karta J. V.) jako v16.12.9.",
       "verze": "v16.12.9"
     },
-    {"id": "916", "typ": "nalez", "vlna": "G", "stav": "hotovo", "dulezitost": "vysoka", "slozitost": "M", "dopadCena": "ne", "zavisi": [], "nazev": "SOD1 — smlouva PROJ nepřevezme studii proveditelnosti, projednání s OPP, kolaudaci ani geodet (platby 3 a 4 bez opory v rozsahu)", "proc": "E-maily D. Sikory 9.–10. 12. 2026 ke smlouvě PROJ zakázky 2026-OVP-CN-0285 (vygenerovaná SoD × jeho ruční draft × kontrolní tabulka).", "detail": "J. V. 16. 12.: rozsah díla v čl. II jen odkazem na cenovou nabídku (příloha č. 1), výčet činností z čl. II pryč. Zbývá: čl. III termíny — bloky CIN_STUDIE, CIN_PROJEDNANI (+ návrh CIN_KOLAUDACE, CIN_GEODET), termín DPZ {{SODP_DPZ_OD}}, SODP_CINNOSTI o 4 sekce, test shody sekcí nabídka × objednávka × smlouva. Návrh šablony v6 se sledovanými změnami v project-files k916/ (NAVRH2). J. V. 16. 12. 14:48 schválil návrh v6; čistá šablona k916/Sablona_SOD_PROJEKCE_v6.docx — nahrát až po kódové dávce (poradce + revize, jazykové verze přes preklad_sod.js). Kód v17.12.1 v test (karta J. V. 17. 12.); šablony PROJ v6 CZ/EN/DE/FR v k916/ — nahrát na test (J. V.).", "kde": "vlákno „Navrhnout řešení podnětů ke generování smlouvy“ (16. 12. 2026); Claude Doc Podněty D. Sikory ke generování smlouvy PROJ", "kolo": 82, "alias": ["SOD1"], "verze": "v17.12.1"},
+    {
+      "id": "916",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "vysoka",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "SOD1 — smlouva PROJ nepřevezme studii proveditelnosti, projednání s OPP, kolaudaci ani geodet (platby 3 a 4 bez opory v rozsahu)",
+      "proc": "E-maily D. Sikory 9.–10. 12. 2026 ke smlouvě PROJ zakázky 2026-OVP-CN-0285 (vygenerovaná SoD × jeho ruční draft × kontrolní tabulka).",
+      "detail": "J. V. 16. 12.: rozsah díla v čl. II jen odkazem na cenovou nabídku (příloha č. 1), výčet činností z čl. II pryč. Zbývá: čl. III termíny — bloky CIN_STUDIE, CIN_PROJEDNANI (+ návrh CIN_KOLAUDACE, CIN_GEODET), termín DPZ {{SODP_DPZ_OD}}, SODP_CINNOSTI o 4 sekce, test shody sekcí nabídka × objednávka × smlouva. Návrh šablony v6 se sledovanými změnami v project-files k916/ (NAVRH2). J. V. 16. 12. 14:48 schválil návrh v6; čistá šablona k916/Sablona_SOD_PROJEKCE_v6.docx — nahrát až po kódové dávce (poradce + revize, jazykové verze přes preklad_sod.js). Kód v17.12.1 v test (karta J. V. 17. 12.); šablony PROJ v6 CZ/EN/DE/FR v k916/ — nahrát na test (J. V.).",
+      "kde": "vlákno „Navrhnout řešení podnětů ke generování smlouvy“ (16. 12. 2026); Claude Doc Podněty D. Sikory ke generování smlouvy PROJ",
+      "kolo": 82,
+      "alias": [
+        "SOD1"
+      ],
+      "verze": "v17.12.1"
+    },
     {
       "id": "917",
       "typ": "nalez",
@@ -11742,14 +11761,78 @@
       ],
       "verze": "v16.12.2"
     },
-    {"id": "919", "typ": "ukol", "vlna": "G", "stav": "hotovo", "dulezitost": "stredni", "slozitost": "M", "dopadCena": "ne", "zavisi": [{"id": "916", "typ": "mekka", "proc": "stejná šablona SoD PROJ v6"}], "nazev": "SOD4 — trvale předepsané řádky smlouvy PROJ a pole krycího listu bez propisu (pokuta za součinnost, cena nezahrnuje, hlavní projektant, licence, pojištění …)", "proc": "E-maily D. Sikory 9.–10. 12. 2026 ke smlouvě PROJ zakázky 2026-OVP-CN-0285 (vygenerovaná SoD × jeho ruční draft × kontrolní tabulka).", "detail": "Pokuta za součinnost výchozí z Nastavení → Firma (Dan 500 Kč/den); Cena nezahrnuje → nový symbol; hlavní projektant s kontaktem z firmy; licence, pojištění, další varianta pro OPP, zápis v rejstříku, plátce DPH = právní text, rozhodne J. V. Rozhodnuto J. V. 16. 12. (ROZHODNUTI_LOG): pokuta 500 Kč napevno, správní poplatky bez částky, hlavní projektant = FIRMA_ZASTUPCE_TECHNICKY; převzaty II.2, II.5, III.a, III.h, IV.2, IV.4, VI.9, X.7. Kód v17.12.1 v test (karta J. V. 17. 12.); šablony PROJ v6 CZ/EN/DE/FR v k916/ — nahrát na test (J. V.).", "kde": "vlákno „Navrhnout řešení podnětů ke generování smlouvy“ (16. 12. 2026); Claude Doc Podněty D. Sikory ke generování smlouvy PROJ", "alias": ["SOD4"], "verze": "v17.12.1"},
-    {"id": "920", "typ": "ukol", "vlna": "G", "stav": "hotovo", "dulezitost": "stredni", "slozitost": "S", "dopadCena": "ne", "zavisi": [{"id": "916", "typ": "mekka", "proc": "stejná šablona SoD PROJ v6"}], "nazev": "SOD5 — úpravy textu šablony SoD PROJ podle draftu D. Sikory (vícepráce, fikce schválení, inflační doložka, splatnost, počet stran …)", "proc": "E-maily D. Sikory 9.–10. 12. 2026 ke smlouvě PROJ zakázky 2026-OVP-CN-0285 (vygenerovaná SoD × jeho ruční draft × kontrolní tabulka).", "detail": "II.2 dovětek, II.5 vícepráce, III.a + plná moc, III.h schválení do 5 prac. dnů, IV.2 inflace po 6 měsících, IV.4 cena nezahrnuje, VI.1 „této smlouvy“, VI.8 bez „pravomocného“, VI.9 kalendářních dnů, X.7 počet stran pryč. Právní text = J. V.; šablona pod novým jménem, jazykové verze přes preklad_sod.js. Rozhodnuto J. V. 16. 12. (ROZHODNUTI_LOG): pokuta 500 Kč napevno, správní poplatky bez částky, hlavní projektant = FIRMA_ZASTUPCE_TECHNICKY; převzaty II.2, II.5, III.a, III.h, IV.2, IV.4, VI.9, X.7. Kód v17.12.1 v test (karta J. V. 17. 12.); šablony PROJ v6 CZ/EN/DE/FR v k916/ — nahrát na test (J. V.).", "kde": "vlákno „Navrhnout řešení podnětů ke generování smlouvy“ (16. 12. 2026); Claude Doc Podněty D. Sikory ke generování smlouvy PROJ", "alias": ["SOD5"], "verze": "v17.12.1"},
-    {"id": "921", "typ": "nalez", "vlna": "G", "stav": "hotovo", "dulezitost": "nizka", "slozitost": "S", "dopadCena": "ne", "zavisi": [], "nazev": "SOD6 — drobné nesoulady krycí list × smlouva PROJ (telefon dvakrát u „k rukám“, záloha 70 % × platba 1 = 50 %)", "proc": "E-maily D. Sikory 9.–10. 12. 2026 ke smlouvě PROJ zakázky 2026-OVP-CN-0285 (vygenerovaná SoD × jeho ruční draft × kontrolní tabulka).", "detail": "OBJEDNATEL_KONTAKT_OSOBA bere volné pole Kontakt z hlavičky (jméno i telefon) a pod ním je telefon znovu; krycí list ukazuje starý text zálohy 70 %, smlouva dopočet z plánu 50 % — ověřit a sjednotit. Záloha: oprava na větvi claude/rychla-921 (popis „(upraveno: po podpisu N % ceny)“), na pokyn J. V. „oprav také“. Sloučeno do test kartou J. V. 16. 12. 15:42 (v16.12.11); OBJEDNATEL_KONTAKT_OSOBA zdvojení telefonu zůstává k posouzení v #916.", "kde": "vlákno „Navrhnout řešení podnětů ke generování smlouvy“ (16. 12. 2026); Claude Doc Podněty D. Sikory ke generování smlouvy PROJ", "kolo": 82, "alias": ["SOD6"], "verze": "v16.12.11"},
+    {
+      "id": "919",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "zavisi": [
+        {
+          "id": "916",
+          "typ": "mekka",
+          "proc": "stejná šablona SoD PROJ v6"
+        }
+      ],
+      "nazev": "SOD4 — trvale předepsané řádky smlouvy PROJ a pole krycího listu bez propisu (pokuta za součinnost, cena nezahrnuje, hlavní projektant, licence, pojištění …)",
+      "proc": "E-maily D. Sikory 9.–10. 12. 2026 ke smlouvě PROJ zakázky 2026-OVP-CN-0285 (vygenerovaná SoD × jeho ruční draft × kontrolní tabulka).",
+      "detail": "Pokuta za součinnost výchozí z Nastavení → Firma (Dan 500 Kč/den); Cena nezahrnuje → nový symbol; hlavní projektant s kontaktem z firmy; licence, pojištění, další varianta pro OPP, zápis v rejstříku, plátce DPH = právní text, rozhodne J. V. Rozhodnuto J. V. 16. 12. (ROZHODNUTI_LOG): pokuta 500 Kč napevno, správní poplatky bez částky, hlavní projektant = FIRMA_ZASTUPCE_TECHNICKY; převzaty II.2, II.5, III.a, III.h, IV.2, IV.4, VI.9, X.7. Kód v17.12.1 v test (karta J. V. 17. 12.); šablony PROJ v6 CZ/EN/DE/FR v k916/ — nahrát na test (J. V.).",
+      "kde": "vlákno „Navrhnout řešení podnětů ke generování smlouvy“ (16. 12. 2026); Claude Doc Podněty D. Sikory ke generování smlouvy PROJ",
+      "alias": [
+        "SOD4"
+      ],
+      "verze": "v17.12.1"
+    },
+    {
+      "id": "920",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [
+        {
+          "id": "916",
+          "typ": "mekka",
+          "proc": "stejná šablona SoD PROJ v6"
+        }
+      ],
+      "nazev": "SOD5 — úpravy textu šablony SoD PROJ podle draftu D. Sikory (vícepráce, fikce schválení, inflační doložka, splatnost, počet stran …)",
+      "proc": "E-maily D. Sikory 9.–10. 12. 2026 ke smlouvě PROJ zakázky 2026-OVP-CN-0285 (vygenerovaná SoD × jeho ruční draft × kontrolní tabulka).",
+      "detail": "II.2 dovětek, II.5 vícepráce, III.a + plná moc, III.h schválení do 5 prac. dnů, IV.2 inflace po 6 měsících, IV.4 cena nezahrnuje, VI.1 „této smlouvy“, VI.8 bez „pravomocného“, VI.9 kalendářních dnů, X.7 počet stran pryč. Právní text = J. V.; šablona pod novým jménem, jazykové verze přes preklad_sod.js. Rozhodnuto J. V. 16. 12. (ROZHODNUTI_LOG): pokuta 500 Kč napevno, správní poplatky bez částky, hlavní projektant = FIRMA_ZASTUPCE_TECHNICKY; převzaty II.2, II.5, III.a, III.h, IV.2, IV.4, VI.9, X.7. Kód v17.12.1 v test (karta J. V. 17. 12.); šablony PROJ v6 CZ/EN/DE/FR v k916/ — nahrát na test (J. V.).",
+      "kde": "vlákno „Navrhnout řešení podnětů ke generování smlouvy“ (16. 12. 2026); Claude Doc Podněty D. Sikory ke generování smlouvy PROJ",
+      "alias": [
+        "SOD5"
+      ],
+      "verze": "v17.12.1"
+    },
+    {
+      "id": "921",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "SOD6 — drobné nesoulady krycí list × smlouva PROJ (telefon dvakrát u „k rukám“, záloha 70 % × platba 1 = 50 %)",
+      "proc": "E-maily D. Sikory 9.–10. 12. 2026 ke smlouvě PROJ zakázky 2026-OVP-CN-0285 (vygenerovaná SoD × jeho ruční draft × kontrolní tabulka).",
+      "detail": "OBJEDNATEL_KONTAKT_OSOBA bere volné pole Kontakt z hlavičky (jméno i telefon) a pod ním je telefon znovu; krycí list ukazuje starý text zálohy 70 %, smlouva dopočet z plánu 50 % — ověřit a sjednotit. Záloha: oprava na větvi claude/rychla-921 (popis „(upraveno: po podpisu N % ceny)“), na pokyn J. V. „oprav také“. Sloučeno do test kartou J. V. 16. 12. 15:42 (v16.12.11); OBJEDNATEL_KONTAKT_OSOBA zdvojení telefonu zůstává k posouzení v #916.",
+      "kde": "vlákno „Navrhnout řešení podnětů ke generování smlouvy“ (16. 12. 2026); Claude Doc Podněty D. Sikory ke generování smlouvy PROJ",
+      "kolo": 82,
+      "alias": [
+        "SOD6"
+      ],
+      "verze": "v16.12.11"
+    },
     {
       "id": "922",
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11767,12 +11850,12 @@
       ],
       "nazev": "AN1 — Analytika: čas nad kalkulacemi (#25) po vybraném uživateli; vada: tabulka Vývoj po měsících (#27) nefiltruje podle uživatele",
       "proc": "Podnět J. V. 16. 12. 2026 (vlákno „Ukázat čas nad kalkulacemi u vybraného uživatele“).",
-      "cekaNa": "J. V.: pokyn ke sloučení do main (v16.12.10 v integraci a test)",
       "alias": [
         "AN1"
       ],
       "kde": "src/analytika.js (analytikaCasPricti, analytikaCasyUzivatele, analytikaCasUcty, analytikaMesiceUzivatele), netlify/functions/analytika.mjs, src/ui/analytika_ui.js, src/test_analytika.js, netlify/test_funkce.mjs",
-      "detail": "1) VADA (ověřeno v kódu): tabulka „Vývoj po měsících“ brala vždy souhrn pocty za všechny (analytikaSrovnani bez filtru), proto u každého uživatele stejná čísla a rozpor s přehledem nahoře. Oprava: analytikaMesiceUzivatele(poMesicich, kdo) z rozpadu poUzivateli v každém měsíci. 2) ÚKOL: anonymitu času zvolil návrh #25 (17. 8. 2026, čas k zakázce, ne k účtu); GDPR text k analytice J. V. 22. 8. odložil (#160). J. V. 16. 12. 2026 kartou zvolil „Po uživatelích od teď, bez textu“: cas/<číslo> nese navíc poUzivateli {e-mail: {ock, proj}}, e-mail bere server z relace (rozpad od klienta se zahodí), strop 100 účtů na zakázku, vidí jen administrátor; čas před nasazením rozpad nemá (zůstane jen v součtu zakázky). Filtr uživatele řídí i tabulku času a seznam účtů; texty karty Analytika upraveny (heat mapa zůstává anonymní). Testy: test_analytika +14 (#922 A–N), test_funkce +3; pojistka — bez opravy 14 + 1 FAIL."
+      "detail": "1) VADA (ověřeno v kódu): tabulka „Vývoj po měsících“ brala vždy souhrn pocty za všechny (analytikaSrovnani bez filtru), proto u každého uživatele stejná čísla a rozpor s přehledem nahoře. Oprava: analytikaMesiceUzivatele(poMesicich, kdo) z rozpadu poUzivateli v každém měsíci. 2) ÚKOL: anonymitu času zvolil návrh #25 (17. 8. 2026, čas k zakázce, ne k účtu); GDPR text k analytice J. V. 22. 8. odložil (#160). J. V. 16. 12. 2026 kartou zvolil „Po uživatelích od teď, bez textu“: cas/<číslo> nese navíc poUzivateli {e-mail: {ock, proj}}, e-mail bere server z relace (rozpad od klienta se zahodí), strop 100 účtů na zakázku, vidí jen administrátor; čas před nasazením rozpad nemá (zůstane jen v součtu zakázky). Filtr uživatele řídí i tabulku času a seznam účtů; texty karty Analytika upraveny (heat mapa zůstává anonymní). Testy: test_analytika +14 (#922 A–N), test_funkce +3; pojistka — bez opravy 14 + 1 FAIL.",
+      "verze": "v16.12.10"
     },
     {
       "id": "923",
@@ -11793,10 +11876,131 @@
       "proc": "Podnět J. V. 16. 12. 2026 (vlákno „Přeskládat nastavení do přehlednějšího rozvržení“): návrh logických úprav rozvržení Nastavení, nejdřív HTML prototyp; doplněno: zvážit, co má vidět vedoucí obchodu, a dát mu přístup do Controllingu.",
       "detail": "Návrh: skupiny Lidé a práva / Firma a dokumenty / Ceny a pravidla / Napojení a data / Provoz + úvodní Přehled; Smlouvy / Šablony rozdělit na Šablony dokumentů a Podmínky a texty nabídky; Databázi rozdělit (Databáze a zálohy, Export a import, Údržba dat); historické texty a „návrhy“ vypustit, vysvětlivky pod ikonu i; jednotná stavová lišta. Vedoucí: nově Controlling (dnes natvrdo Administrátor v ctrlUiSmi i /api/controlling a controlling_export — změna serveru = bezpečnostní mez, rozhoduje J. V.), firemní údaje ke čtení, Moje obrazovka. Kód se nemění do odsouhlasení kartou.",
       "kde": "prototyp: artefakt „Návrh rozvržení Nastavení“ (https://claude.ai/artifact/1AVHJnzryu1F1kS2ttfMmz), zdroj /mnt/project-files/k923/index.html; dnešní kód src/ui/nastaveni_ui.js (NAST_PANELY), src/zobrazeni.js",
-      "cekaNa": "J. V.: ověřit na testu (v17.12.5 vč. opravy #933 — vedoucí vidí ozubené kolo; v17.12.2 — krok 1 Controlling pro vedoucího i krok 2 nové rozvržení jsou v test od 17. 12., karty J. V.), pak sloučení do main; možný krok 3: jména stránek v hláškách a příručkách, jednotný stavový řádek, Náhled u řádku uživatele",
+      "cekaNa": "J. V.: krok 3 (jména stránek v hláškách a příručkách, jednotný stavový řádek, Náhled u řádku uživatele) na pokyn; kroky 1+2 v main v17.12.2 (17. 12.), vada práv vedoucího řeší #933",
       "alias": [
         "UIX4"
       ]
+    },
+    {
+      "id": "924",
+      "alias": [
+        "SA5"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "hotovo",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "SA5 — bezpečnostní a funkční test testu v17.12.2 (5e150d6) proti main v16.12.2: regrese #907–#911, PoC, čtení změn serveru, funkční cesta na testengscalc",
+      "proc": "Pokyn J. V. 17. 12. 2026 (vlákno „#924 SA5“): rozběhnout bezpečnostní a funkční test aplikace a udělat z něj přehledný vizuální výstup. Navazuje na #905 SA3.",
+      "detail": "Výsledek: 0 kritických, 0 vysokých; nové #925 (nízká) a #926 (informativní). #907 a #908 opravené (PoC A1 ODOLNÉ, na testu GET bez pdDealNazev). #909, #910, #911 trvají. Funkční cesta na testu: 6 kalkulací TEST-…-SA5- (OCK/PROJ, CZ/EN) uložení → CN → SoD → zámek vše OK, po sobě smazány (rejstřík 0, GET 404). Sondy: anonym 15/15 × 401, obchodník 403 na správcovské cesty a cizí mazání, export Controllingu z cizího původu 403. Actions „Testy“, mutace a porovnání sestavení dělá kolo 83.",
+      "kde": "podklady/kola/STAV_TEST_SA5_2026-12-17.md, podklady/audit_2026-12-17/",
+      "verze": "v17.12.2",
+      "kolo": 83
+    },
+    {
+      "id": "925",
+      "alias": [
+        "K83-N1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [
+        {
+          "id": "923",
+          "typ": "tvrda",
+          "proc": "vedoucí má Controlling od #923"
+        }
+      ],
+      "nazev": "Hromadný export Controllingu nefiltruje kalkulace TEST — od #923 je vedoucí na ostrém webu dostane, ačkoli mu je rejstřík skrývá (#868)",
+      "proc": "Bezpečnostní audit #924 SA5 (17. 12. 2026). PoC podklady/audit_2026-12-17/poc_B1_export_test_vedouci.mjs = ZRANITELNÉ.",
+      "detail": "netlify/functions/controlling_export.mjs bere kandidáty z rejstříku a seznamu z/ bez cdTestViditelne / cdRejstrikTest / cdZakazkaTest. Dřív to nevadilo (export jen administrátor, ten TEST vidí). Dopad malý: TEST kalkulace jsou smyšlené, výchozí filtr pd=won je většinou vyřadí; jde o porušení pravidla #868 a míchání TEST do controllingu. Návrh opravy (dávka, kód): v exportu vynechat TEST kalkulace, když !cdTestViditelne(relace.role, testWeb); test v netlify/test_controlling.mjs s pojistkou + mutace.",
+      "kde": "netlify/functions/controlling_export.mjs (zpracuj / ctrlHromadnyKandidati)",
+      "hotovoKdyz": "PoC B1 ODOLNÉ, test_controlling má případ vedoucí × TEST na ostrém webu",
+      "cekaNa": "dávka: oprava v dávka „Opravit nálezy bezpečnostního auditu“ (pokyn J. V. 17. 12. 2026)",
+      "kolo": 83
+    },
+    {
+      "id": "926",
+      "alias": [
+        "K83-I1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [],
+      "nazev": "Informativní nálezy auditu v17.12.2: zastaralá hlavička controlling_export (JEN ADMINISTRÁTOR), časy analytiky po účtech bez retence, chybí hlavičky COOP/CORP (B277 trvá)",
+      "proc": "Bezpečnostní audit #924 SA5 (17. 12. 2026).",
+      "detail": "1) Úvodní komentář netlify/functions/controlling_export.mjs dál říká „JEN ADMINISTRÁTOR (J7)“, kód i BEZPECNOST_MEZE už pustí vedoucího (#923) — opravit text. 2) #922: cas/<číslo> v úložišti analytika nese od 16. 12. e-maily účtů (poUzivateli); retence 24 měsíců maže jen den/, cas/ zůstává napořád — rozhodnout retenci (J. V.). 3) testengscalc vrací CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, ale ne Cross-Origin-Opener-Policy / Cross-Origin-Resource-Policy (B277 z 20. 11. trvá). 4) Brzdu přihlášení na okraji Netlify (#172) z cloudu ověřit nejde (proxy střídá adresy) — 24 pokusů různými e-maily 429 nevyvolalo; ověřeno dřív z Actions.",
+      "kde": "netlify/functions/controlling_export.mjs, netlify/functions/analytika.mjs, netlify.toml",
+      "cekaNa": "dávka: oprava v dávka „Opravit nálezy bezpečnostního auditu“ (pokyn J. V. 17. 12. 2026); J. V.: retence časů po účtech",
+      "kolo": 83
+    },
+    {
+      "id": "927",
+      "alias": [
+        "K83-I2"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [
+        {
+          "id": "902",
+          "typ": "mekka",
+          "proc": "pole Popis záměru OCK od #902"
+        }
+      ],
+      "nazev": "Online náhled podkladů ořízne mezery na konci řádků ručně psaného Popisu záměru (od #902) — v prohlížeči neviditelné, Word beze změny",
+      "proc": "Kolo 83 před main (17. 12. 2026): přepočet 83 ostrých zakázek jen čtením, 3 varianty OCK se liší jen v bloku popis online náhledu.",
+      "detail": "Rozdíl main × test je jen ve znacích mezery před zalomením řádku; cena, Word CZ/EN/DE/FR i tisk shodné. Nic neopravovat, pokud J. V. nechce; zapsáno, aby porovnání příště rozdíl čekalo.",
+      "kde": "podklady/kola/STAV_KOLO83.md",
+      "cekaNa": "J. V.: jen na vědomí (doporučení: neřešit)",
+      "kolo": 83
+    },
+    {
+      "id": "932",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "hotovo",
+      "verze": "v17.12.3",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [
+        "916"
+      ],
+      "nazev": "SOD7 — kontrola šablony při nahrání varuje „chybí symboly“ i u symbolů záměrně vyřazených (PROJ v6: SODP_POKUTA_DENNI, SODP_SPRAVNI_POPLATKY)",
+      "proc": "J. V. 17. 12. 2026 při nahrání SoD PROJ v6 na main: hláška je neškodná, ale nechce ji příště vidět — systém má vědět, že symbol se ze šablony už nepoužívá.",
+      "detail": "SABLONA_SYMBOLY_VYRAZENE v src/sablony_online.js (sodProj i sodProj_xx), sablonaSymbolyRozdil(stare, nove, typ) je vynechá z ubylo a vrátí ve vyrazeno s důvodem; průvodce je ukáže jen jako informaci. Test src/test_sablony_online.js (#932, pojistka). Pole krycího listu sodpPokutaDenni/sodpSpravniPoplatky zůstávají (u šablony v5 se dál dosazují). Sloučeno do test kartou J. V. 17. 12. (v17.12.3).",
+      "kolo": 83
+    },
+    {
+      "id": "934",
+      "alias": [
+        "NAV1"
+      ],
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "NAV1 — dvoustránkový návod pro obchodníky k funkci Připomínka k aplikaci (PDF + DOCX)",
+      "proc": "Zadání J. V. 17. 12. 2026: jednoduchý návod, jak pracovat s panelem Připomínka (typ, popis, označení místa, přílohy, odeslání, Moje připomínky).",
+      "detail": "Hotovo k revizi: PDF a DOCX v projektových souborech navody/ (Navod_Pripominka_k_aplikaci_v17.12.2), zdroj a postup přestavění podklady/navody/ (snímky z paměťového serveru, text bez #čísel a historie). Bez změny kódu. Čeká na připomínky J. V.",
+      "cekaNa": "J. V.: připomínky k návodu, případně přání vydat ho obchodníkům"
     },
     {
       "id": "929",
@@ -11817,7 +12021,38 @@
         "UIX5"
       ]
     },
-  {"id": "932", "typ": "nalez", "vlna": "G", "stav": "hotovo", "verze": "v17.12.3", "dulezitost": "nizka", "slozitost": "S", "dopadCena": "ne", "zavisi": ["916"], "nazev": "SOD7 — kontrola šablony při nahrání varuje „chybí symboly“ i u symbolů záměrně vyřazených (PROJ v6: SODP_POKUTA_DENNI, SODP_SPRAVNI_POPLATKY)", "proc": "J. V. 17. 12. 2026 při nahrání SoD PROJ v6 na main: hláška je neškodná, ale nechce ji příště vidět — systém má vědět, že symbol se ze šablony už nepoužívá.", "detail": "SABLONA_SYMBOLY_VYRAZENE v src/sablony_online.js (sodProj i sodProj_xx), sablonaSymbolyRozdil(stare, nove, typ) je vynechá z ubylo a vrátí ve vyrazeno s důvodem; průvodce je ukáže jen jako informaci. Test src/test_sablony_online.js (#932, pojistka). Pole krycího listu sodpPokutaDenni/sodpSpravniPoplatky zůstávají (u šablony v5 se dál dosazují). Sloučeno do test kartou J. V. 17. 12. (v17.12.3).", "kolo": 83}
+    {
+      "id": "931",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "vysoka",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "zavisi": [
+        "914"
+      ],
+      "nazev": "SCHV2 — po uloženém schválení slevy se další rozhodnutí v témže okně neuloží („liší se od uložené i jinak“)",
+      "proc": "Hlášení J. V. 17. 12. 2026 (snímek, ostrý web v17.12.2, 2026-OVP-CN-0376): po schválení hláška „Rozhodnutí o slevě se NEULOŽILO … liší se od uložené i jinak než rozhodnutím“. Čtením ověřeno: schválení z 10:30 v databázi JE; zastavilo se až další rozhodnutí.",
+      "detail": "Po uložení okno převezme ze serveru razítka rozhodnutí (schvalilEmail, čas, role) a protokol změn je po 2 s zapíše jako nové řádky (ZAK.protokol). Okno se pak od uložené verze liší i protokolem a schvalovaniJedinaZmena (#914) další rozhodnutí odmítne. Reprodukováno lokálně nad daty 0376 (kopie, jen čtením). Oprava: řádky protokolu připojené na konec, jen pro pole rozhodnutí slevy (Sleva OCK / Sleva PROJ) v nezamčené variantě, se nepočítají; jiné pole, zamčená varianta, přepsaný protokol dál zastaví.",
+      "kde": "v17.12.7 v testu (větev claude/project-thread-sm7pqf); src/schvalovani.js; testy src/test_914_schvaleni_cteni.js A17–A24 (na main 2 FAIL), overit_914_schvaleni.mjs krok 2b (na main FAIL), 4 mutace [#931]; kolo dávky ZELENÁ ČÁST (sady 657/0, prohlížeč 116/0, mutace server 39/39, statické 16/16), porovnání SHODA 403/403",
+      "cekaNa": "J. V.: ověřit na testu a pokyn do main (před main plné kolo s celými mutacemi v Actions)",
+      "kolo": 82,
+      "alias": [
+        "SCHV2"
+      ]
+    },
+    {
+      "id": "933",
+      "typ": "nalez",
+      "kolo": "83",
+      "vlna": "G",
+      "stav": "hotovo",
+      "verze": "v17.12.5",
+      "dulezitost": "stredni",
+      "nazev": "Vedoucí na v17.12.2 nevidí ozubené kolo Nastavení, a tedy ani Controlling povolený v #923",
+      "detail": "Hlášení J. V. 17. 12. z testu v17.12.2. Příčina: ozubené kolo Nastavení řídilo jen právo nastaveni.otevrit, které má vedoucí ve výchozím stavu vypnuté. Oprava ve vlákně #923 (větev claude/project-thread-y2yrbn), v testu v17.12.5 (5eb88bd4) kartou J. V. 17. 12."
+    }
   ],
   "meta": {
     "planVikendHistorie": {

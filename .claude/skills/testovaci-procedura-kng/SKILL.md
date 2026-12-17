@@ -2,7 +2,7 @@
 name: testovaci-procedura-kng
 description: Testovací procedura aplikace Kalkulator Next Gen (ENGINEERS CZ, testengscalc / engscalc) — stupně kol (automat po dávce, cílená sada, plné kolo), porovnání sestavení, kolo main-před × main-po, zkoušky v testovacím rozhraní, STAV kola v podklady/kola a bezpečnostní audit kódu. Použij, když se má spustit „testovací kolo", „kolo NN", „cílená sada", „plné kolo", „bezpečnostní audit", „zkouška na testu", nebo zapsat STAV kola či testovací protokol. Komunikace vždy česky.
 ---
-# Testovací procedura — Kalkulator Next Gen (stav 19. 11. 2026)
+# Testovací procedura — Kalkulator Next Gen (stav 16. 12. 2026)
 
 Cíl: ověřit, že dávka nebo verze dělá, co má, a nic jiného — ceny, dokumenty,
 práva a data. Pravidla v `CLAUDE.md` (oddíl Testy) mají přednost; tenhle skill
@@ -54,8 +54,9 @@ Zdraví webu: `curl https://testengscalc.netlify.app/api/zdravi` (verze).
 | Stupeň | Kdy | Co |
 |---|---|---|
 | **1 automat** | po každé dávce (dělá dávka i koordinace při slučování) | `ADMIN_EMAIL=spravce@priklad.cz bash nastroje/testovaci_kolo.sh --bez-mutaci --proti origin/<integrace nebo test>` — sestavení, sady, statické kontroly (hodiny +400 dní kolo dávky vynechává — J. V. 7. 12.), porovnání sestavení nad pevnou sadou. Výsledek „VŠE ZELENÉ" a „SHODA" (nebo jen očekávané rozdíly). |
+| **1z zkrácené kolo** (J. V. 16. 12. 2026) | místo stupně 1 u UIX a drobných oprav (ne cena, ne bezpečnostní meze) | ~15 min, bez mutací: cílené sady změněné oblasti (`node src/test_<oblast>.js`, `node netlify/test_<oblast>.mjs`), harnessy v prohlížeči nad `dist/` (`overit_*.mjs` oblasti) a `bash nastroje/testovaci_kolo.sh --jen build,staticke,porovnani --proti origin/test`. Výsledek „ZELENÁ ČÁST" a „SHODA". Plné kolo s mutacemi pak jednou nad celým testem před main (stupeň 3). Kódová dávka jde po kartě J. V. rovnou do `test`. |
 | **2 cílená sada** | po sloučení do testu, na změněnou oblast | testovací sezení ověří funkci přímo na testu (prohlížeč, Playwright, API), podle zadání koordinace; mutace dané dávky (`[ZNAČKA]`). |
-| **3 plné kolo** | jen před main a po nasazení do main | celé kolo včetně mutací po částech, kolo main-před × main-po, ruční kontrola dokumentů J. V.; **hodiny +400 dní výslovně**: Actions „Testy“ ručně na větvi `test` (na `test` běží job hodiny sám), nebo celé kolo `testovaci_kolo.sh` bez `--bez-mutaci` / s `--hodiny` — automaticky před main nikde neběží (revize ZT N1); výsledek do STAV kola |
+| **3 plné kolo** | jen před main a po nasazení do main | celé kolo včetně mutací po částech nad celým testem (pokrývá i dávky se zkráceným kolem), Actions „Testy“ na `test`, porovnání main × test, kolo main-před × main-po, ruční kontrola dokumentů J. V.; **hodiny +400 dní výslovně**: Actions „Testy“ ručně na větvi `test` (na `test` běží job hodiny sám), nebo celé kolo `testovaci_kolo.sh` bez `--bez-mutaci` / s `--hodiny` — automaticky před main nikde neběží (revize ZT N1); výsledek do STAV kola |
 
 Mutace po částech: `KNG_MUTACE_CAST=K/N bash nastroje/testovaci_kolo.sh --jen mutace-server`
 (jádro N = 4, server N = 12–16; každá část < 2 h; přerušené navázat `--od`).

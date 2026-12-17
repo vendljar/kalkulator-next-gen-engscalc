@@ -8,9 +8,9 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 
 | větev | commit | verze | poznámka |
 |---|---|---|---|
-| `main` | e6ac10c | v16.12.2 | ostrý web; 16. 12. 11:44 fast-forward z v9.12.12 na pokyn J. V. (karta), engscalc hlásí 16.12.2; přidává #885, #899, #901; kolo před main `podklady/kola/STAV_KOLO81.md`: Actions Testy #246 zelené (vč. hodin a mutací), pevná sada SHODA 1103/1103, webhook PD shoda, 85 ostrých zakázek (113 variant) shoda; NOVINKY.md 9.12.12 → 16.12.2; release v16.12.2 čeká (auto mode zablokoval vytvoření z vlákna); PIPEDRIVE_ZAPIS vypnutý |
-| `test` | (merge) | v17.12.5 | integrace se dorovná; proti main navíc v16.12.3 PZ1 #902, v16.12.4 #883 + #884, v16.12.5 #172 brzda přihlášení, v16.12.6 SA4 #907 + #908, v16.12.7 PRIH1 #913, v16.12.8 SCHV1 #914 , v16.12.9 ZL3 #915 v16.12.10 AN1 #922, v16.12.11 SOD6 #921 (16. 12., karty J. V.) v17.12.1 SOD1 #916 a v17.12.2 UIX4 #923, v17.12.3 SOD7 #932, v17.12.4 UIX5 #929 a v17.12.5 #933 kolo Nastavení pro vedoucího (17. 12., karty J. V.); vše do v16.12.2 je v main |
-| `claude/integrace-16-10` | (HEAD) | v16.12.10 | = test + podklady; `main` je předkem (16. 12. sloučen main e6ac10c) |
+| `main` | 5e150d6 | v17.12.2 | ostrý web; 17. 12. 9:23 fast-forward z v16.12.2 na test na pokyn J. V. (karta), engscalc hlásí 17.12.2; přidává #902, #883/#884, #172, #907/#908, #913, #914, #915, #922, #921, #916 (+#919, #920), #923 kroky 1–2; kolo před main `podklady/kola/STAV_KOLO83.md` (Actions #248 zelené, SHODA 1103/1103, webhook shoda, 83 ostrých zakázek bez rozdílu ceny); NOVINKY.md 16.12.2 → 17.12.2; release v17.12.2 odkazem J. V.; čeká nahrání šablon SoD PROJ v6 (CZ/EN/DE/FR) a realizace v7 EN/DE/FR; PIPEDRIVE_ZAPIS vypnutý |
+| `test` | (merge) | v17.12.7 | main + v17.12.3 #932 SOD7 (kontrola šablony nevaruje u záměrně vyřazených symbolů PROJ) + v17.12.4 #929 UIX5 (křížek k zavření informačních lišt) + v17.12.5 #933 (vedoucí vidí ozubené kolo Nastavení a Controlling); karty J. V. 17. 12. | + v17.12.7 #931 SCHV2 (další rozhodnutí o slevě v témže okně se uloží; karta J. V. 17. 12.; v17.12.6 drží #928 SA6)
+| `claude/integrace-16-10` | (HEAD) | v17.12.7 | = test + podklady (dorovnáno 17. 12. merge test → integrace po #933); `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.
@@ -68,6 +68,7 @@ Otázky průběžně v dialogu, každá s doporučenou variantou (J. V. 18. 11.)
 
 ## Trvalé pokyny mimo CLAUDE.md
 
+- **Od 16. 12. 2026 (J. V.):** kódová dávka po kartě J. V. rovnou do `test` (integrace jen podklady a velké změny, test se do ní dorovnává); UIX a drobné opravy jen zkrácené kolo (~15 min, bez mutací), plné kolo s mutacemi jednou nad testem před main. Pravidla v `CLAUDE.md` (Větve, Testy).
 - Kokpit (J. V. 2. 12.): testovací a poradenská sezení NEzobrazovat; jedna položka „Co se právě testuje“ (co běží, fronta, zbývající čas). Pole „Zbývá“ = vždy délka (≈ 1 h 20 min) + konec, ne čas ani pomlčka (kp.py hlídá).
 
 - **Pipedrive (J. V. 23. 10., 3. a 4. 11.):** Make se pro proces kalkulátor ↔ Pipedrive nepoužívá a v ničem, co jde
