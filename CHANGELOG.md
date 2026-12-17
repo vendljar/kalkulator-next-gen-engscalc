@@ -8,6 +8,13 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v17.12.3 — #933 — vedoucí vidí ozubené kolo Nastavení (cesta ke Controllingu), větev claude/project-thread-y2yrbn
+
+Hlášení J. V. 17. 12. z v17.12.2: vedoucí neměl ozubené kolo, a tedy ani Controlling povolený v #923. Kolo řídilo jen
+právo matice „Ozubené kolo – vstup do Nastavení“ (výchozí: vedoucí ne). Sloučení do test kartou J. V. 17. 12. Cena
+ani dokumenty se nemění. Zkrácené kolo: cílené sady, prohlížeč u Nastavení (5 sad, 0 selhalo), statické, SHODA 403/403.
+- **Opraveno**: kolo vidí i ten, komu patří Controlling (vedoucí); ostatní stránky Nastavení dál řídí matice.
+- Testy: `src/test_923_controlling_vedouci_ui.js` oddíl 3b (+7; nad v17.12.2 padá, po opravě 35/35).
 ## v17.12.2 — #923 UIX4 — Nastavení: nové rozvržení (levý panel se skupinami), Controlling i pro vedoucího, větev claude/project-thread-y2yrbn
 
 Podnět J. V. 16. 12. (přehlednější Nastavení, přístup vedoucího obchodu do Controllingu); prototyp a rozhodnutí
