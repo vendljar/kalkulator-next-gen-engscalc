@@ -304,6 +304,8 @@ test('B8: serverová atribuce také nepřičítá záporné', pu.poUzivateli['a@
     x = analytikaCasPricti(x, 5, 0, 'b@priklad.cz', '2027-06-01');
     test('#926 O: čas účtu nese den posledního přičtení', r && x.poUzivateli['a@priklad.cz'].den === '2027-01-05'
       && x.poUzivateli['b@priklad.cz'].den === '2027-06-01', x);
+    const x2 = analytikaCasPricti(x, 1, 0, 'a@priklad.cz', '2027-09-01');
+    test('#926 O2: další přičtení posune den účtu', r && x2.poUzivateli['a@priklad.cz'].den === '2027-09-01' && x2.poUzivateli['a@priklad.cz'].ock === 11, x2);
     const y = analytikaCasPricti(x, 0, 0, '', '2028-01-06');
     test('#926 P: po 12 měsících rozpad účtu pryč, součet zůstane', r && y.ock === 15 && !y.poUzivateli['a@priklad.cz']
       && y.poUzivateli['b@priklad.cz'].ock === 5, y);

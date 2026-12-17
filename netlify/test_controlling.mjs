@@ -489,6 +489,10 @@ test('vadná starší verze vypadne, platná se obnoví', o2.ok === true && poO2
     /* PROJ s číslem TEST jen v hlavičce PROJ (cdZakazkaTest): soubor bez TEST, obsah TEST. */
     { const z = zamcena('2026 - OPR - CN - 0903', '2026-08-12T09:00:00Z'); z.projHlavicka = Object.assign(z.projHlavicka || {}, { cislo: 'TEST-2026-OVP-CN-0903' });
       await vloz(z); }
+    /* Nečitelná kalkulace TEST: dřív by se vedoucímu ukázala mezi přeskočenými s číslem. */
+    await sZ.zapis('z/TEST-2026-OPR-CN-0904.json', { schema: 2, varianty: 'nesmysl' });
+    rejstrik.push({ soubor: 'TEST-2026-OPR-CN-0904.json', cislo: 'TEST-2026-OPR-CN-0904', odeslane: 1, upraveno: '2026-08-15T09:00:00Z' });
+    await sZ.zapis('_rejstrik', { schema: 1, zakazky: rejstrik });
     const q = '?od=2026-08-01&do=2026-08-31';
     const puvProstredi = process.env.PROSTREDI;
     delete process.env.PROSTREDI;

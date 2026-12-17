@@ -824,6 +824,16 @@ const DOCX2 = await docxB64('verze 2');   // jiná data = jiný otisk
 test('B260: e-mail se znakem nulové šířky nebo řídicím znakem neplatí',
   !emailPlatny('a\u200b@priklad.cz') && !emailPlatny('a\u0007b@priklad.cz') && !emailPlatny('\ufeffa@priklad.cz')
   && emailPlatny('jan.novak@priklad.cz') && emailPlatny('Ondřej@příklad.cz'));
+/* #926 bod 3 / B277 a #910 (#927 SA6): netlify.toml nese COOP/CORP a Actions běží na
+ * téže verzi Node jako nasazení. Pojistka: před opravou hlavičky chyběly. */
+{ const koren = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const toml = readFileSync(join(koren, 'netlify.toml'), 'utf8');
+  const wf = readFileSync(join(koren, '.github/workflows/testy.yml'), 'utf8');
+  const nv = (/NODE_VERSION = "([\d.]+)"/.exec(toml) || [])[1];
+  test('#926: netlify.toml posílá Cross-Origin-Opener-Policy a Cross-Origin-Resource-Policy same-origin',
+    /Cross-Origin-Opener-Policy = "same-origin"/.test(toml) && /Cross-Origin-Resource-Policy = "same-origin"/.test(toml));
+  const wfVerze = [...wf.matchAll(/node-version: '([\d.]+)'/g)].map((m) => m[1]);
+  test('#910: Actions „Testy“ běží na verzi Node z netlify.toml', !!nv && wfVerze.length > 0 && wfVerze.every((v) => v === nv), { nv, wfVerze }); }
 
 console.log(`\n${ok} prošlo, ${fail} selhalo`);
 process.exit(fail ? 1 : 0);
