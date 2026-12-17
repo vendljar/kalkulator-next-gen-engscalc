@@ -563,6 +563,19 @@ const DOCX2 = await docxB64('verze 2');   // jiná data = jiný otisk
     preh.casy['2026-OPR-CN-0777'].poUzivateli && preh.casy['2026-OPR-CN-0777'].poUzivateli['obchodnik@priklad.cz'].ock === 180,
     JSON.stringify(preh.casy['2026-OPR-CN-0777']));
 
+  /* #926 bod 2 (#927 SA6, J. V. 17. 12.): přičtení zapíše den; souhrn smaže rozpad
+   * účtu starší 12 měsíců, součet zakázky nechá. Pojistka: před opravou den chyběl
+   * a prošlý rozpad v souhrnu i v úložišti zůstal. */
+  test('#926: přičtený čas účtu nese dnešní den', casP && casP.poUzivateli['obchodnik@priklad.cz'].den === dnes, JSON.stringify(casP));
+  await uloz.zapis('cas/2026-OPR-CN-0777', { ock: 180, proj: 30, poUzivateli: {
+    'obchodnik@priklad.cz': { ock: 180, proj: 30, den: dnes }, 'stary@priklad.cz': { ock: 5, proj: 0, den: '2020-01-01' } } });
+  { const p926 = await (await get(analytika, 'http://x/api/analytika?od=2020-01-01&do=2099-12-31', cookie)).json();
+    const c926 = await uloz.cti('cas/2026-OPR-CN-0777');
+    test('#926: souhrn prošlý rozpad účtu nevrátí a v úložišti smaže, součet a čerstvý účet zůstanou',
+      p926.casy['2026-OPR-CN-0777'] && !p926.casy['2026-OPR-CN-0777'].poUzivateli['stary@priklad.cz']
+      && !c926.poUzivateli['stary@priklad.cz'] && c926.ock === 180 && c926.poUzivateli['obchodnik@priklad.cz'].ock === 180,
+      JSON.stringify(c926)); }
+
   /* retence: den starší 24 měsíců zmizí při dalším zápisu */
   await uloz.zapis('den/2023-01-15', den1);
   await post(analytika, 'http://x/api/analytika', { akce: 'udalosti', den: den1 }, cookieObch);

@@ -9,7 +9,8 @@
  * POST /api/analytika { akce:'rezim', sber } → globální vypínač — JEN Administrátor
  *
  * Úložiště `analytika`: klíč `rezim`, denní agregáty `den/RRRR-MM-DD`,
- * časy `cas/<číslo zakázky>` = { ock, proj, poUzivateli? } v sekundách.
+ * časy `cas/<číslo zakázky>` = { ock, proj, poUzivateli? } v sekundách
+ * (rozpad účtu { ock, proj, den } se drží 12 měsíců po posledním přičtení, #926).
  *
  * ZÁSADY: dávka klienta se přičte a zapomene; atribuci k účtu dělá jen
  * server z relace (počítadla od 20. 8., záložky a prvky od 31. 8., čas nad
@@ -87,9 +88,14 @@ export default async (req) => {
       const c = await s.cti(k);
       if (!c || !g.analytikaKlicPovolen(k.slice(4))) continue;   // B81
       casy[k.slice(4)] = { ock: +c.ock || 0, proj: +c.proj || 0 };
-      /* #922 AN1: rozpad po uživatelích (od 16. 12. 2026) — jen administrátor */
-      const pu = g.analytikaCasPricti(c, 0, 0, '').poUzivateli;
+      /* #922 AN1: rozpad po uživatelích (od 16. 12. 2026) — jen administrátor.
+       * #926 bod 2 (#927 SA6, J. V. 17. 12.): rozpad účtu 12 měsíců po posledním
+       * přičtení pryč; souhrn čte všechny klíče, tak prošlé rovnou i smaže. */
+      const cisty = g.analytikaCasPricti(c, 0, 0, '', dnes);
+      const pu = cisty.poUzivateli;
       if (pu) casy[k.slice(4)].poUzivateli = pu;
+      if (Object.keys(pu || {}).length !== Object.keys((c.poUzivateli && typeof c.poUzivateli === 'object') ? c.poUzivateli : {}).length)
+        await s.zapis(k, cisty);
     }
     return json({ ok: true, od, do: doD, dnu: dvojice.length,
                   celkem: souhrn.celkem, poMesicich: souhrn.poMesicich,
@@ -170,7 +176,7 @@ export default async (req) => {
         }
         /* #922 AN1 (J. V. 16. 12. 2026): přičte se i k účtu z relace —
          * e-mail bere server, klient ho neposílá. */
-        await s.zapis(klic, g.analytikaCasPricti(stary, ock, proj, relace && relace.email));
+        await s.zapis(klic, g.analytikaCasPricti(stary, ock, proj, relace && relace.email, dnes));   // #926: den přičtení + retence
       }
     }
     /* retence: dny starší 24 měsíců pryč (levné — seznam klíčů, ne data) */
