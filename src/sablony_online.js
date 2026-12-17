@@ -335,10 +335,24 @@ function sablonaSymboly(odstavce) {
   });
   return Array.from(mn).sort();
 }
-function sablonaSymbolyRozdil(stare, nove) {
+/* ZÁMĚRNĚ VYŘAZENÉ SYMBOLY (#932 SOD7, J. V. 17. 12. 2026): symbol, který
+ * nová verze šablony vynechala podle rozhodnutí, nemá při nahrání svítit jako
+ * „chybí — údaje se nedosadí". Klíč = typ šablony bez jazyka; hodnota = proč.
+ * Kontrola ho ukáže jen jako informaci (vyrazeno). */
+const SABLONA_SYMBOLY_VYRAZENE = {
+  sodProj: {
+    SODP_POKUTA_DENNI: 'pokuta za součinnost je od šablony v6 napevno 500 Kč bez DPH (J. V. 16. 12. 2026)',
+    SODP_SPRAVNI_POPLATKY: 'správní poplatky jsou od šablony v6 bez částky — přefakturují se (J. V. 16. 12. 2026)',
+  },
+};
+function sablonaSymbolyRozdil(stare, nove, typ) {
   const a = new Set(stare || []), b = new Set(nove || []);
+  const vyr = SABLONA_SYMBOLY_VYRAZENE[String(typ || '').replace(/_[a-z]{2}$/, '')] || {};
+  const ubylo = Array.from(a).filter(k => !b.has(k)).sort();
   return { pribylo: Array.from(b).filter(k => !a.has(k)).sort(),
-           ubylo: Array.from(a).filter(k => !b.has(k)).sort() };
+           ubylo: ubylo.filter(k => !Object.prototype.hasOwnProperty.call(vyr, k)),
+           vyrazeno: ubylo.filter(k => Object.prototype.hasOwnProperty.call(vyr, k)),
+           duvod: ubylo.filter(k => Object.prototype.hasOwnProperty.call(vyr, k)).map(k => vyr[k]) };
 }
 
 /* Přepnutí režimu. Neznámá hodnota se tiše nezapíše — vrací se rejstřík
@@ -354,7 +368,7 @@ function sablonyRezimNastav(rej, rezim, kdo, kdy) {
 
 if (typeof module !== 'undefined')
   module.exports = { sablonaOtiskPlatny, sablonaVerze, sablonaMutaceStav, sablonaJazykOdhad, sablonaSymboly,
-                     sablonaSymbolyRozdil, SABLONA_JAZYK_SLOVA,
+                     sablonaSymbolyRozdil, SABLONA_SYMBOLY_VYRAZENE, SABLONA_JAZYK_SLOVA,
                      SABLONY_ONLINE_TYPY, SABLONY_ONLINE_JAZYKY, SABLONA_MAX_B64,
                      sablonaTypPlatny, sablonaJeDocxB64, sablonaOtisk,
                      sablonyNovyRejstrik, sablonaKlicSouboru, sablonyZverejni,
