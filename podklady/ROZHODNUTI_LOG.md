@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 21. 12. 2026 | Sazby skladebných můstků do ceníku TESTU (karta ve vlákně #625, „Ano, zapsat na test a pustit kolo“): nosná konstrukce 13 100 Kč/bm při 1 600 mm; podlaha plech 2 500 / pororošt 3 200 / vana 3 500 Kč/m²; zábradlí kov 4 500 / sklo 15 000 Kč/bm + 1,5 h/bm; kotvení deska 2 500 / sloupy 3 500 / konzola 8 000 Kč za můstek → ceník testu v13. Main beze změny. | #625, ceník testu v13 |
 | 21. 12. 2026 | Bezpečnostní mez REP1 schválena (karta ve vlákně #937, „Ano, zamčené řídící varianty“): kalkulátor smí každou noc sám posílat do Reporting CZ export Controlling zamčených řídících variant (nákupní ceny a marže), podmínky B291. | #937, `BEZPECNOST_MEZE.md` REP1 |
 | 21. 12. 2026 | Reporting CZ napojit z kalkulátoru, ne z Pipedrive (karta ve vlákně #937 REP1, varianta „Kalkulátor, noční odeslání exportu“): stávající export Controlling se v noci pošle přes `/api/import` + `/api/etl/run`. Důvod: náklady po skupinách a účtech Helios má jen kalkulátor; stav dealu a ID dealu export už nese. Bezpečnostní mez (data mimo kalkulátor) čeká na zvláštní kartu. | #937, `podklady/NAVRH_REPORTING_CZ_2026-12-21.md` |
 | 21. 12. 2026 | Schválil meze dávky SA6 v BEZPECNOST_MEZE (oddíl SA6: strop těla pd_vazba 16 kB a pd_neprenes 8 kB, mez souběhu N2, doplněk #925 a B279); karta ve vlákně #928, varianta „Schválit“. | #928, `BEZPECNOST_MEZE.md` oddíl SA6 |

@@ -6485,14 +6485,14 @@
       "slozitost": "S",
       "zavisi": [],
       "nazev": "Sazby skladebných můstků v ceníku testu, pak samostatné kolo na můstky",
-      "cekaNa": "J. V.: potvrdit, že sazby můstků v ceníku testu jsou konečné (kontrola #906 16. 12. 2026 je v ceníku testu našla); pak koordinace pustí samostatné kolo na můstky",
+      "cekaNa": "J. V.: rozhodnout, zda sazby skladebných můstků z ceníku testu v13 (zapsáno 21. 12. 2026 po jeho kartě, kolo na můstky zelené) přenést do ceníku main",
       "alias": [
         "K44-I1",
         "B7",
         "B0.8"
       ],
       "dopadCena": "ano",
-      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA (K44-I1, B7)."
+      "proc": "Převedeno do jedné evidence (S6, 18. 11. 2026) z PREDAVKA (K44-I1, B7). 21. 12. 2026: návrh sazeb (podklad projektu k625/NAVRH_625_sazby_mustku.md, výchozí můstek 1 600 × 1 000 beze změny ceny), J. V. kartou schválil zápis na test → ceník testu v13; kolo na můstky: Model 1 beze změny, Model 2 −2,8 % až +3,0 % ceny šachty."
     },
     {
       "id": "626",
