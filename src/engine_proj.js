@@ -69,7 +69,7 @@ const DEFAULT_ZADANI_PROJ = {
         { nazev: 'Zaměření', typ: 'hod', sazba: 'zamereni', hodiny: 5, rezerva: 0, vyrazeno: true },
         { nazev: 'Výstup', typ: 'hod', sazba: 'projektant', hodiny: 10, rezerva: 0, vyrazeno: true },
       ] },
-    { key: 'studie', nazev: 'ST – STUDIE', prirazkaPct: null,
+    { key: 'studie', nazev: 'SP – STUDIE', prirazkaPct: null,
       polozky: [
         { nazev: 'Studie', typ: 'hod', sazba: 'projektant', hodiny: 24, rezerva: 0 },
         { nazev: 'Konzultace', typ: 'hod', sazba: 'projektant', hodiny: 4, rezerva: 0 },

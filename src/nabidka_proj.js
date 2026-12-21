@@ -278,7 +278,7 @@ const NABIDKA_PROJ_DEF = [
   { typ: 'cena', nadpis: 'CENA ZA ZAMĚŘENÍ A ZPRACOVÁNÍ VÝSTUPŮ', sekce: 'zamereni',
     popis: 'Cena ZAMĚŘENÍ zamýšleného prostoru pro umístění výtahu, stavebně technický průzkum a zpracování výstupů.' },
 
-  /* ---------------- STUDIE PROVEDITELNOSTI (ST) ---------------- */
+  /* ---------------- STUDIE PROVEDITELNOSTI (SP; do #935 „ST“) ---------------- */
   /* ST se řídí STUDIÍ, ne zaměřením (23. 8. 2026, hlášeno J. V.: „některé části
    * nabídky se nám propisují, i když v kalkulaci nejsou vybrané").
    * Zaměření je ve VZORu dvakrát — jednou samostatně jako ZA a podruhé jako
@@ -287,7 +287,7 @@ const NABIDKA_PROJ_DEF = [
    * PROVEDITELNOSTI i s cenou za „část 1" — tedy nabídka na něco, co si
    * nekoupil, a tatáž částka podruhé. Řádky části 1 proto nesou 'studie':
    * jsou obsahem studie, ne samostatnou položkou. */
-  { typ: 'rozsah', nadpis: 'STUDIE PROVEDITELNOSTI (ST)', sekce: ['studie', 'projednani'], uvod: [
+  { typ: 'rozsah', nadpis: 'STUDIE PROVEDITELNOSTI (SP)', sekce: ['studie', 'projednani'], uvod: [
     { cz: 'Studie proveditelnosti – podoba úprav domu, umístění výtahové šachty a technologie výtahu – se zpracovává jako prvotní dokumentace, do které se zapracují veškeré požadavky investora v kombinaci s realizovatelností záměru a legislativních požadavků. Tím se docílí podkladu, který poté slouží nejen pro projednání záměru na stavebním úřadě, ale je možné ho dále rozpracovat do dalších stupňů projektových dokumentací.' },
   ], radky: [
     /* Část 1 se zaměřením (4. prvek 'stare') se od #569 tiskne jen v dotisku

@@ -277,6 +277,7 @@ const REZIM_V7 = REZIM === '--proj-v7';
 const REZIM_SOD_V4 = REZIM === '--sod-proj-v4';
 const REZIM_V8 = REZIM === '--proj-v8';   // D2: cestovné u akce mimo Prahu
 const REZIM_V9 = REZIM === '--proj-v9';   // PG #3: DALŠÍ UJEDNÁNÍ
+const REZIM_V11 = REZIM === '--proj-v11';   // #935 HPR1: hlavička popisek | hodnota, SP, objednatel
 const REZIM_CN18 = REZIM === '--cn-v18';   // PG #4: číslo stránky jako pole PAGE
 const REZIM_SOD_REAL4 = REZIM === '--sod-real-v4';   // C6 #447: objednané příplatky
 const REZIM_SOD_REAL5 = REZIM === '--sod-real-v5';   // C2 #583: víc šachet ve smlouvě
@@ -822,6 +823,112 @@ async function hlavniV9() {
       + ((v.ubylo || []).length || (v.pribylo || []).length ? '\n    proti CZ: +' + (v.pribylo || []).join(',') + ' −' + (v.ubylo || []).join(',') : ''));
   });
   console.log('\nVýstup: ' + VYSTUP + ' (vstup ' + path.basename(v8) + ')');
+  process.exit(prob ? 1 : 0);
+}
+
+/* ---------- PROJ v11: hlavička, zkratka SP, objednatel (#935 HPR1) ----------
+ *   node nastroje/vyrob_sablony.js --proj-v11 <složka podkladů> [výstupní složka]
+ * Vstup:  Sablona_NABIDKA_PROJ_v10.docx (+ _EN/_DE/_FR)
+ * Výstup: Sablona_NABIDKA_PROJ_v11.docx (+ _EN/_DE/_FR)
+ * Podle e-mailu D. Sikory 19. 12. 2026 (rozhodnutí J. V. 21. 12. kartou):
+ *  1. Hlavička: v4–v10 měly hodnotu v témž běhu jako popisek („Datum: {{DATUM}}",
+ *     „Název akce: {{NAZEV_AKCE}}", „Číslo nabídky:{{CISLO_NABIDKY}}") — hodnota
+ *     stála na místě popisku a dědila jeho podtržení; pod názvem akce byl ještě
+ *     titul {{PROJ_TITUL_STUDIE}} / {{PROJ_TITUL_CINNOSTI}}. v11: odstavec
+ *     „popisek ⇥ hodnota" s visacím odsazením 3540 (jako řádek Objednatel),
+ *     podtržený jen popisek; název akce tučně 14 b. verzálkami, číslo nabídky
+ *     tučně, adresa tučně, datum obyčejně. Titul pod názvem akce zmizí (oba symboly
+ *     vyřazené, SABLONA_SYMBOLY_VYRAZENE.nabidkaProj).
+ *  2. Zkratka studie ST → SP: nadpis „… (ST):" a buňka „ST" rozsahu studie.
+ *  3. CZ: „objednavateli / Objednavatel" → „objednateli / Objednatel" (věta
+ *     o zaslání dokumentace, znění jako online nabídka).
+ * Jazykové v11 vznikají přímo z jazykové v10 (popisky zůstanou v jazyce
+ * souboru). Nečekaná stavba = chyba, nic se nehádá. */
+const PROJ_V11_HLAVICKA = [
+  { sym: 'DATUM', u: true, b: false, hodnota: { b: false } },
+  { sym: 'NAZEV_AKCE', u: true, b: true, hodnota: { b: true, sz: 28, caps: true } },
+  { sym: 'CISLO_NABIDKY', u: true, b: false, hodnota: { b: true } },
+  { sym: 'ADRESA', u: true, b: false, hodnota: { b: true } },
+];
+function projV11Beh(text, f) {
+  const sz = f.sz || 24;
+  return '<w:r><w:rPr>' + (f.b ? '<w:b/><w:bCs/>' : '') + (f.caps ? '<w:caps/>' : '')
+    + '<w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/>' + (f.u ? '<w:u w:val="single"/>' : '')
+    + '</w:rPr>' + (text === '\t' ? '<w:tab/>' : '<w:t xml:space="preserve">' + escTextu(text) + '</w:t>') + '</w:r>';
+}
+function projV11(xml, L) {
+  const t = tělo(xml);
+  let body = t.body;
+  const sym = dg.klicePlaceholderu(body);
+  if (sym.indexOf('PROJ_TITUL_CINNOSTI') < 0 || sym.indexOf('PROJ_TITUL_STUDIE') < 0)
+    chyba('PROJ: vstup nemá titul {{PROJ_TITUL_STUDIE}} / {{PROJ_TITUL_CINNOSTI}} — není PROJ v7–v10, nebo už je v11');
+  if (sym.indexOf('PROJ_DALSI_UJEDNANI_NAZEV') < 0) chyba('PROJ: vstup není PROJ v9+ (chybí DALŠÍ UJEDNÁNÍ)');
+  const pPr = '<w:pPr><w:pStyle w:val="Bezmezer"/><w:spacing w:before="120"/><w:ind w:left="3540" w:hanging="3540"/></w:pPr>';
+  /* titul pod názvem akce pryč (samostatný odstavec se symbolem) */
+  {
+    const sp = odstavceSTextem(body, x => x.trim() === '{{PROJ_TITUL_CINNOSTI}}');
+    if (sp.length !== 1) chyba('PROJ: čekám právě jeden odstavec {{PROJ_TITUL_CINNOSTI}}, je jich ' + sp.length);
+    body = body.slice(0, sp[0].zac) + body.slice(sp[0].kon);
+  }
+  for (const h of PROJ_V11_HLAVICKA) {
+    const S = '{{' + h.sym + '}}';
+    const sp = odstavceSTextem(body, x => x.indexOf(S) > 0);
+    if (sp.length !== 1) chyba('PROJ: čekám právě jeden odstavec hlavičky s popiskem a ' + S + ', je jich ' + sp.length + ' — nic nehádám');
+    const tx = textBehu(body.slice(sp[0].zac, sp[0].kon)).replace(/\u00a0/g, ' ');
+    const popisek = tx.slice(0, tx.indexOf(S)).replace(/\s+$/, '');
+    const zbytek = tx.slice(tx.indexOf(S) + S.length).replace(/\{\{PROJ_TITUL_STUDIE\}\}/, '').trim();
+    if (!/:$/.test(popisek) || popisek.length > 40) chyba('PROJ: popisek před ' + S + ' nekončí dvojtečkou: „' + popisek + '"');
+    if (zbytek) chyba('PROJ: za ' + S + ' zbyl text „' + zbytek + '" — nic nehádám');
+    const p = '<w:p>' + pPr + projV11Beh(popisek, { u: h.u, b: h.b }) + projV11Beh('\t', {}) + projV11Beh(S, h.hodnota) + '</w:p>';
+    body = body.slice(0, sp[0].zac) + p + body.slice(sp[0].kon);
+  }
+  /* zkratka studie ST → SP */
+  body = nahradVOdstavcich(body, 'nadpis rozsahu studie „… (ST)"', x => {
+    const i = x.indexOf('(ST)');
+    return i >= 0 && /^[^{]{5,60}\(ST\)\s*:?\s*$/.test(x.trim()) ? [i + 1, i + 3] : null;
+  }, 'SP');
+  body = nahradVOdstavcich(body, 'buňka „ST" rozsahu studie', x => (x.trim() === 'ST' ? [x.indexOf('ST'), x.indexOf('ST') + 2] : null), 'SP');
+  if (L === 'cz') {
+    const sp = odstavceSTextem(body, x => /objednavateli na emailovou adresu\. Objednavatel má/.test(x));
+    if (sp.length !== 1) chyba('PROJ: čekám právě jednu větu „… objednavateli na emailovou adresu. Objednavatel má …", je jich ' + sp.length);
+    let p = body.slice(sp[0].zac, sp[0].kon);
+    const tx = textBehu(p), A = 'objednavateli na emailovou adresu. Objednavatel', i = tx.indexOf(A);
+    p = prepisUsekOdstavce(p, i, i + A.length, 'objednateli na e-mailovou adresu. Objednatel');
+    body = body.slice(0, sp[0].zac) + p + body.slice(sp[0].kon);
+  }
+  const zb = dg.klicePlaceholderu(body).filter(k => /^PROJ_TITUL_/.test(k));
+  if (zb.length) chyba('PROJ: v šabloně zůstal titul ' + zb.join(', '));
+  if (/objednavatel/i.test(textPrvku(body))) chyba('PROJ: v šabloně zůstalo slovo „objednavatel"');
+  return t.pred + body + t.po;
+}
+async function hlavniV11() {
+  if (!PODKLADY) { console.error('Použití: node nastroje/vyrob_sablony.js --proj-v11 <složka podkladů> [výstupní složka]'); process.exit(2); }
+  const v10 = path.join(PODKLADY, 'Sablona_NABIDKA_PROJ_v10.docx');
+  if (!fs.existsSync(v10)) chyba('Chybí vstupní šablona ' + v10);
+  if (!fs.existsSync(VYSTUP)) fs.mkdirSync(VYSTUP, { recursive: true });
+  const cz = await vyrob(v10, x => projV11(x, 'cz'));
+  fs.writeFileSync(path.join(VYSTUP, 'Sablona_NABIDKA_PROJ_v11.docx'), cz);
+  const symCz = await symbolyASablona(cz);
+  const vse = [{ soubor: 'Sablona_NABIDKA_PROJ_v11.docx', vady: await dg.docxXmlVady(cz.slice().buffer), symbolu: symCz.length }];
+  for (const L of JAZYKY) {
+    const vL = path.join(PODKLADY, 'Sablona_NABIDKA_PROJ_v10_' + L.toUpperCase() + '.docx');
+    if (!fs.existsSync(vL)) chyba('Chybí vstupní šablona ' + vL + ' — jazykové v11 se strojově nepřekládají');
+    const b = await vyrob(vL, x => projV11(x, L));
+    const soubor = 'Sablona_NABIDKA_PROJ_v11_' + L.toUpperCase() + '.docx';
+    fs.writeFileSync(path.join(VYSTUP, soubor), b);
+    const s = await symbolyASablona(b);
+    const r = so.sablonaSymbolyRozdil(symCz, s);
+    vse.push({ soubor, vady: await dg.docxXmlVady(b.slice().buffer), symbolu: s.length, ubylo: r.ubylo, pribylo: r.pribylo });
+  }
+  let prob = 0;
+  vse.forEach(v => {
+    const vada = v.vady.length + (v.ubylo || []).length + (v.pribylo || []).length;
+    prob += vada;
+    console.log((vada ? '✗ ' : '✓ ') + v.soubor + ' — symbolů ' + v.symbolu
+      + (v.vady.length ? '\n    vady XML: ' + v.vady.join('; ') : '')
+      + ((v.ubylo || []).length || (v.pribylo || []).length ? '\n    proti CZ: +' + v.pribylo.join(',') + ' −' + v.ubylo.join(',') : ''));
+  });
+  console.log('\nVýstup: ' + VYSTUP + ' (vstup ' + path.basename(v10) + ')');
   process.exit(prob ? 1 : 0);
 }
 
@@ -2163,6 +2270,7 @@ async function ulozSMutacemi(bajty, zaklad, zJazyka) {
 async function hlavni() {
   if (REZIM_V8) return hlavniV8();
   if (REZIM_V9) return hlavniV9();
+  if (REZIM_V11) return hlavniV11();
   if (REZIM_CN18) return hlavniV18();
   if (REZIM_SOD_REAL4) return hlavniSodRealV4();
   if (REZIM_SOD_REAL5) return hlavniSodRealV5();
@@ -2367,7 +2475,7 @@ async function hlavni() {
 
 /* Úpravy document.xml jdou testovat bez souborů (src/test_sablona_proj_v4.js). */
 if (require.main === module) hlavni().catch(e => { console.error('CHYBA: ' + e.message); process.exit(1); });
-module.exports = { cnV18Kancelar, cnV18KancelarPopisky, cnV13, cnV14, cnV15, cnV16, cnV17, cnPrejmenujSymbol, projV3, projV4, projV5, projV6, projV7, projV8, projV9, cnV18, cnV18Soubor, PROJ_V8_CESTOVNE, textBehu, sodProjV2, sodRealV2, sodRealV3, sodRealV4, SOD_REAL_V4_PREKLAD, pPrSInd, sodProjCislo, sodProjV4, prepisUsekOdstavce, prelozSablonu };
+module.exports = { cnV18Kancelar, cnV18KancelarPopisky, cnV13, cnV14, cnV15, cnV16, cnV17, cnPrejmenujSymbol, projV3, projV4, projV5, projV6, projV7, projV8, projV9, projV11, cnV18, cnV18Soubor, PROJ_V8_CESTOVNE, textBehu, sodProjV2, sodRealV2, sodRealV3, sodRealV4, SOD_REAL_V4_PREKLAD, pPrSInd, sodProjCislo, sodProjV4, prepisUsekOdstavce, prelozSablonu };
 module.exports.cnUsazeni = cnUsazeni; module.exports.cnUsazeniSoubor = cnUsazeniSoubor; module.exports.cnV17Jazyk = cnV17Jazyk; module.exports.cnV17TextRozdil = cnV17TextRozdil; module.exports.CN_USAZENI_STARE = CN_USAZENI_STARE;
 module.exports.sodRealV5 = sodRealV5;   // C2 #583 (vlastní řádek kvůli souběžné C1)
 module.exports.sodRealV5BezNovych = sodRealV5BezNovych;
