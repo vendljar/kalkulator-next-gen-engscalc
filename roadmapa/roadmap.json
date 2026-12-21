@@ -12134,6 +12134,21 @@
       "dulezitost": "stredni",
       "nazev": "Vedoucí na v17.12.2 nevidí ozubené kolo Nastavení, a tedy ani Controlling povolený v #923",
       "detail": "Hlášení J. V. 17. 12. z testu v17.12.2. Příčina: ozubené kolo Nastavení řídilo jen právo nastaveni.otevrit, které má vedoucí ve výchozím stavu vypnuté. Oprava ve vlákně #923 (větev claude/project-thread-y2yrbn), v testu v17.12.5 (5eb88bd4) kartou J. V. 17. 12."
+    },
+    {
+      "id": "935",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "alias": [
+        "HPR1"
+      ],
+      "nazev": "HPR1 — hlavička Word nabídky PROJ (popisek | hodnota, bez titulu pod názvem akce), zkratka studie SP místo ST, „objednatel“ jednotně",
+      "proc": "E-mail D. Sikory 19. 12. 2026 (CN 2026-OVP-CN-0438): šablona nabídky PROJ v4–v10 má hodnoty v běhu popisku („Datum: {{DATUM}}“, „Název akce: {{NAZEV_AKCE}}“, „Číslo nabídky:{{CISLO_NABIDKY}}“) — hodnota stojí na místě popisku a je podtržená, pod názvem akce pevný titul; zkratka ST místo SP; ve Wordu „objednavatel“. J. V. 21. 12. kartou: opravit vše (šablona v11 + ST→SP).",
+      "detail": "Nástroj nastroje/vyrob_sablony.js --proj-v11 (z v10 CZ/EN/DE/FR, výstupy /mnt/project-files/k935/). Kód: NABIDKA_PROJ_DEF nadpis (SP), KRYCI_PROJ_CINNOSTI (SP), DEFAULT_ZADANI_PROJ studie „SP – STUDIE“, tisk objednávky starý název „ST – “ → „SP – “, slovník, SABLONA_SYMBOLY_VYRAZENE.nabidkaProj (PROJ_TITUL_*). Test src/test_935_hpr1.js (pojistka). Větev claude/project-thread-e6nm3q."
     }
   ],
   "meta": {
