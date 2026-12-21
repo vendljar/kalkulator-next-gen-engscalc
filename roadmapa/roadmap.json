@@ -12163,7 +12163,7 @@
       "nazev": "Noční odeslání exportu Controlling do Reporting CZ (API import + ETL)",
       "proc": "Controlling má v Reporting CZ porovnávat předkalkulaci s účetnictvím Helios (PRE × POST). J. V. 21. 12. 2026 kartou zvolil napojit kalkulátor (ne Pipedrive): náklady po skupinách a účtech má jen kalkulátor.",
       "detail": "Návrh podklady/NAVRH_REPORTING_CZ_2026-12-21.md: plánovaná funkce reporting_nocni.mjs (po částech), plný přepis zamčených řídících variant, CSV ctrlExportCsv → POST /api/import → GET /api/etl/run, pevná adresa, token v Netlify, vypínač jen admin (výchozí vypnuto), protokol. Kroky R0 ruční pokus → R1 kód + simulátor → R2 test + plné kolo → R3 main.",
-      "cekaNa": "Správce reportingu: otázky R-Q1–R-Q10 a ruční pokus R0 přes A. Mácovou; e-mail čeká na odeslání J. V., mez B291 schválena J. V. 21. 12. 2026"
+      "cekaNa": "externí: správce reportingu přes A. Mácovou — otázky R-Q1–R-Q10 a ruční pokus R0; e-mail čeká na odeslání J. V., mez B291 schválena J. V. 21. 12. 2026"
     }
   ],
   "meta": {
