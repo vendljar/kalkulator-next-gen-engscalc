@@ -853,8 +853,18 @@ test('B260: e-mail se znakem nulové šířky nebo řídicím znakem neplatí',
   const toml = readFileSync(join(koren, 'netlify.toml'), 'utf8');
   const wf = readFileSync(join(koren, '.github/workflows/testy.yml'), 'utf8');
   const nv = (/NODE_VERSION = "([\d.]+)"/.exec(toml) || [])[1];
-  test('#926: netlify.toml posílá Cross-Origin-Opener-Policy a Cross-Origin-Resource-Policy same-origin',
-    /Cross-Origin-Opener-Policy = "same-origin"/.test(toml) && /Cross-Origin-Resource-Policy = "same-origin"/.test(toml));
+  /* SA7 (J. V. 21. 12. 2026): z netlify.toml Netlify COOP/CORP nedoručil → netlify/_headers,
+   * který build.py kopíruje do dist/_headers; v toml být nesmí (spojení hodnot čárkou).
+   * Pojistka: nad a126544e (hlavičky jen v toml, _headers neexistuje) test selže. */
+  const hl = existsSync(join(koren, 'netlify/_headers')) ? readFileSync(join(koren, 'netlify/_headers'), 'utf8') : '';
+  const build = readFileSync(join(koren, 'build.py'), 'utf8');
+  const blokVse = (/^\/\*\n((?:[ \t]+.*\n?)*)/m.exec(hl) || [])[1] || '';
+  test('#926 SA7: netlify/_headers posílá pro /* Cross-Origin-Opener-Policy a Cross-Origin-Resource-Policy same-origin',
+    /^\s+Cross-Origin-Opener-Policy: same-origin$/m.test(blokVse) && /^\s+Cross-Origin-Resource-Policy: same-origin$/m.test(blokVse), blokVse);
+  test('#926 SA7: build.py kopíruje netlify/_headers do dist/_headers',
+    /^shutil\.copy\(root \/ 'netlify\/_headers', root \/ 'dist\/_headers'\)$/m.test(build));
+  test('#926 SA7: netlify.toml COOP/CORP nenese (dvojí hodnota by se spojila čárkou)',
+    !/^\s*Cross-Origin-(Opener|Resource)-Policy\s*=/m.test(toml));
   const wfVerze = [...wf.matchAll(/node-version: '([\d.]+)'/g)].map((m) => m[1]);
   test('#910: Actions „Testy“ běží na verzi Node z netlify.toml', !!nv && wfVerze.length > 0 && wfVerze.every((v) => v === nv), { nv, wfVerze }); }
 
