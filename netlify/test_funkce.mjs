@@ -531,7 +531,9 @@ const DOCX2 = await docxB64('verze 2');   // jiná data = jiný otisk
   test('#922: rozpad poslaný klientem se nepřičte (podvrh e-mailu)',
     casP && casP.poUzivateli && !casP.poUzivateli['cizi@priklad.cz'] && casP.poUzivateli['obchodnik@priklad.cz'].ock === 181 && casP.ock === 181,
     JSON.stringify(casP));
-  await uloz.zapis('cas/2026-OPR-CN-0777', { ock: 180, proj: 30, poUzivateli: { 'obchodnik@priklad.cz': { ock: 180, proj: 30 } } });
+  /* #926 (kolo 84, hodiny +400 dní): rozpad nese dnešní `den`, jinak ho retence 12 měsíců
+   * s posunutými hodinami bere jako 16. 12. 2026 a souhrn ho smaže. Pojistka: s +400 dní bez `den` 1 FAIL. */
+  await uloz.zapis('cas/2026-OPR-CN-0777', { ock: 180, proj: 30, poUzivateli: { 'obchodnik@priklad.cz': { ock: 180, proj: 30, den: dnes } } });
 
   /* B35 (13. 10. 2026, J. V. „Ano"): klíč cas/ jen pro zakázku, která
    * v databázi existuje (rejstřík). Číslo jde poslat tak, jak ho nese
