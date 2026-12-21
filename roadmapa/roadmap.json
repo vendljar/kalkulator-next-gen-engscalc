@@ -12200,6 +12200,31 @@
       "proc": "J. V. 21. 12. 2026: controllerka potřebuje vlastní přístup do Controllingu (souvisí s #937 REP1).",
       "detail": "Ujasnit s J. V.: na kterém webu (main/test), jaká role (Controlling je dnes pro administrátora a od #923 i pro vedoucího; případně nová role jen pro Controlling bez práva měnit zakázky), účet a první přihlášení; ověřit, co controllerka uvidí (TEST kalkulace ne, #925). Rozhodnuto J. V. 21. 12. 2026: role Vedoucí. Pozor: filtr kalkulací TEST v exportu Controllingu pro vedoucího (#925) je zatím jen v testu (v17.12.8), na main přijde s příštím sloučením.",
       "cekaNa": "dávka: dostat #925 a protokol exportů (SA7) na main v dnešním balíku (kolo 84, pak karta J. V. do main); účet s rolí Vedoucí už existuje (J. V. 21. 12. 2026)"
+    },
+    {
+      "id": "939",
+      "alias": [
+        "K84-N1"
+      ],
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [
+        {
+          "id": "935",
+          "typ": "tvrda",
+          "proc": "zkratka SP studie od #935 HPR1"
+        }
+      ],
+      "nazev": "Krycí list PROJ: řádek činnosti tiskne „Studie proveditelnosti (SP)“, ale „Činnosti mimo nabídku“ (i Pipedrive mimoNabidku) dál „ST – STUDIE“; objednávka PROJ má nazevTisk SP, ale název sekce ST",
+      "proc": "Kolo 84 před main (21. 12. 2026): porovnání main × test v21.12.4 nad 84 ostrými zakázkami jen čtením a pevnou sadou — po nahrazení ST → SP zůstaly jen tyto rozdíly.",
+      "detail": "Cena se nemění. Nesoulad zkratky v jednom dokumentu. Návrh: tam, kde se tiskne zkratka studie (mimo nabídku, popisky Pipedrive, nazev sekce objednávky), použít SP stejně jako #935. Text dokumentu = rozhoduje J. V.",
+      "kde": "podklady/kola/STAV_KOLO84.md",
+      "cekaNa": "dávka: oprava ve vlákně #935 (přiděleno koordinací 21. 12.)",
+      "kolo": 84
     }
   ],
   "meta": {

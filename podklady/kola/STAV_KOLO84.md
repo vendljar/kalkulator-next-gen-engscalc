@@ -1,28 +1,37 @@
-# STAV kola 84 — kolo dávky #928 SA6 (opravy nálezů bezpečnostních auditů, 17. 12. 2026)
+# STAV kola 84 — plné kolo cenových nabídek před sloučením v21.12.4 do main (21. 12. 2026)
 
-- **Stupeň 1 + 2** (CLAUDE.md, Testy): kolo dávky nad větví `claude/project-thread-y06lou` proti `origin/test`
-  (= main = v17.12.2, `5e150d6`). Bezpečnostní meze → kolo s mutacemi změněných souborů (ne zkrácené).
-- Příkaz: `bash nastroje/testovaci_kolo.sh --bez-mutaci --zmenene origin/test --proti origin/test` (52 min 7 s),
-  start 10:05 SEČ nad commitem `1eb97e8` (před přečíslováním #927 → #928, které mění jen komentáře a podklady).
-- Žádný zápis na testovací ani ostrý web; Pipedrive jen simulátor.
+- **Stupeň 3** (CLAUDE.md, Testy): kolo před main. Pokyn J. V. 21. 12. (zrychlit; souběžná příprava, karta koordinace).
+- **Main před:** v17.12.2 (`5e150d6`). **Kandidát (test):** v21.12.4 (`610562d4`) = v17.12.3 #932 SOD7, v17.12.4 #929 UIX5,
+  v17.12.5 #933, v17.12.7 #931 SCHV2, v17.12.8 #928 SA6, v21.12.1 SA7, v21.12.2 #923 UIX4 krok 3, v21.12.3 #935 HPR1,
+  v21.12.4 #915 ZL3 doplněk.
+- **Ostrý web engscalc jen ČTENÍM** (přihlášení obchodníka + GET). Nic se nezapsalo; žádný zápis na test.
+- Zrychlení: ostrá data a porovnání připravené a předběžně puštěné nad v17.12.8 a v21.12.1 (obě SHODA), předběžné Actions
+  na v17.12.8 našly selhání kroku hodiny (test #922 závislý na datu po retenci #928) → opraveno v SA7 dřív, než se sloučil zbytek.
+- Bez cen a osobních údajů. Ostrá data jen v dočasném adresáři kontejneru, po běhu smazána.
 
-## Výsledek
+## Výsledek v kostce
 
-| krok | výsledek |
-|---|---|
-| statické kontroly | **16 z 16** |
-| sady Node + server | **657 prošlo, 0 selhalo**, 6 přeskočeno (firemní podklady, shoda s Excelem) |
-| prohlížeč | **116 prošlo, 0 selhalo**, 5 přeskočeno |
-| mutace jádra (změněné soubory) | **120 z 120 chycených** (včetně nové B273) |
-| mutace serveru (změněné soubory) | **155 z 155 chycených** (včetně 11 nových SA6) |
-| porovnání sestavení proti `origin/test` | **SHODA 403 / 403** (pevná sada + fuzz, 0 rozdílů) — cena ani dokument se nemění |
-| hodiny +400 dní | vynecháno (kolo dávky; před main) |
+**Žádná cena se mezi main a testem neliší.** Text dokumentu se liší jen záměrem #935 HPR1 (zkratka studie ST → SP
+v krycím listu PROJ a v tisku objednávky PROJ). Jeden nový drobný nález **#939 K84-N1 (nízký)**, main neblokuje.
 
-Výsledek: **ZELENÁ ČÁST** (mutace jen změněných souborů). Celé mutace a hodiny poběží v Actions před test → main.
+## Výsledky
 
-## Pojistky nových testů (před opravou FAIL, po ní OK)
+| bod | výsledek | poznámka |
+|---|---|---|
+| Actions „Testy“ #252 nad test `610562d4` (běh 50774850270, s hodinami) | **OK** | testy (sady 659/0, prohlížeč 117/0, 6 přeskočeno — firemní podklady), statické, **hodiny +400 dní** (539/0), mutace jádra 1835/1835 (2/2), mutace serveru 2567/2567 (8/8) |
+| porovnání sestavení, pevná sada 1103 kalkulací (fuzz 1000) | **OK** | JEN OČEKÁVANÉ ROZDÍLY 1103/1103 (`kryci-proj-bo`, `kryci-proj-tech`, u studie `obj-proj`), seznam `podklady/porovnani/ocekavane_kolo84_main_test_2026-12-21.txt` (= seznam #935 + fuzz 300–999 týmž vzorem) |
+| kalkulace z webhooku Pipedrive (A × B) | **OK** | stav, marže, záběry, hodiny, cena, symboly, zadání, PROJ, kontakt: shoda |
+| **uložené zakázky ostrého webu** (84 zakázek, 120 variant) | **OK** | přepočet s uloženým ceníkem varianty: cena, řádky, výsledek shodné ve všech 120; rozdíly jen v textech krycího listu PROJ, objednávky PROJ a popiscích pole Pipedrive — po záměně ST → SP zbývá jen #939 |
 
-#925 `test_controlling` (vedoucí × TEST na ostrém webu, nečitelná TEST); #926 `test_analytika` O–T a `test_funkce`
-(retence, den); #926/#910 `test_funkce` (COOP/CORP, Node × Actions); #911 `test_bz_pipedrive`, `test_pn_neprenes`
-(413); B259, B260 `test_funkce`; B267 `test_pipedrive`; B273 `test_docx_obrazek`. PoC: `poc_B1_export_test_vedouci`
-ZRANITELNÉ → ODOLNÉ, `poc_IN_pipedrive_klient` 5/7 → 7/7, `poc_DO_obrazek_regex` ZRANITELNÉ → ODOLNÉ.
+## Nálezy
+
+- **#939 K84-N1 (nízký):** v témže krycím listu PROJ řádek činnosti tiskne „Studie proveditelnosti (SP)“, ale „Činnosti mimo
+  nabídku“ (i pole Pipedrive `mimoNabidku`) dál „ST – STUDIE“; objednávka PROJ má `nazevTisk` SP, ale název sekce „ST – STUDIE“.
+  Oprava ve vlákně #935.
+- K80-I2 (pevná sada nevidí popisky plánu PROJ #893) trvá.
+
+## Po sloučení do main
+
+- Nahrát šablony Nabídka PROJ v11 CZ/EN/DE/FR (`/mnt/project-files/k935/`) na main.
+- Ceník test v13 (#625 sazby můstků) se sloučením nepřenáší — datový zápis pro J. V.
+- Kolo po main: sestavení × web, Actions na main, release odkazem.
