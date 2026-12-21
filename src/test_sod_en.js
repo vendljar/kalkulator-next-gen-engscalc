@@ -220,7 +220,7 @@ const sablona = (...symboly) => ({ symboly: new Set(symboly) });
     && !CESKY.test(euEn.SOD_DPH_PROHLASENI || 'ě'), [euEn.SOD_DPH_REZIM, euEn.SOD_DPH_PROHLASENI]);
   const vlastni = fn({ sodDphRezim: 'dle dohody' });
   test('vlastní znění režimu: symboly zůstanou {{…}} (nevyplní se)', !('SOD_DPH_REZIM' in vlastni) && !('SOD_DPH_PROHLASENI' in vlastni), vlastni.SOD_DPH_REZIM);
-  test('bez skladného v Nastavení → Firma: {{SOD_SKLADNE}} zůstane', !('SOD_SKLADNE' in vychozi), vychozi.SOD_SKLADNE);
+  test('bez skladného v Nastavení → Firemní údaje: {{SOD_SKLADNE}} zůstane', !('SOD_SKLADNE' in vychozi), vychozi.SOD_SKLADNE);
   NAST.firma.skladneDenneKc = '600';
   const cz = fn(), en = fn({}, 'en');
   test('skladné česky „600,- Kč" (tvar dosavadní šablony)', cz.SOD_SKLADNE === '600,- Kč', cz.SOD_SKLADNE);
@@ -266,7 +266,7 @@ const sablona = (...symboly) => ({ symboly: new Set(symboly) });
   const z = typeof sod.sodJazykZabrana === 'function' ? sod.sodJazykZabrana : () => '';
   const t = z('sod', 'en', false);
   test('EN bez šablony: srozumitelná hláška s cestou k nápravě',
-    /nevznikne/.test(t) && /Nastavení → Šablony/.test(t) && /EN/.test(t) && /česky/.test(t), t);
+    /nevznikne/.test(t) && /Nastavení → Šablony dokumentů/.test(t) && /EN/.test(t) && /česky/.test(t), t);
   test('EN se šablonou / česky / plná moc: bez zábrany',
     z('sod', 'en', true) === '' && z('sodProj', 'cz', false) === '' && z('plnaMoc', 'en', false) === '' && z('sodProj', 'de', false) !== '', '');
   /* C7 (K48-N1, 18. 11. 2026): existence mutace nestačí — mutace z velké

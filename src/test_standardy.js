@@ -106,9 +106,9 @@ test('OCK: způsob fakturace přijde z firemního nastavení',
   hodnota(kr.KRYCI_SEKCE, 'zpusobFakturace', VLASTNI) === 'po etapách dle harmonogramu');
 test('OCK: rozsah přijde z firemního nastavení',
   hodnota(kr.KRYCI_SEKCE, 'rozsah', VLASTNI) === 'je dán technickou specifikací v příloze č. 2');
-test('OCK: u všech tří je vidět, že hodnota je z Nastavení → Firma',
+test('OCK: u všech tří je vidět, že hodnota je z Nastavení → Podmínky a texty nabídky',
   ['platnostNabidky', 'zpusobFakturace', 'rozsah']
-    .every(id => najdi(kr.KRYCI_SEKCE, id).src === 'Nastavení → Firma'));
+    .every(id => najdi(kr.KRYCI_SEKCE, id).src === 'Nastavení → Podmínky a texty nabídky'));
 
 /* Starší konfigurace ta pole nemá. Krycí list nesmí zůstat prázdný —
  * dokud se firma nedoplní, platí dosavadní znění. */
@@ -140,7 +140,7 @@ test('PD2: způsob fakturace PROJ už z firemního nastavení nejde (zrušeno), 
 /* Zdroj musí být JEDEN. Kdyby OCK bralo platnost z firmy a PROJ z ceníku,
  * mohla by jedna zakázka nabídnout dvě různé platnosti téže nabídky. */
 test('PROJ: platnost nabídky se bere ze stejného místa jako u OCK',
-  najdi(krp.KRYCI_PROJ_SEKCE, 'platnostNabidky').src === 'Nastavení → Firma');
+  najdi(krp.KRYCI_PROJ_SEKCE, 'platnostNabidky').src === 'Nastavení → Podmínky a texty nabídky');
 test('PROJ: bez firemního pole zůstává náhrada z ceníku projekce',
   /měsíce$/.test(hodnotaProj('platnostNabidky', {})), hodnotaProj('platnostNabidky', {}));
 

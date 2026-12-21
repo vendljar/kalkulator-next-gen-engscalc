@@ -8,13 +8,16 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v17.12.2** (`5e150d6c`, 17. 12. 2026) |
-| testovací web (`test`) | **v17.12.2** (`5e150d6c`, 17. 12. 2026) |
+| testovací web (`test`) | **v17.12.5** (`5eb88bd4`, 17. 12. 2026) |
 
-Test je proti main napřed o 0 commitů.
+Test je proti main napřed o 13 commitů.
 
 ## V testu, ještě ne v main
 
-Nic — test a main nesou stejné položky evidence.
+| # | typ | co | verze |
+|---|---|---|---|
+| #933 | nález | Vedoucí na v17.12.2 nevidí ozubené kolo Nastavení, a tedy ani Controlling povolený v #923 | v17.12.5 |
+| #932 | nález | SOD7 — kontrola šablony při nahrání varuje „chybí symboly“ i u symbolů záměrně vyřazených (PROJ v6: SODP_POKUTA_DENNI, SODP_SPRAVNI_POPLATK… | v17.12.3 |
 
 ## Otevřené vady s dopadem na cenu
 
@@ -32,10 +35,11 @@ Nic — test a main nesou stejné položky evidence.
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | den spuštění podle PIPEDRIVE_SPUSTENI.md část D (C3 proměnné Netlify, C7 deploy, C4/C5 dvě automatizace podle TEST v názvu — rozhodnuto 16. 12.); pak C6 a C8 k… |
 | #923 (dřív UIX4) | úkol | UIX4 — Nastavení: nové rozvržení (15 záložek → levý panel s 5 skupinami), zrušení záložky Obecné, přístup vedoucího obchodu vč. Controllingu | krok 3 (jména stránek v hláškách a příručkách, jednotný stavový řádek, Náhled u řádku uživatele) na pokyn; kroky 1+2 v main v17.12.2 (17. 12.), vada práv vedou… |
 | #927 (dřív K83-I2) | nález | Online náhled podkladů ořízne mezery na konci řádků ručně psaného Popisu záměru (od #902) — v prohlížeči neviditelné, Word beze změny | jen na vědomí (doporučení: neřešit) |
-| #932 | nález | SOD7 — kontrola šablony při nahrání varuje „chybí symboly“ i u symbolů záměrně vyřazených (PROJ v6: SODP_POKUTA_DENNI, SODP_SPRAVNI_POPLATK… | karta ke sloučení do testu |
+| #929 (dřív UIX5) | úkol | UIX5 — křížek vlevo k zavření informačních lišt (odeslaná nabídka, odemknout, oprava 30 min, rozpracovaná zakázka, stáří sestavení) | sloučení do main (v17.12.4 je v test od 17. 12., karta J. V.) |
+| #934 (dřív NAV1) | úkol | NAV1 — dvoustránkový návod pro obchodníky k funkci Připomínka k aplikaci (PDF + DOCX) | připomínky k návodu, případně přání vydat ho obchodníkům |
 
 K tomu 16 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 33: J. V. 25, kolega 1, koordinace 3, dávka 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 34: J. V. 26, kolega 1, koordinace 3, dávka 4. Výpis: `python3 roadmapa/roadmapa.py --zive`.

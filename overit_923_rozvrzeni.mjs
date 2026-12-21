@@ -134,6 +134,51 @@ zkus('vedoucí: Uživatele ani „Co kdo vidí“ nevidí', !role.v.vidi.include
 zkus('obchodník: Firemní údaje nevidí', role.o.role === 'Obchodník' && !role.o.vidi.includes('firma') && role.o.akt !== 'firma', JSON.stringify(role.o));
 zkus('administrátor: pole Firemních údajů jdou měnit', role.adminMeni);
 
+/* --- 7) krok 3 (J. V. 21. 12. 2026): jednotný řádek stavu uložení a Náhled u řádku uživatele ---
+ * Pojistka: nad v17.12.8 (a126544e) padá — nastStavRadek neexistuje a řádek účtu tlačítko Náhled nemá. */
+const k3 = await s.evaluate(() => {
+  if (typeof nastStavRadek !== 'function') return { chybi: true };
+  const pred = { mozne: window.onlineFirmaZverejnitMozne, shoda: window.onlineFirmaShoda, ja: ONLINE_STAV.ja };
+  const pata = id => { nastPanel(id); const p = document.querySelector('#nastaveni-panel .nast-pata');
+    return { text: p ? p.innerText.replace(/\s+/g, ' ').trim() : '', tl: p ? [...p.querySelectorAll('button')].map(b => b.textContent.trim()) : [],
+      onclick: p ? [...p.querySelectorAll('button')].map(b => b.getAttribute('onclick')).join(' ') : '' }; };
+  const out = {};
+  NAST.jeAdmin = true; NAST.nahledRole = '';
+  out.offline = pata('firma');
+  out.jina = pata('slevy');
+  try {
+    window.onlineFirmaZverejnitMozne = () => true;
+    window.onlineFirmaShoda = () => ({ maOnline: true, shodne: true, rozdily: [] });
+    out.shodne = pata('firma');
+    window.onlineFirmaShoda = () => ({ maOnline: true, shodne: false, rozdily: ['Název firmy', 'IČO'] });
+    out.lisi = pata('texty');
+    NAST.jeAdmin = false; NAST.nahledRole = 'Vedoucí'; out.vedouci = pata('firma');
+  } finally { window.onlineFirmaZverejnitMozne = pred.mozne; window.onlineFirmaShoda = pred.shoda; NAST.jeAdmin = true; NAST.nahledRole = ''; }
+  /* řádek účtu */
+  ONLINE_STAV.ja = { email: 'spravce923@priklad.cz', role: 'Administrátor' };
+  const u = (email, dalsi) => Object.assign({ email, jmeno: 'Zkušební', role: 'Obchodník', aktivni: true }, dalsi || {});
+  const ma = h => /class="mini uz-nahled"/.test(h) && /nahledZapni\(/.test(h);
+  try {
+    out.radekCizi = ma(onlineRadekUzivatele(u('obchodnik923@priklad.cz')));
+    out.radekJa = ma(onlineRadekUzivatele(u('spravce923@priklad.cz', { role: 'Administrátor' })));
+    out.radekVypnuty = ma(onlineRadekUzivatele(u('vypnuty923@priklad.cz', { aktivni: false })));
+    out.radekArchiv = ma(onlineRadekUzivatele(u('archiv923@priklad.cz', { archiv: true })));
+  } catch (e) { out.radekChyba = String(e); }
+  ONLINE_STAV.ja = pred.ja; renderNastaveni();
+  return out;
+});
+zkus('krok 3: řádek stavu uložení existuje', !k3.chybi);
+if (!k3.chybi) {
+  zkus('Firemní údaje bez serveru: „uloženo jen v této aplikaci“, bez tlačítka zveřejnění', /Uloženo jen v této aplikaci/.test(k3.offline.text) && k3.offline.tl.join() === 'Zavřít', JSON.stringify(k3.offline));
+  zkus('stránka bez zveřejňování (Slevy a marže) řádek nemá', k3.jina.text === 'Zavřít', JSON.stringify(k3.jina));
+  zkus('shodné s online: „Uloženo online“, bez tlačítka', /✓ Uloženo online/.test(k3.shodne.text) && k3.shodne.tl.join() === 'Zavřít', JSON.stringify(k3.shodne));
+  zkus('liší se: „Neuloženo online — liší se 2 údaje“ a tlačítko Zveřejnit změny online (i na Podmínkách)', /Neuloženo online — liší se 2 údaje/.test(k3.lisi.text)
+    && k3.lisi.tl.includes('Zveřejnit změny online') && /onlineZverejniFirmu\(\)/.test(k3.lisi.onclick), JSON.stringify(k3.lisi));
+  zkus('vedoucí: jen ke čtení, žádné tlačítko zveřejnění', /Jen ke čtení/.test(k3.vedouci.text) && k3.vedouci.tl.join() === 'Zavřít', JSON.stringify(k3.vedouci));
+  zkus('řádek cizího aktivního účtu má tlačítko Náhled', k3.radekCizi === true, JSON.stringify(k3));
+  zkus('vlastní, vypnutý a archivovaný účet tlačítko Náhled nemá', k3.radekJa === false && k3.radekVypnuty === false && k3.radekArchiv === false, JSON.stringify(k3));
+}
+
 await s.evaluate(() => zavriNastaveni());
 zkus('žádná chyba stránky', chyby.length === 0, chyby.join(' | '));
 await b.close();

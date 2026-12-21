@@ -180,4 +180,7 @@ if not html.startswith('<!DOCTYPE html>\n<!-- ' + AUTORSTVI + ' -->'):
 (root / 'dist/kalkulacka.html').write_text(html)
 shutil.copy(root / 'dist/kalkulacka.html', root / 'dist/index.html')
 shutil.copy(root / 'dist/kalkulacka.html', root / f'dist/kalkulacka_v{ver}.html')
-print(f'OK -> dist/kalkulacka.html + dist/index.html + dist/kalkulacka_v{ver}.html  (Kalkulačka v{ver})')
+# #926 bod 3 (dávka SA7, J. V. 21. 12. 2026): COOP/CORP jdou souborem dist/_headers,
+# z netlify.toml je Netlify nedoručil. Hlídá netlify/test_funkce.mjs.
+shutil.copy(root / 'netlify/_headers', root / 'dist/_headers')
+print(f'OK -> dist/kalkulacka.html + dist/index.html + dist/kalkulacka_v{ver}.html + dist/_headers  (Kalkulačka v{ver})')

@@ -120,8 +120,9 @@ const TEMATA = {
   'matice zobrazení a náhled': /Zobrazení/.test(OBSAH_TXT) && /náhled/i.test(OBSAH_TXT),
   'uživatelé: založit, reset, vypnout, archiv, heslo správce': /Založit účet/.test(OBSAH_TXT)
     && /Nové heslo…/.test(OBSAH_TXT) && /Aktivní/.test(OBSAH_TXT) && /Archivovat…/.test(OBSAH_TXT) && /Potvrzení heslem správce/.test(OBSAH_TXT),
-  'všechny záložky Nastavení': ['Obecné', 'Firma', 'Uživatelé', 'Databáze', 'Slevy', 'Smlouvy / Šablony', 'Standard OCK',
-    'Zobrazení', 'Konfigurace', 'Slovník', 'Analytika', 'Controlling', 'Mapa polí CRM'].every(z => OBSAH_TXT.includes(z)),
+  'všechny stránky Nastavení (#923)': ['Přehled', 'Firemní údaje', 'Uživatelé', 'Databáze a zálohy', 'Slevy a marže', 'Šablony dokumentů',
+    'Podmínky a texty nabídky', 'Standard OCK', 'Co kdo vidí', 'Náhled a moje obrazovka', 'Export a import', 'Údržba dat', 'Slovník překladů',
+    'Analytika', 'Controlling', 'Pipedrive – mapa polí'].every(z => OBSAH_TXT.includes(z)),
   'ceník: verze, ze souboru, přenos, zahraničí, migrace, přepočet, zamčené': /Verze ceníku…/.test(OBSAH_TXT)
     && /Zveřejnit ceník ze souboru…/.test(OBSAH_TXT) && /Cena Zahraničí/.test(OBSAH_TXT) && /cena můstků podle rozměru/.test(OBSAH_TXT)
     && /přepočítají samy/.test(OBSAH_TXT) && /Nemění se nikdy/.test(OBSAH_TXT),

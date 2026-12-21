@@ -7,12 +7,25 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "5e150d6c",
-  "verze": "v17.12.2",
+  "sha": "5eb88bd4",
+  "verze": "v17.12.5",
   "datum": "17. 12. 2026"
  },
- "test_navic_commitu": 0,
- "v_testu_ne_v_main": [],
+ "test_navic_commitu": 13,
+ "v_testu_ne_v_main": [
+  {
+   "id": "933",
+   "typ": "nalez",
+   "nazev": "Vedoucí na v17.12.2 nevidí ozubené kolo Nastavení, a tedy ani Controlling povolený v #923",
+   "verze": "v17.12.5"
+  },
+  {
+   "id": "932",
+   "typ": "nalez",
+   "nazev": "SOD7 — kontrola šablony při nahrání varuje „chybí symboly“ i u symbolů záměrně vyřazených (PROJ v6: SODP_POKUTA_DENNI, SODP_SPRAVNI_POPLATK…",
+   "verze": "v17.12.3"
+  }
+ ],
  "vady_ceny": [],
  "ceka_na_jv": [
   {
@@ -75,18 +88,30 @@
    "cekaNa": "jen na vědomí (doporučení: neřešit)"
   },
   {
-   "id": "932",
-   "typ": "nalez",
-   "nazev": "SOD7 — kontrola šablony při nahrání varuje „chybí symboly“ i u symbolů záměrně vyřazených (PROJ v6: SODP_POKUTA_DENNI, SODP_SPRAVNI_POPLATK…",
-   "cekaNa": "karta ke sloučení do testu"
+   "id": "929",
+   "typ": "ukol",
+   "nazev": "UIX5 — křížek vlevo k zavření informačních lišt (odeslaná nabídka, odemknout, oprava 30 min, rozpracovaná zakázka, stáří sestavení)",
+   "alias": [
+    "UIX5"
+   ],
+   "cekaNa": "sloučení do main (v17.12.4 je v test od 17. 12., karta J. V.)"
+  },
+  {
+   "id": "934",
+   "typ": "ukol",
+   "nazev": "NAV1 — dvoustránkový návod pro obchodníky k funkci Připomínka k aplikaci (PDF + DOCX)",
+   "alias": [
+    "NAV1"
+   ],
+   "cekaNa": "připomínky k návodu, případně přání vydat ho obchodníkům"
   }
  ],
  "ceka_na_jv_odlozene": 16,
  "nehotove_podle_kdo": {
-  "J. V.": 25,
+  "J. V.": 26,
   "kolega": 1,
   "koordinace": 3,
   "dávka": 4
  },
- "nehotovych": 33
+ "nehotovych": 34
 }
