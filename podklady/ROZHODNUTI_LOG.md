@@ -10,6 +10,7 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 21. 12. 2026 | Bezpečnostní mez REP1 schválena (karta ve vlákně #937, „Ano, zamčené řídící varianty“): kalkulátor smí každou noc sám posílat do Reporting CZ export Controlling zamčených řídících variant (nákupní ceny a marže), podmínky B291. | #937, `BEZPECNOST_MEZE.md` REP1 |
 | 21. 12. 2026 | Reporting CZ napojit z kalkulátoru, ne z Pipedrive (karta ve vlákně #937 REP1, varianta „Kalkulátor, noční odeslání exportu“): stávající export Controlling se v noci pošle přes `/api/import` + `/api/etl/run`. Důvod: náklady po skupinách a účtech Helios má jen kalkulátor; stav dealu a ID dealu export už nese. Bezpečnostní mez (data mimo kalkulátor) čeká na zvláštní kartu. | #937, `podklady/NAVRH_REPORTING_CZ_2026-12-21.md` |
 | 17. 12. 2026 | Node pro Netlify a Actions zvýšit z 22.23.2 na 22.24.0 (karta ve vlákně #928 SA6, varianta „Ano, na 22.24.0“); na test s plným kolem, na main až s celým testem na pokyn J. V. | #910, `netlify.toml`, `.github/workflows/testy.yml` |
 | 17. 12. 2026 | Časy nad kalkulacemi po účtech (e-maily, #922) držet 12 měsíců po posledním přičtení; součet zakázky zůstává (karta ve vlákně #928 SA6, varianta „12 měsíců“). | #926 bod 2, analytika `cas/`, BEZPECNOST_MEZE oddíl SA6 |
