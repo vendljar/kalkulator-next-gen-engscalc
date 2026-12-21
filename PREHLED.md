@@ -44,10 +44,9 @@ Test je proti main napřed o 58 commitů.
 | #930 | nález | Trvající nálezy auditu 20. 11. bez opravy: B257 schválení slevy na id varianty, B261 profil jiného správce bez hesla, B280 staré B bez popi… | rozhodnout B257, B261 a B280; koordinace: nástroje kola B265, B274, B282, B283 |
 | #931 (dřív SCHV2) | nález | SCHV2 — po uloženém schválení slevy se další rozhodnutí v témže okně neuloží („liší se od uložené i jinak“) | ověřit na testu a pokyn do main (před main plné kolo s celými mutacemi v Actions) |
 | #934 (dřív NAV1) | úkol | NAV1 — dvoustránkový návod pro obchodníky k funkci Připomínka k aplikaci (PDF + DOCX) | připomínky k návodu, případně přání vydat ho obchodníkům |
-| #938 | úkol | Zprovoznit přístup do Controllingu pro controllerku | založit na ostrém webu účet s rolí Vedoucí (zvoleno kartou 21. 12. 2026; bez kódu, Controlling vedoucí vidí od #923) |
 
 K tomu 17 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 34: J. V. 30, kolega 1, koordinace 2, externí 1. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 34: J. V. 29, kolega 1, koordinace 2, dávka 1, externí 1. Výpis: `python3 roadmapa/roadmapa.py --zive`.
