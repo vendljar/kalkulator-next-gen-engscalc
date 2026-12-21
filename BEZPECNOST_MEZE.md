@@ -3263,3 +3263,15 @@ Audit 20. 11. (`podklady/2026-11-20_BEZPECNOSTNI_AUDIT_v19.11.11.md`) přidělil
 | B282 | staré PoC hlásí falešné FAIL | — | zčásti #928 (B246); zbytek #930 |
 | B283 | mutace vzorů B131 / B17 pro nové funkce | — | trvá, nástroje kola — #930 |
 
+## REP1 — noční odeslání exportu Controlling do Reporting CZ (#937, návrh 21. 12. 2026) — mez schválena J. V. 21. 12. 2026, kód zatím není
+
+- **B291 — kalkulátor sám, bez člověka, posílá nákupní ceny a marže do Reporting CZ (pracovní číslo, přidělí koordinace).**
+  Schváleno kartou J. V. 21. 12. 2026 ve vlákně #937, varianta „Ano, zamčené řídící varianty“.
+  **Co:** list Řádky exportu Controlling (#447) jen pro **zamčené řídící varianty** (všechny stavy Pipedrive; stav dealu
+  a ID dealu jsou sloupce, vyhrané si filtruje reporting), bez e-mailů a jmen uživatelů kalkulátoru.
+  **Kam:** jen adresa instance reportingu potvrzená správcem (otázka R-Q10), pevně v kódu, HTTPS s ověřeným certifikátem;
+  žádná adresa z nastavení ani z požadavku.
+  **Jak:** plánovaná funkce, plný přepis zvoleného období; token a název vlákna jen v proměnných Netlify, v logu nikdy.
+  **Kdo zapíná:** jen administrátor vypínačem v Nastavení → Controlling, výchozí VYPNUTO; každý běh v protokolu
+  `controlling_exporty`. Reporting do kalkulátoru nic nepíše ani nečte. Testovací web posílá jen do testovacího
+  souboru / vlákna reportingu, nebo je vypnutý. Návrh `podklady/NAVRH_REPORTING_CZ_2026-12-21.md`.

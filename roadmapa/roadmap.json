@@ -12136,6 +12136,35 @@
       "otazka": "B257 a B261 opravit, nebo přijmout jako mez? B280 uzavřít jako nedohledatelné?",
       "cekaNa": "J. V.: rozhodnout B257, B261 a B280; koordinace: nástroje kola B265, B274, B282, B283",
       "kolo": 84
+    },
+    {
+      "id": "936",
+      "typ": "ukol",
+      "vlna": "F",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "?",
+      "dopadCena": "ano",
+      "nazev": "Cenová nabídka a smlouva o dílo pro zakázku, kde je ENGINEERS generálním dodavatelem",
+      "proc": "J. V. 21. 12. 2026: nechce na to zapomenout; dnešní nabídka a SoD počítají jen s rolí dodavatele OCK/PROJ, ne s rolí generálního dodavatele.",
+      "detail": "Zadání zatím není. Až se otevře: ujasnit s J. V. rozsah (které profese a subdodávky, jak se skládá cena, přirážka GD), podobu nabídky (nová šablona nebo varianta stávající) a smlouvy (SoD GD, odpovědnost, záruky, harmonogram); pak návrh → odsouhlasení J. V. → dávka.",
+      "cekaNa": "J. V.: odloženo (vlna F) do zadání rozsahu, J. V. 21. 12. 2026"
+    },
+    {
+      "id": "937",
+      "typ": "ukol",
+      "alias": [
+        "REP1"
+      ],
+      "vlna": "E",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Noční odeslání exportu Controlling do Reporting CZ (API import + ETL)",
+      "proc": "Controlling má v Reporting CZ porovnávat předkalkulaci s účetnictvím Helios (PRE × POST). J. V. 21. 12. 2026 kartou zvolil napojit kalkulátor (ne Pipedrive): náklady po skupinách a účtech má jen kalkulátor.",
+      "detail": "Návrh podklady/NAVRH_REPORTING_CZ_2026-12-21.md: plánovaná funkce reporting_nocni.mjs (po částech), plný přepis zamčených řídících variant, CSV ctrlExportCsv → POST /api/import → GET /api/etl/run, pevná adresa, token v Netlify, vypínač jen admin (výchozí vypnuto), protokol. Kroky R0 ruční pokus → R1 kód + simulátor → R2 test + plné kolo → R3 main.",
+      "cekaNa": "externí: správce reportingu přes A. Mácovou — otázky R-Q1–R-Q10 a ruční pokus R0; e-mail čeká na odeslání J. V., mez B291 schválena J. V. 21. 12. 2026"
     }
   ],
   "meta": {
