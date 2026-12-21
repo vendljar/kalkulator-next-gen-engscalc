@@ -10,6 +10,8 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 21. 12. 2026 | B257 (audit 20. 11.): schválení slevy propadne zpět na „čeká na schválení“, jen když sleva v Kč od schválení vzroste nad schválenou částku (karta ve vlákně #930, varianta „Propadne, jen když vzroste sleva v Kč“). Pokles nebo stejná částka schválení nechá; schválení uložená před opravou drží. | #930, `src/schvalovani.js`, BEZPECNOST_MEZE oddíl #930 |
+| 21. 12. 2026 | B261 (audit 20. 11.): profil a podpis jiného účtu s rolí Administrátor jen s heslem přihlášeného správce (karta ve vlákně #930, varianta „Ano, chtít heslo správce“). | #930, `netlify/functions/uzivatele.mjs`, rozšíření SEC-I7 |
 | 17. 12. 2026 | Node pro Netlify a Actions zvýšit z 22.23.2 na 22.24.0 (karta ve vlákně #928 SA6, varianta „Ano, na 22.24.0“); na test s plným kolem, na main až s celým testem na pokyn J. V. | #910, `netlify.toml`, `.github/workflows/testy.yml` |
 | 17. 12. 2026 | Časy nad kalkulacemi po účtech (e-maily, #922) držet 12 měsíců po posledním přičtení; součet zakázky zůstává (karta ve vlákně #928 SA6, varianta „12 měsíců“). | #926 bod 2, analytika `cas/`, BEZPECNOST_MEZE oddíl SA6 |
 | 16. 12. 2026 | Zkrácené kolo u malých změn (karta koordinace 15:39, zápis potvrzen kartou ve vlákně): UIX a drobné opravy pouští jen zkrácené kolo — cílené sady, prohlížeč, porovnání sestavení (~15 min), bez mutací. Plné kolo s mutacemi jednou nad celým testem před main, spolu s Actions „Testy“ a porovnáním main × test. Změny ceny a bezpečnostní meze dál plné kolo. | kolo dávky, CLAUDE.md Testy, skill testovací procedury |

@@ -12078,10 +12078,9 @@
       ],
       "nazev": "Trvající nálezy auditu 20. 11. bez opravy: B257 schválení slevy na id varianty, B261 profil jiného správce bez hesla, B280 staré B bez popisu; informativní B258, B263, B265, B266, B274, B282, B283",
       "proc": "Zbytek #909 po dávce #928 SA6 (17. 12. 2026), tabulka v BEZPECNOST_MEZE.md oddíl SA6.",
-      "detail": "B257 a B261 mění pravidla schvalování a správy účtů (rozhoduje J. V.): návrh — u B257 vázat schválení na otisk obsahu varianty (rozměry, ceník, sleva), u B261 chtít heslo správce i u profilu jiného správce. B280: J. V. dohledá audity 9. 9. na Disku, jinak uzavřít jako nedohledatelné. B258, B263, B266 informativní (jen administrátor / bez dopadu). B265, B274, B282, B283 nástroje kola (svěřeno koordinaci).",
+      "detail": "B257 a B261 rozhodl J. V. kartami 21. 12. 2026: B257 schválení slevy propadne, jen když sleva v Kč vzroste nad schválenou částku (razítko schvalenoKc ze serveru); B261 heslo správce i u profilu a podpisu jiného administrátora. Oprava ve větvi claude/project-thread-h7xhm7 (testy test_930_b257_b261, test_schvalovani, 7 mutací). B280 uzavřeno s citací původních auditů z Disku (BEZPECNOST_MEZE oddíl #930). B258, B263, B266 informativní (jen administrátor / bez dopadu). B265, B274, B282, B283 nástroje kola (svěřeno koordinaci).",
       "kde": "podklady/2026-11-20_BEZPECNOSTNI_AUDIT_v19.11.11.md; BEZPECNOST_MEZE.md oddíl SA6",
-      "otazka": "B257 a B261 opravit, nebo přijmout jako mez? B280 uzavřít jako nedohledatelné?",
-      "cekaNa": "J. V.: rozhodnout B257, B261 a B280; koordinace: nástroje kola B265, B274, B282, B283",
+      "cekaNa": "dávka: kolo a revize poradcem B257/B261, pak karta J. V. ke sloučení do testu; koordinace: nástroje kola B265, B274, B282, B283",
       "kolo": 84
     },
     {
