@@ -468,15 +468,19 @@ function kryciProjCtx(zak, varianta) {
      * neseděl s „Celkem bez DPH". Teď tatáž cesta jako cenaNabidkyProj:
      * cena sekce × (1 − sleva) → zaokrouhli; součet = hodnota zakázky. */
     const p = cn ? cn.slevaPct : 0;
+    /* #939 K84-N1: zkratka studie je SP (#935) — kalkulace nesou název
+     * výchozí sekce „ST – STUDIE" (zlaté sady VS/VZ), krycí list ani
+     * Pipedrive ho nemá ukázat */
+    const nazevSP = s => (s.key === 'studie' ? String(s.nazev == null ? '' : s.nazev).replace(/^ST – /, 'SP – ') : s.nazev);
     r.sekce.forEach(s => {
       const celkem = (cn && typeof zaokrouhli === 'function') ? zaokrouhli((+s.celkem || 0) * (1 - p), zaokrP) : s.celkem;
-      sekce[s.key] = { nazev: s.nazev, celkem };
+      sekce[s.key] = { nazev: nazevSP(s), celkem };
     });
     hodnota = kryciProjKc(cn ? cn.cena : r.souhrn.celkem);
     const oc = r.sekce.filter(s => s.celkem > 0);
     const ne = r.sekce.filter(s => !(s.celkem > 0));
     ocenene = oc.length + ' z ' + r.sekce.length + ' činností';
-    neocenene = ne.length ? ne.map(s => s.nazev).join(', ') : 'žádná – oceněny jsou všechny činnosti';
+    neocenene = ne.length ? ne.map(nazevSP).join(', ') : 'žádná – oceněny jsou všechny činnosti';
   } catch (e) {}
   const firma = (typeof firmaAktualni === 'function') ? firmaAktualni() : {};
   /* Splatnost z Firmy (#367) — do kontextu se opíše, ať ji čte každý,

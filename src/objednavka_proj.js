@@ -154,7 +154,8 @@ function objednavkaProjData(zak, varianta, moznosti) {
     if (b && (b.cestovne || []).length) popis.push(b.cestovne.join(' '));
     if (b && b.hvezdicka) popis.push('*) ' + b.hvezdicka);
     const x = sDph(cena);
-    const nazev = sek ? sek.nazev : k;
+    /* #939 K84-N1: i název řádku nese SP (nazevTisk to dělal už v #935) */
+    const nazev = (sek && k === 'studie') ? String(sek.nazev == null ? '' : sek.nazev).replace(/^ST – /, 'SP – ') : (sek ? sek.nazev : k);
     return { c: i + 1, sekce: k, oznaceni: objednavkaProjOznaceni(k), nazev, nazevTisk: objednavkaProjNazevTisk(k, nazev), popis,
       mnozstvi: 1, mj: 'kpl', cenaJedn: cena, cenaCelkem: cena, celkemBezDph: cena, dphPct: s.dphPct, dph: x.dphKc, celkemSDph: x.sDph };
   });

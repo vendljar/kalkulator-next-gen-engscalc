@@ -1,0 +1,15 @@
+# Očekávané rozdíly #939 K84-N1 (zkratka SP v krycím listu a objednávce PROJ) × test v21.12.4 (610562d4) — 21. 12. 2026
+# Formát: <případ> <pole,pole>  # důvod   (popis v nastroje/porovnani_sada.js). Každý případ jmenovitě, bez vzorů „*“.
+# kryci-proj-bo, kryci-proj-tech: „Činnosti mimo nabídku“ (→ Pipedrive mimoNabidku) „ST – STUDIE“ → „SP – STUDIE“ (jen případ s neoceněnou studií).
+# obj-proj: data objednávky PROJ — název řádku studie „ST – STUDIE“ → „SP – STUDIE“ (tisk byl SP už od #935; jen případy se studií).
+# Výpočet, ceny, řádky, zámek, Pipedrive webhook, controlling, nabídky, SoD = SHODA.
+
+fixtura:zakazka_2026-08-08_odeslana_bez_otisku.json:vmuhkstzr0  obj-proj
+fixtura:zakazka_2026-09-17_odeslana_stare_cislovani.json:vmuhkstzy3  obj-proj
+fixtura:zakazka_2026-09-23_odemcena_znovu_odeslana.json:vmuhksu015  obj-proj
+dotisk:se-snimkem-zpracovatele:m2  obj-proj
+dotisk:bez-snimku:m2  obj-proj
+proj:studie-vyrazena:m2  kryci-proj-bo,kryci-proj-tech
+proj:prodana-lhuty:m2  obj-proj
+proj:zamek-cislo-ock:m2  obj-proj
+proj:prodana-sleva-100:m2  obj-proj

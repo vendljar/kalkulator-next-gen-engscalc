@@ -8,6 +8,13 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v21.12.5 — #939 K84-N1 — zkratka studie SP i v krycím listu PROJ a objednávce PROJ, větev claude/project-thread-e6nm3q-k84n1
+
+- Opraveno: krycí list PROJ — pole „Činnosti mimo nabídku" (a s ním pole mimoNabidku v Pipedrive) a názvy sekcí nesly „ST – STUDIE"; teď „SP – STUDIE" (doplněk #935, nález kola 84).
+- Opraveno: objednávka PROJ — název řádku studie (data objednávky) nese „SP – STUDIE", nejen tisk.
+- Kalkulace, ceny a online nabídka beze změny (název výchozí sekce v kalkulaci zůstává kvůli zlatým sadám).
+- Test `src/test_939_k84n1.js` (7 OK; před opravou 4 FAIL).
+
 ## v21.12.4 — #915 ZL3 doplněk — tlačítko Otevřít v Přehledu cenových nabídek přepne na kalkulaci zakázky, větev claude/project-thread-patwdx
 
 Hlášení J. V. 21. 12. (snímek Přehledu): z kalkulací OCK a PROJ přepnutí funguje, z Přehledu cenových nabídek ne.
