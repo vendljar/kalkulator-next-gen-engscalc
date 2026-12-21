@@ -3265,19 +3265,20 @@ Audit 20. 11. (`podklady/2026-11-20_BEZPECNOSTNI_AUDIT_v19.11.11.md`) přidělil
 
 ### #930 — B257, B261 opraveny, B280 uzavřeno (21. 12. 2026)
 
-- **B257 — schválení slevy kryje slevu jen do schválené částky v Kč (J. V. 21. 12. 2026).** Při schválení
+- **Audit B257 (#930) — schválení slevy kryje slevu jen do schválené částky v Kč (J. V. 21. 12. 2026).** Při schválení
   server orazí `schvalenoKc` = sleva v Kč té části z vlastního výpočtu (nikdy z těla požadavku; při uložení
   beze změny rozhodnutí se obnoví z uložené verze). Vzroste-li později sleva v Kč nad tuto částku o víc než
   1 Kč (`SCHV_KC_TOLERANCE`, zaokrouhlení), schválení nekryje (`schvalovaniSchvaleniKryje`): prohlížeč
   i server vrátí žádost na „čeká na schválení“, do ceny nejde, tisk s novým zámkem dostane 409 (D1)
-  a kontrola dokumentu má zábranu. Pokles a stejná částka schválení nechají. **Mez:** schválení uložená před
+  a kontrola dokumentu má zábranu. Totéž platí, když server místo stavu z prohlížeče vrací uložené schválení
+  (B101, cizí žádost — revize poradce N1). Pokles a stejná částka schválení nechají. **Mez:** schválení uložená před
   opravou razítko nemají a drží jako dřív (až do nového rozhodnutí); zamčená varianta se nepřepočítává.
   Zvýšení ceníku, které zvedne základ, schválení také zruší (sleva v Kč vzroste). Testy
   `netlify/test_930_b257_b261.mjs`, `src/test_schvalovani.js`; PoC `poc_AZ_6_schvaleni_obsah` ODOLNÉ.
-- **B261 — profil a podpis jiného správce jen s heslem správce (J. V. 21. 12. 2026).** Rozšíření SEC-I7:
+- **Audit B261 (#930) — profil a podpis jiného správce jen s heslem správce (J. V. 21. 12. 2026).** Rozšíření SEC-I7:
   akce `profil` a `podpis` na jiný účet s rolí Administrátor chtějí `hesloSpravce` (401 s kódem
   `hesloSpravce`); okno Účty se na heslo zeptá. Vlastní profil a účty jiných rolí heslo nechtějí.
-- **B280 — uzavřeno s citací.** Původní audity jsou na Disku J. V. (`*_kalkulator_BEZPECNOSTNI_AUDIT_*.md`):
+- **Audit B280 (#930) — uzavřeno s citací.** Původní audity jsou na Disku J. V. (`*_kalkulator_BEZPECNOSTNI_AUDIT_*.md`):
   9. 9. 2026 v8.9.1 (B26–B44), 30. 9. v29.9.7 (B113–B117), 2. 10. v1.10.2 (B118–B125), 6. 10. v2.10.1
   (B126–B132). Stav čtením kódu 21. 12. 2026: **B34** (`/api/odhlaseni` bez kontroly původu) opraveno
   (`cizihoPuvodu`); **B36** (CI bez `permissions`, akce na značce) opraveno (`permissions`, SHA pin);
