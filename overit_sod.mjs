@@ -186,7 +186,7 @@ test('stavové řádky smluv jsou na třídách (karta OCK je v aplikaci dvakrá
 /* K40-T3: od #367 filtruje nastSablony() řádky přepínačem OCK | PROJ — plná
  * moc a SoD PROJ ve výchozím pohledu OCK chybí. Čte se pohled „všechny
  * šablony" a stav se vrátí (vzor overit_nabidka_proj_word.mjs). */
-test('Nastavení → Šablony zná řádky smluv i plné moci',
+test('Nastavení → Šablony dokumentů zná řádky smluv i plné moci',
   await p.evaluate(() => {
     const vse = NAST.sablonyVse;
     try { NAST.sablonyVse = true; const h = nastSablony(); return /smlouvy o dílo/i.test(h) && /pln[áé] moci?/i.test(h); }

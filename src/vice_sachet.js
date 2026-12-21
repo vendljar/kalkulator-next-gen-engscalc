@@ -568,7 +568,7 @@ if (typeof module !== 'undefined' && module.exports)
  * součet bez šachet, případně řádek „Výtahová šachta" s cenou všech).
  * ============================================================ */
 const VS_SABLONA_ZABRANA = 'Šablona cenové nabídky neumí rozpis po šachtách — zakázka má víc šachet. '
-  + 'Použijte šablonu CN v17 (Nastavení → Šablony).';
+  + 'Použijte šablonu CN v17 (Nastavení → Šablony dokumentů).';
 
 /* Umí šablona (množina / pole jejích symbolů) rozpis po šachtách? */
 function vsSablonaUmiSachty(symboly) {

@@ -322,7 +322,7 @@ function sablonaCestinaKontrola(typ, odstavce, L) {
     + Math.round(out.mez * 100) + ' %) — nejspíš vznikla z české šablony, ne překladem.';
   if (out.smlouva)
     out.zabrana = veta + ' Smlouvu ani plnou moc z ní nejde zveřejnit ani vytisknout: nahrajte přeložený soubor '
-      + '(Nastavení → Smlouvy / Šablony → dokument → ' + jazyk.toUpperCase() + ' → „Nahrát přeložený soubor").';
+      + '(Nastavení → Šablony dokumentů → dokument → ' + jazyk.toUpperCase() + ' → „Nahrát přeložený soubor").';
   else out.varovani = veta + ' Dokument z ní vyjde zčásti česky; nahrajte přeložený soubor.';
   return out;
 }

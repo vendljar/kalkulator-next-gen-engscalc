@@ -9,7 +9,7 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 | větev | commit | verze | poznámka |
 |---|---|---|---|
 | `main` | 5e150d6 | v17.12.2 | ostrý web; 17. 12. 9:23 fast-forward z v16.12.2 na test na pokyn J. V. (karta), engscalc hlásí 17.12.2; přidává #902, #883/#884, #172, #907/#908, #913, #914, #915, #922, #921, #916 (+#919, #920), #923 kroky 1–2; kolo před main `podklady/kola/STAV_KOLO83.md` (Actions #248 zelené, SHODA 1103/1103, webhook shoda, 83 ostrých zakázek bez rozdílu ceny); NOVINKY.md 16.12.2 → 17.12.2; release v17.12.2 odkazem J. V.; čeká nahrání šablon SoD PROJ v6 (CZ/EN/DE/FR) a realizace v7 EN/DE/FR; PIPEDRIVE_ZAPIS vypnutý |
-| `test` | d7cd9a3 | v17.12.7 | main + v17.12.3 #932 SOD7 (kontrola šablony nevaruje u záměrně vyřazených symbolů PROJ) + v17.12.4 #929 UIX5 (křížek k zavření informačních lišt) + v17.12.5 #933 (vedoucí vidí ozubené kolo Nastavení a Controlling); karty J. V. 17. 12. | + v17.12.7 #931 SCHV2 (další rozhodnutí o slevě v témže okně se uloží; karta J. V. 17. 12.; v17.12.6 drží #928 SA6)
+| `test` | d7cd9a3 | v17.12.7 | main + v17.12.3 #932 SOD7 (kontrola šablony nevaruje u záměrně vyřazených symbolů PROJ) + v17.12.4 #929 UIX5 (křížek k zavření informačních lišt) + v17.12.5 #933 (vedoucí vidí ozubené kolo Nastavení a Controlling); karty J. V. 17. 12. | + v17.12.7 #931 SCHV2 (další rozhodnutí o slevě v témže okně se uloží; karta J. V. 17. 12.; v17.12.6 drží #928 SA6); v21.12.2 #923 UIX4 krok 3 (pokyn J. V. 21. 12.) |
 | `claude/integrace-16-10` | (HEAD) | v17.12.7 | = test + podklady (dorovnáno 17. 12. merge test → integrace po #933); `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.

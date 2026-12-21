@@ -448,7 +448,7 @@ test('hlídka verze: štítek je bez rozdílu skrytý a s rozdílem svítí čer
     return skryty && sviti && zaseSkryty;
   }));
 
-test('Nastavení → Firma už nemá sekci Zpracovatel nabídky',
+test('Nastavení → Firemní údaje už nemá sekci Zpracovatel nabídky',
   await p.evaluate(() =>
     !FIRMA_SEKCE.includes('Zpracovatel nabídky')
     && !JSON.stringify(FIRMA_POLE).includes('ZPRACOVAL')));

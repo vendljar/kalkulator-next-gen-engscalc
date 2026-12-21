@@ -259,8 +259,8 @@ const jenUdaje = { jsou: true, prazdne: false, ceny: false, udaje: true, kde: ['
 const tJenUdaje = ukazkoveText(jenUdaje, '', '', true);
 test('bez složky: při ukázkových firemních údajích se nemluví o ceníku',
   !/cen[íi]k/i.test(tJenUdaje), tJenUdaje);
-test('bez složky: při ukázkových firemních údajích se posílá do Nastavení → Firma',
-  /administrátor/i.test(tJenUdaje) && /Firma/.test(tJenUdaje), tJenUdaje);
+test('bez složky: při ukázkových firemních údajích se posílá do Nastavení → Firemní údaje',
+  /administrátor/i.test(tJenUdaje) && /Nastavení → Firemní údaje/.test(tJenUdaje), tJenUdaje);
 test('bez složky: při ukázkových cenách se dál posílá za zveřejněním ceníku',
   /zveřejn/i.test(ukazkoveText({ jsou: true, prazdne: false, ceny: true, udaje: false, kde: [] }, '', '', true)));
 test('u pouhých ukázkových cen se běžnému uživateli text nemění',

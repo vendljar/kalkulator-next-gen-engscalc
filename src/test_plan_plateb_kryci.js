@@ -232,7 +232,7 @@ for (const sleva of [0, 10]) {
     PP.planZpusobFakturace(null, F, 'věta firmy'));
   test('Záloha 30 % → věta se zálohou', /^záloha 30 % po podpisu smlouvy/.test(PP.planZpusobFakturace({ predvolba: 'zaloha', zaloha: 30 }, F)));
   test('Bez zálohy → „po předání jednotlivých stupňů dokumentace"', PP.planZpusobFakturace({ predvolba: 'zaloha', zaloha: 0 }, F) === 'po předání jednotlivých stupňů dokumentace');
-  test('100 % po dokončení stupně → věta z Nastavení → Firma', PP.planZpusobFakturace({ predvolba: 'sto' }, F, 'po odevzdání každého stupně') === 'po odevzdání každého stupně');
+  test('100 % po dokončení stupně → věta z Nastavení → Firemní údaje', PP.planZpusobFakturace({ predvolba: 'sto' }, F, 'po odevzdání každého stupně') === 'po odevzdání každého stupně');
   test('Vlastní i upravená předvolba → „podle dohodnutého plánu plateb"',
     PP.planZpusobFakturace({ predvolba: 'vlastni' }, F) === 'podle dohodnutého plánu plateb'
     && PP.planZpusobFakturace({ predvolba: 'std', cinnosti: { dpz: [{ p: 100, m: 'dpz_su' }] } }, F) === 'podle dohodnutého plánu plateb');

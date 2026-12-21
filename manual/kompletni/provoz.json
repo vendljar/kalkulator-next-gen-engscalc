@@ -193,7 +193,7 @@
      "typ": "ram",
      "nadpis": "Prostředí se nemíchají",
      "odstavce": [
-      "Každý web má **vlastní databázi, vlastní účty a vlastní podpisový klíč relací** (`TAJEMSTVI_RELACE` se na testu liší a podpis nese jméno prostředí), takže přihlášení z testu v ostrém provozu neplatí. Ceník se mezi weby přenáší **ručně souborem** (Nastavení → Databáze, kapitola A7), data zálohou (kapitola A8)."
+      "Každý web má **vlastní databázi, vlastní účty a vlastní podpisový klíč relací** (`TAJEMSTVI_RELACE` se na testu liší a podpis nese jméno prostředí), takže přihlášení z testu v ostrém provozu neplatí. Ceník se mezi weby přenáší **ručně souborem** (Nastavení → Databáze a zálohy, kapitola A7), data zálohou (kapitola A8)."
      ]
     }
    ]
@@ -369,7 +369,7 @@
        "text": "Netlify (ostrý projekt) → Environment variables → `PIPEDRIVE_TOKEN` → nová hodnota → uložit → Trigger deploy."
       },
       {
-       "text": "V aplikaci: Nastavení → **Mapa polí CRM** musí ukázat napojení bez chyby; v zakázce s dealem se načte jeho stav."
+       "text": "V aplikaci: Nastavení → **Pipedrive – mapa polí** musí ukázat napojení bez chyby; v zakázce s dealem se načte jeho stav."
       }
      ]
     },
@@ -401,7 +401,7 @@
    "bloky": [
     {
      "typ": "text",
-     "text": "Aplikace zná tři role — **Obchodník**, **Vedoucí** a **Administrátor**. Roli určuje účet na serveru; co role **vidí**, upravuje matice v Nastavení → Zobrazení, co smí **provést**, hlídá navíc server. Skrytím ani zobrazením tlačítka se práva nezískávají. **Hlavní správce** je administrátor, jehož e-mail je v proměnné `ADMIN_EMAIL`. Postupy se snímky jsou v kapitolách A2 a A3."
+     "text": "Aplikace zná tři role — **Obchodník**, **Vedoucí** a **Administrátor**. Roli určuje účet na serveru; co role **vidí**, upravuje matice v Nastavení → Co kdo vidí, co smí **provést**, hlídá navíc server. Skrytím ani zobrazením tlačítka se práva nezískávají. **Hlavní správce** je administrátor, jehož e-mail je v proměnné `ADMIN_EMAIL`. Postupy se snímky jsou v kapitolách A2 a A3."
     },
     {
      "typ": "tabulka",
@@ -492,7 +492,7 @@
        "✔"
       ],
       [
-       "Analytika, Controlling, Mapa polí CRM",
+       "Analytika, Controlling, Pipedrive – mapa polí",
        "—",
        "—",
        "✔",
@@ -546,7 +546,7 @@
        "text": "Heslo předat osobně. Kolega si ho po přihlášení změní v okně **Můj profil** a nahraje sken podpisu (tiskne se pod nabídky)."
       },
       {
-       "text": "Potřebuje-li role víc než výchozí stav, přidělit právo v Nastavení → Zobrazení a ověřit **náhledem pohledem uživatele** (kapitola A2)."
+       "text": "Potřebuje-li role víc než výchozí stav, přidělit právo v Nastavení → Co kdo vidí a ověřit **náhledem pohledem uživatele** (kapitola A2)."
       }
      ]
     },
@@ -696,7 +696,7 @@
       ],
       [
        "pipedrive",
-       "mapa polí CRM (Nastavení → Mapa polí CRM)",
+       "mapa polí (Nastavení → Pipedrive – mapa polí)",
        "—",
        "do změny"
       ],
@@ -797,7 +797,7 @@
       },
       {
        "pojem": "Ruční otisk",
-       "vyklad": "Nastavení → Databáze → *Zálohovat teď*: nejvýš jednou za 10 minut a 20× za den."
+       "vyklad": "Nastavení → Databáze a zálohy → *Zálohovat teď*: nejvýš jednou za 10 minut a 20× za den."
       },
       {
        "pojem": "Pojistka úbytku",
@@ -822,7 +822,7 @@
      "nadpis": "Postup: obnova ze zálohy (pokažená data, zálohy existují)",
      "polozky": [
       {
-       "text": "Přihlásit se jako administrátor → Nastavení → **Databáze** → **Obnovit ze zálohy…**."
+       "text": "Přihlásit se jako administrátor → Nastavení → **Databáze a zálohy** → **Obnovit ze zálohy…**."
       },
       {
        "text": "Zdroj: otisk na serveru ze dne, kdy bylo vše v pořádku (nebo stažený soubor / kopie z Disku `.json.gz`). Režim **doplnit** (vrátí jen chybějící); části, které se nemají vracet, odškrtnout."
@@ -1262,7 +1262,7 @@
      "nadpis": "Záloha selhala nebo přišel e-mail hlídače",
      "polozky": [
       {
-       "text": "Přihlásit se jako administrátor → Nastavení → Databáze: datum poslední noční zálohy, poslední pokus, varování úbytku."
+       "text": "Přihlásit se jako administrátor → Nastavení → Databáze a zálohy: datum poslední noční zálohy, poslední pokus, varování úbytku."
       },
       {
        "text": "Chybí noční otisk → Netlify → Logs → Functions → `zaloha_nocni` a značka Scheduled; mezitím *Zálohovat teď*."
@@ -1394,7 +1394,7 @@
       },
       {
        "pojem": "Simulátor",
-       "vyklad": "Pro vývoj a zkoušky bez tokenu: proměnná `PIPEDRIVE_SIMULATOR=1` nahradí Pipedrive smyšlenými dealy, organizacemi a osobami (paměť funkce, nic se neukládá) a umí vyrobit chyby 401, 429 a 500. Zapne se jen lokálně nebo na testovacím webu s `PROSTREDI=test`, **nikdy na ostrém webu** (ani z větve `main`); zapnutý simulátor má přednost i před tokenem a náhled ho hlásí červeně. Stav ukazuje Nastavení → Mapa polí CRM."
+       "vyklad": "Pro vývoj a zkoušky bez tokenu: proměnná `PIPEDRIVE_SIMULATOR=1` nahradí Pipedrive smyšlenými dealy, organizacemi a osobami (paměť funkce, nic se neukládá) a umí vyrobit chyby 401, 429 a 500. Zapne se jen lokálně nebo na testovacím webu s `PROSTREDI=test`, **nikdy na ostrém webu** (ani z větve `main`); zapnutý simulátor má přednost i před tokenem a náhled ho hlásí červeně. Stav ukazuje Nastavení → Pipedrive – mapa polí."
       },
       {
        "pojem": "Limity",
@@ -1963,7 +1963,7 @@
       },
       {
        "pojem": "Matice zobrazení",
-       "vyklad": "nastavení, co která role vidí (Nastavení → Zobrazení)"
+       "vyklad": "nastavení, co která role vidí (Nastavení → Co kdo vidí)"
       },
       {
        "pojem": "Hlavní správce",
@@ -2034,7 +2034,7 @@
      "nadpis": "Každý měsíc (asi 15 minut)",
      "polozky": [
       {
-       "text": "Nastavení → Databáze na ostrém webu: noční záloha z dneška, žádné červené varování, kopie na Disku mladší než týden; ve složce _Zaloha Netlify DB přibývají soubory."
+       "text": "Nastavení → Databáze a zálohy na ostrém webu: noční záloha z dneška, žádné červené varování, kopie na Disku mladší než týden; ve složce _Zaloha Netlify DB přibývají soubory."
       },
       {
        "text": "Netlify → Logs → Functions → `zaloha_nocni`: poslední noci bez opakovaných chyb; funkce má značku Scheduled."
@@ -2097,7 +2097,7 @@
        "text": "Tisk nabídky, krycího listu a smlouvy do Wordu (česky a jednou cizím jazykem)."
       },
       {
-       "text": "Nastavení → Databáze: Zálohovat teď a Obnovit ze zálohy… → jen náhled."
+       "text": "Nastavení → Databáze a zálohy: Zálohovat teď a Obnovit ze zálohy… → jen náhled."
       },
       {
        "text": "Náhled pohledem obchodníka: vidí jen to, co má."
