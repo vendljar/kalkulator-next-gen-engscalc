@@ -160,7 +160,7 @@
    "id": "938",
    "typ": "ukol",
    "nazev": "Zprovoznit přístup do Controllingu pro controllerku",
-   "cekaNa": "zadat web, roli a účet (zatím na tom nikdo nepracuje)"
+   "cekaNa": "založit na ostrém webu účet s rolí Vedoucí (zvoleno kartou 21. 12. 2026; bez kódu, Controlling vedoucí vidí od #923)"
   }
  ],
  "ceka_na_jv_odlozene": 17,
