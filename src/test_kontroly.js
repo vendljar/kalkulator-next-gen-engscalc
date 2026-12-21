@@ -520,7 +520,7 @@ test('nekompletní kontext nic neshodí a nálezy dorazí',
   const n = s(bez).nalezy.find(x => x.kod === 'kapitoly');
   test('K9-N32: prázdné IV.–VI. se hlásí před nabídkou', !!n, JSON.stringify(kody(s(bez))));
   test('K9-N32: text jmenuje chybějící kapitoly a kde se vyplňují',
-    !!n && /IV\. /.test(n.text) && /V\. termíny/.test(n.text) && /VI\. /.test(n.text) && /Nastavení → Smlouvy \/ Šablony/.test(n.text), n && n.text);
+    !!n && /IV\. /.test(n.text) && /V\. termíny/.test(n.text) && /VI\. /.test(n.text) && /Nastavení → Podmínky a texty nabídky/.test(n.text), n && n.text);
   test('K9-N32: doložky vyplněné, tak je text nejmenuje', !!n && !/doložky/.test(n.text), n && n.text);
   test('K9-N32: je to varování, ne zábrana', !!n && n.uroven === KONTROLY_UROVEN);
   const en = Object.assign({}, plna, { kapTerminyEn: '' });
@@ -605,8 +605,8 @@ test('nekompletní kontext nic neshodí a nálezy dorazí',
   test('#521: ATYP se smazaným termínem — lhůta „ze Smluvních standardů“, ne „z Firmy“',
     /ze Smluvních standardů/.test(smazany) && !/Firmy/.test(smazany), smazany);
   for (const [k, t] of Object.entries(hlasky)) {
-    test('#521: hláška ' + k + ' vede do Nastavení → Smlouvy / Šablony', /Nastavení → Smlouvy \/ Šablony/.test(t), t);
-    test('#521: hláška ' + k + ' neposílá do Nastavení → Firma ani „z Firmy“', !!t && !/Firma|Firmy/.test(t), t);
+    test('#521: hláška ' + k + ' vede do Nastavení → Podmínky a texty nabídky', /Nastavení → Podmínky a texty nabídky/.test(t), t);
+    test('#521: hláška ' + k + ' neposílá do Nastavení → Firemní údaje ani „z Firmy“', !!t && !/Firma|Firmy/.test(t), t);
   }
   test('#521: kapitoly a dvě čísla jmenují sekci Kapitoly nabídky',
     /Kapitoly nabídky/.test(hlasky.kapitoly) && /Kapitoly nabídky/.test(hlasky.dveCisla), hlasky);

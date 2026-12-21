@@ -53,7 +53,7 @@ const odmitni = async () => {
   return p.evaluate(() => { const t = document.querySelector('#dlg [data-dlg="ne"]') || document.querySelector('#dlg [data-dlg="ano"]'); if (t) t.click(); return !!t; });
 };
 
-console.log('\n1) Nastavení → Smlouvy / Šablony: firemní plán plateb projekce');
+console.log('\n1) Nastavení → Šablony dokumentů: firemní plán plateb projekce');
 /* Plán plateb projekce je od #367 fáze 2 (19. 10. 2026) na kartě PROJ
  * přepínače OCK | PROJ v Nastavení → Smlouvy / Šablony. */
 await p.evaluate(() => { NAST.jeAdmin = true; NAST.panel = 'texty'; NAST.panelPodminky = 'proj'; otevriNastaveni(); });

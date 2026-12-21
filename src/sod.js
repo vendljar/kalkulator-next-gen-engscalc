@@ -193,14 +193,14 @@ function sodJazykZabrana(typ, L, maMutaci, podilCestiny) {
     if (podilCestiny > mez)
       return 'Smlouva v jazyce ' + String(L).toUpperCase() + ' nevznikne: jazyková šablona je z velké části česky ('
         + Math.round(podilCestiny * 100) + ' % odstavců, povoleno nejvýš ' + Math.round(mez * 100) + ' %) — nejspíš vznikla '
-        + 'z české šablony, ne překladem. Administrátor nahraje přeložený soubor v Nastavení → Smlouvy / Šablony → '
+        + 'z české šablony, ne překladem. Administrátor nahraje přeložený soubor v Nastavení → Šablony dokumentů → '
         + String(L).toUpperCase() + ' → „Nahrát přeložený soubor"; do té doby zvolte u tlačítka Jazyk tisku „česky".';
   }
   if ((typ !== 'sod' && typ !== 'sodProj') || !L || L === 'cz' || maMutaci) return '';
   const popis = typ === 'sod' ? 'Šablona smlouvy o dílo — REALIZACE (OCK)' : 'Šablona smlouvy o dílo — PROJEKČNÍ PRÁCE';
   return 'Smlouva o dílo v jazyce ' + String(L).toUpperCase() + ' nevznikne: ' + (SOD_JAZYK_NAZEV[L] || L.toUpperCase())
     + ' šablona smlouvy není zveřejněná a z české šablony by vyšel český právní text s cizojazyčnými hodnotami. '
-    + 'Administrátor ji nahraje v Nastavení → Šablony → „' + popis + '" → ' + String(L).toUpperCase()
+    + 'Administrátor ji nahraje v Nastavení → Šablony dokumentů → „' + popis + '" → ' + String(L).toUpperCase()
     + '; do té doby zvolte u tlačítka Jazyk tisku „česky".';
 }
 
@@ -477,13 +477,13 @@ const SOD_NEVYPLNENE_POPIS = {
   OBJEDNATEL_PODPIS_FIRMA: 'firma zákazníka v podpisové doložce',
   OBJEDNATEL_PODPIS2_JMENO: 'druhý podepisující za zákazníka', OBJEDNATEL_PODPIS2_FUNKCE: 'funkce druhého podepisujícího za zákazníka',
   /* zhotovitel (Nastavení → Firma, zpracovatel nabídky) */
-  FIRMA_NAZEV: 'název firmy (Nastavení → Firma)', FIRMA_SIDLO: 'sídlo firmy (Nastavení → Firma)', FIRMA_ICO: 'IČO firmy (Nastavení → Firma)',
-  FIRMA_DIC: 'DIČ firmy (Nastavení → Firma)', FIRMA_BANKA: 'banka firmy (Nastavení → Firma)', FIRMA_UCET: 'účet firmy (Nastavení → Firma)',
-  FIRMA_ZAPIS: 'zápis firmy v rejstříku (Nastavení → Firma)', FIRMA_ZASTUPCE_SMLUVNI: 'zástupce firmy ve věcech smluvních (Nastavení → Firma)',
-  FIRMA_ZASTUPCE_SMLUVNI_EMAIL: 'e-mail zástupce firmy (Nastavení → Firma)', FIRMA_ZASTUPCE_SMLUVNI_JMENO: 'podepisující za firmu (Nastavení → Firma)',
-  FIRMA_ZASTUPCE_TECHNICKY: 'technický zástupce firmy (Nastavení → Firma)',
+  FIRMA_NAZEV: 'název firmy (Nastavení → Firemní údaje)', FIRMA_SIDLO: 'sídlo firmy (Nastavení → Firemní údaje)', FIRMA_ICO: 'IČO firmy (Nastavení → Firemní údaje)',
+  FIRMA_DIC: 'DIČ firmy (Nastavení → Firemní údaje)', FIRMA_BANKA: 'banka firmy (Nastavení → Firemní údaje)', FIRMA_UCET: 'účet firmy (Nastavení → Firemní údaje)',
+  FIRMA_ZAPIS: 'zápis firmy v rejstříku (Nastavení → Firemní údaje)', FIRMA_ZASTUPCE_SMLUVNI: 'zástupce firmy ve věcech smluvních (Nastavení → Firemní údaje)',
+  FIRMA_ZASTUPCE_SMLUVNI_EMAIL: 'e-mail zástupce firmy (Nastavení → Firemní údaje)', FIRMA_ZASTUPCE_SMLUVNI_JMENO: 'podepisující za firmu (Nastavení → Firemní údaje)',
+  FIRMA_ZASTUPCE_TECHNICKY: 'technický zástupce firmy (Nastavení → Firemní údaje)',
   ZPRAC_JMENO: 'zpracovatel nabídky', ZPRAC_FUNKCE: 'funkce zpracovatele', ZPRAC_TEL: 'telefon zpracovatele', ZPRAC_EMAIL: 'e-mail zpracovatele',
-  SOD_VEDOUCI_MONTAZI: 'vedoucí montáží (Nastavení → Firma)', SOD_VEDOUCI_MONTAZI_KONTAKT: 'kontakt vedoucího montáží (Nastavení → Firma)',
+  SOD_VEDOUCI_MONTAZI: 'vedoucí montáží (Nastavení → Firemní údaje)', SOD_VEDOUCI_MONTAZI_KONTAKT: 'kontakt vedoucího montáží (Nastavení → Firemní údaje)',
   /* zakázka a cena */
   ADRESA: 'adresa stavby', NAZEV_AKCE: 'název akce', CISLO_NABIDKY: 'číslo nabídky', DATUM: 'datum',
   CENA_BEZ_DPH: 'cena díla', PROJ_CELKEM_BEZ_DPH: 'cena díla',
@@ -497,7 +497,7 @@ const SOD_NEVYPLNENE_POPIS = {
   SOD_TERMIN_PREDANI_K_MONTAZI: 'termín předání montáži výtahu', SOD_TERMIN_DVERE: 'termín osazení šachetních dveří',
   SOD_TERMIN_DOKONCENI: 'termín konečného předání díla',
   SOD_DPH_REZIM: 'věta o režimu DPH (vlastní znění režimu)', SOD_DPH_PROHLASENI: 'prohlášení o sazbě DPH (vlastní znění režimu)',
-  SOD_PLATEBNI_KALENDAR: 'splátky (platební kalendář)', SOD_SKLADNE: 'skladné (Nastavení → Firma)',
+  SOD_PLATEBNI_KALENDAR: 'splátky (platební kalendář)', SOD_SKLADNE: 'skladné (Nastavení → Podmínky a texty nabídky)',
   SOD_ZARUKA_MESICU: 'záruční doba (měsíce)', SOD_POKUTA_DENNI: 'denní pokuta',
   SOD_SPLATKA1_PROC: 'splátka 1 (%)', SOD_SPLATKA2_PROC: 'splátka 2 (%)', SOD_SPLATKA3_PROC: 'splátka 3 (%)', SOD_SPLATKA4_PROC: 'splátka 4 (%)',
   PODM_POKUTA_DODAVKA_PROC: 'pokuta za prodlení zhotovitele (vlastní znění bez procenta)',
@@ -758,7 +758,7 @@ function sodProjPlatby(d, sablona, lang) {
     throw new Error('Šablona smlouvy o dílo PROJ má jen osm pevných plateb ({{SODP_PLATBA1_KC}} … {{SODP_PLATBA8_KC}}) '
       + 'a plán plateb má platby, které v ní nejsou (' + stare.navic.map(x => x.text || x.klic).join('; ') + '). '
       + 'Smlouva by nesouhlasila s nabídkou ani s cenou díla. Nahrajte šablonu SoD PROJ se seznamem plateb '
-      + '{{SODP_PLATEBNI_KALENDAR}} (Nastavení → Smlouvy / Šablony), nebo upravte plán plateb v krycím listu PROJ.');
+      + '{{SODP_PLATEBNI_KALENDAR}} (Nastavení → Šablony dokumentů), nebo upravte plán plateb v krycím listu PROJ.');
   /* Pevná věta staré šablony, ke které plán platbu nemá (nenabízená činnost,
    * předvolba bez té platby), zmizí celá — v dokumentu by zůstala věta
    * o práci, která se neplatí, s {{…}} místo částky (K18-N101). */

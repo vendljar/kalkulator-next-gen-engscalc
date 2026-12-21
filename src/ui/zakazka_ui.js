@@ -888,7 +888,7 @@ async function nabidkaWordGeneruj(srv) {
         + (srv ? ' Použita centrální šablona (verze ' + srv.verze + ').'
                : (sablonyOnlineAktivni() ? ' POZOR: použita MÍSTNÍ šablona (měkký režim) – do zámku se to zapsalo.' : ''))
         + (mutaceChybi ? ' Pozor: pevný text šablony zůstal český – jazykovou mutaci šablony '
-          + 'vyrobíte v Nastavení → Šablony.' : '')
+          + 'vyrobíte v Nastavení → Šablony dokumentů.' : '')
         + (srv && srv.mutaceZastarala ? ' POZOR: ' + srv.mutaceZastarala : '')
         + (srv && srv.cestina && srv.cestina.varovani ? ' POZOR: ' + srv.cestina.varovani : '')   // C7: jen upozornění
         + zamcenoText);

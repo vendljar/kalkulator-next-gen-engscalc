@@ -558,7 +558,7 @@ function cenikPrenosNahraj() {
         + 'do historie a jde se k ní vrátit. Vytištěné (uzamčené) nabídky se nemění.'
         + zahrVeta)) return;
       if (typeof ONLINE_STAV === 'undefined' || !ONLINE_STAV.ja) {
-        progZprava('Zveřejnění jde jen online — přihlaste se v Nastavení → Databáze.', 'varovani');
+        progZprava('Zveřejnění jde jen online — přihlaste se v Nastavení → Databáze a zálohy.', 'varovani');
         render(); return;
       }
       PROG_STAV.pracuje = true; render();

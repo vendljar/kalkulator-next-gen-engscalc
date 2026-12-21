@@ -571,7 +571,7 @@ function prodNeulozenoText(akce, duvod) {
   const d = String(duvod == null ? '' : duvod).trim()
     .replace(/^Neuloženo( online)?:\s*/i, '').trim();
   const proc = d || 'uložení do databáze neproběhlo a důvod se nepodařilo zjistit. Zkuste to znovu; '
-    + 'nepomůže-li to, zkontrolujte přihlášení a připojení (karta Nastavení → Databáze).';
+    + 'nepomůže-li to, zkontrolujte přihlášení a připojení (karta Nastavení → Databáze a zálohy).';
   return akce === 'odemceni'
     ? 'Odemčení prodeje se neuložilo: ' + proc + '\n\nZakázka zůstává prodaná.'
     : 'Prodej se neuložil: ' + proc + '\n\nZakázka zůstává neprodaná.';

@@ -135,7 +135,7 @@ const KRYCI_SEKCE = [
      * (#146), takže krycí list ukazuje téhož člověka jako cenová nabídka.
      * Bez přihlášení (offline) platí dál Nastavení → Firma. Ruční přepis
      * zůstává (↺ vrátí automatiku). */
-    { id: 'obchodnik', label: 'Jméno obchodníka', verze: ['bo', 'techdata'], prefill: c => kryciObchodnikJmeno(c.firma), src: 'přihlášený uživatel / Nastavení → Firma' },
+    { id: 'obchodnik', label: 'Jméno obchodníka', verze: ['bo', 'techdata'], prefill: c => kryciObchodnikJmeno(c.firma), src: 'přihlášený uživatel / Nastavení → Firemní údaje' },
     { id: 'nazevAkce', label: 'Název akce', verze: ['bo', 'techdata'], bind: 'ZAK.nazevAkce', prefill: c => c.zak.nazevAkce, src: 'hlavička kalkulace' },
     { id: 'cisloCN', label: 'Číslo nabídky (CN)', verze: ['bo', 'techdata'], bind: 'ZAK.cislo',
       /* varianta ≥ 2 nese příponu .N (19. 8. 2026) */
@@ -173,12 +173,12 @@ const KRYCI_SEKCE = [
   /* SET-3 – firemní údaje se doplní automaticky z Nastavení → Firma;
    * ruční přepis v krycím listu je možný (např. jiná fakturační adresa). */
   { sekce: 'Dodavatel (naše firma)', pole: [
-    { id: 'dodNazev', label: 'Zhotovitel', verze: ['bo', 'techdata'], prefill: c => firmaHodnota(c.firma, 'nazev'), src: 'Nastavení → Firma' },
-    { id: 'dodIcoDic', label: 'IČO / DIČ zhotovitele', verze: ['bo'], prefill: c => firmaIcoDic(c.firma), src: 'Nastavení → Firma' },
-    { id: 'dodSidlo', label: 'Sídlo zhotovitele', verze: ['bo'], prefill: c => firmaSidlo(c.firma), src: 'Nastavení → Firma' },
-    { id: 'dodBanka', label: 'Bankovní spojení zhotovitele', verze: ['bo'], prefill: c => firmaBankaRadek(c.firma), src: 'Nastavení → Firma' },
-    { id: 'dodKontakt', label: 'Kontakt na zhotovitele (telefon, e-mail)', verze: ['bo', 'techdata'], prefill: c => [firmaHodnota(c.firma, 'telefon'), firmaHodnota(c.firma, 'email')].filter(Boolean).join(', '), src: 'Nastavení → Firma' },
-    { id: 'dodZpracoval', label: 'Nabídku vypracoval', verze: ['bo', 'techdata'], prefill: c => kryciObchodnikKontakt(c.firma), src: 'přihlášený uživatel / Nastavení → Firma' },
+    { id: 'dodNazev', label: 'Zhotovitel', verze: ['bo', 'techdata'], prefill: c => firmaHodnota(c.firma, 'nazev'), src: 'Nastavení → Firemní údaje' },
+    { id: 'dodIcoDic', label: 'IČO / DIČ zhotovitele', verze: ['bo'], prefill: c => firmaIcoDic(c.firma), src: 'Nastavení → Firemní údaje' },
+    { id: 'dodSidlo', label: 'Sídlo zhotovitele', verze: ['bo'], prefill: c => firmaSidlo(c.firma), src: 'Nastavení → Firemní údaje' },
+    { id: 'dodBanka', label: 'Bankovní spojení zhotovitele', verze: ['bo'], prefill: c => firmaBankaRadek(c.firma), src: 'Nastavení → Firemní údaje' },
+    { id: 'dodKontakt', label: 'Kontakt na zhotovitele (telefon, e-mail)', verze: ['bo', 'techdata'], prefill: c => [firmaHodnota(c.firma, 'telefon'), firmaHodnota(c.firma, 'email')].filter(Boolean).join(', '), src: 'Nastavení → Firemní údaje' },
+    { id: 'dodZpracoval', label: 'Nabídku vypracoval', verze: ['bo', 'techdata'], prefill: c => kryciObchodnikKontakt(c.firma), src: 'přihlášený uživatel / Nastavení → Firemní údaje' },
   ] },
   /* Terminologie (20. 8. 2026, zadání J. V.): v APLIKACI se všude říká
    * ZÁKAZNÍK. „Objednatel" je pojem smluvní a zůstává jen v dokumentech
@@ -239,7 +239,7 @@ const KRYCI_SEKCE = [
 
   { sekce: 'Typ smlouvy a produktu', pole: [
     { id: 'typSmlouvy', label: 'Typ smlouvy', verze: ['bo'], typ: 'radio', o: ['Naše bez úprav', 'Naše s úpravami', 'Cizí'],
-      prefill: c => kryciPodmEf(c && c.firma).ock.typSmlouvy, src: 'Nastavení → Firma' },
+      prefill: c => kryciPodmEf(c && c.firma).ock.typSmlouvy, src: 'Nastavení → Podmínky a texty nabídky' },
     /* KL-3: formulář zná i třetí možnost „Projekce". Čistě projekční zakázka
      * (OCK nula, PROJ oceněné) se nesmí označit jako šachta. Zůstává textové
      * pole, ne přepínač – kombinovaná zakázka se do tří škatulek nevejde. */
@@ -247,7 +247,7 @@ const KRYCI_SEKCE = [
   ] },
   { sekce: 'Platební podmínky', pole: [
     { id: 'splatnostDni', label: 'Splatnost faktur (dní)', verze: ['bo'],
-      prefill: c => String(kryciPodmEf(c && c.firma).ock.splatnostDni), src: 'Nastavení → Firma' },
+      prefill: c => String(kryciPodmEf(c && c.firma).ock.splatnostDni), src: 'Nastavení → Podmínky a texty nabídky' },
     /* #147: šablona nabídky měla platnost („2 měsíce") napsanou natvrdo, takže
      * ji nešlo u konkrétní zakázky změnit jinak než ručně ve Wordu. Pole nese
      * celé sousloví včetně jednotky, ne jen číslo — čeština skloňuje
@@ -259,7 +259,7 @@ const KRYCI_SEKCE = [
      * Náhradní hodnota zůstává pro starší konfigurace, kde to pole ještě není. */
     { id: 'platnostNabidky', label: 'Platnost nabídky', verze: ['bo'],
       prefill: c => firmaHodnota(c.firma, 'platnostNabidky') || '2 měsíce',
-      src: 'Nastavení → Firma' },
+      src: 'Nastavení → Podmínky a texty nabídky' },
     /* Způsob fakturace výběrem (P10.5, rozhodnutí J. V. 29. 9. 2026: „náš
      * standard je 50, 40, 10"; „většinou po milnících, ale může být
      * i měsíční"). Milníky a procenta nesou pole záloha / dílčí / konečná
@@ -270,30 +270,30 @@ const KRYCI_SEKCE = [
         const f = firmaHodnota(c.firma, 'zpusobFakturaceOck');
         return (!f || f === KRYCI_FAKTURACE_STARY_VYCHOZI) ? KRYCI_FAKTURACE[0] : f;
       },
-      src: 'Nastavení → Firma' },
+      src: 'Nastavení → Podmínky a texty nabídky' },
     /* Volby, výchozí záloha a obě další splátky z Firmy (#367). `o` je
      * getter: rozbalovátko se kreslí z Firmy platné v okamžiku vykreslení. */
     { id: 'zaloha1', label: 'Záloha / dílčí faktura č. 1', verze: ['bo'], typ: 'vyber',
       get o() { return kryciPodm().podminkyZalohyVolby(kryciPodmEf()); },
-      prefill: c => kryciPodm().podminkyZalohaVychozi(kryciPodmEf(c && c.firma)), src: 'Nastavení → Firma' },
+      prefill: c => kryciPodm().podminkyZalohaVychozi(kryciPodmEf(c && c.firma)), src: 'Nastavení → Podmínky a texty nabídky' },
     { id: 'faktura2', label: 'Dílčí faktura č. 2', verze: ['bo'],
-      prefill: c => kryciPodm().podminkyFaktura2(kryciPodmEf(c && c.firma)), src: 'Nastavení → Firma' },
+      prefill: c => kryciPodm().podminkyFaktura2(kryciPodmEf(c && c.firma)), src: 'Nastavení → Podmínky a texty nabídky' },
     { id: 'fakturaKonc', label: 'Konečná faktura', verze: ['bo'],
-      prefill: c => kryciPodm().podminkyKonecna(kryciPodmEf(c && c.firma)), src: 'Nastavení → Firma' },
+      prefill: c => kryciPodm().podminkyKonecna(kryciPodmEf(c && c.firma)), src: 'Nastavení → Podmínky a texty nabídky' },
     /* KL-5: ve formuláři jsou dva samostatné řádky, každý s vlastním procentem
      * („ANO do odstranění VaN | %" a „ANO po dobu záruky | %"). Původní id
      * `zadrzne` zůstává (nic se neodstraňuje), jen se zúžilo na první řádek;
      * starý volný text převede kryciMigraceZadrzne() níže. */
     { id: 'zadrzne', label: 'Zádržné – do odstranění vad a nedodělků', verze: ['bo'], typ: 'radio', o: ['Ano', 'Ne'],
-      prefill: c => kryciPodmEf(c && c.firma).ock.zadrzneVan, src: 'Nastavení → Firma' },
+      prefill: c => kryciPodmEf(c && c.firma).ock.zadrzneVan, src: 'Nastavení → Podmínky a texty nabídky' },
     /* Procenta zádržného do #367 předvyplněná nebyla. Zamčená varianta je
      * proto ani teď nedostane z Firmy — odešla bez nich (P9.5). */
     { id: 'zadrzneProc', label: 'Zádržné do odstranění VaN – %', verze: ['bo'], ph: 'např. 10',
-      prefill: c => (c && c.zmrazeno) ? '' : String(kryciPodmEf(c && c.firma).ock.zadrzneVanProc), src: 'Nastavení → Firma' },
+      prefill: c => (c && c.zmrazeno) ? '' : String(kryciPodmEf(c && c.firma).ock.zadrzneVanProc), src: 'Nastavení → Podmínky a texty nabídky' },
     { id: 'zadrzneZaruka', label: 'Zádržné – po dobu záruky', verze: ['bo'], typ: 'radio', o: ['Ano', 'Ne'],
-      prefill: c => kryciPodmEf(c && c.firma).ock.zadrzneZaruka, src: 'Nastavení → Firma' },
+      prefill: c => kryciPodmEf(c && c.firma).ock.zadrzneZaruka, src: 'Nastavení → Podmínky a texty nabídky' },
     { id: 'zadrzneZarukaProc', label: 'Zádržné po dobu záruky – %', verze: ['bo'], ph: 'např. 5',
-      prefill: c => (c && c.zmrazeno) ? '' : String(kryciPodmEf(c && c.firma).ock.zadrzneZarukaProc), src: 'Nastavení → Firma' },
+      prefill: c => (c && c.zmrazeno) ? '' : String(kryciPodmEf(c && c.firma).ock.zadrzneZarukaProc), src: 'Nastavení → Podmínky a texty nabídky' },
     /* Smluvní pokuty: od 10. 8. 2026 výběr, ne volné pole (rozhodnutí J. V.).
      * Volné pole svádělo k překlepu, který se propsal do nabídky i do krycího
      * listu — a pokuta je jediný údaj v podmínkách, který se v případě sporu
@@ -303,18 +303,18 @@ const KRYCI_SEKCE = [
      * který si prosadí jinou sazbu. */
     { id: 'pokutaDodavka', label: 'Smluvní pokuta – prodlení dodávky', verze: ['bo', 'techdata'],
       typ: 'vyber', get o() { return kryciPokutySazby(); },
-      prefill: c => kryciPodmEf(c && c.firma).ock.pokutaDodavka, src: 'Nastavení → Firma' },
+      prefill: c => kryciPodmEf(c && c.firma).ock.pokutaDodavka, src: 'Nastavení → Podmínky a texty nabídky' },
     { id: 'pokutaSplatnost', label: 'Smluvní pokuta – prodlení splatnosti', verze: ['bo', 'techdata'],
       /* Předvyplněných 0,05 % / den od 12. 8. 2026 (rozhodnutí J. V.). Do té
        * doby nula, tedy bez pokuty — jenže prodlení se splatností je jediné
        * prodlení, které nezpůsobíme my, a nechávat ho bez sankce znamenalo
        * odesílat nabídky, kde na pozdní platbu není žádná páka. */
       typ: 'vyber', get o() { return kryciPokutySazby(); },
-      prefill: c => kryciPodmEf(c && c.firma).ock.pokutaSplatnost, src: 'Nastavení → Firma' },
+      prefill: c => kryciPodmEf(c && c.firma).ock.pokutaSplatnost, src: 'Nastavení → Podmínky a texty nabídky' },
     { id: 'pokutaLimit', label: 'Limit smluvních pokut', verze: ['bo', 'techdata'],
       typ: 'vyber', get o() { return kryciLimitVolby(); },
       prefill: c => { const ef = kryciPodmEf(c && c.firma); return kryciPodm().podminkyLimitText(ef, ef.ock.pokutaLimit); },
-      src: 'Nastavení → Firma' },
+      src: 'Nastavení → Podmínky a texty nabídky' },
     { id: 'pokutyJine', label: 'Jiné', verze: ['bo'], typ: 'textarea' },
     { id: 'platceDph', label: 'Plátce DPH', verze: ['bo'], typ: 'radio', o: ['Ano', 'Ne'], prefill: () => 'Ano', src: 'výchozí' },
     /* KL-7 (hlášení 5. 8. 2026): „Sazba DPH nemůže být přepisovatelná, ale musí
@@ -327,7 +327,7 @@ const KRYCI_SEKCE = [
     { id: 'sazbaDph', label: 'Sazba DPH', verze: ['bo'], typ: 'dph', dphBind: 'C.dph',
       prefill: c => c.dph + ' %', src: 'z hlavičky kalkulace OCK' },
     { id: 'zarukaMesicu', label: 'Doba trvání záruky (měsíců)', verze: ['bo'],
-      prefill: c => String(kryciPodmEf(c && c.firma).ock.zarukaMesicu), src: 'Nastavení → Firma' },
+      prefill: c => String(kryciPodmEf(c && c.firma).ock.zarukaMesicu), src: 'Nastavení → Podmínky a texty nabídky' },
   ] },
   /* TERMÍN DODÁNÍ (21. 8. 2026, zadání J. V.: „atyp = + 4 týdny v CN termín").
    * Vlastní sekce, ne řádek mezi datumovými termíny: jako jediná z termínů
@@ -336,7 +336,7 @@ const KRYCI_SEKCE = [
    * se do nabídky nedávají — ty se domlouvají až u smlouvy. */
   { sekce: 'Termín dodání', pole: [
     { id: 'terminDodani', label: 'Termín dodání OCK', verze: ['bo', 'techdata'],
-      prefill: c => kryciTerminDodani(c), src: 'Nastavení → Firma (+ ATYP)',
+      prefill: c => kryciTerminDodani(c), src: 'Nastavení → Podmínky a texty nabídky (+ ATYP)',
       /* ruční „10" odejde jako „10 týdnů" (P8b) */
       normalizuj: v => kryciTerminSJednotkou(v) },
   ] },
@@ -386,10 +386,10 @@ const KRYCI_SEKCE = [
       src: 'z kalkulace OCK (Režie → ZAMĚŘENÍ 3D SKENEREM)' },
     { id: 'situacniFoto', label: 'Situační fotografie', verze: ['bo', 'techdata'], prefill: () => 'Ve složce', src: 'výchozí' },
     { id: 'cenaNezahrnuje', label: 'Cena nezahrnuje', verze: ['bo'],
-      prefill: c => kryciPodmEf(c && c.firma).ock.cenaNezahrnuje, src: 'Nastavení → Firma' },
+      prefill: c => kryciPodmEf(c && c.firma).ock.cenaNezahrnuje, src: 'Nastavení → Podmínky a texty nabídky' },
     { id: 'rozsah', label: 'Rozsah', verze: ['bo'],
       prefill: c => firmaHodnota(c.firma, 'rozsahDefinice') || 'je definován přílohou ke smlouvě (specifikace)',
-      src: 'Nastavení → Firma' },
+      src: 'Nastavení → Podmínky a texty nabídky' },
     { id: 'typProjektu', label: 'Typ projektu', verze: ['bo', 'techdata'], typ: 'radio', o: ['Nový projekt (novostavba)', 'Rekonstrukce objektu'], prefill: () => 'Nový projekt (novostavba)', src: 'výchozí' },
     /* KL-4: obojí je oceněná sekce kalkulace PROJ – prováděcí dokumentace je
      * DPS, DSP odpovídá dokumentaci pro povolení záměru (DPZ). Oceněná sekce
@@ -469,7 +469,7 @@ const KRYCI_SEKCE = [
   { sekce: 'Ostatní', pole: [
     { id: 'podpisDne', label: 'Dne', verze: ['bo', 'techdata'], typ: 'date',
       prefill: c => kryciDatumNabidky(c), src: 'datum cenové nabídky (den tisku)' },
-    { id: 'podpisObchodnik', label: 'Obchodník', verze: ['bo', 'techdata'], prefill: c => kryciObchodnikJmeno(c.firma), src: 'přihlášený uživatel / Nastavení → Firma' },
+    { id: 'podpisObchodnik', label: 'Obchodník', verze: ['bo', 'techdata'], prefill: c => kryciObchodnikJmeno(c.firma), src: 'přihlášený uživatel / Nastavení → Firemní údaje' },
     { id: 'podpisInformovanBo', label: 'Informováno Backoffice', verze: ['bo', 'techdata'], ph: 'kdo z BO byl o zakázce informován…' },
     { id: 'podpisInformovanTech', label: 'Informováno Technické odd.', verze: ['bo', 'techdata'], ph: 'kdo z technického oddělení byl informován…' },
   ] },
@@ -1455,7 +1455,7 @@ function kryciSodPlatby(zak, varianta, jekly, sablona, lang) {
   if (stara && !chyba) {
     if (kal.mesicne)
       chyba = 'Šablona smlouvy o dílo realizace má čtyři pevné splátky a měsíční fakturaci z krycího listu OCK vyjádřit neumí. '
-        + 'Nahrajte šablonu SoD realizace se seznamem plateb {{SOD_PLATEBNI_KALENDAR}} (Nastavení → Smlouvy / Šablony), nebo změňte způsob fakturace v krycím listu OCK.';
+        + 'Nahrajte šablonu SoD realizace se seznamem plateb {{SOD_PLATEBNI_KALENDAR}} (Nastavení → Šablony dokumentů), nebo změňte způsob fakturace v krycím listu OCK.';
     else {
       if (kal.vynechane.indexOf('zaloha1') >= 0) odstavcePryc.push('SOD_SPLATKA1_PROC');
       if (kal.vynechane.indexOf('faktura2') >= 0) odstavcePryc.push('SOD_SPLATKA2_PROC');
