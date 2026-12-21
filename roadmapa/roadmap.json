@@ -12163,6 +12163,26 @@
       "proc": "Controlling má v Reporting CZ porovnávat předkalkulaci s účetnictvím Helios (PRE × POST). J. V. 21. 12. 2026 kartou zvolil napojit kalkulátor (ne Pipedrive): náklady po skupinách a účtech má jen kalkulátor.",
       "detail": "Návrh podklady/NAVRH_REPORTING_CZ_2026-12-21.md: plánovaná funkce reporting_nocni.mjs (po částech), plný přepis zamčených řídících variant, CSV ctrlExportCsv → POST /api/import → GET /api/etl/run, pevná adresa, token v Netlify, vypínač jen admin (výchozí vypnuto), protokol. Kroky R0 ruční pokus → R1 kód + simulátor → R2 test + plné kolo → R3 main.",
       "cekaNa": "externí: správce reportingu přes A. Mácovou — odpovědi na otázky R-Q1–R-Q10 a ruční pokus R0 (e-mail odeslal J. V. 21. 12. 2026); mez B291 schválena J. V. 21. 12. 2026"
+    },
+    {
+      "id": "938",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "zavisi": [
+        {
+          "id": "937",
+          "typ": "mekka",
+          "proc": "souvisí s napojením reportingu (REP1)"
+        }
+      ],
+      "nazev": "Zprovoznit přístup do Controllingu pro controllerku",
+      "proc": "J. V. 21. 12. 2026: controllerka potřebuje vlastní přístup do Controllingu (souvisí s #937 REP1).",
+      "detail": "Ujasnit s J. V.: na kterém webu (main/test), jaká role (Controlling je dnes pro administrátora a od #923 i pro vedoucího; případně nová role jen pro Controlling bez práva měnit zakázky), účet a první přihlášení; ověřit, co controllerka uvidí (TEST kalkulace ne, #925).",
+      "cekaNa": "J. V.: zadat web, roli a účet (zatím na tom nikdo nepracuje)"
     }
   ],
   "meta": {

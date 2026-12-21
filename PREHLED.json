@@ -35,15 +35,6 @@
    "verze": "v17.12.8"
   },
   {
-   "id": "926",
-   "typ": "nalez",
-   "nazev": "Informativní nálezy auditu v17.12.2: zastaralá hlavička controlling_export (JEN ADMINISTRÁTOR), časy analytiky po účtech bez retence, chybí…",
-   "alias": [
-    "K83-I1"
-   ],
-   "verze": "v17.12.8"
-  },
-  {
    "id": "925",
    "typ": "nalez",
    "nazev": "Hromadný export Controllingu nefiltruje kalkulace TEST — od #923 je vedoucí na ostrém webu dostane, ačkoli mu je rejstřík skrývá (#868)",
@@ -124,16 +115,6 @@
    "cekaNa": "krok 3 (jména stránek v hláškách a příručkách, jednotný stavový řádek, Náhled u řádku uživatele) na pokyn; kroky 1+2 v main v17.12.2 (17. 12.), vada práv vedou…"
   },
   {
-   "id": "926",
-   "typ": "nalez",
-   "nazev": "Informativní nálezy auditu v17.12.2: zastaralá hlavička controlling_export (JEN ADMINISTRÁTOR), časy analytiky po účtech bez retence, chybí…",
-   "alias": [
-    "K83-I1"
-   ],
-   "verze": "v17.12.8",
-   "cekaNa": "v Netlify (testengscalc) Deploys → poslední nasazení → „Header rules“, zda je COOP/CORP zpracováno; dávka pak dořeší"
-  },
-  {
    "id": "927",
    "typ": "nalez",
    "nazev": "Online náhled podkladů ořízne mezery na konci řádků ručně psaného Popisu záměru (od #902) — v prohlížeči neviditelné, Word beze změny",
@@ -174,13 +155,20 @@
     "NAV1"
    ],
    "cekaNa": "připomínky k návodu, případně přání vydat ho obchodníkům"
+  },
+  {
+   "id": "938",
+   "typ": "ukol",
+   "nazev": "Zprovoznit přístup do Controllingu pro controllerku",
+   "cekaNa": "zadat web, roli a účet (zatím na tom nikdo nepracuje)"
   }
  ],
  "ceka_na_jv_odlozene": 17,
  "nehotove_podle_kdo": {
   "J. V.": 30,
   "kolega": 1,
-  "koordinace": 2
+  "koordinace": 2,
+  "externí": 1
  },
- "nehotovych": 33
+ "nehotovych": 34
 }
