@@ -780,6 +780,16 @@ console.log('\n--- SM8 #864: mez marže ---');
     test('B257 server N1: stav „' + st + '" bez růstu částky → uložené schválení drží', r.ok
       && n9.varianty[0].data.sleva.stav === SCHV_SCHVALENO, JSON.stringify(n9.varianty[0].data.sleva));
   }
+  /* Kontrolní revize M1: vedoucí (smí rozhodnout) pošle „schváleno automaticky“ u cizí žádosti při růstu částky → čeká. */
+  const nV = JSON.parse(JSON.stringify(ul2)); nV.varianty[0].data.sleva.stav = SCHV_AUTO;
+  r = S.schvalovaniServerKontrola(ul2, nV, VEDR, NS, kc(5000));
+  test('B257 server: vedoucí „auto“ u cizí žádosti při růstu částky → čeká', r.ok
+    && nV.varianty[0].data.sleva.stav === SCHV_CEKA, JSON.stringify(nV.varianty[0].data.sleva));
+  /* Kontrolní revize M1: obchodník sám vrátí na „čeká“ při růstu částky a tiskne → projde, sleva neplatí (bezpečný směr). */
+  const nT = JSON.parse(JSON.stringify(ul2)); nT.varianty[0].data.sleva.stav = SCHV_CEKA; nT.varianty[0].zamek = { zamceno: true };
+  r = S.schvalovaniServerKontrola(ul2, nT, OBR, NS, kc(5000));
+  test('B257 server: „čeká“ z prohlížeče při růstu částky + tisk → projde jako čeká', r.ok === true
+    && nT.varianty[0].data.sleva.stav === SCHV_CEKA, JSON.stringify(r));
   /* N4: strana PROJ (slevaProj) stejně. */
   const zp = (sleva) => ({ varianty: [{ id: 'a', data: { slevaProj: sleva } }] });
   const ulP = zp({ procenta: 10, stav: SCHV_CEKA, role: 'Obchodník' });
@@ -794,7 +804,7 @@ console.log('\n--- SM8 #864: mez marže ---');
   /* N3: schvalovaniMarzeCasti a ztráta v prohlížeči berou částku v úvahu. */
   const pz = { ...sl, schvalilRole: 'Administrátor', schvalenoPodMezi: true, schvalenoZtrata: true };
   S.schvalovaniPrepocti(pz, { stav: SCHV_AUTO, slevaKc: 3000, podMarzi: true, ztrata: true, smiZtratu: false }, 'Obchodník');
-  test('B257 prohlížeč: ztrátové schválení administrátora při růstu částky nedrží', pz.stav !== SCHV_SCHVALENO, JSON.stringify(pz));
+  test('B257 prohlížeč: ztrátové schválení administrátora při růstu částky nedrží (ztráta → zamítnuto)', pz.stav === SCHV_ZAMITNUTO, JSON.stringify(pz));
 }
 
 console.log(`\n${ok} prošlo, ${fail} selhalo`);
