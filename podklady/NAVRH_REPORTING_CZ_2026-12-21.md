@@ -49,7 +49,7 @@ každou noc (po zálohách, ~4:00 UTC)
   a oprava kalkulace se do reportingu promítne sama. Přírůstkový režim jen tehdy, když soubor překročí limit
   API (R-Q4).
 - **Vypínač** v Nastavení → Controlling (jen administrátor), výchozí VYPNUTO. Tlačítko „Odeslat teď“ pro zkoušku.
-- **Adresa reportingu je pevná v kódu** (`https://report.reporting.cz`), ne v nastavení, aby ji nešlo odklonit.
+- **Adresa reportingu je pevná v kódu** (která instance, viz R-Q10), ne v nastavení, aby ji nešlo odklonit.
   Token a název vlákna jsou v proměnných Netlify (`REPORTING_TOKEN`, `REPORTING_VLAKNO`), nikdy v úložišti
   ani v prohlížeči.
 - **Test × main:** testengscalc posílá jen do testovacího souboru a vlákna (např. `kalkulator_TEST.csv`),
@@ -65,7 +65,7 @@ data **automaticky a bez člověka** odcházejí na server třetí strany (Assec
 
 Navrhovaná mez (zapíše se do `BEZPECNOST_MEZE.md` po kartě):
 
-- cíl jen `https://report.reporting.cz`, pevně v kódu, ověřený certifikát;
+- cíl jen adresa instance reportingu potvrzená v R-Q10, pevně v kódu, ověřený certifikát;
 - token jen v proměnných Netlify, v logu nikdy;
 - obsah jen list Řádky exportu Controlling (zakázka, varianta, skupina, účet, náklad, cena, stav PD, ID dealu,
   objednatel a IČO), **bez e-mailů a jmen uživatelů** kalkulátoru;
@@ -85,12 +85,15 @@ Navrhovaná mez (zapíše se do `BEZPECNOST_MEZE.md` po kartě):
 | R-Q7 | Mapování: zakázka → D_DIM_?, nákladová skupina → D_ACCOUNT (účty Helios), OCK/PROJ, řada CZ/zahraniční | ETL vlákno, dimenze předem |
 | R-Q8 | Formát: CSV ze stávajícího exportu (středník, desetinná čárka, UTF-8 s BOM) stačí? | beze změny struktury |
 | R-Q9 | Verze reportingu (agent uvádí 3.1–3.5.2) — má všechny popsané funkce API? | |
+| R-Q10 | Adresa instance: dokumentace uvádí `report.reporting.cz`, firemní reporty běží na `helios.reporting.cz` — na kterou volat API? | pevná adresa v kódu |
+
+A. Mácová píše (17. 12.), že sama víc ověřit nestihne. Otázky proto jdou přes ni správci nebo dodavateli reportingu.
 
 ## 6. Kroky
 
 | Krok | Obsah | Kdo | Závisí na |
 |---|---|---|---|
-| R0 | Ruční pokus: controlling nahraje stávající CSV export (Nastavení → Controlling) do reportingu, správce napíše ETL vlákno | J. V. + správce | R-Q1, R-Q7, R-Q8 |
+| R0 | Ruční pokus: controlling nahraje stávající CSV export (Nastavení → Controlling) do reportingu, správce napíše ETL vlákno | J. V. + správce | R-Q1, R-Q7, R-Q8, R-Q10 |
 | R1 | Kód: `reporting_nocni.mjs`, vypínač, protokol, simulátor API reportingu pro testy (jako simulátor Pipedrive), testy s pojistkou | vlákno dávky | karta meze, R0 |
 | R2 | Testengscalc → testovací vlákno reportingu, plné kolo (bezpečnostní mez) + mutace serveru | vlákno dávky | R-Q6 |
 | R3 | engscalc: proměnné Netlify, zapnout vypínač, první noc ověřit protokol a report | J. V. | karta J. V. do main |
