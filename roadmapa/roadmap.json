@@ -11955,7 +11955,7 @@
       ],
       "typ": "nalez",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "nizka",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -11968,11 +11968,10 @@
       ],
       "nazev": "Informativní nálezy auditu v17.12.2: zastaralá hlavička controlling_export (JEN ADMINISTRÁTOR), časy analytiky po účtech bez retence, chybí hlavičky COOP/CORP (B277 trvá)",
       "proc": "Bezpečnostní audit #924 SA5 (17. 12. 2026).",
-      "detail": "1) Úvodní komentář netlify/functions/controlling_export.mjs dál říká „JEN ADMINISTRÁTOR (J7)“, kód i BEZPECNOST_MEZE už pustí vedoucího (#923) — opravit text. 2) #922: cas/<číslo> v úložišti analytika nese od 16. 12. e-maily účtů (poUzivateli); retence 24 měsíců maže jen den/, cas/ zůstává napořád — rozhodnout retenci (J. V.). 3) testengscalc vrací CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, ale ne Cross-Origin-Opener-Policy / Cross-Origin-Resource-Policy (B277 z 20. 11. trvá). 4) Brzdu přihlášení na okraji Netlify (#172) z cloudu ověřit nejde (proxy střídá adresy) — 24 pokusů různými e-maily 429 nevyvolalo; ověřeno dřív z Actions. Stav 17. 12.: body 1–3 opraveny v #928 (retence 12 měsíců J. V. kartou 17. 12.), bod 4 jen informace. Ověření testengscalc v17.12.8 (17. 12. 12:58): /api/zdravi = 17.12.8, ostatní hlavičky z netlify.toml chodí, ale Cross-Origin-Opener-Policy a Cross-Origin-Resource-Policy NE (curl přes proxy; proxy tyto hlavičky jiným webům nepouští pryč). Příčina nezjištěna — zkontrolovat v Netlify → Deploys → souhrn nasazení (počet zpracovaných pravidel hlaviček).",
+      "detail": "1) Úvodní komentář netlify/functions/controlling_export.mjs dál říká „JEN ADMINISTRÁTOR (J7)“, kód i BEZPECNOST_MEZE už pustí vedoucího (#923) — opravit text. 2) #922: cas/<číslo> v úložišti analytika nese od 16. 12. e-maily účtů (poUzivateli); retence 24 měsíců maže jen den/, cas/ zůstává napořád — rozhodnout retenci (J. V.). 3) testengscalc vrací CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, ale ne Cross-Origin-Opener-Policy / Cross-Origin-Resource-Policy (B277 z 20. 11. trvá). 4) Brzdu přihlášení na okraji Netlify (#172) z cloudu ověřit nejde (proxy střídá adresy) — 24 pokusů různými e-maily 429 nevyvolalo; ověřeno dřív z Actions. Stav 17. 12.: body 1–3 opraveny v #928 (retence 12 měsíců J. V. kartou 17. 12.), bod 4 jen informace. Ověření testengscalc v17.12.8 (17. 12. 12:58): /api/zdravi = 17.12.8, ostatní hlavičky z netlify.toml chodí, ale Cross-Origin-Opener-Policy a Cross-Origin-Resource-Policy NE (curl přes proxy; proxy tyto hlavičky jiným webům nepouští pryč). Příčina nezjištěna — zkontrolovat v Netlify → Deploys → souhrn nasazení (počet zpracovaných pravidel hlaviček). SA7 (21. 12. 2026, karta J. V. „Soubor _headers v dist“): COOP/CORP jdou z netlify/_headers → dist/_headers; na testengscalc ověřeno 21. 12. (v21.12.1).",
       "kde": "netlify/functions/controlling_export.mjs, netlify/functions/analytika.mjs, netlify.toml",
       "kolo": 83,
-      "verze": "v17.12.8",
-      "cekaNa": "J. V.: v Netlify (testengscalc) Deploys → poslední nasazení → „Header rules“, zda je COOP/CORP zpracováno; dávka pak dořeší"
+      "verze": "v21.12.1"
     },
     {
       "id": "927",
