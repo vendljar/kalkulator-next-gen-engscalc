@@ -12148,6 +12148,22 @@
       "proc": "J. V. 21. 12. 2026: nechce na to zapomenout; dnešní nabídka a SoD počítají jen s rolí dodavatele OCK/PROJ, ne s rolí generálního dodavatele.",
       "detail": "Zadání zatím není. Až se otevře: ujasnit s J. V. rozsah (které profese a subdodávky, jak se skládá cena, přirážka GD), podobu nabídky (nová šablona nebo varianta stávající) a smlouvy (SoD GD, odpovědnost, záruky, harmonogram); pak návrh → odsouhlasení J. V. → dávka.",
       "cekaNa": "J. V.: odloženo (vlna F) do zadání rozsahu, J. V. 21. 12. 2026"
+    },
+    {
+      "id": "937",
+      "typ": "ukol",
+      "alias": [
+        "REP1"
+      ],
+      "vlna": "E",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Noční odeslání exportu Controlling do Reporting CZ (API import + ETL)",
+      "proc": "Controlling má v Reporting CZ porovnávat předkalkulaci s účetnictvím Helios (PRE × POST). J. V. 21. 12. 2026 kartou zvolil napojit kalkulátor (ne Pipedrive): náklady po skupinách a účtech má jen kalkulátor.",
+      "detail": "Návrh podklady/NAVRH_REPORTING_CZ_2026-12-21.md: plánovaná funkce reporting_nocni.mjs (po částech), plný přepis zamčených řídících variant, CSV ctrlExportCsv → POST /api/import → GET /api/etl/run, pevná adresa, token v Netlify, vypínač jen admin (výchozí vypnuto), protokol. Kroky R0 ruční pokus → R1 kód + simulátor → R2 test + plné kolo → R3 main.",
+      "cekaNa": "J. V.: karta k bezpečnostní mezi (automatické odeslání nákupních cen); správce reportingu (A. Mácová): otázky R-Q1–R-Q9 v návrhu"
     }
   ],
   "meta": {
