@@ -32,7 +32,7 @@ import controllingFn from './functions/controlling.mjs';
 import controllingExport from './functions/controlling_export.mjs';
 import zaloha from './functions/zaloha.mjs';
 import obnova from './functions/obnova.mjs';
-import { ADMIN_EMAIL } from './lib/sdilene.mjs';
+import { ADMIN_EMAIL, uloziste } from './lib/sdilene.mjs';
 import { KOPIE_DISK_CASTI } from './lib/zalohovani.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -236,7 +236,25 @@ test('vadná starší verze vypadne, platná se obnoví', o2.ok === true && poO2
   test('C3: odmítnutý dotaz se do protokolu nezapíše', prot.o.zaznamy.every(z => z.od <= z.do));
   test('#923 C3: protokol obchodník nečte (403)', (await get(controllingExport, URL_E + '?protokol=1', cObch)).status === 403);
   { const pv = await ex('?protokol=1', cVed);
-    test('#923 C3: protokol vedoucí čte (200)', pv.st === 200 && Array.isArray(pv.o.zaznamy) && pv.o.zaznamy.length === prot.o.zaznamy.length, pv); }
+    test('#923 C3: protokol vedoucí čte (200)', pv.st === 200 && Array.isArray(pv.o.zaznamy), pv);
+    /* SA7 (J. V. kartou 21. 12. 2026, „Ne, jen své“): vedoucí vidí jen exporty vedoucích,
+     * administrátor vše; záznam bez role (před #923) vedoucímu ne. Pojistka: nad a126544e
+     * vedoucí viděl všech 6 záznamů administrátora a záznam neměl roli (3 FAIL). */
+    test('SA7: vedoucí v protokolu nevidí exporty administrátora', pv.o.zaznamy.length === 0, pv.o.zaznamy);
+    test('SA7: záznam protokolu nese roli autora', prot.o.zaznamy.every((z) => z.role === 'Administrátor'), prot.o.zaznamy.map((z) => z.role));
+    const sPr = await uloziste('program');
+    const pr0 = await sPr.cti('controlling_exporty');
+    await sPr.zapis('controlling_exporty', { ...pr0, zaznamy: pr0.zaznamy.concat([{ id: 'staryzaznam01', kdy: '2026-10-01T10:00:00Z', kdo: ADMIN_EMAIL,
+      od: '2026-09-01', do: '2026-09-30', oblast: 'obe', rada: 'obe', zakazek: 1, radku: 1, stav: 'hotovo' }]) });
+    const eV = await ex('?od=2026-10-25&do=2026-10-25&podle=prodej', cVed);
+    const pv2 = await ex('?protokol=1', cVed);
+    const pa2 = await ex('?protokol=1', cAdmin);
+    test('SA7: vedoucí vidí svůj export, ne starý záznam bez role ani záznamy administrátora',
+      eV.st === 200 && pv2.o.zaznamy.length === 1 && pv2.o.zaznamy[0].role === 'Vedoucí' && pv2.o.zaznamy[0].kdo !== ADMIN_EMAIL, pv2.o.zaznamy);
+    test('SA7: administrátor vidí v protokolu vše (i vedoucího a starý záznam)',
+      pa2.o.zaznamy.length === 8 && pa2.o.zaznamy[0].role === 'Vedoucí' && pa2.o.zaznamy.some((z) => z.id === 'staryzaznam01'), pa2.o.zaznamy.length);
+    /* úklid: protokol zpět, ať navazující testy počítají jako dřív */
+    await sPr.zapis('controlling_exporty', pr0); }
 
   /* #540 (rozhodnutí J. V. 27. 10. 2026, otázka 6): protokol exportů jde do
    * stažené zálohy i otisku (doklad, kdo si vyvezl nákupní ceny), obnova ho

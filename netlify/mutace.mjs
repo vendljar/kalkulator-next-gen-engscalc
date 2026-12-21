@@ -357,6 +357,23 @@ const filtr = filtrZArgv(process.argv.slice(2));
  * čím se nahradí, a proč nás zajímá — co by se v praxi stalo, kdyby tuhle
  * chybu někdo udělal doopravdy. */
 const MUTACE = [
+  /* SA7 (21. 12. 2026, karty J. V.): protokol exportů vedoucímu jen jeho záznamy, COOP/CORP z _headers. [SA7] */
+  { nazev: "SA7: vedoucí vidí v protokolu i exporty administrátora [SA7]", soubor: "functions/controlling_export.mjs",
+    hledej: "vse.filter((z) => z && z.role === 'Vedoucí')",
+    nahrad: "vse.filter((z) => z)",
+    proc: "vedoucí by z protokolu poznal exporty administrátora (i TEST) — J. V. 21. 12. jen své", sady: ["test_controlling.mjs"] },
+  { nazev: "SA7: záznam protokolu nenese roli autora [SA7]", soubor: "functions/controlling_export.mjs",
+    hledej: "kdo: relace.email, role: relace.role,",
+    nahrad: "kdo: relace.email,",
+    proc: "bez role by vedoucí neviděl ani své exporty", sady: ["test_controlling.mjs"] },
+  { nazev: "SA7: _headers bez COOP [SA7]", soubor: "_headers",
+    hledej: "  Cross-Origin-Opener-Policy: same-origin",
+    nahrad: "  Cross-Origin-Opener-Policy: unsafe-none",
+    proc: "okno aplikace by se vázalo s cizími okny (B277)", sady: ["test_funkce.mjs"] },
+  { nazev: "SA7: build.py nekopíruje _headers do dist [SA7]", soubor: "../build.py",
+    hledej: "shutil.copy(root / 'netlify/_headers', root / 'dist/_headers')",
+    nahrad: "pass  # shutil.copy(root / 'netlify/_headers', root / 'dist/_headers')",
+    proc: "hlavičky COOP/CORP by se do nasazení nedostaly", sady: ["test_funkce.mjs"] },
   /* #928 SA6 (17. 12. 2026): opravy nálezů auditů #905 a #924 — #925, #926, #911, B259, B260, B267. [#928] */
   { nazev: "#928: export Controllingu nevyřadí TEST podle jména (před čtením) [#928]", soubor: "functions/controlling_export.mjs",
     hledej: "    .filter((k) => testVidi || !jeTestJmeno(k));",
