@@ -130,7 +130,7 @@ const ZLATA = { zamereni: 18000, studie: 33600, dpz: 100800, ic: 24000, dps: 768
       && Math.abs(x.celkemSDph - x.cenaJedn * 1.12) < 1e-6) && Math.abs(o2.sleva.sDph + 28700 * 1.12) < 1e-6
       && o2.souhrn.dphKc === Math.round(260500 * 0.12 * 100) / 100 && !o2.upozorneni.length;
   })());
-  test('dodavatel z Nastavení → Firma', o.dodavatel.nazev === firmaAktualni().nazev && o.dodavatel.ico === firmaHodnota(firmaAktualni(), 'ico') && !!o.dodavatel.adresa);
+  test('dodavatel z Nastavení → Firemní údaje', o.dodavatel.nazev === firmaAktualni().nazev && o.dodavatel.ico === firmaHodnota(firmaAktualni(), 'ico') && !!o.dodavatel.adresa);
   test('objednatel z hlavičky (název, sídlo, IČ, DIČ, zástupce)', o.objednatel.nazev === 'TEST zákazník s.r.o.' && o.objednatel.adresa === 'Vzorová 2, 100 00 Praha'
     && o.objednatel.ico === '00000001' && o.objednatel.dic === 'CZ00000001' && o.objednatel.zastupce === 'Jan Zkušební, jednatel', o.objednatel);
   test('datum případu = datum vystavení', o.datumVystaveni === '19. 11. 2026');

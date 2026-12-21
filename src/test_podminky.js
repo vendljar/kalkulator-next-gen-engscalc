@@ -105,9 +105,9 @@ test('Firma změněna: číselník pokut v krycím listu z Firmy',
   pO('pokutaSplatnost').o.indexOf('0,2 % / den') >= 0 && pP('pokutaTermin').o.indexOf('0,1 % / den') < 0);
 test('Firma změněna: dopočet faktury 2 vychází z firemní zálohy a konečné',
   kr.kryciFaktura2Sync({}) === '30 % – po dodání materiálu', kr.kryciFaktura2Sync({}));
-test('Firma změněna: zdroj u pole je „Nastavení → Firma"',
-  ['splatnostDni', 'zaloha1', 'faktura2', 'zarukaMesicu', 'pokutaLimit'].every(id => pO(id).src === 'Nastavení → Firma')
-  && ['splatnostDni', 'pokutaTermin'].every(id => pP(id).src === 'Nastavení → Firma'));
+test('Firma změněna: zdroj u pole je „Nastavení → Podmínky a texty nabídky"',
+  ['splatnostDni', 'zaloha1', 'faktura2', 'zarukaMesicu', 'pokutaLimit'].every(id => pO(id).src === 'Nastavení → Podmínky a texty nabídky')
+  && ['splatnostDni', 'pokutaTermin'].every(id => pP(id).src === 'Nastavení → Podmínky a texty nabídky'));
 
 /* ---------- 3) ruční zápis v krycím listu vyhrává ---------- */
 test('ruční zápis OCK splatnosti vyhrává nad Firmou', hO('splatnostDni', { hodnoty: { splatnostDni: '7' } }) === '7');

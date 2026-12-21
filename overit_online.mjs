@@ -358,7 +358,7 @@ await page.evaluate(async (klic) => { await onlinePopisUloz(klic, ''); }, KLIC_T
     return { nalez, opraveno: PRIPONY.nalezy[0].opraveno, pripony: ul.varianty.map(v => v.pripona),
              zprava: PRIPONY.zprava, karta: /Kontrola čísla první varianty/.test(karta) };
   });
-  test('Nastavení → Databáze: karta kontroly přípon je', r.karta, r);
+  test('Nastavení → Databáze a zálohy: karta kontroly přípon je', r.karta, r);
   test('kontrola najde první variantu s .3', r.nalez.includes('2026 - OPR - CN - 8801.3'), r.nalez);
   test('oprava ji na serveru vrátí na holé číslo, klon zůstane .2',
     r.opraveno && r.pripony[0] === 0 && r.pripony[1] === 2, r);
@@ -373,7 +373,7 @@ await page.evaluate(async (klic) => { await onlinePopisUloz(klic, ''); }, KLIC_T
 await page.evaluate(() => { otevriNastaveni(); nastPanel('firma'); });
 await page.waitForTimeout(300);
 const panelFirma = () => page.locator('#nastaveni-panel').innerHTML();
-test('administrátor vidí v Nastavení → Firma panel online zveřejnění',
+test('administrátor vidí v Nastavení → Firemní údaje panel online zveřejnění',
   (await panelFirma()).includes('Firemní údaje v online databázi'));
 test('vzorek ze sestavení zveřejnit nejde – tlačítko je zhasnuté',
   await page.evaluate(() => {
@@ -851,7 +851,7 @@ await page.evaluate(() => { otevriNastaveni(); nastPanel('databaze'); });
 await page.waitForTimeout(200);
 {
   const html = await page.locator('#nastaveni-panel').innerHTML();
-  test('#152: Nastavení → Databáze ukazuje varování o noční záloze',
+  test('#152: Nastavení → Databáze a zálohy ukazuje varování o noční záloze',
     /id="online-zalohy-nocni" class="zaloha-stav zaloha-cervena"/.test(html) && /není žádná noční/.test(html)
     && /zaloha-cervena"><b class="zaloha-stitek">Chybí — zkontrolujte:/.test(html),
     (html.match(/online-zalohy-nocni[^<]*<?[^<]{0,200}/) || [''])[0]);
@@ -1019,7 +1019,7 @@ test('N6: čerstvá kopie (méně než 7 dní) se automaticky nepřipomíná',
 pamet.set('zalohy/kopie-disk', JSON.stringify({ kdy: new Date(Date.now() - 15 * 86400000).toISOString(), soubor: 'otisk_stary.json' }));
 await page.evaluate(() => onlineOtiskyNacti().then(() => render()));
 await page.waitForTimeout(150);
-test('N6: kopie starší než 14 dní → varování v Nastavení → Databáze (MD-5: červená)',
+test('N6: kopie starší než 14 dní → varování v Nastavení → Databáze a zálohy (MD-5: červená)',
   /id="online-kopie-disk" class="zaloha-stav zaloha-cervena">[\s\S]{0,300}stará 15 dní/.test(await page.locator('#nastaveni-panel').innerHTML()));
 /* K3-N13 (O7): pojistka retence přeskočila mazání → hlídka v Databázi */
 pamet.set('zalohy/retence-varovani', JSON.stringify({ kdy: new Date(Date.now() - 3600000).toISOString(), den: '2026-10-21',
@@ -1027,7 +1027,7 @@ pamet.set('zalohy/retence-varovani', JSON.stringify({ kdy: new Date(Date.now() -
   text: 'noční otisk 2026-10-21 má proti 2026-10-20 méně dat (zakázek 100 → 40)' }));   // #523: text píše server
 await page.evaluate(() => onlineOtiskyNacti().then(() => render()));
 await page.waitForTimeout(150);
-test('K3-N13 O7: varování pojistky retence svítí v Nastavení → Databáze',
+test('K3-N13 O7: varování pojistky retence svítí v Nastavení → Databáze a zálohy',
   /id="online-retence-varovani" class="seznam-varovani"[^>]*>[^<]*zakázek 100 → 40/.test(await page.locator('#nastaveni-panel').innerHTML()));
 /* K4-N13 (O11): tlačítko „Úbytek byl záměrný" — potvrzení heslem správce
  * zapíše na server `potvrzeno` a hlídka zhasne. Pojistka: před O11 tlačítko
@@ -1598,7 +1598,7 @@ const stranka = await page.evaluate(() => {
 });
 test('obchodník nevidí kartu složky _DB (mapování jen pro administrátora)',
   !stranka.includes('Databáze zakázek (složka)'));
-test('obchodník kartu Online databáze vidí v Nastavení → Databáze',
+test('obchodník kartu Online databáze vidí v Nastavení → Databáze a zálohy',
   stranka.includes('Online databáze (' + new URL(ADRESA).host + ')'));
 /* Obnova databáze (7. 9. 2026): obchodník tlačítko vůbec nevidí — a kdyby
  * cestu zavolal ručně, odmítne ho server, ne jen obrazovka. */

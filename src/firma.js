@@ -615,7 +615,7 @@ function firmaLzeZverejnit(f) {
    * závislosti a šel testovat samostatně v Node. */
   if (f.ukazkove)
     return { ok: false, duvod: 'Firemní údaje jsou pořád ukázkové ze sestavení. '
-      + 'Nejdřív je přepište skutečnými (Nastavení → Firma), teprve pak se zveřejňují.' };
+      + 'Nejdřív je přepište skutečnými (Nastavení → Firemní údaje), teprve pak se zveřejňují.' };
   const k = firmaKontrola(f);
   if (!k.ok)
     return { ok: false, duvod: 'Chybí povinné údaje: ' + k.chybi.join(', ') + '.' };
@@ -644,17 +644,17 @@ function firmaLzeZverejnit(f) {
    * nevadí — platí továrna PODMINKY_VYCHOZI. */
   const vadyPodm = firmaPodmVady(f.podminky);
   if (vadyPodm.length)
-    return { ok: false, duvod: 'Platební podmínky (Nastavení → Smlouvy / Šablony) nejsou v pořádku: '
+    return { ok: false, duvod: 'Platební podmínky (Nastavení → Podmínky a texty nabídky) nejsou v pořádku: '
       + vadyPodm.slice(0, 5).join('; ') + (vadyPodm.length > 5 ? ' …' : '') + '.' };
   const vadyPlanu = firmaPlanVady(f.planPlatebProj);
   if (vadyPlanu.length)
-    return { ok: false, duvod: 'Plán plateb projekce (Nastavení → Smlouvy / Šablony) nemá platný tvar: '
+    return { ok: false, duvod: 'Plán plateb projekce (Nastavení → Podmínky a texty nabídky) nemá platný tvar: '
       + vadyPlanu.slice(0, 5).join('; ') + (vadyPlanu.length > 5 ? ' …' : '') + '.' };
   /* LHŮTY PROJ (D8, J. V. 19. 11. 2026) — tvar hlídá lhuty_proj.js (táž
    * funkce na serveru). Chybějící tabulka nevadí — platí výchozí lhůty. */
   const vadyLhut = firmaLhutyVady(f.lhutyProj);
   if (vadyLhut.length)
-    return { ok: false, duvod: 'Lhůty PROJ (Nastavení → Firma) nemají platný tvar: '
+    return { ok: false, duvod: 'Lhůty PROJ (Nastavení → Podmínky a texty nabídky) nemají platný tvar: '
       + vadyLhut.slice(0, 5).join('; ') + (vadyLhut.length > 5 ? ' …' : '') + '.' };
   return { ok: true, duvod: '' };
 }

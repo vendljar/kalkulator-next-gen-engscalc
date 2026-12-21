@@ -547,7 +547,7 @@ function sablonaProTisk(typ, lang) {
     const jazyk = { en: 'Anglická', de: 'Německá', fr: 'Francouzská' }[L] || L.toUpperCase();
     const zprava = jazyk + ' mutace šablony „' + popis + '" (verze ' + metaJ.verze + ') je starší než platná '
       + 'česká šablona (verze ' + meta.verze + ') — dokument by vyšel ze starého znění, zčásti česky. '
-      + 'Administrátor k ní nahraje nový překlad: Nastavení → Šablony → ' + L.toUpperCase() + ' → Nahrát přeložený soubor.';
+      + 'Administrátor k ní nahraje nový překlad: Nastavení → Šablony dokumentů → ' + L.toUpperCase() + ' → Nahrát přeložený soubor.';
     /* Přísný režim zastaví (tiskla by se neaktuální smluvní nabídka);
      * měkký tiskne dál, ale hlášku dostane volající v `mutaceZastarala`. */
     if (rezim === 'prisny') return Promise.reject(new Error(zprava));
@@ -568,14 +568,14 @@ function sablonaProTisk(typ, lang) {
           throw new Error('Šablonu „' + popis + '" se nepodařilo stáhnout ze serveru ('
             + err.message + '). V přísném režimu se dokument z místních souborů negeneruje – '
             + 'zkuste to za chvíli znovu, nebo ať administrátor přepne šablony do měkkého režimu '
-            + '(Nastavení → Šablony).');
+            + '(Nastavení → Šablony dokumentů).');
         return null;
       });
   }
   if (rezim === 'prisny')
     return Promise.reject(new Error('Na serveru zatím není zveřejněná šablona „' + popis + '". '
       + 'V přísném režimu se dokument z místních souborů negeneruje – šablonu zveřejní '
-      + 'administrátor v Nastavení → Šablony.'));
+      + 'administrátor v Nastavení → Šablony dokumentů.'));
   return Promise.resolve(null);
 }
 /* je záložka viditelná? (skryté ceníky/detaily pro běžného uživatele) */
@@ -1511,7 +1511,7 @@ function zakazkaHlavicka(ock) {
     const zakDuvod = zakMozne ? ''
       : (typeof onlineMozne === 'function' && !onlineMozne()
         ? ' — databáze zákazníků žije na serveru; v souboru spuštěném z disku není dostupná'
-        : ' — nejdřív se přihlaste k databázi (Nastavení → Databáze)');
+        : ' — nejdřív se přihlaste k databázi (Nastavení → Databáze a zálohy)');
     const zakVyp = zakMozne ? '' : ' disabled';
     /* Tlačítka jsou od 22. 8. 2026 v OBOU hlavičkách (zadání J. V.: „tato
      * funkce má být přístupná i v kalkulaci proj"). Hlavička je jedna

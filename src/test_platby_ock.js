@@ -160,7 +160,7 @@ test('procento splátky: „Bez zálohy" = 0, „50 % – …" = 50, text bez % 
   test('měsíční: symboly šablony v13 zůstávají jako dřív (50 % / 40 %)', s.PODM_ZALOHA1_PROC === '50 %' && s.PODM_FAKTURA2_PROC === '40 %');
   global.NAST.firma.zpusobFakturaceOck = 'Měsíční';
   const kf = kal(novaZ());
-  test('měsíční z Nastavení → Firma (předvyplnění krycího listu) platí taky', kf && kf.mesicne === true, kf);
+  test('měsíční z Nastavení → Firemní údaje (předvyplnění krycího listu) platí taky', kf && kf.mesicne === true, kf);
   global.NAST.firma.zpusobFakturaceOck = 'Po milnících';
   test('vlastní znění způsobu fakturace („Náš standard / měsíční") měsíční fakturací není (P10.5)',
     zkus(() => kal(novaZ({ zpusobFakturace: 'Náš standard / měsíční' })).mesicne) === false);

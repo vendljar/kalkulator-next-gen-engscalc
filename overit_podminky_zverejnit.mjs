@@ -57,7 +57,7 @@ await p.waitForTimeout(150);
 let h = await p.evaluate(() => window.__dlg.join(' | '));
 ok('offline: podmínky zapsané do Firmy', await p.evaluate(() => !!NAST.firma.podminky && NAST.firma.podminky.limitPokutProc !== undefined));
 ok('offline: hláška řekne, že zveřejnit nejde a proč', /zveřejnit teď nejde/.test(h) && /neběží na serveru/.test(h), h);
-ok('hláška neposílá na neexistující „Zveřejnit" ani na záložku Firma', !/tlačítkem „Zveřejnit"\./.test(h) && !/Nastavení → Firma/.test(h), h);
+ok('hláška neposílá na neexistující „Zveřejnit" ani na záložku Firma', !/tlačítkem „Zveřejnit"\./.test(h) && !/Nastavení → Firemní údaje/.test(h), h);
 await p.close();
 
 // --- 2) online administrátor (podvržený server) --------------------------------
@@ -159,7 +159,7 @@ ok('K4-N7: místní nezveřejněný název ani kapitola na server nejdou (zůsta
   !!n7 && n7.udaje.nazev === 'Zkušební ocelárna s.r.o.' && n7.udaje.kapPozadavky === 'Zveřejněná kapitola IV.', JSON.stringify(n7 && [n7.udaje.nazev, n7.udaje.kapPozadavky]));
 tx = await text(p) + ' ' + await p.evaluate(() => JSON.stringify(ONLINE_STAV.firmaVysledek));   // zpráva + výsledek; záložka ukáže rozdíl
 ok('K4-N7: hláška vyjmenuje, co zůstalo jen místně, a kde to zveřejnit',
-  /jen platební podmínky/.test(tx) && /Název firmy, IV. Požadavky/.test(tx) && /Nastavení → Firma/.test(tx), tx.slice(0, 400));
+  /jen platební podmínky/.test(tx) && /Název firmy, IV. Požadavky/.test(tx) && /Nastavení → Firemní údaje/.test(tx), tx.slice(0, 400));
 ok('K4-N7: záložka dál ukáže „Neuloženo online" s rozdílem Název firmy', /Neuloženo online/.test(tx) && /se liší: Název firmy, IV. Požadavky/.test(tx));
 ok('K4-N7: místní změny zůstaly místně (nic se nepřepsalo)', await p.evaluate(() => NAST.firma.nazev === 'Nezveřejněný název s.r.o.'
   && NAST.firma.kapPozadavky === 'Místní rozepsaná kapitola' && window.__potvrd === 0));

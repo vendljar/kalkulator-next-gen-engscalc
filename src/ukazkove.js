@@ -213,7 +213,7 @@ function ukazkoveText(stav, pripojeni, jmeno, bezSlozky) {
    * co je opravdu špatně: zveřejnění ceníku nepomůže, když ceny sedí a
    * ukázkové jsou jen firemní údaje — ty se doplňují v Nastavení → Firma. */
   if (bezSlozky && !stav.prazdne && !stav.ceny)
-    return co + ' Skutečné firemní údaje doplňuje administrátor v Nastavení → Firma.';
+    return co + ' Skutečné firemní údaje doplňuje administrátor v Nastavení → Firemní údaje.';
   return co + ' ' + ukazkoveKudy(pripojeni, jmeno, bezSlozky);
 }
 
