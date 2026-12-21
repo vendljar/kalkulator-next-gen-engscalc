@@ -686,6 +686,18 @@ function schvalovaniServerKontrola(stara, nova, relace, nast, podMez, opts) {
       const mezInfo = () => mezPro(cast);
       const jePodMezi = () => mezInfo().pod;
       const smazRozhodnuti = () => SCHV_ROZHODNUTI_POLE.forEach(k => { if (k !== 'stav') delete sl[k]; });
+      /* B257 (#930, revize poradce N1): uložené schválení, které server vrací
+       * místo stavu z prohlížeče (B101, cizí žádost), musí krýt dnešní slevu
+       * v Kč — jinak by stačilo poslat jiný stav a zvětšená šachta by
+       * schválení zdědila. Vrací odpověď 409 při novém zámku, jinak null. */
+      const kcNekryjeObnovene = () => {
+        if (sl.stav !== SCHV_SCHVALENO || !(p > 0) || zamcenaDriv || typeof podMez !== 'function') return null;
+        const m = mezInfo();
+        if (!m.spocteno || !schvalovaniKcNadSchvalenim(sl, m.slevaKc)) return null;
+        if (novyZamek) return { ok: false, status: 409, chyba: D1_CHYBA };
+        sl.stav = SCHV_CEKA; smazRozhodnuti();
+        return null;
+      };
       if (klicNovy && klicNovy === klicUlozeny) {                               // beze změny
         /* Rozhodnutí zůstává celé tak, jak ho uložil server — čas (B105),
          * e-mail i důvod zamítnutí (revize 13. 10.: e-mail a důvod šly
@@ -761,6 +773,7 @@ function schvalovaniServerKontrola(stara, nova, relace, nast, podMez, opts) {
         SCHV_ROZHODNUTI_POLE.forEach(k => {
           if (ulozene[k] !== undefined) sl[k] = ulozene[k]; else delete sl[k];
         });
+        const stop = kcNekryjeObnovene(); if (stop) return stop;   // B257 (#930)
         continue;
       }
       const autoBezeZmeny = !!ulozene && ulozene.stav === SCHV_AUTO && (+ulozene.procenta || 0) === p;
@@ -796,6 +809,7 @@ function schvalovaniServerKontrola(stara, nova, relace, nast, podMez, opts) {
         SCHV_ROZHODNUTI_POLE.forEach(k => {
           if (ulozene && ulozene[k] !== undefined) sl[k] = ulozene[k]; else delete sl[k];
         });
+        const stop = kcNekryjeObnovene(); if (stop) return stop;   // B257 (#930), cizí žádost
         continue;
       }
       if (sl.stav === SCHV_AUTO && p > 0 && !autoBezeZmeny && !schvalovaniSmiRozhodnout(role, p, nast))

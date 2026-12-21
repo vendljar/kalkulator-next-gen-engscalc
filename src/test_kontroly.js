@@ -33,6 +33,7 @@ global.slevaVyhodnot = sl.slevaVyhodnot;
 /* Revize SM8 R1: kontrola slevy ptá se, co schválení kryje (schvalovani.js). */
 Object.assign(global, { SLEVA_ROLE_POD_MEZI: sl.SLEVA_ROLE_POD_MEZI, SLEVA_ROLE_ZTRATA: sl.SLEVA_ROLE_ZTRATA });
 global.schvalovaniSchvaleniKryje = require('./schvalovani.js').schvalovaniSchvaleniKryje;
+global.schvalovaniKcNadSchvalenim = require('./schvalovani.js').schvalovaniKcNadSchvalenim;   // B257 (#930)
 const zo = require('./zaokrouhleni.js');
 global.cenaNabidkyOck = zo.cenaNabidkyOck;
 global.cenaNabidkyProj = zo.cenaNabidkyProj;
@@ -762,6 +763,28 @@ test('nekompletní kontext nic neshodí a nálezy dorazí',
   const k7 = kontrolyProved(ctxZdravy(c => { c.sleva = sv({ procenta: ztr, stav: 'zamítnuto', role: 'Vedoucí' }); }));
   test('SM8: ztráta vedoucího je zamítnutá (upozornění, bez zábrany)',
     k7.nalezy.some(n => n.kod === 'sleva' && /ztráta/.test(n.text)) && !k7.kodyBrani.includes('sleva'));
+}
+
+/* B257 (#930, J. V. 21. 12. 2026): schválení kryje slevu jen do schválené částky v Kč —
+ * dokument se schválenou slevou, která od schválení v Kč vzrostla, nevznikne (OCK i PROJ). */
+{
+  const sv = (zm) => Object.assign(sl.slevaDefault(), { role: 'Obchodník' }, zm);
+  const c0 = ctxZdravy();
+  const kcOck = c0.vysledek.souhrn.zakladCena * 0.04;
+  const kcProj = c0.projVysledek.souhrn.celkem * 0.04;
+  const schv = (kc) => ({ procenta: 4, stav: 'schváleno', schvalenoProc: 4, schvalil: 'V', schvalilRole: 'Vedoucí', schvalenoKc: kc });
+  const a1 = kontrolyProved(ctxZdravy(c => { c.sleva = sv(schv(kcOck)); }));
+  test('B257: schválená sleva ve schválené částce → bez zábrany', !a1.kodyBrani.includes('sleva'), JSON.stringify(a1.kodyBrani));
+  const a2 = kontrolyProved(ctxZdravy(c => { c.sleva = sv(schv(kcOck / 3)); }));
+  const n2 = a2.nalezy.find(n => n.kod === 'sleva');
+  test('B257: sleva v Kč nad schválenou částkou → zábrana s důvodem', a2.kodyBrani.includes('sleva')
+    && !!n2 && /vzrostla nad schválenou částku/.test(n2.text), n2 && n2.text);
+  const a3 = kontrolyProved(ctxZdravy(c => { c.slevaProj = sv(schv(kcProj)); }));
+  test('B257 PROJ: ve schválené částce → bez zábrany', !a3.kodyBrani.includes('slevaProj'), JSON.stringify(a3.kodyBrani));
+  const a4 = kontrolyProved(ctxZdravy(c => { c.slevaProj = sv(schv(kcProj / 3)); }));
+  const n4 = a4.nalezy.find(n => n.kod === 'slevaProj');
+  test('B257 PROJ: nad schválenou částkou → zábrana s důvodem', a4.kodyBrani.includes('slevaProj')
+    && !!n4 && /vzrostla nad schválenou částku/.test(n4.text), n4 && n4.text);
 }
 
 console.log(`\n${ok} prošlo, ${fail} selhalo`);

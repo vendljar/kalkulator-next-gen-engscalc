@@ -684,6 +684,15 @@ const MUTACE = [
     proc: "tisk detailu by nesl všechny varianty proti řídící", sady: ["test_fp_filtr_porovnani.js"] },
   /* MD3 (2. 12. 2026): #855 PRES-ROH — text pravidla 'vysky' pro výtah přes roh
    * (test_kontroly.js, test_vs_kontroly.js). [MD3] */
+  /* #930 B257 (J. V. 21. 12. 2026): zábrana dokumentu u slevy nad schválenou částkou v Kč. */
+  { nazev: "[930] B257 zábrana dokumentu OCK", soubor: "kontroly.js",
+    hledej: "        return { uroven: KONTROLY_UROVEN_ZABRANA, text: 'Sleva je označená jako schválená, ale v Kč '",
+    nahrad: "        return { text: 'Sleva je označená jako schválená, ale v Kč '",
+    proc: "nabídka by vznikla se slevou nad schválenou částkou", sady: ["test_kontroly.js"] },
+  { nazev: "[930] B257 zábrana dokumentu PROJ", soubor: "kontroly.js",
+    hledej: "        return { uroven: KONTROLY_UROVEN_ZABRANA, text: 'Sleva projekce je označená jako schválená, ale v Kč '",
+    nahrad: "        return { text: 'Sleva projekce je označená jako schválená, ale v Kč '",
+    proc: "nabídka PROJ by vznikla se slevou nad schválenou částkou", sady: ["test_kontroly.js"] },
   { nazev: 'MD3 #855: světlá výška bez desetinné čárky [MD3]', soubor: 'kontroly.js',
     hledej: "  return (Math.round(x * 100) / 100).toFixed(2).replace('.', ',');",
     nahrad: "  return String(Math.round(x * 100) / 100);",

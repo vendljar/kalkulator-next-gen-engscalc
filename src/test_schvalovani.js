@@ -766,6 +766,35 @@ console.log('\n--- SM8 #864: mez marže ---');
   r = S.schvalovaniServerKontrola(ul2, no6, OBR, NS, kc(1000));
   test('B257 server: „čeká" od obchodníka bez růstu částky schválení nesmaže (B101)',
     r.ok && no6.varianty[0].data.sleva.stav === SCHV_SCHVALENO, JSON.stringify(no6.varianty[0].data.sleva));
+  /* Revize poradce N1: jiný stav (auto / prázdný) se zvětšením → server vrátí uložené schválení, ale to nekryje. */
+  for (const st of [SCHV_AUTO, '']) {
+    const n7 = JSON.parse(JSON.stringify(ul2)); n7.varianty[0].data.sleva.stav = st;
+    r = S.schvalovaniServerKontrola(ul2, n7, OBR, NS, kc(5000));
+    test('B257 server N1: stav „' + st + '" + růst částky → čeká', r.ok && n7.varianty[0].data.sleva.stav === SCHV_CEKA
+      && n7.varianty[0].data.sleva.schvalenoKc === undefined, JSON.stringify(n7.varianty[0].data.sleva));
+    const n8 = JSON.parse(JSON.stringify(ul2)); n8.varianty[0].data.sleva.stav = st; n8.varianty[0].zamek = { zamceno: true };
+    r = S.schvalovaniServerKontrola(ul2, n8, OBR, NS, kc(5000));
+    test('B257 server N1: stav „' + st + '" + růst částky + tisk → 409', r.ok === false && r.status === 409, JSON.stringify(r));
+    const n9 = JSON.parse(JSON.stringify(ul2)); n9.varianty[0].data.sleva.stav = st;
+    r = S.schvalovaniServerKontrola(ul2, n9, OBR, NS, kc(1000));
+    test('B257 server N1: stav „' + st + '" bez růstu částky → uložené schválení drží', r.ok
+      && n9.varianty[0].data.sleva.stav === SCHV_SCHVALENO, JSON.stringify(n9.varianty[0].data.sleva));
+  }
+  /* N4: strana PROJ (slevaProj) stejně. */
+  const zp = (sleva) => ({ varianty: [{ id: 'a', data: { slevaProj: sleva } }] });
+  const ulP = zp({ procenta: 10, stav: SCHV_CEKA, role: 'Obchodník' });
+  const noP = zp({ procenta: 10, stav: SCHV_SCHVALENO, schvalenoProc: 10, schvalil: 'x' });
+  r = S.schvalovaniServerKontrola(ulP, noP, VEDR, NS, kc(800));
+  test('B257 server PROJ: schválení slevaProj orazí částku', r.ok && noP.varianty[0].data.slevaProj.schvalenoKc === 800,
+    JSON.stringify(noP.varianty[0].data.slevaProj));
+  const ulP2 = JSON.parse(JSON.stringify(noP)), noP2 = JSON.parse(JSON.stringify(noP));
+  r = S.schvalovaniServerKontrola(ulP2, noP2, OBR, NS, kc(2000));
+  test('B257 server PROJ: růst částky slevaProj → čeká', r.ok && noP2.varianty[0].data.slevaProj.stav === SCHV_CEKA,
+    JSON.stringify(noP2.varianty[0].data.slevaProj));
+  /* N3: schvalovaniMarzeCasti a ztráta v prohlížeči berou částku v úvahu. */
+  const pz = { ...sl, schvalilRole: 'Administrátor', schvalenoPodMezi: true, schvalenoZtrata: true };
+  S.schvalovaniPrepocti(pz, { stav: SCHV_AUTO, slevaKc: 3000, podMarzi: true, ztrata: true, smiZtratu: false }, 'Obchodník');
+  test('B257 prohlížeč: ztrátové schválení administrátora při růstu částky nedrží', pz.stav !== SCHV_SCHVALENO, JSON.stringify(pz));
 }
 
 console.log(`\n${ok} prošlo, ${fail} selhalo`);

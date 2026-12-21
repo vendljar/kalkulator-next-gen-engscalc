@@ -180,6 +180,27 @@ async function schvalena(nazev, zdvih) {
   test('B257: schválení bez razítka částky (před #930) drží', sl2.stav === 'schváleno', sl2);
 }
 
+/* Revize poradce N1: jiný stav z prohlížeče (auto, prázdný) nesmí zvětšené šachtě nechat staré schválení. */
+for (const stav of ['schváleno automaticky', '']) {
+  const { soubor, g } = await schvalena('B257 stav ' + (stav || 'prázdný'));
+  const a = kopie(g); a.varianty[0].data.sleva.stav = stav;
+  Object.assign(a.varianty[0].data.ock.zadani, { zdvih: 30, nastupiste: 10 });
+  const r2 = await uloz(a, cO, g.uloRazitko);
+  const sl2 = (await nacti(soubor, cO)).varianty[0].data.sleva;
+  test('B257 N1: stav „' + stav + '“ + zvětšení → čeká, neplatí', r2.status === 200
+    && sl2.stav === 'čeká na schválení' && !G.slevaPlati(sl2), { status: r2.status, sl2 });
+  const t = await schvalena('B257 stav tisk ' + (stav || 'prázdný'));
+  const b = kopie(t.g); const v = b.varianty[0]; v.data.sleva.stav = stav;
+  Object.assign(v.data.ock.zadani, { zdvih: 30, nastupiste: 10 });
+  const vysledek = zam.zamekVysledekSpocti(v, JEKLY, 'test');
+  zam.zamkniVariantu(v, { typ: 'nabidka', kdy: new Date().toISOString(), kdo: 'Obch Test',
+    cislo: zam.variantaCislo(b, v), vysledek, snimek: zam.zamekSnimekSpocti(v) });
+  const r3 = await uloz(b, cO, t.g.uloRazitko);
+  const g3 = await nacti(t.soubor, cO);
+  test('B257 N1: stav „' + stav + '“ + zvětšení + tisk → 409, nic se nezamklo',
+    r3.status === 409 && !(g3.varianty[0].zamek && g3.varianty[0].zamek.zamceno), { status: r3.status, chyba: r3.chyba });
+}
+
 /* ---------- B261 ---------- */
 {
   const kod = async (r) => { try { return (await r.clone().json()).kod || ''; } catch (e) { return ''; } };
