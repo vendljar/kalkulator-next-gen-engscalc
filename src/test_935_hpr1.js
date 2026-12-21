@@ -11,8 +11,8 @@
  *      verzálkami, titul pryč, ST → SP, objednavatel → objednatel (jen CZ),
  *      chyby u nečekané stavby;
  *   2) kontrola šablony: titul je ve v11 vyřazený záměrně (bez varování);
- *   3) aplikace: online nadpis „STUDIE PROVEDITELNOSTI (SP)", krycí list PROJ,
- *      výchozí sekce kalkulace „SP – STUDIE", slovník EN/DE/FR;
+ *   3) aplikace: krycí list PROJ „(SP)", tisk objednávky „SP – STUDIE"
+ *      (test_897_objednavka_tisk.js);
  *   4) vyplnění v11 daty nabídky (docxgen jako aplikace).
  * Pojistka: před opravou sada selže na prvním testu (projV11 neexistuje).
  *
@@ -138,21 +138,13 @@ test('v11: text za hodnotou → chyba', /zbyl text/.test(chybaZ(v10.replace('{{C
   test('kontrola: u jiného typu šablony se varuje dál', rzOck.ubylo.join() === 'PROJ_TITUL_STUDIE', rzOck);
 }
 
-/* ---- 3) aplikace: zkratka SP ---- */
+/* ---- 3) aplikace: zkratka SP v krycím listu PROJ (interní dokument) ----
+ * Online nabídka a slovník zůstávají „(ST)": nový nadpis by změnil otisk
+ * slovníku a dotisk nabídek odeslaných dřív (test_k70n1_*) — viz #935. */
 {
-  const def = NP.NABIDKA_PROJ_DEF || [];
-  test('online nabídka: nadpis „STUDIE PROVEDITELNOSTI (SP)"', def.some(b => b.nadpis === 'STUDIE PROVEDITELNOSTI (SP)') && !def.some(b => /\(ST\)/.test(b.nadpis || '')));
   const kl = require('./kryci_proj.js');
   const kc = kl.KRYCI_PROJ_CINNOSTI || global.KRYCI_PROJ_CINNOSTI;
   test('krycí list PROJ: „Studie proveditelnosti (SP)"', !!kc && kc.some(x => x[0] === 'studie' && x[1] === 'Studie proveditelnosti (SP)'), kc);
-  const sekce = ((EP.DEFAULT_ZADANI_PROJ || {}).sekce || []).find(s => s.key === 'studie');
-  test('kalkulace PROJ: výchozí sekce „SP – STUDIE"', !!sekce && sekce.nazev === 'SP – STUDIE', sekce);
-  ['STUDIE PROVEDITELNOSTI (SP)', 'SP – STUDIE', 'SP',
-    'Dokumentace bude zaslána v elektronické podobě objednateli na e-mailovou adresu. Objednatel má po předání díla 5 pracovních dní na případnou kontrolu a připomínky. V případě, že v této lhůtě nebudou zaslány žádné připomínky, je dohodnuto, že je dílo převzato bez výhrad']
-    .forEach(t => ['en', 'de', 'fr'].forEach(L => {
-      const st = PR.trStav(t, L);
-      test('slovník ' + L.toUpperCase() + ': „' + t.slice(0, 40) + '…"', st.prelozeno && !/ST\)|ST –/.test(st.text), st);
-    }));
 }
 
 /* ---- 4) vyplnění v11 daty nabídky ---- */

@@ -71,7 +71,7 @@ test('rekapitulační seznam sekcí sedí na Kalkulaci PROJ', (() => {
 
 /* povinné části VZORu – ať se omylem nevypustí celý oddíl */
 const nadpisy = NABIDKA_PROJ_DEF.map(b => b.nadpis || b.text || '').join(' | ');
-['ROZSAH NABÍDKY', 'ZAMĚŘENÍ A ZPRACOVÁNÍ VÝSTUPŮ (ZA)', 'STUDIE PROVEDITELNOSTI (SP)',
+['ROZSAH NABÍDKY', 'ZAMĚŘENÍ A ZPRACOVÁNÍ VÝSTUPŮ (ZA)', 'STUDIE PROVEDITELNOSTI (ST)',
  'DOKUMENTACE PRO POVOLENÍ ZÁMĚRU (DPZ)', 'INŽENÝRSKÁ ČINNOST (IČ)',
  'DOKUMENTACE PRO PROVEDENÍ STAVBY (DPS)', 'EKONOMICKÁ ZADÁVACÍ ČÁST (EZC)',
  'ZAJIŠTĚNÍ KOLAUDAČNÍHO ŘÍZENÍ', 'GEODETICKÉ ZAMĚŘENÍ', 'ROZŠÍŘENÁ NABÍDKA',
@@ -179,7 +179,7 @@ function projJenSekce(...klice) {
   test('zaměření samotné se v nabídce ocení',
     dZ.bloky.some(b => b.typ === 'cena' && /ZA ZAMĚŘENÍ/.test(b.nadpis || '')), nadpisy);
   test('bez studie se hlavička STUDIE PROVEDITELNOSTI netiskne',
-    !dZ.bloky.some(b => /^STUDIE PROVEDITELNOSTI \(SP\)/.test(b.nadpis || '')), nadpisy);
+    !dZ.bloky.some(b => /^STUDIE PROVEDITELNOSTI \(ST\)/.test(b.nadpis || '')), nadpisy);
   test('bez studie se netiskne ani cena za „část 1"',
     !dZ.bloky.some(b => /STUDII PROVEDITELNOSTI – část 1/.test(b.nadpis || '')), nadpisy);
   test('cena zaměření je v nabídce jen jednou',
@@ -191,10 +191,10 @@ function projJenSekce(...klice) {
   const { zak: zakS, varianta: vS } = projJenSekce('zamereni', 'studie');
   const dS = nabidkaProjData(zakS, vS);
   const nadpisy = dS.bloky.map(b => b.nadpis || '').filter(Boolean).join(' | ');
-  test('se studií se hlavička SP i cena části 1 vytisknou',
-    dS.bloky.some(b => /^STUDIE PROVEDITELNOSTI \(SP\)/.test(b.nadpis || ''))
+  test('se studií se hlavička ST i cena části 1 vytisknou',
+    dS.bloky.some(b => /^STUDIE PROVEDITELNOSTI \(ST\)/.test(b.nadpis || ''))
     && dS.bloky.some(b => /STUDII PROVEDITELNOSTI – část 1/.test(b.nadpis || '')), nadpisy);
-  const rozsahST = dS.bloky.find(b => /^STUDIE PROVEDITELNOSTI \(SP\)/.test(b.nadpis || ''));
+  const rozsahST = dS.bloky.find(b => /^STUDIE PROVEDITELNOSTI \(ST\)/.test(b.nadpis || ''));
   test('část 1 je uvnitř rozsahu studie i s body zaměření',
     !!rozsahST && rozsahST.radky.some(r => /část 1/.test(r[0] || '')), nadpisy);
 }
