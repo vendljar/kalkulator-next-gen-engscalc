@@ -155,19 +155,14 @@
     "NAV1"
    ],
    "cekaNa": "připomínky k návodu, případně přání vydat ho obchodníkům"
-  },
-  {
-   "id": "938",
-   "typ": "ukol",
-   "nazev": "Zprovoznit přístup do Controllingu pro controllerku",
-   "cekaNa": "zadat web, roli a účet (zatím na tom nikdo nepracuje)"
   }
  ],
  "ceka_na_jv_odlozene": 17,
  "nehotove_podle_kdo": {
-  "J. V.": 30,
+  "J. V.": 29,
   "kolega": 1,
   "koordinace": 2,
+  "dávka": 1,
   "externí": 1
  },
  "nehotovych": 34

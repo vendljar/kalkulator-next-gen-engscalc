@@ -12182,8 +12182,8 @@
       ],
       "nazev": "Zprovoznit přístup do Controllingu pro controllerku",
       "proc": "J. V. 21. 12. 2026: controllerka potřebuje vlastní přístup do Controllingu (souvisí s #937 REP1).",
-      "detail": "Ujasnit s J. V.: na kterém webu (main/test), jaká role (Controlling je dnes pro administrátora a od #923 i pro vedoucího; případně nová role jen pro Controlling bez práva měnit zakázky), účet a první přihlášení; ověřit, co controllerka uvidí (TEST kalkulace ne, #925).",
-      "cekaNa": "J. V.: zadat web, roli a účet (zatím na tom nikdo nepracuje)"
+      "detail": "Ujasnit s J. V.: na kterém webu (main/test), jaká role (Controlling je dnes pro administrátora a od #923 i pro vedoucího; případně nová role jen pro Controlling bez práva měnit zakázky), účet a první přihlášení; ověřit, co controllerka uvidí (TEST kalkulace ne, #925). Rozhodnuto J. V. 21. 12. 2026: role Vedoucí. Pozor: filtr kalkulací TEST v exportu Controllingu pro vedoucího (#925) je zatím jen v testu (v17.12.8), na main přijde s příštím sloučením.",
+      "cekaNa": "dávka: dostat #925 a protokol exportů (SA7) na main v dnešním balíku (kolo 84, pak karta J. V. do main); účet s rolí Vedoucí už existuje (J. V. 21. 12. 2026)"
     }
   ],
   "meta": {
