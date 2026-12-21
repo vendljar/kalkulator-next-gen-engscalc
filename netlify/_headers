@@ -1,0 +1,11 @@
+# Hlavičky statických souborů, které Netlify z netlify.toml nedoručil
+# (#926 bod 3 / B277, dávka SA7, J. V. kartou 21. 12. 2026: „Soubor _headers v dist“).
+# build.py soubor kopíruje do dist/_headers. Hlavička nesmí být zároveň
+# v netlify.toml — Netlify by hodnoty spojil čárkou a prohlížeč by je zahodil
+# (hlídá netlify/test_funkce.mjs).
+# COOP: okno aplikace se neváže s cizími okny (náhled tisku window.open('')
+# je téže stránky, window.opener mu zůstane). CORP: cizí web si nenačte naše
+# soubory jako obrázek či skript.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin

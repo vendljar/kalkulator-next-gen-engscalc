@@ -3179,6 +3179,8 @@ i autor“ — **schváleno J. V. 7. 12. 2026: autor ZAKÁZKY** (pole `zak.autor
 
 ## SA6 — opravy nálezů auditů 16. a 17. 12. 2026 a čísla B auditu 20. 11. (#928, dávka SA6, 17. 12. 2026)
 
+**Meze oddílu SA6 schválil J. V. kartou 21. 12. 2026.**
+
 Zprávy: `podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md` (#909–#911) a
 `podklady/kola/STAV_TEST_SA5_2026-12-17.md` (#925, #926). Nová čísla jen `#` (CLAUDE.md).
 
@@ -3196,9 +3198,12 @@ Zprávy: `podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md` (#909
   souběh zůstává (jako B158) — nejhůř se ztratí sekundy jednoho přičtení.
 - **#925 doplněk (revize FABLE 4 N1):** kalkulace TEST podle jména a čísla vyřadí už výběr kandidátů, takže kurzor
   dávky (`dalsi`) ani počet `kandidatu` je vedoucímu neprozradí. Protokol exportů (`?protokol=1`) ukazuje vedoucímu
-  i záznamy administrátora (kdo, počty zakázek a řádků) — jen počty; platí od #923 (rozhodne J. V., viz #930).
+  i záznamy administrátora (kdo, počty zakázek a řádků) — jen počty; platí od #923. **Změněno v SA7 (J. V. kartou
+  21. 12. 2026):** záznam nese roli autora; vedoucí vidí jen záznamy vedoucích, administrátor vše; záznam bez role
+  (před #923) vidí jen administrátor.
 - **#926 bod 3 / B277** — `Cross-Origin-Opener-Policy: same-origin` a `Cross-Origin-Resource-Policy: same-origin`
-  (`netlify.toml`). Náhled tisku (`window.open('')`) je téže stránky, `window.opener` mu zůstává. Zbytek B277
+  (od SA7 21. 12. 2026 v `netlify/_headers` → `dist/_headers`; z `netlify.toml` je Netlify nedoručil, v toml být
+  nesmí — dvojí hodnota by se spojila čárkou). Platí pro statické soubory, ne pro odpovědi `/api/*`. Náhled tisku (`window.open('')`) je téže stránky, `window.opener` mu zůstává. Zbytek B277
   (`upgrade-insecure-requests`, HSTS `preload`) **přijato**: web jde jen po https a HSTS ho drží.
 - **#910 / B278** — Node 22.24.0 v `netlify.toml` i Actions (J. V. kartou 17. 12. 2026). `@netlify/blobs` 8.2.0
   zůstává (přechod na 11.x a podmíněný zápis pro plnou opravu B233 je samostatná úloha).

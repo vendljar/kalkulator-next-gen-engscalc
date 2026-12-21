@@ -40,11 +40,8 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    # #926 bod 3 / B277 (#928 SA6): okno aplikace se neváže s cizími okny
-    # (náhled tisku window.open('') je téže stránky, window.opener mu zůstane)
-    # a cizí web si nenačte naše soubory jako obrázek či skript.
-    Cross-Origin-Opener-Policy = "same-origin"
-    Cross-Origin-Resource-Policy = "same-origin"
+    # #926 bod 3 / B277: COOP a CORP jsou v netlify/_headers (→ dist/_headers, dávka SA7),
+    # odsud je Netlify nedoručil. Sem je nevracet — dvojí hodnota by se spojila čárkou.
     Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://ares.gov.cz; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
 
 [[headers]]

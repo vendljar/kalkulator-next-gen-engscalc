@@ -11,7 +11,8 @@
  *   je-li `dalsi`, prohlížeč pošle další dávku s &export=<id>&po=<dalsi>
  *   (ctrlHromadnyStahni) a dávky složí do jednoho souboru.
  * GET /api/controlling/export?protokol=1
- *   → { ok, zaznamy: [ { kdy, kdo, od, do, oblast, rada, zakazek, radku } ] }
+ *   → { ok, zaznamy: [ { kdy, kdo, role, od, do, oblast, rada, zakazek, radku } ] }
+ *   (vedoucí jen záznamy vedoucích, administrátor vše — SA7, J. V. 21. 12. 2026)
  *
  * ADMINISTRÁTOR A VEDOUCÍ (J7; vedoucí od #923, J. V. 16. 12. 2026) — export
  * nese nákupní ceny a marže celé firmy za období; hranici drží tahle funkce,
@@ -57,7 +58,12 @@ export default async (req) => {
 
   if (url.searchParams.get('protokol')) {
     const p = await sProg.cti('controlling_exporty');
-    return json({ ok: true, zaznamy: (p && Array.isArray(p.zaznamy)) ? p.zaznamy.slice(0, 50) : [] });
+    /* SA7 (J. V. kartou 21. 12. 2026, „Ne, jen své“): vedoucí vidí jen exporty vedoucích
+     * (záznam nese roli autora); administrátor vše. Záznam bez role vznikl před #923,
+     * kdy exportoval jen administrátor — vedoucímu se neukáže. */
+    const vse = (p && Array.isArray(p.zaznamy)) ? p.zaznamy : [];
+    const viditelne = relace.role === 'Administrátor' ? vse : vse.filter((z) => z && z.role === 'Vedoucí');
+    return json({ ok: true, zaznamy: viditelne.slice(0, 50) });
   }
 
   const f = G.ctrlHromadnyFiltr({ od: url.searchParams.get('od'), do: url.searchParams.get('do'),
@@ -162,7 +168,7 @@ export default async (req) => {
   await vyhradne('program/controlling_exporty', async () => {
     const prot = await sProg.cti('controlling_exporty');
     await sProg.zapis('controlling_exporty', navaz ? G.ctrlProtokolDavka(prot, id, davka, stav)
-      : G.ctrlProtokolPridej(prot, { id, kdy, kdo: relace.email,
+      : G.ctrlProtokolPridej(prot, { id, kdy, kdo: relace.email, role: relace.role,
         od: filtr.od, do: filtr.do, ...(filtr.vse ? { vse: true } : {}), oblast: filtr.oblast, rada: filtr.rada, podle: filtr.podle, pd: filtr.pd,
         zakazek: davka.zakazek, radku: davka.radku, preskoceno: davka.preskoceno,
         vyrazenoPd: davka.vyrazenoPd, vyrazenoBez: davka.vyrazenoBez, davek: 1, stav, verzeMapovani }));
