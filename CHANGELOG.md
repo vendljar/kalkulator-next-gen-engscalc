@@ -8,7 +8,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
-## v21.12.3 — #915 ZL3 doplněk — tlačítko Otevřít v Přehledu cenových nabídek přepne na kalkulaci zakázky, větev claude/project-thread-patwdx
+## v21.12.4 — #915 ZL3 doplněk — tlačítko Otevřít v Přehledu cenových nabídek přepne na kalkulaci zakázky, větev claude/project-thread-patwdx
 
 Hlášení J. V. 21. 12. (snímek Přehledu): z kalkulací OCK a PROJ přepnutí funguje, z Přehledu cenových nabídek ne.
 Sloučení do integrace a test kartou J. V. 21. 12. Cena ani text dokumentů se nemění. Zkrácené kolo (pokyn J. V.:
@@ -20,6 +20,20 @@ na simulovaný časový limit při souběhu, samostatně 37/0), porovnání prot
   úpravou 2 FAIL); mutace jádra [#915] Otevřít v Přehledu nepřepne.
 
 
+## v21.12.3 — #935 HPR1 — hlavička Word nabídky PROJ, zkratka SP, „objednatel“, větev claude/project-thread-e6nm3q
+
+E-mail D. Sikory 19. 12. 2026, karty J. V. 21. 12. (opravit vše; náhled schválen, tvary u úvodní fotky pryč; nahrát na test).
+Cena se nemění. Mění se text krycího listu PROJ a tisku objednávky PROJ (zkratka SP) a šablona nabídky PROJ v11.
+- **Opraveno**: šablona nabídky PROJ v11 (CZ/EN/DE/FR, nástroj `vyrob_sablony.js --proj-v11` z v10) — hlavička ve dvou
+  sloupcích „popisek ⇥ hodnota“ (podtržený jen popisek; název akce tučně verzálkami, číslo nabídky a adresa tučně),
+  bez titulu „STUDIE PROVEDITELNOSTI / Navazující…“ pod názvem akce; rozsah studie „(SP)“; ve větě o zaslání
+  dokumentace „objednateli / Objednatel“; z úvodní strany pryč rámeček „POHLED NA OBJEKT“ a čárkovaný obdélník.
+- **Změněno**: krycí list PROJ „Studie proveditelnosti (SP)“; tisk objednávky PROJ „SP – STUDIE“ i u kalkulací se
+  starým názvem sekce. Online nabídka, obrazovka kalkulace a slovník zůstávají „ST“ (nová hesla by změnila otisk slovníku
+  a dotisk dřív odeslaných nabídek).
+- Kontrola šablony: `PROJ_TITUL_STUDIE` / `PROJ_TITUL_CINNOSTI` jsou u nabídky PROJ vyřazené záměrně (bez varování).
+- Testy: `src/test_935_hpr1.js` 35/0 (bez opravy selže — `projV11` neexistuje), upravené `test_897_objednavka_tisk.js`,
+  `test_objednavka_proj.js`. Porovnání sestavení: očekávané rozdíly `podklady/porovnani/ocekavane_935_2026-12-21.txt`.
 ## v21.12.2 — #923 UIX4 krok 3 — Nastavení: nová jména stránek v hláškách a příručkách, řádek stavu uložení, Náhled u účtu, větev claude/project-thread-y2yrbn
 
 Pokyn J. V. 21. 12. („přidej ho k balíku do main“), kód rovnou do test. Cena ani text dokumentů se nemění. Zkrácené

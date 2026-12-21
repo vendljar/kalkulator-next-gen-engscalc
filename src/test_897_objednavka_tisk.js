@@ -54,8 +54,11 @@ test('objednávka vznikla (ZA, DPZ, IČ)', !o.chyba && o.radky.map(x => x.sekce)
 /* ---- 1) nadpis se zkratkou ---- */
 const nt = typeof O.objednavkaProjNazevTisk === 'function' ? O.objednavkaProjNazevTisk : () => null;
 test('ZAMĚŘENÍ → „ZA – ZAMĚŘENÍ"', nt('zamereni', 'ZAMĚŘENÍ') === 'ZA – ZAMĚŘENÍ' && (o.radky[0] || {}).nazevTisk === 'ZA – ZAMĚŘENÍ', o.radky[0]);
-test('nadpis se zkratkou beze změny (DPZ, IČ, ST)', nt('dpz', 'DPZ – DOKUMENTACE PRO POVOLENÍ ZÁMĚRU') === 'DPZ – DOKUMENTACE PRO POVOLENÍ ZÁMĚRU'
-  && nt('ic', 'IČ – INŽENÝRSKÁ ČINNOST') === 'IČ – INŽENÝRSKÁ ČINNOST' && nt('studie', 'ST – STUDIE') === 'ST – STUDIE');
+test('nadpis se zkratkou beze změny (DPZ, IČ, SP)', nt('dpz', 'DPZ – DOKUMENTACE PRO POVOLENÍ ZÁMĚRU') === 'DPZ – DOKUMENTACE PRO POVOLENÍ ZÁMĚRU'
+  && nt('ic', 'IČ – INŽENÝRSKÁ ČINNOST') === 'IČ – INŽENÝRSKÁ ČINNOST' && nt('studie', 'SP – STUDIE') === 'SP – STUDIE');
+/* #935 HPR1: kalkulace z doby před #935 nese „ST – STUDIE" — tisk ukáže SP */
+test('#935: starý název sekce „ST – STUDIE" se tiskne jako „SP – STUDIE"', nt('studie', 'ST – STUDIE') === 'SP – STUDIE'
+  && nt('dpz', 'ST – NĚCO') === 'ST – NĚCO');
 test('činnost bez zkratky beze změny (Projednání, Kolaudace, Geodet)', nt('projednani', 'PROJEDNÁNÍ STUDIE') === 'PROJEDNÁNÍ STUDIE'
   && nt('kolaudace', 'KOLAUDACE (pro 1 ks výtahu)') === 'KOLAUDACE (pro 1 ks výtahu)' && nt('geodet', 'GEODETICKÉ ZAMĚŘENÍ') === 'GEODETICKÉ ZAMĚŘENÍ');
 

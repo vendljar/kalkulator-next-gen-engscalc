@@ -72,7 +72,10 @@ function objednavkaProjOznaceni(k) {
  * už nese („ST – STUDIE", „DPZ – …"), ani činnost bez zkratky (Projednání,
  * Kolaudace, Geodet) se nemění. */
 function objednavkaProjNazevTisk(k, nazev) {
-  const n = String(nazev == null ? '' : nazev);
+  /* #935 HPR1: zkratka studie je SP — kalkulace založené před #935 nesou
+   * název sekce „ST – STUDIE" a tisk ho nemá ukázat */
+  let n = String(nazev == null ? '' : nazev);
+  if (k === 'studie') n = n.replace(/^ST – /, 'SP – ');
   const z = objednavkaProjOznaceni(k);
   if (!/^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]{2,4}$/.test(z) || /^\S{1,4} – /.test(n)) return n;
   return z + ' – ' + n;
