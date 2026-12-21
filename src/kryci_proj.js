@@ -56,7 +56,7 @@ function kryciProjObchodnikKontakt(f) {
 
 const KRYCI_PROJ_CINNOSTI = [
   ['zamereni', 'Zaměření a zpracování výstupů (ZA)'],
-  ['studie', 'Studie proveditelnosti (ST)'],
+  ['studie', 'Studie proveditelnosti (SP)'],
   ['projednani', 'Projednání studie (památkáři, územní rozvoj)'],
   ['dpz', 'Dokumentace pro povolení záměru (DPZ)'],
   ['ic', 'Inženýrská činnost (IČ)'],
