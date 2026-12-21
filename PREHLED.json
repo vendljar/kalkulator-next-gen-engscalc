@@ -7,11 +7,11 @@
  },
  "test": {
   "ref": "origin/test",
-  "sha": "5eb88bd4",
-  "verze": "v17.12.5",
+  "sha": "a126544e",
+  "verze": "v17.12.8",
   "datum": "17. 12. 2026"
  },
- "test_navic_commitu": 13,
+ "test_navic_commitu": 58,
  "v_testu_ne_v_main": [
   {
    "id": "933",
@@ -24,6 +24,51 @@
    "typ": "nalez",
    "nazev": "SOD7 — kontrola šablony při nahrání varuje „chybí symboly“ i u symbolů záměrně vyřazených (PROJ v6: SODP_POKUTA_DENNI, SODP_SPRAVNI_POPLATK…",
    "verze": "v17.12.3"
+  },
+  {
+   "id": "928",
+   "typ": "ukol",
+   "nazev": "SA6 — oprava nálezů bezpečnostních auditů #905 a #924: #925, #926, #910, #911, #909 (B259, B260, B262, B267, B273, B277, B281)",
+   "alias": [
+    "SA6"
+   ],
+   "verze": "v17.12.8"
+  },
+  {
+   "id": "926",
+   "typ": "nalez",
+   "nazev": "Informativní nálezy auditu v17.12.2: zastaralá hlavička controlling_export (JEN ADMINISTRÁTOR), časy analytiky po účtech bez retence, chybí…",
+   "alias": [
+    "K83-I1"
+   ],
+   "verze": "v17.12.8"
+  },
+  {
+   "id": "925",
+   "typ": "nalez",
+   "nazev": "Hromadný export Controllingu nefiltruje kalkulace TEST — od #923 je vedoucí na ostrém webu dostane, ačkoli mu je rejstřík skrývá (#868)",
+   "alias": [
+    "K83-N1"
+   ],
+   "verze": "v17.12.8"
+  },
+  {
+   "id": "911",
+   "typ": "nalez",
+   "nazev": "Informativní nálezy auditu v16.12.2 (souhrn): skrytí značky PN jen v rejstříku, pomalý GET /api/pd/neprenes, tělo bez stropu v pd_vazba a p…",
+   "verze": "v17.12.8"
+  },
+  {
+   "id": "910",
+   "typ": "nalez",
+   "nazev": "Node 22.23.2 v netlify.toml bez tří bezpečnostních vydání (22.23.4, 22.23.5, 22.24.0); @netlify/blobs 8.2.0 (řada 11.x)",
+   "verze": "v17.12.8"
+  },
+  {
+   "id": "909",
+   "typ": "nalez",
+   "nazev": "Evidence: čísla B257–B281 z auditu 20. 11. se v BEZPECNOST_MEZE přidělila znovu jiným mezím; informativní nálezy B257, B260–B269, B273–B283…",
+   "verze": "v17.12.8"
   }
  ],
  "vady_ceny": [],
@@ -79,6 +124,16 @@
    "cekaNa": "krok 3 (jména stránek v hláškách a příručkách, jednotný stavový řádek, Náhled u řádku uživatele) na pokyn; kroky 1+2 v main v17.12.2 (17. 12.), vada práv vedou…"
   },
   {
+   "id": "926",
+   "typ": "nalez",
+   "nazev": "Informativní nálezy auditu v17.12.2: zastaralá hlavička controlling_export (JEN ADMINISTRÁTOR), časy analytiky po účtech bez retence, chybí…",
+   "alias": [
+    "K83-I1"
+   ],
+   "verze": "v17.12.8",
+   "cekaNa": "v Netlify (testengscalc) Deploys → poslední nasazení → „Header rules“, zda je COOP/CORP zpracováno; dávka pak dořeší"
+  },
+  {
    "id": "927",
    "typ": "nalez",
    "nazev": "Online náhled podkladů ořízne mezery na konci řádků ručně psaného Popisu záměru (od #902) — v prohlížeči neviditelné, Word beze změny",
@@ -97,6 +152,21 @@
    "cekaNa": "sloučení do main (v17.12.4 je v test od 17. 12., karta J. V.)"
   },
   {
+   "id": "930",
+   "typ": "nalez",
+   "nazev": "Trvající nálezy auditu 20. 11. bez opravy: B257 schválení slevy na id varianty, B261 profil jiného správce bez hesla, B280 staré B bez popi…",
+   "cekaNa": "rozhodnout B257, B261 a B280; koordinace: nástroje kola B265, B274, B282, B283"
+  },
+  {
+   "id": "931",
+   "typ": "nalez",
+   "nazev": "SCHV2 — po uloženém schválení slevy se další rozhodnutí v témže okně neuloží („liší se od uložené i jinak“)",
+   "alias": [
+    "SCHV2"
+   ],
+   "cekaNa": "ověřit na testu a pokyn do main (před main plné kolo s celými mutacemi v Actions)"
+  },
+  {
    "id": "934",
    "typ": "ukol",
    "nazev": "NAV1 — dvoustránkový návod pro obchodníky k funkci Připomínka k aplikaci (PDF + DOCX)",
@@ -106,12 +176,11 @@
    "cekaNa": "připomínky k návodu, případně přání vydat ho obchodníkům"
   }
  ],
- "ceka_na_jv_odlozene": 16,
+ "ceka_na_jv_odlozene": 17,
  "nehotove_podle_kdo": {
-  "J. V.": 26,
+  "J. V.": 30,
   "kolega": 1,
-  "koordinace": 3,
-  "dávka": 4
+  "koordinace": 2
  },
- "nehotovych": 34
+ "nehotovych": 33
 }

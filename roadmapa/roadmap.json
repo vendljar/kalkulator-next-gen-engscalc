@@ -12135,6 +12135,19 @@
       "otazka": "B257 a B261 opravit, nebo přijmout jako mez? B280 uzavřít jako nedohledatelné?",
       "cekaNa": "J. V.: rozhodnout B257, B261 a B280; koordinace: nástroje kola B265, B274, B282, B283",
       "kolo": 84
+    },
+    {
+      "id": "936",
+      "typ": "ukol",
+      "vlna": "F",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "?",
+      "dopadCena": "ano",
+      "nazev": "Cenová nabídka a smlouva o dílo pro zakázku, kde je ENGINEERS generálním dodavatelem",
+      "proc": "J. V. 21. 12. 2026: nechce na to zapomenout; dnešní nabídka a SoD počítají jen s rolí dodavatele OCK/PROJ, ne s rolí generálního dodavatele.",
+      "detail": "Zadání zatím není. Až se otevře: ujasnit s J. V. rozsah (které profese a subdodávky, jak se skládá cena, přirážka GD), podobu nabídky (nová šablona nebo varianta stávající) a smlouvy (SoD GD, odpovědnost, záruky, harmonogram); pak návrh → odsouhlasení J. V. → dávka.",
+      "cekaNa": "J. V.: odloženo (vlna F) do zadání rozsahu, J. V. 21. 12. 2026"
     }
   ],
   "meta": {
