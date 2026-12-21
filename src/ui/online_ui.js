@@ -2036,8 +2036,10 @@ async function onlineOtevri(soubor, volby) {
   volby = volby || {};
   if (!ONLINE_STAV.ja) return Promise.resolve(false);
   /* #915 ZL3: z okna Zakázky online (Načíst existující zakázku, 📂 Načíst
-   * zakázku, Nastavení) se po otevření přepne na kalkulaci zakázky. Ostatní
-   * cesty (řádek v Přehledu cenových nabídek, znovunačtení po Pipedrive,
+   * zakázku, Nastavení) se po otevření přepne na kalkulaci zakázky; tlačítko
+   * Otevřít v řádku seznamu (okno i Přehled cenových nabídek, J. V. 21. 12.)
+   * přepíná vždy ({ prepnout: true }). Ostatní cesty (klik na řádek
+   * v Přehledu — detail se ukáže níž, znovunačtení po Pipedrive,
    * schvalování, návrat k poslední zakázce) záložku nemění. Zjišťuje se
    * hned, okno se zavírá až po načtení. */
   const prepnout = volby.prepnout !== undefined ? !!volby.prepnout
@@ -4683,7 +4685,8 @@ function onlineRadekZakazky(z, vyber) {
     <td>${odeslane}</td>
     <td>${esc((z.upraveno || '').slice(0, 16).replace('T', ' '))}</td>
     <td style="text-align:left;white-space:normal">${esc(kdo)}</td>
-    <td><button class="mini" onclick="onlineOtevri('${escJs(z.soubor)}')">Otevřít</button></td>
+    <td><button class="mini" onclick="onlineOtevri('${escJs(z.soubor)}', { prepnout: true })"
+      title="načíst zakázku a přejít na její kalkulaci">Otevřít</button></td>
   </tr>`;
 }
 

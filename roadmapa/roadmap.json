@@ -11698,7 +11698,7 @@
       "id": "915",
       "typ": "ukol",
       "vlna": "G",
-      "stav": "hotovo",
+      "stav": "ceka",
       "dulezitost": "stredni",
       "slozitost": "XS",
       "dopadCena": "ne",
@@ -11718,8 +11718,9 @@
       "kde": "src/zakazka.js, src/ui/common.js, src/ui/online_ui.js, src/ui/zamek_ui.js, src/ui/uloziste_ui.js",
       "hotovoKdyz": "src/test_915_prepnuti_kalkulace.js (pojistka: před úpravou FAIL, po 53 / 0) a overit_915_prepnuti_kalkulace.mjs (8/5 → 13/0); kolo dávky zelené.",
       "vetev": "claude/project-thread-patwdx",
-      "pozn": "Kolo dávky 16. 12. 2026 na f0864c0e: sady 648/0 (prohlížeč 112/0), mutace změněných jádro 108/108 a server 193/193, statické 16/16, porovnání SHODA 403/403 — ZELENÁ ČÁST. Harness overit_915_prepnuti_kalkulace.mjs (6875f84b) 13/0, nad dist před úpravou 8/5. Sloučeno do integrace a test 16. 12. 2026 (karta J. V.) jako v16.12.9.",
-      "verze": "v16.12.9"
+      "pozn": "Kolo dávky 16. 12. 2026 na f0864c0e: sady 648/0 (prohlížeč 112/0), mutace změněných jádro 108/108 a server 193/193, statické 16/16, porovnání SHODA 403/403 — ZELENÁ ČÁST. Harness overit_915_prepnuti_kalkulace.mjs (6875f84b) 13/0, nad dist před úpravou 8/5. Sloučeno do integrace a test 16. 12. 2026 (karta J. V.) jako v16.12.9. 21. 12. 2026 J. V.: z Přehledu cenových nabídek se nepřepínalo → tlačítko Otevřít v řádku seznamu (okno i Přehled) přepíná vždy; klik na řádek v Přehledu dál jen ukáže detail níž. Větev claude/project-thread-patwdx nad integrací v17.12.8.",
+      "verze": "v16.12.9",
+      "cekaNa": "J. V.: souhlas se sloučením doplňku z 21. 12. do integrace a test"
     },
     {
       "id": "916",
