@@ -72,6 +72,8 @@ const casti = L => {
       : p(r('The documentation will be sent to the client electronically.')),
     dalsi: p(r('{{PROJ_DALSI_UJEDNANI_NAZEV}}')),
     dpz: p(r('{{PROJ_DPZ_UVOD}}')),
+    tvary: p(...['Text Box 99', 'Rectangle 114', 'Rectangle 113'].map(n => '<w:r><w:rPr><w:noProof/></w:rPr><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:docPr id="1" name="' + n
+      + '"/><w:txbxContent><w:p><w:r><w:t>POHLED</w:t></w:r></w:p></w:txbxContent></w:drawing></mc:Choice><mc:Fallback><w:pict/></mc:Fallback></mc:AlternateContent></w:r>'), r('foto')),
   };
 };
 const doc = telo => '<?xml version="1.0"?><w:document><w:body>' + telo + '<w:sectPr/></w:body></w:document>';
@@ -108,6 +110,10 @@ test('v11: objednatel místo objednavatel (i přes hranici běhů)',
   t11.indexOf('objednateli na e-mailovou adresu. Objednatel má') >= 0 && !/objednavatel/i.test(t11), t11);
 test('v11: symboly = v10 bez titulu', JSON.stringify(dg.klicePlaceholderu(v11).sort())
   === JSON.stringify(dg.klicePlaceholderu(v10).filter(k => !/^PROJ_TITUL_/.test(k)).sort()));
+test('v11: tvary Text Box 99 a Rectangle 114 pryč, Rectangle 113 a text odstavce zůstávají (J. V. 21. 12.)',
+  !/Text Box 99|Rectangle 114/.test(v11) && /Rectangle 113/.test(v11) && t11.indexOf('foto') >= 0
+  && (v11.match(/<mc:AlternateContent>/g) || []).length === 1, (v11.match(/name="[^"]+"/g) || []));
+test('v11: tvar chybí → chyba', /Text Box 99/.test(chybaZ(sloz('cz', 'tvary'))));
 test('v11: chyby XML žádné (párové značky)', (v11.match(/<w:p>/g) || []).length === (v11.match(/<\/w:p>/g) || []).length);
 
 /* jazyková verze: popisek v jazyce souboru, bez věty o objednateli */

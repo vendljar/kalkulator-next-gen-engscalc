@@ -842,6 +842,9 @@ async function hlavniV9() {
  *  2. Zkratka studie ST → SP: nadpis „… (ST):" a buňka „ST" rozsahu studie.
  *  3. CZ: „objednavateli / Objednavatel" → „objednateli / Objednatel" (věta
  *     o zaslání dokumentace, znění jako online nabídka).
+ *  4. J. V. 21. 12. (náhled): z úvodní strany pryč tvary vpravo u fotky —
+ *     žlutý rámeček „POHLED NA OBJEKT" (Text Box 99) a čárkovaný obdélník
+ *     (Rectangle 114); celý běh s mc:AlternateContent (wps i záloha VML).
  * Jazykové v11 vznikají přímo z jazykové v10 (popisky zůstanou v jazyce
  * souboru). Nečekaná stavba = chyba, nic se nehádá. */
 const PROJ_V11_HLAVICKA = [
@@ -856,6 +859,26 @@ function projV11Beh(text, f) {
     + '<w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/>' + (f.u ? '<w:u w:val="single"/>' : '')
     + '</w:rPr>' + (text === '\t' ? '<w:tab/>' : '<w:t xml:space="preserve">' + escTextu(text) + '</w:t>') + '</w:r>';
 }
+const PROJ_V11_TVARY_PRYC = ['Text Box 99', 'Rectangle 114'];
+/* Odstraní běh, který nese jen tvar (mc:AlternateContent) se jménem `jmeno`
+ * (wp:docPr name). Právě jeden výskyt, jinak chyba. */
+function projV11BezTvaru(body, jmeno) {
+  const zn = 'name="' + jmeno + '"';
+  const i = body.indexOf(zn);
+  if (i < 0 || body.indexOf(zn, i + 1) >= 0) chyba('PROJ: tvar „' + jmeno + '" čekám v šabloně právě jednou');
+  const acZac = body.lastIndexOf('<mc:AlternateContent>', i);
+  if (acZac < 0) chyba('PROJ: tvar „' + jmeno + '" není v mc:AlternateContent — nic nehádám');
+  const re = /<(\/?)mc:AlternateContent>/g;
+  re.lastIndex = acZac;
+  let hl = 0, m, acKon = -1;
+  while ((m = re.exec(body))) { hl += m[1] ? -1 : 1; if (!hl) { acKon = m.index + m[0].length; break; } }
+  if (acKon < i) chyba('PROJ: tvar „' + jmeno + '": neuzavřený mc:AlternateContent');
+  const rZac = Math.max(body.lastIndexOf('<w:r>', acZac), body.lastIndexOf('<w:r ', acZac));
+  const mezi = body.slice(rZac, acZac).replace(/^<w:r(?:\s[^>]*)?>/, '');
+  if (!/^(?:<w:rPr>(?:(?!<\/w:rPr>)[\s\S])*<\/w:rPr>)?$/.test(mezi) || !body.startsWith('</w:r>', acKon))
+    chyba('PROJ: běh s tvarem „' + jmeno + '" nese i něco jiného — nic nehádám');
+  return body.slice(0, rZac) + body.slice(acKon + '</w:r>'.length);
+}
 function projV11(xml, L) {
   const t = tělo(xml);
   let body = t.body;
@@ -864,6 +887,7 @@ function projV11(xml, L) {
     chyba('PROJ: vstup nemá titul {{PROJ_TITUL_STUDIE}} / {{PROJ_TITUL_CINNOSTI}} — není PROJ v7–v10, nebo už je v11');
   if (sym.indexOf('PROJ_DALSI_UJEDNANI_NAZEV') < 0) chyba('PROJ: vstup není PROJ v9+ (chybí DALŠÍ UJEDNÁNÍ)');
   const pPr = '<w:pPr><w:pStyle w:val="Bezmezer"/><w:spacing w:before="120"/><w:ind w:left="3540" w:hanging="3540"/></w:pPr>';
+  PROJ_V11_TVARY_PRYC.forEach(j => { body = projV11BezTvaru(body, j); });
   /* titul pod názvem akce pryč (samostatný odstavec se symbolem) */
   {
     const sp = odstavceSTextem(body, x => x.trim() === '{{PROJ_TITUL_CINNOSTI}}');
@@ -2475,7 +2499,7 @@ async function hlavni() {
 
 /* Úpravy document.xml jdou testovat bez souborů (src/test_sablona_proj_v4.js). */
 if (require.main === module) hlavni().catch(e => { console.error('CHYBA: ' + e.message); process.exit(1); });
-module.exports = { cnV18Kancelar, cnV18KancelarPopisky, cnV13, cnV14, cnV15, cnV16, cnV17, cnPrejmenujSymbol, projV3, projV4, projV5, projV6, projV7, projV8, projV9, projV11, cnV18, cnV18Soubor, PROJ_V8_CESTOVNE, textBehu, sodProjV2, sodRealV2, sodRealV3, sodRealV4, SOD_REAL_V4_PREKLAD, pPrSInd, sodProjCislo, sodProjV4, prepisUsekOdstavce, prelozSablonu };
+module.exports = { cnV18Kancelar, cnV18KancelarPopisky, cnV13, cnV14, cnV15, cnV16, cnV17, cnPrejmenujSymbol, projV3, projV4, projV5, projV6, projV7, projV8, projV9, projV11, projV11BezTvaru, PROJ_V11_TVARY_PRYC, cnV18, cnV18Soubor, PROJ_V8_CESTOVNE, textBehu, sodProjV2, sodRealV2, sodRealV3, sodRealV4, SOD_REAL_V4_PREKLAD, pPrSInd, sodProjCislo, sodProjV4, prepisUsekOdstavce, prelozSablonu };
 module.exports.cnUsazeni = cnUsazeni; module.exports.cnUsazeniSoubor = cnUsazeniSoubor; module.exports.cnV17Jazyk = cnV17Jazyk; module.exports.cnV17TextRozdil = cnV17TextRozdil; module.exports.CN_USAZENI_STARE = CN_USAZENI_STARE;
 module.exports.sodRealV5 = sodRealV5;   // C2 #583 (vlastní řádek kvůli souběžné C1)
 module.exports.sodRealV5BezNovych = sodRealV5BezNovych;
