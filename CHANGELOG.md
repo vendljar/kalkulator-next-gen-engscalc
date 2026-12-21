@@ -8,7 +8,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
-## v21.12.2 — #915 ZL3 doplněk — tlačítko Otevřít v Přehledu cenových nabídek přepne na kalkulaci zakázky, větev claude/project-thread-patwdx
+## v21.12.3 — #915 ZL3 doplněk — tlačítko Otevřít v Přehledu cenových nabídek přepne na kalkulaci zakázky, větev claude/project-thread-patwdx
 
 Hlášení J. V. 21. 12. (snímek Přehledu): z kalkulací OCK a PROJ přepnutí funguje, z Přehledu cenových nabídek ne.
 Sloučení do integrace a test kartou J. V. 21. 12. Cena ani text dokumentů se nemění. Zkrácené kolo (pokyn J. V.:
@@ -20,6 +20,20 @@ na simulovaný časový limit při souběhu, samostatně 37/0), porovnání prot
   úpravou 2 FAIL); mutace jádra [#915] Otevřít v Přehledu nepřepne.
 
 
+## v21.12.2 — #923 UIX4 krok 3 — Nastavení: nová jména stránek v hláškách a příručkách, řádek stavu uložení, Náhled u účtu, větev claude/project-thread-y2yrbn
+
+Pokyn J. V. 21. 12. („přidej ho k balíku do main“), kód rovnou do test. Cena ani text dokumentů se nemění. Zkrácené
+kolo nad 87a1202b: sady 658/0, prohlížeč 117/0 (5 přeskočeno — chybí firemní podklad), statické 15/16 (jen verze,
+přidělena při sloučení), porovnání proti testu SHODA 403/403. Mutace neběžely (plné kolo před main nad celým testem).
+- **Nové**: u stránek Firemní údaje a Podmínky a texty nabídky je dole vedle „Zavřít“ řádek stavu — uloženo /
+  neuloženo online (počet lišících se údajů) a tlačítko „Zveřejnit změny online“; vedoucí vidí „jen ke čtení“.
+- **Nové**: řádek cizího aktivního účtu v Uživatelích má tlačítko **Náhled** (pohled toho uživatele).
+- **Změněno**: hlášky aplikace (155 míst), matice „Co kdo vidí“ a příručky (obchodník, správce, provoz) jmenují
+  stránky Nastavení novými jmény (Firemní údaje, Šablony dokumentů, Podmínky a texty nabídky, Databáze a zálohy,
+  Co kdo vidí, Export a import, Pipedrive – mapa polí). Zdroj u polí krycího listu míří na správnou stránku.
+- Beze změny zůstala hláška serveru 403 z `/api/pd` („Nastavení → Zobrazení“) — serverový soubor, příště.
+- Testy: `overit_923_rozvrzeni.mjs` oddíl 7 (+8; nad v17.12.8 padá — řádek stavu ani tlačítko neexistují), upravené
+  sady hlášek (`test_kontroly`, `test_podminky`, `test_standardy`, `test_ukazkove`, `test_prirucka_admin`) a mutace.
 ## v21.12.1 — SA7 (navazuje na #928) — COOP/CORP přes dist/_headers, protokol exportů vedoucímu jen jeho, větev claude/project-thread-y06lou
 
 Karty J. V. 21. 12. ve vlákně #928: schválení mezí SA6, „Ne, jen své“ (protokol exportů), „Soubor _headers v dist“.

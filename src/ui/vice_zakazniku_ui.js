@@ -376,7 +376,7 @@ function vzFormularBlok(kde) {
     <span class="nasept-box" id="naseptBoxZak_${k}" style="display:none"></span></span></div>`;
   const zakMozne = typeof zakazniciMozne === 'function' && zakazniciMozne();
   const dbBtn = `<button type="button" class="mini noprint" id="vzFormDb"${zakMozne ? '' : ' disabled'} onclick="vzFormDatabaze()"
-      title="${esc('vybrat zákazníka z databáze zákazníků (doplní všechna pole)' + (zakMozne ? '' : ' — nejdřív se přihlaste k databázi (Nastavení → Databáze)'))}">Vybrat z databáze zákazníků</button>`;
+      title="${esc('vybrat zákazníka z databáze zákazníků (doplní všechna pole)' + (zakMozne ? '' : ' — nejdřív se přihlaste k databázi (Nastavení → Databáze a zálohy)'))}">Vybrat z databáze zákazníků</button>`;
   const ares = typeof aresRadek === 'function' ? aresRadek(k, false, dbBtn) : dbBtn;
   const pis = vzPismenoDalsi(ZAK);
   const rid = ridiciVarianta(ZAK);

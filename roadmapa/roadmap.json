@@ -11718,8 +11718,8 @@
       "kde": "src/zakazka.js, src/ui/common.js, src/ui/online_ui.js, src/ui/zamek_ui.js, src/ui/uloziste_ui.js",
       "hotovoKdyz": "src/test_915_prepnuti_kalkulace.js (pojistka: před úpravou FAIL, po 53 / 0) a overit_915_prepnuti_kalkulace.mjs (8/5 → 13/0); kolo dávky zelené.",
       "vetev": "claude/project-thread-patwdx",
-      "pozn": "Kolo dávky 16. 12. 2026 na f0864c0e: sady 648/0 (prohlížeč 112/0), mutace změněných jádro 108/108 a server 193/193, statické 16/16, porovnání SHODA 403/403 — ZELENÁ ČÁST. Harness overit_915_prepnuti_kalkulace.mjs (6875f84b) 13/0, nad dist před úpravou 8/5. Sloučeno do integrace a test 16. 12. 2026 (karta J. V.) jako v16.12.9. 21. 12. 2026 J. V.: z Přehledu cenových nabídek se nepřepínalo → tlačítko Otevřít v řádku seznamu (okno i Přehled) přepíná vždy; klik na řádek v Přehledu dál jen ukáže detail níž. Větev claude/project-thread-patwdx nad integrací v17.12.8. Doplněk sloučen do integrace a test 21. 12. (karta J. V.) jako v21.12.2; zkrácené kolo (sady 657/1 — zálohy na limit při souběhu, samostatně 37/0; SHODA 403/403).",
-      "verze": "v21.12.2",
+      "pozn": "Kolo dávky 16. 12. 2026 na f0864c0e: sady 648/0 (prohlížeč 112/0), mutace změněných jádro 108/108 a server 193/193, statické 16/16, porovnání SHODA 403/403 — ZELENÁ ČÁST. Harness overit_915_prepnuti_kalkulace.mjs (6875f84b) 13/0, nad dist před úpravou 8/5. Sloučeno do integrace a test 16. 12. 2026 (karta J. V.) jako v16.12.9. 21. 12. 2026 J. V.: z Přehledu cenových nabídek se nepřepínalo → tlačítko Otevřít v řádku seznamu (okno i Přehled) přepíná vždy; klik na řádek v Přehledu dál jen ukáže detail níž. Větev claude/project-thread-patwdx nad integrací v17.12.8. Doplněk sloučen do integrace a test 21. 12. (karta J. V.) jako v21.12.3; zkrácené kolo (sady 657/1 — zálohy na limit při souběhu, samostatně 37/0; SHODA 403/403).",
+      "verze": "v21.12.3",
       "cekaNa": "J. V.: ověřit na testu a pokyn do main"
     },
     {
@@ -11895,7 +11895,7 @@
       "proc": "Podnět J. V. 16. 12. 2026 (vlákno „Přeskládat nastavení do přehlednějšího rozvržení“): návrh logických úprav rozvržení Nastavení, nejdřív HTML prototyp; doplněno: zvážit, co má vidět vedoucí obchodu, a dát mu přístup do Controllingu.",
       "detail": "Návrh: skupiny Lidé a práva / Firma a dokumenty / Ceny a pravidla / Napojení a data / Provoz + úvodní Přehled; Smlouvy / Šablony rozdělit na Šablony dokumentů a Podmínky a texty nabídky; Databázi rozdělit (Databáze a zálohy, Export a import, Údržba dat); historické texty a „návrhy“ vypustit, vysvětlivky pod ikonu i; jednotná stavová lišta. Vedoucí: nově Controlling (dnes natvrdo Administrátor v ctrlUiSmi i /api/controlling a controlling_export — změna serveru = bezpečnostní mez, rozhoduje J. V.), firemní údaje ke čtení, Moje obrazovka. Kód se nemění do odsouhlasení kartou.",
       "kde": "prototyp: artefakt „Návrh rozvržení Nastavení“ (https://claude.ai/artifact/1AVHJnzryu1F1kS2ttfMmz), zdroj /mnt/project-files/k923/index.html; dnešní kód src/ui/nastaveni_ui.js (NAST_PANELY), src/zobrazeni.js",
-      "cekaNa": "J. V.: krok 3 (jména stránek v hláškách a příručkách, jednotný stavový řádek, Náhled u řádku uživatele) na pokyn; kroky 1+2 v main v17.12.2 (17. 12.), vada práv vedoucího řeší #933",
+      "cekaNa": "J. V.: sloučení do main — krok 3 (jména stránek v hláškách a příručkách, řádek stavu uložení, Náhled u řádku uživatele) je v test jako v21.12.2 (pokyn J. V. 21. 12.); kroky 1+2 v main v17.12.2 (17. 12.), vada práv vedoucího řeší #933",
       "alias": [
         "UIX4"
       ]

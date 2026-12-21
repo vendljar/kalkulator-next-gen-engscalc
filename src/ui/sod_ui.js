@@ -116,7 +116,7 @@ async function sodWordGeneruj(typ, srv) {
         + (srv ? ' Použita centrální šablona (verze ' + srv.verze + ').'
                : (sablonyOnlineAktivni() ? ' POZOR: použita MÍSTNÍ šablona (měkký režim) – do zámku se to zapsalo.' : ''))
         + (mutaceChybi ? ' Pozor: pevný text šablony zůstal český – jazykovou mutaci šablony '
-          + 'zveřejní administrátor v Nastavení → Šablony.' : '')
+          + 'zveřejní administrátor v Nastavení → Šablony dokumentů.' : '')
         + (srv && srv.mutaceZastarala ? ' POZOR: ' + srv.mutaceZastarala : '')
         + zamcenoText);
     })

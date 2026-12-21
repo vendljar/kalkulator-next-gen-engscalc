@@ -188,7 +188,7 @@ function uloUlozeniStav(vstup) {
         + 'Uložte ji do souboru, ať o práci nepřijdete.' };
   if (!v.prihlasen)
     return { stav: 'neprihlasen', muzeSam: false, chybi: nejmensi, cas,
-      text: 'Zakázka se do databáze neukládá – nejste přihlášeni. Přihlaste se v Nastavení → Databáze.' };
+      text: 'Zakázka se do databáze neukládá – nejste přihlášeni. Přihlaste se v Nastavení → Databáze a zálohy.' };
   if (ulozeno && !v.zmeneno)
     return { stav: 'ulozeno', muzeSam: true, chybi: nejmensi, cas,
       text: 'Uloženo v databázi jako ' + ulozeno + (cas ? ' v ' + cas : '') + '.' };

@@ -58,7 +58,7 @@ test('obě pole jsou mezi firemními údaji se správným prefixem',
   }));
 
 firma.terminDodaniOck = '12 týdnů od podpisu smlouvy';
-test('prefill krycího listu vezme lhůtu z Nastavení → Firma',
+test('prefill krycího listu vezme lhůtu z Nastavení → Firemní údaje',
   kr.kryciTerminDodani({ firma, atyp: false }) === '12 týdnů od podpisu smlouvy');
 test('a u atypu ji prodlouží',
   kr.kryciTerminDodani({ firma, atyp: true }).indexOf('16 týdnů') === 0,

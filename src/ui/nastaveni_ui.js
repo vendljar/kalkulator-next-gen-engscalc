@@ -1591,7 +1591,7 @@ function nastZobrazeni() {
 
   const bunka = (p, r) => {
     if (r === ZOBRAZENI_ROLE_VZDY && p.adminZamek)
-      return `<td style="text-align:center" class="zobr-zamek" title="Zamčeno: bez tohoto prvku by se administrátor nedostal zpět do Nastavení → Zobrazení, k účtům nebo k záloze a obnově."><input type="checkbox" checked disabled> 🔒</td>`;
+      return `<td style="text-align:center" class="zobr-zamek" title="Zamčeno: bez tohoto prvku by se administrátor nedostal zpět do Nastavení → Co kdo vidí, k účtům nebo k záloze a obnově."><input type="checkbox" checked disabled> 🔒</td>`;
     if (r === ZOBRAZENI_ROLE_VZDY)
       return `<td style="text-align:center"><input type="checkbox" ${zobrazeniVidi(r, p.klic, m) ? 'checked' : ''}
       onchange="zobrSet('${escJs(p.klic)}', '${escJs(r)}', this.checked)"></td>`;
@@ -1685,6 +1685,27 @@ function nastVysvUprav(el, panel) {
     posledni = v;
   });
 }
+/* Jednotný řádek stavu uložení (#923 krok 3, J. V. 21. 12. 2026): u stránek,
+ * jejichž obsah se zveřejňuje online jako firemní údaje (Firemní údaje,
+ * Podmínky a texty nabídky), stojí dole vždy na stejném místě vedle „Zavřít“
+ * — uloženo / neuloženo online a tlačítko „Zveřejnit změny online“. Stav
+ * i zveřejnění bere z téhož místa jako dosavadní blok na stránce
+ * (onlineFirmaShoda, onlineZverejniFirmu); ostatní stránky řádek nemají. */
+const NAST_STAV_FIRMA = ['firma', 'texty'];
+function nastStavRadek(akt) {
+  if (!akt || NAST_STAV_FIRMA.indexOf(akt.id) < 0) return '';
+  if (typeof onlineFirmaShoda !== 'function' || typeof onlineFirmaZverejnitMozne !== 'function') return '';
+  const obal = (trida, text, tlacitko) => `<span class="nast-stav ${esc(trida)}">${esc(text)}</span>${tlacitko || ''}`;
+  if (!jeAdmin()) return obal('', 'Jen ke čtení — měnit a zveřejňovat smí administrátor.');
+  if (!onlineFirmaZverejnitMozne())
+    return obal('', 'Uloženo jen v této aplikaci — online zveřejnit teď nejde, ' + onlineFirmaProcNe() + '.');
+  const sh = onlineFirmaShoda();
+  if (sh.shodne) return obal('ok', '✓ Uloženo online');
+  const lze = firmaLzeZverejnit(NAST.firma);
+  const kolik = sh.maOnline && sh.rozdily.length ? ' — liší se ' + sh.rozdily.length + ' ' + (sh.rozdily.length === 1 ? 'údaj' : sh.rozdily.length < 5 ? 'údaje' : 'údajů') : '';
+  return obal('warn', '⚠ Neuloženo online' + kolik,
+    `<button class="primary" onclick="onlineZverejniFirmu()" ${ONLINE_STAV.pracuje || !lze.ok ? 'disabled' : ''}>Zveřejnit změny online</button>`);
+}
 function nastHledej(v) {
   NAST_HLEDAT = String(v || '');
   renderNastaveni();
@@ -1720,7 +1741,7 @@ function renderNastaveni() {
         <h3 class="nast-nadpis">${esc(akt.nazev)}</h3>
         ${akt.popis ? `<div class="nast-popis">${esc(akt.popis)}</div>` : ''}
         ${body}
-        <div class="btns" style="margin-top:18px"><button class="primary" onclick="zavriNastaveni()">Zavřít</button></div>
+        <div class="btns nast-pata" style="margin-top:18px"><button class="primary" onclick="zavriNastaveni()">Zavřít</button>${nastStavRadek(akt)}</div>
       </div>
     </div>`;
   nastVysvUprav(el, akt.id);

@@ -370,7 +370,7 @@ test('#539 po odmítnutí zůstala na serveru předchozí matice',
   }));
 
 /* Skryje-li si správce všechno, co jde, cesta zpět zůstane. */
-test('#539 i po skrytí všeho nezamčeného zůstane Nastavení → Zobrazení i obě předlohy',
+test('#539 i po skrytí všeho nezamčeného zůstane Nastavení → Co kdo vidí i obě předlohy',
   await page.evaluate(() => {
     ZOBRAZENI_PRVKY.filter(p => !p.adminZamek).forEach(p => zobrSet(p.klic, 'Administrátor', false));
     zavriNastaveni(); render();
