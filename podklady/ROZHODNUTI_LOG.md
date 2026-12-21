@@ -10,6 +10,9 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 21. 12. 2026 | Schválil meze dávky SA6 v BEZPECNOST_MEZE (oddíl SA6: strop těla pd_vazba 16 kB a pd_neprenes 8 kB, mez souběhu N2, doplněk #925 a B279); karta ve vlákně #928, varianta „Schválit“. | #928, `BEZPECNOST_MEZE.md` oddíl SA6 |
+| 21. 12. 2026 | Vedoucí vidí v protokolu exportů Controllingu jen exporty vedoucích, administrátor vše (karta ve vlákně #928, varianta „Ne, jen své“). | dávka SA7, `controlling_export.mjs ?protokol=1` |
+| 21. 12. 2026 | Hlavičky COOP a CORP posílat souborem `dist/_headers` (z `netlify.toml` je Netlify nedoručil); karta ve vlákně #928, varianta „Soubor _headers v dist“. | #926 bod 3, dávka SA7 |
 | 17. 12. 2026 | Node pro Netlify a Actions zvýšit z 22.23.2 na 22.24.0 (karta ve vlákně #928 SA6, varianta „Ano, na 22.24.0“); na test s plným kolem, na main až s celým testem na pokyn J. V. | #910, `netlify.toml`, `.github/workflows/testy.yml` |
 | 17. 12. 2026 | Časy nad kalkulacemi po účtech (e-maily, #922) držet 12 měsíců po posledním přičtení; součet zakázky zůstává (karta ve vlákně #928 SA6, varianta „12 měsíců“). | #926 bod 2, analytika `cas/`, BEZPECNOST_MEZE oddíl SA6 |
 | 16. 12. 2026 | Zkrácené kolo u malých změn (karta koordinace 15:39, zápis potvrzen kartou ve vlákně): UIX a drobné opravy pouští jen zkrácené kolo — cílené sady, prohlížeč, porovnání sestavení (~15 min), bez mutací. Plné kolo s mutacemi jednou nad celým testem před main, spolu s Actions „Testy“ a porovnáním main × test. Změny ceny a bezpečnostní meze dál plné kolo. | kolo dávky, CLAUDE.md Testy, skill testovací procedury |

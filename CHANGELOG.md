@@ -8,7 +8,7 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
-## v21.12.1 — #923 UIX4 krok 3 — Nastavení: nová jména stránek v hláškách a příručkách, řádek stavu uložení, Náhled u účtu, větev claude/project-thread-y2yrbn
+## v21.12.2 — #923 UIX4 krok 3 — Nastavení: nová jména stránek v hláškách a příručkách, řádek stavu uložení, Náhled u účtu, větev claude/project-thread-y2yrbn
 
 Pokyn J. V. 21. 12. („přidej ho k balíku do main“), kód rovnou do test. Cena ani text dokumentů se nemění. Zkrácené
 kolo nad 87a1202b: sady 658/0, prohlížeč 117/0 (5 přeskočeno — chybí firemní podklad), statické 15/16 (jen verze,
@@ -22,6 +22,19 @@ přidělena při sloučení), porovnání proti testu SHODA 403/403. Mutace neb�
 - Beze změny zůstala hláška serveru 403 z `/api/pd` („Nastavení → Zobrazení“) — serverový soubor, příště.
 - Testy: `overit_923_rozvrzeni.mjs` oddíl 7 (+8; nad v17.12.8 padá — řádek stavu ani tlačítko neexistují), upravené
   sady hlášek (`test_kontroly`, `test_podminky`, `test_standardy`, `test_ukazkove`, `test_prirucka_admin`) a mutace.
+## v21.12.1 — SA7 (navazuje na #928) — COOP/CORP přes dist/_headers, protokol exportů vedoucímu jen jeho, větev claude/project-thread-y06lou
+
+Karty J. V. 21. 12. ve vlákně #928: schválení mezí SA6, „Ne, jen své“ (protokol exportů), „Soubor _headers v dist“.
+Cena ani text dokumentů se nemění.
+
+- **#926 bod 3 / B277:** `Cross-Origin-Opener-Policy` a `Cross-Origin-Resource-Policy: same-origin` jdou souborem
+  `netlify/_headers` (build.py ho kopíruje do `dist/_headers`); z `netlify.toml` je Netlify nedoručil, proto tam už nejsou.
+- **Protokol exportů Controllingu:** záznam nese roli autora; vedoucí vidí jen exporty vedoucích, administrátor vše.
+- **Test #922 pro krok hodiny:** rozpad času v testu nese `den`, s hodinami +400 dní ho retence nesmaže (podnět kola 84).
+- Kolo dávky (20241388): sady 658/0, prohlížeč 117/0 (5 přeskočeno), mutace serveru změněných 28/28, porovnání
+  SHODA 403/403; červená jen kontrola verze (verze se přidělila při sloučení). Pojistky: test_controlling 4 FAIL,
+  test_funkce 2 FAIL a s hodinami +400 dní 1 FAIL před opravou.
+
 ## v17.12.8 — #928 SA6 — opravy nálezů bezpečnostních auditů #905 a #924, větev claude/project-thread-y06lou
 
 Pokyn J. V. 17. 12. („připrav dávku pro opravu všech nálezů z bezpečnostního auditu“); sloučení do testu kartou J. V.
