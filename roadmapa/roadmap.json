@@ -12141,7 +12141,7 @@
       "id": "935",
       "typ": "ukol",
       "vlna": "G",
-      "stav": "ceka",
+      "stav": "hotovo",
       "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
@@ -12151,7 +12151,8 @@
       "nazev": "HPR1 — hlavička Word nabídky PROJ (popisek | hodnota, bez titulu pod názvem akce), zkratka studie SP místo ST, „objednatel“ jednotně",
       "proc": "E-mail D. Sikory 19. 12. 2026 (CN 2026-OVP-CN-0438): šablona nabídky PROJ v4–v10 má hodnoty v běhu popisku („Datum: {{DATUM}}“, „Název akce: {{NAZEV_AKCE}}“, „Číslo nabídky:{{CISLO_NABIDKY}}“) — hodnota stojí na místě popisku a je podtržená, pod názvem akce pevný titul; zkratka ST místo SP; ve Wordu „objednavatel“. J. V. 21. 12. kartou: opravit vše (šablona v11 + ST→SP).",
       "detail": "Nástroj nastroje/vyrob_sablony.js --proj-v11 (z v10 CZ/EN/DE/FR, výstupy /mnt/project-files/k935/). Kód: KRYCI_PROJ_CINNOSTI (SP), tisk objednávky „ST – STUDIE“ → „SP – STUDIE“, SABLONA_SYMBOLY_VYRAZENE.nabidkaProj (PROJ_TITUL_*). Online nabídka, kalkulace a slovník zůstávají „ST“: nová hesla by změnila otisk slovníku a vyvolala dialog u dotisku nabídek odeslaných dřív (test_k70n1_*), nový název výchozí sekce mění zlaté sady VS/VZ — případně samostatná položka. Test src/test_935_hpr1.js (pojistka). Větev claude/project-thread-e6nm3q.",
-      "cekaNa": "J. V.: nahrát šablony Nabídka PROJ v11 CZ/EN/DE/FR na main (kód v main v21.12.4 od 22. 12. 2026)"
+      "verze": "v21.12.3",
+      "pozn": "V main v21.12.4 (22. 12. 2026); šablony Nabídka PROJ v11 CZ/EN/DE/FR na main ověřeny čtením (bajtově = k935, 24 nabídek bez chyby)."
     },
     {
       "id": "936",

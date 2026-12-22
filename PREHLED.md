@@ -32,10 +32,9 @@ Nic — test a main nesou stejné položky evidence.
 | #730 | dávka | Spuštění propojení s Pipedrive na main — procedura (podklady/PIPEDRIVE_SPUSTENI.md) | den spuštění podle PIPEDRIVE_SPUSTENI.md část D (C3 proměnné Netlify, C7 deploy, C4/C5 dvě automatizace podle TEST v názvu — rozhodnuto 16. 12.); pak C6 a C8 k… |
 | #927 (dřív K83-I2) | nález | Online náhled podkladů ořízne mezery na konci řádků ručně psaného Popisu záměru (od #902) — v prohlížeči neviditelné, Word beze změny | jen na vědomí (doporučení: neřešit) |
 | #934 (dřív NAV1) | úkol | NAV1 — dvoustránkový návod pro obchodníky k funkci Připomínka k aplikaci (PDF + DOCX) | připomínky k návodu, případně přání vydat ho obchodníkům |
-| #935 (dřív HPR1) | úkol | HPR1 — hlavička Word nabídky PROJ (popisek / hodnota, bez titulu pod názvem akce), zkratka studie SP místo ST, „objednatel“ jednotně | nahrát šablony Nabídka PROJ v11 CZ/EN/DE/FR na main (kód v main v21.12.4 od 22. 12. 2026) |
 
 K tomu 17 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --zive`.
 
 ## Nehotové položky evidence
 
-Celkem 32: J. V. 26, kolega 1, koordinace 2, dávka 2, externí 1. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 31: J. V. 25, kolega 1, koordinace 2, dávka 2, externí 1. Výpis: `python3 roadmapa/roadmapa.py --zive`.

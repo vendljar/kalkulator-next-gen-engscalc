@@ -73,24 +73,15 @@
     "NAV1"
    ],
    "cekaNa": "připomínky k návodu, případně přání vydat ho obchodníkům"
-  },
-  {
-   "id": "935",
-   "typ": "ukol",
-   "nazev": "HPR1 — hlavička Word nabídky PROJ (popisek / hodnota, bez titulu pod názvem akce), zkratka studie SP místo ST, „objednatel“ jednotně",
-   "alias": [
-    "HPR1"
-   ],
-   "cekaNa": "nahrát šablony Nabídka PROJ v11 CZ/EN/DE/FR na main (kód v main v21.12.4 od 22. 12. 2026)"
   }
  ],
  "ceka_na_jv_odlozene": 17,
  "nehotove_podle_kdo": {
-  "J. V.": 26,
+  "J. V.": 25,
   "kolega": 1,
   "koordinace": 2,
   "dávka": 2,
   "externí": 1
  },
- "nehotovych": 32
+ "nehotovych": 31
 }
