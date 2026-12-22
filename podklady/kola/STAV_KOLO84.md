@@ -30,8 +30,13 @@ v krycím listu PROJ a v tisku objednávky PROJ). Jeden nový drobný nález **#
   Oprava ve vlákně #935.
 - K80-I2 (pevná sada nevidí popisky plánu PROJ #893) trvá.
 
-## Po sloučení do main
+## Sloučení a kolo po main (22. 12. 2026)
 
-- Nahrát šablony Nabídka PROJ v11 CZ/EN/DE/FR (`/mnt/project-files/k935/`) na main.
-- Ceník test v13 (#625 sazby můstků) se sloučením nepřenáší — datový zápis pro J. V.
-- Kolo po main: sestavení × web, Actions na main, release odkazem.
+- J. V. kartou 22. 12. 14:48 „Ano, sloučit teď“ → main fast-forward `5e150d6..610562d4`, engscalc `/api/zdravi` = 21.12.4.
+- Release v21.12.4 zveřejnil J. V. (tag na `610562d4`); NOVINKY.md 17.12.2 → 21.12.4.
+- Kolo po main: sestavení `610562d4` — sha256 `dist/index.html` = engscalc. Actions „Testy“ #253 na main (push, běh 51073813897): **OK**
+  (sady, prohlížeč, hodiny, mutace jádra 2/2 a serveru 8/8 zelené). Porovnání main před × po = výsledky výše (týž SHA).
+- Šablony Nabídka PROJ v11 CZ/EN/DE/FR nahrál J. V. 22. 12. ~15:00; ověřeno jen čtením: všechny 4 platné (verze 10 v aplikaci) a
+  bajtově shodné se soubory k935/; zkušební vyplnění 6 ostrých zakázek OVP × 4 jazyky = 24 nabídek bez chyby a bez zbylých {{…}},
+  zkratka „(SP)“ v nabídkách se studií. Data smazána.
+- Ceník test v13 (#625) se na main nepřenesl (datový zápis pro J. V.).
