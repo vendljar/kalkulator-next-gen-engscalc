@@ -76,7 +76,7 @@ const SRC = resolve(KOREN, 'src');
 const JADRA = ['engine.js', 'engine_proj.js', 'zaokrouhleni.js', 'marze.js', 'sablony_online.js', 'kontroly.js', 'plan_plateb.js', 'docxgen.js', 'sablona_obsah.js', 'techspec.js',
   'kryci.js', 'kryci_proj.js', 'sod.js', '../nastroje/preklad_sod.js', '../nastroje/vyrob_sablony.js',
   /* podminky.js (#367 fáze 2, 19. 10. 2026): výchozí platební podmínky
-   * krycích listů z Nastavení → Firma — splatnost, splátky, záruka, pokuty
+   * krycích listů z Nastavení → Firemní údaje — splatnost, splátky, záruka, pokuty
    * v každé nabídce a smlouvě. */
   'podminky.js',
   /* firma.js (PD2 #782, 25. 11. 2026): zrušené nastavení Firmy (Způsob fakturace
@@ -444,6 +444,10 @@ const MUTACE = [
     hledej: "    : (typeof onlineOknoOtevrene === 'function' && onlineOknoOtevrene());",
     nahrad: "    : true;",
     proc: "klik na řádek v Přehledu by odvedl z přehledu", sady: ["test_915_prepnuti_kalkulace.js"] },
+  { nazev: "[#915] Otevřít v Přehledu nepřepne", soubor: "ui/online_ui.js",
+    hledej: "onlineOtevri('${escJs(z.soubor)}', { prepnout: true })",
+    nahrad: "onlineOtevri('${escJs(z.soubor)}')",
+    proc: "z Přehledu cenových nabídek by zůstala záložka Přehled (J. V. 21. 12.)", sady: ["test_915_prepnuti_kalkulace.js"] },
   { nazev: "[#915] okno se pozná špatně", soubor: "ui/online_ui.js",
     hledej: "  return !!(o && o.style && o.style.display === 'flex');",
     nahrad: "  return !!(o && o.style);",
@@ -3474,16 +3478,16 @@ const MUTACE = [
   /* #521 (O3, 26. 10. 2026, nález M3): hlášky kontrol vedou do Nastavení →
    * Smlouvy / Šablony, ne do Firmy. Hlídá src/test_kontroly.js blok #521. */
   { nazev: '#521: kapitoly nabídky hlásí starou záložku Firma', soubor: 'kontroly.js',
-    hledej: "' — v Nastavení → Smlouvy / Šablony → Kapitoly nabídky nejsou vyplněné'",
-    nahrad: "' — v Nastavení → Firma → Kapitoly nabídky nejsou vyplněné'",
+    hledej: "' — v Nastavení → Podmínky a texty nabídky → Kapitoly nabídky nejsou vyplněné'",
+    nahrad: "' — v Nastavení → Firemní údaje → Kapitoly nabídky nejsou vyplněné'",
     proc: 'administrátor by kapitoly hledal na záložce Firma, kde nejsou' },
   { nazev: '#521: ATYP bez lhůty hlásí starou záložku Firma', soubor: 'kontroly.js',
-    hledej: "'v Nastavení → Smlouvy / Šablony → Smluvní standardy není vyplněná standardní lhůta dodání OCK '",
-    nahrad: "'v Nastavení → Firma → Smluvní standardy není vyplněná standardní lhůta dodání OCK '",
+    hledej: "'v Nastavení → Podmínky a texty nabídky → Smluvní standardy není vyplněná standardní lhůta dodání OCK '",
+    nahrad: "'v Nastavení → Firemní údaje → Smluvní standardy není vyplněná standardní lhůta dodání OCK '",
     proc: 'standardní lhůta dodání by se hledala na záložce Firma, kde není' },
   { nazev: '#521: dvě čísla — rada vede do Firmy', soubor: 'kontroly.js',
-    hledej: "'(Nastavení → Smlouvy / Šablony → Kapitoly nabídky) — dosadí",
-    nahrad: "'(Nastavení → Firma → Kapitoly nabídky) — dosadí",
+    hledej: "'(Nastavení → Podmínky a texty nabídky → Kapitoly nabídky) — dosadí",
+    nahrad: "'(Nastavení → Firemní údaje → Kapitoly nabídky) — dosadí",
     proc: 'značku {TERMIN} by administrátor hledal na záložce Firma' },
   /* K29-N1 (rozhodnutí J. V. 20. 10. 2026): měď jen se zastřešením v nabídce. */
   { nazev: 'K29-N1: měď se nabízí i bez zastřešení v nabídce', soubor: 'engine.js',
@@ -4239,7 +4243,7 @@ const MUTACE = [
     nahrad: "    'C.priplatky.naterOkopovychKc': true,",
     proc: 'položka z e-mailu obchodníka by v novém ceníku zůstala hlídaná jako běžná cena' },
 
-  /* ---------- #367 fáze 2 (19. 10. 2026): platební podmínky z Nastavení → Firma ---------- */
+  /* ---------- #367 fáze 2 (19. 10. 2026): platební podmínky z Nastavení → Firemní údaje ---------- */
   { nazev: '#367: Firma se při čtení ignoruje (vždy továrna)', soubor: 'podminky.js',
     hledej: '      out[pole] = podmKopie(ok ? v : T[k][pole]);',
     nahrad: '      out[pole] = podmKopie(T[k][pole]);',
@@ -4265,16 +4269,16 @@ const MUTACE = [
     nahrad: "      if (false) out[pole] = sazby[0];",
     proc: 'krycí list by předvyplnil sazbu, kterou administrátor z číselníku vyřadil' },
   { nazev: '#367: splatnost OCK zase natvrdo z továrny', soubor: 'kryci.js',
-    hledej: "      prefill: c => String(kryciPodmEf(c && c.firma).ock.splatnostDni), src: 'Nastavení → Firma' },",
-    nahrad: "      prefill: c => String(KRYCI_PODM_TOVARNA.ock.splatnostDni), src: 'Nastavení → Firma' },",
+    hledej: "      prefill: c => String(kryciPodmEf(c && c.firma).ock.splatnostDni), src: 'Nastavení → Podmínky a texty nabídky' },",
+    nahrad: "      prefill: c => String(KRYCI_PODM_TOVARNA.ock.splatnostDni), src: 'Nastavení → Podmínky a texty nabídky' },",
     proc: 'změna firemní splatnosti by se do krycího listu OCK nepropsala' },
   { nazev: '#367: zamčená varianta dostane procento zádržného z nové Firmy', soubor: 'kryci.js',
-    hledej: "      prefill: c => (c && c.zmrazeno) ? '' : String(kryciPodmEf(c && c.firma).ock.zadrzneVanProc), src: 'Nastavení → Firma' },",
-    nahrad: "      prefill: c => String(kryciPodmEf(c && c.firma).ock.zadrzneVanProc), src: 'Nastavení → Firma' },",
+    hledej: "      prefill: c => (c && c.zmrazeno) ? '' : String(kryciPodmEf(c && c.firma).ock.zadrzneVanProc), src: 'Nastavení → Podmínky a texty nabídky' },",
+    nahrad: "      prefill: c => String(kryciPodmEf(c && c.firma).ock.zadrzneVanProc), src: 'Nastavení → Podmínky a texty nabídky' },",
     proc: 'odeslaná nabídka by po změně Firmy tiskla jiné zádržné, než s jakým odešla (P9.5)' },
   { nazev: '#367: splatnost PROJ zase natvrdo z továrny', soubor: 'kryci_proj.js',
-    hledej: "      prefill: c => String(kryciProjPodmEf(c && c.firma).proj.splatnostDni), src: 'Nastavení → Firma' },",
-    nahrad: "      prefill: c => String(kryciProjPodm().podminkyEf({}).proj.splatnostDni), src: 'Nastavení → Firma' },",
+    hledej: "      prefill: c => String(kryciProjPodmEf(c && c.firma).proj.splatnostDni), src: 'Nastavení → Podmínky a texty nabídky' },",
+    nahrad: "      prefill: c => String(kryciProjPodm().podminkyEf({}).proj.splatnostDni), src: 'Nastavení → Podmínky a texty nabídky' },",
     proc: 'změna firemní splatnosti projekce by se do krycího listu PROJ nepropsala' },
   { nazev: '#367: limit pokut OCK ignoruje volbu Firmy', soubor: 'kryci.js',
     hledej: "      prefill: c => { const ef = kryciPodmEf(c && c.firma); return kryciPodm().podminkyLimitText(ef, ef.ock.pokutaLimit); },",
@@ -4767,8 +4771,8 @@ const MUTACE = [
     nahrad: "    return milnik + ' ' + sp.proc + ' ' + KRYCI_SOD_Z_CENY;",
     proc: 'změna znění ve Firmě by se do smlouvy o dílo nepropsala' },
   { nazev: '#367b: licence PD zase natvrdo', soubor: 'kryci_proj.js',
-    hledej: "      prefill: c => kryciProjPodmEf(c && c.firma).proj.licence, src: 'Nastavení → Firma' },",
-    nahrad: "      prefill: () => 'nevýhradní, pro účel stavby dle smlouvy', src: 'Nastavení → Firma' },",
+    hledej: "      prefill: c => kryciProjPodmEf(c && c.firma).proj.licence, src: 'Nastavení → Podmínky a texty nabídky' },",
+    nahrad: "      prefill: () => 'nevýhradní, pro účel stavby dle smlouvy', src: 'Nastavení → Podmínky a texty nabídky' },",
     proc: 'firemní licence by se do krycího listu PROJ nepropsala' },
   /* ---------- O3 / TD1 (19. 10. 2026, v19.10.3): kontrola terminAtyp se značkou {TERMIN} ----------
    * Registrace M1 (19. 10. 2026): dávka O3 ověřila mutace ručně a nezapsala je. */

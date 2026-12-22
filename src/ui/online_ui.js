@@ -862,7 +862,7 @@ function onlineFirmaPopis() {
   const sh = onlineFirmaShoda();
   return 'Online zveřejněno ' + String(ONLINE_STAV.firma.kdy || '').slice(0, 16).replace('T', ' ')
     + ' (' + (ONLINE_STAV.firma.kdo || '?') + ') · ' + (ONLINE_STAV.firma.udaje.nazev || '')
-    + (sh.shodne ? ' · shodné s tím, co máte v Nastavení → Firma'
+    + (sh.shodne ? ' · shodné s tím, co máte v Nastavení → Firemní údaje'
                  : ' · liší se od toho, co máte tady')
     + (ONLINE_STAV.firmaPouzita ? ' · právě platí v aplikaci' : '');
 }
@@ -920,7 +920,7 @@ async function onlineZverejniPodminky() {
   const jen = typeof firmaJenPodminky === 'function' ? firmaJenPodminky(NAST.firma, online) : null;
   if (!jen || !jen.ostatni.length) return onlineZverejniFirmu(true);
   return onlineZverejniFirmu(true, jen.udaje, 'Zveřejněné jsou jen platební podmínky; ostatní změny Firmy ('
-    + jen.ostatni.join(', ') + ') zůstaly jen tady — zveřejníte je tlačítkem v Nastavení → Firma.');
+    + jen.ostatni.join(', ') + ') zůstaly jen tady — zveřejníte je tlačítkem v Nastavení → Firemní údaje.');
 }
 
 /* Zveřejnit firemní údaje jde jen na serveru a jen administrátorovi. */
@@ -1377,7 +1377,7 @@ async function onlineZobrazeniPost() {
   const zPameti = onlineZobrazeniHesloPlatne();
   const h = await onlineZobrazeniHeslo();
   if (!h) throw new Error('Nastavení zobrazení se neuložilo — bez vašeho hesla ho nelze potvrdit. '
-    + 'Uložte ho znovu („Uložit teď" v Nastavení → Zobrazení) a heslo zadejte.');
+    + 'Uložte ho znovu („Uložit teď" v Nastavení → Co kdo vidí) a heslo zadejte.');
   try {
     const d = await onlineApi('/api/zobrazeni', { matice: NAST.zobrazeni, hesloSpravce: h });
     if (!zPameti) onlineZobrazeniHesloZapamatuj(h);   // B192: jen čerstvě zadané heslo
@@ -2036,8 +2036,10 @@ async function onlineOtevri(soubor, volby) {
   volby = volby || {};
   if (!ONLINE_STAV.ja) return Promise.resolve(false);
   /* #915 ZL3: z okna Zakázky online (Načíst existující zakázku, 📂 Načíst
-   * zakázku, Nastavení) se po otevření přepne na kalkulaci zakázky. Ostatní
-   * cesty (řádek v Přehledu cenových nabídek, znovunačtení po Pipedrive,
+   * zakázku, Nastavení) se po otevření přepne na kalkulaci zakázky; tlačítko
+   * Otevřít v řádku seznamu (okno i Přehled cenových nabídek, J. V. 21. 12.)
+   * přepíná vždy ({ prepnout: true }). Ostatní cesty (klik na řádek
+   * v Přehledu — detail se ukáže níž, znovunačtení po Pipedrive,
    * schvalování, návrat k poslední zakázce) záložku nemění. Zjišťuje se
    * hned, okno se zavírá až po načtení. */
   const prepnout = volby.prepnout !== undefined ? !!volby.prepnout
@@ -2731,7 +2733,7 @@ async function kopieDiskUklid(h, kopie, ted) {
       const o = await onlineApi('/api/zaloha_vynuceno', { akce: 'retence-varovani-disk',
         disk: { den, predSoubor: predchozi, novySoubor: kopie.soubor, predVelikostB: predB, novaVelikostB: kopie.velikostDatB } });
       ONLINE_STAV.retenceVarovani = (o && o.retenceVarovani) || ONLINE_STAV.retenceVarovani;
-      return sPodezrelymi(nic('nová kopie má proti ' + predchozi + ' méně dat (' + co.join(', ') + ') — nic se nesmazalo, úbytek potvrďte v Nastavení → Databáze'));
+      return sPodezrelymi(nic('nová kopie má proti ' + predchozi + ' méně dat (' + co.join(', ') + ') — nic se nesmazalo, úbytek potvrďte v Nastavení → Databáze a zálohy'));
     }
   }
   /* DNEŠEK ZE SERVERU (O-K9 #527, nález K9-S6). Do O-K9 bral úklid dnešek
@@ -3046,7 +3048,7 @@ function kopieDiskCeka(duvod, proc) {
     : duvod === 'pravo' ? ' a zápis do složky povolte (nejlépe „Povolit při každé návštěvě")'
       : duvod === 'heslo' ? ' a potvrďte ji svým heslem (po přihlášení heslem se pořídí sama)' : '';
   const text = 'Denní kopie zálohy na Disk čeká: ' + proc + '. Klikněte na „Zkopírovat zálohu na Disk teď"'
-    + ' (Nastavení → Databáze nebo lišta nahoře)' + dal + '.';
+    + ' (Nastavení → Databáze a zálohy nebo lišta nahoře)' + dal + '.';
   ONLINE_STAV.kopieDiskCeka = { duvod, text };
   onlineZprava(text, 'varovani');
   return false;
@@ -4567,7 +4569,7 @@ function renderOnlineObnova() {
 function renderOnlineCenikKarta() {
   if (!onlineMozne() || !ONLINE_STAV.bezi) return '';
   const stav = !ONLINE_STAV.ja
-    ? 'Nepřihlášen – online ceník se načte po přihlášení (Nastavení → Databáze).'
+    ? 'Nepřihlášen – online ceník se načte po přihlášení (Nastavení → Databáze a zálohy).'
     : (ONLINE_STAV.db
       ? 'Online ' + programSouhrn(ONLINE_STAV.db)
       + (ONLINE_STAV.cenikPouzit ? ' · právě platí v aplikaci' : ' · v aplikaci teď platí ceník ze složky')
@@ -4686,7 +4688,8 @@ function onlineRadekZakazky(z, vyber) {
     <td>${odeslane}</td>
     <td>${esc((z.upraveno || '').slice(0, 16).replace('T', ' '))}</td>
     <td style="text-align:left;white-space:normal">${esc(kdo)}</td>
-    <td><button class="mini" onclick="onlineOtevri('${escJs(z.soubor)}')">Otevřít</button></td>
+    <td><button class="mini" onclick="onlineOtevri('${escJs(z.soubor)}', { prepnout: true })"
+      title="načíst zakázku a přejít na její kalkulaci">Otevřít</button></td>
   </tr>`;
 }
 
@@ -4941,7 +4944,7 @@ function prehledHledaniKarta() {
    * Nepřihlášenému se jen nahoře řekne, proč je seznam prázdný. */
   const bezDb = (!onlineMozne() || !ONLINE_STAV.ja)
     ? `<div class="note" style="margin-top:0">Seznam uložených nabídek se načte po přihlášení
-        k databázi (Nastavení → Databáze). Otevřená zakázka a její varianty jsou vidět níž.</div>`
+        k databázi (Nastavení → Databáze a zálohy). Otevřená zakázka a její varianty jsou vidět níž.</div>`
     : '';
   const p = ONLINE_STAV.prehled;
   const volba = (id, popis) => `<option value="${esc(id)}" ${p.druh === id ? 'selected' : ''}>${esc(popis)}</option>`;
@@ -5085,6 +5088,10 @@ function onlineRadekUzivatele(u) {
         : `<button class="mini" onclick="onlineUzHesloPanel('${escJs(u.email)}')">Nové heslo…</button>`}
       ${/* Profil hlavního účtu mění jen on sám (B28) — jiným správcům tlačítko nepatří. */ ''}
       ${(hlavni && !ja) ? '' : `<button class="mini" title="Upravit titul, jméno, funkci a telefon" onclick="onlineUzKontaktPanel('${escJs(u.email)}')">Upravit…</button>`}
+      ${/* #923 krok 3: náhled pohledem tohoto účtu rovnou z řádku (dřív jen výběrem
+            na stránce Náhled). Stejné podmínky jako nahledZapni. */ ''}
+      ${(!ja && u.aktivni && !u.archiv && typeof smiPohledAdmina === 'function' && smiPohledAdmina())
+        ? `<button class="mini uz-nahled" title="Zobrazit aplikaci tak, jak ji vidí tento uživatel — v náhledu se nic nezapisuje" onclick="nahledZapni('${escJs(u.email)}')">Náhled</button>` : ''}
       ${hlavni ? '' : (u.archiv
         ? `<button class="mini" onclick="onlineUzArchiv('${escJs(u.email)}', false)">Vrátit z archivu</button>`
         : `<button class="mini" onclick="onlineUzArchiv('${escJs(u.email)}', true)">Archivovat…</button>`)}

@@ -7,6 +7,7 @@
  *   B Zákazníci → okno → Otevřít OPR → Kalkulace OCK;
  *   C Krycí list OCK → okno → Otevřít OVP → Kalkulace PROJ;
  *   D Přehled cenových nabídek, klik na řádek (okno zavřené) → záložka zůstává;
+ *   D2 Přehled, tlačítko Otevřít → kalkulace zakázky (J. V. 21. 12.);
  *   E onlineOtevri bez okna (návrat k poslední, Pipedrive) → záložka zůstává;
  *   F Pokračovat v rozpracované zakázce ze Zákazníků → kalkulace zakázky,
  *     z krycího listu → zůstává.
@@ -14,6 +15,7 @@
  *
  * Pojistka: nad dist z c467fa5d (integrace před #915) 8 OK / 5 FAIL (A, B, C,
  * F1 zůstanou na původní záložce); po úpravě (f0864c0e) 13 / 0.
+ * D2 (21. 12.): nad dist z 4ad95b8e (v17.12.8) 14 / 2 FAIL, po úpravě 16 / 0.
  * Spuštění:  node overit_915_prepnuti_kalkulace.mjs  (nad dist/kalkulacka.html)
  */
 import { chromium } from 'playwright';
@@ -80,6 +82,18 @@ async function zOkna(s, odkud, souborZak) {
   await s.waitForTimeout(400);
   zkus('D Přehled: klik na řádek otevře zakázku', await s.evaluate(() => ONLINE_STAV.soubor) === 'TEST-915-OVP.json');
   zkus('D Přehled: záložka zůstává (detail se ukazuje níž)', await tab(s) === 'zakazka', await tab(s));
+  /* J. V. 21. 12.: tlačítko Otevřít v seznamu Přehledu přepne na kalkulaci. */
+  await s.evaluate(() => { ONLINE_STAV.hledat = ''; prepniTab('zakazka'); render(); if (typeof renderPrehledHledaniTelo === 'function') renderPrehledHledaniTelo(); });
+  await s.waitForTimeout(200);
+  const tlP = s.locator('#page-zakazka tr.radek-klik:has-text("9151") button:has-text("Otevřít")');
+  zkus('D2 Přehled: řádek zakázky OPR s tlačítkem Otevřít je vidět', await tlP.count() > 0, String(await tlP.count()));
+  if (await tlP.count()) { await tlP.first().click(); await s.waitForTimeout(400); }
+  zkus('D2 Přehled: tlačítko Otevřít → Kalkulace OCK', await tab(s) === 'kalk', await tab(s));
+  await s.evaluate(() => { prepniTab('zakazka'); render(); if (typeof renderPrehledHledaniTelo === 'function') renderPrehledHledaniTelo(); });
+  await s.waitForTimeout(200);
+  const tlP2 = s.locator('#page-zakazka tr.radek-klik:has-text("9152") button:has-text("Otevřít")');
+  if (await tlP2.count()) { await tlP2.first().click(); await s.waitForTimeout(400); }
+  zkus('D2 Přehled: tlačítko Otevřít u OVP → Kalkulace PROJ', await tab(s) === 'proj', await tab(s));
   await s.evaluate(() => prepniTab('schvalovani'));
   const sch = await tab(s);
   await s.evaluate(() => onlineOtevri('TEST-915-OPR.json'));

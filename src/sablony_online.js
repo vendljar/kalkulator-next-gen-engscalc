@@ -322,7 +322,7 @@ function sablonaCestinaKontrola(typ, odstavce, L) {
     + Math.round(out.mez * 100) + ' %) — nejspíš vznikla z české šablony, ne překladem.';
   if (out.smlouva)
     out.zabrana = veta + ' Smlouvu ani plnou moc z ní nejde zveřejnit ani vytisknout: nahrajte přeložený soubor '
-      + '(Nastavení → Smlouvy / Šablony → dokument → ' + jazyk.toUpperCase() + ' → „Nahrát přeložený soubor").';
+      + '(Nastavení → Šablony dokumentů → dokument → ' + jazyk.toUpperCase() + ' → „Nahrát přeložený soubor").';
   else out.varovani = veta + ' Dokument z ní vyjde zčásti česky; nahrajte přeložený soubor.';
   return out;
 }
@@ -340,6 +340,10 @@ function sablonaSymboly(odstavce) {
  * „chybí — údaje se nedosadí". Klíč = typ šablony bez jazyka; hodnota = proč.
  * Kontrola ho ukáže jen jako informaci (vyrazeno). */
 const SABLONA_SYMBOLY_VYRAZENE = {
+  nabidkaProj: {
+    PROJ_TITUL_STUDIE: 'titul pod názvem akce je od šablony v11 pryč — hlavička ukazuje jen název akce (#935, J. V. 21. 12. 2026)',
+    PROJ_TITUL_CINNOSTI: 'titul pod názvem akce je od šablony v11 pryč — hlavička ukazuje jen název akce (#935, J. V. 21. 12. 2026)',
+  },
   sodProj: {
     SODP_POKUTA_DENNI: 'pokuta za součinnost je od šablony v6 napevno 500 Kč bez DPH (J. V. 16. 12. 2026)',
     SODP_SPRAVNI_POPLATKY: 'správní poplatky jsou od šablony v6 bez částky — přefakturují se (J. V. 16. 12. 2026)',

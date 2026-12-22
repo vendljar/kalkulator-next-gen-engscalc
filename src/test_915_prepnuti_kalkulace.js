@@ -5,13 +5,15 @@
  *   - otevření z okna Zakázky online, ze složky i ze souboru → vždy;
  *   - Pokračovat v rozpracované zakázce → jen ze záložek mimo zakázku
  *     (Zákazníci, Přehled, Ceník, Schvalování);
- *   - řádek v Přehledu cenových nabídek, znovunačtení po Pipedrive,
+ *   - tlačítko Otevřít v Přehledu cenových nabídek → vždy (J. V. 21. 12.);
+ *   - klik na řádek v Přehledu cenových nabídek, znovunačtení po Pipedrive,
  *     schvalování, kolize „Načíst znovu ze serveru“ a návrat k poslední
  *     zakázce záložku nemění.
  * Rozhoduje vedoucí strana (zakazkaVedouciStrana, zámek strany P6).
  *
  * Pojistka: na c467fa5d (integrace před #915) sada selže (chybí
  * zakazkaTabPoOtevreni a volání v UI); po úpravě projde.
+ * Tlačítko Otevřít v Přehledu (21. 12.): na 4ad95b8e 53 OK / 1 FAIL, po úpravě 54 / 0.
  * Spuštění: node src/test_915_prepnuti_kalkulace.js
  * ============================================================ */
 const fs = require('fs');
@@ -122,6 +124,10 @@ const ULOZ = fs.readFileSync(__dirname + '/ui/uloziste_ui.js', 'utf8');
   test('kolize „Načíst znovu ze serveru“ záložku nemění', /onlineOtevri\(k\.soubor, \{ prepnout: false \}\)/.test(ONLINE));
   const radek = usek(ONLINE, 'function prehledRadekOtevri(ev, soubor) {', '\n}');
   test('řádek v Přehledu volá onlineOtevri bez prepnout (rozhoduje okno)', /onlineOtevri\(soubor\);/.test(radek), radek);
+  /* J. V. 21. 12.: „z přehledu cenových nabídek ne“ — tlačítko Otevřít v řádku přepíná vždy. */
+  const radekHtml = usek(ONLINE, 'function onlineRadekZakazky(z, vyber) {', '\n}');
+  test('tlačítko Otevřít v řádku seznamu (okno i Přehled) volá onlineOtevri s { prepnout: true }',
+    /<button class="mini" onclick="onlineOtevri\('\$\{escJs\(z\.soubor\)\}', \{ prepnout: true \}\)"/.test(radekHtml));
 }
 
 /* ---------- UI: Pokračovat, složka, soubor ---------- */

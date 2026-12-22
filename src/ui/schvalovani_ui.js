@@ -94,7 +94,7 @@ function schvRozhodni(id, co, cast) {
   if (!schvSmiRozhodovat()) {
     hlaska('O slevách rozhoduje vedoucí nebo administrátor.\n\n'
       + 'Právo „Schvalování slevy nad strop role" přiděluje administrátor '
-      + 'v Nastavení → Zobrazení.');
+      + 'v Nastavení → Co kdo vidí.');
     return;
   }
   if (typeof variantaUzamcena === 'function' && variantaUzamcena(v)) {
@@ -327,7 +327,7 @@ function schvalovaniKarta() {
   const bezMarze = (!muzeVidetMarzi && schvSmiRozhodovat())
     ? '<div class="note" style="margin-top:8px"><b>Marže po slevě se vám nezobrazuje.</b> '
       + 'Rozhodujete tedy jen podle ceny. Zobrazení marže přiděluje administrátor '
-      + 'v Nastavení → Zobrazení (položka „Ukazatele Náklad / Hrubý zisk / Marže v hlavičce").</div>'
+      + 'v Nastavení → Co kdo vidí (položka „Ukazatele Náklad / Hrubý zisk / Marže v hlavičce").</div>'
     : '';
 
   const kdoJsem = `<div class="note" style="margin-top:8px">Rozhodnutí se podepisuje jako
@@ -562,7 +562,7 @@ function vyjRozhodni(id, co) {
   else {
     if (!vyjSmiRozhodovat()) {
       hlaska('O cenových výjimkách rozhoduje nadřízený – administrátor nebo role s právem '
-        + '„Schvalování slevy nad strop role" (Nastavení → Zobrazení).');
+        + '„Schvalování slevy nad strop role" (Nastavení → Co kdo vidí).');
       return;
     }
     if (co === 'schvalit') vyjimkaSchval(v.data, o, schvKdoJsem());

@@ -114,7 +114,7 @@ function pdmUiChyba(d) {
 }
 
 function nastPdMapa() {
-  if (!pdmUiSmi()) return `<div class="note">Mapa polí CRM je dostupná <b>jen administrátorovi přihlášenému online</b>.</div>`;
+  if (!pdmUiSmi()) return `<div class="note">Mapa polí Pipedrive je dostupná <b>jen administrátorovi přihlášenému online</b>.</div>`;
   if (!pdmUiServer()) return `<div class="note">Mapa polí se skládá na serveru — otevřete aplikaci z webu (ne ze souboru).</div>`;
   if (!PDM_STAV.nacteno) { pdmUiNactiBrzy(); return `<div class="note" id="pdmInfo">Načítám mapu polí z Pipedrive…</div>`; }
   const tlacitko = `<button class="primary" id="pdmObnov" onclick="pdmUiObnov()" ${PDM_STAV.nacita ? 'disabled' : ''}>

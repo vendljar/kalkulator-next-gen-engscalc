@@ -109,7 +109,7 @@ const BEZ_STUDIE = ['zamereni', 'dpz', 'ic', 'dps'];
 test('2: PODMINKY_TERMIN_DPZ = { nove: od předání podkladů, stare: od výstupů ze zaměření }',
   PD.PODMINKY_TERMIN_DPZ && PD.PODMINKY_TERMIN_DPZ.nove === T_NOVY && PD.PODMINKY_TERMIN_DPZ.stare === T_STARY
   && PD.PODMINKY_TERMIN_DPZ_BEZ_STUDIE === T_NOVY);
-test('2: výchozí termíny PROJ (Nastavení → Firma) bez „výstupů ze zaměření" u DPZ',
+test('2: výchozí termíny PROJ (Nastavení → Firemní údaje) bez „výstupů ze zaměření" u DPZ',
   PD.PODMINKY_VYCHOZI.nabidkaProj.terminy.cz.filter(r => /DPZ/.test(r[0])).every(r => !/zaměření/.test(r[1])));
 
 /* cena se nemění */

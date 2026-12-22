@@ -122,7 +122,7 @@ function konfiguraceExport(ctx, volby) {
   ctx = ctx || {};
   const chce = k => !volby || !!volby[k];
   const out = {
-    _popis: 'Konfigurace Kalkulátoru OCK (SET-2). Import provádí administrátor v Nastavení → Konfigurace.',
+    _popis: 'Konfigurace Kalkulátoru OCK (SET-2). Import provádí administrátor v Nastavení → Export a import.',
     aplikace: 'Kalkulátor OCK',
     verze: KONFIG_VERZE,
     build: ctx.build || '',
@@ -226,7 +226,7 @@ function konfiguraceImport(data, ctx, volby) {
     if (ctx.NAST.firma && typeof ctx.NAST.firma === 'object' && typeof firmaDoplnVychoziTexty === 'function') {
       const kap = firmaDoplnVychoziTexty(ctx.NAST.firma, false);
       if (kap.length) varovani.push('firemní údaje neměly texty kapitol nabídky ('
-        + kap.join(', ') + ') – doplněny výchozími; zkontrolujte je v Nastavení → Smlouvy / Šablony a zveřejněte');
+        + kap.join(', ') + ') – doplněny výchozími; zkontrolujte je v Nastavení → Podmínky a texty nabídky a zveřejněte');
     }
     zmeneno.push('nastavení aplikace (' + n + ' oddílů)');
     if (data.nastaveni.jeAdmin !== undefined) varovani.push('role administrátora se z konfigurace nepřebírá (bezpečnost)');

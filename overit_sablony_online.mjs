@@ -199,7 +199,7 @@ test('filtr #367 ve výchozím pohledu OCK řádek PROJ opravdu skryje (jinak by
   }));
 test('rejstřík v aplikaci hned zná platnou verzi',
   zverejneni.meta && zverejneni.meta.verze === 1 && zverejneni.meta.zverejnil === 'spravce@priklad.cz');
-test('obrazovka Nastavení → Šablony verzi ukazuje (tabulka dokument × jazyk, #349)',
+test('obrazovka Nastavení → Šablony dokumentů verzi ukazuje (tabulka dokument × jazyk, #349)',
   await page.evaluate(() => /data-sabl-typ="nabidkaProj"[\s\S]*?✓ v1/.test(window.__nastSablonyVse())));
 test('pod číslem verze je i název nahraného souboru (v10 ≠ soubor v12, 25. 9.)',
   await page.evaluate(() => /data-sabl-typ="nabidkaProj"[\s\S]*?sabl-soubor" title="Sablona_NABIDKA_PROJ\.docx"/.test(window.__nastSablonyVse())));
@@ -292,7 +292,7 @@ const zastaralaHlaska = await tiskEn();
 test('mutace starší než česká šablona se v přísném režimu odmítne', !/^prošlo/.test(zastaralaHlaska), zastaralaHlaska);
 test('hláška říká proč a kdo to napraví',
   /starší než platná česká šablona/.test(zastaralaHlaska) && /Administrátor/.test(zastaralaHlaska), zastaralaHlaska);
-test('Nastavení → Šablony mutaci označí jako zastaralou',
+test('Nastavení → Šablony dokumentů mutaci označí jako zastaralou',
   await page.evaluate(() => /sablona-zastarala/.test(window.__nastSablonyVse())));
 test('česká nabídka se tím nezastaví',
   /^prošlo/.test(await page.evaluate(() => sablonaProTisk('nabidkaProj', 'cz').then(() => 'prošlo', e => e.message))));

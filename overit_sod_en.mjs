@@ -43,7 +43,7 @@ const stav = (srv, jazyk, mistni) => s.evaluate(async ({ srv, jazyk, mistni }) =
 const srvBez = { data: new ArrayBuffer(8), nazev: 'x.docx', zdroj: 'server', verze: 3, typ: 'sod', mutaceChybi: true };
 const a = await stav(srvBez, 'en');
 zkus('EN bez anglické šablony na serveru: smlouva nevznikne, hláška s cestou k nápravě',
-  a.generovano === 0 && /nevznikne/.test(a.text) && /Nastavení → Šablony/.test(a.text), JSON.stringify(a));
+  a.generovano === 0 && /nevznikne/.test(a.text) && /Nastavení → Šablony dokumentů/.test(a.text), JSON.stringify(a));
 const m = await stav(null, 'en', { sod: 1 });
 zkus('EN bez anglické šablony v místní cestě: smlouva nevznikne',
   m.generovano === 0 && /nevznikne/.test(m.text), JSON.stringify(m));

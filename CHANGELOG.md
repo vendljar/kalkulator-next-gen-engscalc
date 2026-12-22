@@ -8,6 +8,59 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v21.12.4 — #915 ZL3 doplněk — tlačítko Otevřít v Přehledu cenových nabídek přepne na kalkulaci zakázky, větev claude/project-thread-patwdx
+
+Hlášení J. V. 21. 12. (snímek Přehledu): z kalkulací OCK a PROJ přepnutí funguje, z Přehledu cenových nabídek ne.
+Sloučení do integrace a test kartou J. V. 21. 12. Cena ani text dokumentů se nemění. Zkrácené kolo (pokyn J. V.:
+mutace poběží nad celým testem před main): sady 657/1 (prohlížeč bez chyby; jediná chyba `test_zalohy_objem.mjs`
+na simulovaný časový limit při souběhu, samostatně 37/0), porovnání proti testu SHODA 403/403.
+- **Tlačítko Otevřít** v řádku seznamu zakázek (Přehled cenových nabídek i okno Zakázky online) přepne na Kalkulaci
+  PROJ (řada OVP, jen PROJ) nebo Kalkulaci OCK. Klik jinam na řádek v Přehledu dál jen ukáže souhrn a varianty níž.
+- Testy: `src/test_915_prepnuti_kalkulace.js` (54; před úpravou 1 FAIL), `overit_915_prepnuti_kalkulace.mjs` (16; před
+  úpravou 2 FAIL); mutace jádra [#915] Otevřít v Přehledu nepřepne.
+
+
+## v21.12.3 — #935 HPR1 — hlavička Word nabídky PROJ, zkratka SP, „objednatel“, větev claude/project-thread-e6nm3q
+
+E-mail D. Sikory 19. 12. 2026, karty J. V. 21. 12. (opravit vše; náhled schválen, tvary u úvodní fotky pryč; nahrát na test).
+Cena se nemění. Mění se text krycího listu PROJ a tisku objednávky PROJ (zkratka SP) a šablona nabídky PROJ v11.
+- **Opraveno**: šablona nabídky PROJ v11 (CZ/EN/DE/FR, nástroj `vyrob_sablony.js --proj-v11` z v10) — hlavička ve dvou
+  sloupcích „popisek ⇥ hodnota“ (podtržený jen popisek; název akce tučně verzálkami, číslo nabídky a adresa tučně),
+  bez titulu „STUDIE PROVEDITELNOSTI / Navazující…“ pod názvem akce; rozsah studie „(SP)“; ve větě o zaslání
+  dokumentace „objednateli / Objednatel“; z úvodní strany pryč rámeček „POHLED NA OBJEKT“ a čárkovaný obdélník.
+- **Změněno**: krycí list PROJ „Studie proveditelnosti (SP)“; tisk objednávky PROJ „SP – STUDIE“ i u kalkulací se
+  starým názvem sekce. Online nabídka, obrazovka kalkulace a slovník zůstávají „ST“ (nová hesla by změnila otisk slovníku
+  a dotisk dřív odeslaných nabídek).
+- Kontrola šablony: `PROJ_TITUL_STUDIE` / `PROJ_TITUL_CINNOSTI` jsou u nabídky PROJ vyřazené záměrně (bez varování).
+- Testy: `src/test_935_hpr1.js` 35/0 (bez opravy selže — `projV11` neexistuje), upravené `test_897_objednavka_tisk.js`,
+  `test_objednavka_proj.js`. Porovnání sestavení: očekávané rozdíly `podklady/porovnani/ocekavane_935_2026-12-21.txt`.
+## v21.12.2 — #923 UIX4 krok 3 — Nastavení: nová jména stránek v hláškách a příručkách, řádek stavu uložení, Náhled u účtu, větev claude/project-thread-y2yrbn
+
+Pokyn J. V. 21. 12. („přidej ho k balíku do main“), kód rovnou do test. Cena ani text dokumentů se nemění. Zkrácené
+kolo nad 87a1202b: sady 658/0, prohlížeč 117/0 (5 přeskočeno — chybí firemní podklad), statické 15/16 (jen verze,
+přidělena při sloučení), porovnání proti testu SHODA 403/403. Mutace neběžely (plné kolo před main nad celým testem).
+- **Nové**: u stránek Firemní údaje a Podmínky a texty nabídky je dole vedle „Zavřít“ řádek stavu — uloženo /
+  neuloženo online (počet lišících se údajů) a tlačítko „Zveřejnit změny online“; vedoucí vidí „jen ke čtení“.
+- **Nové**: řádek cizího aktivního účtu v Uživatelích má tlačítko **Náhled** (pohled toho uživatele).
+- **Změněno**: hlášky aplikace (155 míst), matice „Co kdo vidí“ a příručky (obchodník, správce, provoz) jmenují
+  stránky Nastavení novými jmény (Firemní údaje, Šablony dokumentů, Podmínky a texty nabídky, Databáze a zálohy,
+  Co kdo vidí, Export a import, Pipedrive – mapa polí). Zdroj u polí krycího listu míří na správnou stránku.
+- Beze změny zůstala hláška serveru 403 z `/api/pd` („Nastavení → Zobrazení“) — serverový soubor, příště.
+- Testy: `overit_923_rozvrzeni.mjs` oddíl 7 (+8; nad v17.12.8 padá — řádek stavu ani tlačítko neexistují), upravené
+  sady hlášek (`test_kontroly`, `test_podminky`, `test_standardy`, `test_ukazkove`, `test_prirucka_admin`) a mutace.
+## v21.12.1 — SA7 (navazuje na #928) — COOP/CORP přes dist/_headers, protokol exportů vedoucímu jen jeho, větev claude/project-thread-y06lou
+
+Karty J. V. 21. 12. ve vlákně #928: schválení mezí SA6, „Ne, jen své“ (protokol exportů), „Soubor _headers v dist“.
+Cena ani text dokumentů se nemění.
+
+- **#926 bod 3 / B277:** `Cross-Origin-Opener-Policy` a `Cross-Origin-Resource-Policy: same-origin` jdou souborem
+  `netlify/_headers` (build.py ho kopíruje do `dist/_headers`); z `netlify.toml` je Netlify nedoručil, proto tam už nejsou.
+- **Protokol exportů Controllingu:** záznam nese roli autora; vedoucí vidí jen exporty vedoucích, administrátor vše.
+- **Test #922 pro krok hodiny:** rozpad času v testu nese `den`, s hodinami +400 dní ho retence nesmaže (podnět kola 84).
+- Kolo dávky (20241388): sady 658/0, prohlížeč 117/0 (5 přeskočeno), mutace serveru změněných 28/28, porovnání
+  SHODA 403/403; červená jen kontrola verze (verze se přidělila při sloučení). Pojistky: test_controlling 4 FAIL,
+  test_funkce 2 FAIL a s hodinami +400 dní 1 FAIL před opravou.
+
 ## v17.12.8 — #928 SA6 — opravy nálezů bezpečnostních auditů #905 a #924, větev claude/project-thread-y06lou
 
 Pokyn J. V. 17. 12. („připrav dávku pro opravu všech nálezů z bezpečnostního auditu“); sloučení do testu kartou J. V.

@@ -130,7 +130,7 @@ const ZLATA = { zamereni: 18000, studie: 33600, dpz: 100800, ic: 24000, dps: 768
       && Math.abs(x.celkemSDph - x.cenaJedn * 1.12) < 1e-6) && Math.abs(o2.sleva.sDph + 28700 * 1.12) < 1e-6
       && o2.souhrn.dphKc === Math.round(260500 * 0.12 * 100) / 100 && !o2.upozorneni.length;
   })());
-  test('dodavatel z Nastavení → Firma', o.dodavatel.nazev === firmaAktualni().nazev && o.dodavatel.ico === firmaHodnota(firmaAktualni(), 'ico') && !!o.dodavatel.adresa);
+  test('dodavatel z Nastavení → Firemní údaje', o.dodavatel.nazev === firmaAktualni().nazev && o.dodavatel.ico === firmaHodnota(firmaAktualni(), 'ico') && !!o.dodavatel.adresa);
   test('objednatel z hlavičky (název, sídlo, IČ, DIČ, zástupce)', o.objednatel.nazev === 'TEST zákazník s.r.o.' && o.objednatel.adresa === 'Vzorová 2, 100 00 Praha'
     && o.objednatel.ico === '00000001' && o.objednatel.dic === 'CZ00000001' && o.objednatel.zastupce === 'Jan Zkušební, jednatel', o.objednatel);
   test('datum případu = datum vystavení', o.datumVystaveni === '19. 11. 2026');
@@ -268,7 +268,7 @@ const ZLATA = { zamereni: 18000, studie: 33600, dpz: 100800, ic: 24000, dps: 768
   const text = nbsp(doc.replace(/<[^>]+>/g, ''));
   test('Word: název, číslo dokladu, číslo zakázky, datum případu', /Objednávka \/ Smlouva/.test(text) && text.indexOf('Číslo dokladu: 2026-OVP-OBJ-0376') >= 0
     && text.indexOf('Zakázka: Z2026-TEST-01') >= 0 && text.indexOf('SOD-TEST-1') < 0 && text.indexOf('Datum případu: 19. 11. 2026') >= 0);
-  test('Word: řádky, sleva, Celkem Kč a podpis', o.radky.every(x => text.indexOf(x.nazev) >= 0) && text.indexOf('Sleva 10 %') >= 0
+  test('Word: řádky, sleva, Celkem Kč a podpis', o.radky.every(x => text.indexOf(x.nazevTisk || x.nazev) >= 0) && text.indexOf('Sleva 10 %') >= 0
     && text.indexOf('Celkem Kč') >= 0 && text.indexOf(nbsp(o.texty.sDph)) >= 0 && /Podpis objednatele/.test(text));
   /* #791 (J. V. 25. 11. 2026): datum a podpis objednatele až na konci — za Poznámkou, Platebním
    * kalendářem, Termíny a Vystavil. Pojistka: na ebca8ebd je podpis hned pod rámečkem Celkem Kč → FAIL. */

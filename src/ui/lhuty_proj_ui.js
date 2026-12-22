@@ -93,11 +93,11 @@ function lhutyProjKarta() {
     <table class="tbl"><thead><tr><th>Lhůta</th><th>od</th><th>do</th><th>jednotka</th><th>od čeho</th><th>symbol v textu</th></tr></thead>
       <tbody>${radky}</tbody></table>
     ${pevne.length ? `<div class="note" style="color:var(--warn);margin-top:6px" data-lhuty-pevne="1">⚠ Tyto termíny mají <b>pevný text</b>
-      (vlastní znění v Nastavení → Smlouvy / Šablony nebo vlastní překlad) — čísla v nich se z tabulky nemění:
+      (vlastní znění v Nastavení → Podmínky a texty nabídky nebo vlastní překlad) — čísla v nich se z tabulky nemění:
       <ul>${pevne.map(p => `<li>${esc(p.jazyk.toUpperCase())}: ${esc(p.cinnost)} — „${esc(p.text)}“</li>`).join('')}</ul>
       Vraťte je na výchozí znění (prázdné pole), nebo čísla upravte ručně.</div>` : ''}
     ${dpzVar ? `<div class="note" data-terminy-dpz="1" style="color:var(--warn);margin-top:6px">⚠ ${esc(dpzVar)}
-      (Nastavení → Smlouvy / Šablony → Texty nabídky PROJ → Termíny)</div>` : ''}
+      (Nastavení → Podmínky a texty nabídky → Texty nabídky PROJ → Termíny)</div>` : ''}
     ${ukazka ? `<details style="margin-top:6px"><summary class="note">Termíny v nabídce PROJ s těmito lhůtami (česky)</summary><ul class="note">${ukazka}</ul></details>` : ''}
     <div class="btns" style="margin-top:6px"><button class="mini" onclick="lhutyUiVychozi()"${dis}>↺ Výchozí lhůty</button></div>`;
 }

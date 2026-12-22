@@ -898,7 +898,7 @@ const KONTROLY = [
       const chybi = firmaKapitolyPrazdne(f, jaz);
       if (!chybi.length) return null;
       return { text: 'Nabídka odejde bez ' + kontrolyVyctem(chybi.map(k => k.popis))
-        + ' — v Nastavení → Smlouvy / Šablony → Kapitoly nabídky nejsou vyplněné'
+        + ' — v Nastavení → Podmínky a texty nabídky → Kapitoly nabídky nejsou vyplněné'
         + (jaz !== 'cz' ? ' (jazyk ' + jaz.toUpperCase() + ')' : '') + '. Prázdná kapitola se z online nabídky '
         /* Word ji vypustí jen se šablonou CN v13 a novější (značky kapitol,
          * P8A 29. 9. 2026); starší šablona nechá nadpis a prázdný rámeček. */
@@ -1106,7 +1106,7 @@ const KONTROLY = [
         if (termin) return null;
         if (!hodn('terminDodaniOck'))
           return { text: 'Nabídka uvede v kapitole V. místo termínu dodání „dle dohody“: termín dodání '
-            + 'není v krycím listu ani jako standardní lhůta v Nastavení → Smlouvy / Šablony → Smluvní standardy'
+            + 'není v krycím listu ani jako standardní lhůta v Nastavení → Podmínky a texty nabídky → Smluvní standardy'
             + (z.atyp ? ' (u atypické zakázky se navíc prodlužuje o ATYP)' : '') + '.' };
         if (!z.atyp) return null;
         return { text: 'Zakázka je atypická, ale termín dodání v krycím listu je smazaný — kapitola V. '
@@ -1116,7 +1116,7 @@ const KONTROLY = [
       if (!z.atyp) return null;
       if (!termin) {
         return { text: 'Zakázka je atypická, ale nabídka neuvede termín dodání s prodloužením za ATYP — '
-          + 'v Nastavení → Smlouvy / Šablony → Smluvní standardy není vyplněná standardní lhůta dodání OCK '
+          + 'v Nastavení → Podmínky a texty nabídky → Smluvní standardy není vyplněná standardní lhůta dodání OCK '
           + '(nebo je v krycím listu smazaná).' };
       }
       const cislo = t => { const m = String(t).match(/\d+/); return m ? parseInt(m[0], 10) : null; };
@@ -1130,7 +1130,7 @@ const KONTROLY = [
       if (!koliduje) return null;
       return { text: 'V nabídce budou dva různé termíny: termín dodání „' + termin + '" a v textu kapitoly V. '
         + 'standardní lhůta ' + zaklad + ' týdnů. Nahraďte číslo v textu kapitoly V. značkou {TERMIN} '
-        + '(Nastavení → Smlouvy / Šablony → Kapitoly nabídky) — dosadí se za ni termín dodání ze zakázky.' };
+        + '(Nastavení → Podmínky a texty nabídky → Kapitoly nabídky) — dosadí se za ni termín dodání ze zakázky.' };
     },
   },
   {
@@ -1177,7 +1177,7 @@ const KONTROLY = [
       return { text: 'Word vytiskne pevné věty šablony o dílčích dokladech, ne platební podmínky zakázky: '
         + kontrolyVyctem(duvody) + '. Šablona nabídky OCK' + (s.nazev ? ' „' + s.nazev + '"' : '')
         + (s.verze ? ' (verze ' + s.verze + ')' : '') + ' nemá symbol ' + chybi.map(k => '{{' + k + '}}').join(' ani ')
-        + '. Online náhled nabídky podmínky ukazuje správně. Nahrajte šablonu nabídky OCK v14 (Nastavení → Smlouvy / Šablony).' };
+        + '. Online náhled nabídky podmínky ukazuje správně. Nahrajte šablonu nabídky OCK v14 (Nastavení → Šablony dokumentů).' };
     },
   },
   {

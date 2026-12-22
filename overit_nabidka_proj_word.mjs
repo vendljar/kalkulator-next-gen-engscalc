@@ -201,7 +201,7 @@ const pohledy = await p.evaluate(() => {
   try { return { vse: cti(true, 'ock'), ock: cti(false, 'ock'), proj: cti(false, 'proj') }; }
   finally { NAST.sablonyVse = vse; NAST.panelPodminky = panel; }
 });
-test('Nastavení → Šablony (všechny šablony) zná řádek šablony PROJ', pohledy.vse.proj, pohledy);
+test('Nastavení → Šablony dokumentů (všechny šablony) zná řádek šablony PROJ', pohledy.vse.proj, pohledy);
 test('a pořád zná i šablonu OCK', pohledy.vse.ock, pohledy);
 test('filtr „jen OCK": řádek PROJ chybí, OCK je', !pohledy.ock.proj && pohledy.ock.ock, pohledy);
 test('filtr „jen PROJ": řádek PROJ je, OCK chybí', pohledy.proj.proj && !pohledy.proj.ock, pohledy);

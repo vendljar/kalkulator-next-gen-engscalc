@@ -91,7 +91,7 @@
       "bloky": [
         {
           "typ": "text",
-          "text": "Aplikace zná tři role. Roli určuje **účet na serveru** (záložka Uživatelé) — ne přepínač v prohlížeči. Co smí role **vidět**, nastavuje matice v Nastavení → **Zobrazení**; co smí **provést**, hlídá navíc server, takže skrytím ani zobrazením tlačítka se práva nezískávají ani neztrácejí."
+          "text": "Aplikace zná tři role. Roli určuje **účet na serveru** (záložka Uživatelé) — ne přepínač v prohlížeči. Co smí role **vidět**, nastavuje matice v Nastavení → **Co kdo vidí**; co smí **provést**, hlídá navíc server, takže skrytím ani zobrazením tlačítka se práva nezískávají ani neztrácejí."
         },
         {
           "typ": "seznam",
@@ -125,7 +125,7 @@
         },
         {
           "typ": "text",
-          "text": "V matici zobrazení jsou některé řádky označené **(drží server)**: zveřejnění ceníku, správa účtů, firemní údaje, matice samotná a vynucená záloha. Ty smí jen role Administrátor bez ohledu na zaškrtnutí — server je odmítne i tomu, kdo by si tlačítko zobrazil z konzole prohlížeče. Analytika, Controlling a Mapa polí CRM jsou **natvrdo jen pro administrátora** a v matici vůbec nejsou."
+          "text": "V matici zobrazení jsou některé řádky označené **(drží server)**: zveřejnění ceníku, správa účtů, firemní údaje, matice samotná a vynucená záloha. Ty smí jen role Administrátor bez ohledu na zaškrtnutí — server je odmítne i tomu, kdo by si tlačítko zobrazil z konzole prohlížeče. Analytika, Controlling a Pipedrive – mapa polí jsou **natvrdo jen pro administrátora** a v matici vůbec nejsou."
         },
         {
           "typ": "podnadpis",
@@ -140,7 +140,7 @@
           "nadpis": "Postup: přidělit roli právo v matici zobrazení",
           "polozky": [
             {
-              "text": "Otevřete **⚙ → Zobrazení**. Nahoře je **náhled pohledem uživatele**, pod ním tabulka prvků po skupinách (záložky, náklady a marže, Nastavení, data a ceník, nabídky). Ke každému prvku jsou sloupce **Obchodník**, **Vedoucí** a **Administrátor** a doporučení, proč ano či ne. Sloupec Administrátor je výchozí zaškrtnutý celý; odškrtnutím si skryjete, co nepotřebujete vidět — práva se tím nemění. Prvky se zámkem 🔒 (Nastavení, Zobrazení, Uživatelé, Firma, Konfigurace, zveřejnění ceníku, vynucená záloha) jsou zašedlé a skrýt je nejde, server takovou matici odmítne. Tlačítka *Použít doporučení* a *Vrátit na dnešní stav* jsou tu proto vždy.",
+              "text": "Otevřete **⚙ → Co kdo vidí**. Nahoře je **náhled pohledem uživatele**, pod ním tabulka prvků po skupinách (záložky, náklady a marže, Nastavení, data a ceník, nabídky). Ke každému prvku jsou sloupce **Obchodník**, **Vedoucí** a **Administrátor** a doporučení, proč ano či ne. Sloupec Administrátor je výchozí zaškrtnutý celý; odškrtnutím si skryjete, co nepotřebujete vidět — práva se tím nemění. Prvky se zámkem 🔒 (Nastavení, Zobrazení, Uživatelé, Firma, Konfigurace, zveřejnění ceníku, vynucená záloha) jsou zašedlé a skrýt je nejde, server takovou matici odmítne. Tlačítka *Použít doporučení* a *Vrátit na dnešní stav* jsou tu proto vždy.",
               "snimek": "a-zobr-matice",
               "klik": {
                 "obsahuje": "Prvek rozhraní"
@@ -469,11 +469,11 @@
     },
     {
       "id": "kap-a-sablony",
-      "nadpis": "A5. Smlouvy / Šablony, Standard OCK, Slovník, Konfigurace",
+      "nadpis": "A5. Šablony dokumentů, Podmínky a texty nabídky, Standard OCK, Slovník, Export a import",
       "bloky": [
         {
           "typ": "podnadpis",
-          "text": "Smlouvy / Šablony"
+          "text": "Šablony dokumentů, Podmínky a texty nabídky"
         },
         {
           "typ": "text",
@@ -482,7 +482,7 @@
         {
           "typ": "obrazek",
           "snimek": "a-sablony-podminky",
-          "titulek": "Smlouvy / Šablony → Platební podmínky OCK: výchozí hodnoty krycího listu."
+          "titulek": "Podmínky a texty nabídky → Platební podmínky OCK: výchozí hodnoty krycího listu."
         },
         {
           "typ": "text",
@@ -611,7 +611,7 @@
         },
         {
           "typ": "podnadpis",
-          "text": "Konfigurace"
+          "text": "Export a import"
         },
         {
           "typ": "text",
@@ -622,7 +622,7 @@
           "nadpis": "Postup: zálohovat nastavení do souboru",
           "polozky": [
             {
-              "text": "Na záložce **Konfigurace** zaškrtněte, co má soubor obsahovat, a klikněte na **⤓ Uložit konfiguraci do souboru**.",
+              "text": "Na stránce **Export a import** zaškrtněte, co má soubor obsahovat, a klikněte na **⤓ Uložit konfiguraci do souboru**.",
               "snimek": "a-nast-konfigurace",
               "klik": {
                 "obsahuje": "Uložit konfiguraci do souboru"
@@ -639,7 +639,7 @@
     },
     {
       "id": "kap-a-analytika",
-      "nadpis": "A6. Analytika, Controlling a Mapa polí CRM",
+      "nadpis": "A6. Analytika, Controlling a Pipedrive – mapa polí",
       "bloky": [
         {
           "typ": "text",
@@ -657,7 +657,7 @@
               "vyklad": "Kapitoly nákladů pro porovnání předkalkulace se skutečností v Reporting CZ: id skupiny, název, položka v ManVysl, účty Helios nyní a budoucí, typ nákladu, chování, oblast. Úprava se ukládá **jako nová verze**; tlačítko **Export předkalkulace** vyrobí soubor pro controlling (filtry období, OCK / PROJ, řada ČR / ZAHR, stav dealu — výchozí *Všechny stavy*; popis v kapitole 30). Prodej bere export z tlačítka **Prodáno** v krycím listu (odemknout ho smí vedoucí a administrátor s důvodem). Soubor nese **verzi struktury** (list Popis) — zvyšuje se při každé změně exportu a Popis říká, co se změnilo. **Protokol exportů** (kdo a kdy vyvážel) je v otisku i ve stažené záloze; obnova ho nepřepisuje."
             },
             {
-              "pojem": "Mapa polí CRM",
+              "pojem": "Pipedrive – mapa polí",
               "vyklad": "Jak se pole kalkulace párují s vlastními poli Pipedrive (spárováno / chybí v CRM / jiný typ / dvakrát / nezařazená v CRM). Páruje se **přesně podle názvu** dohodnutého s integrátorem; ručně se nic nepřiřazuje. Bez proměnných `PIPEDRIVE_TOKEN` a `PIPEDRIVE_DOMENA` záložka hlásí, že napojení není nastavené (viz kapitola A12)."
             }
           ]
@@ -690,7 +690,7 @@
         {
           "typ": "obrazek",
           "snimek": "a-nast-pdmapa",
-          "titulek": "Mapa polí CRM bez nastaveného napojení na Pipedrive (zkušební prostředí)."
+          "titulek": "Pipedrive – mapa polí bez nastaveného napojení na Pipedrive (zkušební prostředí)."
         },
         {"typ": "text", "text": "**Export controllingu: zdroj ceny a odchylka.** Na konci listů *Řádky* a *Příplatky – volby* jsou sloupce **Zdroj ceny** (ceník, nebo nabídka dodavatele s dodavatelem, číslem, platností a kdo cenu potvrdil), **Odchylka od ceníku za jednotku (Kč)**, **Odchylka od ceníku (%)** a **Odchylka od ceníku celkem (Kč)**. Odchylka se počítá proti sazbě platného ceníku v okamžiku potvrzení. U ceníkových položek jsou sloupce odchylky prázdné."}
       ]
@@ -773,7 +773,7 @@
           "nadpis": "Postup: přenést platný ceník do testovacího webu",
           "polozky": [
             {
-              "text": "Na **ostrém** webu: ⚙ → **Databáze** → karta *Přenos ceníku mezi ostrým a testovacím webem* → **Stáhnout platný ceník (JSON)**. Soubor se jmenuje `CENIK_<den>-PLATNY-V<verze ceníku>-OCK+PROJ_<verze aplikace>.json`.",
+              "text": "Na **ostrém** webu: ⚙ → **Export a import** → karta *Přenos ceníku mezi ostrým a testovacím webem* → **Stáhnout platný ceník (JSON)**. Soubor se jmenuje `CENIK_<den>-PLATNY-V<verze ceníku>-OCK+PROJ_<verze aplikace>.json`.",
               "snimek": "a-db-prenos",
               "klik": {
                 "obsahuje": "Stáhnout platný ceník (JSON)"
@@ -868,7 +868,7 @@
           "nadpis": "Postup: ruční záloha a kopie na Disk",
           "polozky": [
             {
-              "text": "⚙ → **Databáze** → karta **Online databáze** → **Zálohovat teď**. Okno nezavírejte, dokud hláška neřekne „Záloha databáze pořízena (…)“.",
+              "text": "⚙ → **Databáze a zálohy** → karta **Online databáze** → **Zálohovat teď**. Okno nezavírejte, dokud hláška neřekne „Záloha databáze pořízena (…)“.",
               "snimek": "a-db-karta",
               "klik": {
                 "obsahuje": "Zálohovat teď"
@@ -938,7 +938,7 @@
           "nadpis": "Postup: obnova (scénář A — pokazila se data, zálohy jsou)",
           "polozky": [
             {
-              "text": "⚙ → **Databáze** → **Obnovit ze zálohy…**. Vyberte zdroj — otisk ze dne, kdy bylo vše v pořádku — a režim **doplnit** (začněte vždy jím). Nechte zaškrtnuté části, které se mají vrátit, a klikněte na **Zobrazit náhled**.",
+              "text": "⚙ → **Databáze a zálohy** → **Obnovit ze zálohy…**. Vyberte zdroj — otisk ze dne, kdy bylo vše v pořádku — a režim **doplnit** (začněte vždy jím). Nechte zaškrtnuté části, které se mají vrátit, a klikněte na **Zobrazit náhled**.",
               "snimek": "a-db-obnova",
               "klik": {
                 "obsahuje": "Zobrazit náhled"
@@ -1040,7 +1040,7 @@
           "nadpis": "Postup: ranní kontrola záloh (2 minuty)",
           "polozky": [
             {
-              "text": "⚙ → **Databáze**: řádek **Poslední noční záloha** má dnešní datum, žádný řádek nesvítí červeně, kopie na Disku není starší než týden.",
+              "text": "⚙ → **Databáze a zálohy**: řádek **Poslední noční záloha** má dnešní datum, žádný řádek nesvítí červeně, kopie na Disku není starší než týden.",
               "snimek": "a-db-karta",
               "klik": {
                 "obsahuje": "Poslední noční záloha",
@@ -1411,7 +1411,7 @@
               "text": "Vytiskněte nabídku a krycí list / smlouvu do Wordu (česky a jednou cizím jazykem); pruh testovacího prostředí musí být v dokumentu."
             },
             {
-              "text": "⚙ → Databáze: *Zálohovat teď* a *Obnovit ze zálohy…* → **jen náhled** — počty sedí."
+              "text": "⚙ → Databáze a zálohy: *Zálohovat teď* a *Obnovit ze zálohy…* → **jen náhled** — počty sedí."
             },
             {
               "text": "Projděte náhledem pohled obchodníka (kapitola A2) — vidí jen to, co má."
@@ -1484,12 +1484,12 @@
               "vyklad": "Zapamatovaná složka pro kopii na Disk se přesunula, přejmenovala nebo Disk Google neběží. Aplikace ji zapomene; klikněte na Zkopírovat zálohu na Disk teď a vyberte _Zaloha Netlify DB znovu."
             },
             {
-              "pojem": "Mapa polí CRM hlásí nenastavené napojení",
+              "pojem": "Pipedrive – mapa polí hlásí nenastavené napojení",
               "vyklad": "Chybí `PIPEDRIVE_TOKEN` / `PIPEDRIVE_DOMENA`; odmítnutý token hlásí server jako chybu Pipedrive (502)."
             },
             {
               "pojem": "Dokument se nevytiskne",
-              "vyklad": "V přísném režimu šablon chybí zveřejněná šablona (Smlouvy / Šablony). Krátkodobě lze přepnout na měkký režim — tisk z místního souboru se zapíše do zámku varianty."
+              "vyklad": "V přísném režimu šablon chybí zveřejněná šablona (Šablony dokumentů). Krátkodobě lze přepnout na měkký režim — tisk z místního souboru se zapíše do zámku varianty."
             },
             {
               "pojem": "Aplikace po nasazení nefunguje",
@@ -1681,7 +1681,7 @@
           "polozky": [
             {
               "pojem": "Pole dealu",
-              "vyklad": "*Vygenerovat nabídku*, *Odkaz na kalkulaci*, číslo nabídky (CN) a pole krycího listu — párování ukazuje Mapa polí CRM (kapitola A6)."
+              "vyklad": "*Vygenerovat nabídku*, *Odkaz na kalkulaci*, číslo nabídky (CN) a pole krycího listu — párování ukazuje Pipedrive – mapa polí (kapitola A6)."
             },
             {
               "pojem": "Fáze",
@@ -1697,7 +1697,7 @@
             },
             {
               "pojem": "Právo",
-              "vyklad": "Zapisovat smí role s právem *Pipedrive: čtení a zápis do vlastních obchodních případů* (Nastavení → Zobrazení). Kartu **Co by se zapsalo do Pipedrive** v krycím listu vidí jen administrátor. Kontakty zákazníka dealu (karta *Kontakty do Pipedrive*) a dalšího zákazníka (blok *Zákazník v Pipedrive*) zapisuje autor zakázky, kdo nabídku odeslal (u záchrany při prodeji i kdo prodal), vedoucí a administrátor — vždy po náhledu a potvrzení, se shodným otiskem náhledu. Kalkulátor přitom smí jen zakládat osoby, přidávat účastníky dealu a doplňovat nebo podle voleb obchodníka přepisovat pole kontaktů a hlavní osobu dealu; organizace nezakládá (kromě dalšího zákazníka podle IČO) a nic nemaže. Zakázka bez čísla OPR ani OVP do dealu nezapisuje nic."
+              "vyklad": "Zapisovat smí role s právem *Pipedrive: čtení a zápis do vlastních obchodních případů* (Nastavení → Co kdo vidí). Kartu **Co by se zapsalo do Pipedrive** v krycím listu vidí jen administrátor. Kontakty zákazníka dealu (karta *Kontakty do Pipedrive*) a dalšího zákazníka (blok *Zákazník v Pipedrive*) zapisuje autor zakázky, kdo nabídku odeslal (u záchrany při prodeji i kdo prodal), vedoucí a administrátor — vždy po náhledu a potvrzení, se shodným otiskem náhledu. Kalkulátor přitom smí jen zakládat osoby, přidávat účastníky dealu a doplňovat nebo podle voleb obchodníka přepisovat pole kontaktů a hlavní osobu dealu; organizace nezakládá (kromě dalšího zákazníka podle IČO) a nic nemaže. Zakázka bez čísla OPR ani OVP do dealu nezapisuje nic."
             }
           ]
         }

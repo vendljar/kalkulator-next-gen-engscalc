@@ -314,8 +314,8 @@ const ZOBRAZENI_PRVKY = [
         + 'Jinak by otevřel prázdné okno.',
   },
   {
-    klic: 'nastaveni.slevy', skupina: 'nastaveni', nazev: 'Nastavení → Slevy',
-    kde: 'Nastavení, vnitřní záložka Slevy',
+    klic: 'nastaveni.slevy', skupina: 'nastaveni', nazev: 'Nastavení → Slevy a marže',
+    kde: 'Nastavení, stránka Slevy a marže',
     popis: 'Slevová schémata, stropy jednotlivých rolí, pojistka minimální marže.',
     vychozi: { 'Obchodník': true, 'Vedoucí': true },
     navrh: { 'Obchodník': false, 'Vedoucí': true },
@@ -326,7 +326,7 @@ const ZOBRAZENI_PRVKY = [
   },
   {
     klic: 'nastaveni.uzivatele', skupina: 'nastaveni', nazev: 'Nastavení → Uživatelé',
-    kde: 'Nastavení, vnitřní záložka Uživatelé',
+    kde: 'Nastavení, stránka Uživatelé',
     popis: 'Seznam účtů, role, zakládání a deaktivace, reset cizího hesla.',
     pevne: true,
     adminZamek: true,
@@ -337,8 +337,8 @@ const ZOBRAZENI_PRVKY = [
         + 'by znamenalo ukázat tlačítka, která skončí chybou.',
   },
   {
-    klic: 'nastaveni.firma', skupina: 'nastaveni', nazev: 'Nastavení → Firma',
-    kde: 'Nastavení, vnitřní záložka Firma',
+    klic: 'nastaveni.firma', skupina: 'nastaveni', nazev: 'Nastavení → Firemní údaje',
+    kde: 'Nastavení, stránka Firemní údaje',
     popis: 'IČO, DIČ, sídlo, bankovní spojení, logo — propisuje se do všech dokumentů.',
     pevne: true,
     adminZamek: true,
@@ -348,8 +348,8 @@ const ZOBRAZENI_PRVKY = [
         + 'Administrátor. Chybné IČO nebo účet v nabídce je problém, který se hledá dlouho.',
   },
   {
-    klic: 'nastaveni.sablony', skupina: 'nastaveni', nazev: 'Nastavení → Šablony',
-    kde: 'Nastavení, vnitřní záložka Šablony',
+    klic: 'nastaveni.sablony', skupina: 'nastaveni', nazev: 'Nastavení → Šablony dokumentů a Podmínky a texty nabídky',
+    kde: 'Nastavení, stránky Šablony dokumentů a Podmínky a texty nabídky',
     popis: 'Nahrané .docx šablony nabídek, ze kterých generátor skládá dokumenty.',
     vychozi: { 'Obchodník': true, 'Vedoucí': true },
     navrh: { 'Obchodník': false, 'Vedoucí': true },
@@ -357,8 +357,8 @@ const ZOBRAZENI_PRVKY = [
         + 'administrátora), obchodníkovi ne.',
   },
   {
-    klic: 'nastaveni.konfigurace', skupina: 'nastaveni', nazev: 'Nastavení → Konfigurace (export/import)',
-    kde: 'Nastavení, vnitřní záložka Konfigurace',
+    klic: 'nastaveni.konfigurace', skupina: 'nastaveni', nazev: 'Nastavení → Export a import (konfigurace)',
+    kde: 'Nastavení, stránka Export a import',
     popis: 'Export a import celé konfigurace aplikace jedním souborem.',
     adminZamek: true,
     vychozi: { 'Obchodník': false, 'Vedoucí': false },
@@ -367,8 +367,8 @@ const ZOBRAZENI_PRVKY = [
         + 'import je nejrychlejší cesta, jak ho přepsat. Zůstává u administrátora.',
   },
   {
-    klic: 'nastaveni.slovnik', skupina: 'nastaveni', nazev: 'Nastavení → Slovník',
-    kde: 'Nastavení, vnitřní záložka Slovník',
+    klic: 'nastaveni.slovnik', skupina: 'nastaveni', nazev: 'Nastavení → Slovník překladů',
+    kde: 'Nastavení, stránka Slovník překladů',
     popis: 'Porovnání překladového slovníku aplikace s tabulkou Vocabulary a přenos změn.',
     vychozi: { 'Obchodník': false, 'Vedoucí': false },
     navrh: { 'Obchodník': false, 'Vedoucí': false },
@@ -377,7 +377,7 @@ const ZOBRAZENI_PRVKY = [
   },
   {
     klic: 'nastaveni.atyp', skupina: 'nastaveni', nazev: 'Sazba přirážky za ATYP',
-    kde: 'Nastavení → Obecné, pole „Přirážka za ATYP"',
+    kde: 'pole „Přirážka za ATYP" (sazba je součástí ceníku)',
     popis: 'Procento, kterým se u nestandardní zakázky navyšuje celá sekce Režie. '
          + 'Ukládá se u konkrétní zakázky.',
     vychozi: { 'Obchodník': false, 'Vedoucí': false },
@@ -397,8 +397,8 @@ const ZOBRAZENI_PRVKY = [
         + 'výsledek vidí jako štítek v kalkulaci, ale limity nenastavuje.',
   },
   {
-    klic: 'nastaveni.zobrazeni', skupina: 'nastaveni', nazev: 'Nastavení → Zobrazení (tato matice)',
-    kde: 'Nastavení, vnitřní záložka Zobrazení',
+    klic: 'nastaveni.zobrazeni', skupina: 'nastaveni', nazev: 'Nastavení → Co kdo vidí (tato matice)',
+    kde: 'Nastavení, stránka Co kdo vidí',
     popis: 'Sama tato tabulka práv — tedy rozhodnutí o tom, co která role v aplikaci vidí.',
     pevne: true,
     adminZamek: true,

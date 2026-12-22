@@ -11698,7 +11698,7 @@
       "id": "915",
       "typ": "ukol",
       "vlna": "G",
-      "stav": "hotovo",
+      "stav": "ceka",
       "dulezitost": "stredni",
       "slozitost": "XS",
       "dopadCena": "ne",
@@ -11718,8 +11718,9 @@
       "kde": "src/zakazka.js, src/ui/common.js, src/ui/online_ui.js, src/ui/zamek_ui.js, src/ui/uloziste_ui.js",
       "hotovoKdyz": "src/test_915_prepnuti_kalkulace.js (pojistka: před úpravou FAIL, po 53 / 0) a overit_915_prepnuti_kalkulace.mjs (8/5 → 13/0); kolo dávky zelené.",
       "vetev": "claude/project-thread-patwdx",
-      "pozn": "Kolo dávky 16. 12. 2026 na f0864c0e: sady 648/0 (prohlížeč 112/0), mutace změněných jádro 108/108 a server 193/193, statické 16/16, porovnání SHODA 403/403 — ZELENÁ ČÁST. Harness overit_915_prepnuti_kalkulace.mjs (6875f84b) 13/0, nad dist před úpravou 8/5. Sloučeno do integrace a test 16. 12. 2026 (karta J. V.) jako v16.12.9.",
-      "verze": "v16.12.9"
+      "pozn": "Kolo dávky 16. 12. 2026 na f0864c0e: sady 648/0 (prohlížeč 112/0), mutace změněných jádro 108/108 a server 193/193, statické 16/16, porovnání SHODA 403/403 — ZELENÁ ČÁST. Harness overit_915_prepnuti_kalkulace.mjs (6875f84b) 13/0, nad dist před úpravou 8/5. Sloučeno do integrace a test 16. 12. 2026 (karta J. V.) jako v16.12.9. 21. 12. 2026 J. V.: z Přehledu cenových nabídek se nepřepínalo → tlačítko Otevřít v řádku seznamu (okno i Přehled) přepíná vždy; klik na řádek v Přehledu dál jen ukáže detail níž. Větev claude/project-thread-patwdx nad integrací v17.12.8. Doplněk sloučen do integrace a test 21. 12. (karta J. V.) jako v21.12.4; zkrácené kolo (sady 657/1 — zálohy na limit při souběhu, samostatně 37/0; SHODA 403/403).",
+      "verze": "v21.12.4",
+      "cekaNa": "J. V.: ověřit na testu a pokyn do main"
     },
     {
       "id": "916",
@@ -11894,7 +11895,7 @@
       "proc": "Podnět J. V. 16. 12. 2026 (vlákno „Přeskládat nastavení do přehlednějšího rozvržení“): návrh logických úprav rozvržení Nastavení, nejdřív HTML prototyp; doplněno: zvážit, co má vidět vedoucí obchodu, a dát mu přístup do Controllingu.",
       "detail": "Návrh: skupiny Lidé a práva / Firma a dokumenty / Ceny a pravidla / Napojení a data / Provoz + úvodní Přehled; Smlouvy / Šablony rozdělit na Šablony dokumentů a Podmínky a texty nabídky; Databázi rozdělit (Databáze a zálohy, Export a import, Údržba dat); historické texty a „návrhy“ vypustit, vysvětlivky pod ikonu i; jednotná stavová lišta. Vedoucí: nově Controlling (dnes natvrdo Administrátor v ctrlUiSmi i /api/controlling a controlling_export — změna serveru = bezpečnostní mez, rozhoduje J. V.), firemní údaje ke čtení, Moje obrazovka. Kód se nemění do odsouhlasení kartou.",
       "kde": "prototyp: artefakt „Návrh rozvržení Nastavení“ (https://claude.ai/artifact/1AVHJnzryu1F1kS2ttfMmz), zdroj /mnt/project-files/k923/index.html; dnešní kód src/ui/nastaveni_ui.js (NAST_PANELY), src/zobrazeni.js",
-      "cekaNa": "J. V.: krok 3 (jména stránek v hláškách a příručkách, jednotný stavový řádek, Náhled u řádku uživatele) na pokyn; kroky 1+2 v main v17.12.2 (17. 12.), vada práv vedoucího řeší #933",
+      "cekaNa": "J. V.: sloučení do main — krok 3 (jména stránek v hláškách a příručkách, řádek stavu uložení, Náhled u řádku uživatele) je v test jako v21.12.2 (pokyn J. V. 21. 12.); kroky 1+2 v main v17.12.2 (17. 12.), vada práv vedoucího řeší #933",
       "alias": [
         "UIX4"
       ]
@@ -11968,10 +11969,10 @@
       ],
       "nazev": "Informativní nálezy auditu v17.12.2: zastaralá hlavička controlling_export (JEN ADMINISTRÁTOR), časy analytiky po účtech bez retence, chybí hlavičky COOP/CORP (B277 trvá)",
       "proc": "Bezpečnostní audit #924 SA5 (17. 12. 2026).",
-      "detail": "1) Úvodní komentář netlify/functions/controlling_export.mjs dál říká „JEN ADMINISTRÁTOR (J7)“, kód i BEZPECNOST_MEZE už pustí vedoucího (#923) — opravit text. 2) #922: cas/<číslo> v úložišti analytika nese od 16. 12. e-maily účtů (poUzivateli); retence 24 měsíců maže jen den/, cas/ zůstává napořád — rozhodnout retenci (J. V.). 3) testengscalc vrací CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, ale ne Cross-Origin-Opener-Policy / Cross-Origin-Resource-Policy (B277 z 20. 11. trvá). 4) Brzdu přihlášení na okraji Netlify (#172) z cloudu ověřit nejde (proxy střídá adresy) — 24 pokusů různými e-maily 429 nevyvolalo; ověřeno dřív z Actions. Stav 17. 12.: body 1–3 opraveny v #928 (retence 12 měsíců J. V. kartou 17. 12.), bod 4 jen informace.",
+      "detail": "1) Úvodní komentář netlify/functions/controlling_export.mjs dál říká „JEN ADMINISTRÁTOR (J7)“, kód i BEZPECNOST_MEZE už pustí vedoucího (#923) — opravit text. 2) #922: cas/<číslo> v úložišti analytika nese od 16. 12. e-maily účtů (poUzivateli); retence 24 měsíců maže jen den/, cas/ zůstává napořád — rozhodnout retenci (J. V.). 3) testengscalc vrací CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, ale ne Cross-Origin-Opener-Policy / Cross-Origin-Resource-Policy (B277 z 20. 11. trvá). 4) Brzdu přihlášení na okraji Netlify (#172) z cloudu ověřit nejde (proxy střídá adresy) — 24 pokusů různými e-maily 429 nevyvolalo; ověřeno dřív z Actions. Stav 17. 12.: body 1–3 opraveny v #928 (retence 12 měsíců J. V. kartou 17. 12.), bod 4 jen informace. Ověření testengscalc v17.12.8 (17. 12. 12:58): /api/zdravi = 17.12.8, ostatní hlavičky z netlify.toml chodí, ale Cross-Origin-Opener-Policy a Cross-Origin-Resource-Policy NE (curl přes proxy; proxy tyto hlavičky jiným webům nepouští pryč). Příčina nezjištěna — zkontrolovat v Netlify → Deploys → souhrn nasazení (počet zpracovaných pravidel hlaviček). SA7 (21. 12. 2026, karta J. V. „Soubor _headers v dist“): COOP/CORP jdou z netlify/_headers → dist/_headers; na testengscalc ověřeno 21. 12. (v21.12.1).",
       "kde": "netlify/functions/controlling_export.mjs, netlify/functions/analytika.mjs, netlify.toml",
       "kolo": 83,
-      "verze": "v17.12.8"
+      "verze": "v21.12.1"
     },
     {
       "id": "927",
@@ -12032,6 +12033,57 @@
       "cekaNa": "J. V.: připomínky k návodu, případně přání vydat ho obchodníkům"
     },
     {
+      "id": "929",
+      "typ": "ukol",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "nizka",
+      "slozitost": "S",
+      "dopadCena": "ne",
+      "nazev": "UIX5 — křížek vlevo k zavření informačních lišt (odeslaná nabídka, odemknout, oprava 30 min, rozpracovaná zakázka, stáří sestavení)",
+      "proc": "Podnět J. V. 17. 12. 2026 (snímek): „přidej na levou stranu informativních lišt křížek k jejich zavírání — někdy nepotřebuji žádnou volbu a chci je prostě jen zhasnout.“",
+      "detail": "Křížek ✕ vlevo před ikonou. Zavření jen skryje lištu v tomto okně: nic se neukládá, zámek ani data zakázky se nemění. Lišta se ukáže znovu po načtení / založení jiné zakázky, po F5, u jiné varianty, po novém tisku nebo u novější zálohy. Varovné lišty (zápis do složky selhal, ukázková data, náhled uživatele, prostředí) a karta odeslání do Pipedrive křížek nemají záměrně.",
+      "kde": "src/ui/zamek_ui.js (listaKrizek, listaZavrena, zamekLista, renderListaZakazky), src/ui/build_info_ui.js, src/app_template.html (button.lista-krizek); harness overit_929_krizek_listy.mjs; snímky /mnt/project-files/k929/",
+      "hotovoKdyz": "overit_929_krizek_listy.mjs (pojistka: nad origin/test 12/9, po úpravě 21/0); zkrácené kolo zelené.",
+      "pozn": "Zkrácené kolo 17. 12. 2026 na f28d1c32: Node sady 541/0, prohlížeč 14 harnessů zelených, statické 16/16, porovnání SHODA 403/403. Sloučeno do test kartou J. V. 17. 12. jako v17.12.4.",
+      "cekaNa": "J. V.: sloučení do main (v17.12.4 je v test od 17. 12., karta J. V.)",
+      "alias": [
+        "UIX5"
+      ]
+    },
+    {
+      "id": "931",
+      "typ": "nalez",
+      "vlna": "G",
+      "stav": "ceka",
+      "dulezitost": "vysoka",
+      "slozitost": "XS",
+      "dopadCena": "ne",
+      "zavisi": [
+        "914"
+      ],
+      "nazev": "SCHV2 — po uloženém schválení slevy se další rozhodnutí v témže okně neuloží („liší se od uložené i jinak“)",
+      "proc": "Hlášení J. V. 17. 12. 2026 (snímek, ostrý web v17.12.2, 2026-OVP-CN-0376): po schválení hláška „Rozhodnutí o slevě se NEULOŽILO … liší se od uložené i jinak než rozhodnutím“. Čtením ověřeno: schválení z 10:30 v databázi JE; zastavilo se až další rozhodnutí.",
+      "detail": "Po uložení okno převezme ze serveru razítka rozhodnutí (schvalilEmail, čas, role) a protokol změn je po 2 s zapíše jako nové řádky (ZAK.protokol). Okno se pak od uložené verze liší i protokolem a schvalovaniJedinaZmena (#914) další rozhodnutí odmítne. Reprodukováno lokálně nad daty 0376 (kopie, jen čtením). Oprava: řádky protokolu připojené na konec, jen pro pole rozhodnutí slevy (Sleva OCK / Sleva PROJ) v nezamčené variantě, se nepočítají; jiné pole, zamčená varianta, přepsaný protokol dál zastaví.",
+      "kde": "v17.12.7 v testu (větev claude/project-thread-sm7pqf); src/schvalovani.js; testy src/test_914_schvaleni_cteni.js A17–A24 (na main 2 FAIL), overit_914_schvaleni.mjs krok 2b (na main FAIL), 4 mutace [#931]; kolo dávky ZELENÁ ČÁST (sady 657/0, prohlížeč 116/0, mutace server 39/39, statické 16/16), porovnání SHODA 403/403",
+      "cekaNa": "J. V.: ověřit na testu a pokyn do main (před main plné kolo s celými mutacemi v Actions)",
+      "kolo": 82,
+      "alias": [
+        "SCHV2"
+      ]
+    },
+    {
+      "id": "933",
+      "typ": "nalez",
+      "kolo": "83",
+      "vlna": "G",
+      "stav": "hotovo",
+      "verze": "v17.12.5",
+      "dulezitost": "stredni",
+      "nazev": "Vedoucí na v17.12.2 nevidí ozubené kolo Nastavení, a tedy ani Controlling povolený v #923",
+      "detail": "Hlášení J. V. 17. 12. z testu v17.12.2. Příčina: ozubené kolo Nastavení řídilo jen právo nastaveni.otevrit, které má vedoucí ve výchozím stavu vypnuté. Oprava ve vlákně #923 (větev claude/project-thread-y2yrbn), v testu v17.12.5 (5eb88bd4) kartou J. V. 17. 12."
+    },
+    {
       "id": "928",
       "alias": [
         "SA6"
@@ -12084,55 +12136,69 @@
       "kolo": 84
     },
     {
-      "id": "929",
+      "id": "935",
       "typ": "ukol",
       "vlna": "G",
       "stav": "ceka",
-      "dulezitost": "nizka",
+      "dulezitost": "stredni",
       "slozitost": "S",
       "dopadCena": "ne",
-      "nazev": "UIX5 — křížek vlevo k zavření informačních lišt (odeslaná nabídka, odemknout, oprava 30 min, rozpracovaná zakázka, stáří sestavení)",
-      "proc": "Podnět J. V. 17. 12. 2026 (snímek): „přidej na levou stranu informativních lišt křížek k jejich zavírání — někdy nepotřebuji žádnou volbu a chci je prostě jen zhasnout.“",
-      "detail": "Křížek ✕ vlevo před ikonou. Zavření jen skryje lištu v tomto okně: nic se neukládá, zámek ani data zakázky se nemění. Lišta se ukáže znovu po načtení / založení jiné zakázky, po F5, u jiné varianty, po novém tisku nebo u novější zálohy. Varovné lišty (zápis do složky selhal, ukázková data, náhled uživatele, prostředí) a karta odeslání do Pipedrive křížek nemají záměrně.",
-      "kde": "src/ui/zamek_ui.js (listaKrizek, listaZavrena, zamekLista, renderListaZakazky), src/ui/build_info_ui.js, src/app_template.html (button.lista-krizek); harness overit_929_krizek_listy.mjs; snímky /mnt/project-files/k929/",
-      "hotovoKdyz": "overit_929_krizek_listy.mjs (pojistka: nad origin/test 12/9, po úpravě 21/0); zkrácené kolo zelené.",
-      "pozn": "Zkrácené kolo 17. 12. 2026 na f28d1c32: Node sady 541/0, prohlížeč 14 harnessů zelených, statické 16/16, porovnání SHODA 403/403. Sloučeno do test kartou J. V. 17. 12. jako v17.12.4.",
-      "cekaNa": "J. V.: sloučení do main (v17.12.4 je v test od 17. 12., karta J. V.)",
       "alias": [
-        "UIX5"
-      ]
+        "HPR1"
+      ],
+      "nazev": "HPR1 — hlavička Word nabídky PROJ (popisek | hodnota, bez titulu pod názvem akce), zkratka studie SP místo ST, „objednatel“ jednotně",
+      "proc": "E-mail D. Sikory 19. 12. 2026 (CN 2026-OVP-CN-0438): šablona nabídky PROJ v4–v10 má hodnoty v běhu popisku („Datum: {{DATUM}}“, „Název akce: {{NAZEV_AKCE}}“, „Číslo nabídky:{{CISLO_NABIDKY}}“) — hodnota stojí na místě popisku a je podtržená, pod názvem akce pevný titul; zkratka ST místo SP; ve Wordu „objednavatel“. J. V. 21. 12. kartou: opravit vše (šablona v11 + ST→SP).",
+      "detail": "Nástroj nastroje/vyrob_sablony.js --proj-v11 (z v10 CZ/EN/DE/FR, výstupy /mnt/project-files/k935/). Kód: KRYCI_PROJ_CINNOSTI (SP), tisk objednávky „ST – STUDIE“ → „SP – STUDIE“, SABLONA_SYMBOLY_VYRAZENE.nabidkaProj (PROJ_TITUL_*). Online nabídka, kalkulace a slovník zůstávají „ST“: nová hesla by změnila otisk slovníku a vyvolala dialog u dotisku nabídek odeslaných dřív (test_k70n1_*), nový název výchozí sekce mění zlaté sady VS/VZ — případně samostatná položka. Test src/test_935_hpr1.js (pojistka). Větev claude/project-thread-e6nm3q.",
+      "cekaNa": "J. V.: sloučení do testu a nahrání šablon v11 schváleno 21. 12.; do main na pokyn J. V. (šablony v11 nahrát na main zvlášť)"
     },
     {
-      "id": "931",
-      "typ": "nalez",
+      "id": "936",
+      "typ": "ukol",
+      "vlna": "F",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "?",
+      "dopadCena": "ano",
+      "nazev": "Cenová nabídka a smlouva o dílo pro zakázku, kde je ENGINEERS generálním dodavatelem",
+      "proc": "J. V. 21. 12. 2026: nechce na to zapomenout; dnešní nabídka a SoD počítají jen s rolí dodavatele OCK/PROJ, ne s rolí generálního dodavatele.",
+      "detail": "Zadání zatím není. Až se otevře: ujasnit s J. V. rozsah (které profese a subdodávky, jak se skládá cena, přirážka GD), podobu nabídky (nová šablona nebo varianta stávající) a smlouvy (SoD GD, odpovědnost, záruky, harmonogram); pak návrh → odsouhlasení J. V. → dávka.",
+      "cekaNa": "J. V.: odloženo (vlna F) do zadání rozsahu, J. V. 21. 12. 2026"
+    },
+    {
+      "id": "937",
+      "typ": "ukol",
+      "alias": [
+        "REP1"
+      ],
+      "vlna": "E",
+      "stav": "ceka",
+      "dulezitost": "stredni",
+      "slozitost": "M",
+      "dopadCena": "ne",
+      "nazev": "Noční odeslání exportu Controlling do Reporting CZ (API import + ETL)",
+      "proc": "Controlling má v Reporting CZ porovnávat předkalkulaci s účetnictvím Helios (PRE × POST). J. V. 21. 12. 2026 kartou zvolil napojit kalkulátor (ne Pipedrive): náklady po skupinách a účtech má jen kalkulátor.",
+      "detail": "Návrh podklady/NAVRH_REPORTING_CZ_2026-12-21.md: plánovaná funkce reporting_nocni.mjs (po částech), plný přepis zamčených řídících variant, CSV ctrlExportCsv → POST /api/import → GET /api/etl/run, pevná adresa, token v Netlify, vypínač jen admin (výchozí vypnuto), protokol. Kroky R0 ruční pokus → R1 kód + simulátor → R2 test + plné kolo → R3 main.",
+      "cekaNa": "externí: správce reportingu přes A. Mácovou — odpovědi na otázky R-Q1–R-Q10 a ruční pokus R0 (e-mail odeslal J. V. 21. 12. 2026); mez B291 schválena J. V. 21. 12. 2026"
+    },
+    {
+      "id": "938",
+      "typ": "ukol",
       "vlna": "G",
       "stav": "ceka",
-      "dulezitost": "vysoka",
-      "slozitost": "XS",
+      "dulezitost": "stredni",
+      "slozitost": "S",
       "dopadCena": "ne",
       "zavisi": [
-        "914"
+        {
+          "id": "937",
+          "typ": "mekka",
+          "proc": "souvisí s napojením reportingu (REP1)"
+        }
       ],
-      "nazev": "SCHV2 — po uloženém schválení slevy se další rozhodnutí v témže okně neuloží („liší se od uložené i jinak“)",
-      "proc": "Hlášení J. V. 17. 12. 2026 (snímek, ostrý web v17.12.2, 2026-OVP-CN-0376): po schválení hláška „Rozhodnutí o slevě se NEULOŽILO … liší se od uložené i jinak než rozhodnutím“. Čtením ověřeno: schválení z 10:30 v databázi JE; zastavilo se až další rozhodnutí.",
-      "detail": "Po uložení okno převezme ze serveru razítka rozhodnutí (schvalilEmail, čas, role) a protokol změn je po 2 s zapíše jako nové řádky (ZAK.protokol). Okno se pak od uložené verze liší i protokolem a schvalovaniJedinaZmena (#914) další rozhodnutí odmítne. Reprodukováno lokálně nad daty 0376 (kopie, jen čtením). Oprava: řádky protokolu připojené na konec, jen pro pole rozhodnutí slevy (Sleva OCK / Sleva PROJ) v nezamčené variantě, se nepočítají; jiné pole, zamčená varianta, přepsaný protokol dál zastaví.",
-      "kde": "v17.12.7 v testu (větev claude/project-thread-sm7pqf); src/schvalovani.js; testy src/test_914_schvaleni_cteni.js A17–A24 (na main 2 FAIL), overit_914_schvaleni.mjs krok 2b (na main FAIL), 4 mutace [#931]; kolo dávky ZELENÁ ČÁST (sady 657/0, prohlížeč 116/0, mutace server 39/39, statické 16/16), porovnání SHODA 403/403",
-      "cekaNa": "J. V.: ověřit na testu a pokyn do main (před main plné kolo s celými mutacemi v Actions)",
-      "kolo": 82,
-      "alias": [
-        "SCHV2"
-      ]
-    },
-    {
-      "id": "933",
-      "typ": "nalez",
-      "kolo": "83",
-      "vlna": "G",
-      "stav": "hotovo",
-      "verze": "v17.12.5",
-      "dulezitost": "stredni",
-      "nazev": "Vedoucí na v17.12.2 nevidí ozubené kolo Nastavení, a tedy ani Controlling povolený v #923",
-      "detail": "Hlášení J. V. 17. 12. z testu v17.12.2. Příčina: ozubené kolo Nastavení řídilo jen právo nastaveni.otevrit, které má vedoucí ve výchozím stavu vypnuté. Oprava ve vlákně #923 (větev claude/project-thread-y2yrbn), v testu v17.12.5 (5eb88bd4) kartou J. V. 17. 12."
+      "nazev": "Zprovoznit přístup do Controllingu pro controllerku",
+      "proc": "J. V. 21. 12. 2026: controllerka potřebuje vlastní přístup do Controllingu (souvisí s #937 REP1).",
+      "detail": "Ujasnit s J. V.: na kterém webu (main/test), jaká role (Controlling je dnes pro administrátora a od #923 i pro vedoucího; případně nová role jen pro Controlling bez práva měnit zakázky), účet a první přihlášení; ověřit, co controllerka uvidí (TEST kalkulace ne, #925). Rozhodnuto J. V. 21. 12. 2026: role Vedoucí. Pozor: filtr kalkulací TEST v exportu Controllingu pro vedoucího (#925) je zatím jen v testu (v17.12.8), na main přijde s příštím sloučením.",
+      "cekaNa": "dávka: dostat #925 a protokol exportů (SA7) na main v dnešním balíku (kolo 84, pak karta J. V. do main); účet s rolí Vedoucí už existuje (J. V. 21. 12. 2026)"
     }
   ],
   "meta": {

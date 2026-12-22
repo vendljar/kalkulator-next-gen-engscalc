@@ -3179,6 +3179,8 @@ i autor“ — **schváleno J. V. 7. 12. 2026: autor ZAKÁZKY** (pole `zak.autor
 
 ## SA6 — opravy nálezů auditů 16. a 17. 12. 2026 a čísla B auditu 20. 11. (#928, dávka SA6, 17. 12. 2026)
 
+**Meze oddílu SA6 schválil J. V. kartou 21. 12. 2026.**
+
 Zprávy: `podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md` (#909–#911) a
 `podklady/kola/STAV_TEST_SA5_2026-12-17.md` (#925, #926). Nová čísla jen `#` (CLAUDE.md).
 
@@ -3196,9 +3198,12 @@ Zprávy: `podklady/revize/REVIZE_905_SA3_BEZPECNOSTNI_AUDIT_2026-12-16.md` (#909
   souběh zůstává (jako B158) — nejhůř se ztratí sekundy jednoho přičtení.
 - **#925 doplněk (revize FABLE 4 N1):** kalkulace TEST podle jména a čísla vyřadí už výběr kandidátů, takže kurzor
   dávky (`dalsi`) ani počet `kandidatu` je vedoucímu neprozradí. Protokol exportů (`?protokol=1`) ukazuje vedoucímu
-  i záznamy administrátora (kdo, počty zakázek a řádků) — jen počty; platí od #923 (rozhodne J. V., viz #930).
+  i záznamy administrátora (kdo, počty zakázek a řádků) — jen počty; platí od #923. **Změněno v SA7 (J. V. kartou
+  21. 12. 2026):** záznam nese roli autora; vedoucí vidí jen záznamy vedoucích, administrátor vše; záznam bez role
+  (před #923) vidí jen administrátor.
 - **#926 bod 3 / B277** — `Cross-Origin-Opener-Policy: same-origin` a `Cross-Origin-Resource-Policy: same-origin`
-  (`netlify.toml`). Náhled tisku (`window.open('')`) je téže stránky, `window.opener` mu zůstává. Zbytek B277
+  (od SA7 21. 12. 2026 v `netlify/_headers` → `dist/_headers`; z `netlify.toml` je Netlify nedoručil, v toml být
+  nesmí — dvojí hodnota by se spojila čárkou). Platí pro statické soubory, ne pro odpovědi `/api/*`. Náhled tisku (`window.open('')`) je téže stránky, `window.opener` mu zůstává. Zbytek B277
   (`upgrade-insecure-requests`, HSTS `preload`) **přijato**: web jde jen po https a HSTS ho drží.
 - **#910 / B278** — Node 22.24.0 v `netlify.toml` i Actions (J. V. kartou 17. 12. 2026). `@netlify/blobs` 8.2.0
   zůstává (přechod na 11.x a podmíněný zápis pro plnou opravu B233 je samostatná úloha).
@@ -3291,3 +3296,15 @@ Audit 20. 11. (`podklady/2026-11-20_BEZPECNOSTNI_AUDIT_v19.11.11.md`) přidělil
   „odložené B100–B110“ (`podklady/PROMPT_oprava_sesti_nalezu_v29.9.1.md`), bez dopadu; uzavírají se jako
   nedohledatelné.
 
+## REP1 — noční odeslání exportu Controlling do Reporting CZ (#937, návrh 21. 12. 2026) — mez schválena J. V. 21. 12. 2026, kód zatím není
+
+- **B291 — kalkulátor sám, bez člověka, posílá nákupní ceny a marže do Reporting CZ (pracovní číslo, přidělí koordinace).**
+  Schváleno kartou J. V. 21. 12. 2026 ve vlákně #937, varianta „Ano, zamčené řídící varianty“.
+  **Co:** list Řádky exportu Controlling (#447) jen pro **zamčené řídící varianty** (všechny stavy Pipedrive; stav dealu
+  a ID dealu jsou sloupce, vyhrané si filtruje reporting), bez e-mailů a jmen uživatelů kalkulátoru.
+  **Kam:** jen adresa instance reportingu potvrzená správcem (otázka R-Q10), pevně v kódu, HTTPS s ověřeným certifikátem;
+  žádná adresa z nastavení ani z požadavku.
+  **Jak:** plánovaná funkce, plný přepis zvoleného období; token a název vlákna jen v proměnných Netlify, v logu nikdy.
+  **Kdo zapíná:** jen administrátor vypínačem v Nastavení → Controlling, výchozí VYPNUTO; každý běh v protokolu
+  `controlling_exporty`. Reporting do kalkulátoru nic nepíše ani nečte. Testovací web posílá jen do testovacího
+  souboru / vlákna reportingu, nebo je vypnutý. Návrh `podklady/NAVRH_REPORTING_CZ_2026-12-21.md`.

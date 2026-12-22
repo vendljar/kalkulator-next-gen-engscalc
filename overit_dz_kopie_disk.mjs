@@ -255,7 +255,7 @@ const tlacitko = (s) => /id="online-lista-kopie-disk"/.test(s.lista) && /Zkopír
   test('DZ B: kopie se nepořídila', !s.soubory.some(j => kopieJmeno('main').test(j)), s.soubory);
   test('DZ B: NE tiše — hláška říká, že prohlížeč nepovolil zápis',
     s.typ === 'varovani' && /Denní kopie zálohy na Disk čeká/.test(s.hlaska) && /prohlížeč (nepovolil zápis|zápis do složky .* zakázal)/.test(s.hlaska), s.hlaska);
-  test('DZ B: tlačítko „Zkopírovat zálohu na Disk teď" v liště i v Nastavení → Databáze', tlacitko(s), [s.lista.slice(0, 300)]);
+  test('DZ B: tlačítko „Zkopírovat zálohu na Disk teď" v liště i v Nastavení → Databáze a zálohy', tlacitko(s), [s.lista.slice(0, 300)]);
   /* tlačítko: zapomenutá složka → výběr → kopie */
   await s.page.evaluate(() => { window.__dlgHeslo = 'Zkusebni.Heslo.123'; });
   const v = await s.page.evaluate(() => onlineKopieDiskTed());
@@ -339,7 +339,7 @@ const cekejNaKopii = (page) => page.waitForFunction(() => !ONLINE_STAV.pracuje, 
   test('DZ2 I: automatika — NE tiše: důvod „složka nenalezena — vyberte ji znovu"',
     s.typ === 'varovani' && /Denní kopie zálohy na Disk čeká: složka „_Zaloha Netlify DB" nenalezena/.test(s.hlaska)
     && /vyberte ji znovu/.test(s.hlaska) && !ANGLICKY.test(s.hlaska), s.hlaska);
-  test('DZ2 I: automatika — důvod „nenalezena" a tlačítko v liště i v Nastavení → Databáze',
+  test('DZ2 I: automatika — důvod „nenalezena" a tlačítko v liště i v Nastavení → Databáze a zálohy',
     !!s.ceka && s.ceka.duvod === 'nenalezena' && tlacitko(s), s.ceka);
   test('DZ2 I: automatika — zastaralá složka zapomenuta (paměť i IndexedDB), heslo se nestahovalo',
     st.zapamatovana === null && await s.page.evaluate(() => kopieDiskIdb()) === null
