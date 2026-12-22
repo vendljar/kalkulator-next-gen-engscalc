@@ -10,6 +10,8 @@ Založeno v dávce S7 (18. 11. 2026) z `CLAUDE.md` a z `PREDAVKA.md` (dnes archi
 
 | datum | rozhodnutí | čeho se týká |
 |---|---|---|
+| 21. 12. 2026 | B257 (audit 20. 11.): schválení slevy propadne zpět na „čeká na schválení“, jen když sleva v Kč od schválení vzroste nad schválenou částku (karta ve vlákně #930, varianta „Propadne, jen když vzroste sleva v Kč“). Pokles nebo stejná částka schválení nechá; schválení uložená před opravou drží. | #930, `src/schvalovani.js`, BEZPECNOST_MEZE oddíl #930 |
+| 21. 12. 2026 | B261 (audit 20. 11.): profil a podpis jiného účtu s rolí Administrátor jen s heslem přihlášeného správce (karta ve vlákně #930, varianta „Ano, chtít heslo správce“). | #930, `netlify/functions/uzivatele.mjs`, rozšíření SEC-I7 |
 | 21. 12. 2026 | Bezpečnostní mez REP1 schválena (karta ve vlákně #937, „Ano, zamčené řídící varianty“): kalkulátor smí každou noc sám posílat do Reporting CZ export Controlling zamčených řídících variant (nákupní ceny a marže), podmínky B291. | #937, `BEZPECNOST_MEZE.md` REP1 |
 | 21. 12. 2026 | Reporting CZ napojit z kalkulátoru, ne z Pipedrive (karta ve vlákně #937 REP1, varianta „Kalkulátor, noční odeslání exportu“): stávající export Controlling se v noci pošle přes `/api/import` + `/api/etl/run`. Důvod: náklady po skupinách a účtech Helios má jen kalkulátor; stav dealu a ID dealu export už nese. Bezpečnostní mez (data mimo kalkulátor) čeká na zvláštní kartu. | #937, `podklady/NAVRH_REPORTING_CZ_2026-12-21.md` |
 | 21. 12. 2026 | Schválil meze dávky SA6 v BEZPECNOST_MEZE (oddíl SA6: strop těla pd_vazba 16 kB a pd_neprenes 8 kB, mez souběhu N2, doplněk #925 a B279); karta ve vlákně #928, varianta „Schválit“. | #928, `BEZPECNOST_MEZE.md` oddíl SA6 |

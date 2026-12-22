@@ -3242,11 +3242,11 @@ Audit 20. 11. (`podklady/2026-11-20_BEZPECNOSTNI_AUDIT_v19.11.11.md`) přidělil
 
 | číslo | v auditu 20. 11. | v těchto mezích | stav nálezu auditu (17. 12. 2026) |
 |---|---|---|---|
-| B257 | schválení slevy na id varianty, ne obsah | připomínky z aplikace (PR) | **trvá** — #930 (rozhodne J. V.) |
+| B257 | schválení slevy na id varianty, ne obsah | připomínky z aplikace (PR) | opraveno #930 (J. V. 21. 12.: propadne při růstu slevy v Kč) |
 | B258 | rejstřík žádostí čte nejvýš 500 zakázek | potvrzení vazby webhooku (#723) | trvá, informativní — #930 |
 | B259 | text výjimky jádra anonymovi | číslo PROJ po zámku (#724) | opraveno #928 |
 | B260 | `emailPlatny` pustí řídicí znaky | — | opraveno #928 |
-| B261 | profil jiného správce bez `hesloSpravce` | — | **trvá** — #930 (rozhodne J. V.) |
+| B261 | profil jiného správce bez `hesloSpravce` | — | opraveno #930 (J. V. 21. 12.: heslo správce) |
 | B262 | `server/server.js` bez přihlášení | — | zúženo #928 (označeno; smazání J. V.) |
 | B263 | oddělení cookie test × ostrý shodou okolností | — | trvá, informativní — #930 |
 | B264 | pohled zákazníka B nese snímek adresáta A | — | přijato jako mez (do dokumentu se netiskne) |
@@ -3263,10 +3263,38 @@ Audit 20. 11. (`podklady/2026-11-20_BEZPECNOSTNI_AUDIT_v19.11.11.md`) přidělil
 | B277 | COOP/CORP, `upgrade-insecure-requests`, HSTS preload | okno čtení → zápis dealu (PV) | COOP/CORP #928, zbytek přijat |
 | B278 | Node 22.23.2, blobs 8.2.0 | mez data nabídky (`zamek.kdy`) | Node #928 (#910); blobs zvlášť |
 | B279 | CSP po XSS (navigace ven) | obsah Wordu u dealu (PO) | přijato jako mez (doplněk SEC-I9) |
-| B280 | staré B34–B132 bez popisu | idempotence přiložení (PO) | **trvá** — #930 (J. V. dohledá, nebo uzavřít) |
+| B280 | staré B34–B132 bez popisu | idempotence přiložení (PO) | uzavřeno #930 (původní audity dohledány na Disku, viz níže) |
 | B281 | B108 nezapsaný mezi mezemi | okno čtení → zápis (jako B277) | opraveno #928 (B108 výše) |
 | B282 | staré PoC hlásí falešné FAIL | — | zčásti #928 (B246); zbytek #930 |
 | B283 | mutace vzorů B131 / B17 pro nové funkce | — | trvá, nástroje kola — #930 |
+
+### #930 — B257, B261 opraveny, B280 uzavřeno (21. 12. 2026)
+
+- **Audit B257 (#930) — schválení slevy kryje slevu jen do schválené částky v Kč (J. V. 21. 12. 2026).** Při schválení
+  server orazí `schvalenoKc` = sleva v Kč té části z vlastního výpočtu (nikdy z těla požadavku; při uložení
+  beze změny rozhodnutí se obnoví z uložené verze). Vzroste-li později sleva v Kč nad tuto částku o víc než
+  1 Kč (`SCHV_KC_TOLERANCE`, zaokrouhlení), schválení nekryje (`schvalovaniSchvaleniKryje`): prohlížeč
+  i server vrátí žádost na „čeká na schválení“, do ceny nejde, tisk s novým zámkem dostane 409 (D1)
+  a kontrola dokumentu má zábranu. Totéž platí, když server místo stavu z prohlížeče vrací uložené schválení
+  (B101, cizí žádost — revize poradce N1). Pokles a stejná částka schválení nechají. **Mez:** schválení uložená před
+  opravou razítko nemají a drží jako dřív (až do nového rozhodnutí); zamčená varianta se nepřepočítává.
+  Zvýšení ceníku, které zvedne základ, schválení také zruší (sleva v Kč vzroste). Testy
+  `netlify/test_930_b257_b261.mjs`, `src/test_schvalovani.js`; PoC `poc_AZ_6_schvaleni_obsah` ODOLNÉ.
+- **Audit B261 (#930) — profil a podpis jiného správce jen s heslem správce (J. V. 21. 12. 2026).** Rozšíření SEC-I7:
+  akce `profil` a `podpis` na jiný účet s rolí Administrátor chtějí `hesloSpravce` (401 s kódem
+  `hesloSpravce`); okno Účty se na heslo zeptá. Vlastní profil a účty jiných rolí heslo nechtějí.
+- **Audit B280 (#930) — uzavřeno s citací.** Původní audity jsou na Disku J. V. (`*_kalkulator_BEZPECNOSTNI_AUDIT_*.md`):
+  9. 9. 2026 v8.9.1 (B26–B44), 30. 9. v29.9.7 (B113–B117), 2. 10. v1.10.2 (B118–B125), 6. 10. v2.10.1
+  (B126–B132). Stav čtením kódu 21. 12. 2026: **B34** (`/api/odhlaseni` bez kontroly původu) opraveno
+  (`cizihoPuvodu`); **B36** (CI bez `permissions`, akce na značce) opraveno (`permissions`, SHA pin);
+  **B37** (a) `no-store` u funkcí opraveno (SEC-I1), (b) navigační odvod = B279 audit, přijato;
+  **B38** (zip bomb šablony) opraveno stropem rozbalení (`docxgen.js`, `SABLONA_XML_CAST_MAX`);
+  **B40** (heslo ve `value` formuláře) informativní, přijato (po přihlášení se maže);
+  **B41** (`cizihoPuvodu` bez `Host` fail-open) informativní, přijato (Netlify `Host` posílá vždy);
+  **B132** (testy B118 jen s jednou variantou) informativní, kód správně; **B109** (popis B72
+  v CHANGELOG) a **B110** pocházejí z auditu 29. 9. (B100–B112), který na Disku není — vedené jen jako
+  „odložené B100–B110“ (`podklady/PROMPT_oprava_sesti_nalezu_v29.9.1.md`), bez dopadu; uzavírají se jako
+  nedohledatelné.
 
 ## REP1 — noční odeslání exportu Controlling do Reporting CZ (#937, návrh 21. 12. 2026) — mez schválena J. V. 21. 12. 2026, kód zatím není
 

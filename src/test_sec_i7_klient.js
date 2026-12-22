@@ -15,7 +15,7 @@ let ok = 0, fail = 0;
 const test = (n, c, info) => { if (c) { ok++; console.log('OK   ' + n); } else { fail++; console.log('FAIL ' + n, info === undefined ? '' : JSON.stringify(info)); } };
 const online = fs.readFileSync(__dirname + '/ui/online_ui.js', 'utf8');
 const vyrez = (jm) => { const i = online.search(new RegExp('(async )?function ' + jm + '\\(')); if (i < 0) return ''; const j = online.indexOf('\n}\n', i); return online.slice(i, j + 2); };
-const kod = ['onlineHesloSpravce', 'onlineUzHesloJinySpravce', 'onlineUzRoleZmen', 'onlineUzArchiv', 'onlineUzSmaz', 'onlineUzAktivni'].map(vyrez).join('\n');
+const kod = ['onlineHesloSpravce', 'onlineUzHesloJinySpravce', 'onlineUzRoleZmen', 'onlineUzArchiv', 'onlineUzSmaz', 'onlineUzAktivni', 'onlineUzKontaktUloz'].map(vyrez).join('\n');
 
 function prostredi(hesloOdpoved) {
   const ctx = {
@@ -23,7 +23,8 @@ function prostredi(hesloOdpoved) {
       { email: 'spravce2@priklad.cz', role: 'Administrátor', aktivni: true },
       { email: 'obchodnik@priklad.cz', role: 'Obchodník', aktivni: true },
       { email: 'ja@priklad.cz', role: 'Administrátor', aktivni: true }] },
-    Promise, Object, setTimeout,
+    Promise, Object, setTimeout, String,
+    document: { getElementById: () => ({ value: '+420 000 000 009' }) },
     dotazy: [], tela: [],
     dotazHeslo: (t) => { ctx.dotazy.push(t); return Promise.resolve(hesloOdpoved); },
     potvrd: () => Promise.resolve(true),
@@ -44,6 +45,8 @@ const tik = () => new Promise(r => setImmediate(r));
     ['smazání', c => c.onlineUzSmaz('spravce2@priklad.cz')],
     ['archivace', c => c.onlineUzArchiv('spravce2@priklad.cz', true)],
     ['snížení role', c => c.onlineUzRoleZmen('spravce2@priklad.cz', 'Obchodník')],
+    /* #930 B261 (J. V. 21. 12. 2026): údaje jiného správce jen s heslem. */
+    ['úprava údajů', c => c.onlineUzKontaktUloz('spravce2@priklad.cz')],
   ];
   for (const [jm, f] of PRIPADY) {
     const c = prostredi('Moje.Heslo.1');
@@ -59,6 +62,8 @@ const tik = () => new Promise(r => setImmediate(r));
     ['smazání obchodníka', c => c.onlineUzSmaz('obchodnik@priklad.cz')],
     ['zapnutí správce', c => c.onlineUzAktivni('spravce2@priklad.cz', true)],
     ['snížení role obchodníka', c => c.onlineUzRoleZmen('obchodnik@priklad.cz', 'Vedoucí')],
+    ['úprava údajů obchodníka', c => c.onlineUzKontaktUloz('obchodnik@priklad.cz')],
+    ['úprava vlastních údajů', c => c.onlineUzKontaktUloz('ja@priklad.cz')],
   ];
   for (const [jm, f] of BEZ) {
     const c = prostredi('Moje.Heslo.1');

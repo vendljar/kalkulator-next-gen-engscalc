@@ -21,7 +21,8 @@
  * převzal účet kolegy resetem. Ověřuje lib/sdilene.mjs potvrdHesloSpravce
  * (stejná brzda jako 'mojeheslo'). Od #517 (SEC-I7, J. V. 26. 10. 2026) i u
  * 'smaz', 'aktivni' (vypnutí), 'archiv' (archivace) a 'role' (snížení),
- * míří-li na jiný účet s rolí Administrátor.
+ * míří-li na jiný účet s rolí Administrátor. Od #930 (B261, J. V. 21. 12. 2026)
+ * i u 'profil' a 'podpis' jiného účtu s rolí Administrátor.
  *
  * Proč 'mojeheslo' vyžaduje staré heslo: relace je cookie. Kdyby stačila
  * cookie sama, kdokoli u odemčeného počítače by tiše změnil heslo a účet
@@ -172,6 +173,16 @@ export default async (req) => {
       const u2 = await uloziste('uzivatele');
       const ucet = await u2.cti(cil);
       if (!ucet) return json({ ok: false, chyba: 'Účet neexistuje.' }, 404);
+      /* B261 (audit 20. 11. 2026, J. V. 21. 12. 2026, #930): profil a podpis
+       * JINÉHO účtu s rolí Administrátor jen s vlastním heslem přihlášeného
+       * správce — jako smazání, vypnutí a snížení role (SEC-I7). Jinak by
+       * ukradená cookie správce stačila k podstrčení telefonu nebo skenu
+       * podpisu do nabídek a smluv kolegy-správce. Vlastní profil a cizí
+       * účty ostatních rolí heslo nechtějí. */
+      if (cil !== relace.email && ucet.role === 'Administrátor') {
+        const stop = await potvrdHesloSpravce(req, relace, t.hesloSpravce);
+        if (stop) return stop;
+      }
 
       if (t.akce === 'profil') {
         /* Jmenovitě vypsaná políčka, žádné kopírování celého těla. Kdyby se
