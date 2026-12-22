@@ -9,8 +9,8 @@ Svěřená rozhodnutí: `podklady/SVERENA_ROZHODNUTI.md`. Pravidla: `CLAUDE.md`.
 | větev | commit | verze | poznámka |
 |---|---|---|---|
 | `main` | 610562d4 | v21.12.4 | ostrý web; 22. 12. fast-forward z v17.12.2 na test na pokyn J. V. (karta), engscalc hlásí 21.12.4; přidává #932, #929, #933, #931, #928 SA6, SA7, #923 krok 3, #935, #915; kolo před main `podklady/kola/STAV_KOLO84.md` (Actions #252 zelené, ceny beze změny, texty jen #935); NOVINKY.md 17.12.2 → 21.12.4; release v21.12.4 odkazem J. V.; čeká nahrání šablon Nabídka PROJ v11 CZ/EN/DE/FR (k935/); ceník test v13 (#625) na main nepřenesen; PIPEDRIVE_ZAPIS vypnutý |
-| `test` | (merge) | v21.12.4 | v21.12.1 SA7 + v21.12.2 #923 UIX4 krok 3 + v21.12.3 #935 HPR1 + v21.12.4 #915 doplněk (Otevřít v Přehledu, karta J. V. 21. 12.); dříve: main + v17.12.3 #932 SOD7 (kontrola šablony nevaruje u záměrně vyřazených symbolů PROJ) + v17.12.4 #929 UIX5 (křížek k zavření informačních lišt) + v17.12.5 #933 (vedoucí vidí ozubené kolo Nastavení a Controlling); karty J. V. 17. 12. | + v17.12.7 #931 SCHV2 (další rozhodnutí o slevě v témže okně se uloží; karta J. V. 17. 12.; v17.12.6 drží #928 SA6)
-| `claude/integrace-16-10` | (HEAD) | v21.12.4 | = test + podklady (21. 12. #915 doplněk dorovnal i SA7 v21.12.1 z testu); = test + podklady (dorovnáno 17. 12. merge test → integrace po #933); `main` je předkem |
+| `test` | (merge) | v22.12.1 | = main v21.12.4 + v22.12.1 #930 (B257 schválení slevy do částky v Kč, B261 heslo u profilu jiného správce; karta J. V. 22. 12. „po nasazení main“) |
+| `claude/integrace-16-10` | (HEAD) | v22.12.1 | = test + podklady (22. 12. dorovnáno merge test → integrace po #930; 21. 12. #915 doplněk dorovnal i SA7 v21.12.1 z testu); = test + podklady (dorovnáno 17. 12. merge test → integrace po #933); `main` je předkem |
 
 Poradci: PORADCE FABLE 3 (session_018mwHQGuZ8wB8CRwadbAJfq), PORADCE FABLE 4 (session_018mwHQJfxsgWtuJxTuHQijC) — nearchivovat.
 Testovací sezení TESTOVÁNÍ 4/5 nearchivovat. Kokpit: testovací a poradenská sezení se nezobrazují.

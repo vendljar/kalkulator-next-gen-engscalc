@@ -8,6 +8,21 @@ tenhle soupis slouží k rychlé orientaci, ne jako náhrada za ně.
 
 ---
 
+## v22.12.1 — #930 — B257 schválení slevy jen do schválené částky v Kč, B261 heslo u profilu jiného správce, B280 uzavřeno, větev claude/project-thread-h7xhm7
+
+Zbylé nálezy auditu 20. 11. 2026; karty J. V. 21. 12. (B257, B261) a 22. 12. (sloučit do testu po nasazení main).
+Cena nabídek ani text dokumentů se nemění (porovnání proti testu SHODA 403/403); mění se, kdy schválená sleva platí.
+Revize poradce: OPRAVIT → doplněno, kontrolní revize SLOUČIT (`podklady/revize/REVIZE_930_B257_B261_2026-12-21.md`).
+- **B257 opraveno:** schválení slevy kryje slevu jen do částky v Kč, kterou nadřízený schválil (`schvalenoKc` razí
+  server). Když obchodník po schválení zvětší šachtu a sleva v Kč vzroste (tolerance 1 Kč), žádost se vrátí na „čeká
+  na schválení“, do ceny nejde a tisk s novým zámkem dostane 409; kontrola dokumentu má zábranu. Pokles nebo stejná
+  částka schválení nechá. Totéž udělá i zdražení ceníku u neodeslané varianty. Schválení uložená před opravou drží.
+- **B261 opraveno:** úprava údajů a podpisu jiného administrátora chce heslo přihlášeného správce (rozšíření SEC-I7).
+- **B280 uzavřeno:** staré nálezy B34–B41, B132 dohledány v auditech na Disku, B109/B110 nedohledatelné
+  (BEZPECNOST_MEZE oddíl #930).
+- Testy: `netlify/test_930_b257_b261.mjs` 28 (před opravou 9 FAIL), `src/test_schvalovani.js` +26,
+  `src/test_kontroly.js` +4, `src/test_sec_i7_klient.js` +5; 15 nových mutací (serveru 13, jádra 2).
+
 ## v21.12.4 — #915 ZL3 doplněk — tlačítko Otevřít v Přehledu cenových nabídek přepne na kalkulaci zakázky, větev claude/project-thread-patwdx
 
 Hlášení J. V. 21. 12. (snímek Přehledu): z kalkulací OCK a PROJ přepnutí funguje, z Přehledu cenových nabídek ne.

@@ -8,13 +8,15 @@ Bez cen a osobních údajů. Spouští koordinace po každém sloučení.
 | prostředí | verze |
 |---|---|
 | ostrý web (`main`) | **v21.12.4** (`610562d4`, 21. 12. 2026) |
-| testovací web (`test`) | **v21.12.4** (`610562d4`, 21. 12. 2026) |
+| testovací web (`test`) | **v22.12.1** (`c98e4c31`, 22. 12. 2026) |
 
-Test je proti main napřed o 0 commitů.
+Test je proti main napřed o 10 commitů.
 
 ## V testu, ještě ne v main
 
-Nic — test a main nesou stejné položky evidence.
+| # | typ | co | verze |
+|---|---|---|---|
+| #930 | nález | Trvající nálezy auditu 20. 11. bez opravy: B257 schválení slevy na id varianty, B261 profil jiného správce bez hesla, B280 staré B bez popi… | v22.12.1 |
 
 ## Otevřené vady s dopadem na cenu
 
@@ -37,4 +39,4 @@ K tomu 17 odložených položek (vlna F) — `python3 roadmapa/roadmapa.py --ziv
 
 ## Nehotové položky evidence
 
-Celkem 31: J. V. 25, kolega 1, koordinace 2, dávka 2, externí 1. Výpis: `python3 roadmapa/roadmapa.py --zive`.
+Celkem 31: J. V. 25, kolega 1, koordinace 3, dávka 1, externí 1. Výpis: `python3 roadmapa/roadmapa.py --zive`.

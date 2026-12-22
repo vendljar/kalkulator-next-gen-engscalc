@@ -3202,12 +3202,15 @@ function onlineUzKontaktPanel(email) {
   ONLINE_STAV.kontaktPro = (ONLINE_STAV.kontaktPro === email) ? '' : email;
   onlineUzivateleObnov();
 }
-function onlineUzKontaktUloz(email) {
+async function onlineUzKontaktUloz(email) {
   const hod = id => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
   const profil = { titul: hod('onlineUzKTitul'), jmeno: hod('onlineUzKJmeno'), funkce: hod('onlineUzKFunkce'),
                    telefon: hod('onlineUzKTelefon') };
+  /* B261 (#930, J. V. 21. 12. 2026): údaje JINÉHO správce jen s vlastním heslem. */
+  const heslo = await onlineUzHesloJinySpravce(email, 'úprava údajů');
+  if (heslo === null) return false;
   ONLINE_STAV.kontaktPro = '';
-  return onlineUzAkce(Object.assign({ akce: 'profil', email }, profil),
+  return onlineUzAkce(Object.assign({ akce: 'profil', email }, profil, heslo),
     'Údaje účtu ' + email + ' jsou uložené. Do dalších nabídek půjdou nové údaje.',
     { poUspechu: (o) => {
       /* Vlastní účet: blok „Vypracoval" musí platit hned, ne až po obnovení stránky. */

@@ -712,5 +712,100 @@ console.log('\n--- SM8 #864: mez marže ---');
     && schvalovaniPodMezi(zakMarze(AUTO(DO_STROPU)).varianty[0], JEKLY, 'ock', NAST) === false);
 }
 
+/* ---------- B257 (#930, J. V. 21. 12. 2026): schválení kryje slevu jen do schválené částky v Kč ---------- */
+{
+  const S = require('./schvalovani.js');
+  const sl = { procenta: 10, stav: SCHV_SCHVALENO, schvalenoProc: 10, schvalil: 'Ved', schvalilRole: 'Vedoucí', schvalenoKc: 1000 };
+  test('B257: stejná částka schválení kryje', S.schvalovaniSchvaleniKryje(sl, false, false, 1000) === true);
+  test('B257: menší částka schválení kryje', S.schvalovaniSchvaleniKryje(sl, false, false, 400) === true);
+  test('B257: zaokrouhlení do tolerance kryje', S.schvalovaniSchvaleniKryje(sl, false, false, 1000 + S.SCHV_KC_TOLERANCE) === true);
+  test('B257: vyšší částka schválení nekryje', S.schvalovaniSchvaleniKryje(sl, false, false, 1001.5) === false);
+  test('B257: bez dnešní částky se neposuzuje', S.schvalovaniSchvaleniKryje(sl, false, false, undefined) === true);
+  const stare = { ...sl }; delete stare.schvalenoKc;
+  test('B257: schválení bez razítka (před #930) drží', S.schvalovaniSchvaleniKryje(stare, false, false, 1e9) === true);
+  test('B257: razítko zaokrouhlí na haléře, nesmysl zahodí',
+    S.schvalovaniKcRazitko(1234.5678) === 1234.57 && S.schvalovaniKcRazitko(NaN) === undefined
+    && S.schvalovaniKcRazitko(-1) === undefined && S.schvalovaniKcRazitko('5') === undefined);
+  const p1 = { ...sl };
+  S.schvalovaniPrepocti(p1, { stav: SCHV_AUTO, slevaKc: 3000, podMarzi: false, ztrata: false }, 'Obchodník');
+  test('B257 prohlížeč: sleva v Kč vzrostla → čeká, razítka pryč', p1.stav === SCHV_CEKA && !p1.schvalil
+    && p1.schvalenoKc === undefined, JSON.stringify(p1));
+  const p2 = { ...sl };
+  S.schvalovaniPrepocti(p2, { stav: SCHV_AUTO, slevaKc: 900, podMarzi: false, ztrata: false }, 'Obchodník');
+  test('B257 prohlížeč: sleva v Kč klesla → schválení drží', p2.stav === SCHV_SCHVALENO && p2.schvalenoKc === 1000, JSON.stringify(p2));
+  /* Server: podMez vrací i slevaKc; nové schválení razí, beze změny obnoví uložené, růst → čeká. */
+  const zak = (sleva) => ({ varianty: [{ id: 'a', data: { sleva } }] });
+  const VEDR = { email: 'ved@priklad.cz', jmeno: 'Ved', role: 'Vedoucí' };
+  const OBR = { email: 'obch@priklad.cz', jmeno: 'Obch', role: 'Obchodník' };
+  const NS = { stropy: { 'Obchodník': 0.03, 'Vedoucí': 0.12, 'Administrátor': 1 } };
+  const kc = (x) => () => ({ pod: false, ztrata: false, spocteno: true, slevaKc: x });
+  const ul = zak({ procenta: 10, stav: SCHV_CEKA, role: 'Obchodník' });
+  const no = zak({ procenta: 10, stav: SCHV_SCHVALENO, schvalenoProc: 10, schvalil: 'x', schvalenoKc: 1e9 });
+  let r = S.schvalovaniServerKontrola(ul, no, VEDR, NS, kc(1234.567));
+  test('B257 server: schválení orazí schvalenoKc z výpočtu serveru, ne z těla',
+    r.ok && no.varianty[0].data.sleva.schvalenoKc === 1234.57, JSON.stringify(no.varianty[0].data.sleva));
+  const ul2 = JSON.parse(JSON.stringify(no)), no2 = JSON.parse(JSON.stringify(no));
+  no2.varianty[0].data.sleva.schvalenoKc = 1e9;
+  r = S.schvalovaniServerKontrola(ul2, no2, OBR, NS, kc(5000));
+  test('B257 server: růst částky beze změny procent → čeká, podvrh razítka nepomůže',
+    r.ok && no2.varianty[0].data.sleva.stav === SCHV_CEKA && no2.varianty[0].data.sleva.schvalenoKc === undefined,
+    JSON.stringify(no2.varianty[0].data.sleva));
+  const no3 = JSON.parse(JSON.stringify(ul2)); no3.varianty[0].data.sleva.schvalenoKc = 1e9;
+  r = S.schvalovaniServerKontrola(ul2, no3, OBR, NS, kc(1000));
+  test('B257 server: menší částka → schváleno drží s uloženým razítkem',
+    r.ok && no3.varianty[0].data.sleva.stav === SCHV_SCHVALENO && no3.varianty[0].data.sleva.schvalenoKc === 1234.57,
+    JSON.stringify(no3.varianty[0].data.sleva));
+  const no4 = JSON.parse(JSON.stringify(ul2)); no4.varianty[0].zamek = { zamceno: true };
+  r = S.schvalovaniServerKontrola(ul2, no4, OBR, NS, kc(5000));
+  test('B257 server: tisk se slevou nad schválenou částkou → 409', r.ok === false && r.status === 409, JSON.stringify(r));
+  const no5 = JSON.parse(JSON.stringify(ul2)); no5.varianty[0].data.sleva.stav = SCHV_CEKA;
+  r = S.schvalovaniServerKontrola(ul2, no5, OBR, NS, kc(5000));
+  test('B257 server: prohlížeč sám vrátil na „čeká" (růst částky) → bezpečný směr přijat',
+    r.ok && no5.varianty[0].data.sleva.stav === SCHV_CEKA, JSON.stringify(no5.varianty[0].data.sleva));
+  const no6 = JSON.parse(JSON.stringify(ul2)); no6.varianty[0].data.sleva.stav = SCHV_CEKA;
+  r = S.schvalovaniServerKontrola(ul2, no6, OBR, NS, kc(1000));
+  test('B257 server: „čeká" od obchodníka bez růstu částky schválení nesmaže (B101)',
+    r.ok && no6.varianty[0].data.sleva.stav === SCHV_SCHVALENO, JSON.stringify(no6.varianty[0].data.sleva));
+  /* Revize poradce N1: jiný stav (auto / prázdný) se zvětšením → server vrátí uložené schválení, ale to nekryje. */
+  for (const st of [SCHV_AUTO, '']) {
+    const n7 = JSON.parse(JSON.stringify(ul2)); n7.varianty[0].data.sleva.stav = st;
+    r = S.schvalovaniServerKontrola(ul2, n7, OBR, NS, kc(5000));
+    test('B257 server N1: stav „' + st + '" + růst částky → čeká', r.ok && n7.varianty[0].data.sleva.stav === SCHV_CEKA
+      && n7.varianty[0].data.sleva.schvalenoKc === undefined, JSON.stringify(n7.varianty[0].data.sleva));
+    const n8 = JSON.parse(JSON.stringify(ul2)); n8.varianty[0].data.sleva.stav = st; n8.varianty[0].zamek = { zamceno: true };
+    r = S.schvalovaniServerKontrola(ul2, n8, OBR, NS, kc(5000));
+    test('B257 server N1: stav „' + st + '" + růst částky + tisk → 409', r.ok === false && r.status === 409, JSON.stringify(r));
+    const n9 = JSON.parse(JSON.stringify(ul2)); n9.varianty[0].data.sleva.stav = st;
+    r = S.schvalovaniServerKontrola(ul2, n9, OBR, NS, kc(1000));
+    test('B257 server N1: stav „' + st + '" bez růstu částky → uložené schválení drží', r.ok
+      && n9.varianty[0].data.sleva.stav === SCHV_SCHVALENO, JSON.stringify(n9.varianty[0].data.sleva));
+  }
+  /* Kontrolní revize M1: vedoucí (smí rozhodnout) pošle „schváleno automaticky“ u cizí žádosti při růstu částky → čeká. */
+  const nV = JSON.parse(JSON.stringify(ul2)); nV.varianty[0].data.sleva.stav = SCHV_AUTO;
+  r = S.schvalovaniServerKontrola(ul2, nV, VEDR, NS, kc(5000));
+  test('B257 server: vedoucí „auto“ u cizí žádosti při růstu částky → čeká', r.ok
+    && nV.varianty[0].data.sleva.stav === SCHV_CEKA, JSON.stringify(nV.varianty[0].data.sleva));
+  /* Kontrolní revize M1: obchodník sám vrátí na „čeká“ při růstu částky a tiskne → projde, sleva neplatí (bezpečný směr). */
+  const nT = JSON.parse(JSON.stringify(ul2)); nT.varianty[0].data.sleva.stav = SCHV_CEKA; nT.varianty[0].zamek = { zamceno: true };
+  r = S.schvalovaniServerKontrola(ul2, nT, OBR, NS, kc(5000));
+  test('B257 server: „čeká“ z prohlížeče při růstu částky + tisk → projde jako čeká', r.ok === true
+    && nT.varianty[0].data.sleva.stav === SCHV_CEKA, JSON.stringify(r));
+  /* N4: strana PROJ (slevaProj) stejně. */
+  const zp = (sleva) => ({ varianty: [{ id: 'a', data: { slevaProj: sleva } }] });
+  const ulP = zp({ procenta: 10, stav: SCHV_CEKA, role: 'Obchodník' });
+  const noP = zp({ procenta: 10, stav: SCHV_SCHVALENO, schvalenoProc: 10, schvalil: 'x' });
+  r = S.schvalovaniServerKontrola(ulP, noP, VEDR, NS, kc(800));
+  test('B257 server PROJ: schválení slevaProj orazí částku', r.ok && noP.varianty[0].data.slevaProj.schvalenoKc === 800,
+    JSON.stringify(noP.varianty[0].data.slevaProj));
+  const ulP2 = JSON.parse(JSON.stringify(noP)), noP2 = JSON.parse(JSON.stringify(noP));
+  r = S.schvalovaniServerKontrola(ulP2, noP2, OBR, NS, kc(2000));
+  test('B257 server PROJ: růst částky slevaProj → čeká', r.ok && noP2.varianty[0].data.slevaProj.stav === SCHV_CEKA,
+    JSON.stringify(noP2.varianty[0].data.slevaProj));
+  /* N3: schvalovaniMarzeCasti a ztráta v prohlížeči berou částku v úvahu. */
+  const pz = { ...sl, schvalilRole: 'Administrátor', schvalenoPodMezi: true, schvalenoZtrata: true };
+  S.schvalovaniPrepocti(pz, { stav: SCHV_AUTO, slevaKc: 3000, podMarzi: true, ztrata: true, smiZtratu: false }, 'Obchodník');
+  test('B257 prohlížeč: ztrátové schválení administrátora při růstu částky nedrží (ztráta → zamítnuto)', pz.stav === SCHV_ZAMITNUTO, JSON.stringify(pz));
+}
+
 console.log(`\n${ok} prošlo, ${fail} selhalo`);
 process.exit(fail ? 1 : 0);

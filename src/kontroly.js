@@ -726,9 +726,14 @@ const KONTROLY = [
       /* Revize SM8 R1: schválení kryje jen to, o čem se rozhodovalo (razítko
        * „schváleno ve ztrátě" / „pod mezí" píše server). */
       const kryje = (pod, ztr) => typeof schvalovaniSchvaleniKryje === 'function'
-        ? schvalovaniSchvaleniKryje(s, pod, ztr) : (ztr ? s.schvalilRole === 'Administrátor' : true);
+        ? schvalovaniSchvaleniKryje(s, pod, ztr, v.slevaKc) : (ztr ? s.schvalilRole === 'Administrátor' : true);
       const ztrataAdmin = s.stav === 'schváleno' ? kryje(true, true)
         : (s.stav === 'schváleno automaticky' && v.smiZtratu && !v.nadStrop);
+      /* B257 (#930): schválení kryje slevu jen do částky, kterou nadřízený viděl. */
+      if (s.stav === 'schváleno' && typeof schvalovaniKcNadSchvalenim === 'function'
+          && schvalovaniKcNadSchvalenim(s, v.slevaKc))
+        return { uroven: KONTROLY_UROVEN_ZABRANA, text: 'Sleva je označená jako schválená, ale v Kč '
+          + 'od schválení vzrostla nad schválenou částku – rozhodne znovu nadřízený. Dokument nevznikne.' };
       if (v.ztrata && schvalena && ztrataAdmin)
         return { text: 'Pozor, sleva schválená administrátorem stlačí cenu pod náklady: ztráta − '
           + Math.round(-v.cenaPoSleve * v.marzePoSleve).toLocaleString('cs-CZ') + ' Kč (marže '
@@ -789,9 +794,14 @@ const KONTROLY = [
       const v = slevaVyhodnot(souhrn.celkem, souhrn.naklad + (souhrn.doprava || 0), s, nast);
       const schvalena = s.stav === 'schváleno' || s.stav === 'schváleno automaticky';
       const kryje = (pod, ztr) => typeof schvalovaniSchvaleniKryje === 'function'   // revize SM8 R1
-        ? schvalovaniSchvaleniKryje(s, pod, ztr) : (ztr ? s.schvalilRole === 'Administrátor' : true);
+        ? schvalovaniSchvaleniKryje(s, pod, ztr, v.slevaKc) : (ztr ? s.schvalilRole === 'Administrátor' : true);
       const ztrataAdmin = s.stav === 'schváleno' ? kryje(true, true)   // SM8 #864
         : (s.stav === 'schváleno automaticky' && v.smiZtratu && !v.nadStrop);
+      /* B257 (#930): schválení kryje slevu jen do částky, kterou nadřízený viděl. */
+      if (s.stav === 'schváleno' && typeof schvalovaniKcNadSchvalenim === 'function'
+          && schvalovaniKcNadSchvalenim(s, v.slevaKc))
+        return { uroven: KONTROLY_UROVEN_ZABRANA, text: 'Sleva projekce je označená jako schválená, ale v Kč '
+          + 'od schválení vzrostla nad schválenou částku – rozhodne znovu nadřízený. Dokument nevznikne.' };
       if (v.ztrata && schvalena && ztrataAdmin)
         return { text: 'Pozor, sleva projekce schválená administrátorem stlačí cenu pod náklady: ztráta − '
           + Math.round(-v.cenaPoSleve * v.marzePoSleve).toLocaleString('cs-CZ') + ' Kč (marže '
