@@ -1,67 +1,18 @@
 {
  "main": {
   "ref": "origin/main",
-  "sha": "5e150d6c",
-  "verze": "v17.12.2",
-  "datum": "17. 12. 2026"
+  "sha": "610562d4",
+  "verze": "v21.12.4",
+  "datum": "21. 12. 2026"
  },
  "test": {
   "ref": "origin/test",
-  "sha": "a126544e",
-  "verze": "v17.12.8",
-  "datum": "17. 12. 2026"
+  "sha": "610562d4",
+  "verze": "v21.12.4",
+  "datum": "21. 12. 2026"
  },
- "test_navic_commitu": 58,
- "v_testu_ne_v_main": [
-  {
-   "id": "933",
-   "typ": "nalez",
-   "nazev": "Vedoucí na v17.12.2 nevidí ozubené kolo Nastavení, a tedy ani Controlling povolený v #923",
-   "verze": "v17.12.5"
-  },
-  {
-   "id": "932",
-   "typ": "nalez",
-   "nazev": "SOD7 — kontrola šablony při nahrání varuje „chybí symboly“ i u symbolů záměrně vyřazených (PROJ v6: SODP_POKUTA_DENNI, SODP_SPRAVNI_POPLATK…",
-   "verze": "v17.12.3"
-  },
-  {
-   "id": "928",
-   "typ": "ukol",
-   "nazev": "SA6 — oprava nálezů bezpečnostních auditů #905 a #924: #925, #926, #910, #911, #909 (B259, B260, B262, B267, B273, B277, B281)",
-   "alias": [
-    "SA6"
-   ],
-   "verze": "v17.12.8"
-  },
-  {
-   "id": "925",
-   "typ": "nalez",
-   "nazev": "Hromadný export Controllingu nefiltruje kalkulace TEST — od #923 je vedoucí na ostrém webu dostane, ačkoli mu je rejstřík skrývá (#868)",
-   "alias": [
-    "K83-N1"
-   ],
-   "verze": "v17.12.8"
-  },
-  {
-   "id": "911",
-   "typ": "nalez",
-   "nazev": "Informativní nálezy auditu v16.12.2 (souhrn): skrytí značky PN jen v rejstříku, pomalý GET /api/pd/neprenes, tělo bez stropu v pd_vazba a p…",
-   "verze": "v17.12.8"
-  },
-  {
-   "id": "910",
-   "typ": "nalez",
-   "nazev": "Node 22.23.2 v netlify.toml bez tří bezpečnostních vydání (22.23.4, 22.23.5, 22.24.0); @netlify/blobs 8.2.0 (řada 11.x)",
-   "verze": "v17.12.8"
-  },
-  {
-   "id": "909",
-   "typ": "nalez",
-   "nazev": "Evidence: čísla B257–B281 z auditu 20. 11. se v BEZPECNOST_MEZE přidělila znovu jiným mezím; informativní nálezy B257, B260–B269, B273–B283…",
-   "verze": "v17.12.8"
-  }
- ],
+ "test_navic_commitu": 0,
+ "v_testu_ne_v_main": [],
  "vady_ceny": [],
  "ceka_na_jv": [
   {
@@ -91,7 +42,7 @@
     "B7",
     "B0.8"
    ],
-   "cekaNa": "potvrdit, že sazby můstků v ceníku testu jsou konečné (kontrola #906 16. 12. 2026 je v ceníku testu našla); pak koordinace pustí samostatné kolo na můstky"
+   "cekaNa": "rozhodnout, zda sazby skladebných můstků z ceníku testu v13 (zapsáno 21. 12. 2026 po jeho kartě, kolo na můstky zelené) přenést do ceníku main"
   },
   {
    "id": "629",
@@ -106,15 +57,6 @@
    "cekaNa": "den spuštění podle PIPEDRIVE_SPUSTENI.md část D (C3 proměnné Netlify, C7 deploy, C4/C5 dvě automatizace podle TEST v názvu — rozhodnuto 16. 12.); pak C6 a C8 k…"
   },
   {
-   "id": "923",
-   "typ": "ukol",
-   "nazev": "UIX4 — Nastavení: nové rozvržení (15 záložek → levý panel s 5 skupinami), zrušení záložky Obecné, přístup vedoucího obchodu vč. Controllingu",
-   "alias": [
-    "UIX4"
-   ],
-   "cekaNa": "krok 3 (jména stránek v hláškách a příručkách, jednotný stavový řádek, Náhled u řádku uživatele) na pokyn; kroky 1+2 v main v17.12.2 (17. 12.), vada práv vedou…"
-  },
-  {
    "id": "927",
    "typ": "nalez",
    "nazev": "Online náhled podkladů ořízne mezery na konci řádků ručně psaného Popisu záměru (od #902) — v prohlížeči neviditelné, Word beze změny",
@@ -124,30 +66,6 @@
    "cekaNa": "jen na vědomí (doporučení: neřešit)"
   },
   {
-   "id": "929",
-   "typ": "ukol",
-   "nazev": "UIX5 — křížek vlevo k zavření informačních lišt (odeslaná nabídka, odemknout, oprava 30 min, rozpracovaná zakázka, stáří sestavení)",
-   "alias": [
-    "UIX5"
-   ],
-   "cekaNa": "sloučení do main (v17.12.4 je v test od 17. 12., karta J. V.)"
-  },
-  {
-   "id": "930",
-   "typ": "nalez",
-   "nazev": "Trvající nálezy auditu 20. 11. bez opravy: B257 schválení slevy na id varianty, B261 profil jiného správce bez hesla, B280 staré B bez popi…",
-   "cekaNa": "rozhodnout B257, B261 a B280; koordinace: nástroje kola B265, B274, B282, B283"
-  },
-  {
-   "id": "931",
-   "typ": "nalez",
-   "nazev": "SCHV2 — po uloženém schválení slevy se další rozhodnutí v témže okně neuloží („liší se od uložené i jinak“)",
-   "alias": [
-    "SCHV2"
-   ],
-   "cekaNa": "ověřit na testu a pokyn do main (před main plné kolo s celými mutacemi v Actions)"
-  },
-  {
    "id": "934",
    "typ": "ukol",
    "nazev": "NAV1 — dvoustránkový návod pro obchodníky k funkci Připomínka k aplikaci (PDF + DOCX)",
@@ -155,15 +73,24 @@
     "NAV1"
    ],
    "cekaNa": "připomínky k návodu, případně přání vydat ho obchodníkům"
+  },
+  {
+   "id": "935",
+   "typ": "ukol",
+   "nazev": "HPR1 — hlavička Word nabídky PROJ (popisek / hodnota, bez titulu pod názvem akce), zkratka studie SP místo ST, „objednatel“ jednotně",
+   "alias": [
+    "HPR1"
+   ],
+   "cekaNa": "nahrát šablony Nabídka PROJ v11 CZ/EN/DE/FR na main (kód v main v21.12.4 od 22. 12. 2026)"
   }
  ],
  "ceka_na_jv_odlozene": 17,
  "nehotove_podle_kdo": {
-  "J. V.": 29,
+  "J. V.": 26,
   "kolega": 1,
   "koordinace": 2,
-  "dávka": 1,
+  "dávka": 2,
   "externí": 1
  },
- "nehotovych": 34
+ "nehotovych": 32
 }
